@@ -94,7 +94,7 @@ def art_rules(w):
         f"silhouette; black is also used inside for eyes, mouths, inner lines, deep shadow and the drop shadow.\n"
         f"- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and "
         f"nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n"
-        f"- Background: solid flat pure magenta (#FF00FF). No ground, no text, no frame.")
+        f"- Background: solid flat pure magenta (#FF00FF). No ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.")
 
 
 def art_prompt(c, desc=None, redraw=False):
@@ -147,12 +147,12 @@ def cmd_ingest(a):
     size = norm_size(c["size"])
     rgb, op, info = pixelate(a.front, cell=a.cell, cells_wide=a.cells_wide)
     scale = 1
-    grid, rep = make_template(rgb, op, size, scale, a.outline)
+    grid, rep = make_template(rgb, op, size, scale, a.outline, base=False)
     rep["source_info"] = info
     back = None
     if a.back:
         brgb, bop, binfo = pixelate(a.back, cell=a.cell, cells_wide=a.cells_wide)
-        bgrid, brep = make_template(brgb, bop, size, scale, a.outline)
+        bgrid, brep = make_template(brgb, bop, size, scale, a.outline, base=False)
         back = conform_back(grid, bgrid)
         rep["back_info"] = binfo
     src_dir = ART / "sources" / a.source
@@ -272,6 +272,15 @@ def cmd_build(a, quiet=False):
     creatures sharing one tile), and put an 8x reference image of every enlarged Dungeon Crawl tile in
     docs/ref/ for the redraw prompt."""
     temps = [json.loads(p.read_text()) for p in sorted(TEMPLATES.glob("*.json"))]
+    for t in temps:   # art stored without a stand (ChatGPT art) gets the current stand rule here
+        if t["report"].get("base") == "none":
+            from template import with_base
+            f = np.array([list(r) for r in t["front"]])
+            b = np.array([list(r) for r in t["back"]]) if t["back"] else None
+            f, b, info = with_base(f, b)
+            t.update(front=grid_to_rows(f), back=grid_to_rows(b) if b is not None else None,
+                     w=int(f.shape[1]), h=int(f.shape[0]))
+            t["report"] = {**t["report"], "pole_px": info["pole_px"]}
     groups = {}
     for t in temps:
         groups.setdefault("\n".join(t["front"]) + "|" + "\n".join(t["back"] or []), []).append(t)

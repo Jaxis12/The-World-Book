@@ -238,7 +238,7 @@ function artRules(w) {
   return `- Exactly ${w} pixels wide at most, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.
 - Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). A 1-pixel black outline goes around the whole silhouette; black is also used inside for eyes, mouths, inner lines, deep shadow and the drop shadow.
 - Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.
-- Background: solid flat pure magenta (#FF00FF). No ground, no text, no frame.`;
+- Background: solid flat pure magenta (#FF00FF). No ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.`;
 }
 export function artPrompt(c, { redraw = false } = {}) {
   const w = GEN_WIDTH[c.size] || 32;

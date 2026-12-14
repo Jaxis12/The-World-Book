@@ -31,7 +31,12 @@ job is to turn source art into **templates**: grids where every pixel is `O` (ou
 - Exception, by the user's choice: enlarged Dungeon Crawl tiles (Large and up) keep the older rule until
   ChatGPT redraws them: bar under the feet only, pole centred under that bar, no brace (stems still
   join floating art). Their pole position goes into `art.json` as `pole`; the site uses the middle when
-  it's absent (`poleCenterPx` in `docs/js/mini.js`). Anything drawn at full size gets the centred rule. The user designs
+  it's absent (`poleCenterPx` in `docs/js/mini.js`). Anything drawn at full size gets the centred rule.
+- ChatGPT art (new or redrawn) is stored **without** any stand: no ground line, stems or brace in
+  `art/templates/<slug>.json` (`report.base == "none"`), and the prompt tells ChatGPT not to draw a bar,
+  base or platform. The stand is post-processing: `wb.py build` adds the current centred rule
+  (`template.with_base`) only when it writes `docs/data/art.json`. The user plans to settle the final
+  stand design once all the art exists, so change `with_base`/`add_ground` then, never the art. The user designs
   the bases (a pinch-to-release mechanism is planned); do not generate bases.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for
   planning only (the user can change filaments in Bambu Studio).

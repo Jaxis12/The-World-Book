@@ -85,8 +85,12 @@ def cluster_tones(lab: np.ndarray, k: int = 3) -> np.ndarray:
 
 # ------------------------------------------------------------ main
 def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1,
-                  outline_mode: str = "auto", black_detail: bool = True):
-    """Returns (grid of chars HxW, report dict)."""
+                  outline_mode: str = "auto", black_detail: bool = True, base: bool = True):
+    """Returns (grid of chars HxW, report dict).
+
+    base=False (all ChatGPT art) keeps the art clean: no ground line, stems or brace. The stand is
+    added later by `with_base` when the site data is built, so the stand rule can change without
+    touching the art."""
     size = norm_size(size)
     rep = {"notes": []}
     mask = opaque.copy()
@@ -173,12 +177,15 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
 
     ys, xs = np.nonzero(grid != EMPTY)
     grid = grid[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    # Enlarged Dungeon Crawl tiles (Large and up) keep the older under-the-feet pole until they are
-    # redrawn; everything drawn at full size (Medium and smaller tiles, all ChatGPT art) is centred.
-    grid, gr = add_ground(grid, centred=(scale == 1))
-    rep.update(gr)
-    if gr["stems"]:
-        rep["notes"].append(f"added {len(gr['stems'])} black stem(s) joining floating art to the ground line")
+    if base:
+        # Enlarged Dungeon Crawl tiles (Large and up) keep the older under-the-feet pole until they are
+        # redrawn; Medium and smaller tiles are centred.
+        grid, gr = add_ground(grid, centred=(scale == 1))
+        rep.update(gr)
+        if gr["stems"]:
+            rep["notes"].append(f"added {len(gr['stems'])} black stem(s) joining floating art to the ground line")
+    else:
+        rep["base"] = "none"
     _, ncomp = components(grid != EMPTY)
     h, w = grid.shape
     rep.update({"w": w, "h": h, "pieces": ncomp,
@@ -273,6 +280,19 @@ def _join_floating(grid, x0, x1, W):
                 grid[-GROUND_PX:, x0:x1 + 1] = OUTLINE
         stems.append(pair[0])
     return grid, {"ground": [x0, x1], "stems": stems}
+
+
+def with_base(front, back=None):
+    """Post-processing for art stored without a stand (ChatGPT art): add the current stand rule
+    (centred ground line, brace, stems) to the front, and the same pixels, mirrored, to the back art.
+    Returns (front, back or None, info)."""
+    out, info = add_ground(front.copy(), centred=True)
+    if back is None:
+        return out, None, info
+    b = np.vstack([back, np.full((out.shape[0] - back.shape[0], back.shape[1]), EMPTY)])
+    added = np.fliplr((out != EMPTY) & (np.vstack([front, np.full_like(b[front.shape[0]:], EMPTY)]) == EMPTY))
+    b[added] = OUTLINE
+    return out, b, info
 
 
 def grid_to_rows(grid) -> list[str]:

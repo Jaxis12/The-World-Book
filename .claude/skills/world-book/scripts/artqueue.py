@@ -118,13 +118,13 @@ def cmd_queue(a):
 def _convert(c, front, back):
     size = norm_size(c["size"])
     rgb, op, info = pixelate(front)
-    grid, rep = make_template(rgb, op, size, 1)
+    grid, rep = make_template(rgb, op, size, 1, base=False)
     rep["source_info"] = info
     bgrid = None
     if back:
         from wb import conform_back
         brgb, bop, binfo = pixelate(back)
-        b, _ = make_template(brgb, bop, size, 1)
+        b, _ = make_template(brgb, bop, size, 1, base=False)
         bgrid = conform_back(grid, b)
         rep["back_info"] = binfo
     return grid, bgrid, rep
