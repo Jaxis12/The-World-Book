@@ -1,0 +1,64 @@
+{
+ "slug": "wereboar-boar-form",
+ "name": "Wereboar, Boar Form",
+ "size": "Small",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/hog.png",
+  "tile": "animals/hog.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 29,
+ "front": [
+  "...........................OO...",
+  "..........................ODDO..",
+  "..............OOOOOOOOO...OODDO.",
+  "............OODMMMMMMMDOO..OMLDO",
+  "...........OMMLLLLLLLLLMDOOMDDLO",
+  "..........OMLLLLLLLLLLLLLMODDDMO",
+  ".........OLLLLLLLLLLLLLLLLMODDMO",
+  "........OODDMMMLLLLLLLLLLLMDDMO.",
+  ".......ODLLLLMMMMLLLLLLLLLMMDO..",
+  ".....OOMLLLLLLMLLMLLLLLLLLLMMO..",
+  "....OOMLLLLLLMMLLLMLLLLLLLLMMO..",
+  "..OOMMLLLLLLLMMLLLMMMLLLMLLLMMO.",
+  "..OMDMLLLLLLMMLLLLLMMMMMMLLLLMO.",
+  "..OOOMLLLLLLDLLMMDDMMMMMMLLLMLOO",
+  "...OODLLDMLMDDDDDMMMMMMMMLLLLMOO",
+  "OOODMMMMMDDMMMDDMMLLLMMMMLLLMMOO",
+  "OMLLLMMMMMLLLLLMMLLLLLMMDMLLMMOO",
+  "OLDLDLMMMLLLLLLLMLLLLLMMDMMMMOOO",
+  "OLOLOLMMMLLLLLLLMLLLLLDDODMMMOO.",
+  "OMOLOLMMMLLLLLLLMLLLLMODOOMMMOO.",
+  ".OLLLMMMMMLLLLLMMMLLMMOOOOMMDO..",
+  "..OODDMMMMMMMDDDDMMMMMOOOOMMO...",
+  "....OOOOOOOOOOOOOOMMMDOOOOLO....",
+  ".......OMDOOOOOOOODMMOO..OOO....",
+  ".......OLOO....OOOOMMO..........",
+  ".......OOO.......OOMDO..........",
+  "..................OLO...........",
+  "..................OOO...........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "54 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 180,
+   "L": 225,
+   "M": 171,
+   "D": 56
+  }
+ }
+}

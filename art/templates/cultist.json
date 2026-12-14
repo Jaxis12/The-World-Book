@@ -1,0 +1,68 @@
+{
+ "slug": "cultist",
+ "name": "Cultist",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/necromancer.png",
+  "tile": "necromancer.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 23,
+ "h": 33,
+ "front": [
+  "..........OO...........",
+  ".........ODOO..........",
+  "........ODDDO..........",
+  "........ODDDOO.........",
+  ".......ODDDOOOO........",
+  ".......ODDDDOOO........",
+  ".......OOMDMOOO........",
+  ".......OODDDOOO........",
+  ".......OOMMMOOO........",
+  "......OOOOMOOOOO.......",
+  ".....OOOOOOOOOOOO......",
+  "....OODDDOOOODOOOO.....",
+  "....OOODODDDDDDOOOOO...",
+  "...OOODODOODDDDDDOOOO..",
+  "..OOMDDDODDODDDOOOLLOO.",
+  ".OODOODDDODDDDMODLDLLOO",
+  "OMMMDOMDDDDDDOODDLLDMOO",
+  "OMMMDOOOMDMDDODDLDLMMO.",
+  "OMMOOOOOOOOOOODDDLDMMO.",
+  ".OO.OOOOOOOOOOOODDDOO..",
+  ".....OOODDDDDOOOODO....",
+  "......OODODODODOOO.....",
+  "......OODODODODOO......",
+  "......OODODODODOOOOOOO.",
+  "......OODODODODOOOOOOOO",
+  "......ODDDDODOOOOOOOOOO",
+  "......OODDDODOMODOOOOOO",
+  ".....OOOMDDOMOOOOOOOOO.",
+  ".....OOOOOOOOOOOOOOOOO.",
+  "....ODOOOOOOOOOODOOOO..",
+  "...ODDDOOOOOOOODOOOO...",
+  "....OOO........OOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "192 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 23,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 301,
+   "L": 10,
+   "M": 27,
+   "D": 119
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "slug": "zombie",
+ "name": "Zombie",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/bog_body.png",
+  "tile": "undead/bog_body.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 26,
+ "h": 33,
+ "front": [
+  "........OOOO..............",
+  ".......OLLMDO.............",
+  "......ODLLDLDO............",
+  "......OLLMLLDO............",
+  "....O.OLODMDDO............",
+  "...OMOODLDDDMO.OO.........",
+  "...OLDOMLDLDMOODLO........",
+  "..OOLLMOMDDLMDMOOLO.......",
+  ".OMLLMODOMOLODOMODLO......",
+  ".OOLDOOOMOOMDOODDLO.......",
+  ".OOMLODMOLODLLOMMMDO......",
+  "OOLOMOOLODOLMOOODOMO......",
+  "OLMLO.ODLODMOODOMOO.......",
+  "OOLMLOODLDOOMOOODDMO......",
+  "ODMODODOMLMDDOOOMOMO......",
+  "OOOMO.ODOMLLMOMOODOO......",
+  "ODLMO.ODOOMMODDOMOMO......",
+  "OLDOOODODODOMDOOMDOO......",
+  "OLOLOMODOMDOOOOOLLDO......",
+  "ODLO.OOMLDLMOOODDLMMO.OOO.",
+  "OOOOOLMMMOMLLDMMOLOLOOOOOO",
+  ".ODOMDLDDODMDMLOODOLOOOOOO",
+  "..OOLDODDODODODDODOOOOOOOO",
+  "...ODLDDODODOOMLDOOOOOOOOO",
+  "..ODDDOMDOODOMMOODOOOOOOOO",
+  "..OLMLOOMDOMOLOMLOOOOOOOOO",
+  "..OMDODOMOOOOMOLOLOOOOOOO.",
+  "..OOODDOOOOOOOOODMDOOOOOO.",
+  "..OMLDDLOOOOOOOOMOOOOOO.O.",
+  ".ODMLOOOOOOO..OODLDOOOO...",
+  "ODLLMOOOO......OOMLDMO....",
+  ".OOOOOO.........OOOOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "208 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 344,
+   "L": 75,
+   "M": 80,
+   "D": 104
+  }
+ }
+}

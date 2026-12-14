@@ -1,0 +1,64 @@
+{
+ "slug": "kobold-warrior",
+ "name": "Kobold Warrior",
+ "size": "Small",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/kobold.png",
+  "tile": "kobold.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 26,
+ "h": 29,
+ "front": [
+  "............O...OO........",
+  "...........ODOOODDO.......",
+  ".........OODDODDDO........",
+  "........OMMDDDDDO.........",
+  ".......ODMDDDDDDO.........",
+  ".....OODDDDMMMDDDO........",
+  "....ODDDDDDMMDDDDO........",
+  "....OMDMDDDDDDMDDO........",
+  ".....OOOODDDMMDDDO........",
+  "....OMDMDDDDDDDDDLOO......",
+  "....OMMMDDDDDDDDLLLLO.....",
+  ".OO..OOOLLMDDDDDMLLLLO....",
+  "OMMO..OLLMMODDDMMLLLDDO...",
+  "ODMMOODDLMMMLMMMMMLDDOMO..",
+  "OMMMMDDDDMMDMDMMMMMOOMMO..",
+  ".OOOMDDODMMMDMMMMMO.OMMO..",
+  "....OOO.OMMDMDMMMMO..OMDO.",
+  "........OMMMDMMMMMO.OMMMO.",
+  "........OMMDMDMMMMOOOMMDO.",
+  "........OMMMLMMMMLDOOOOO..",
+  "........OOMMLMMMDDOODO....",
+  "........ODDLLLLDDDDOODOO..",
+  "........ODDDLLLDDDOOOODDO.",
+  "........OODDOLOOODDOOOOOOO",
+  ".........ODOOOOOOODOOOOOO.",
+  "......OOOODOO..OOOOODOOO..",
+  ".....OMDMDDO...OMDMDOOO...",
+  ".....OOOOOO.....OOOOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "54 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 183,
+   "L": 30,
+   "M": 106,
+   "D": 134
+  }
+ }
+}

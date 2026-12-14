@@ -1,0 +1,67 @@
+{
+ "slug": "ghoul",
+ "name": "Ghoul",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/ghoul.png",
+  "tile": "undead/ghoul.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 30,
+ "h": 31,
+ "front": [
+  "..............OOOO............",
+  ".............OMMMMO...........",
+  "............OMMMMMOO..........",
+  "....OOOOOOO.OMLMLMOO..........",
+  "...OOMMMMMMOOMMMMMOO..........",
+  "..ODDMMMMMMMMMMOMOOOOO........",
+  ".OOMMMOOOOMMMMMODODDMMOO......",
+  ".OODMO...OOMMDDDDDDDMMMMO.....",
+  ".ODDO.....OOMMDDDMMMMMMMMO....",
+  ".ODDO......OMMMDMMMMOOMMMOO...",
+  ".ODDDO......OMMDMMMOO.OOMMOO..",
+  "ODODODO.....OODDMDDOO...OMMOO.",
+  "ODODOODO.....ODMMMDO.....OMOO.",
+  "ODOODOO......ODMMODO.....ODOO.",
+  ".ODOO........OMMMMDO.....ODOO.",
+  "..O.........OOMMMMOOO...ODDDO.",
+  "............OMMMMMMOO..OMMDDDO",
+  "...........OMMMMMMMMOO.ODODODO",
+  "..........OOMMMMOMMMMOOODODODO",
+  "..........OOMMMO.OMMMMOOOODODO",
+  "..........OOMMO...OMMMMO.ODOO.",
+  ".........OOMMMO....OMMMOOOO...",
+  ".........OOMMO..OOOOOMMOOO....",
+  ".........OOOMO.OOOOOOMOOOO....",
+  "..........OOMOOOOOOOMOOOOO....",
+  "..........OOMOOOOOOMOOOOO.....",
+  ".........OOOMOOOOOMMOOOO......",
+  "........OOOMMOOOOMMOOOOO......",
+  ".......OMMOOMOOOOMOOOOO.......",
+  "........OOOOOOOOOOOOOO........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "118 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 30,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 296,
+   "L": 2,
+   "M": 159,
+   "D": 60
+  }
+ }
+}

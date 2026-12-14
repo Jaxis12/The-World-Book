@@ -1,0 +1,60 @@
+{
+ "slug": "poisonous-snake",
+ "name": "Poisonous Snake",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/adder.png",
+  "tile": "animals/adder.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 25,
+ "front": [
+  "..................OOOOOO........",
+  "................OOMMMDMDO.......",
+  "..............OOMMLMMMDMMO......",
+  ".............OMLLLMLMMLMDMO.....",
+  "............OLLMDOLMOOMLMDO.....",
+  "......OOO..OLLODDLMO.OLMLMO.....",
+  "......ODDOOLLOLLLMO..OLLDMO.....",
+  ".......OODDDLLMOOO..OLLMMO......",
+  ".......ODOOOOOO....OLLMLDO......",
+  ".......OO.........OLLMLMO.......",
+  ".................OLLLLMO........",
+  "................OLLLMDO.........",
+  ".....OOOO......OLLLMOOOOOOO.....",
+  ".O..OOMMOO....OLLLMOOOMOMMOOO...",
+  "OLOOMMLLMMO...OLLMOOMMOMMOMMOO..",
+  "OMLLLLOOLOMOOOLLMMOMMMLMLMMOMOO.",
+  ".OOOOOOOOLMMOMLLLMOMLOOOOOOMOMOO",
+  "..OOOO..OOLMMOLLMLMOOOOOODMDMMOO",
+  ".........OOOMMLLLDMMDMDMDDDMLOOO",
+  "..........OOOOOLLLMDMDMDMMMLMOOO",
+  "............OOOOLLLLMLDLMLLMOOO.",
+  "...............OOMLLLLLMLMOOOO..",
+  "................OOOOOOOOOOOOO...",
+  ".................OOOOOOOOO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "75 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 25,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 220,
+   "L": 90,
+   "M": 97,
+   "D": 29
+  }
+ }
+}

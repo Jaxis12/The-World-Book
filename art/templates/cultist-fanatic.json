@@ -1,0 +1,68 @@
+{
+ "slug": "cultist-fanatic",
+ "name": "Cultist Fanatic",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/sigmund.png",
+  "tile": "unique/sigmund.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  ".......O......OOO..............",
+  ".......O.....OLLLO.............",
+  "......OO....OLLLLLO............",
+  "....O.OO....ODLDLLO............",
+  "....OODO...OLLLLLLDO...........",
+  "...ODDMDO.ODLLLLLDMMO..........",
+  "...ODDMDDOMMDLLLDMMMMO.........",
+  "....ODMDDOMMMLLLMMMMMMO........",
+  "...ODMMDDOOMMLLDDMMMMMO........",
+  "...ODMMDDODDMLDDDDMMDDO....O...",
+  "...ODDDDDDDMDMDDDDDDDDDO.OOLO..",
+  "....ODDDDDDMMMMDDDDDDDDOOLLLO..",
+  "...OLOODDDDDDMMMMDDDDLDLLLLLLO.",
+  "...OLLDLDDDOMDMMMMMDLLLOOOLLLO.",
+  "....OLLLDDOOMMMMMMMLLLLO.OLLLLO",
+  ".....OODDO.OMMMMMLLLLLO...OLLLO",
+  "......OOOOOMMMMLLDDDOO....OLLLO",
+  "..........OMMLLDDDDDO.....OLLLO",
+  ".........OMLLDDDDDDDO.....OLLLO",
+  ".......OOLLDDDDDDDDDO.....OLLLO",
+  ".....OOLLODDDDDODDDDDO....OLLLO",
+  "...OOLLOOODDDDO.ODDDDO....OLLO.",
+  ".OOLLOO..ODDDDO.ODDDDO...OLLLO.",
+  "OLLOO....ODDDO...ODDO....OLLO..",
+  ".OO......ODDDO...ODDO..OOLLLO..",
+  "..........OMMO...OMMOOOOOLLOOO.",
+  "..........OMMO.OOOMMOOOOLLOOOO.",
+  ".........OMMMOOOOOMMOOOLOOOOO..",
+  ".........OMMOOOOOOMMMOOOOOO....",
+  "........OMMMOO....OMMMOO.......",
+  ".........OOO.......OOOO........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "44 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (89% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 233,
+   "L": 117,
+   "M": 93,
+   "D": 146
+  }
+ }
+}

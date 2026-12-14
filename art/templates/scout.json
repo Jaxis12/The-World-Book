@@ -1,0 +1,69 @@
+{
+ "slug": "scout",
+ "name": "Scout",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/deep_elf_master_archer.png",
+  "tile": "deep_elf_master_archer.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 23,
+ "h": 32,
+ "front": [
+  "..........OO...........",
+  ".........OMMO..........",
+  "........OMMLMO.........",
+  ".......OMMMMMO.........",
+  ".......OLLLLLO.........",
+  ".....OOLDLDLLLO........",
+  ".......OLLLLLO.........",
+  ".......OLLLLLO.O.......",
+  ".......OLLLLLLODO......",
+  "......OLLDDDLLMO.......",
+  ".....ODLMDDDLMDO.......",
+  ".....OMDMDMMMDMO.......",
+  "....OMODMDMMMDOMO......",
+  "....OO.ODMMMDO.OO......",
+  "...ODO..ODDDOOODO......",
+  "OOOMO...ODDDO.OMO......",
+  "OLOO...OMMDDDOLO.......",
+  "OO.....ODDDDDLO........",
+  ".......OMDDDMO.........",
+  "......OMMDMMMMO........",
+  "......OMMOOOMMO........",
+  "......ODO...ODO........",
+  "......OO.....OO...OOOOO",
+  ".....ODO.....ODOOOOOOOO",
+  ".....OOO.....OOOOOOOOOO",
+  ".....ODO.....ODDOOOOOOO",
+  ".....ODO..OOOODDOOOOOO.",
+  "....ODDOOOOOOODDDOOOOO.",
+  "...ODDOOOOOOOOODDDOOO..",
+  "...ODDOOOOOOOOODDDOO...",
+  "...OOOOOOOOOOOOOOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 7 px of tiny detached specks",
+   "55 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (79% of the edge was dark)",
+  "tones": 3,
+  "w": 23,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 207,
+   "L": 36,
+   "M": 44,
+   "D": 64
+  }
+ }
+}

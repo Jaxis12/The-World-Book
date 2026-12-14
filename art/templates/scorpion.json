@@ -1,0 +1,69 @@
+{
+ "slug": "scorpion",
+ "name": "Scorpion",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/scorpion.png",
+  "tile": "animals/scorpion.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "......................OOOO......",
+  "....................OODMMLOO....",
+  "...................OLMMDMMDLO...",
+  "..................OLLMDOODDMLO..",
+  "..................OLMDO..OODMMO.",
+  "...................OLMO...ODMMO.",
+  "....................OLMO...ODDO.",
+  ".....................OLO...OLMDO",
+  "....................OLO....OLMDO",
+  ".....................O.....OLLDO",
+  "..............O............OLMOO",
+  "..........O.OOLOO..........OOOO.",
+  ".........OLOOOOMMO........OLMDO.",
+  "......O..OOMMOOOOLO......OLMDOO.",
+  ".....OLOOMLOOLO.OLO.....OLLMOO..",
+  ".....OOMMOLOOMO.OLO....OOMMDDO..",
+  "...OOOOOOOOMOOLOOLO..OOLMODOO...",
+  "..OMLLO...OLOOLOOMOOOLLMDDOOOOO.",
+  ".OMLLMDO..OLOOMOLMLLLLMDOOOOOOOO",
+  ".OLLMDDMOOOOLLMLLLDLLDDDOOOOOOOO",
+  "OLMLDOOMLLMLMLLDMMMDDDMMMMLOOOO.",
+  "OLOMODMLMLLDMMLMDDDDMMOOOOLOO...",
+  "OLOMOMOMLMLMDMMMDOOOOLOOOOLO....",
+  "OMOOODMOMMMDDDDOMMMOOLOOOOLO....",
+  ".O...ODMMDDDDDDMOOLOOLO..OMO....",
+  ".....OODDDDMOOOO.OLO.OMO.OLO....",
+  "...OOMMLMMODMO...OMO.OLO.OLO....",
+  "..OMMLLLLLMMDO...OLO.OLO.OMLO...",
+  "...OODDMDMLMDO...OLO.OLO..OO....",
+  "..ODDOOODDMDO....OMOOOMLO.......",
+  "...ODMMMMDDO......OLO.OO........",
+  "....OOOOOOO........O............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "85 near-black detail px use the outline colour",
+   "bridged 6 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 298,
+   "L": 96,
+   "M": 106,
+   "D": 72
+  }
+ }
+}

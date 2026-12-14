@@ -1,0 +1,68 @@
+{
+ "slug": "harpy",
+ "name": "Harpy",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/harpy.png",
+  "tile": "harpy.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 30,
+ "h": 32,
+ "front": [
+  "....OO........................",
+  "...ODDO....O..........O.......",
+  "...ODDO...OOOOO......ODO......",
+  "..ODDDO..OOOOOOOO...ODDDO.....",
+  "..ODDDDO.OOLLLOOOO..ODDDDO....",
+  ".ODDDDDO.OODLDOLOO..ODDDDO....",
+  ".ODDDDDOOOOLLLOOOO..ODDDDDO...",
+  ".ODDMDDDO.OLDLOOOO.ODDDDDDO...",
+  ".ODDMMDDOOOOLOOOO..ODDDDDDO...",
+  ".ODDDMMDDDOOLOOOOOODDDDDDDDO..",
+  "ODDDDMMMMMMLLOOODDDDDDDMMDDO..",
+  "ODDDDMMMMMLLLLOMMMDDDDMMDDDDO.",
+  "ODDDDDMMDLLLLLLLMMMDDMMDDDDDO.",
+  "ODDDDDDMDLLLLLLLMMMMMMMDDDDDO.",
+  "ODDDDDDMMDLLLLLDMMMMMMMOODDDDO",
+  "ODDDDDDOMMDLLLLLDMMMMMO..ODDDO",
+  "ODDDDDO.OOOLLLLLDDMOOO...ODDDO",
+  "ODDDDO.....OLLLMMDOO.....ODDDO",
+  ".ODDDO......OLMMMDODOO....ODDO",
+  ".ODDO.......OMMMMDDODDO...ODDO",
+  ".ODO.......ODDMMMMDODMO...ODDO",
+  ".ODO.......ODDDMMMDMODDO..ODDO",
+  ".ODO......OMDDDMMMMMODMO...ODO",
+  "..O......OMMMDDOMMMODDMO....O.",
+  ".....OOO.OMMMOO.OMMODDMO......",
+  "...OOOOOOOMLO.OOOLMODDMMO.OO..",
+  "..OOOOOOOOLOOOOOOOLOODDDOOOOO.",
+  ".OOOOOLOOLOOOOLLOOLOOOOOOOOOOO",
+  ".OOOOOOLOLOOOOOOLLOLOOOOOOOOOO",
+  ".OO..OOOLLLOOOOLLOOOLLOOO..OO.",
+  ".....OOOOOOOOOOOOOOOOOOO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "119 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (97% of the edge was dark)",
+  "tones": 3,
+  "w": 30,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 327,
+   "L": 72,
+   "M": 97,
+   "D": 215
+  }
+ }
+}

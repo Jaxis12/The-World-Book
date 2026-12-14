@@ -1,0 +1,65 @@
+{
+ "slug": "giant-poisonous-snake",
+ "name": "Giant Poisonous Snake",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/black_mamba.png",
+  "tile": "animals/black_mamba.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 28,
+ "h": 29,
+ "front": [
+  ".........OOOOO..............",
+  ".......OOMMMMDO.............",
+  "....OOOMMMMMMMDO............",
+  ".OOOMMMMMMMMLMMDO...........",
+  "OLMMMLLMDDOOOLMDO...........",
+  "OLLLLLLLMO..OLMDO....OOOO...",
+  "OLOOOOLMO...OLMDO...OMDMMO..",
+  ".OOOOLMO....OLMDO...OOOOMDO.",
+  "..OLLMO....OLMMO........OMDO",
+  "...OOO.....OLMDO......OOOMDO",
+  ".....OOOOOOLLMDO.......OOMDO",
+  "...OOOMMMMMLMDOOO.....OOMMDO",
+  "..OMMMMMMMLLMDMMMOOOOOMMMDO.",
+  ".OMMMDDMMLLMDMMMMMMMMMMDDOO.",
+  "OMMMDOOOLLMDOOMDDMMMMDDOOO..",
+  "OMMDO.OLLMDO..OOOOOOOOOO....",
+  "OMMDOOLLMDOOOOOOOO..........",
+  "OMMMMLLMDOODMMMMMMOO........",
+  ".OMMMLMDOMMMMMMMMMMMO.......",
+  "..OMLMMDMMMMMDDDMMMMDO......",
+  "...OLMDMMDMOOOOOOOMMMDO.....",
+  "...OLMDOOOOOO.....OMMDO.....",
+  "...OLMMDOOO.......OMMDO.....",
+  "...OMLMMDOOOOOOOOOMMMDO.....",
+  "...OOLMMMMMMMMMMMMMMDO......",
+  "....OOMLMMMMMMMMMMDDO.......",
+  ".....OOOMLMLMMMDDDOO........",
+  "........OOOOOOOOOO..........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "41 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 28,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 223,
+   "L": 47,
+   "M": 185,
+   "D": 58
+  }
+ }
+}

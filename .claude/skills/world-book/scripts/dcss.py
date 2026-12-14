@@ -76,19 +76,66 @@ def strip_shadow(rgba: np.ndarray):
 
 
 # ------------------------------------------------------------------ matching
-ALIASES = {
-    # SRD name -> DCSS tile stem (hand-checked obvious equivalents)
-    "giant-rat": "rat", "dire-wolf": "warg", "warrior-infantry": "human", "commoner": "human",
-    "hobgoblin-warrior": "hobgoblin", "goblin-warrior": "goblin", "goblin-boss": "goblin",
-    "bugbear-warrior": "orc_warrior", "orc": "orc", "skeleton": "skeleton_humanoid_large",
-    "zombie": "zombie_humanoid_large", "mummy": "mummy", "wight": "wight", "ghost": "ghost",
-    "vampire-vampire-form": "vampire", "vampire-spawn": "vampire", "werewolf-wolf-form": "wolf",
-    "giant-spider": "giant_mite", "red-dragon-wyrmling": "fire_drake", "adult-red-dragon": "dragon",
-    "ancient-red-dragon": "dragon", "young-red-dragon": "dragon", "adult-white-dragon": "ice_dragon",
-    "young-white-dragon": "ice_dragon", "adult-gold-dragon": "golden_dragon", "fire-giant": "fire_giant",
-    "frost-giant": "frost_giant", "hill-giant": "hill_giant", "stone-giant": "stone_giant",
-    "cyclops": "cyclops", "ettin": "ettin", "ogre": "ogre", "troll": "troll", "minotaur": "minotaur",
+# SRD creature name -> tile stem. Picked by eye from the tile sheets: the shape has to read as that
+# creature once recoloured into a theme (source colours don't matter). Exact name matches need no entry.
+ALIASES_BY_NAME = {
+    # beasts
+    "Giant Bat": "megabat", "Swarm of Bats": "bat", "Vampire, Bat Form": "megabat",
+    "Brown Bear": "black_bear", "Werebear, Bear Form": "black_bear",
+    "Boar": "hog", "Giant Boar": "hog", "Wereboar, Boar Form": "hog",
+    "Constrictor Snake": "ball_python", "Giant Constrictor Snake": "anaconda",
+    "Poisonous Snake": "adder", "Venomous Snake": "adder", "Swarm of Poisonous Snakes": "adder",
+    "Swarm of Venomous Snakes": "adder", "Giant Poisonous Snake": "black_mamba",
+    "Giant Venomous Snake": "black_mamba", "Mammoth": "elephant_dire",
+    "Frog": "giant_frog", "Giant Toad": "spiny_frog", "Giant Fire Beetle": "boulder_beetle",
+    "Giant Lizard": "iguana", "Lizard": "giant_newt", "Giant Scorpion": "emperor_scorpion",
+    "Giant Spider": "tarantella", "Giant Wolf Spider": "wolf_spider", "Phase Spider": "orb_spider",
+    "Swarm of Spiders": "spider", "Giant Wasp": "yellow_wasp", "Swarm of Wasps": "yellow_wasp",
+    "Hyena": "jackal", "Giant Hyena": "jackal", "Mastiff": "hound",
+    "Dire Wolf": "wolf", "Winter Wolf": "wolf", "Worg": "wolf", "Werewolf, Wolf Form": "wolf",
+    "Reef Shark": "shark", "Hunter Shark": "shark", "Giant Shark": "shark",
+    "Stirge": "vampire_mosquito", "Kraken": "kraken_head", "Dragon Turtle": "alligator_snapping_turtle",
+    "Purple Worm": "worm",
+    # undead
+    "Zombie": "bog_body", "Ogre Zombie": "zombie_ogre", "Ghast": "necrophage",
+    "Skeleton": "skeleton_humanoid_large", "Warhorse Skeleton": "skeleton_quadruped_large",
+    "Specter": "silent_spectre", "Wraith": "shadow_wraith", "Vampire Spawn": "vampire",
+    "Vampire": "vampire_knight", "Vampire, Vampire Form": "vampire_knight",
+    # oozes, plants
+    "Black Pudding": "death_ooze", "Ochre Jelly": "jelly", "Gray Ooze": "ooze",
+    "Awakened Tree": "treant", "Awakened Shrub": "bush2", "Shrieker": "wandering_mushroom",
+    "Shrieker Fungus": "wandering_mushroom", "Violet Fungus": "deathcap", "Gibbering Mouther": "macabre_mass",
+    # fiends, celestials, elementals, constructs
+    "Imp": "crimson_imp", "Barbed Devil": "red_devil", "Pit Fiend": "brimstone_fiend", "Balor": "balrug",
+    "Deva": "daeva", "Planetar": "angel", "Solar": "seraph", "Efreeti": "efreet",
+    "Stone Golem": "guardian_golem", "Doppelganger": "shapeshifter",
+    "Animated Flying Sword": "spectral_lbl", "Flying Sword": "spectral_lbl",
+    # giants and kin
+    "Troll": "deep_troll", "Oni": "ogre_mage", "Storm Giant": "titan",
+    "Gnoll Warrior": "gnoll", "Gnoll Pack Lord": "gnoll_sergeant", "Kobold Warrior": "kobold",
+    "Goblin Minion": "goblin", "Goblin Warrior": "goblin", "Goblin Boss": "goblin",
+    "Hobgoblin Warrior": "hobgoblin", "Hobgoblin Captain": "hobgoblin",
+    "Orc War Chief": "orc_knight",
+    # monstrosities, dragons
+    "Hydra": "hydra5", "Spirit Naga": "naga_mage", "Guardian Naga": "greater_naga",
+    "Merfolk Skirmisher": "merfolk", "Sphinx of Wonder": "sphinx", "Sphinx of Lore": "sphinx",
+    "Sphinx of Valor": "sphinx", "Androsphinx": "sphinx", "Gynosphinx": "sphinx",
+    # humanoid NPCs
+    "Commoner": "human", "Guard": "vault_guard", "Guard Captain": "vault_warden", "Knight": "vault_sentinel",
+    "Warrior Infantry": "joseph", "Warrior Veteran": "frederick", "Cultist": "necromancer",
+    "Cultist Fanatic": "sigmund", "Mage": "boris", "Archmage": "deep_elf_high_priest",
+    "Priest": "mennas", "Priest Acolyte": "josephine", "Bandit": "maurice", "Bandit Captain": "harold",
+    "Berserker": "rupert", "Gladiator": "norris", "Assassin": "sonja", "Tough": "terence",
+    "Tough Boss": "edmund", "Scout": "deep_elf_master_archer", "Drow": "deep_elf_fighter",
+    "Duergar": "deep_dwarf",
 }
+_DRAGON = {"Red": "golden_dragon", "Gold": "golden_dragon", "Brass": "golden_dragon",
+           "Blue": "storm_dragon", "Bronze": "storm_dragon", "White": "ice_dragon",
+           "Silver": "quicksilver_dragon", "Copper": "quicksilver_dragon",
+           "Black": "shadow_dragon", "Green": "swamp_dragon"}
+for _col, _stem in _DRAGON.items():
+    for _age in ("{} Dragon Wyrmling", "Young {} Dragon", "Adult {} Dragon", "Ancient {} Dragon"):
+        ALIASES_BY_NAME[_age.format(_col)] = _stem
 
 
 def tile_index(root: Path) -> dict[str, Path]:
@@ -103,15 +150,19 @@ def _norm(s: str) -> str:
 
 
 def match(creature: dict, idx: dict[str, Path]):
-    """Return (tile_path, how) or (None, None). 'exact'/'alias' are safe to auto-use;
-    'fuzzy' needs a human look."""
-    slug = creature["slug"]
+    """Return (tile_path, how) or (None, None). 'alias' and 'exact' are safe to auto-use;
+    'fuzzy' is only a suggestion for a human to look at."""
+    alias = ALIASES_BY_NAME.get(creature["name"])
+    if alias and alias in idx:
+        return idx[alias], "alias"
     stem = _norm(creature["name"])
-    if slug in ALIASES and ALIASES[slug] in idx:
-        return idx[ALIASES[slug]], "alias"
     if stem in idx:
         return idx[stem], "exact"
     close = difflib.get_close_matches(stem, list(idx), n=1, cutoff=0.82)
     if close:
         return idx[close[0]], "fuzzy"
     return None, None
+
+
+def bad_aliases(idx):
+    return sorted({v for v in ALIASES_BY_NAME.values() if v not in idx})

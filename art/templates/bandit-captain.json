@@ -1,0 +1,65 @@
+{
+ "slug": "bandit-captain",
+ "name": "Bandit Captain",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/harold.png",
+  "tile": "unique/harold.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 24,
+ "h": 30,
+ "front": [
+  ".........OOOO...........",
+  "........OLLLLO..........",
+  "........OLDDLO..........",
+  ".......OLDDDDLO.........",
+  ".......OLDDDDLO.........",
+  ".......OMLDDLMO.........",
+  "......OLMMLLMMLO........",
+  "......OMMMMMMMMLO.......",
+  "......OMMLLMMMMMO.......",
+  ".....OMDMLLLLMDLO.......",
+  ".....OMLMMLLLMDMLO......",
+  "....OMLMLMLMMDMLMO......",
+  "....OMLDMLMLMDMMLO......",
+  ".OOODLMDMMLMMDMLMO......",
+  "OLLLMMMDMLMLMDMMLO......",
+  "OLMMLMDDMMLMMMDDMO......",
+  "OLMOOOMMMMMMMMDLLO......",
+  ".OO..OMMDDDDDDDLMO......",
+  "......ODDDDDDDDDO.......",
+  "......ODDDDDDDDO...OOOO.",
+  "......ODDDDDDDDO..OOOOO.",
+  "......OMMDDDDMMO.OOOOOOO",
+  "......OMMDDDDMMOOOOOOOOO",
+  "......ODDDDODDDOOOOOOOO.",
+  "......ODDDOODDDOOOOOOO..",
+  "......OMMOOOOMMOOOOOO...",
+  ".....OMMMOO.OMMMOOOO....",
+  "....OMMMOO...OMMMOO.....",
+  "....OOOO......OOOO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "45 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 24,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 156,
+   "L": 53,
+   "M": 102,
+   "D": 81
+  }
+ }
+}

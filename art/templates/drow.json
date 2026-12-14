@@ -1,0 +1,68 @@
+{
+ "slug": "drow",
+ "name": "Drow",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/deep_elf_fighter.png",
+  "tile": "deep_elf_fighter.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 26,
+ "h": 33,
+ "front": [
+  "............OOOOO.........",
+  "...........OLLLLLO........",
+  "..........OLLLLLLLO.......",
+  ".........OOLLLLLLLO.......",
+  "........OLLLDLDDLLLO......",
+  ".........OOLLLLLLLO.......",
+  "..........OLLLLLLLO.......",
+  ".........OOLLLLDLLO.......",
+  ".......OOLLLLDOOLLLOO.....",
+  "......OLLLLLOOOLLLLLLO....",
+  ".....OLLLLDDLOLLLLLLLLO...",
+  ".....OLDDDODLLLLODLLLLO...",
+  "......OLDDDOLLLODDDLDO....",
+  ".....OLLDDDDOLOLLODLLLO...",
+  "....OLLDDOOOLOLOOOODLLLO..",
+  "....OLLDDODDOLODDODDLLO...",
+  "...ODDDDOOMDDDDMDDDDDO....",
+  ".OODDDDO.OMMMMMDDDDDO.....",
+  "ODDDDDO..OMMMMMDDDDDO.....",
+  "ODDDDO..OMMMMOMMDDMOOOOO..",
+  "ODDDO...OMMMMOMMMMMOOOOOO.",
+  ".OOO....OMMMOOOMMMMOOOOOO.",
+  "........OMMMOOOMMMMOOOOOO.",
+  ".......ODDDDOOOODDDDOOOOOO",
+  "........ODDDOOOODDDOOOOOOO",
+  "........ODDDOOOODDDOOOOOO.",
+  ".......OODDDOOOODDDOOOOOO.",
+  ".......ODDDOOOOOODDDOOOO..",
+  "......ODDDDOOOOOODDDDOO...",
+  ".....ODDDDDOOOOOODDDDDO...",
+  ".....ODDDDDO...OODDDDDO...",
+  "......OOOOOO....OOOOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "112 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 237,
+   "L": 111,
+   "M": 42,
+   "D": 136
+  }
+ }
+}

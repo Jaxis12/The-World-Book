@@ -1,0 +1,68 @@
+{
+ "slug": "satyr",
+ "name": "Satyr",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/satyr.png",
+  "tile": "satyr.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 27,
+ "h": 33,
+ "front": [
+  "..........OOOOOOO..........",
+  ".........OMMMMMMMO.........",
+  ".........OMMMMMOOMO...O....",
+  "........OMMMMMOMMMO..OMOOO.",
+  ".........OOMMMMMMO...OMMMO.",
+  ".........OMMMMMOMO..ODMMO..",
+  "..........OMMMMOOOOODLDO...",
+  ".........ODMMMMDDLMMMDO....",
+  "........ODLMLMMDLMMMMO.....",
+  ".......ODMMMDLMLMMMOO......",
+  "........OMMMDDLLMOO........",
+  "...OO..OMMMDDDDLO..........",
+  "..OMMOOMMMODDMLMMO.........",
+  "..OMMLDMMOODMLMMMOOOO......",
+  "..OMMDDOODOMDMMMMMMMMO.....",
+  "...OOOOODOMMMMMMMMMMMO.....",
+  "......ODOLMMMMMMOMMMO......",
+  "......OOLLLMMMMOMMMO.......",
+  "......OLLLMMMMOMMMO........",
+  ".....OLLLOOMMMOMMMO........",
+  ".....OOLODOMMMOOMMMO.......",
+  "....OLDODDOMMODOOMMMO......",
+  "...OLDDDDOMMMODO.OMMOO.....",
+  "..OLLDDDOMMMMODO.OOOOOO....",
+  ".OLLLDDOMMMOODDO.OOOOO.....",
+  "OLLLDDDOMMODDDDO.OOO.......",
+  "OLLLDDOOMMOOODLO...........",
+  "OMLLOO.OMMO..OOO...........",
+  ".OMLO..OMMMO........OOOOOOO",
+  "..OMO..OMMMOOOOOOOOOOOOOO..",
+  "...O...OOMOMOOOOOOOOOO.....",
+  ".......OOOOOOOOOO..........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "64 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 234,
+   "L": 41,
+   "M": 178,
+   "D": 55
+  }
+ }
+}

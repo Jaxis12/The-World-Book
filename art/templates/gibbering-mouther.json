@@ -1,0 +1,60 @@
+{
+ "slug": "gibbering-mouther",
+ "name": "Gibbering Mouther",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/macabre_mass.png",
+  "tile": "undead/macabre_mass.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 19,
+ "h": 25,
+ "front": [
+  "...........O.......",
+  ".......O..OMO......",
+  "......OLO.OLO......",
+  "......OLOODOO......",
+  ".......OLMDOLO.....",
+  ".......OMDLMO......",
+  "......OMDLOO.......",
+  "......OMDMDO.......",
+  "......OMDLMO.......",
+  ".......OMDO........",
+  "......OMLLO........",
+  "......OMLMDO.......",
+  ".....ODMLDMO.......",
+  "....OMDLLDMO.......",
+  "...ODMLDLDLMO......",
+  "...OMDMLLMDMDO.OOO.",
+  "...OMDMLLLMLMMOOOOO",
+  "..OMMLLDLDLDDMOOOOO",
+  ".ODMDMLDMLDLMMMOOO.",
+  ".ODMDMMMLLDLMDMOOO.",
+  ".OODMMMMMMMLMDOOO..",
+  "ODDDDDMDMDMMDMDO...",
+  ".OOOODDDDDDDDDO....",
+  ".....OOOOOOOOO.....",
+  "OOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "18 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 19,
+  "h": 25,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 102,
+   "L": 34,
+   "M": 56,
+   "D": 52
+  }
+ }
+}

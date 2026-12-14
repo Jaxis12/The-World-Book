@@ -1,0 +1,61 @@
+{
+ "slug": "giant-wasp",
+ "name": "Giant Wasp",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/yellow_wasp.png",
+  "tile": "animals/yellow_wasp.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 24,
+ "front": [
+  "OOOOOOOO.........OOOOOO........",
+  ".OLDDDLDOO.....OOLDLLDDOO......",
+  "..OOOLLLLDO...ODLDLDDLLLDOO....",
+  ".....ODDLLLOO.OLDOOOLDLLLLDOO..",
+  "......OMOMMDLODOO...OOOOODLLDOO",
+  ".......O.OMMMMO..........OOOOO.",
+  ".......O.OMMMMMO...............",
+  ".....OOOOMOOMMMMO.OOO..........",
+  ".....OOMMOOOMMMMMOOMMO.........",
+  ".....OOMMOOOMMMMOOOMMOO........",
+  "......OMOMMOMOMO.OMMMOMO.......",
+  "......OO.OO.O.O..OMMOOMO.......",
+  "......OO.OO.O.OO.OMOOMMO.......",
+  ".......O.O..O..O.OOOMMOO.......",
+  "............O..O..OMMOOO.......",
+  "...............O...OOOMO.......",
+  "...............OO...OOMO.......",
+  "................O.....O........",
+  "...........OOOOOOOOOOOO........",
+  ".........OOOOOOOOOOOOOLO.......",
+  ".......OOOOOOOOOOOOOOOLO.......",
+  ".........OOOOOOOOOOOOOOO.......",
+  "...........OOOOOOOOOOO.........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "63 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 31,
+  "h": 24,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 243,
+   "L": 28,
+   "M": 55,
+   "D": 22
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "slug": "archmage",
+ "name": "Archmage",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/deep_elf_high_priest.png",
+  "tile": "deep_elf_high_priest.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 29,
+ "h": 34,
+ "front": [
+  ".........................OO..",
+  "............OOOOO.......OLLO.",
+  ".......OOOOOLLLLLOOOOOOOLLLLO",
+  "......OLDDDLLLLLLLDDDDLOLLLLO",
+  "......OLDDDLLLLLLLDDDDLOOLLO.",
+  "......OLDLLLLLLLLLLDDDLOOLLO.",
+  "......OLDDDLLLLLLLDDDLO.OLLO.",
+  ".......OLDDLLLLLLLDDDLO.OLLO.",
+  ".......OLDDLLLLLLLDDLOO.OLLO.",
+  "......OOLDDLLDDDLLDDLMMOOLLO.",
+  ".....OMMMLDLDDDDLDDLMMMMDLLO.",
+  "...OODMMMMDDDLDLDDMMMMMMDLLDO",
+  "..ODDDMMMMMDLDLDDMMMMMMDDLLLO",
+  ".ODDDDDMMMMMLDDLMMMMMMMDDLLLO",
+  "OLLDDDDMMMMLLDDLMLMMMMMDDLLDO",
+  "OLLDDDDMMMMMLLLLLMMMOMMDDLLDO",
+  ".ODDDDDDMOMMLDDLMMMMOMMDDLLDO",
+  ".ODDDDDDOOMMLDDLMMMMOOMDDLLDO",
+  ".ODDDDDO.OMLLDDLMLMMOOMDDLLDO",
+  ".ODDDDDO.OMMLLLLLMMMOOODDLLDO",
+  "..ODDDDO.OMMLDDLMMMMMOOODLLDO",
+  "..ODDDO..OMMLDDLMMMMMOOOOLLOO",
+  "...OOO..OMMMLDDLMMMMMOOOOLLOO",
+  ".......OOMMLLDDLMLMMMOOOOLLOO",
+  "......OOOMMMLLLLLMMMMOOOOLLOO",
+  "......OOMMMMLDDLMMMMMOOOOLLO.",
+  ".....OOOMMMMLDDLMMMMMOOOOLLO.",
+  ".....OOOMMMMLDDLMMMMMOOOOLLO.",
+  ".....OOOMMMMLDDLMMMMMOOOOLLO.",
+  "......OOOMMMLDDLMMMOOOOOOOO..",
+  ".......OOOMMOOOOMMOOOOOO.....",
+  "........OOOOOOOOOOOOOOO......",
+  "...........OOOOOOOO..........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "79 near-black detail px use the outline colour"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 29,
+  "h": 34,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 238,
+   "L": 191,
+   "M": 169,
+   "D": 158
+  }
+ }
+}

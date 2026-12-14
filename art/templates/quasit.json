@@ -1,0 +1,63 @@
+{
+ "slug": "quasit",
+ "name": "Quasit",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/quasit.png",
+  "tile": "demons/quasit.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 27,
+ "front": [
+  "...O...........O...............",
+  "..OLOO.......OOLO..............",
+  "..ODLMOO..OOOMLDO..............",
+  "...ODLMMOOMMDLDO...............",
+  "....OOOMDMOODDO................",
+  "....OLODLDOLMDO................",
+  "....OODLMDOOOMO................",
+  "....OODMOODMMOOOOO.............",
+  ".....OLODDLDMDMLMDOO...........",
+  ".....OMOOOMDDDDMMMLDO..........",
+  "......OMMDOOOODDDMMLLO.........",
+  "......OOOOO.OODMMOOMLDO........",
+  "......OMMO..ODMDO..OMLO........",
+  ".....OLMO....OODMO.OOLLO.......",
+  ".....OLO....ODDMOOOO.OLO.......",
+  "....OLMO....OOOOOOODOOLMOOO....",
+  "....OLO....ODODDDOOODOLLDDDOO..",
+  "...OLMO...ODOOODDOOOOLLLOODDDO.",
+  "..ODLLO..ODDOOOMDOOOLOMLDOOOOMO",
+  ".OLLLOLO.ODO.OMDOOOOOOLOLOOOOMO",
+  "OLMLOOLO.OMO..OMMOOOOOLOLOOMMO.",
+  "OLOLOOO...OMOOOOMDOOOLOOLOMOO..",
+  ".OLOLO....ODOOOOOODOOOOLODOOO..",
+  "..O.O....OLDMOOOOLDMOOOOODOLLO.",
+  "........OLDLDOOOLDLDOO...ODMMLO",
+  "........OOOOOOOOOOOO......OOOO.",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "117 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 27,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 283,
+   "L": 63,
+   "M": 57,
+   "D": 70
+  }
+ }
+}

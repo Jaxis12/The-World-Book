@@ -1,0 +1,68 @@
+{
+ "slug": "violet-fungus",
+ "name": "Violet Fungus",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/deathcap.png",
+  "tile": "fungi_plants/deathcap.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 25,
+ "h": 33,
+ "front": [
+  "..........OOO............",
+  ".......OOOLLLOOO.........",
+  ".....OODLLLLLLDDO........",
+  "...OODDDDLLLLLLDDO.......",
+  "..ODDDDDDDLLLLLDLLO......",
+  ".ODDDDLLLDDLLLDLLLLO.....",
+  ".ODDDLLLLLDDDDDLLLLLO....",
+  "ODDDDLLLLLDDDDDLLLLLO....",
+  "OLLDDLLLLLDDDDDDLLLLDO...",
+  "OLLLDDLLLLDDLLLDDLLDDO...",
+  ".OLLLDDLLDDLLLLLDDDDDDO..",
+  "..OOLDDDDDDLLLLLLDDDDDO..",
+  "....OODDDDDLLLLLLDDDLLO..",
+  "......ODDDDDLLLLLDDLLLO..",
+  ".......OOMDDDLLLDDLLLO...",
+  ".......OMMMDDDDDDDLLO....",
+  ".....OOMMMMMMMDDLLOO.....",
+  "....OMMMMMMMMOLMMMO......",
+  "...OMMMLLMMMMOMMMMO......",
+  "...OMMMLLMMMMMOMLLO......",
+  "..OLMMMMMMMMMMMMLLMO.....",
+  "..OMMMMMMMMLMMOMMMMMO....",
+  "..OMOMMMLMMMMOOOLMMMO....",
+  "...OOMMMMMMMMOOOMMMMO....",
+  "...OOMMMMMMMMOOOOOMO.....",
+  "...OMOMMMMMMMMOOOOO..OO..",
+  "...OMMOOOMMMMMOOOOOOOOOO.",
+  "..OMMMMOOOOMLLOOOOOOOOOOO",
+  "..OMMLMOOOOMLLMOOOOOOOOOO",
+  ".OMMMMOOOOOMMMMOOOOOOOOOO",
+  "OMMMMOOOO.OMMMMOOOOOOOO..",
+  "OOOOOOOO...OOOOOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "80 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 204,
+   "L": 136,
+   "M": 144,
+   "D": 108
+  }
+ }
+}

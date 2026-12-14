@@ -1,0 +1,63 @@
+{
+ "slug": "goblin-warrior",
+ "name": "Goblin Warrior",
+ "size": "Small",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/goblin.png",
+  "tile": "goblin.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 25,
+ "h": 27,
+ "front": [
+  "...........OOO...........",
+  "..........OLLOO..........",
+  "......O..OLLLLLO..O......",
+  ".....OMOOOLLLLLOOOMO.....",
+  ".....OMMODLLLLMDOMMO.....",
+  ".....OMMDMMLOMMMMDDO.....",
+  "......OMDLDLODLDDDO......",
+  ".......ODDMMMMDDOO.......",
+  ".......OOMDMMDMDOLOO.....",
+  "......OOODLOOLMOLOLOO....",
+  ".....OLOOOLLLLDOOLLLDO...",
+  ".....ODLOOOMMMOLOLODMDO..",
+  "....ODMOLOOOOOLOLLMDMMO..",
+  ".OOODMMDOLOLOLOLODOODMDO.",
+  "OLLMMMDOOMLOLOLOOO.ODMDO.",
+  "OMDMDDO.OMMOOOOMMO..OMDMO",
+  "OLDMOO..OLMMMMMMLLO.OLMDO",
+  ".OOO...OOLLLLLLLLOO.OLMLO",
+  ".......OLLLOLOLOOOO.OOOO.",
+  ".......OLOLOLOODODOOO....",
+  ".......ODLMDOODDDDOOOOOO.",
+  ".......OMMMDOOODMDOOOOOOO",
+  "........OMDOOOOMMOOOOOOOO",
+  ".......OMMMOOOOMDDOOOOOO.",
+  "......OLMLDO..ODLDLOOO...",
+  "......OOOOO....OOOOO.....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "95 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 27,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 221,
+   "L": 77,
+   "M": 71,
+   "D": 57
+  }
+ }
+}

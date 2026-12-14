@@ -1,0 +1,61 @@
+{
+ "slug": "gray-ooze",
+ "name": "Gray Ooze",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/ooze.png",
+  "tile": "amorphous/ooze.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 25,
+ "front": [
+  "................OOO.............",
+  "...............OLLMO............",
+  "..............OLLLLMO...........",
+  "......OOO.....OMLLMDO...........",
+  ".....OLLMO.....OMMMDDO..........",
+  ".....OLLMO......OOMDDO..........",
+  ".....ODMDO..O.....ODDOO.........",
+  "......OLMO.OMO.....OMOO....OO...",
+  "......ODOO.OMLO....OLDO...OMLO..",
+  ".....ODOOO.OMMDO...OMOO..OMLLO..",
+  "....ODOOO...ODMO..OODDO..ODMMO..",
+  "...ODOOO....OMLOOOOLDOO..OODO...",
+  "...OLDOOOO.OODMOOOMLMO..OOOO....",
+  "...OLMMOOOOOMMOOOMMDOOOOMOO.....",
+  "....OMLDOOOOMODOLMOODOOMDOOO.OO.",
+  ".....OLDDOODODOLMOOODLODODOOOOOO",
+  "...OOODMODOOOLMMMDDMDDODOODOOOO.",
+  ".OOOOMODDMOOODLMDMMMDDMMOODOOOOO",
+  "OODODLDODLMMOMODMMLMDMLOODMDDMMO",
+  "OMDDODLDOMLMMOMDOMDMLMDMMLMMMLOO",
+  ".OMLLMMLLMDDDMMDODODMMLLMMLLOOO.",
+  "..OOOOODMLLLLLLMMLMLLLLLLDOO....",
+  ".......OOOODLLLLLLLDOOOOOO......",
+  "...........OOOOOOOOO............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "92 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 25,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 252,
+   "L": 67,
+   "M": 89,
+   "D": 76
+  }
+ }
+}

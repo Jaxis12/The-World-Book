@@ -1,0 +1,67 @@
+{
+ "slug": "flesh-golem",
+ "name": "Flesh Golem",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/flesh_golem.png",
+  "tile": "nonliving/flesh_golem.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  "...............OOOO............",
+  "..............OMMMLO...........",
+  "..............OLLLLO...........",
+  "......OOOO....OMMLMO.....OO....",
+  ".....ODMMLO.OODDDMMMO..OOLMO...",
+  ".....ODLMMMOMDDDDDDMMOODMMMMO..",
+  ".....OMMLMMDDMDDDDDDMDDDMLMDO..",
+  "....ODMMMLMMDLLDDDDLLDDDLMLDO..",
+  "....OMMLLMMDDMMMMLMLDDDDMLLMO..",
+  "....OMMLLMMDMLLMLMMMDDDDMLLLO..",
+  "....OLLLLMODMMMLLLLMDDDDLLMO...",
+  "....OMLLLO.ODDMMLMMMDOOOMMLO...",
+  "....OMLMO..ODDDDDDDDO...OMMLO..",
+  "...OMMLMO...ODDDDDDO.....OMLO..",
+  "...OMLMO....ODDDDDDO.....OMLMO.",
+  "..OLLLDO.....ODDDDO......OMLLO.",
+  "..ODMLLO...OODDDDDO......OLLMMO",
+  ".ODMMLMDOOOMDDDDDDMO....ODLLLMO",
+  "OODMLLMDODDLDDODDMLMO..ODMMLLMO",
+  "ODDLMLMDDMDDDOODDLMLDO.ODMLLLLO",
+  "ODDMLLDDDMMDOOODDMLDDO.ODMLMLMO",
+  ".ODMLMLDDDDDOOODDDDLLDODDMMMLMO",
+  ".ODMLLMMDDDOOOOODDMLLMDDDLLMLMO",
+  ".ODMMLLMDDDOOOOODDMLLMDDDMMLLLO",
+  ".OMDDMLMDDDOOOOODDDLLMDDDMLLMLO",
+  ".ODLMMMLDDDOOOOODDMMLDDODMMDLO.",
+  "..OMMLMMLDOOO.OODDMLDDDOODDOOO.",
+  "..OOMLLDDDO....ODDDMDDDOOOO....",
+  "....ODDDDO......ODMDLMOO.......",
+  ".....OOOO.......ODDDLO.........",
+  "................OOOOOO.........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "36 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (84% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 207,
+   "L": 121,
+   "M": 154,
+   "D": 202
+  }
+ }
+}

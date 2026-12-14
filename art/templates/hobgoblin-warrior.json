@@ -1,0 +1,67 @@
+{
+ "slug": "hobgoblin-warrior",
+ "name": "Hobgoblin Warrior",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/hobgoblin.png",
+  "tile": "hobgoblin.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 30,
+ "h": 32,
+ "front": [
+  ".............OOO..............",
+  "............OLLLO.............",
+  "...........OLLLLOO............",
+  ".........OOOLLLOOLOO..........",
+  "........OMMDOLODDMMMO.........",
+  ".........OMLDODLMMMO..........",
+  "..........OMDMDMMDO...........",
+  "..........OMMMMMMMO...........",
+  "..........OMLOOLMDOO..........",
+  "...........OLLLLDOLOOO........",
+  ".........OOOMMMMOLLLLOO.......",
+  "........OLLOOOODMOLLOMDO......",
+  "........OOLOLDMMMDLOMMMDO.....",
+  ".......ODMMLOOMMMMOMDDMMDO....",
+  ".OOO..ODMMDDOLLMMMMOOODMMO....",
+  "OMMMOOMMMDOMDLLODMDO..ODMDO...",
+  "OMMMDMMDDOOMMDDOLMDO...ODMO...",
+  "OMMDMDDOO.OLMMMDLODO..OMDMO...",
+  ".OOOOOO...OOLLLLLOLO..OMMMO...",
+  "..........OLOLLOLLOOO.OMDMO...",
+  "..........OOOOLLLLLLO..OOO....",
+  ".........OLLOOLOLLLLOO........",
+  ".........OLLLOOOOOLLLO...OOOO.",
+  ".........OLLLO...OLLOOOOOOOOOO",
+  "........OOLLOO...OLLLOOOOOOOOO",
+  "........OLLOO..OOOOOOOOOOOOOOO",
+  "........ODOOOOOOOOOOODOOOOOOO.",
+  "........OMDMOOOOOOODMDOOOOOO..",
+  ".......OMMMDOOOOOOOMMMDOOO....",
+  "......OLMLDDOOO...ODLDLO......",
+  ".......OOOOO.......OOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "109 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 30,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 271,
+   "L": 86,
+   "M": 92,
+   "D": 54
+  }
+ }
+}

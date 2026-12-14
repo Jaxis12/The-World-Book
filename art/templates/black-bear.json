@@ -1,0 +1,58 @@
+{
+ "slug": "black-bear",
+ "name": "Black Bear",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/black_bear.png",
+  "tile": "animals/black_bear.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 29,
+ "h": 23,
+ "front": [
+  "........OOOO.................",
+  "......OOMMMLOOOOOO...........",
+  ".....OMDMDMDMMLMMLOOO........",
+  "....OMMMMDDMMDMDMMMMMO.......",
+  "...ODOODDOOLDDMLMDDMLMO......",
+  "...ODODOODOMMMDDMDMDMLMO.....",
+  "..ODODDDMOODMMMDDMMDDMMO.....",
+  "..OOOOMOOOOOMMMMMLMDMDMMO....",
+  "..OOLODOLOOODMMDODMMMLMMO....",
+  ".OOOODMOOOOODMDODODDDDMMMO...",
+  ".OOOODMDOOOODDOODOODOMDDMO...",
+  ".OOOOMMOOOODDOOOOODODOOOMO...",
+  ".OOOOOOOOODOOOOOOOODOODOOMO..",
+  ".OOOODMOOOOOOOOOOOODDOODDMO..",
+  ".OOOOOOOOOODOOOOOOOOOOODDMO..",
+  ".OOODOO.OOOOOOOOOOOOOOODODO..",
+  ".OODDO..OOOOOOOOOOOO.OODOO...",
+  ".OODDO..OODOOOOOOOOOOOOOOOOO.",
+  "OOOODO.OOODOOOOOOOOOOOOOOOOOO",
+  "OOOOOOOOODDOOOOOOOOOOOOOOOOOO",
+  "OMOLOOOOMDLOOOMOOOOOMOOOOOOO.",
+  ".OOOOO..OOOO..OOOO..OOOOOO...",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "224 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 29,
+  "h": 23,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 346,
+   "L": 13,
+   "M": 77,
+   "D": 81
+  }
+ }
+}

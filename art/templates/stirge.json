@@ -1,0 +1,70 @@
+{
+ "slug": "stirge",
+ "name": "Stirge",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/vampire_mosquito.png",
+  "tile": "animals/vampire_mosquito.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 33,
+ "front": [
+  ".OO.....................OOOOO..",
+  "OLLO.................OOOLLLLLO.",
+  "OMLLO...............OLLLLLLLMO.",
+  ".OLLMO............OOMLLLLLLMO..",
+  ".OLLLLOO.........OLLLLLLLMOO...",
+  "..OMLLLLO.......OLLLLLMLMO.....",
+  "...OLMLLMOO....OMLLLMMMOO......",
+  "....OOMLLLMO.OOLLLLLLMO........",
+  ".....OOOMLLMOLLLLLMMOO.........",
+  "...O.O..OOMMOLLMOOOO...........",
+  "..OLOMO.OLMMMMOOMMOOO..........",
+  "...OLOLOLOLMMMOMMMOMMO.........",
+  "..OLOMOOOMOLMOODDDMMMOO........",
+  "...OLOLOMOLOOOMMDDDDDMMO.......",
+  "....OOOOOLOLOOOMMMDDDMOOO......",
+  "....OODMODDOOOOMMDMDDDMMO......",
+  "....ODDODDDDOOOOMDMDDDDMOO.....",
+  "....ODDMDDDDOOOOMMDMDDDMMMO....",
+  ".....ODOMDDOOOOOOMODMDDDMOO....",
+  "......ODOOOOOOOOOMODMDDDMOOO...",
+  "......ODOOOOOOOOOMMODMDDMMMMO..",
+  ".....ODOOOOOOOOMMOMOODMDDDMMO..",
+  ".....ODOOOOOOOMOOOOO.OMOOOOO...",
+  "....ODO..OOOMMOO.OOO..OMO......",
+  "....ODO..OOMOOOO..OMO..OOO.....",
+  "...ODO....OO..O..OMO....OOOO...",
+  "...ODO....OO..O..OO.......OOOO.",
+  "..ODO.....O.....OO..........OOO",
+  "...O......OOOOOOO..............",
+  ".......OOOOOOOOOOOOOOO.........",
+  "....OOOOOOOOOOOOOOOOOOOOOO.....",
+  "........OOOOOOOOOOOOOOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 6 px of tiny detached specks",
+   "132 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 343,
+   "L": 82,
+   "M": 99,
+   "D": 66
+  }
+ }
+}

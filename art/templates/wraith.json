@@ -1,0 +1,65 @@
+{
+ "slug": "wraith",
+ "name": "Wraith",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/shadow_wraith.png",
+  "tile": "undead/shadow_wraith.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 28,
+ "h": 30,
+ "front": [
+  "...........O................",
+  "...........O................",
+  "...........OO.O.........O...",
+  "..........OMMOO...O.....OO..",
+  "..O.......OLLLDO..O......O..",
+  "..O.......OLLLLDOOO.....ODO.",
+  "..OO......OLLLLDDO.....OLLDO",
+  ".OLLO.....OLLLDDDMO...OLLMLO",
+  ".OLDLO...OMMDLLDDDMO..OLMOOO",
+  "OLOOLDO..ODLLLLLLLMMOOLDO...",
+  ".O..OLO.ODLDMMLDDLLMMLDO....",
+  "....OLLODDLMLLLLDDLLLDDO....",
+  "....OOMLLLLMMMLDMMMLDDO.....",
+  "......OOMMMDLLLLDMMMDO......",
+  "........OMMMMMLDMMMDDO......",
+  "........ODMMMLLLLDDDO.......",
+  ".........OMDLDLLMLMDO.......",
+  ".........ODMMLLLLMMO........",
+  "..........OMMMDLLMMO........",
+  "..........OMDMLLLLDO........",
+  "...........ODMMMLDMO........",
+  "...........OOMDLLLDO........",
+  ".............OMDLDDMO.......",
+  "..............OLLDMMO.......",
+  "..............OLDDMO........",
+  ".............OLLMMOO........",
+  "............OLOOOO..........",
+  "............OO..............",
+  "............O...............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 11 px of tiny detached specks"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 28,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 128,
+   "L": 92,
+   "M": 65,
+   "D": 58
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "slug": "reef-shark",
+ "name": "Reef Shark",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/shark.png",
+  "tile": "aquatic/shark.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 33,
+ "front": [
+  "................OO.............",
+  "...............ODO.............",
+  "..............ODDO.............",
+  ".............ODDDOO............",
+  "............ODDDDDO..O.........",
+  "...........ODODDDDDOODO........",
+  "..........ODDDDDDDDDDMDO.......",
+  "........OODDDDDDDDDDMMDDO......",
+  ".....OOODDDDDDDDDDDMMMDDDO.....",
+  "...OODDDDDDDDDDDDDMMMMDDDDO....",
+  "..ODDLDDDMDDDDDDDMMMMDDDDDO....",
+  ".ODDDMMMMMMMDDDDMMMMMDDDDDDO...",
+  "ODDMMLLDDMMMDDDDMMMMDDDDDDDO...",
+  "ODMLLLDLLLMLMMMMMMMMMLLDDDDO...",
+  ".OOLLDLLLLMLLMMMLLLLLLLLDDDDO..",
+  "...OOLLLLDLLLLLLLLLLLLLLLDDDO..",
+  ".....OLLDLLLLLLLLLLDDDLLLDDDO..",
+  "......OOOODDDDDDDDDOOODLLLDDO..",
+  "..........ODMMMMMDO...ODLLDDDO.",
+  "...........OMMMMMDO...ODLLDDDO.",
+  "...........OMMMMDO....ODLLLDDO.",
+  "...........OMMMMDO.....ODLLDDO.",
+  "............OMMDO......ODLLDDO.",
+  "............OMMDO......ODLMDDO.",
+  "............OMMDO.OOOOODDLDDDO.",
+  ".............OMDOODDDDDDLLDDDO.",
+  "...........OOOOODDDDDDDDLLDDO..",
+  ".........OOOOOODDDDDDDDDDLMDO..",
+  ".......OOOOOOOOODDDDDDDDDLLDO..",
+  "......OOOOOOOOOOODOOOODDDLDDDO.",
+  ".......OOOOOOOOOOOOO..ODODDDDDO",
+  "..........OOOOOO.......OOOOOOOO",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "36 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 189,
+   "L": 86,
+   "M": 78,
+   "D": 238
+  }
+ }
+}

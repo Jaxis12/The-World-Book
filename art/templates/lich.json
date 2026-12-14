@@ -1,0 +1,69 @@
+{
+ "slug": "lich",
+ "name": "Lich",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/lich.png",
+  "tile": "undead/lich.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 29,
+ "h": 33,
+ "front": [
+  "..............OOOO...........",
+  ".OOOO........ODDDOO..........",
+  "OLLLDO.......OMDODO..........",
+  ".OLOMO......OMMLMOO..........",
+  "OLOMDO......OOLOODO..........",
+  "OLMLDO......OMOLDOOO.........",
+  "ODLDO.......OMDMMOOO.........",
+  ".OMOO......OOOMMDOOOOO.......",
+  "..OMO.....OODOOOOODOODO......",
+  "..OMO....OOOMOOOOODODOOO.....",
+  "..OMO...ODOOOMOMMDOODOOOO....",
+  "..OLO..OODOOMDODOOODOOODDO...",
+  "..OLOOODODOOOMOMMMDOOODDOOO..",
+  ".OMDOODDODOODODOOOODOODOOOOO.",
+  ".ODLOODDODOOODDMMDDO.ODODOOO.",
+  "..OLOODDOOOOOODDODOO.OOOMMOO.",
+  "..OLOODDOOOOOODDODOOOOOODMOOO",
+  "..OMOODOOOOOODODODOOO.OOOOOOO",
+  "..OMOODOOOOOODODODDOO.OOOOOO.",
+  "..OMOOOOOO.OODODODDOO.OOOOO..",
+  "...OMOOOOO.OODODDODOO.OOOOO..",
+  "...OMOOOOO.OODODDODOO..OO....",
+  "...OMOOOOO.OOODODODOO........",
+  "...OMOOOO..OOODODODDOO.......",
+  "...OMO.....OOODODDODOOOOOOO..",
+  "...OMO.....OOODODDODDOOOOOOO.",
+  "...OMO....OOODOODDODDOOOOOOO.",
+  "....OMO..OOOODOODDOODOOOOOO..",
+  "....OMO.OO.OOOOOOOOOOOOOOOO..",
+  "....OMOOO..OMDOOOOOMOOOOOO...",
+  "....OMOO..OMDOOOOOODMMOOO....",
+  ".....O....OOOOOO..OOOOOO.....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "263 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 29,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 453,
+   "L": 16,
+   "M": 51,
+   "D": 111
+  }
+ }
+}

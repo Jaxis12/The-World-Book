@@ -1,0 +1,64 @@
+{
+ "slug": "duergar",
+ "name": "Duergar",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/deep_dwarf.png",
+  "tile": "deep_dwarf.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 24,
+ "h": 28,
+ "front": [
+  "..........OOOOOO........",
+  ".........OLLLLLLO.......",
+  "........OMLLLMLLLO......",
+  "........OMMLMMMLLO......",
+  "........OLDLDLLLLO......",
+  "........OMMMMMLLMO......",
+  "........OMLLLMMMMO......",
+  ".......OMMMMMMMMLOO.....",
+  "......OODMMMMMMMDLDO....",
+  "....OOLLLDMMMMLMLLLDO...",
+  "...ODLLLDLMLMLDLDLLLDO..",
+  "..ODLLLDLDLDLLLDLDDDLDO.",
+  ".OLLLLDOODDLDLDLDDDLLLDO",
+  "OLLLLOO.ODDMMMDDDDOOLLLO",
+  "OLLLO...OLDMMMDDDOOOLLLO",
+  "OLLLO....OLDLDLDLDOOLLLO",
+  ".OOO....OLDLDLDLDDO.OOO.",
+  "........ODLDLDDDDDO.....",
+  ".......ODDDDDDDDDDO.....",
+  ".......ODDDDOODDDDOOOO..",
+  "......ODDDDO..ODDDOOOOO.",
+  "......ODDDDO..ODDDDOOOO.",
+  ".......ODDOOOOOODDDOOOO.",
+  ".......ODDDOOOOODDDDOO..",
+  "......OOODDOOOOOODDDO...",
+  ".....ODDDDDOOOOODDDDO...",
+  "......OOOOOOO.OOOOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "39 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 24,
+  "h": 28,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 162,
+   "L": 95,
+   "M": 46,
+   "D": 115
+  }
+ }
+}

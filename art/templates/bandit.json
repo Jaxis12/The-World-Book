@@ -1,0 +1,67 @@
+{
+ "slug": "bandit",
+ "name": "Bandit",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/maurice.png",
+  "tile": "unique/maurice.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 31,
+ "front": [
+  "..........OOOOOOOO.............",
+  ".........OMMMMMMOOO............",
+  "OO......OMMMMMOOOOO............",
+  "OLO....OMMOOOMOOOO.............",
+  "OLO.....OLLLLOMODDOO...........",
+  "OLLO....OLDDLLOODDDO...........",
+  ".OLLO.OOLLLLLOOMDDDDOO.........",
+  ".OLLLOO.OOLLOOMOMDDMODOO.......",
+  "..OLDDO...OOMMOMOMOOMMDDO......",
+  "..ODDLLOOOOOMOMMMOMOOMMDDO.....",
+  "..OOLLLOMOMMMOMOMMOOOOOODDO....",
+  "...OLLDOOOOMOOMMMOOOOOOODDO....",
+  "....OODOOOOO.OMMMMMMOOMMODDO...",
+  "......OOMMMMOMOMMMMMOMMMODDO...",
+  ".......OMMMMMMMOMOOOOOLMODDDO..",
+  ".......OMMMMMMMMOOOOOLLLODDDO..",
+  "........OMMOMMMMMMMOOLLLODDDO..",
+  ".......OMMMOOMMMMMMMODOODDDDDO.",
+  "........OMMOOOOOMMMMODDDDDDDDOO",
+  "........OMMMO.ODOMMMODDDDDDDDOO",
+  ".......OMMMMO.ODOMMMOODDDDDDDOO",
+  "......OMMMOOOODDOMMMMMODDDDDDDO",
+  "......OMMO..ODDDDOMMMMMODDDDDDO",
+  "......OMO...OOOODDOMMMMOODDDDDO",
+  ".......O..OOOOOOOOOOMMMMOODDDDO",
+  ".......OOOOOOOOOOOOOOMMMMOOODDO",
+  ".......OOOO.......OOOMMMMOOOOO.",
+  "....................OMMMOOOO...",
+  "...................OMMMOO......",
+  "...................OOOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "132 near-black detail px use the outline colour",
+   "bridged 4 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 295,
+   "L": 38,
+   "M": 157,
+   "D": 104
+  }
+ }
+}

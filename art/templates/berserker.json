@@ -1,0 +1,68 @@
+{
+ "slug": "berserker",
+ "name": "Berserker",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/rupert.png",
+  "tile": "unique/rupert.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 26,
+ "h": 33,
+ "front": [
+  "...........O..............",
+  "........O.OOOOOO..........",
+  ".......OOOOOOOOOOO........",
+  "........OOOOLOOOOOO.......",
+  ".......OOOOLLLOOOO........",
+  "......OOOOLDLDLOOOO.......",
+  ".......OOOLLLLLOOO........",
+  "........OOLLOLLOO.........",
+  ".......OOOOLOLLOOO........",
+  "......OLMLLLLLLLLLOO......",
+  "......OLMMLLLLLLLLLLO.....",
+  ".....OLLLMMLLLLLLLLLLO....",
+  "....OLLLLLMMLLLLLOLLLLO...",
+  "....OLLLOLLMMLLLO.OLLLLO..",
+  "....OMLLOLLLMMLLO..OLLMMO.",
+  ".OOOMMLLOLLLLMMLO...OMMMO.",
+  "OLLLLMMOOLMMMLMMO....OMLLO",
+  "OLLLLOO.OMMMMMLMMO....OLLO",
+  "OLLOO...ODMMMDDDO.....OLLO",
+  ".OO....ODDDMDDDDO......OO.",
+  ".......ODDDDDDDDDO........",
+  "......OLLDDDDDDLLO........",
+  "......OLLLDDDDLLLO........",
+  "......OLLLDDDDLLLO........",
+  "......OLLLODDOLLLO.OOO....",
+  "......OLLLOOOOLLLLOOOOO...",
+  "......OLLLOOOOLLLLOOOOO...",
+  ".......OLLOOOOOLLLOOOOO...",
+  "......OOLLOOOOOOLLOOOO....",
+  ".....OLLLLOOO.OOLLLOO.....",
+  "....OLLLLLOO..OLLLLO......",
+  ".....OOOOOO....OOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "85 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 224,
+   "L": 175,
+   "M": 40,
+   "D": 38
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "slug": "bat",
+ "name": "Bat",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/bat.png",
+  "tile": "animals/bat.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 32,
+ "front": [
+  ".OOOO......................OOOO.",
+  "OLLLMO....................OMLLLO",
+  ".OLLLMO..................OMLLLO.",
+  "..OMLLDO................ODLLMO..",
+  "...OMMLMO..............OMLMMO...",
+  "...OMLLLDO............ODLLLMO...",
+  "...OLLLLMO....O.O.....OMLLLLO...",
+  "..OOOOOOOO...OO.OO....OOOOOOOO..",
+  "...OLLLLMOO.OMO.OMO..OOLLLLLO...",
+  "...OMMMLLDO.OLOOOLO..ODLLMMMO...",
+  "....OMLLODO.OLMMMLO.ODDOLLMO....",
+  "....OLLOMMOOMLLMLLMOODMMOLLO....",
+  "...ODLOMLLDOMOMMMOMODMLLMOLDO...",
+  "...ODOMLLLOOLMOMOMLOOLLLLMODO...",
+  "..OOODLLLLMOLOLOLOLOMLLLLMDOOO..",
+  "....OOMLMMDOMMOOOMMODDMLMOO.....",
+  ".....OMMDOODDMOOOMDOODDMO.......",
+  ".....ODDOOODMMLMLMMOOODDO.......",
+  "......ODOOOODMOMOMDOOODO........",
+  "......ODOOOODMLLLMDOOODO........",
+  ".......OO..ODODMDODO.OO.........",
+  ".......O....OOOOOOO...O.........",
+  "............ODOOODO.............",
+  ".............OOOOO..............",
+  "...............O................",
+  "................................",
+  "............OOOOOOO.............",
+  ".......OOOOOOOOOOOOOOOOOO.......",
+  "........OOOOOOOOOOOOOOOO........",
+  "...........OOOOOOOOOO...........",
+  "..............OOOOO.............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "107 near-black detail px use the outline colour",
+   "WARNING: art is in 2 separate pieces; connect them before printing"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 32,
+  "pieces": 2,
+  "too_wide": false,
+  "counts": {
+   "O": 280,
+   "L": 95,
+   "M": 78,
+   "D": 46
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "slug": "vampire-bat-form",
+ "name": "Vampire, Bat Form",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/megabat.png",
+  "tile": "vault/megabat.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 32,
+ "front": [
+  ".OOOOO....................OOOOO.",
+  "OLLLDOO..................OODLLLO",
+  "OLLLLDOO................OODLLLLO",
+  ".OLLLLDOO..............OODLLLLO.",
+  ".ODLLLLDOO....O.O.....OODLLLLDO.",
+  "..ODDLLLOO...OO.OO....OOLLLDDO..",
+  "..ODLLLLOO.OODO.ODOO..OOLLLLDO..",
+  "..OLLLLLOO.OLLOOOLLO..OLLLLLLO..",
+  ".OOOOOOOOOOOLLDDDLLO.OOOOOOOOOO.",
+  "..OLLLDLLOODLLLDLLLDOOOLLDLLLO..",
+  "..ODDDLLOOODDODMDODDOOOOLLDDDO..",
+  "...ODLLOOOOLDDODODDLOOLDOLLDO...",
+  "...OLLODDOOLDOLOLODLOOODDOLLO...",
+  "..OOLODLLOODDDOOODDDOODLLDOLOO..",
+  "..OOODLLLOOODDOOODDOOOLLLLDOOO..",
+  ".OOOOLLLLDODDDLMLDDDODLLLLDOOOO.",
+  "...OODLDDOOODDODODDOOOODLDOO....",
+  "....ODDOOOOODDLLLDDOOOOODO......",
+  "....OOOOOODODDDDDDDODOOOOO......",
+  ".....OOOOODOODODODOODOOOO.......",
+  ".....OOOOOOOOOODOOOOOOOOO.......",
+  "......OO...OOOOOOOOO..OO........",
+  "......O....OOOOOOOOO...O........",
+  "............OOOOOOO.............",
+  "...............O................",
+  "................................",
+  "...........OOOOOOOOO............",
+  ".....OOOOOOOOOOOOOOOOOOOOOO.....",
+  "......OOOOOOOOOOOOOOOOOOOO......",
+  ".........OOOOOOOOOOOOOO.........",
+  "............OOOOOOOO............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "195 near-black detail px use the outline colour",
+   "WARNING: art is in 2 separate pieces; connect them before printing"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 32,
+  "pieces": 2,
+  "too_wide": false,
+  "counts": {
+   "O": 378,
+   "L": 126,
+   "M": 2,
+   "D": 108
+  }
+ }
+}

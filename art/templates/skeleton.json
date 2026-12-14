@@ -1,0 +1,69 @@
+{
+ "slug": "skeleton",
+ "name": "Skeleton",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/skeleton_humanoid_large.png",
+  "tile": "undead/skeletons/skeleton_humanoid_large.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 33,
+ "front": [
+  ".............OOOOO.............",
+  "............ODLDDDO............",
+  "...........ODLLLDDDO........O..",
+  "...........OLLLLDDDO.......OLO.",
+  "..........OLDOLDOLDO......OLOLO",
+  "..........ODOMLOMLDO......OLDO.",
+  "..........ODLLDLLDDO.....OLOLLO",
+  "...........ODLLDDDO.....OLOLOO.",
+  "...........ODDDDDOOO.OOOLOLO...",
+  "............OODOODOLODLLOLO....",
+  ".......O.OOODDDDDLLLDLDDLO.....",
+  "......OLODLLDLLLDOOOOOOOO......",
+  ".....OLDDLDOLOODDLLLO..........",
+  ".....OLOLOOOLLLLDOOO...........",
+  "....OLOLO..ODOODOLLLO..........",
+  ".OOOLOLO...OLLLLOOOO...........",
+  "OLLLODO.....OOOLLLO............",
+  "ODDDLO......OODDOO.............",
+  "OLLLO......ODDOODDOO...........",
+  ".OOO......OOLODOODODO..........",
+  ".........ODOOLLLLOLLO..........",
+  "........OLLLOOOOO.OLLO...OOOO..",
+  ".......OLDOO.......OLLOOOOOOO..",
+  "......OLDO........OOOLOOOOOO...",
+  ".....OLDO........OOOOLLOOOOOOO.",
+  "....ODLOLO.....OOO.OLOLDOOOOOO.",
+  ".....OOLOLO..OOO.OOLOLLOOOOOO..",
+  ".......OLOLOOO...OLOLOOOOOO....",
+  "........OLLOO...OLOLOOOOOO.....",
+  ".......OLLOO....OLLOOOOO.......",
+  "......OLLO.......OLLLO.........",
+  ".......OO.........OOO..........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "91 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 286,
+   "L": 124,
+   "M": 2,
+   "D": 71
+  }
+ }
+}

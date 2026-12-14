@@ -1,0 +1,68 @@
+{
+ "slug": "sphinx-of-wonder",
+ "name": "Sphinx of Wonder",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/sphinx.png",
+  "tile": "sphinx.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  ".....OOOOOO..........OO.........",
+  "...OOOOODOOO.......OODDO........",
+  "..ODOODDDDOOO.....ODDOOOO.......",
+  ".ODOODDDOOOOLO...ODOOOOOOO......",
+  ".OLOODDDOOOLDO...OOOOOOOOOO.....",
+  ".OLODLDLDDDOO...ODOOOOOOOOO.....",
+  ".ODDDLDDDDLOLO..ODOOOODOOOOO....",
+  ".ODDDDLDDLDDDO.ODDODOOOODOOOO...",
+  "ODOLDDLDLDDDDLOODDODOOOODOOOO...",
+  "OOOOLDDDMDDLDOODDDOOOOOOOOOOO...",
+  "OOODDMMMMDLDDODDDDOOODOOOOOOOO..",
+  "OLOODMMMMMDDODDDDDOOODOOOOODOO..",
+  "OOLDDMMMMLDODDDDDDOODOOOOOODOO..",
+  "OOOODOMMMDOODDDDDDOODOOODOODOOO.",
+  "ODOOOMMMMMOODDDDDDOOOOOODOOOOOO.",
+  "OOOOOMMMMMMDDDDDDLOOOOOOOODOOOO.",
+  "OOOOMMMMMMDDDDDDLDOOODDOOODDOOOO",
+  "ODOOMMMMMMDDLLDDDDLOODDOOOOLDOOO",
+  "OOOOMMMMMMDLLLLDDDLOOODDOODLDOO.",
+  ".OOOMMMMMDDLLLLDLLLLOOODOODLLDO.",
+  ".OODOMMMDDLLLLLDDLLLLOODDOOLLLO.",
+  "..ODODMMDDLLLLLDDLLLLDODLOOOLLO.",
+  "..OLDDDDDDDLLLDDDDLDDLLLLOOOLLO.",
+  "...OLDDDDDDLLLDDOOOODLLLLDOOLLO.",
+  "...OLLDOOODLLDOO..OOOLLLLDOOLO..",
+  "....OLDO..OLLDO...OOOOOLLDOLLO..",
+  "....OLLO..OLLDO..OOOOODLLOOLOO..",
+  "...OLLDOOOLLLOOOOOOOOOLLLOOOOOO.",
+  "..OLLLDOOOLLDOOOOOOOOOLLLOOOOOOO",
+  ".OLLLDDOOLLLDOOOOOOOOLLLDOOOOOOO",
+  ".OLDLOOOOLDLOOOOOOOOLLLDOOOOOOO.",
+  "..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "310 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 473,
+   "L": 143,
+   "M": 56,
+   "D": 217
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "slug": "giant-wolf-spider",
+ "name": "Giant Wolf Spider",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/wolf_spider.png",
+  "tile": "animals/wolf_spider.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "........................OOOO....",
+  ".......................OODDDO...",
+  ".....................OOMMMMDDO..",
+  ".........O..OO......ODMMMDMMDDO.",
+  "........ODOOMMOO...ODMMDDDMMDDO.",
+  ".......ODMMOMDDDO.ODMMDDDMMDDDO.",
+  "....OOOOOMDDOODMOODMMMDDMMMDDOO.",
+  "..OOMDMMOODMDOOOMMMMMDDMMMDDOO..",
+  ".ODDMDMDDOODOOMMMMMMMDMMMMDDOOO.",
+  "ODDOOOODDDOOOMMDDDDMMMDDDDDOOOOO",
+  ".OO...OODMOOMMDDDMMMDMDDDDOOOOOO",
+  "....OOO.ODODMDDDMMMDDMMDDOOOOOOO",
+  "...ODMMOOOOMDDDMMDDDDMDDOOOOOOOO",
+  "..OMDMDDOODMDDMMDDDDDMDOOOOOOOO.",
+  "..OMDOODMOMDDMMDDDDDMMDMOMMOOOO.",
+  ".OMDO..ODOMDMMDDDDDMMMODDMDDOO..",
+  "ODDO..OOOLDLDDDDDDMMMOOOOODMMO..",
+  "ODO..OMMMMDDLDDMMMMOOMDDDOOMMO..",
+  "OMO..OMMDODDDMMMMMOOOODMMOOODO..",
+  ".O...OMOO.ODLDDOOOOMDOOMDOOOMMO.",
+  "......O...ODDDOMDOOOMMOODDOODDO.",
+  "..........OMDDOOMMOOMMOOMMOOODDO",
+  "..........OMMDOOMMOOODMOODDOOODO",
+  ".........OMMMOODDDOOOMMOOMMO..O.",
+  "..........OOO.OMMOOOODDOODDO....",
+  "..............ODDOOOODMOOODDO...",
+  ".............OMMO...OODO..ODO...",
+  ".............ODDO...ODDO...O....",
+  "............ODDO....ODDO........",
+  "...........ODDO.....ODO.........",
+  "...........ODO.......O..........",
+  "............O...................",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "135 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 298,
+   "L": 4,
+   "M": 161,
+   "D": 199
+  }
+ }
+}

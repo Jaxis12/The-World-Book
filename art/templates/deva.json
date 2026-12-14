@@ -1,0 +1,68 @@
+{
+ "slug": "deva",
+ "name": "Deva",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/daeva.png",
+  "tile": "holy/daeva.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  ".......OO......OOO..............",
+  "......OLLO....OLLLOO...OOO......",
+  ".....OLLLLO..OLLLLLLO.OLLLO.....",
+  "....OLLLLLLOOLLLLLLLLOLLLLLO....",
+  "...OLLLLLLLOOLLLLLLLOLLLLLLLO...",
+  "...OLLLLLLLLOLLLLLLLLLLLLLLLLO..",
+  "..OLLMMMMMMMLLLLLLLMMMMMMMLLLO..",
+  "..OLLLDDMMMMMMDDDMMMMMMMMLLLLLO.",
+  "..OLLLLLLDMMMMMDMMMMMMDLLLLLLLO.",
+  ".OLLLLLLMMDDMMMDMMMDDDMMOOOLLLLO",
+  ".OLLLLLMMMMDDMMDMDDMDMMMMOOOLLLO",
+  ".OLLLLLDMMDDMDDDDDMDDDMMDOOOLLLO",
+  ".OLLLLLMDDDOMMMMDDDDODDDMOOOLLLO",
+  ".OLLLLDMMDOOMMMMDDDMOODMMMOOLLLO",
+  ".OLLLLDMDDLOMMMDMDDMOODDMDOOLLLO",
+  ".OLLLDMDDLOLDMMDMDDMOOODMMDOLLLO",
+  ".OLLLDMMMOOMMDMDMDDDMOOODMDOLLLO",
+  "OLLLLLDDDMMMMMDDDDMMMMOODDMDLLLO",
+  "OLLLLOOOOMMMDDDDMMMMMMMOMMMDLLLO",
+  "OLLLLO.ODMDDDDDDDMMMMMMODDDLLLLO",
+  "OLLLO..ODDDDDDDODDDMDMMOOOLLLLLO",
+  "OLLO....OOOMMDDODDMDMDMOOOLLLLLO",
+  "OLLO.....OMMDDDODDDMDMDOOOLLLLLO",
+  ".OO......OMDMDO.ODDMMDOOO.OLLLLO",
+  ".........OMMDDO.ODDMMMOO..OLLLO.",
+  ".........OMMDDO.ODDMMDO..OOLLLOO",
+  "........OMMMDDO..ODDDMOOOOOLLOOO",
+  ".......OMMDDOO...ODDMDOOOOOLLOOO",
+  "........OOOO.....ODDDMMOOOOOOO..",
+  ".................ODDMMMOOOOO....",
+  "..................ODDDMOOO......",
+  "...................OOOOO........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "84 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 239,
+   "L": 237,
+   "M": 174,
+   "D": 157
+  }
+ }
+}

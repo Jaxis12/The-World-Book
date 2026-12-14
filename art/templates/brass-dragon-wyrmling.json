@@ -1,0 +1,69 @@
+{
+ "slug": "brass-dragon-wyrmling",
+ "name": "Brass Dragon Wyrmling",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/golden_dragon.png",
+  "tile": "dragons/golden_dragon.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  ".......OOOO...OO.....OO..OOOOO..",
+  "...OOOOLOLO..OLO.....OLOOMLLMMO.",
+  "..OMMMMDMLOOOLLO.....ODLMLDDDDMO",
+  ".OMDDDDOLLMMLLDO......OLMDDDDDOO",
+  "ODDDDDOLMMLLLLDOOO....OLDMDDDO..",
+  "OODDDOOLMMLDDLLLLO.OO.OLDDMMDO..",
+  "..ODMOMMLLDLDLMMDOOMO.OOOMDLMO..",
+  "..OMMMOMLMMMLMMDDMDLOOOLOMDDLDO.",
+  ".OMMDMOLLLLMMMLLDLLMMLLMOMMDDMO.",
+  ".OMDDOMLLLDDLOODDMLMMLMODMMDDMDO",
+  "OMDDMOLLLDMLODMMDLMDLLMODMLDDMMO",
+  "OMDDMOLMOMMODDDMLMDMLMMODDLDDDMO",
+  "OMODMOOOMMODMDDMMDMMMLLDODMDDDMO",
+  "OO.OMOOOOODDDMMDDMMDLLMLOOODOOMO",
+  "...OMOMMDDDDDMMLLLMDMMLMMLOO..OO",
+  "...ODOMMDDOMDDLLLMDDDMMMLLOO....",
+  "...OOMMDMOOMLDMMMMDMOOMLLLDO....",
+  "...OODDMO.OLMDMMLMDMOODLMMMOO...",
+  "..OLLLMOO.OLMDMLLMDMOOOMMMLMMOO.",
+  ".OLLMMDMOOMMMDLLLMMMDO.OLMLMMDO.",
+  ".OLDOOODOOMMMDMLMLMMMO.OLODLDLO.",
+  ".ODO...OOMMDDMLLLMDMMDOODOOLODO.",
+  "..O.....OLMMDMMLMMDMLMDOOOODOOO.",
+  "....OOOOMMMDDDMMMDDDMLLOOOOOOOO.",
+  "..OODDOLLLMDDDMMDODDMMLLOOOOOOOO",
+  ".OMDDOMLLMMDDDDDOMDDDDMLOOOOOOOO",
+  "OMDOOOMMMDDMDDDOOOMDMDLMDOOOOOOO",
+  "ODO.OMLMMDMOOOOOOOODMMMLMOOOOOO.",
+  ".OOOMLMMMDOOOOOOOOOODDMMLOOOOOO.",
+  "..ODMDMDDMOOOO....OOMDDMMDOOOO..",
+  ".OLDLDLDDDOO......ODDDLDDLDLO...",
+  ".OOOOOOOOOO.......OOOOOOOOOOO...",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "136 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 337,
+   "L": 137,
+   "M": 227,
+   "D": 199
+  }
+ }
+}

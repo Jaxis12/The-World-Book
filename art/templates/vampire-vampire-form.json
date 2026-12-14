@@ -1,0 +1,68 @@
+{
+ "slug": "vampire-vampire-form",
+ "name": "Vampire, Vampire Form",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/vampire_knight.png",
+  "tile": "undead/vampire_knight.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 27,
+ "h": 33,
+ "front": [
+  ".........OOO...............",
+  "........OOOOO..............",
+  "........OOOOOO.............",
+  ".......OOLLLOO.............",
+  ".......OODLDOOO............",
+  ".......OOLLLLOO............",
+  ".......ODLLLDDO............",
+  "......ODDDLLDDOO...........",
+  ".....ODODMODMODDO..........",
+  ".....ODOOOODOOOOOO.........",
+  "....OOOOOMODMOOOOO.........",
+  "....OOODOOOOOOOOOOO........",
+  "...OOOODOMOOMODDOOO........",
+  "...OOOODDOOOODDDOOOO.......",
+  "..OOOODDDDLOODDDDOOOO......",
+  ".OOOOODDOOOOOODDDLLOO......",
+  "OLLOOODOOOOOOODDDLLO.......",
+  "OLLO.ODOOOOOOOODDDO........",
+  ".OO...OOOOOOOOODDO.........",
+  "......OOOOOOOOODDO.........",
+  "......OOOOOOOOODDO.OOOO....",
+  "......OOOOOOOOODDOOOOOOOOO.",
+  "......OOOOOOOOODDOOOOOOOOOO",
+  "......ODOOOOOOODDOOOOOOOOOO",
+  "......ODOOOOOODDDOOOOOOOOOO",
+  "......ODOOOOOODDDDOOOOOOOOO",
+  "......ODOOOOOODDDDOOOOOOOOO",
+  "......ODOOOOOODDDDDOOOOOOOO",
+  ".......OOOOOOODDDDDOOOOOOOO",
+  "......OOOOOOOOODDDDDDOOOOO.",
+  ".....OOOOOO.OOOODDDDOOOOO..",
+  "......OOOO...OOOOOOOOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "263 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 383,
+   "L": 22,
+   "M": 6,
+   "D": 96
+  }
+ }
+}

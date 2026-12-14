@@ -1,0 +1,69 @@
+{
+ "slug": "assassin",
+ "name": "Assassin",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/sonja.png",
+  "tile": "unique/sonja.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 30,
+ "h": 33,
+ "front": [
+  ".............OOOO.............",
+  "........O..OOMMMMOO...........",
+  ".......OLOOMMMMMOOLO..........",
+  ".......ODLMMMMMMLLDO.OO.......",
+  ".......ODMMMMMMMMDOOOLLOO.....",
+  "........OLLOOLOMMMO.OLLLLO....",
+  "........OLLLLLLOMMO..OLLLLO...",
+  ".......OOOLLOOOOMMO..OLLLLO...",
+  "......ODDDLLLOOOMMO..ODLLLO...",
+  "......OLDLDLLOOOMOO..ODDLLLO..",
+  "......OOOOODLOOOMO..OLDDOOLLO.",
+  "........OOOOOOMMMMOOLLOO..OLLO",
+  "........ODLDLOMMOODLLLO....OLO",
+  ".OOO...OLLLLOMMODOLDLO......O.",
+  "OLLLO..ODDOOMMODDDLDO.........",
+  "OLLLOO.OOODOODODDDDOO.........",
+  "OLLLDDOODLDDDDLDDDOMO.........",
+  ".OODDDLLDLDDDLDDLDOOMO........",
+  "...OOOLODMDDDDDLDDDOOMO.......",
+  ".....OOOMODDDDDDDDLOOMMO......",
+  "......OMMODDDDDDDLLLOOMMOO....",
+  "......OMOODDDDDDLLLLOOMMMO....",
+  ".....OMOODDDDDOOLLLLOOOMMOOO..",
+  "....OMOMOLLLLOOODDLLOOOMMOOOOO",
+  "...OMMMOOOLLLOOLDDDOOOOMMOOOO.",
+  "....OOO...OLLLOLDDOOOOOOMOO...",
+  "..........ODDDOLLLOOOOOOOOOO..",
+  "..........ODDDOLOLOOOOOOOOO...",
+  "...........ODDOOOOOOOOO.......",
+  "..........OLLLOOOOOO..........",
+  ".........OLLLOOO..............",
+  "..........OOO.................",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "127 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 30,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 287,
+   "L": 119,
+   "M": 72,
+   "D": 102
+  }
+ }
+}

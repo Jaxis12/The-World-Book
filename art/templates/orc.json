@@ -1,0 +1,69 @@
+{
+ "slug": "orc",
+ "name": "Orc",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/orc.png",
+  "tile": "orc.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 27,
+ "h": 33,
+ "front": [
+  "...........OOOO............",
+  "..........OLLLLO...........",
+  ".........OLLLLLLO..........",
+  "......OOOMLLLLLLLOOOOO.....",
+  ".....OLLLODLLLDOLLLLLLO....",
+  "......OLMLOLLOOLLMMLOO.....",
+  ".......OLLLLLLLLLMMO.......",
+  "........OLDDDLLLMOO........",
+  ".........OLLLLDMMO.........",
+  "........OODLLMMMMMO........",
+  ".......OLDDMMMMMMMLO.......",
+  "......OLLDDMMMMMLLLLO......",
+  "......OLMDDLMLLLLLLLLO.....",
+  "......OLMMDMMLLLLMMLMMO....",
+  ".....OMLMMDDMMLLMMMMMMO....",
+  "....OLMMMMDDDMMMMMMMMMMO...",
+  ".OOOLLMMODDDDDDMMMOOMLMO...",
+  "OLLLMLMOODMDDDDDDDOOMMLMO..",
+  "OLLMMMO.ODDDDDDDDDDOOLLMO..",
+  "OLMMOOOODDDDDDDDDDDOOMMMO..",
+  ".OOO...ODDDDDDDDDDDO.OMO...",
+  ".......ODDDDDDDDDDDO..O....",
+  ".......ODMDDDDDDDMDOOOOOOO.",
+  ".......OMLMDODODMMMOOOOOOOO",
+  ".......OMLMOOOOOMLMOOOOOOOO",
+  ".......ODLMOOOOOMLDDOOOOOOO",
+  "......ODDDDOOOOODDDDOOOOOO.",
+  "......ODDDOOOOOODDDDOOOO...",
+  "......ODDDOOOOOODDDDOOO....",
+  ".....ODDDDOOOO..ODDDDO.....",
+  ".....ODDDDOO....ODDDDO.....",
+  "......OOOOO......OOOO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "77 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 212,
+   "L": 101,
+   "M": 97,
+   "D": 129
+  }
+ }
+}

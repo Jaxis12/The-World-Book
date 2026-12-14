@@ -1,0 +1,67 @@
+{
+ "slug": "imp",
+ "name": "Imp",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/crimson_imp.png",
+  "tile": "demons/crimson_imp.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 20,
+ "h": 31,
+ "front": [
+  "....O.....O.........",
+  "...OLO...OLO........",
+  "....OMO.OMO..OOO....",
+  "...ODMOOOMO.ODDDO...",
+  "..ODDMMDMOOODDDDDO..",
+  ".ODDDMDMDDODDMDMDDO.",
+  ".OMDDDLMLDDDDMDMDMO.",
+  ".OMDDDMMMMDDDMMMDMDO",
+  ".OMDDMMMMMMDDMOMMMDO",
+  ".ODDMMMDMMMMDDODMODO",
+  ".ODDMMMMMDDMMODODOO.",
+  "..ODMDMMMMDDMODOO...",
+  "..OMMDMMMMMDDMO.....",
+  ".OMMODMMMMDDDMO.....",
+  "OMMO.OMMMDDDDMO.....",
+  "OMO..ODMDDMMDOO...O.",
+  ".O...ODMDDDMDDDO.OMO",
+  "......OMMDDMMDDDOOMO",
+  "......OMMDDMMDDODMO.",
+  "......OMDDODMDO.OO..",
+  "......OMDO.OMO......",
+  "......ODO..ODO......",
+  ".....OMO....OMO.....",
+  "......O...OOOO......",
+  "........OOOOOOOOO...",
+  "......OOOOOOOOOOOOOO",
+  ".....OOOOOOOOOOOOOOO",
+  ".....OOOOOOOOOOOOOO.",
+  "......OOOOOOOOOOO...",
+  ".........OOOOOO.....",
+  "OOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "54 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 20,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 186,
+   "L": 4,
+   "M": 101,
+   "D": 102
+  }
+ }
+}

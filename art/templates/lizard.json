@@ -1,0 +1,58 @@
+{
+ "slug": "lizard",
+ "name": "Lizard",
+ "size": "Tiny",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/giant_newt.png",
+  "tile": "animals/giant_newt.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 28,
+ "h": 22,
+ "front": [
+  "..........OOOOOOO...........",
+  "........OOLLLLLLLOO.........",
+  "......OOLLLDDMDLLLDO........",
+  ".....OLDDDDOOMMOLLDDO.......",
+  "....ODMDOMMOOOOODLDDO.......",
+  "...ODOMOOOOOOOODLLDDOOO.....",
+  "...ODOO....ODOOLLDDLDMOOO...",
+  "...OO.....OOOLLLDMDDLLDOOO..",
+  "...O....OOODLLLDDMDLLLDMOOO.",
+  "..ODOOOODLLLLLLDDMMDOLDDOOOO",
+  ".ODLDODLLLLLLDDMDDOOODLDOOOO",
+  "OLLDOLLLLLLLDDDMOOOOOMLLDDOO",
+  "ODOOLLDDDDDMDDMMOO..OMODOOOO",
+  ".OOLLDLMDDMLLMDOO....OODOOO.",
+  "..OLLDMMDMMLLLLDOO.....OO...",
+  "..ODDDDDOOOOOLLMMOO.........",
+  "..OMDMMOOO...OLLDOOO........",
+  "...OOOOO......OLLDDO........",
+  ".............ODLDOOO........",
+  ".............ODODOO.........",
+  "..............O.OO..........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "61 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 28,
+  "h": 22,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 179,
+   "L": 79,
+   "M": 32,
+   "D": 85
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "slug": "guard",
+ "name": "Guard",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/vault_guard.png",
+  "tile": "vault_guard.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 26,
+ "h": 32,
+ "front": [
+  ".......O...OOO...O........",
+  "......OMO.OLMDO.OMO.......",
+  "......OMMOLLLMDOMMO.......",
+  ".......OMDMLOLMDMO........",
+  "........ODOOOOODO.........",
+  ".........OMLOLMO..........",
+  "........OOMMOMDOO.........",
+  ".......OLLODOOOMLO........",
+  "......OLMLMDODLLMLO.......",
+  ".....OMMDODOOODLLLMO......",
+  "....OMOOOOMMMDDOLLLMO.....",
+  "....OODDOMLLMLMDOLLLO.....",
+  "...OOMDDODMLDMMMOOLLLO....",
+  "...OMDDOODDDDDDDODOLLO....",
+  ".OODOMOODODLLMDDODDLLO....",
+  "OLLMOOODOMLDDDMMODDDLO....",
+  "OLMMOODDOOOLLMOOODLOLO....",
+  "OLMODDDODDMOOOOMDLMOLMO...",
+  ".OOOMDDOODOMMMMODMMDMLO...",
+  "...OMDDODMMOOOODOODDDLO...",
+  "...OMDDDOODDDDDDOODDDLO...",
+  "...OLDDDOMOOOOOODODDDLO...",
+  "...OLDDDOLOODDOLMDDDDMO...",
+  "...OLDDDOMDDODDMDDODDMMO..",
+  "..OLMDDDOMDDODDDDDODDDMOO.",
+  "..OLDDDDDMDDDDDODDODDDMOO.",
+  "..OLDDDDDODDODDOMOOODDMOOO",
+  ".OLMDDDDDLODODDDOMOODDMOOO",
+  "..OOOODMLMDODDDDDLMDDDMOOO",
+  ".....ODDOOOOOOOOODDDOOOOOO",
+  "......OOOOOOOO...OOOOOOOO.",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "129 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 247,
+   "L": 66,
+   "M": 85,
+   "D": 171
+  }
+ }
+}

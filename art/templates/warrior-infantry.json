@@ -1,0 +1,64 @@
+{
+ "slug": "warrior-infantry",
+ "name": "Warrior Infantry",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/joseph.png",
+  "tile": "unique/joseph.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 25,
+ "h": 29,
+ "front": [
+  "............OOO..........",
+  "...........OLLLO.........",
+  "..........OLLLLLO........",
+  "..........OLDLDLO........",
+  "........OOOLLLLLOOOO.....",
+  "......OODDDMLLLMDDDDO....",
+  ".....ODDDDDMMMMMDDDDDO...",
+  "......OOMMDDDDDDDDMMO....",
+  "......OMMMDDDDDDDMMMO....",
+  "....OOMMMMDDDDDDDDMMMO...",
+  "...OMMMMMODDDDDDDDMMMO...",
+  ".OOMMMMMOODDDDDDDDMMMO...",
+  "OLLMMMOO.ODDDDDDDDMMMO...",
+  "OLLMOO...ODDDDDDDDOMMO...",
+  "OLLO.....OODDDDDOOOMMO...",
+  ".OO......OMODDOOMMOMLO...",
+  ".........OMMMMMMMMOLLO...",
+  "........OMMMMMMMMMOLLO...",
+  "........OMMMOOOMMMOOLO...",
+  ".......OMMMO..OMMMO.O....",
+  ".......OMMMO..OMMMO......",
+  ".......OMMMO..OMMMO..OOO.",
+  "........ODMO..OMDDOOOOOOO",
+  "........OODOO.ODDOOOOOOO.",
+  "........ODDDOOODDDOOOOOO.",
+  "......OOOODDOOODDOOOOOO..",
+  ".....ODDDDDDOOODDDDDO....",
+  "......OOOOOOOOOOOOOOO....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "49 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 183,
+   "L": 31,
+   "M": 98,
+   "D": 108
+  }
+ }
+}

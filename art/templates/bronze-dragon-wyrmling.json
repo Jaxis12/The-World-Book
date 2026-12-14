@@ -1,0 +1,68 @@
+{
+ "slug": "bronze-dragon-wyrmling",
+ "name": "Bronze Dragon Wyrmling",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/storm_dragon.png",
+  "tile": "dragons/storm_dragon.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "OOOOO.........O...OOOOOOOOOOOOOO",
+  "ODDDDOOOOOOOOOLO.OLLDDDDLLLLLLO.",
+  ".OLLDDDDDDDDDLO...ODDLLLLLLLLO..",
+  "..OLLLLLLDDLLDO..ODDDDDLLLLLO...",
+  "..OLLLLDDLOOODO..ODLLLLDDLLLO...",
+  "..OLLLDLOOMMMODO.ODLLLLLLDLLO...",
+  ".OLLLDLOMMMMMMMO.ODLLLLLLLDLO...",
+  ".OLDDLOMMMMMMMMMOODLLLLLLLLDO...",
+  ".ODLLLOMMMOMMMMMMODLLLLLLLLLDO..",
+  "..OLOLMMMOLLLMMMMMODLLLLLLOOO...",
+  "...OLOMMMOLOLLLMMMMDLLLLLO......",
+  "...OLLOMMLLOLDLLDMMDLLLLO.......",
+  "....OLLMMLMOLDLLLDMMMMMLO.......",
+  "....OLMMMMMMMMDLLDMMMMMMMOO.....",
+  ".....OMMMMMLDDMLLLDDMMMMMMMO....",
+  ".....OMLMMMLDMDLLLMMDMDMMMMMO...",
+  ".....ODLLMMMODDLLLDDMDMDMMMMO...",
+  "....OMOMMMMMMOMLLLLDMMDDOOMMMO..",
+  "..OOMMMOMMMMMOMLLLLDDMDOOLMMMMO.",
+  ".OMMMDDDLMMMMODLLLLDMMMOOOOLMLO.",
+  "OMMDDDDOOOMMOMMLLLLDMDMMOOOLOOLO",
+  "OLODDLO...OMOMDDLLLDDMMDMMOOMMO.",
+  "OOOLOLO...OOMMMDLLLDMMMMDDMMMOO.",
+  "O.OLOO...OMMMMDDLLLLDDMMMDDMOOO.",
+  "...O.....OMMMDDDDLLLMDDMMMOOOO..",
+  "........OMMMMDDDOOLLDDMMMMOOO...",
+  "........OMMMMDDOOOOOODDMMMDOO...",
+  "........OMMMDDDOOOOOOODDMMDOOO..",
+  "......OODMMDDDOOOOOOOODMDDDDOOO.",
+  ".....ODDDMMDDOOOOO..OOODMDMDDOO.",
+  "....OLDOLDODDLOO...OOOLDODLODLO.",
+  ".....OOOOOOOOOO......OOOOOOOOO..",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "94 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 273,
+   "L": 196,
+   "M": 212,
+   "D": 152
+  }
+ }
+}

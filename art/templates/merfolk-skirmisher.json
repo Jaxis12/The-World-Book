@@ -1,0 +1,69 @@
+{
+ "slug": "merfolk-skirmisher",
+ "name": "Merfolk Skirmisher",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/merfolk.png",
+  "tile": "merfolk.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 21,
+ "h": 33,
+ "front": [
+  ".........OOOO........",
+  "........ODDDDO.......",
+  ".......ODDMDMMO......",
+  "......OMDMDMMMMO.....",
+  ".......OMMMMMMDO.....",
+  ".......OLMLMMMDO.....",
+  ".......OMMMMDMDDO....",
+  "......ODOMMDODDDDOOO.",
+  ".....ODDODMDODDDDDDMO",
+  ".....ODOLMMLLLDDDMMO.",
+  ".OO...OLLMLLMMDDMMODO",
+  "OMMO..OLLLLLMMMDDDDO.",
+  "OMMMOOMLLLLLMMMODDO..",
+  "OMMMMMDDMMMMDMMMOO...",
+  ".OOOMMDOMMMMMOMMMOO..",
+  "....OOOOMMMLLOOMMMMO.",
+  "......OLMMLLLLLOMMMO.",
+  "......OLLLLLLLLOOMMO.",
+  "......OLLLLLLLLO.OO..",
+  ".....OLLLLLLLLLO.....",
+  ".....OLLLLLLLLOOOO...",
+  ".....OLLLOLLLLLLLLO..",
+  ".....OLLLOLLLLLLLLO..",
+  ".....OLLLOLLLLOLLLO..",
+  "......OLLLOOOOOLLO...",
+  "......OLLLO...OOO....",
+  ".......OLLO.....OOOOO",
+  ".......OLLO..OOOOOOOO",
+  ".......OLLLOOOOOOOOO.",
+  "......OLLLLOOOOOOO...",
+  ".....OLLLLOOO........",
+  ".....OOOOOO..........",
+  "OOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "36 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 21,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 166,
+   "L": 116,
+   "M": 85,
+   "D": 47
+  }
+ }
+}

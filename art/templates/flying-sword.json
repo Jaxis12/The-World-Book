@@ -1,0 +1,69 @@
+{
+ "slug": "flying-sword",
+ "name": "Flying Sword",
+ "size": "Small",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/spectral_lbl.png",
+  "tile": "nonliving/spectral_lbl.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "..OOOOOO........................",
+  ".OOOOOOOO.......................",
+  "OOLLMMMLOO......OO..............",
+  "OOLOOOOMOOO....OOOO.............",
+  "OOLO..OMMOOOOOOOMMOO...O........",
+  "OOLO...OLMMOOOOLMOMOO.OOO.......",
+  "OOLOO...OLLLLLMMDOOOOOODOO......",
+  "OOLLLO...OLMMMDDOOO..OOODOO.....",
+  ".OOOOLO...OMMDOOOOOOOOMMOO......",
+  "..OOOOLO...OMMMOOMMOOMDOO.......",
+  ".....OOLO...OLMLMMOOLDDOOOO.....",
+  "......OOMO...OOMDDDDMDDOOOOO....",
+  ".......OOMO...OLLLLMMDDDOMDOO...",
+  "........OOMO...OOOMMDDDMMDOO....",
+  "........OOMOO....OMDDMMLDOO.....",
+  "........OOLMMO...ODDDOOMDOO.....",
+  ".........OOOMO....ODDOOMOOOO....",
+  "..........OOMOOO...OO.ODODDOO...",
+  "..........OOMMMMO.....ODDDOO....",
+  "...........OOOOOMO...ODDDDOO....",
+  "............OOMMMO..OODDDOO.....",
+  "............OOMOO...OOODDDOO....",
+  "............OODOOOOODOOODDOO....",
+  ".............OODDDDDODOOODDOO...",
+  "..............OOOOOOOODOOODOOO..",
+  "...............OOOOO.OODOOODDOO.",
+  "......................OODOOOODOO",
+  ".......................OODO.ODOO",
+  ".......................OODOOOMOO",
+  "........................OOMMMMOO",
+  ".........................OOOOOO.",
+  "..........................OOOO..",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "113 near-black detail px use the outline colour",
+   "bridged 8 corner-only joint(s) with outline"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 330,
+   "L": 30,
+   "M": 66,
+   "D": 70
+  }
+ }
+}

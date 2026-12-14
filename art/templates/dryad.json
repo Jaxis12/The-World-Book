@@ -1,0 +1,66 @@
+{
+ "slug": "dryad",
+ "name": "Dryad",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/dryad.png",
+  "tile": "dryad.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 29,
+ "h": 30,
+ "front": [
+  "..........OOOOO..............",
+  "........OOLLLLLOOO...........",
+  ".......ODLLLLLLLDDO..........",
+  "......ODLLDLLLDDDO...........",
+  "......OLDDMMDDLLDO...........",
+  ".......ODMMMMDDOO........O...",
+  "......OODLMLMDO.........OMO..",
+  ".....OO.OMMMMDOOOOOO...OMO...",
+  "....ODMOODMMDDDMMMMMO.OOMO...",
+  ".....ODMMDDDDDDDOODDMOMDO....",
+  ".....OMDDMDDDDDO..OODMDO.....",
+  "....ODMOODMMMMMDO...OMOO.....",
+  ".OOOMDO..ODDDDDMO...OMDMO....",
+  "OMDDDO....OOMMMMDO...OOOMO...",
+  "ODOOMO.....ODDDDMO......O....",
+  ".O.OMO....OMDDMDDMO..........",
+  ".OOMDO....OMDDMMDDO..........",
+  "..ODO.....OMDODMDMO..........",
+  ".ODO.....OMDDOMMMDO..........",
+  "..O......OMDDOMMMDO....OOOOO.",
+  ".........OMDOODMMO...OOOOOOOO",
+  ".........OMDDODMDO.OOOOOOOOOO",
+  "..........OMDODMDOOOOOOOOOOO.",
+  "...........OMDODDOOOOOOOOOO..",
+  "............OMODMOOOOOOO.....",
+  ".............O.OMDOOOO.......",
+  "...............OMDOO.........",
+  "...............ODOO..........",
+  "...............OO............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "50 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 29,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 215,
+   "L": 22,
+   "M": 80,
+   "D": 99
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "slug": "gladiator",
+ "name": "Gladiator",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/norris.png",
+  "tile": "unique/norris.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 26,
+ "h": 34,
+ "front": [
+  "..........OOOO............",
+  ".........OLLLLO...........",
+  "........OLLLMLLO..........",
+  "........OLLLMMLLO.........",
+  ".......OLLLMMMLLLO........",
+  ".......OLLMMMMLLLO........",
+  ".......OLLMMMMMLLO........",
+  ".......OLLMMMMMLOO........",
+  "......OMMLMMMMMLMMOO......",
+  ".....OMMMMLMMMLMMMMMO.....",
+  "....OMMMMMLMMLMMMMMMMO....",
+  "...OMMMMMMMLLMMMMMMMMMO...",
+  "..OMMMMMMMMMMMMMMMMMMMMO..",
+  "..OMMMMOMMMMMMMMMMOMMMMMO.",
+  ".OMMMMOOMMMMMMMMMO.OOMMMO.",
+  ".OMMMO.OMMMMMMMMMO...OMMMO",
+  "OMMMO...OMMMMMMMO....OMMMO",
+  "OMMMO...ODDDDDDDO....OMMMO",
+  "OMMMO..ODDDDDDDDO.....OOO.",
+  ".OOO...ODDDDDDDDDO........",
+  "......ODDDDDDDDDDO........",
+  "......ODDDDOODDDDO........",
+  "......OMMMMOOMMMMO........",
+  "......OMMMMOOMMMMO........",
+  "......OMMMOOOOMMMMOO......",
+  "......OMMMOOOOMMMMOOO.....",
+  "......OMMMOOOOMMMMOOOO....",
+  "......OMMMOOOOOMMMOOOOO...",
+  "......OMMMOOOOOMMMOOOOO...",
+  ".....OMMMMOOOOOMMMMOOO....",
+  "....OMMMMMOOO.OMMMMOO.....",
+  "....OOOOOOOO..OOOOOO......",
+  ".....OOOOOO....OOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "49 near-black detail px use the outline colour"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 26,
+  "h": 34,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 197,
+   "L": 40,
+   "M": 229,
+   "D": 42
+  }
+ }
+}

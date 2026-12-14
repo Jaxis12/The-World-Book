@@ -1,0 +1,68 @@
+{
+ "slug": "guard-captain",
+ "name": "Guard Captain",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/vault_warden.png",
+  "tile": "vault_warden.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 26,
+ "h": 33,
+ "front": [
+  ".....OO.....O.....OO......",
+  ".....OLO...OLO...OLO......",
+  ".....OMLO.OMLMO.ODMO......",
+  "......OMLOMMLMMODMO.......",
+  ".......OMLMLOLMLMO........",
+  "......OMMMOOOOOMMMO.......",
+  ".......OOOMLOLMOOO........",
+  "........ODMLOLMDDDO.......",
+  ".......ODDDLOLDDDDO.......",
+  "......ODDDMMMMDDDDDO......",
+  ".....ODDDDMMMMMDDDDO......",
+  "....OLDDDOMMMMMDDDDDO.....",
+  ".....OLDDOMMMMMLDDDLLO....",
+  "....OMMLLMMMMMMMLLLDDO....",
+  "...OMMMOOMMMMMMMOMODDO....",
+  ".OOMOMOODOMLLLMMOMMDDO....",
+  "OMMMOOODOLLDDDLLODMMDO....",
+  "OMMMOODDOOOLLLOOOMMODO....",
+  "OMMODDDOMMMOOOOMMMMODDO...",
+  ".OODDDDOOMOMMMMOMMMDDDO...",
+  "..ODDDDOMMMOOOOMOODDDDO...",
+  "..ODDDDDOOMMMMMMOODDDDO...",
+  "..ODDDDDOLOOOOOOLODDDDO...",
+  "..ODDDDDOLDODDOLLLDDDDO...",
+  "..ODDDDDOLLMODDLLMODDDDO..",
+  ".ODDDDDDOMMMODDMMMODDDDOO.",
+  ".ODDDDDDDMMMMDDOMMODDDDOO.",
+  ".ODDDDDDDOMMODDOMOOODDDOOO",
+  "ODDDDDDMMMOMODDDOMOODDDOOO",
+  ".OOOOOMMMMMODDDDMMMMDDDOOO",
+  ".....OMMOOOOOOOOOMMMOOOOOO",
+  "......OOOOOOOO...OOOOOOOO.",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "112 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 236,
+   "L": 47,
+   "M": 143,
+   "D": 175
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "slug": "gnoll",
+ "name": "Gnoll",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/gnoll.png",
+  "tile": "gnoll.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 30,
+ "h": 33,
+ "front": [
+  "...........OO.O...............",
+  "..........OLLOLO..............",
+  ".........OLLLLLOO.............",
+  "........OLLMMMMMLO............",
+  ".......OMMMDDMMLOO............",
+  "......OMMMMMMMMLLLO...........",
+  "......ODDDMMMMMMLO............",
+  ".......ODDMMMMMMLLO...........",
+  ".......OMMMMMMMMDDOO..........",
+  "........OOODMMMMDDDDOO........",
+  "........OODDMMMMDDDDDDOO......",
+  ".......ODDDDMMMMDMMMMDDDOO....",
+  "......ODDDMDDMMDDMMMMMMMMMO...",
+  "....OODDMMMMDDLLMMMMMMMMMMMO..",
+  "...OMMMMMMMMMMLLMMMMOMMMMMMMO.",
+  "..OOMMMMMMMOOMDDDMMMOOOOMMMMO.",
+  ".OMMMMMMMOO.OMDMDDMMO...OMMMO.",
+  "OMMMMMMOO...ODDMMDDDO...OMMMMO",
+  ".OMMMOO....ODDDDDDDDDO...OMMMO",
+  "..OOO.....ODDDDDDDDDDDO..OMMMO",
+  ".........ODDDDDDDDDDDDDO..OMO.",
+  "........ODDMDDDDDDDDDDDDO..O..",
+  ".......ODMMDDDMDDDDDDDDDO.....",
+  "........OMMDDMMDDDMDDDMDDO....",
+  ".......OMMMMMMOODOMMDMMMDOO...",
+  "........OMMMMO.OOOOMMMMMOOOO..",
+  ".........OMMMOOOOOOOMMMMOOOO..",
+  ".......OOOMMMMOOOOOOMMMMOOO...",
+  ".....OOOOMMMMMOOOOOMMMMMOO....",
+  "....OOOMMMMMMMOOOMMMMMMOOO....",
+  "....OOOOMMMMMOOOOOMMMMOOO.....",
+  ".....OOOOOOOOOOOOOOOOOOO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "62 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 30,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 212,
+   "L": 22,
+   "M": 230,
+   "D": 125
+  }
+ }
+}

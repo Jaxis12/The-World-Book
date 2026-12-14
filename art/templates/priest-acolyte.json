@@ -1,0 +1,63 @@
+{
+ "slug": "priest-acolyte",
+ "name": "Priest Acolyte",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/josephine.png",
+  "tile": "unique/josephine.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 25,
+ "h": 28,
+ "front": [
+  "...........OOO...........",
+  "..........ODDDO..........",
+  ".........ODMDDDO.........",
+  "........ODOOOODOO........",
+  "........OOLLLOODO........",
+  "........OLDLDLOOO........",
+  "........OLLLLLOOOO.......",
+  ".......OMLLLLLODOOO......",
+  "......OODDLOOLDDDMO......",
+  "....OODDODLDDLDDDDOO.....",
+  ".OOOODDDMODDDDDDMDDOO....",
+  "OLLDDDOOOOLDOLOOOODDO....",
+  "OLLODDO.OMOOOOOMDODDO....",
+  "OLLODDO..ODMDMDDDODDO....",
+  ".OOOOO...ODDDDDDDOLLO....",
+  "...OOO...ODDDDDDDOLLO....",
+  "....O....ODDDDDDDOOO.....",
+  "........ODDDDDDDDOO......",
+  "........ODDDDDDDDOO......",
+  "........ODDDDDDODOO.OOO..",
+  "........ODDODDDODOOOOOOO.",
+  ".........ODODODOOOOOOOOOO",
+  ".........OOOOOOOLOOOOOOO.",
+  ".........OLLOOOLLOOOOOO..",
+  "........ODDLOOODDDOOOO...",
+  ".......ODDDOOOODDDOOO....",
+  "........OOOOO..OOOOO.....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "100 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 28,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 208,
+   "L": 38,
+   "M": 9,
+   "D": 122
+  }
+ }
+}

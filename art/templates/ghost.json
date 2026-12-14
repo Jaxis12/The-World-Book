@@ -1,0 +1,42 @@
+{
+ "slug": "ghost",
+ "name": "Ghost",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/ghost.png",
+  "tile": "undead/ghost.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 8,
+ "h": 7,
+ "front": [
+  ".O...O..",
+  "ODO.ODO.",
+  "OLLOLLDO",
+  "OLLDLLO.",
+  ".ODODO..",
+  "..O.O...",
+  "OOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 165 px of tiny detached specks"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 2,
+  "w": 8,
+  "h": 7,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 24,
+   "L": 8,
+   "M": 0,
+   "D": 6
+  }
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "slug": "barbed-devil",
+ "name": "Barbed Devil",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/red_devil.png",
+  "tile": "demons/red_devil.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 27,
+ "h": 30,
+ "front": [
+  "........O.......O.....O....",
+  ".......OLO.....OLO...OLO...",
+  ".......OLO.....OLLO...OLO..",
+  "......OLLO......OLLO.OMLO..",
+  "......OLLOOOOOOOLLO..OMMO..",
+  "......OOLLDMMMDLLO..OMMLMO.",
+  ".....OMLODMMMMMDO..OMLMLMO.",
+  ".....OMLMOMMMMDOO.OMLLMLMO.",
+  ".....OMLLOMMMMDDMODLLLLMLMO",
+  ".OO..ODLOMLDLDDDDMOOLLLMLMO",
+  "OMDO.ODOMDDDDDMDMDMDOLMLLMO",
+  "ODDDOOOMDDDMDMDMDMDDOLMLLMO",
+  "OMDDDDMDDOMDMDMDDOMMODLLMMO",
+  ".OODMDDDOODMDMDDDOMDDOLLMO.",
+  "...OOOOOLODDMDDDDOOMDOLMO..",
+  "......ODLODDDDDDDOMDDOLMO..",
+  "......OMLODDDDDDDDMDOLMO...",
+  ".......OLDDDDDDDDDDO.OMO...",
+  "........OMDDDDDMDDO..OLO...",
+  ".......OMDMDOOMDMDO...O....",
+  ".......OMMDDOOOMDDOOOOOOO..",
+  "........ODDDDOODDDDDOOOOOO.",
+  ".........OODDOOODDDDOOOOOOO",
+  ".........OMDDOOOOMDDOOOOOOO",
+  "........OMDDDOOOOMDDDOOOOOO",
+  "........ODMDOOOOODMDDOOOOOO",
+  ".......OLLLDOO.OLLLDDOOOOO.",
+  ".......OLDLDO..OLDLDOOOOO..",
+  "........OOOO....OOOOOOOO...",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "92 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 238,
+   "L": 70,
+   "M": 91,
+   "D": 145
+  }
+ }
+}

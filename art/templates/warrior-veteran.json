@@ -1,0 +1,68 @@
+{
+ "slug": "warrior-veteran",
+ "name": "Warrior Veteran",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/frederick.png",
+  "tile": "unique/frederick.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 27,
+ "h": 33,
+ "front": [
+  ".........OOOOOO............",
+  ".........OLLLLLO...........",
+  "..........OMMMMO...........",
+  "..........OMMMLO...........",
+  "..........OMMLLOO..........",
+  "......OOOOOMMMLMDOOOO......",
+  "......OMLLDMMMMDDLLLO......",
+  ".......OLMLDDDDDMLLMO......",
+  "......OMMLMMMMMLLLMMMO.....",
+  ".....OMMMMMMLLLMMMMMLMO....",
+  ".....OLMMOLLLLLLMOOLMMMO...",
+  "....OLMMDOLLMLLLMODOMMMO...",
+  ".OOOLMMDOOLLLLLLMODDOMDO...",
+  "OMMLMMDODOLLMMLLMODDODMDO..",
+  "OMMMMDOODDOMLMMMODDDDODMO..",
+  "OMMOOO.ODDOLMLLMODDDDOMMO..",
+  ".OO....ODDOLLLLMODDDDOMMO..",
+  ".......ODDOMMMMMODDDDOMMO..",
+  ".......ODODMMDMDDODDDDOOO..",
+  ".......ODOMLMMMMDODDDDOOOO.",
+  ".......OOMLMMMLMMDODDDOOOOO",
+  ".......OOMMMDOMLMMOODDOOOOO",
+  ".......OMMMDDOOMMDDODDOOOOO",
+  ".......OMMDDODDODMOODDOOOO.",
+  ".......OODDODDDOOODODDOOOO.",
+  ".......OMOOODDDOMLOODDOOO..",
+  ".......OLLMOODOOLLMOODOOO..",
+  ".......OLLMOOOOOLLMOOOOO...",
+  "......OLLLMOOOOLLLLOOO.....",
+  ".....OLLMLMOOOOLMLLMO......",
+  ".....OLMMMMOOOOLMMMMO......",
+  ".....OOOOOOO...OOOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "110 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 234,
+   "L": 88,
+   "M": 140,
+   "D": 97
+  }
+ }
+}

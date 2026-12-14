@@ -1,0 +1,64 @@
+{
+ "slug": "doppelganger",
+ "name": "Doppelganger",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/shapeshifter.png",
+  "tile": "shapeshifter.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 18,
+ "h": 29,
+ "front": [
+  "........OO........",
+  ".......OMDO.......",
+  "......OMLLMO......",
+  "......ODLLMO......",
+  "......OMLLDO......",
+  "......OOMMOO......",
+  ".....ODMLLMMO.....",
+  "....ODLLLLLLMO....",
+  "....OMLLLLLLMO....",
+  "...OMLMLLLLMLMO...",
+  "..OMLMDLLLLMDLMO..",
+  "..OMLOOMLLMOOMLO..",
+  ".ODLDOOMLLMOOMLDO.",
+  "OMLMOOMLLLLMOOMLMO",
+  ".OMO.ODLLLLMO.OMO.",
+  "..O..OMLLLLDO..O..",
+  ".....ODLLLLMO.....",
+  ".....OMLLLLMO.....",
+  "......OMLLMO......",
+  "......OMLLMO......",
+  "......OMLLDO......",
+  "......OMLLMO......",
+  ".....OMLLLLMO.....",
+  ".....ODLLLLMO.....",
+  ".....OMLMMLMO.....",
+  "....OMLMOOMLMO....",
+  "...OMDMO..OMMDO...",
+  "....OOO....OOO....",
+  "OOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "12 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 18,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 102,
+   "L": 82,
+   "M": 63,
+   "D": 17
+  }
+ }
+}

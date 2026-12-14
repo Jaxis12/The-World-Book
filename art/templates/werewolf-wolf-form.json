@@ -1,0 +1,68 @@
+{
+ "slug": "werewolf-wolf-form",
+ "name": "Werewolf, Wolf Form",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/wolf.png",
+  "tile": "animals/wolf.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  ".....................OO........",
+  "..................OOOMMOO......",
+  ".................OOOMMMMMO.....",
+  "...............OOO..OOOMMMO....",
+  ".......................OOMMO...",
+  ".........................OMO...",
+  ".........................OMMOOO",
+  "....................OOO.OMMMOOO",
+  "...................OMMMOMMMOOOO",
+  ".................OOMMMMMMMOOOOO",
+  "................OMMMMMMMMMOOOOO",
+  "..............OOMMMMMMMMMLOOOOO",
+  "..........OOOOMMMMMMMMMMMLOOOOO",
+  "........OOMMMMMMMMMMMMMMMMLOOOO",
+  ".......OMMMMMMMMMMMMMMMMMMLOOOO",
+  "....O..OMMMMMMMMMMMLMMMMMMLOOO.",
+  "....OO.OMMLMMMMMMMLMOMMMMMMOOO.",
+  "....OMOMMLLMMMMMLLMOOOMMMMMMOO.",
+  "....OMMMMLMMMMMMMOOOOOOOMMMMOO.",
+  "...OMMMMMMMMMMMMOOOOOOOOOMMMOO.",
+  "...OMMLMMMLMMMMMOOOOOOOOMMMOO..",
+  "..OOLMLLLLMMMMMMOOOO.OOOLLOO...",
+  ".OMLLLOLLMLMMMLMOOO....OOOO....",
+  "..OLLLLLMLMOOMMMOO.............",
+  ".OLLLLLMMMOOOMMOOO.............",
+  "OLLLLLDMMOOOMMMOO..............",
+  "OOLLDDMMOOOOMLMOO..............",
+  "ODDDMMMOOOOMMMOOO..............",
+  ".OMMMOOO.OMMLMOO...............",
+  ".OOOOOO..OLLMOO................",
+  "..........OOOO.................",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "98 near-black detail px use the outline colour"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 237,
+   "L": 51,
+   "M": 230,
+   "D": 6
+  }
+ }
+}

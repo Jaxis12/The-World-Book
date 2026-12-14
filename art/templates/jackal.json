@@ -1,0 +1,61 @@
+{
+ "slug": "jackal",
+ "name": "Jackal",
+ "size": "Small",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/jackal.png",
+  "tile": "animals/jackal.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 25,
+ "front": [
+  "OO.....OO......................",
+  "ODO...ODO......................",
+  "ODDO.ODDO......................",
+  "ODODODODO......................",
+  ".ODDMODDO..........OOOO........",
+  ".OMMMMMMO........OODDDDOO......",
+  ".ODMMMMMDO.....OODDDDDMDDO.....",
+  ".OMMMOMMMDOOOOODDDDDMDMMDDO....",
+  ".OOMOMLDMDDDDDDDDDDMMMLMDODO...",
+  ".OLLLLDMMDDDDDDMDMDDMLLLOODO...",
+  ".OLLLDOMLMMDDDMLLLMMMLLMO.ODO..",
+  "..ODOOMDLLMMMMLLMMLMDMLMO..ODO.",
+  "..OO..OMDLMMLLLMMDMDODMMO...O..",
+  "......OODMMMMLMMDOOODOMMO......",
+  "......ODOODMLMDOO.ODDOOLMO.....",
+  ".....ODDO.OMMMO...ODO..OMMOOOO.",
+  ".....ODDO.OMMDO...ODOOOOOLOOOOO",
+  ".....ODOOOMLMO..OOOOOOOOOLOOOOO",
+  ".....ODOOOLMOOOOOOOOOOOOOMOOO..",
+  "......OOOMMOOOOOOOO......OO....",
+  "........OLMOOOOO...............",
+  "........OLOOOO.................",
+  "........OMOOO..................",
+  ".........OO....................",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "53 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 25,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 211,
+   "L": 37,
+   "M": 86,
+   "D": 90
+  }
+ }
+}

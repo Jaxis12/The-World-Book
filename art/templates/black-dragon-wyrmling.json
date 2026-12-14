@@ -1,0 +1,70 @@
+{
+ "slug": "black-dragon-wyrmling",
+ "name": "Black Dragon Wyrmling",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/shadow_dragon.png",
+  "tile": "dragons/shadow_dragon.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 33,
+ "front": [
+  "OO.....................OOOOOOOO",
+  ".OOOO.............OOOOOOMMMMMO.",
+  "..OMOOOOOOOOOO.....OOMMMMMMMO..",
+  "...OMMMMMMOOMO....OOOOOMMMMO...",
+  "...OMMMOOOMMMO....OMMMMOOMMO...",
+  "...OMMOMMMOOOMO...OMMMMMMOMO...",
+  "..OMMOMMOOOOOOO...OMMMMMMMOO...",
+  "..OOOMMOOOOOOOOO..OMMMMMMMMO...",
+  "..OMMMMOOOOOOOOOOOOMMMMMMMOOO..",
+  "...OMMOOOOLDDOOOOO.OMMMMMO.....",
+  "....OMOOOOLMDDDOOOOOMMMMO......",
+  "....OLOOOLLOMODDOOOOMMMO.......",
+  ".....OLOOLO.OODDDOOOOOOO.......",
+  ".....OMOOOMOOOODDOOOOOOOO......",
+  "......OMOOMDOOODDDOOOOOOOOO....",
+  "......ODMOMDOOODDOOOOOOOOOOO...",
+  "......OODMOMOOODDDOOOOOOOOOO...",
+  ".....OOOOOMMOOODDDOOOOOO..OOO..",
+  "....OOOOOOOMOOODDDDOOOO..OOOOO.",
+  "..OOOOOOOOOOMOODDDOOOOOOOOOLOO.",
+  ".OOOOOO...OOOOODDDDOOOOOOOOLOOO",
+  ".O.OOO.....O.OOODDOOOOOOOOOOOO.",
+  "...O.O.....OOOOODDDOOOOOOOOOOOO",
+  "...O......OOOOOOOOOOOOOOOOOOOOO",
+  "..........OOOOOOODDDOOOOOOOOOO.",
+  ".........OOOOOOOOOOOOOOOOOOOO..",
+  ".........OOOOOOOOOOOOOOOOOOOO..",
+  ".........OOOOOOOOOOOOOOOOOOOOO.",
+  "........OOOOOOOOOOOOOOOOOOOOOOO",
+  "......OOOOOOOOOOOO..OOOOOOOOOOO",
+  ".....OOOLOOOOLOO...OOOLOOOLOOLO",
+  ".....OOOOOOOOOO......OOOOOOOOO.",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "353 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (82% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 549,
+   "L": 14,
+   "M": 110,
+   "D": 46
+  }
+ }
+}

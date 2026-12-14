@@ -1,0 +1,68 @@
+{
+ "slug": "green-dragon-wyrmling",
+ "name": "Green Dragon Wyrmling",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/swamp_dragon.png",
+  "tile": "dragons/swamp_dragon.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "OOOOO.........O...OOOOOOOOOOOOOO",
+  "ODLDDOOOOOOOOOLO.OLLDDLLMMMMMMO.",
+  ".OMMLLLLLLLDLLO...OLDMMMMMMMMO..",
+  "..OMMMMMMMDDMLO..OLLDDLMMMMMO...",
+  "..OMMMMLLLOOOLO..ODMMMMLLMMMO...",
+  "..OMMMDMOOLLLOLO.OLMMMMMMDMMO...",
+  ".OMMMLMOLDDDLLOO.ODMMMMMMMLMO...",
+  ".OMLDMOLDLLDLLLLOOLMMMMMMMMLO...",
+  ".OLMMMOLLDODLLLDLODMMMMMMMMMLO..",
+  "..OMOMDLLOLLLDLLDLODMMMMMMOOO...",
+  "...OLOLLDOLOLLLLLLDDMMMMMO......",
+  "...OLLOLLLLOMDLLLLLLMMMMO.......",
+  "....OLLLDLDOMLLLLDLDDDDMO.......",
+  "....OLDLLLDDDLLLLDDDLLLLLOO.....",
+  ".....OLDDLDLDDDLLLDDLLLLDDLO....",
+  ".....ODLDLDLDDLLLLDLLLLLDLLLO...",
+  ".....OLLLDLDOLLLLLDDLLDDDLLDO...",
+  "....ODOLDLLLLOLLLLLDLLLLOODDLO..",
+  "..OOLLDODLDLDODLLLLLLLDOOLDDLLO.",
+  ".OLDDLDLLLDLDOLLLLLDDDLOOOOLLLO.",
+  "OLLLLDDOOODDOLLLLLLLLLDLOOOLOOLO",
+  "OLOLLLO...OLOLDDLLLLLDDLDLOODLO.",
+  "OOOLOLO...OODDDDLLLLLDLDLLLLLOO.",
+  "O.OLOO...OLDDLDDLLLLLLDLLDDLOOO.",
+  "...O.....ODDLLLDLLLLLLDLLLOOOO..",
+  "........ODDLDLLLOOLLLDLLDDOOO...",
+  "........OLDDDLDOOOOOOLDLDLLOO...",
+  "........ODLLDDLOOOOOOODLDLLOOO..",
+  "......OOLLDLLDOOOOOOOODLLDLLOOO.",
+  ".....ODLLLLDDOOOOO..OOOLLLDLDOO.",
+  "....OLLOLLOLDLOO...OOOLLOLLOLLO.",
+  ".....OOOOOOOOOO......OOOOOOOOO..",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "95 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 274,
+   "L": 305,
+   "M": 106,
+   "D": 148
+  }
+ }
+}

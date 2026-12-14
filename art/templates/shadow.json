@@ -1,0 +1,64 @@
+{
+ "slug": "shadow",
+ "name": "Shadow",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/shadow.png",
+  "tile": "undead/shadow.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 28,
+ "h": 29,
+ "front": [
+  ".....OOOO...................",
+  "....ODDO.....OO.............",
+  "..OODDDDOOO...OO............",
+  ".ODDDDDDDDDOOODO............",
+  "ODDDDDDDDDDDDDO.............",
+  "OMDMMMDDDDDDDO..............",
+  ".OMMLLMMDDDDDDOOOOO.........",
+  ".OMMLLLMDDDDOODO..OO........",
+  ".ODMMMMDDDOO..OOO..O........",
+  "..ODDDDDDOOOO...OO..........",
+  "...ODDDDDDO...OOOO..........",
+  "...ODDDDDDDOOOO.............",
+  "..ODDDDDDDDDDDDOOO..........",
+  "..ODDDDDDDDDDDDDDDOOO.......",
+  "..ODDDDDDDDDDDDDDDDO........",
+  "..ODDDDDDDDDDDDDDDDDOOO.....",
+  "...ODDDDDDDDDDDDDDDDDDDO....",
+  "...ODDDDDDDDDDDDDDDDDOODO.O.",
+  "...ODDDDDDDDDDDDDDDDO..OOOO.",
+  "...ODDDDDDDDDDDDMMOOOO......",
+  "....ODDDDDDDDDDDDO..........",
+  "....ODDDODDDDDDDDDOO.OOOOOO.",
+  "....ODDO.ODDDDDDDDDDODOO..OO",
+  "....ODOO..ODDDODDDDOOO.....O",
+  "....OO.OO.ODDO.ODDO.......OO",
+  "....OO.....OO...ODDOO.......",
+  ".....OO.....OOO..OODDO..O...",
+  "......OO...........OOOOOO...",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 28,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 184,
+   "L": 5,
+   "M": 17,
+   "D": 249
+  }
+ }
+}

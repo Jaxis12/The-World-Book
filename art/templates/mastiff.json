@@ -1,0 +1,67 @@
+{
+ "slug": "mastiff",
+ "name": "Mastiff",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/hound.png",
+  "tile": "animals/hound.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  ".....................OO........",
+  "..................OOOMDOO......",
+  ".................OOODDDMDO.....",
+  "...............OOO..OOODMMO....",
+  ".......................OODDO...",
+  ".........................ODO...",
+  ".........................ODMOOO",
+  "....................OOO.ODMMOOO",
+  "...................OMMMODMMOOOO",
+  ".................OOMMMMMMDOOOOO",
+  "................OMMMMMMMMMOOOOO",
+  "..............OOMMDMMMMMMMOOOOO",
+  "..........OOOOMMMMMDMDDMMMOOOOO",
+  "........OOMDMDDMMMDMMDMMDMMOOOO",
+  ".......OMMDMMMMDMDDDMDMMDMMOOOO",
+  "....O..ODMDMDMDMDDMLLDDMMMMOOO.",
+  "....OOODMDLDDMMMDMMLODDDMMMOOO.",
+  "....OMDDDLLDDMMDLLLOOODDDMDMOO.",
+  "....ODDDMLDMMMMDLOOOOOOODMDMOO.",
+  "...OMMMMMMDMDMDDOOOOOOOOODMMOO.",
+  "...OMMLMMDDMMDDMOOOOOOOLMMMOO..",
+  "..OMLMLLMMDDDMDMOOOO.OOOMLOO...",
+  "..OMLLMLLMMDDDMMOOO....OOOO....",
+  "..OLLLLLMMOOOMMDOO.............",
+  ".OLLLLLMMOOOOMMOOO.............",
+  "OLLLLMMMOOOODDMOO..............",
+  "OOLLMOOOOOOOMMDOO..............",
+  "OMMOOOOOOOOMMMOOO..............",
+  ".OOOOOOO.OMDMDOO...............",
+  "...OOOO..OLMMOO................",
+  "..........OOOO.................",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "107 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (94% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 244,
+   "L": 38,
+   "M": 155,
+   "D": 85
+  }
+ }
+}

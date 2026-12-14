@@ -1,0 +1,69 @@
+{
+ "slug": "copper-dragon-wyrmling",
+ "name": "Copper Dragon Wyrmling",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/quicksilver_dragon.png",
+  "tile": "dragons/quicksilver_dragon.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "..OOOO......................OOO.",
+  ".OLLLMOOOOO...........OOOOOOMLLO",
+  "..OODMLLLLMOOO.....OOODMLLLMDOO.",
+  "..OOOOOODMMLLLO...OLLLMMOOOOOOO.",
+  "...OODOOODLMLDO...OOOOOOOOOOOO..",
+  "...ODODDLMDLMDO.OOLLLLLMDDDOOO..",
+  "..OOMLMDODMMLLOOLMLLLLMLLLMDMDO.",
+  ".OLMDOOODMDOOLLLLMMMDDMDMLMLOMMO",
+  "..OOOOODMOOOOODDLDDDDDDDDDLLDOO.",
+  ".....ODMOOOODOMLDDOOOOOODDMLMO..",
+  "....OMOOOOODODMDDOOODDOOODLLLDO.",
+  ".....O..OOMOOMLMDOOOOODO.OMLLDO.",
+  ".......OOLDODMDMOO..OODO.OMLDDO.",
+  ".....OOLLDOOODMDO.....OOOLLMDOO.",
+  "....OLLMLLMDOOODO......OLLLDDO..",
+  "..OOLLMDDLLMMDDOOOOOOOOLLMDDDO..",
+  ".OLLLMDDLLDMLLMLMLLLLLLMDMDDO...",
+  "OLLLLLMMLMDDMMLMMLMMLLMDMDOO....",
+  "OLOOODLMDLDDDMDDDDMDMDDDDOO.....",
+  ".O...OLDOOOOOODDDODODDOOOO......",
+  ".....ODO...OOOOOOOOOOOOO........",
+  "....OMDO...ODOOOOOOODODDO.......",
+  "....ODO.....ODDDODDDDDDDDO......",
+  ".....O......ODDMOOOOOODDMDO.....",
+  ".............ODLLO...ODLLMO.....",
+  "............OODDDLO...OLLDO.....",
+  "OO.........ODOODMMLOOODLLDO.....",
+  "OLOO......OMDOOODDMLMMLMDO......",
+  ".OMLOOOOOOMDDO..ODDDMDDDOO......",
+  "..ODLLLLMLMDO....OOODDOOO.......",
+  "...OODMDDDDO.......OOOO.........",
+  ".....OOOOOO.....................",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "124 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 332,
+   "L": 122,
+   "M": 92,
+   "D": 161
+  }
+ }
+}

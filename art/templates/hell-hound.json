@@ -1,0 +1,69 @@
+{
+ "slug": "hell-hound",
+ "name": "Hell Hound",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/hell_hound.png",
+  "tile": "animals/hell_hound.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "......................OOOOOOO...",
+  "....................OOMMMMMDDO..",
+  "...................OLMMMMMDDDDO.",
+  "..................OLMMMMOODDDDO.",
+  ".................OLLOMOO..ODDDO.",
+  ".................OLO.O....ODDDO.",
+  "..................O......ODDDO..",
+  "..................OOOOOOODDDO...",
+  "..................ODDDDDDDOO....",
+  "................OODDDDDDDDDO....",
+  "...........OOOOODDDDDDDDDDDO....",
+  "..........OMMMDDDDDDDDDDDDDO....",
+  "....OO...OMMDDDDDDDDDDDDDDDO....",
+  "....ODO.OMDOODDDDDODDDDDDDDO....",
+  "....OMDOMDOMODDDDDOODDDDDDDO....",
+  "....OMDDDOMMOODDDOODDDDDDDDO....",
+  "....ODDDDDMDODDDDDOOOOODDDDO....",
+  "...ODDDDDDDODDDDDDOOOOODDDDDO...",
+  "...OMDDMDDDDDDODMDDOODOODDDDDO..",
+  "..OMLMDMMDDDODODMMDO.ODDODODDDO.",
+  "..ODMMMMMMDDOOODMMDO..ODOO.ODMO.",
+  "..ODMMDMMDDDOOODDMMO.OODOO.OMMO.",
+  ".ODMMDDDDDOOOOODDDMOOMMOO...OLDO",
+  "ODMDDDDDDOO..OOOOMDOMDMO...OLDLO",
+  "OMODDDLOO.......OMDOOOOOOOOOOOOO",
+  ".ODDOODO.......OMDDO..OOOOOOOOOO",
+  "..OODMO......OOOMDO...OOOOOOOOO.",
+  ".OMDMO....OOOOOMMO...OOOOOOO....",
+  ".OMDMOOOOOOOOOMMDOOOOOOOOOOOO...",
+  "..OOOOOOOO..OMMMOOOOOOOOOOOOO...",
+  "............OLDLOOOOOOOOO.......",
+  ".............OOO................",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "101 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 306,
+   "L": 12,
+   "M": 79,
+   "D": 233
+  }
+ }
+}

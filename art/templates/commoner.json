@@ -1,0 +1,68 @@
+{
+ "slug": "commoner",
+ "name": "Commoner",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/human.png",
+  "tile": "human.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 24,
+ "h": 33,
+ "front": [
+  "..........OOOOO.........",
+  ".........OLLLLLO........",
+  "........OLLLLLLLO.......",
+  "........OLLLLLLLO.......",
+  "........OLOLOLLLO.......",
+  ".........OLLLLLLO.......",
+  ".........OLLLLLO........",
+  ".......OOOOLLLMOO.......",
+  "......OMMMMLMMMMMO......",
+  ".....OLMMMMMMMMMMLO.....",
+  "....OLLMMMMMMMMMMLLO....",
+  "....OLLLMMMMMMMMMLLO....",
+  "....OLLLMMMMMMMMLLLO....",
+  ".OOOLLLOMMMMMMMOLLLO....",
+  "OLLLLLLOMMMMMMMOLLLO....",
+  "OLLLLOOOMMMLMMMOLLLO....",
+  "OLLOO..OMMMMMMMOOLLOO...",
+  ".OO...OMMMMMMMMMOLLOOO..",
+  "......OMMMMMMMMMLLLOOO..",
+  "......OMMMMMMMMMLLOOOO..",
+  "......OMMMMMMMMMLLOOOOO.",
+  "......ODDDOOODDDLOOOOOO.",
+  "......ODDDOOODDDOOOOOOO.",
+  "......ODDDOOODDDOOOOOOOO",
+  "......ODDDOOODDDOOOOOOOO",
+  "......ODDDOOODDDOOOOOOO.",
+  "......ODDDOOODDDOOOOOOO.",
+  "......OMMOOOOOMMOOOOOO..",
+  "....OOMMMOOOOOMMMOOOO...",
+  "...OMMMMMOOOOOMMMMMO....",
+  "...OMMMMMO...OMMMMMO....",
+  "....OOOOOO....OOOOO.....",
+  "OOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "101 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 24,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 217,
+   "L": 93,
+   "M": 140,
+   "D": 36
+  }
+ }
+}

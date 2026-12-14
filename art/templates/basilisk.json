@@ -1,0 +1,68 @@
+{
+ "slug": "basilisk",
+ "name": "Basilisk",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/basilisk.png",
+  "tile": "animals/basilisk.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  ".......O.......................",
+  "......ODO......................",
+  "......ODO......................",
+  "......ODDO.................OO..",
+  ".....OMDDMO...............OLMO.",
+  "....OMMDDMMO.............OMMO..",
+  "....OLMMMMLO............OLMO...",
+  "....OLLMMLLO...........OMMMO...",
+  "....OMMDDMMO........O.OLMMO....",
+  "....OMDDDDMO....O..OLOMMMMO....",
+  "....OMMDDMMO.O.OLOOMLMMMMMO....",
+  "....OMMDDMMO.OOOLMMMMMMMMMO....",
+  "....OMMDDMMOOLMMMMMMMMMMMO.....",
+  "....OMMDDMMMMMMMMMMMMMMMMO.....",
+  "....OMMMDMMMMMMMMMMMMMMMO......",
+  "....OMMDDMMMMMMMMMMMMMMMMO.....",
+  "....OMMDDMMMMMMMMMMMMMMMMMO....",
+  "....OMMDDDMMMMMMMMMMMMMMMMMO...",
+  "....OMDDDDMMMMMMMMMMMMMOMMMMO..",
+  "....OMDDDDDMMMMMMMMMMMOOOOMMO..",
+  "...OMMDDDDDMMMMMMMMMMMOOOOMO...",
+  "...OMMDDDDDDMMMMMMMMMMMOLMMO...",
+  "...OMDDDDDDDMMMMMMMOOMMOOMMMOO.",
+  "...OMDDDDDDDDMMMMMOOOOMOOOMLMLO",
+  "...OMMOODDDDDDMMMMOOOMMOOOOLOLO",
+  "...OMMOOOOOOOOOOMMOOMMOOOOOO.O.",
+  "...OMMLOOOOOOOOMMOOLMMMLMLO....",
+  ".OOOMMOOOOOOOOMMOOOOOOOLOLO....",
+  "OLMLMMOOOOOOOLMMLMLO...O.O.....",
+  "OLOLOO.OOOOO.OOOLOLO...........",
+  ".O.O............O.O............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "74 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 221,
+   "L": 34,
+   "M": 276,
+   "D": 71
+  }
+ }
+}

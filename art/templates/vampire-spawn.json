@@ -1,0 +1,67 @@
+{
+ "slug": "vampire-spawn",
+ "name": "Vampire Spawn",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/vampire.png",
+  "tile": "undead/vampire.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  "..............OOOO.O...........",
+  ".............OODODOOO..........",
+  "............OODODOOO...........",
+  "...........ODLLLOODO...........",
+  "...........ODMLMODOO...........",
+  "...........OOLLLLDOO...........",
+  "..........ODDLLLLDDDO..........",
+  "...........ODDLLDDDO...........",
+  "..........ODDLLLDDDDO..........",
+  "..........ODDLLLDDDDDOO........",
+  ".........ODDDDLDDDDDDDDO.......",
+  "........ODDDDLLLDDDDDDDO.......",
+  "....OOOODDDMDDLDDDDMMDDDO......",
+  "...OLLDDDDDMDLLLDDDMMMDDO......",
+  "...OLLDDDDMMDDLDDDDMMMDDDO.....",
+  "...OLLDDMMMDDDDDDDDDMMDLLDO....",
+  "...ODDMMMMMDDDDDDDDDMMMLLDO....",
+  "..ODDMMMMMDDDDDDDDDDMMMMLO.....",
+  ".ODDMMMMMDDDDDDDDDDMMMMMDDO....",
+  ".ODDMMMMMDDDDDMDDDDMMMMMDDO....",
+  "ODDMMMMMMDDDDMMDDDDMMMMMDDDO...",
+  "ODOMOMMMMDDDDMMMDDDMMMMOMDDO...",
+  ".O.OOMMMMMDDDDMMDDDMOMOOMDDO...",
+  ".....OMOOMMDDDMMDDDO.O..ODDO...",
+  "......OO.OODDDMOODDOOOOOOODDOO.",
+  "..........ODDDOOODDOOOOOOODDOOO",
+  "...........ODDOOODDOOOOOOODOOO.",
+  "...........ODDOOODDDOOOOOODO...",
+  "............OOO..ODDOOOOOOO....",
+  ".................ODO...........",
+  "..................O............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "53 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 181,
+   "L": 40,
+   "M": 99,
+   "D": 223
+  }
+ }
+}

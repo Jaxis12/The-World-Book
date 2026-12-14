@@ -1,0 +1,66 @@
+{
+ "slug": "wight",
+ "name": "Wight",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/wight.png",
+  "tile": "undead/wight.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 25,
+ "h": 31,
+ "front": [
+  "..........OO.............",
+  ".........OMMO............",
+  "........ODDDDO...........",
+  "........OMMMMMO..........",
+  ".......OMOMOMMO..........",
+  ".......OMMMMOMMO.........",
+  "......OMMMMMOOMO.........",
+  "......OMDDOODDMO.........",
+  ".....ODMLDDDDDMDO........",
+  ".....ODMDLDDDDMDDO.......",
+  ".....OMMLDLDLDMMDO.......",
+  "....ODMMDLLLDDMMDDO......",
+  "....ODMOLLLDLDOMDDO......",
+  ".OOOOMMODLDLDLOMMDDOO....",
+  "OMMMMMMODDDDDDOMMMMMMO...",
+  "OMMMMMDOOODDOOODMMMMMO...",
+  "OMMOODDODDLDLDODDDDMMO...",
+  ".OO.ODDODLDLDDODDDDDO....",
+  "....ODDMDDLDLDMDDDDDDO...",
+  "....ODDMDLDLDDMDDDDDDO...",
+  "....ODDMDDLDLDMDDDDDDDO..",
+  ".....ODMOLDLDOMDDDDDDDDO.",
+  ".....ODMOLLDLOMDDDDDDDDDO",
+  ".....ODDOLLLDODDDDDDDDDO.",
+  ".....ODDODLDLODDDDDDDDO..",
+  ".....ODDOLDLDODDDDDDODDO.",
+  ".....ODDOOLOOODDDDDO.ODO.",
+  "....OLDDO.O..ODDLDDO..O..",
+  "...OLDDDO....ODDDLO......",
+  "...OOOOO......OOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "37 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 147,
+   "L": 42,
+   "M": 79,
+   "D": 189
+  }
+ }
+}

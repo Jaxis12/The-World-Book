@@ -1,0 +1,68 @@
+{
+ "slug": "shrieker-fungus",
+ "name": "Shrieker Fungus",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/wandering_mushroom.png",
+  "tile": "fungi_plants/wandering_mushroom.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 25,
+ "h": 33,
+ "front": [
+  "..........OOO............",
+  ".......OOOMMMOOO.........",
+  ".....OOMMMMMMMMMO........",
+  "...OOMMMMMMMMMMMMO.......",
+  "..OMMMMMMMMMMMMMMMO......",
+  ".OMMMMMMMMMMMMMMMMMO.....",
+  ".OMMMMMMMMMMMMMMMMMMO....",
+  "OMMMMMMMMMMMMMMMMMMMO....",
+  "OMMMMMMMMMMMMMMMMMMMMO...",
+  "OMMMMMMMMMMMMMMMMMMMMO...",
+  ".OMMMMMMMMMMMMMMMMMMMMO..",
+  "..OOMMMMMMMMMMMMMMMMMMO..",
+  "....OOMMMMMMMMMMMMMMMMO..",
+  "......OMMMMMMMMMMMMMMMO..",
+  ".......ODDMMMMMMMMMMMO...",
+  ".......ODDDMMMMMMMMMO....",
+  ".....OODDLLDDDMMMMOO.....",
+  "....OLDDLLLDDDDDDDO......",
+  "...OLLDLLLLLDDLLLLO......",
+  "...OLDLLLLLLLDDLLLO......",
+  "..OLLDLLLLLLLDDLLLLO.....",
+  "..OLDLLLLLLLLDODLLLLO....",
+  "..OLDLLLLLLLDDODLLLLO....",
+  "...ODLLLLLDDDDOODLLDO....",
+  "...ODLLLLLLDDDOODDDO.....",
+  "...ODDLDDLLLLDOOOOO..OO..",
+  "...OLDDDDDLLLLOOOOOOOOOO.",
+  "..OLLLDDOODLLLDOOOOOOOOOO",
+  "..OLLLDOOOOLLLLOOOOOOOOOO",
+  ".OLLLLDOOOODLLLOOOOOOOOOO",
+  "OLLDDDDOO.ODLLDOOOOOOOO..",
+  "OOOOOOOO...OOOOOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "57 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 181,
+   "L": 113,
+   "M": 226,
+   "D": 72
+  }
+ }
+}

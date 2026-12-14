@@ -1,0 +1,69 @@
+{
+ "slug": "tough",
+ "name": "Tough",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/terence.png",
+  "tile": "unique/terence.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 27,
+ "h": 33,
+ "front": [
+  "...........OOO.............",
+  "..........OLLLO............",
+  ".........OLLLLLO...........",
+  "........OLLMLLLLO..........",
+  "........OLMLMDLLO..........",
+  "........OLOMOMLLO..........",
+  "........OLMMMMLLO..........",
+  "........OLMMMDLLO..........",
+  ".......OOLOMDOLOLO.........",
+  "......OLLOOOOOOLLLO........",
+  ".....OLLOOMOMOMLLLLO.......",
+  "....OLOOOMOMOMDMLLLLO......",
+  "....OOMMOOMMMMMDMLLLO......",
+  "....OMMMOMMMMMMMMOLLLO.....",
+  "...OMMMOOMMMMMDMOMOLLO.....",
+  ".OOMMMMOLOMMDMMDMMMLLO.....",
+  "OMMMMMOLOMMMMDMMMOMMLO.....",
+  "OMMMMOLLOMMMMMMMOMMDLO.....",
+  "OMMMOOLLOOMOMDDOMMDOLLO....",
+  ".OOOO.OLOMOMOMOMMDMLLLO....",
+  "....OOLLMMMMMMMMMOLLLLO....",
+  "......OOMMMMMMMDMMOOLO.....",
+  ".......OMMMMOOMMDMO.O......",
+  ".......OOMMMOOOOMMO...OOO..",
+  ".......OLLOOO.OLLLO.OOOOOOO",
+  ".......OLLLLO.OLLLOOOOOOOOO",
+  "........OLLLO.OOLLOOOOOOOOO",
+  ".......OOOLLOOOOLLLOOOOOOO.",
+  "......OLLLOLOOOOOLLOOOOOO..",
+  ".....OLLLLLOOOOOLLLLOOOO...",
+  ".....OLLOOOOOO..OLLLOOO....",
+  "......OOOOO......OOOO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "110 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 241,
+   "L": 119,
+   "M": 130,
+   "D": 16
+  }
+ }
+}

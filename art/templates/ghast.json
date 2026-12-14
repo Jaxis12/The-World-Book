@@ -1,0 +1,65 @@
+{
+ "slug": "ghast",
+ "name": "Ghast",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/necrophage.png",
+  "tile": "undead/necrophage.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 30,
+ "front": [
+  "..........OOOO.................",
+  ".........OLLLLO.OOOO...........",
+  "........OLLLLLLOOOOLOO.........",
+  ".......OMOOMMLLOLOLLLLO........",
+  ".......OMOOMLLLLOOLLLLLO.......",
+  ".......OLLLLLLLLOLOOLLLLO......",
+  ".......OLLMLLLLLOLLOLLLLO......",
+  "........OMMMMLLOLLLLOLLLLO.....",
+  "........OLLMLLLOLLLLOLLLLLO....",
+  ".........OLMLLOOLLLLOLLLLLO....",
+  ".O.......OOLOOOLLLLLOOLLLLO....",
+  "OLOOO..OOOOMOOLLLLLLOOLLLLO....",
+  "OLLLLOOOLOOOOOLLLLLLOOLLLLO....",
+  ".OOOLLOOOLOOOLLLLLLLOOLLLLO....",
+  "OLLLLLOOLOOOOLLLLLLLOOOLLLO....",
+  ".OOOOOOOO..ODLDDLDLOODOLLLO....",
+  "...........ODDDDDDOODDOLLO.....",
+  "...........ODDDDDDDDDOLLLO.....",
+  "............ODDDDDDDDOLLLO.....",
+  "............OODODDDDOOLLLLO....",
+  "...........OOODODDDDOOOLLO.....",
+  "...........OLOOODOLDLOOOLLOOO..",
+  "...........OLOLOOOOLLLOOOLLLOO.",
+  "...........OOLOOOOOOLLLOOOOOOOO",
+  "............OLOOOOOOOOLLOOOOOOO",
+  "...........OOLLOOOOOOOOLLOOOOOO",
+  ".........OOLLLOOOOOOOOLLLLOOOOO",
+  "........OLLLOOOO..OOLLLLLOOOOO.",
+  ".........OOOO......OOOOOOOOO...",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "151 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 287,
+   "L": 214,
+   "M": 13,
+   "D": 42
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "slug": "giant-frog",
+ "name": "Giant Frog",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/giant_frog.png",
+  "tile": "animals/giant_frog.png",
+  "match": "exact",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 31,
+ "h": 28,
+ "front": [
+  "......OOO......................",
+  "....OOMMLOO....................",
+  "..OOMLLLMLMO...................",
+  ".OLMLMMMLMMMOO.................",
+  "OLMMMMDDMLMMLMOO...............",
+  "OMMLMMMDDDLMMLLMOO.............",
+  "OMMMLMMMDMMLMMMLMMO............",
+  ".OMMMMMMMMMDMMMMLLMO...........",
+  ".OMMMMMMLLDDMMDMMMLMO..........",
+  "..OMMMMMMMDDMLDMMMMLMO.........",
+  "...OMMMMMMMDLMDDLMMMLMO........",
+  "....OMMMMMMMMMMDMDMLMMMOO......",
+  ".....OMMMMMMMMDMMDDMMMMDDO.....",
+  ".....OMMMLMMMMDDMMDDMDMMDDO....",
+  ".....ODMLLLLMMDDMMDMMDDMMDDO...",
+  "..OOODDMMLLLMDMMMMMLLLMMMMDO...",
+  ".OMMDDDDMMLMMDDMLLLLMDDMMMDOO..",
+  "OMODMMDDLLLMMDMLLLMMDMMLLLMDOO.",
+  ".OOMOOLLLMMMDDLLLMMDMMLLMMMMOO.",
+  "..OOLLLMMMDDODLLLMMLLLMMMDMMOOO",
+  ".OLLLMMMMDOOOOOMLMLLMMMMDMMDOOO",
+  "OLOODMMOOOOOOOOOMMMMMMMDMMMOOOO",
+  ".OODMMOOOOO...OODDDDDDDMMMOOOOO",
+  "..OLOOOO.....ODDMLLLMMMMOOOOOO.",
+  "...O........OLMMMOMMDDOOOOOOO..",
+  ".............OOOOOOOOOOOOOOO...",
+  ".................OOOOOOOOO.....",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "58 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 28,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 177,
+   "L": 83,
+   "M": 237,
+   "D": 81
+  }
+ }
+}

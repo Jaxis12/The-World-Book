@@ -1,0 +1,68 @@
+{
+ "slug": "priest",
+ "name": "Priest",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/mennas.png",
+  "tile": "unique/mennas.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 32,
+ "front": [
+  ".......OO......OO......OO.......",
+  "......OLLO....OLMO....OLLO......",
+  ".....OLLLO...OLLLMO...OLLLO.....",
+  "....OLLLMO...OLOOMO...OMLLLO....",
+  "...OLLLMO...OLOOOOMO...OMLLLO...",
+  "..OMLLMLO...OLOOOOMO...OLMLLMO..",
+  "..OLLLLLMOO.OLOOOOMO.OOMLLLLLO..",
+  ".OMLLLLLLMOOOMMOOMMOOOMLLLLLLMO.",
+  ".OLLLLLLLMLLLOLOOMOLLLMLLLLLLLO.",
+  ".OLLLLLLLOLLODOLLODOLMOLLLLLLLO.",
+  ".OLLLLLLLOLOMDDMMDDMOLOLLLLLLLO.",
+  "OMLLLLLLLOOODDDLLDDDOOOLOOOLLLMO",
+  "OLLLLLLLOOMMOLLLLLLOMMOOLLLOLLLO",
+  "OLLLLLLLOMOOODDLLDOOOOOLLDDOLLLO",
+  "OLLLLLOOOOLMOMDLLOLLLOMLDMOLLLLO",
+  "OLLLLOLLMOLMOMMOOODDLLLMMOLLLLLO",
+  "OLLLLOLMMMOOMOLLLLOODDDLMOLLLLLO",
+  "OLLLLOLMOO.OMDMLLMDOOOLMOLLLLLLO",
+  "OLLLLLOO...OMDDMMDDMOOOO.OLLLLLO",
+  "OLLLLLO...OOMDDLLDDMOO...OLLLLLO",
+  "OMLLLMO..OLMODDLLDDOMLO..OMLLLMO",
+  ".OLLLO..OLLMMDDLLDDMMLLO..OLLLO.",
+  ".OLLLO...OMMODDLLDDOMMO...OLLLO.",
+  "..OLLO....OMODDLLDDOMO....OLLO..",
+  "..OLLO....OMMDDLLDDMMO....OLLO..",
+  "...OLMO...OMOMMOOMDOMO...OMLO...",
+  "....OLO..OLOOMO..OMOOLO..OLO....",
+  ".....O..OOMLOOOOOOOOLMOO.OO.....",
+  ".....OOOOLMLOOOOOOOOLMLOOO......",
+  ".....OOOLMMOOOOOOOOOOMMLOOO.....",
+  "......OOOOOOO......OOOOOOO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "125 near-black detail px use the outline colour",
+   "bridged 3 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 326,
+   "L": 298,
+   "M": 102,
+   "D": 55
+  }
+ }
+}

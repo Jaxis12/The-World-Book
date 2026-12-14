@@ -1,0 +1,60 @@
+{
+ "slug": "awakened-shrub",
+ "name": "Awakened Shrub",
+ "size": "Small",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/bush2.png",
+  "tile": "fungi_plants/bush2.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 24,
+ "front": [
+  ".....................O..........",
+  "................OO..OMO.........",
+  "........OO....OODLOOMO..OO......",
+  ".......ODMO...OOODLMDMOOLLO.....",
+  "........ODMO.OLO.ODMMMMLLO......",
+  ".....O.ODMDLOLOOODMMDMLMMO......",
+  "....OMODMMLMLLMOOODDDDMMLMO.....",
+  ".....OMDDMMMLMMOMDMDOMMMMO......",
+  "...O.OOMDDMLMDMMMMDODLDMMMO.....",
+  "..OLODODDDMMDMMLMDODOOMLLDLOO...",
+  "...OMDDODMMDOMMMLDDMMDLLMLDMMO..",
+  "..ODODDDMDMOMMMMMMDDMLLMLDMMO...",
+  "...ODOMDDMMMMMDMMMDMMLDMMMMO....",
+  "..ODODDDMMDMMMDDMMMMDDMMDMOO....",
+  ".ODDDODDDDDDMMMLOMMMMDDMMMLLO...",
+  ".OODODDLDDMODMMMLMLMMDDMDLLOO...",
+  "ODDODDLMDDMMODDMMLLLOMMDMMMMMOO.",
+  ".ODDDMDOMDDMDOMDMMLLMLMMMMODMLMO",
+  "..OODDODDDDDMMMMMLLLLMLMMDDMLMO.",
+  "....ODDDDDMOOOMDMLMLDDMMDMMMMO..",
+  ".....OMOMMO...OOOMOMLDDMMOOOO...",
+  "......O.OO.......O.OOOMOO.......",
+  "......................O.........",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "30 near-black detail px use the outline colour",
+   "bridged 3 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 24,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 156,
+   "L": 55,
+   "M": 173,
+   "D": 123
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "slug": "white-dragon-wyrmling",
+ "name": "White Dragon Wyrmling",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/ice_dragon.png",
+  "tile": "dragons/ice_dragon.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  "OOOOO.........O...OOOOOOOOOOOOOO",
+  "OLLLLOOOOOOOOOLO.OLLLLLLMMMMMMO.",
+  ".OMMLLLLLLLLLLO...OLLMMMMMMMMO..",
+  "..OMMMMMMMLLMLO..OLLLLLMMMMMO...",
+  "..OMMMMLLLOOOLO..OLMMMMLLMMMO...",
+  "..OMMMLMOOLLLOLO.OLMMMMMMLMMO...",
+  ".OMMMLMOLLLLLLLO.OLMMMMMMMLMO...",
+  ".OMLLMOLLLLLLLLLOOLMMMMMMMMLO...",
+  ".OLMMMOLLLOLLLLLLOLMMMMMMMMMLO..",
+  "..OMOMLLLOLOLLLLLLOLMMMMMMOOO...",
+  "...OLOLLLLLOLLLLLLLLMMMMMO......",
+  "...OLLLLLLLMMLLLLLLLMMMMO.......",
+  "....OLLLLLLLMLLLLLLLLLLMO.......",
+  "....OLLLLLLLLLLLLLLLLLLLLOO.....",
+  ".....OLLLLLDLLLLLLLLLLLLLLLO....",
+  ".....OLDLLLDLLLLLLLLLLLLLLLLO...",
+  ".....OLDDLLLOLLLLLLLLLLLLLLLO...",
+  "....OLOLLLLLLOLLLLLLLLLLOOLLLO..",
+  "..OOLLLOLLLLLOLLLLLLLLLOOLLLLLO.",
+  ".OLLLLLLLLLLLOLLLLLLLLLOOOOLLLO.",
+  "OLLLLLLOOOLLOLLLLLLLLLLLOOOLOOLO",
+  "OLOLLLO...OLOLLLLLLLLLLLLLOOLLO.",
+  "OOOLOLO...OOLLLLLLLLLLLLLLLLLOO.",
+  "O.OLOO...OLLLLLLLLLLLLLLLLLLOOO.",
+  "...O.....OLLLLLLLLLLLLLLLLOOOO..",
+  "........OLLLLLLLOOLLLLLLLLOOO...",
+  "........OLLLLLLOOOOOOLLLLLLOO...",
+  "........OLLLLLLOOOOOOOLLLLLOOO..",
+  "......OOLLLLLLOOOOOOOOLLLLLLOOO.",
+  ".....OLLLLLLLOOOOO..OOOLLLLLLOO.",
+  "....OLLOLLOLLLOO...OOOLLOLLOLLO.",
+  ".....OOOOOOOOOO......OOOOOOOOO..",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "91 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (93% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 270,
+   "L": 451,
+   "M": 107,
+   "D": 5
+  }
+ }
+}

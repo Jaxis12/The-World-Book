@@ -1,0 +1,69 @@
+{
+ "slug": "specter",
+ "name": "Specter",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/silent_spectre.png",
+  "tile": "undead/silent_spectre.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  ".....OOOOO......OOO.............",
+  "....OMMMDDOO..OODDDO............",
+  "...OLLMMMDDDOODDMMDDO...........",
+  "..OLMMMLMLMMMMDDOOODOOO.........",
+  ".OLMDMMMLMLDDDOOOODDDDDO........",
+  "..OMDLMDDMMMMDDDDDDDDODO........",
+  "..OMLLMLMMMDMMMDDDODDDDOO.......",
+  ".OMMLLMLMMMMMDDOOOOODOODDO......",
+  "OMDMMLLMMDMMMMMDODDDDDOODDO.....",
+  "OMOMMLLMDDDDDDDDMDDOOODOODO.....",
+  ".O.OMDDDDMDODDDDODODOOO..O......",
+  ".OOMMMDDDMLMDOOODO.ODO..........",
+  "..OMMMDMMMLLMO..O..ODO..........",
+  "..OMDMMMMLLLLO....OOO....OO.....",
+  ".OMMMMMMLMMLLDO....O....ODDO....",
+  ".OMDLDDMMMDLLMO........ODODDO...",
+  ".OMMLLLDMDDMLLO...OOO...O.ODDO..",
+  ".ODDMLLLMMDDLLO..ODDMO....ODDO..",
+  ".OMDDDDMLLLMMLO.ODOODMO..OODDO..",
+  ".OMMODDDMLLLLLO..OOODMOOOODDO...",
+  "..OLDODDDDDLLMO..ODODDOOODDO....",
+  "..OLMODDDDDOOOOOOOODDDOOODO...O.",
+  "..OMLOMDDDDDDDODDODDDODDDOO..ODO",
+  "...OLOMDDDDDDDDDDDDDODDDDO..ODO.",
+  "...OMLDMDMDDDMDDDDOOODDODOOOODO.",
+  "...OLLLMDMMDDDMMDDDDDDDDDOODDO..",
+  "...OMLMOMMMMDDDDDDOODDOOOOOOO...",
+  "....OLOODMMDMMDDDDDDODDDDDDO....",
+  ".....O..ODMMDDDDDDDDDMMDOODO....",
+  ".........OODMMMDDDDDDOOOODDO....",
+  "...........OODDDDDOOOOOODDO.....",
+  "............OOOOOO......OO......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "85 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 263,
+   "L": 63,
+   "M": 138,
+   "D": 260
+  }
+ }
+}

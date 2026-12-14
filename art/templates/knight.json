@@ -1,0 +1,67 @@
+{
+ "slug": "knight",
+ "name": "Knight",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/vault_sentinel.png",
+  "tile": "vault_sentinel.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 27,
+ "h": 32,
+ "front": [
+  ".........OOOOOOO...........",
+  ".........OMMMMMO...........",
+  ".........OMMMMMO...........",
+  ".........OMMOMMO...........",
+  ".........OOOOOOO...........",
+  ".........OMMOMMO...........",
+  "........OOMMOMMOO.OO.......",
+  ".......ODDOMOOODDOLLO......",
+  "......ODDDDMODDDDOLLO......",
+  ".....ODDMDLLDDDDDDOLO......",
+  "....ODOOOOLLDDDDDDOLO......",
+  "....OOMMOMOODDDDDDDLLO.....",
+  "....OMMMOMMMODDDDDDLLO.....",
+  "...OMMMOOMMMMDDDDDDDLO.....",
+  ".OOMOMOODOMMMDDDDDDOOMO....",
+  "OMMMOOODOMMMMDDDDDMOMMMO...",
+  "OMMMOODDOOOMMDDDDMMOMMMO...",
+  "OMMODDDOMMMOOOOMODDMOOLO...",
+  ".OOODDDOOMOMMMMOMDDDOLLO...",
+  "...ODDDOMMMOOOOMOODDOLLO...",
+  "...ODDDDOOMMMMMMOODDDOLLO..",
+  "...ODDDDOMOOOOOOMODDDOLLLO.",
+  "...ODDDDOMOODDOMMMDDDOLLLLO",
+  "...ODDDDOMMMODDMMMODDOLLLO.",
+  "..ODDDDDOMMMODDMMMODDOLLOOO",
+  "..ODDDDDDMMMMDDOMMODDOOOOOO",
+  "..ODDDDDDOMMODDOMOOODDDOOOO",
+  ".ODDDDDMMMOMODDDOMOODDDOOOO",
+  "..OOOOMMMMMODDDDMMMMOOOOOO.",
+  ".....OMMOOOOOOOOOMMMOOOOO..",
+  "......OOOOOOOO...OOOOOOO...",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "140 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 257,
+   "L": 34,
+   "M": 137,
+   "D": 159
+  }
+ }
+}

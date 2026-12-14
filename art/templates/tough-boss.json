@@ -1,0 +1,68 @@
+{
+ "slug": "tough-boss",
+ "name": "Tough Boss",
+ "size": "Medium",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/edmund.png",
+  "tile": "unique/edmund.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 29,
+ "h": 32,
+ "front": [
+  "............OOO..............",
+  "...........OLLLO.............",
+  "..........OLLLLMO............",
+  ".........OMOLOLMMO.......O...",
+  ".........OMLLLMLMO.....OOLOO.",
+  "........OOMLLLMMOOO...OLDDDLO",
+  ".......OMMDMLMLDMMMO...ODLDO.",
+  "......OMMMMDLMDMMMMMO.OLDDOLO",
+  ".....OLDDMMDOODDMMMMO..OOLOO.",
+  "....ODDOOMDMDDDDDMDOO..OLO...",
+  "...ODDODOOMDMDLDLLOOOOOOO....",
+  "...ODDDO.ODMDDDLOOLOOLO.OO...",
+  "..ODDDOOOODDDDDODOOLLOOOOLO..",
+  "..ODDLOODDDDMDMDMOOOODLDLLO..",
+  "..OOLLDDDODMDMDMDO.OODLLLO...",
+  ".OLLLLLOOOMDMDMDMO..ODOOO....",
+  "OLDDLLOOOMDMDMDMDMO..OO......",
+  "OLLOOO..ODMDMDMDMDO..........",
+  ".OO.....ODDDDDDDDDO..........",
+  ".......ODDDDOOODDDO..........",
+  ".......OLLDDOOODLLDO.........",
+  ".......OLLDDO.ODLLDO.........",
+  ".......OLLDOO..OLLDO.........",
+  ".......OLLDO....ODDO.........",
+  ".......ODDDO....ODDO.OOOOOO..",
+  "........ODMO....OMDOOOOOOOOO.",
+  "........OMMO.OOOOMMOOOOOOOOO.",
+  ".......OMMMOOOOOOMMOOOOOOOO..",
+  ".......OMMOOOOOOOMMMOOOOO....",
+  "......OMMMOO.....OMMMOO......",
+  ".......OOO........OOOO.......",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "78 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "recognised built-in outline (99% of the edge was dark)",
+  "tones": 3,
+  "w": 29,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 254,
+   "L": 70,
+   "M": 80,
+   "D": 116
+  }
+ }
+}

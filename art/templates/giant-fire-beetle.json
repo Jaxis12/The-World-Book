@@ -1,0 +1,63 @@
+{
+ "slug": "giant-fire-beetle",
+ "name": "Giant Fire Beetle",
+ "size": "Small",
+ "source": {
+  "kind": "dcss",
+  "file": "art/sources/dcss/boulder_beetle.png",
+  "tile": "animals/boulder_beetle.png",
+  "match": "alias",
+  "credit": "Dungeon Crawl Stone Soup tiles (CC0)",
+  "url": "https://github.com/crawl/tiles"
+ },
+ "w": 32,
+ "h": 28,
+ "front": [
+  "...............OOOOO............",
+  "............OOOMMMOOOOO.........",
+  "..........OOMMMMOODDMMDO........",
+  ".........OMMMMMODDMMMMMDO.......",
+  "........OMMLMMODMLMMMMMMDO......",
+  ".......OMMMMMOMMMLMMMMMMDO......",
+  ".......OMLMMOMMMMLMMMMMDDDO.....",
+  "......OMMMMOMMMMLMMMMMMMDDO.....",
+  "......OMLMMOMMMMMMMMMMMDDDO.....",
+  "......OMMMOMMMLMMMMMMMDMDDDO....",
+  ".....OMMDDODMMMMMMMMMMMDDDDO....",
+  ".....ODOOOOODMMMMMMMMDMDDDDO....",
+  ".....OODMMMDODDMMMMDMMDDDDDO....",
+  "....ODMMLMMMMOOMMMDMDDDDDDO.....",
+  "...OOMMLMMMMMMMODDMDDDDMLMO.....",
+  ".OOMOLMMLMMMMMMMODDDDDMLLLMO....",
+  "OLLOOMLMMMMMMMMMMODDMMOOLLLOO...",
+  ".OOOOMMMMMMMDDMMDODOLLMOOOLOOO..",
+  "..OMODOMMMMDDOOMOOLMOOMLOOMLOO..",
+  ".OLOOLOMMMDLDDODOOMLMOOLOOOLLOO.",
+  ".OLO.OOMMMDOOODOOOOOLOOMOOOOOMO.",
+  "OLO..OLODMDMDMOOOOOOMOOOLOOOOLO.",
+  ".O...OLOOOOOLOOOOOOLOOOOLOOOOOMO",
+  "......OLOOLLOOOO.OLOOO.OOLLOO.O.",
+  ".......O..OOOO...OLOO...OOOMO...",
+  "..................OLO......O....",
+  "...................O............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "117 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 28,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 238,
+   "L": 53,
+   "M": 212,
+   "D": 82
+  }
+ }
+}
