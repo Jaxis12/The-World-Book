@@ -19,8 +19,11 @@ Still credit every art source on the site.
 ## The physical spec (agreed with the user, don't drift from it)
 
 - 32 px = 1 inch, 0.79375 mm per pixel, for every mini. Max art width by size: Medium 32 px (1"),
-  Large 64 (2"), Huge 96 (3"), Gargantuan 128 (4"). Tiny and Small use the same pixel size (so they are
-  physically smaller) and sit on 1" bases. Over-wide art is flagged, never shrunk.
+  Large 64 (2"), Huge 96 (3"), Gargantuan 128 (4"). Tiny and Small use the same pixel size and the same
+  32 x 32 box as Medium and sit on 1" bases, but new art for them aims shorter than the box (the user's
+  rule: a cat or goblin shouldn't stand as tall as a PC): about 20 px tall for Tiny, 26 for Small, against
+  ~31 for Medium (`GEN_WIDTH` / `GEN_HEIGHT` in `wb_common.py` and `docs/js/app.js`). Over-wide art is
+  flagged, never shrunk.
 - 4 colours: the outline colour plus 3 tones. Near-black pixels anywhere in the art are printed in the
   outline colour (black works as a 4th colour); Dungeon Crawl drop shadows are kept.
 - Each half prints face up: outline layer 0–2 mm (whole silhouette + pole), dark 2–3 mm (D, M and L
@@ -55,7 +58,9 @@ The numbers live in two places that must agree: `scripts/wb_common.py` (Python) 
 2. `wb.py prompt "Owlbear"` prints the ChatGPT prompts (front, and optional back). The same prompt is
    on each creature's page on the site. Add `--desc "..."` for a specific look. All generated art
    should match the Dungeon Crawl Stone Soup tile style the existing minis use (chunky pixels, bold
-   black outlines, top-left shading, a black drop shadow touching the feet), as an original design.
+   black outlines, top-left shading), as an original design, with bright, clearly lit colours and black
+   only for the outline and small details (every near-black pixel prints in the outline colour, so dark
+   art turns into a silhouette), and no drop shadow (the stand bar replaces it).
    The prompt text exists twice, `cmd_prompt` in `wb.py` and `artPrompt()` in `docs/js/app.js`:
    change both together.
 3. When the user provides the image(s), ingest them:
@@ -107,6 +112,10 @@ instructions it follows are in `AGENTS.md` at the repo root, so keep that file i
 
 ## Local generation (ComfyUI on the user's PC)
 
+The owner's decision (2026-12-14): all art for this project is generated locally. The ChatGPT/Codex
+paths (`wb.py prompt`, `artPrompt()` on the site, the queue workflow in `AGENTS.md`) stay as they are,
+but don't spend effort extending them or keeping them in exact step; improve `gen.py` instead.
+
 The user has an RTX 5070 Ti and can run the queue overnight for free: `wb.py generate` (`scripts/gen.py`)
 talks to ComfyUI's HTTP API (auto-detects 127.0.0.1:8188 or :8000), builds a Flux (FLUX.1-dev fp8 +
 Modern Pixel art LoRA, trigger `umempart`) or SDXL (Pixel Art XL) workflow, makes N candidates per
@@ -118,8 +127,13 @@ tries; `wb.py pick <slug> <n>` swaps one in. Settings: `art/generator.json`. Use
 changes settings (`--comfyui-dir` lets generate start ComfyUI itself; it also keeps Windows awake).
 The project plan is `GAME-PLAN.md`: keep it current. Test: `python3 tests/test_generate.py` (fake ComfyUI).
 
-The inbox conversion fits images to the creature's target width (`GEN_WIDTH`) when the image's own
-pixel grid gives art that's too wide, much too narrow or uncertain (`artqueue._convert`).
+The inbox conversion re-reads an image to fill the creature's target box (at most `GEN_WIDTH` wide,
+about `GEN_HEIGHT` tall, keeping its proportions) when the image's own pixel grid gives art that's too
+wide, more than 20% too tall, much too small or uncertain (`artqueue._convert`). When `generate` picks
+the best try, tries that are more than half outline colour lose points (`BLACK_SOFT`), and the review
+flags any mini over 65% (`BLACK_FLAG`); typical minis are about 40%. Image models paint a cast shadow
+under the feet in a darker shade of the magenta even when told not to; `pixelate.key_shadow` removes
+solid darker-key patches connected to the background, so it doesn't become a ground slab.
 
 ## Identical minis
 

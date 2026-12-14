@@ -16,7 +16,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from wb_common import ART, DOCS, GEN_WIDTH, PIXEL_MM, SIZES, TEMPLATES, TILE_SCALE, creatures, norm_size, slugify
+from wb_common import (ART, BLACK_FLAG, DOCS, GEN_HEIGHT, GEN_WIDTH, PIXEL_MM, SIZES, TEMPLATES, TILE_SCALE,
+                       black_share, creatures, gen_box_width, norm_size, slugify)
 from pixelate import pixelate
 from template import make_template, grid_to_rows, render
 
@@ -91,7 +92,7 @@ def write_queue():
         if fb.get(c["slug"]):
             prompt += "\n- Earlier attempts were rejected. Fix this: " + " / ".join(fb[c["slug"]])
         e = {"slug": c["slug"], "name": c["name"], "kind": kind, "size": size, "width_px": GEN_WIDTH[size],
-             "max_px": SIZES[size]["max_px"], "cr": c["crLabel"], "type": c["type"],
+             "height_px": GEN_HEIGHT[size], "max_px": SIZES[size]["max_px"], "cr": c["crLabel"], "type": c["type"],
              "save_as": f"art/inbox/{c['slug']}.png", "description": descs.get(c["slug"]),
              "prompt": prompt}
         if kind == "redraw":
@@ -102,9 +103,9 @@ def write_queue():
     lines = ["# Art queue", "",
              f"{len(out)} creatures need art: {n_new} new, {len(out) - n_new} redraws of enlarged Dungeon Crawl tiles. "
              "Work from the top. Instructions for agents are in `AGENTS.md`.", "",
-             "| # | Creature | Job | Size | Width | Researched | Save as | Reference |", "|---|---|---|---|---|---|---|---|"]
+             "| # | Creature | Job | Size | Aim (w x h) | Researched | Save as | Reference |", "|---|---|---|---|---|---|---|---|"]
     for i, e in enumerate(out, 1):
-        lines.append(f"| {i} | {e['name']} | {e['kind']} | {e['size']} | {e['width_px']} px | "
+        lines.append(f"| {i} | {e['name']} | {e['kind']} | {e['size']} | up to {e['width_px']} x ~{e['height_px']} px | "
                      f"{'yes' if e['description'] else 'no'} | `{e['save_as']}` | "
                      f"{'`' + e['reference'] + '`' if e.get('reference') else ''} |")
     lines += ["", "Each creature's exact prompt is in `art/queue.json` (or run `wb.py prompt \"Name\"`)."]
@@ -117,25 +118,28 @@ def cmd_queue(a):
     n_new = sum(e["kind"] == "new" for e in out)
     print(f"queue: {len(out)} creatures ({n_new} new, {len(out) - n_new} redraws). Next up:")
     for e in out[:a.show]:
-        print(f"  {e['name']:<28} {e['kind']:<7} {e['width_px']:>3} px -> {e['save_as']}"
+        print(f"  {e['name']:<28} {e['kind']:<7} {e['width_px']:>3}x{e['height_px']:<3} px -> {e['save_as']}"
               + (f"  (attach {e['reference']})" if e.get("reference") else ""))
 
 
 # ------------------------------------------------------------------ inbox -> pending
 def _convert(c, front, back):
     """Image -> template. AI images often ignore the asked-for size or have uneven fake pixels; when the
-    detected grid gives art that's too wide, much too narrow or uncertain, read the image again as
-    exactly the creature's target width (GEN_WIDTH) instead."""
+    detected grid gives art that's too wide, too tall for its size, much too small or uncertain, read the
+    image again so it fills the creature's target box (GEN_WIDTH wide at most, about GEN_HEIGHT tall)."""
     size = norm_size(c["size"])
     rgb, op, info = pixelate(front)
     grid, rep = make_template(rgb, op, size, 1)
-    target = GEN_WIDTH[size]
+    tw, th = GEN_WIDTH[size], GEN_HEIGHT[size]
+    h0, w0 = grid.shape
     conf = info.get("grid_confidence")
-    if grid.shape[1] > SIZES[size]["max_px"] or grid.shape[1] < 0.6 * target or (conf is not None and conf < 0.5):
-        was = grid.shape[1]
-        rgb, op, info = pixelate(front, cells_wide=target)
+    if (w0 > SIZES[size]["max_px"] or h0 > 1.2 * th or max(w0 / tw, h0 / th) < 0.6
+            or (conf is not None and conf < 0.5)):
+        cells = gen_box_width(size, w0 / h0)
+        rgb, op, info = pixelate(front, cells_wide=cells)
         grid, rep = make_template(rgb, op, size, 1)
-        rep["notes"].append(f"fitted to {target} px wide (the image's own pixel grid gave {was} px)")
+        rep["notes"].append(f"fitted to {grid.shape[1]}x{grid.shape[0]} px (aim for {size}: up to {tw} wide, "
+                            f"~{th} tall; the image's own pixel grid gave {w0}x{h0})")
         rep["fitted"] = True
     rep["source_info"] = info
     bgrid = None
@@ -217,8 +221,14 @@ def problems(t):
     conf = rep.get("source_info", {}).get("grid_confidence")
     if conf is not None and conf < 0.6:
         out.append(f"pixel grid unclear (confidence {conf})")
-    if t["w"] < GEN_WIDTH[size] * 0.5:
-        out.append(f"only {t['w']} px wide (asked for about {GEN_WIDTH[size]})")
+    tw, th, h = GEN_WIDTH[size], GEN_HEIGHT[size], t.get("h") or rep.get("h") or 0
+    if h > th * 1.25:
+        out.append(f"{h} px tall; {size} creatures aim for about {th} (a human-sized PC is ~32)")
+    if h and max(t["w"] / tw, h / th) < 0.5:
+        out.append(f"only {t['w']}x{h} px (aimed for about {th} tall, up to {tw} wide)")
+    black = black_share(rep.get("counts", {}))
+    if black > BLACK_FLAG:
+        out.append(f"mostly black ({black:.0%} outline colour), may read as a silhouette")
     return out
 
 

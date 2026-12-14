@@ -39,7 +39,25 @@ BLACK_CHROMA = 14   # ... and chroma below this = "black"
 BAR_MM = 2
 POLE_W_MM = 6
 
-GEN_WIDTH = {"Tiny": 16, "Small": 24, "Medium": 32, "Large": 64, "Huge": 96, "Gargantuan": 128}
+# What to ask an image generator for. Every size shares the 32 px = 1" pixel, and Tiny and Small fit the
+# same 32 x 32 box as Medium (GEN_WIDTH is the most pixels wide), but they aim shorter than it
+# (GEN_HEIGHT) so a cat or a goblin stands lower than a human-sized PC (Medium minis are ~31 px tall).
+GEN_WIDTH = {"Tiny": 32, "Small": 32, "Medium": 32, "Large": 64, "Huge": 96, "Gargantuan": 128}
+GEN_HEIGHT = {"Tiny": 20, "Small": 26, "Medium": 32, "Large": 64, "Huge": 96, "Gargantuan": 128}
+# A mini that's mostly black reads as a silhouette. Typical minis are ~40% outline colour.
+BLACK_SOFT = 0.50   # candidates above this lose points when `wb.py generate` picks the best try
+BLACK_FLAG = 0.65   # above this the review flags it
+
+
+def gen_box_width(size: str, aspect: float) -> int:
+    """Pixels wide that fits art of this width/height aspect into the size's target box."""
+    return max(4, round(min(GEN_WIDTH[size], GEN_HEIGHT[size] * aspect)))
+
+
+def black_share(counts: dict) -> float:
+    """Fraction of a mini's pixels in the outline colour, from a template report's counts."""
+    n = sum(counts.get(c, 0) for c in "OLMD")
+    return counts.get("O", 0) / n if n else 0.0
 
 TONES = ("L", "M", "D")                          # light, mid, dark (by lightness)
 OUTLINE = "O"

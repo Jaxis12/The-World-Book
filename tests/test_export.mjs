@@ -2,6 +2,7 @@
 // pole size, plate fit, and that the 3MF zip unpacks with the expected files.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { halfParts, buildPlate, make3MF, makeSTLZip } from '../docs/js/threemf.js';
 import { BAR, PIXEL_MM, POLE } from '../docs/js/mini.js';
 
@@ -49,14 +50,14 @@ for (const slug of ['goblin', 'ogre', 'lich', 'ancient-red-dragon', 'swarm-of-ba
   console.log(`${slug.padEnd(20)} ${a.w}x${a.h}px  ${width.toFixed(1)} x ${height.toFixed(1)} mm  parts ${parts.map(p => p.layer.name + ':' + p.tris.length).join(' ')}`);
 }
 
-const out = new URL('../tests/out/', import.meta.url).pathname;
+const out = fileURLToPath(new URL('../tests/out/', import.meta.url));   // also right on Windows
 mkdirSync(out, { recursive: true });
 const { bytes, plate } = await make3MF(art.goblin, 'Goblin', 4);
 writeFileSync(out + 'goblin-x4.3mf', bytes);
 ok(plate.objects.length === 8 && plate.fits, '4 goblins = 8 halves on one plate');
 writeFileSync(out + 'ogre.3mf', (await make3MF(art.ogre, 'Ogre', 1)).bytes);
 writeFileSync(out + 'goblin-stl.zip', await makeSTLZip(art.goblin, 'goblin', 'Goblin'));
-const list = execFileSync('python3', ['-c', `import zipfile,sys
+const list = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', `import zipfile,sys
 z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(' '.join(z.namelist()))
 import xml.dom.minidom as m
 m.parseString(z.read('3D/3dmodel.model')); m.parseString(z.read('Metadata/model_settings.config'))`, out + 'goblin-x4.3mf']).toString();

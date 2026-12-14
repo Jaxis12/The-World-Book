@@ -46,16 +46,16 @@ On Windows the command is usually `python` rather than `python3`.
 
    Otherwise, generate **one image of one creature** with your built-in image generation, using the entry's
    `prompt` word for word. Don't shorten it or add your own style notes: the rules in it (black
-   outline, 4 flat colours, magenta background, pixel width, nothing floating) are what make the image
-   convert into a printable mini.
+   outline, 4 flat colours, bright colours with little black, magenta background, pixel size, nothing
+   floating) are what make the image convert into a printable mini.
    - `kind: "redraw"`: give the image tool the `reference` file (`docs/ref/<slug>.png`) as an input image.
      It's the small Dungeon Crawl tile the creature uses now; the job is to redraw it at full detail.
      If your image tool can't take an input image, look at the reference yourself and describe the
      creature's design, pose and colours in the prompt.
    - `kind: "new"`: no reference. Make an original design; don't copy an existing tile or game sprite.
    - **Check it before keeping it.** Compare the image with the description: if a defining feature is
-     missing, it reads as a different creature, it has more than 4 colours, it's blurry, or it isn't
-     one creature on flat magenta, generate it again (up to 3 tries; then keep the best and mention it).
+     missing, it reads as a different creature, it's mostly dark or black, it has more than 4 colours,
+     it's blurry, or it isn't one creature on flat magenta, generate it again (up to 3 tries; then keep the best and mention it).
 4. Save the image as the entry's `save_as` path: `art/inbox/<slug>.png`. The slug must match the queue.
    A back view is optional: `art/inbox/<slug>_back.png`. Without one the back is the mirrored front.
 5. Don't draw, edit or repair sprites with code (no PIL drawing, no hand-written pixel grids). If an image
@@ -63,7 +63,7 @@ On Windows the command is usually `python` rather than `python3`.
 6. After the batch, run `wb.py inbox`. It converts each image into a mini **waiting for review**
    (`art/pending/`), moves the image to `art/sources/gpt/`, writes `art/review/PENDING.md` with a review
    picture per creature, and refreshes the queue. Read its output: if a creature says `CHECK:` (too wide,
-   separate pieces, too narrow, unclear pixel grid), look at `art/pending/<slug>.png`, and if it really is
+   too tall for its size, separate pieces, too small, mostly black, unclear pixel grid), look at `art/pending/<slug>.png`, and if it really is
    wrong, run `wb.py reject <slug> --note "<what's wrong>"` and generate that creature again.
 7. Commit `art/` (pending minis, sources, queue, descriptions, PENDING.md) and `docs/data/descriptions.json` with a message like
    `Art queue: 10 minis for review` and push, so the owner can look through `art/review/PENDING.md`,

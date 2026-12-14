@@ -30,7 +30,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from wb_common import ART, DOCS, GEN_WIDTH, creatures, norm_size
+from wb_common import ART, BLACK_SOFT, DOCS, GEN_WIDTH, black_share, creatures, norm_size
 
 CONFIG = ART / "generator.json"
 CANDIDATES = ART / "candidates"
@@ -65,7 +65,7 @@ DEFAULT_CONFIG = {
             "steps": 28, "cfg": 6.0, "sampler": "dpmpp_2m", "scheduler": "karras",
             "size": 1024, "redraw_denoise": 0.65,
             "negative": "blurry, soft, 3d render, photo, gradient, noise, dithering, text, watermark, frame, "
-                        "multiple characters, cropped",
+                        "multiple characters, cropped, dark, silhouette, low key lighting, shadow",
             "credit": "Generated locally with SDXL and the Pixel Art XL LoRA",
         },
     },
@@ -228,10 +228,14 @@ def diffusion_prompt(c, desc, prof, redraw=False) -> str:
     if redraw:
         what = f"detailed pixel art redraw of this {n} sprite, a {size} {c['type']} monster, same design, pose and colours"
     looks = f". {desc}" if desc else ""
-    style = (". Classic roguelike monster tile style: chunky square pixels, bold black outline, strong readable "
-             "silhouette, flat shading with three colours plus black, lit from the top left. Full body, front view, "
-             "centred, small black drop shadow touching the feet. Plain solid flat magenta background. "
-             "No text, no ground, no frame, one creature only.")
+    # Bright and evenly lit on purpose: dark, moody images turn into black blobs, because every
+    # near-black pixel prints in the outline colour.
+    style = (". Classic roguelike monster tile style: chunky square pixels, a thin black outline, strong readable "
+             "silhouette, bright evenly lit natural colours, light and mid tones covering most of the body so its "
+             "face and features read clearly, black only for the outline, eyes and small details. Flat shading "
+             "with three colours plus black, lit from the top left. Full body, front view, centred. Plain solid "
+             "flat magenta background, no magenta tint on the creature. No text, no ground, no shadow, no frame, "
+             "one creature only.")
     return lead + what + looks + style
 
 
@@ -287,7 +291,8 @@ def reference_png(slug: str) -> bytes | None:
 
 # ------------------------------------------------------------------ scoring candidates
 def score(c, path: Path) -> dict:
-    """Convert a candidate exactly as the inbox would and count its problems (fewer is better)."""
+    """Convert a candidate exactly as the inbox would and count its problems (fewer is better). Tries that
+    are mostly black lose points even below the review's flag, so a readable try beats a silhouette."""
     from artqueue import _convert, problems
     from template import grid_to_rows
     try:
@@ -297,9 +302,11 @@ def score(c, path: Path) -> dict:
     t = {"w": int(grid.shape[1]), "size": norm_size(c["size"]), "report": rep}
     probs = problems(t)
     conf = rep.get("source_info", {}).get("grid_confidence") or 0
+    black = black_share(rep.get("counts", {}))
     return {"ok": True, "problems": probs, "w": t["w"], "h": int(grid.shape[0]),
-            "fitted": bool(rep.get("fitted")), "rows": grid_to_rows(grid),
-            "score": len(probs) * 10 + (2 if rep.get("fitted") else 0) + (1 - conf)}
+            "fitted": bool(rep.get("fitted")), "rows": grid_to_rows(grid), "black": round(black, 2),
+            "score": len(probs) * 10 + (2 if rep.get("fitted") else 0) + (1 - conf)
+                     + max(0.0, black - BLACK_SOFT) * 30}
 
 
 # ------------------------------------------------------------------ commands

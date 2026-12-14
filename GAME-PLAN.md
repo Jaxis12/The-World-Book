@@ -20,6 +20,10 @@ Where the project stands and what happens next. Personal, non-commercial use.
 - **Art pipeline:** turns AI images into clean outline + 3 tone pixel art; an art queue of about 270
   jobs (176 new creatures, 94 redraws of enlarged tiles); research descriptions; review, approve,
   reject and pick; nothing goes on the site until the owner approves it.
+- **Art size and readability** (after the first local test run): Tiny and Small share Medium's 32 px box
+  but aim shorter (about 20 and 26 px tall, against ~31 for a PC); prompts ask for bright, clearly lit
+  colours with black only for outlines and small details, and no drop shadow; the converter removes the
+  shadow Flux paints anyway; the generator's pick avoids mostly-black tries and the review flags them.
 - **Local generation:** `wb.py generate` draws the queue with ComfyUI on the owner's RTX 5070 Ti
   (FLUX.1-dev + a pixel-art LoRA, or SDXL), 4 tries per creature, ready for review; `overnight.bat` runs
   it in one click.
@@ -45,7 +49,6 @@ model loading a little, so it doesn't block anything).
 
 - **Final stand design**, including the pinch-to-release pole: settle once all the art is in. It's one
   place in the code (`docs/js/mini.js`, `template.with_stand`), so every mini picks it up.
-- **Drop shadow** in the image prompts: keep it, or drop it now that the bar is added afterwards.
 - **Strength thresholds** (at least 6 px touching the bar, 4 px thinnest neck): tune after the test print.
 
 ## Parked until asked

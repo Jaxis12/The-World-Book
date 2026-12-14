@@ -31,9 +31,14 @@ def foreground_mask(a: np.ndarray, tol: float = 20.0, mode: str = "auto"):
     vals, counts = np.unique(keys, return_counts=True)
     bg = border[keys == vals[np.argmax(counts)]].mean(0)
     bg_lab = srgb_to_lab(bg)
-    similar = np.linalg.norm(srgb_to_lab(rgb) - bg_lab, axis=-1) < tol
+    lab = srgb_to_lab(rgb)
+    similar = np.linalg.norm(lab - bg_lab, axis=-1) < tol
     if mode == "global" or (mode == "auto" and np.hypot(bg_lab[1], bg_lab[2]) > 60):
-        return ~similar, f"keyed out {hexcol(bg)} everywhere"
+        shadow = key_shadow(lab, bg_lab, similar)
+        note = f"keyed out {hexcol(bg)} everywhere"
+        if shadow.any():
+            note += f"; removed a {int(shadow.sum())} px cast shadow in darker {hexcol(bg)}"
+        return ~(similar | shadow), note
     im = Image.fromarray((similar * 255).astype(np.uint8), "L").copy()  # copy: Pillow 13 fromarray images ignore floodfill
     h, w = similar.shape
     px = im.load()
@@ -42,6 +47,40 @@ def foreground_mask(a: np.ndarray, tol: float = 20.0, mode: str = "auto"):
         if px[s] == 255:
             ImageDraw.floodfill(im, s, 128)
     return np.array(im) != 128, f"flood-filled background {hexcol(bg)} from the border"
+
+
+def key_shadow(lab: np.ndarray, bg_lab: np.ndarray, bg: np.ndarray, max_steps: int = 2000) -> np.ndarray:
+    """Image models paint a cast shadow under the creature in a darker shade of the key colour, even when
+    asked not to; left in, it becomes a ground slab in the mini. Shadow = darker than the key, same hue
+    (within 25 degrees), still clearly coloured, and connected to the background (so a pink face or a
+    purple cloak inside the creature's outline stays). Only solid patches count: the thin blended fringe
+    where the key meets a dark outline is the same colour and must stay for grid detection."""
+    hue = np.arctan2(lab[..., 2], lab[..., 1])
+    dh = np.abs((hue - np.arctan2(bg_lab[2], bg_lab[1]) + np.pi) % (2 * np.pi) - np.pi)
+    cand = (dh < np.radians(25)) & (np.hypot(lab[..., 1], lab[..., 2]) > 20) & (lab[..., 0] < bg_lab[0] - 5) & ~bg
+    if not cand.any():
+        return cand
+    reach = bg.copy()
+    for _ in range(max_steps):                      # grow the background into touching shadow pixels
+        grown = reach.copy()
+        grown[1:] |= reach[:-1]; grown[:-1] |= reach[1:]
+        grown[:, 1:] |= reach[:, :-1]; grown[:, :-1] |= reach[:, 1:]
+        grown &= bg | cand
+        if (grown == reach).all():
+            break
+        reach = grown
+    shadow = reach & cand
+    core = shadow.copy()                            # opening: erode 4 px, then grow back inside the shadow
+    for _ in range(4):
+        e = core.copy()
+        e[1:] &= core[:-1]; e[:-1] &= core[1:]; e[:, 1:] &= core[:, :-1]; e[:, :-1] &= core[:, 1:]
+        e[0] = e[-1] = False; e[:, 0] = e[:, -1] = False
+        core = e
+    for _ in range(6):
+        g = core.copy()
+        g[1:] |= core[:-1]; g[:-1] |= core[1:]; g[:, 1:] |= core[:, :-1]; g[:, :-1] |= core[:, 1:]
+        core = g & shadow
+    return core
 
 
 # ------------------------------------------------------------ grid detection

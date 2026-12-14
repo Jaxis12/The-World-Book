@@ -14,7 +14,7 @@ Creature stat blocks, each with a printable two-sided pixel-art standee mini.
 | | |
 |---|---|
 | Scale | 32 px = 1 inch (0.79 mm per pixel) on every mini |
-| Width | Medium 1", Large 2", Huge 3", Gargantuan 4"; Tiny and Small are simply fewer pixels |
+| Width | Medium 1", Large 2", Huge 3", Gargantuan 4"; Tiny and Small fit the same 32 px box as Medium but are drawn shorter (about 20 and 26 px tall) |
 | Colours | outline (also every black pixel) + dark, mid, light |
 | Layers per half | outline 0–2 mm, dark 2–3, mid 3–4, light 4–5: darkest lowest, no overhangs, 3 swaps |
 | Assembly | front and back halves printed face up, glued flat-to-flat: 10 mm thick |

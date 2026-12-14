@@ -28,11 +28,17 @@ import shutil
 import sys
 from pathlib import Path
 
+if __name__ == "__main__" and not sys.flags.utf8_mode:
+    # The repo's text files are UTF-8, but Python on Windows reads and writes text in the old ANSI
+    # codepage by default (queue.md came out unreadable on GitHub). Run again in UTF-8 mode.
+    import subprocess
+    sys.exit(subprocess.call([sys.executable, "-X", "utf8", *sys.argv]))
+
 import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wb_common import (ART, DOCS, GEN_WIDTH, PIXEL_MM, SIZES, TEMPLATES, TILE_SCALE,  # noqa: E402
+from wb_common import (ART, DOCS, GEN_HEIGHT, GEN_WIDTH, PIXEL_MM, SIZES, TEMPLATES, TILE_SCALE,  # noqa: E402
                        creatures, find_creature, norm_size)
 from pixelate import pixelate, grid_overlay, sample_cells  # noqa: E402
 from template import make_template, grid_to_rows, render  # noqa: E402
@@ -89,17 +95,28 @@ def review_sheet(c, src_path, grid, rep, info, back=None):
 
 
 # ------------------------------------------------------------------ commands
-def art_rules(w):
+def size_rule(size):
+    """How big to draw it. Keep in step with sizeRule() in docs/js/app.js."""
+    w, h = GEN_WIDTH[size], GEN_HEIGHT[size]
+    if h < w:
+        return (f"About {h} pixels tall and at most {w} pixels wide (a human-sized creature is 32 pixels tall; "
+                f"this {size.lower()} one is smaller)")
+    return f"At most {w} pixels wide and {h} pixels tall"
+
+
+def art_rules(size):
     """The rules every piece of mini art follows. Keep in step with artRules() in docs/js/app.js."""
     return (
-        f"- Exactly {w} pixels wide at most, every art pixel a crisp square block of the same size. No "
+        f"- {size_rule(size)}, every art pixel a crisp square block of the same size. No "
         f"anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n"
         f"- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, "
-        f"the dark one still clearly lighter than black). A 1-pixel black outline goes around the whole "
-        f"silhouette; black is also used inside for eyes, mouths, inner lines, deep shadow and the drop shadow.\n"
+        f"the dark one still clearly lighter than black). Bright, clearly lit colours: the light and mid tones "
+        f"cover most of the body so its face and features read at a glance (a creature that is black in the "
+        f"stories gets dark grey, not black). A 1-pixel black outline goes around the whole silhouette; inside, "
+        f"black is only for small details like eyes, mouths and inner lines, never for large areas.\n"
         f"- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and "
         f"nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n"
-        f"- Background: solid flat pure magenta (#FF00FF). No ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.")
+        f"- Background: solid flat pure magenta (#FF00FF), with no magenta tint on the creature. No drop shadow, ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.")
 
 
 DESCRIPTIONS = ART / "descriptions.json"
@@ -123,19 +140,18 @@ def art_prompt(c, desc=None, redraw=False):
             f"The attached image is a small 32x32 pixel-art tile of {an} {n} from the "
             f"open-source roguelike Dungeon Crawl Stone Soup (public domain, CC0), shown enlarged. Redraw this same "
             f"creature as pixel art for a tabletop miniature standee, {w} pixels wide: keep its design, pose, "
-            f"proportions, colour scheme and drop shadow, but use the extra resolution to add real detail "
-            f"(faces, hands, armour, texture) instead of just enlarging the pixels. Keep the Dungeon Crawl tile "
-            f"style: chunky hand-placed pixels, bold black outlines, simple shading lit from the top left.\n"
-            + looks + art_rules(w))
+            f"proportions and colour scheme (leave out the tile's drop shadow), but use the extra resolution to add "
+            f"real detail (faces, hands, armour, texture) instead of just enlarging the pixels. Keep the Dungeon "
+            f"Crawl tile style: chunky hand-placed pixels, bold black outlines, simple shading lit from the top left.\n"
+            + looks + art_rules(size))
     return (
         f"Pixel art sprite of {an} {n} ({size.lower()} {c['type']}) from classic fantasy tabletop RPGs, "
         f"for a tabletop miniature standee.\n" + looks +
         f"- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky "
-        f"hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top "
-        f"left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't "
-        f"copy an existing tile.\n"
+        f"hand-placed pixels, bold black outlines, a strong readable silhouette and simple shading lit from the "
+        f"top left. Make an original design in that style; don't copy an existing tile.\n"
         f"- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space "
-        f"around it.\n" + art_rules(w))
+        f"around it.\n" + art_rules(size))
 
 
 def cmd_describe(a):
@@ -155,9 +171,9 @@ def cmd_describe(a):
 def cmd_prompt(a):
     c = need_creature(a.name)
     size = norm_size(c["size"])
-    w = GEN_WIDTH[size]
-    print(f"{c['name']}: {size} {c['type']}, CR {c['crLabel']}. Target art width {w} px "
-          f"(= {w * PIXEL_MM:.1f} mm; max {SIZES[size]['max_px']} px).\n")
+    w, h = GEN_WIDTH[size], GEN_HEIGHT[size]
+    print(f"{c['name']}: {size} {c['type']}, CR {c['crLabel']}. Aim for about {h} px tall "
+          f"(= {h * PIXEL_MM:.1f} mm), at most {w} px wide (max {SIZES[size]['max_px']} px).\n")
     if a.redraw:
         ref = DOCS / "ref" / f"{c['slug']}.png"
         if not ref.exists():
@@ -168,7 +184,7 @@ def cmd_prompt(a):
         return
     back = ("Now draw the exact same creature seen from directly behind, in the same Dungeon Crawl Stone Soup "
             "tile style: same pose, same size, same outline mirrored left-to-right, same 4 colours "
-            "(black + the same 3), same pixel grid, same drop shadow, same magenta background.")
+            "(black + the same 3), same pixel grid, same magenta background, no shadow.")
     print("FRONT PROMPT:\n" + art_prompt(c, a.desc) + "\n\nBACK PROMPT (optional, same chat):\n" + back)
     print(f"\nThen: wb.py ingest --name \"{c['name']}\" --front <file.png> [--back <file.png>]")
 

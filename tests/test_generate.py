@@ -107,6 +107,11 @@ def main():
                                         ART / "generator.json"] if p.exists()}
     made = [ART / "pending", ART / "candidates", ART / "sources/local", ART / "inbox"]
     existed = {p: p.exists() for p in made}
+    import tempfile                                     # real pending minis (e.g. from an overnight run)
+    backup = Path(tempfile.mkdtemp(prefix="wb-test-"))  # are put back exactly as they were
+    for p in made:
+        if p.exists():
+            shutil.copytree(p, backup / p.relative_to(ART))
     try:
         out = run("generate", "--url", url, "--only", "blink-dog", "ogre", "--candidates", "3", "--seed", "0")
         assert "Blink Dog: picked" in out and "Ogre: picked" in out, out
@@ -141,8 +146,11 @@ def main():
     finally:
         srv.shutdown()
         for p, existed_before in existed.items():
-            if not existed_before and p.exists():
+            if p.exists():
                 shutil.rmtree(p)
+            if existed_before:
+                shutil.copytree(backup / p.relative_to(ART), p)
+        shutil.rmtree(backup, ignore_errors=True)
         for p, b in keep.items():
             p.write_bytes(b)
         if ART / "generator.json" not in keep:
