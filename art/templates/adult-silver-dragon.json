@@ -103,13 +103,13 @@
   "......OOODDDLLLLLLLLLLLLMMMLLLMMMDDDOOO............OOOOOOOOODDDDDDOOOOOOOOO.....................",
   "......OOODDDLLLLLLLLLLLLMMMLLLMMMDDDOOO............OOOOOOOOODDDDDDOOOOOOOOO.....................",
   "......OOODDDLLLLLLLLLLLLMMMLLLMMMDDDOOO............OOOOOOOOODDDDDDOOOOOOOOO.....................",
-  ".........OOOOOODDDMMMDDDDDDDDDDDDOOO.....................OOOOOOOOOOOO...........................",
-  ".........OOOOOODDDMMMDDDDDDDDDDDDOOO.....................OOOOOOOOOOOO...........................",
-  ".........OOOOOODDDMMMDDDDDDDDDDDDOOO.....................OOOOOOOOOOOO...........................",
-  "...............OOOOOOOOOOOOOOOOOO...............................................................",
-  "...............OOOOOOOOOOOOOOOOOO...............................................................",
-  "...............OOOOOOOOOOOOOOOOOO...............................................................",
-  "...............OOOOOOOOOOOOOOOOOO..............................................................."
+  ".........OOOOOODDDMMMDDDDDDDDDDDDOOO...............O.....OOOOOOOOOOOO...........................",
+  ".........OOOOOODDDMMMDDDDDDDDDDDDOOO...............O.....OOOOOOOOOOOO...........................",
+  ".........OOOOOODDDMMMDDDDDDDDDDDDOOO...............O.....OOOOOOOOOOOO...........................",
+  "...............OOOOOOOOOOOOOOOOOO..................O............................................",
+  "...............OOOOOOOOOOOOOOOOOO..................O............................................",
+  "...............OOOOOOOOOOOOOOOOOO..................O............................................",
+  "...............OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................................."
  ],
  "back": null,
  "report": {
@@ -122,14 +122,16 @@
   "tones": 3,
   "ground": [
    15,
-   32
+   54
   ],
+  "stems": [],
+  "brace_px": 6,
   "w": 96,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 2718,
+   "O": 2746,
    "L": 1098,
    "M": 828,
    "D": 1449

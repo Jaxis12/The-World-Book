@@ -18,7 +18,7 @@ Creature stat blocks, each with a printable two-sided pixel-art standee mini.
 | Colours | outline (also every black pixel) + dark, mid, light |
 | Layers per half | outline 0–2 mm, dark 2–3, mid 3–4, light 4–5: darkest lowest, no overhangs, 3 swaps |
 | Assembly | front and back halves printed face up, glued flat-to-flat: 10 mm thick |
-| Pole | 6 × 4 × 8 mm, hanging from a 1-px ground line, slots into a base (bases not included) |
+| Pole | 6 × 4 × 8 mm, hanging from the middle of a 1-px ground line (floating art gets a stem down to it), slots into a base (bases not included) |
 
 ## Working on it
 

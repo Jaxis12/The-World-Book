@@ -41,7 +41,7 @@
   "....OOMLMMMMMMMMMMDDO.......",
   ".....OOOMLMLMMMDDDOO........",
   "........OOOOOOOOOO..........",
-  ".....OOOOOOOOOOOOOOO........"
+  ".....OOOOOOOOOOOOOOOO......."
  ],
  "back": null,
  "report": {
@@ -53,14 +53,16 @@
   "tones": 3,
   "ground": [
    5,
-   19
+   20
   ],
+  "stems": [],
+  "brace_px": 0,
   "w": 28,
   "h": 29,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 210,
+   "O": 211,
    "L": 47,
    "M": 185,
    "D": 58

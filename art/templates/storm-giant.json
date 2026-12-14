@@ -103,13 +103,13 @@
   "...............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "...............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "...............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
-  "............OOOMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOO................................................",
-  "............OOOMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOO................................................",
-  "............OOOMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOO................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO........................................................."
+  "............OOOMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOO............................................",
+  "............OOOMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOO............................................",
+  "............OOOMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.....OOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.....OOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.....OOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................................."
  ],
  "back": null,
  "report": {
@@ -122,14 +122,16 @@
   "tones": 3,
   "ground": [
    12,
-   38
+   54
   ],
+  "stems": [],
+  "brace_px": 36,
   "w": 96,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 1845,
+   "O": 1897,
    "L": 1728,
    "M": 1926,
    "D": 1179

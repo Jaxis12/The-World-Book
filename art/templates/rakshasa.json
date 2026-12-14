@@ -36,36 +36,40 @@
   ".......ODDDDDDDDDO......O",
   ".......ODDDDDDDDDDO.....O",
   ".......ODDDDDDDDDDO..OOOO",
-  "......ODDDDDDDDDDDO......",
-  "......ODDDDDDDDDDDO......",
-  "......ODDDDDDDDDDDDO.....",
-  "......ODDDDDDDDDDDDO.....",
-  "......ODDDDDDDDDDDDO.....",
-  "......ODDDDDDDDDDDDO.....",
-  ".....OMMMMDOOOODDMMMO....",
-  "....OLMLMLO....OLMLMLO...",
-  ".....OOOOO......OOOOO....",
-  "....OOOOOOOOOOOOOOOOOO..."
+  "......ODDDDDDDDDDDO...OO.",
+  "......ODDDDDDDDDDDO...OO.",
+  "......ODDDDDDDDDDDDO..OO.",
+  "......ODDDDDDDDDDDDO..OO.",
+  "......ODDDDDDDDDDDDO..OO.",
+  "......ODDDDDDDDDDDDO..OO.",
+  ".....OMMMMDOOOODDMMMO.OO.",
+  "....OLMLMLOOOOOOLMLMLOOO.",
+  ".....OOOOOOOOOOOOOOOO.OO.",
+  "....OOOOOOOOOOOOOOOOOOOO."
  ],
  "back": null,
  "report": {
   "notes": [
    "removed 48 px of tiny detached specks",
    "12 near-black detail px use the outline colour",
-   "WARNING: art is in 2 separate pieces; connect them before printing"
+   "added 1 black stem(s) joining floating art to the ground line"
   ],
   "outline": "recognised built-in outline (82% of the edge was dark)",
   "tones": 3,
   "ground": [
    4,
-   21
+   23
   ],
+  "stems": [
+   22
+  ],
+  "brace_px": 10,
   "w": 25,
   "h": 33,
-  "pieces": 2,
+  "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 149,
+   "O": 179,
    "L": 17,
    "M": 66,
    "D": 267

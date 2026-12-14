@@ -71,15 +71,15 @@
   "OOLLOOLLLLDDDDMMMMOOOOOOOOMMLLMMOOOOOO............................",
   "OOMMDDDDDDMMMMMMOOOOOOOOMMMMMMOOOOOOOO............................",
   "OOMMDDDDDDMMMMMMOOOOOOOOMMMMMMOOOOOOOO............................",
-  "..OOMMMMMMMMOOOOOOOOOOMMMMLLMMOOOOOO..............................",
-  "..OOMMMMMMMMOOOOOOOOOOMMMMLLMMOOOOOO..............................",
-  "..OOOOOOOOOOOOOOOOOOOOLLLLMMOOOOOO................................",
-  "..OOOOOOOOOOOOOOOOOOOOLLLLMMOOOOOO................................",
-  "....OOOOOOOOOOOO....OOOOOOOOOOOO..................................",
-  "....OOOOOOOOOOOO....OOOOOOOOOOOO..................................",
-  "......................OOOOOOOO....................................",
-  "......................OOOOOOOO....................................",
-  "......................OOOOOOOO...................................."
+  "..OOMMMMMMMMOOOOOOOOOOMMMMLLMMOOOOOOO.............................",
+  "..OOMMMMMMMMOOOOOOOOOOMMMMLLMMOOOOOOO.............................",
+  "..OOOOOOOOOOOOOOOOOOOOLLLLMMOOOOOOOOO.............................",
+  "..OOOOOOOOOOOOOOOOOOOOLLLLMMOOOOOOOOO.............................",
+  "....OOOOOOOOOOOO....OOOOOOOOOOOOOOOOO.............................",
+  "....OOOOOOOOOOOO....OOOOOOOOOOOOOOOOO.............................",
+  "......................OOOOOOOOOOOOOOO.............................",
+  "......................OOOOOOOOOOOOOOO.............................",
+  "......................OOOOOOOOOOOOOOOOOO.........................."
  ],
  "back": null,
  "report": {
@@ -94,14 +94,16 @@
   "tones": 3,
   "ground": [
    22,
-   29
+   39
   ],
+  "stems": [],
+  "brace_px": 32,
   "w": 66,
   "h": 67,
   "pieces": 1,
   "too_wide": true,
   "counts": {
-   "O": 1048,
+   "O": 1090,
    "L": 240,
    "M": 1124,
    "D": 24

@@ -91,7 +91,7 @@ function home() {
         <li>32 pixels = 1 inch, so every pixel is ${PIXEL_MM.toFixed(2)} mm on every mini.</li>
         <li>Each half prints face up: the outline colour first (2 mm, the whole silhouette plus the pole), then dark, mid and light at 1 mm each. Light stands highest, black detail sits lowest.</li>
         <li>Four filaments, three colour swaps, no overhangs. The front and back halves glue flat-to-flat into a 10 mm standee.</li>
-        <li>The ${POLE.w} × ${POLE.d} × ${POLE.h} mm pole hangs from a black ground line and slots into your base.</li>
+        <li>The ${POLE.w} × ${POLE.d} × ${POLE.h} mm pole hangs from the middle of a black ground line, so the mini sits centred on its base.</li>
       </ul>
     </div>
   </section>`;

@@ -16,9 +16,9 @@
   ".O...O..",
   "ODO.ODO.",
   "OLLOLLDO",
-  "OLLDLLO.",
-  ".ODODO..",
-  "..O.O...",
+  "OLLDLLOO",
+  "OODODOOO",
+  "OOOOOOOO",
   "OOOOOOOO"
  ],
  "back": null,
@@ -32,12 +32,14 @@
    0,
    7
   ],
+  "stems": [],
+  "brace_px": 10,
   "w": 8,
   "h": 7,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 24,
+   "O": 34,
    "L": 8,
    "M": 0,
    "D": 6

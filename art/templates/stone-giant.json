@@ -103,13 +103,13 @@
   "...............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "...............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "...............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
-  "............OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOO................................................",
-  "............OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOO................................................",
-  "............OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOO................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
-  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO........................................................."
+  "............OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOOOOOO............................................",
+  "............OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOOOOOO............................................",
+  "............OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.....OOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.....OOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOO.....OOOOOOOO............................................",
+  "............OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................................."
  ],
  "back": null,
  "report": {
@@ -122,14 +122,16 @@
   "tones": 3,
   "ground": [
    12,
-   38
+   54
   ],
+  "stems": [],
+  "brace_px": 36,
   "w": 96,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 1656,
+   "O": 1708,
    "L": 333,
    "M": 3015,
    "D": 1827

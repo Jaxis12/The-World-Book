@@ -45,7 +45,7 @@
   "......OOOMMMLDDLMMMOOOOOOOO..",
   ".......OOOMMOOOOMMOOOOOO.....",
   "........OOOOOOOOOOOOOOO......",
-  "...........OOOOOOOO..........",
+  "..........OOOOOOOOO..........",
   "........OOOOOOOOOOOOOOO......"
  ],
  "back": null,
@@ -59,12 +59,14 @@
    8,
    22
   ],
+  "stems": [],
+  "brace_px": 1,
   "w": 29,
   "h": 34,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 224,
+   "O": 225,
    "L": 191,
    "M": 169,
    "D": 158

@@ -42,9 +42,9 @@
   "........OMMMMDDOOOOOODDMMMDOO...",
   "........OMMMDDDOOOOOOODDMMDOOO..",
   "......OODMMDDDOOOOOOOODMDDDDOOO.",
-  ".....ODDDMMDDOOOOO..OOODMDMDDOO.",
-  "....OLDOLDODDLOO...OOOLDODLODLO.",
-  ".....OOOOOOOOOO......OOOOOOOOO..",
+  ".....ODDDMMDDOOOOOO.OOODMDMDDOO.",
+  "....OLDOLDODDLOOOOOOOOLDODLODLO.",
+  ".....OOOOOOOOOOOOOOO.OOOOOOOOO..",
   "....OOOOOOOOOOOOOOOOOOOOOOOOOOO."
  ],
  "back": null,
@@ -58,12 +58,14 @@
    4,
    30
   ],
+  "stems": [],
+  "brace_px": 9,
   "w": 32,
   "h": 33,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 268,
+   "O": 277,
    "L": 196,
    "M": 212,
    "D": 152

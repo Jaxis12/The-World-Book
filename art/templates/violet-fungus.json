@@ -43,8 +43,8 @@
   "..OMMMMOOOOMLLOOOOOOOOOOO",
   "..OMMLMOOOOMLLMOOOOOOOOOO",
   ".OMMMMOOOOOMMMMOOOOOOOOOO",
-  "OMMMMOOOO.OMMMMOOOOOOOO..",
-  "OOOOOOOO...OOOOOOO.......",
+  "OMMMMOOOOOOMMMMOOOOOOOO..",
+  "OOOOOOOOOOOOOOOOOO.......",
   "OOOOOOOOOOOOOOOOOOOOOOO.."
  ],
  "back": null,
@@ -58,12 +58,14 @@
    0,
    22
   ],
+  "stems": [],
+  "brace_px": 4,
   "w": 25,
   "h": 33,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 202,
+   "O": 206,
    "L": 136,
    "M": 144,
    "D": 108

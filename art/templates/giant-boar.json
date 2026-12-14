@@ -61,15 +61,15 @@
   "........OOOOOOOOOOOOOOOOOOOOOOOOOOOOMMMMMMDDOOOOOOOOLLOO........",
   "..............OOMMDDOOOOOOOOOOOOOOOODDMMMMOOOO....OOOOOO........",
   "..............OOMMDDOOOOOOOOOOOOOOOODDMMMMOOOO....OOOOOO........",
-  "..............OOLLOOOO........OOOOOOOOMMMMOO....................",
-  "..............OOLLOOOO........OOOOOOOOMMMMOO....................",
-  "..............OOOOOO..............OOOOMMDDOO....................",
-  "..............OOOOOO..............OOOOMMDDOO....................",
-  "....................................OOLLOO......................",
-  "....................................OOLLOO......................",
-  "....................................OOOOOO......................",
-  "....................................OOOOOO......................",
-  "...................................OOOOOOOO....................."
+  "..............OOLLOOOO......OOOOOOOOOOMMMMOO....................",
+  "..............OOLLOOOO......OOOOOOOOOOMMMMOO....................",
+  "..............OOOOOO........OOOOOOOOOOMMDDOO....................",
+  "..............OOOOOO........OOOOOOOOOOMMDDOO....................",
+  "............................OOOOOOOOOOLLOO......................",
+  "............................OOOOOOOOOOLLOO......................",
+  "............................OOOOOOOOOOOOOO......................",
+  "............................OOOOOOOOOOOOOO......................",
+  ".........................OOOOOOOOOOOOOOOOO......................"
  ],
  "back": null,
  "report": {
@@ -80,15 +80,17 @@
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
   "ground": [
-   35,
-   42
+   25,
+   41
   ],
+  "stems": [],
+  "brace_px": 48,
   "w": 64,
   "h": 57,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 600,
+   "O": 657,
    "L": 900,
    "M": 684,
    "D": 224

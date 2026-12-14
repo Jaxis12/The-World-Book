@@ -38,6 +38,8 @@ BLACK_CHROMA = 14   # ... and chroma below this = "black"
 # pole are one piece. At least as wide as the pole, which is centred under it.
 GROUND_PX = 1
 POLE_W_MM = 6
+BRACE_MAX_PX = 8      # gaps above the pole up to this tall get filled black (see template.add_ground)
+GROUND_MIN_MM = 10   # the ground line always covers at least this much, centred under the model (pole + 2 mm each side)
 
 GEN_WIDTH = {"Tiny": 16, "Small": 24, "Medium": 32, "Large": 64, "Huge": 96, "Gargantuan": 128}
 

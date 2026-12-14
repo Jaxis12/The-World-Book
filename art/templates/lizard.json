@@ -29,12 +29,12 @@
   ".OOLLDLMDDMLLMDOO....OODOOO.",
   "..OLLDMMDMMLLLLDOO.....OO...",
   "..ODDDDDOOOOOLLMMOO.........",
-  "..OMDMMOOO...OLLDOOO........",
-  "...OOOOO......OLLDDO........",
-  ".............ODLDOOO........",
-  ".............ODODOO.........",
-  "..............O.OO..........",
-  "............OOOOOOOO........"
+  "..OMDMMOOOOOOOLLDOOO........",
+  "...OOOOO..OOO.OLLDDO........",
+  "..........OOOODLDOOO........",
+  "..........OOOODODOO.........",
+  "..........OOOOOOOO..........",
+  ".......OOOOOOOOOOOOOO......."
  ],
  "back": null,
  "report": {
@@ -45,15 +45,17 @@
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
   "ground": [
-   12,
-   19
+   7,
+   20
   ],
+  "stems": [],
+  "brace_px": 17,
   "w": 28,
   "h": 22,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 159,
+   "O": 182,
    "L": 79,
    "M": 32,
    "D": 85

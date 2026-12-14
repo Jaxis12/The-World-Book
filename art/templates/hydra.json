@@ -106,10 +106,10 @@
   "..........................................OOOOOOOOOOOOOOOOOODDDDDDDDDDDDOOOOOOOOODDDDDDDDDDDDOOO",
   "..........................................OOOOOOOOOOOOOOOOOODDDDDDDDDDDDOOOOOOOOODDDDDDDDDDDDOOO",
   "..........................................OOOOOOOOOOOOOOOOOODDDDDDDDDDDDOOOOOOOOODDDDDDDDDDDDOOO",
-  ".........................................................OOOOOOOOOOOOOOO...OOOOOOOOOOOOOOOOOOOOO",
-  ".........................................................OOOOOOOOOOOOOOO...OOOOOOOOOOOOOOOOOOOOO",
-  ".........................................................OOOOOOOOOOOOOOO...OOOOOOOOOOOOOOOOOOOOO",
-  ".........................................................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+  "............................................OOOOOOOO.....OOOOOOOOOOOOOOO...OOOOOOOOOOOOOOOOOOOOO",
+  "............................................OOOOOOOO.....OOOOOOOOOOOOOOO...OOOOOOOOOOOOOOOOOOOOO",
+  "............................................OOOOOOOO.....OOOOOOOOOOOOOOO...OOOOOOOOOOOOOOOOOOOOO",
+  ".........................................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
  ],
  "back": null,
  "report": {
@@ -120,15 +120,17 @@
   "outline": "turned the edge pixels into the outline (no room to grow)",
   "tones": 3,
   "ground": [
-   57,
+   41,
    95
   ],
+  "stems": [],
+  "brace_px": 24,
   "w": 96,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 2307,
+   "O": 2347,
    "L": 135,
    "M": 819,
    "D": 1530

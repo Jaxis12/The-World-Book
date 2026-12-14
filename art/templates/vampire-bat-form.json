@@ -37,8 +37,8 @@
   "......OO...OOOOOOOOO..OO........",
   "......O....OOOOOOOOO...O........",
   "............OOOOOOO.............",
-  "...............O................",
-  "................................",
+  "...............OO...............",
+  "...............OO...............",
   "...........OOOOOOOOO............",
   ".....OOOOOOOOOOOOOOOOOOOOOO.....",
   "......OOOOOOOOOOOOOOOOOOOO......",
@@ -50,7 +50,7 @@
  "report": {
   "notes": [
    "195 near-black detail px use the outline colour",
-   "WARNING: art is in 2 separate pieces; connect them before printing"
+   "added 1 black stem(s) joining floating art to the ground line"
   ],
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
@@ -58,12 +58,16 @@
    9,
    22
   ],
+  "stems": [
+   15
+  ],
+  "brace_px": 0,
   "w": 32,
   "h": 32,
-  "pieces": 2,
+  "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 360,
+   "O": 363,
    "L": 126,
    "M": 2,
    "D": 108

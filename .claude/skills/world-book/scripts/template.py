@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-from wb_common import POLE_W_MM, PIXEL_MM, GROUND_PX, BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
+from wb_common import POLE_W_MM, PIXEL_MM, GROUND_PX, GROUND_MIN_MM, BRACE_MAX_PX, BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
 
 N4 = ((0, 1), (0, -1), (1, 0), (-1, 0))
 
@@ -173,20 +173,10 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
 
     ys, xs = np.nonzero(grid != EMPTY)
     grid = grid[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    # ground line under the feet: spans whatever touches the bottom two rows, at least pole-wide
-    W = grid.shape[1]
-    feet = np.nonzero((grid[-2:] != EMPTY).any(0))[0]
-    x0, x1 = int(feet.min()), int(feet.max())
-    need = int(np.ceil(POLE_W_MM / PIXEL_MM))
-    while x1 - x0 + 1 < min(need, W):      # widen evenly on both sides, staying inside the art
-        if x1 < W - 1 and ((x1 - x0) % 2 == 0 or x0 == 0):
-            x1 += 1
-        else:
-            x0 -= 1
-    ground = np.full((GROUND_PX, W), EMPTY)
-    ground[:, x0:x1 + 1] = OUTLINE
-    grid = np.vstack([grid, ground])
-    rep["ground"] = [x0, x1]
+    grid, gr = add_ground(grid)
+    rep.update(gr)
+    if gr["stems"]:
+        rep["notes"].append(f"added {len(gr['stems'])} black stem(s) joining floating art to the ground line")
     _, ncomp = components(grid != EMPTY)
     h, w = grid.shape
     rep.update({"w": w, "h": h, "pieces": ncomp,
@@ -197,6 +187,66 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
     if rep["too_wide"]:
         rep["notes"].append(f"WARNING: {w} px wide exceeds {SIZES[size]['max_px']} px for {size}")
     return grid, rep
+
+
+def center_span(W: int) -> tuple[int, int]:
+    """Pixel columns the ground line must always cover: GROUND_MIN_MM centred on the model's middle,
+    which is where the pole hangs, so every mini sits centred on its base."""
+    half = GROUND_MIN_MM / PIXEL_MM / 2
+    x0 = max(0, int(np.floor(W / 2 - half)))
+    x1 = min(W - 1, int(np.ceil(W / 2 + half)) - 1)
+    return x0, x1
+
+
+def add_ground(grid):
+    """Add the 1-px black ground line under the art and join everything to it.
+
+    The line runs under the feet (whatever touches the art's bottom two rows) and always covers the
+    centre span the pole hangs from; it is one unbroken bar from the outermost foot to the far side of
+    the centre span. Any piece of art that still isn't connected to it (a flying creature above its
+    shadow, a floating orb...) gets a 2-px black stem straight down to whatever is below it."""
+    H, W = grid.shape
+    feet = np.nonzero((grid[-2:] != EMPTY).any(0))[0]
+    c0, c1 = center_span(W)
+    x0, x1 = min(int(feet.min()), c0), max(int(feet.max()), c1)
+    ground = np.full((GROUND_PX, W), EMPTY)
+    ground[:, x0:x1 + 1] = OUTLINE
+    grid = np.vstack([grid, ground])
+    # brace: above the pole, fill the gap between the bar and the art (e.g. between the legs) so the
+    # pole isn't hanging from a 0.8 mm strip. Only short gaps; anything higher is joined by a stem below.
+    need = int(np.ceil(POLE_W_MM / PIXEL_MM))
+    p0 = max(0, int(round(W / 2 - need / 2)))
+    braced = 0
+    for x in range(p0, min(W, p0 + need)):
+        col = grid[:-GROUND_PX, x]
+        filled = np.nonzero(col != EMPTY)[0]
+        if len(filled) and len(col) - 1 - filled.max() <= BRACE_MAX_PX:
+            grid[filled.max() + 1:-GROUND_PX, x] = OUTLINE
+            braced += len(col) - 1 - filled.max()
+    stems = []
+    for _ in range(50):
+        lab, n = components(grid != EMPTY)
+        if n <= 1:
+            break
+        base = lab[-1, (x0 + x1) // 2]
+        # the floating piece whose lowest pixel is lowest goes first; it may land on another piece
+        others = [k for k in range(1, n + 1) if k != base]
+        k = max(others, key=lambda k: np.nonzero(lab == k)[0].max())
+        ys, xs = np.nonzero(lab == k)
+        cols = sorted(set(xs.tolist()))
+        target = (W - 1) / 2 if xs.min() <= (W - 1) / 2 <= xs.max() else (xs.min() + xs.max()) / 2
+        pairs = [(a, a + 1) for a in cols if a + 1 in cols] or [(a, a) for a in cols]
+        pair = min(pairs, key=lambda p: abs((p[0] + p[1]) / 2 - target))
+        for x in set(pair):
+            y = int(ys[xs == x].max()) + 1
+            while y < grid.shape[0] and grid[y, x] == EMPTY:
+                grid[y, x] = OUTLINE
+                y += 1
+            if y == grid.shape[0]:          # reached the bottom beside the bar: lengthen the bar to it
+                x0, x1 = min(x0, x), max(x1, x)
+                grid[-GROUND_PX:, x0:x1 + 1] = OUTLINE
+        stems.append(pair[0])
+    return grid, {"ground": [x0, x1], "stems": stems, "brace_px": int(braced)}
 
 
 def grid_to_rows(grid) -> list[str]:

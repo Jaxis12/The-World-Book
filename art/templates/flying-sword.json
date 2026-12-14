@@ -37,15 +37,15 @@
   "............OOMOO...OOODDDOO....",
   "............OODOOOOODOOODDOO....",
   ".............OODDDDDODOOODDOO...",
-  "..............OOOOOOOODOOODOOO..",
-  "...............OOOOO.OODOOODDOO.",
-  "......................OODOOOODOO",
-  ".......................OODO.ODOO",
-  ".......................OODOOOMOO",
-  "........................OOMMMMOO",
-  ".........................OOOOOO.",
-  "..........................OOOO..",
-  "........................OOOOOOOO"
+  ".............OOOOOOOOODOOODOOO..",
+  ".............OOOOOOO.OODOOODDOO.",
+  ".............OOOOOOO..OODOOOODOO",
+  ".............OOOOOOO...OODO.ODOO",
+  ".............OOOOOOO...OODOOOMOO",
+  ".............OOOOOOO....OOMMMMOO",
+  ".............OOOOOOO.....OOOOOO.",
+  ".............OOOOOOO......OOOO..",
+  ".........OOOOOOOOOOOOOOOOOOOOOO."
  ],
  "back": null,
  "report": {
@@ -56,15 +56,17 @@
   "outline": "added a 1-px outline around the art",
   "tones": 3,
   "ground": [
-   24,
-   31
+   9,
+   30
   ],
+  "stems": [],
+  "brace_px": 45,
   "w": 32,
   "h": 33,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 306,
+   "O": 365,
    "L": 30,
    "M": 66,
    "D": 70

@@ -29,11 +29,11 @@ export function backGrid(art) {
   return art.back || art.front.map(r => [...r].reverse().join(''));
 }
 
-// The pole hangs centred under the ground line (the art's bottom row, which only runs under the feet).
+// The pole hangs from the middle of the model, so every mini sits centred on its base. The art pipeline
+// guarantees the ground line covers at least 10 mm around that middle and that every piece of art is
+// joined to it (floating art gets a black stem).
 export function poleCenterPx(rows) {
-  const last = rows[rows.length - 1];
-  const x0 = last.search(/[^.]/), x1 = last.length - 1 - [...last].reverse().join('').search(/[^.]/);
-  return x0 < 0 ? last.length / 2 : (x0 + x1 + 1) / 2;
+  return rows[rows.length - 1].length / 2;
 }
 
 export function sizeMM(art) {

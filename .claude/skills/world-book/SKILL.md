@@ -21,9 +21,12 @@ job is to turn source art into **templates**: grids where every pixel is `O` (ou
   pixels), mid 3–4 mm (M and L), light 4–5 mm (L). Darkest lowest, lightest on top: a stepped pyramid
   with no overhangs and three filament swaps. Two halves glue flat-to-flat: 10 mm thick.
 - The back half is the mirror of the front unless drawn back art exists.
-- A 1-px outline-colour ground line runs only under the feet (whatever touches the art's bottom two
-  rows), at least pole-wide; the pole (6 mm wide, 4 mm deep when glued, 8 mm tall, outline colour) hangs
-  centred under it into the user's base. The user designs
+- The pole (6 mm wide, 4 mm deep when glued, 8 mm tall, outline colour) hangs from the horizontal
+  middle of the model, so every mini sits centred on its base. Above it, a 1-px outline-colour ground
+  line runs under the feet (whatever touches the art's bottom two rows) and always covers at least
+  `GROUND_MIN_MM` (10 mm) centred on the middle, as one unbroken bar. Any art not joined to the bar
+  (a flying creature above its shadow, a floating orb) gets a 2-px black stem straight down to it
+  (`template.add_ground`); the site puts the pole at the middle (`poleCenterPx` in `docs/js/mini.js`). The user designs
   the bases (a pinch-to-release mechanism is planned); do not generate bases.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for
   planning only (the user can change filaments in Bambu Studio).

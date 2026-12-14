@@ -39,8 +39,8 @@
   ".........OLLOOOLLOOOOOO..",
   "........ODDLOOODDDOOOO...",
   ".......ODDDOOOODDDOOO....",
-  "........OOOOO..OOOOO.....",
-  ".......OOOOOOOOOOOOOO...."
+  "........OOOOOOOOOOOO.....",
+  "......OOOOOOOOOOOOOOO...."
  ],
  "back": null,
  "report": {
@@ -50,15 +50,17 @@
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
   "ground": [
-   7,
+   6,
    20
   ],
+  "stems": [],
+  "brace_px": 2,
   "w": 25,
   "h": 28,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 197,
+   "O": 200,
    "L": 38,
    "M": 9,
    "D": 122

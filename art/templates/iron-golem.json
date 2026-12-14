@@ -71,10 +71,10 @@
   "....OOOOOOOOOOOODDDDLLLLLLDDOOOOOOOOOOOOOOOOOODDLLLLDDDDOOOO..",
   "..............OODDDDLLLLLLDDOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "..............OODDDDLLLLLLDDOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
-  "................OODDLLLLLLDDOOOO........OOOOOOOOOOOO..........",
-  "................OODDLLLLLLDDOOOO........OOOOOOOOOOOO..........",
-  "..................OOOOOOOOOOOO..........OOOOOOOOOOOO..........",
-  "..................OOOOOOOOOOOO..........OOOOOOOOOOOO..........",
+  "................OODDLLLLLLDDOOOOOOO.....OOOOOOOOOOOO..........",
+  "................OODDLLLLLLDDOOOOOOO.....OOOOOOOOOOOO..........",
+  "..................OOOOOOOOOOOOOOOOO.....OOOOOOOOOOOO..........",
+  "..................OOOOOOOOOOOOOOOOO.....OOOOOOOOOOOO..........",
   "..................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.........."
  ],
  "back": null,
@@ -89,12 +89,14 @@
    18,
    51
   ],
+  "stems": [],
+  "brace_px": 16,
   "w": 62,
   "h": 63,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 1182,
+   "O": 1198,
    "L": 840,
    "M": 12,
    "D": 732
