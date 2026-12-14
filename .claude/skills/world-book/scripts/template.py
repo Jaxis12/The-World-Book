@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-from wb_common import BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
+from wb_common import GROUND_PX, BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
 
 N4 = ((0, 1), (0, -1), (1, 0), (-1, 0))
 
@@ -173,6 +173,8 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
 
     ys, xs = np.nonzero(grid != EMPTY)
     grid = grid[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    # ground line: full-width outline row(s) under everything, which the pole hangs from
+    grid = np.vstack([grid, np.full((GROUND_PX, grid.shape[1]), OUTLINE)])
     _, ncomp = components(grid != EMPTY)
     h, w = grid.shape
     rep.update({"w": w, "h": h, "pieces": ncomp,
