@@ -103,13 +103,13 @@
   ".........OOOMMMLLLLLLLLLLLLMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   ".........OOOMMMLLLLLLLLLLLLMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   ".........OOOMMMLLLLLLLLLLLLMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
-  "......OOOLLLMMMLLLMMMLLLMMMMMMOOOOOOOOOOOOOOOOOOOO...........................................",
-  "......OOOLLLMMMLLLMMMLLLMMMMMMOOOOOOOOOOOOOOOOOOOO...........................................",
-  "......OOOLLLMMMLLLMMMLLLMMMMMMOOOOOOOOOOOOOOOOOOOO...........................................",
-  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................................"
+  "......OOOLLLMMMLLLMMMLLLMMMMMMOOOOOOOOOOOOOOO................................................",
+  "......OOOLLLMMMLLLMMMLLLMMMMMMOOOOOOOOOOOOOOO................................................",
+  "......OOOLLLMMMLLLMMMLLLMMMMMMOOOOOOOOOOOOOOO................................................",
+  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................................................."
  ],
  "back": null,
  "report": {
@@ -121,16 +121,17 @@
   "tones": 3,
   "ground": [
    6,
-   52
+   35
   ],
   "stems": [],
-  "brace_px": 39,
+  "pole_px": 21.0,
+  "brace_px": 0,
   "w": 93,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 1535,
+   "O": 1479,
    "L": 2511,
    "M": 1791,
    "D": 1170

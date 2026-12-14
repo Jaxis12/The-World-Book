@@ -103,13 +103,13 @@
   "............OOOMMMLLLLLLMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "............OOOMMMLLLLLLMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "............OOOMMMLLLLLLMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
-  ".........OOOMMMDDDLLLMMMLLLMMMDDDOOOOOOOOOOOOOOOOO...........................................",
-  ".........OOOMMMDDDLLLMMMLLLMMMDDDOOOOOOOOOOOOOOOOO...........................................",
-  ".........OOOMMMDDDLLLMMMLLLMMMDDDOOOOOOOOOOOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................................"
+  ".........OOOMMMDDDLLLMMMLLLMMMDDDOOOOOOOOOOOO................................................",
+  ".........OOOMMMDDDLLLMMMLLLMMMDDDOOOOOOOOOOOO................................................",
+  ".........OOOMMMDDDLLLMMMLLLMMMDDDOOOOOOOOOOOO................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO........................................................."
  ],
  "back": null,
  "report": {
@@ -122,16 +122,17 @@
   "tones": 3,
   "ground": [
    9,
-   52
+   35
   ],
   "stems": [],
-  "brace_px": 39,
+  "pole_px": 22.5,
+  "brace_px": 0,
   "w": 93,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 1757,
+   "O": 1701,
    "L": 1593,
    "M": 1818,
    "D": 1665

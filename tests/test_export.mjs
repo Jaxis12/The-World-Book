@@ -29,7 +29,7 @@ function checkMesh({ verts, tris }, label) {
 for (const slug of ['goblin', 'ogre', 'lich', 'ancient-red-dragon', 'swarm-of-bats']) {
   const a = art[slug];
   if (!a) { ok(false, 'missing art ' + slug); continue; }
-  const { parts, width, height } = halfParts(a.front);
+  const { parts, width, height } = halfParts(a.front, a.pole ?? a.w / 2);
   const P = PIXEL_MM;
   for (const p of parts) {
     const vol = checkMesh(p, `${slug} ${p.layer.name}`);

@@ -103,13 +103,13 @@
   "............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
   "............OOOMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
-  ".........OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOOOOOOO...........................................",
-  ".........OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOOOOOOO...........................................",
-  ".........OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO......OOOOOOOO...........................................",
-  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................................"
+  ".........OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOO................................................",
+  ".........OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOO................................................",
+  ".........OOOMMMDDDMMMMMMMMMMMMDDDOOOOOOOOOOOO................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO.........................................................",
+  ".........OOOOOOOOOOOOOOOOOOOOOOOOOOO........................................................."
  ],
  "back": null,
  "report": {
@@ -123,16 +123,17 @@
   "tones": 3,
   "ground": [
    9,
-   52
+   35
   ],
   "stems": [],
-  "brace_px": 39,
+  "pole_px": 22.5,
+  "brace_px": 0,
   "w": 93,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 2261,
+   "O": 2205,
    "L": 639,
    "M": 3114,
    "D": 1224

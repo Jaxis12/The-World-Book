@@ -29,11 +29,13 @@ export function backGrid(art) {
   return art.back || art.front.map(r => [...r].reverse().join(''));
 }
 
-// The pole hangs from the middle of the model, so every mini sits centred on its base. The art pipeline
-// guarantees the ground line covers at least 10 mm around that middle and that every piece of art is
-// joined to it (floating art gets a black stem).
-export function poleCenterPx(rows) {
-  return rows[rows.length - 1].length / 2;
+// Where the pole hangs, in pixels from the left of the given face. Normally the middle of the model,
+// so the mini sits centred on its base (the art pipeline makes the ground line cover 10 mm around it
+// and joins floating art to it). Enlarged Large+ tiles that haven't been redrawn yet keep the older
+// rule (pole under the feet), recorded as art.pole for the front; the back face is mirrored.
+export function poleCenterPx(art, face = 'front') {
+  const p = art.pole ?? art.w / 2;
+  return face === 'front' ? p : art.w - p;
 }
 
 export function sizeMM(art) {
@@ -129,7 +131,7 @@ export function drawIso(canvas, art, pal, { az = 34, el = 16, pxPerMM = 6, backR
   const faces = [];
   const quad = (pts, col, f, depth) => faces.push([depth, pts.map(p => proj(...p)), shade(col, f)]);
   // pole first: it sits below everything
-  const cx = (W - poleCenterPx(front)) * P;   // front columns are mirrored in world x
+  const cx = (W - poleCenterPx(art)) * P;   // front columns are mirrored in world x
   {
     const x0 = cx - POLE.w / 2, x1 = cx + POLE.w / 2, y0 = -POLE.d / 2, y1 = POLE.d / 2, z0 = 0, z1 = POLE.h;
     quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], pal.O, 0.95, -1e9);

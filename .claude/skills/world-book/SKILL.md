@@ -26,7 +26,12 @@ job is to turn source art into **templates**: grids where every pixel is `O` (ou
   line runs under the feet (whatever touches the art's bottom two rows) and always covers at least
   `GROUND_MIN_MM` (10 mm) centred on the middle, as one unbroken bar. Any art not joined to the bar
   (a flying creature above its shadow, a floating orb) gets a 2-px black stem straight down to it
-  (`template.add_ground`); the site puts the pole at the middle (`poleCenterPx` in `docs/js/mini.js`). The user designs
+  (`template.add_ground`). Short gaps above the pole (up to `BRACE_MAX_PX`, e.g. between legs) are
+  filled black so the pole isn't hanging from a thin strip.
+- Exception, by the user's choice: enlarged Dungeon Crawl tiles (Large and up) keep the older rule until
+  ChatGPT redraws them: bar under the feet only, pole centred under that bar, no brace (stems still
+  join floating art). Their pole position goes into `art.json` as `pole`; the site uses the middle when
+  it's absent (`poleCenterPx` in `docs/js/mini.js`). Anything drawn at full size gets the centred rule. The user designs
   the bases (a pinch-to-release mechanism is planned); do not generate bases.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for
   planning only (the user can change filaments in Bambu Studio).

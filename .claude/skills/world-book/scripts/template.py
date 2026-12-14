@@ -173,7 +173,9 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
 
     ys, xs = np.nonzero(grid != EMPTY)
     grid = grid[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    grid, gr = add_ground(grid)
+    # Enlarged Dungeon Crawl tiles (Large and up) keep the older under-the-feet pole until they are
+    # redrawn; everything drawn at full size (Medium and smaller tiles, all ChatGPT art) is centred.
+    grid, gr = add_ground(grid, centred=(scale == 1))
     rep.update(gr)
     if gr["stems"]:
         rep["notes"].append(f"added {len(gr['stems'])} black stem(s) joining floating art to the ground line")
@@ -198,23 +200,40 @@ def center_span(W: int) -> tuple[int, int]:
     return x0, x1
 
 
-def add_ground(grid):
-    """Add the 1-px black ground line under the art and join everything to it.
+def add_ground(grid, centred: bool = True):
+    """Add the 1-px black ground line under the art and join everything to it. Returns the grid and
+    {"ground": [x0, x1], "stems": [...], "pole_px": pole centre in px from the left, "brace_px": n}.
 
-    The line runs under the feet (whatever touches the art's bottom two rows) and always covers the
+    centred=False is the older rule, kept for enlarged Large+ tiles until they're redrawn: the bar
+    runs under the feet only (at least pole-wide) and the pole hangs centred under the bar.
+
+    centred=True: the pole hangs from the middle of the model. The line runs under the feet (whatever touches the art's bottom two rows) and always covers the
     centre span the pole hangs from; it is one unbroken bar from the outermost foot to the far side of
     the centre span. Any piece of art that still isn't connected to it (a flying creature above its
     shadow, a floating orb...) gets a 2-px black stem straight down to whatever is below it."""
     H, W = grid.shape
     feet = np.nonzero((grid[-2:] != EMPTY).any(0))[0]
-    c0, c1 = center_span(W)
-    x0, x1 = min(int(feet.min()), c0), max(int(feet.max()), c1)
+    need = int(np.ceil(POLE_W_MM / PIXEL_MM))
+    if centred:
+        c0, c1 = center_span(W)
+        x0, x1 = min(int(feet.min()), c0), max(int(feet.max()), c1)
+    else:   # legacy (enlarged tiles): bar under the feet only, at least pole-wide; pole centred under it
+        x0, x1 = int(feet.min()), int(feet.max())
+        while x1 - x0 + 1 < min(need, W):
+            if x1 < W - 1 and ((x1 - x0) % 2 == 0 or x0 == 0):
+                x1 += 1
+            else:
+                x0 -= 1
+    pole = W / 2 if centred else (x0 + x1 + 1) / 2
     ground = np.full((GROUND_PX, W), EMPTY)
     ground[:, x0:x1 + 1] = OUTLINE
     grid = np.vstack([grid, ground])
+    if not centred:
+        grid, gr = _join_floating(grid, x0, x1, W)
+        gr.update({"pole_px": pole, "brace_px": 0})
+        return grid, gr
     # brace: above the pole, fill the gap between the bar and the art (e.g. between the legs) so the
     # pole isn't hanging from a 0.8 mm strip. Only short gaps; anything higher is joined by a stem below.
-    need = int(np.ceil(POLE_W_MM / PIXEL_MM))
     p0 = max(0, int(round(W / 2 - need / 2)))
     braced = 0
     for x in range(p0, min(W, p0 + need)):
@@ -223,6 +242,13 @@ def add_ground(grid):
         if len(filled) and len(col) - 1 - filled.max() <= BRACE_MAX_PX:
             grid[filled.max() + 1:-GROUND_PX, x] = OUTLINE
             braced += len(col) - 1 - filled.max()
+    grid, gr = _join_floating(grid, x0, x1, W)
+    gr.update({"pole_px": pole, "brace_px": int(braced)})
+    return grid, gr
+
+
+def _join_floating(grid, x0, x1, W):
+    """Give every piece of art not joined to the ground bar a 2-px black stem down to what's below it."""
     stems = []
     for _ in range(50):
         lab, n = components(grid != EMPTY)
@@ -246,7 +272,7 @@ def add_ground(grid):
                 x0, x1 = min(x0, x), max(x1, x)
                 grid[-GROUND_PX:, x0:x1 + 1] = OUTLINE
         stems.append(pair[0])
-    return grid, {"ground": [x0, x1], "stems": stems, "brace_px": int(braced)}
+    return grid, {"ground": [x0, x1], "stems": stems}
 
 
 def grid_to_rows(grid) -> list[str]:

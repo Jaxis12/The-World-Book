@@ -77,7 +77,7 @@
   "..........................................OOOOOOOODDDDDDOO",
   "..................................................OOOOOO..",
   "..................................................OOOOOO..",
-  "......................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.."
+  ".................................................OOOOOOOO."
  ],
  "back": null,
  "report": {
@@ -89,17 +89,18 @@
   "outline": "added a 1-px outline around the art",
   "tones": 3,
   "ground": [
-   22,
-   55
+   49,
+   56
   ],
   "stems": [],
+  "pole_px": 53.0,
   "brace_px": 0,
   "w": 58,
   "h": 65,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 694,
+   "O": 668,
    "L": 80,
    "M": 388,
    "D": 660

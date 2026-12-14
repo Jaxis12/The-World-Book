@@ -284,6 +284,9 @@ def cmd_build(a, quiet=False):
                       key=lambda o: o["name"])
         e = {"w": t["w"], "h": t["h"], "front": t["front"], "back": t["back"],
              "source": {k: t["source"].get(k) for k in ("kind", "credit", "url") if t["source"].get(k)}}
+        pole = t["report"].get("pole_px")
+        if pole is not None and pole != t["w"] / 2:   # the site centres the pole unless told otherwise
+            e["pole"] = pole
         if same:
             e["same"] = [o["slug"] for o in same]
         k = TILE_SCALE[norm_size(t["size"])]

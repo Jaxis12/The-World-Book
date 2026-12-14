@@ -71,9 +71,9 @@
   "........OODDDDMMDDMMDDMMDDMMDDMMDDOOOOOOOOOO..............",
   "..........OOOODDDDDDDDDDDDDDDDOOOOOOOO....................",
   "..........OOOODDDDDDDDDDDDDDDDOOOOOOOO....................",
-  "..............OOOOOOOOOOOOOOOOOOO.........................",
-  "..............OOOOOOOOOOOOOOOOOOO.........................",
-  "..............OOOOOOOOOOOOOOOOOOOOOO......................"
+  "..............OOOOOOOOOOOOOOOOOO..........................",
+  "..............OOOOOOOOOOOOOOOOOO..........................",
+  "..............OOOOOOOOOOOOOOOOOO.........................."
  ],
  "back": null,
  "report": {
@@ -86,16 +86,17 @@
   "tones": 3,
   "ground": [
    14,
-   35
+   31
   ],
   "stems": [],
-  "brace_px": 2,
+  "pole_px": 23.0,
+  "brace_px": 0,
   "w": 58,
   "h": 61,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 988,
+   "O": 982,
    "L": 256,
    "M": 528,
    "D": 200

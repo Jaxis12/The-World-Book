@@ -45,9 +45,9 @@ function uniq(a) {
 
 // One half (rows as seen when looking at that face), printed face up. Returns its four parts
 // (empty layers are left out) in local coordinates: x 0..width, y 0..height (pole at y 0..8), z 0..5.
-export function halfParts(rows) {
+export function halfParts(rows, polePx = rows[0].length / 2) {
   const H = rows.length, W = rows[0].length, P = PIXEL_MM;
-  const cx = poleCenterPx(rows) * P;
+  const cx = polePx * P;
   const pixelXs = Array.from({ length: W + 1 }, (_, i) => i * P);
   const pixelYs = Array.from({ length: H + 1 }, (_, j) => POLE.h + j * P);
   const charAt = (x, y) => {   // physical point -> art char
@@ -76,7 +76,7 @@ export function halfParts(rows) {
 // Lay out `copies` front/back pairs on the plate: each pair side by side, pairs in rows.
 export function buildPlate(art, name, copies = 1) {
   const halves = [['front', art.front], ['back', backGrid(art)]];
-  const built = halves.map(([label, rows]) => ({ label, ...halfParts(rows) }));
+  const built = halves.map(([label, rows]) => ({ label, ...halfParts(rows, poleCenterPx(art, label)) }));
   const pairW = built[0].width + GAP + built[1].width, pairH = Math.max(built[0].height, built[1].height);
   const perRow = Math.max(1, Math.floor((PLATE - 10 + GAP) / (pairW + GAP)));
   const rowsN = Math.ceil(copies / perRow);

@@ -69,15 +69,15 @@
   "OOOO..................OODDOOOODDMMMMLLOOOOOODDLLLLDDOO..........",
   "OOLLOOOO............OOMMDDOOOOOODDDDMMLLMMMMLLMMDDOO............",
   "OOLLOOOO............OOMMDDOOOOOODDDDMMLLMMMMLLMMDDOO............",
-  "..OOMMLLOOOOOOOOOOOOMMDDDDOOOOOOOODDDDDDMMDDDDDDOOOO............",
-  "..OOMMLLOOOOOOOOOOOOMMDDDDOOOOOOOODDDDDDMMDDDDDDOOOO............",
-  "....OODDLLLLLLLLMMLLMMDDOO..OOOOOOOOOOOODDDDOOOOOO..............",
-  "....OODDLLLLLLLLMMLLMMDDOO..OOOOOOOOOOOODDDDOOOOOO..............",
-  "......OOOODDMMDDDDDDDDOO....OOOOOOOO..OOOOOOOO..................",
-  "......OOOODDMMDDDDDDDDOO....OOOOOOOO..OOOOOOOO..................",
-  "..........OOOOOOOOOOOO......OOOOOOOO............................",
-  "..........OOOOOOOOOOOO......OOOOOOOO............................",
-  "..........OOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................."
+  "..OOMMLLOOOOOOOOOOOOMMDDDDOO....OODDDDDDMMDDDDDDOOOO............",
+  "..OOMMLLOOOOOOOOOOOOMMDDDDOO....OODDDDDDMMDDDDDDOOOO............",
+  "....OODDLLLLLLLLMMLLMMDDOO........OOOOOODDDDOOOOOO..............",
+  "....OODDLLLLLLLLMMLLMMDDOO........OOOOOODDDDOOOOOO..............",
+  "......OOOODDMMDDDDDDDDOO..............OOOOOOOO..................",
+  "......OOOODDMMDDDDDDDDOO..............OOOOOOOO..................",
+  "..........OOOOOOOOOOOO..........................................",
+  "..........OOOOOOOOOOOO..........................................",
+  "..........OOOOOOOOOOOO.........................................."
  ],
  "back": null,
  "report": {
@@ -90,16 +90,17 @@
   "tones": 3,
   "ground": [
    10,
-   38
+   21
   ],
   "stems": [],
-  "brace_px": 52,
+  "pole_px": 16.0,
+  "brace_px": 0,
   "w": 64,
   "h": 65,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 1281,
+   "O": 1212,
    "L": 488,
    "M": 368,
    "D": 644
