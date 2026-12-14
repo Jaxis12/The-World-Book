@@ -1,6 +1,6 @@
 // Builds the print files in the browser: a Bambu Studio / OrcaSlicer 3MF with every colour as its
 // own part already assigned to AMS slots 1-4, or a zip of plain STLs for any other slicer.
-import { LAYERS, PIXEL_MM, POLE, backGrid, inLayer, poleCenterPx } from './mini.js';
+import { BAR, LAYERS, PIXEL_MM, POLE, backGrid, inLayer } from './mini.js';
 import { makeZip } from './zip.js';
 
 const PLATE = 256;   // P1S plate, mm
@@ -44,14 +44,15 @@ function uniq(a) {
 }
 
 // One half (rows as seen when looking at that face), printed face up. Returns its four parts
-// (empty layers are left out) in local coordinates: x 0..width, y 0..height (pole at y 0..8), z 0..5.
-export function halfParts(rows, polePx = rows[0].length / 2) {
+// (empty layers are left out) in local coordinates: x 0..width, y 0..height, z 0..5. The pole is at
+// y 0..8, the stand's bar at y 8..10 across the full width, the art above it.
+export function halfParts(rows) {
   const H = rows.length, W = rows[0].length, P = PIXEL_MM;
-  const cx = polePx * P;
+  const cx = W / 2 * P, art0 = POLE.h + BAR;
   const pixelXs = Array.from({ length: W + 1 }, (_, i) => i * P);
-  const pixelYs = Array.from({ length: H + 1 }, (_, j) => POLE.h + j * P);
+  const pixelYs = Array.from({ length: H + 1 }, (_, j) => art0 + j * P);
   const charAt = (x, y) => {   // physical point -> art char
-    const col = Math.floor(x / P), row = H - 1 - Math.floor((y - POLE.h) / P);
+    const col = Math.floor(x / P), row = H - 1 - Math.floor((y - art0) / P);
     return (col < 0 || col >= W || row < 0 || row >= H) ? '.' : rows[row][col];
   };
   const parts = [];
@@ -59,24 +60,25 @@ export function halfParts(rows, polePx = rows[0].length / 2) {
     let xs = pixelXs, ys = pixelYs;
     if (k === 0) {
       xs = uniq([...pixelXs, cx - POLE.w / 2, cx + POLE.w / 2, Math.min(0, cx - POLE.w / 2), Math.max(W * P, cx + POLE.w / 2)]);
-      ys = uniq([0, ...pixelYs]);
+      ys = uniq([0, POLE.h, ...pixelYs]);
     }
     const filled = (ix, iy) => {
       const mx = (xs[ix] + xs[ix + 1]) / 2, my = (ys[iy] + ys[iy + 1]) / 2;
       if (my < POLE.h) return k === 0 && Math.abs(mx - cx) < POLE.w / 2;
+      if (my < art0) return k === 0 && mx > 0 && mx < W * P;
       return inLayer(charAt(mx, my), k);
     };
     const mesh = extrude(xs, ys, filled, L.z0, L.z1);
     if (mesh.tris.length) parts.push({ layer: L, extruder: k + 1, ...mesh });
   });
-  const width = Math.max(W * P, POLE.w), height = POLE.h + H * P;
+  const width = Math.max(W * P, POLE.w), height = art0 + H * P;
   return { parts, width, height };
 }
 
 // Lay out `copies` front/back pairs on the plate: each pair side by side, pairs in rows.
 export function buildPlate(art, name, copies = 1) {
   const halves = [['front', art.front], ['back', backGrid(art)]];
-  const built = halves.map(([label, rows]) => ({ label, ...halfParts(rows, poleCenterPx(art, label)) }));
+  const built = halves.map(([label, rows]) => ({ label, ...halfParts(rows) }));
   const pairW = built[0].width + GAP + built[1].width, pairH = Math.max(built[0].height, built[1].height);
   const perRow = Math.max(1, Math.floor((PLATE - 10 + GAP) / (pairW + GAP)));
   const rowsN = Math.ceil(copies / perRow);

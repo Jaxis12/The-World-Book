@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { halfParts, buildPlate, make3MF, makeSTLZip } from '../docs/js/threemf.js';
-import { PIXEL_MM, POLE } from '../docs/js/mini.js';
+import { BAR, PIXEL_MM, POLE } from '../docs/js/mini.js';
 
 const art = JSON.parse(readFileSync(new URL('../docs/data/art.json', import.meta.url)));
 let fail = 0;
@@ -29,7 +29,7 @@ function checkMesh({ verts, tris }, label) {
 for (const slug of ['goblin', 'ogre', 'lich', 'ancient-red-dragon', 'swarm-of-bats']) {
   const a = art[slug];
   if (!a) { ok(false, 'missing art ' + slug); continue; }
-  const { parts, width, height } = halfParts(a.front, a.pole ?? a.w / 2);
+  const { parts, width, height } = halfParts(a.front);
   const P = PIXEL_MM;
   for (const p of parts) {
     const vol = checkMesh(p, `${slug} ${p.layer.name}`);
@@ -39,11 +39,11 @@ for (const slug of ['goblin', 'ogre', 'lich', 'ancient-red-dragon', 'swarm-of-ba
     const k = p.extruder - 1;
     const RANK = { O: 0, D: 1, M: 2, L: 3 };
     let px = 0; for (const r of a.front) for (const c of r) if (c !== '.' && RANK[c] >= k) px++;
-    const expect = px * P * P * (p.layer.z1 - p.layer.z0) + (k === 0 ? POLE.w * POLE.h * 2 : 0);
+    const expect = px * P * P * (p.layer.z1 - p.layer.z0) + (k === 0 ? (POLE.w * POLE.h + a.w * P * BAR) * 2 : 0);
     ok(Math.abs(vol - expect) < 1e-3 * expect, `${slug} ${p.layer.name} volume ${vol.toFixed(1)} vs ${expect.toFixed(1)}`);
   }
   ok(parts[0].layer.name === 'outline', `${slug} has outline part`);
-  ok(Math.abs(height - (POLE.h + a.h * P)) < 1e-6, `${slug} height`);
+  ok(Math.abs(height - (POLE.h + BAR + a.h * P)) < 1e-6, `${slug} height`);
   const plate = buildPlate(a, slug, 1);
   ok(plate.fits, `${slug} fits on the plate (${plate.totalW.toFixed(1)} x ${plate.totalH.toFixed(1)})`);
   console.log(`${slug.padEnd(20)} ${a.w}x${a.h}px  ${width.toFixed(1)} x ${height.toFixed(1)} mm  parts ${parts.map(p => p.layer.name + ':' + p.tris.length).join(' ')}`);

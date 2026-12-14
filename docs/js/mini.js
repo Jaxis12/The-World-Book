@@ -18,6 +18,10 @@ export const LAYERS = [
   { key: 'L', name: 'light', z0: 4, z1: 5 },
 ];
 export const POLE = { w: 6, h: 8, d: 4 };          // mm; d = both outline layers glued together
+// The stand, added to every mini here rather than stored in the art (so it can change later): a bar
+// BAR mm tall and as wide as the model, directly under its lowest pixels, in the outline colour and
+// layer, with the pole hanging from its dead centre so every mini's pole lines up.
+export const BAR = 2;                              // mm
 export const RANK = { O: 0, D: 1, M: 2, L: 3 };
 export const HALF_MM = 5;
 
@@ -29,17 +33,11 @@ export function backGrid(art) {
   return art.back || art.front.map(r => [...r].reverse().join(''));
 }
 
-// Where the pole hangs, in pixels from the left of the given face. Normally the middle of the model,
-// so the mini sits centred on its base (the art pipeline makes the ground line cover 10 mm around it
-// and joins floating art to it). Enlarged Large+ tiles that haven't been redrawn yet keep the older
-// rule (pole under the feet), recorded as art.pole for the front; the back face is mirrored.
-export function poleCenterPx(art, face = 'front') {
-  const p = art.pole ?? art.w / 2;
-  return face === 'front' ? p : art.w - p;
-}
+// The pole hangs from the dead centre of the model, on both faces.
+export function poleCenterPx(art) { return art.w / 2; }
 
 export function sizeMM(art) {
-  return { w: art.w * PIXEL_MM, h: art.h * PIXEL_MM + POLE.h, d: 2 * HALF_MM };
+  return { w: Math.max(art.w * PIXEL_MM, POLE.w), h: art.h * PIXEL_MM + BAR + POLE.h, d: 2 * HALF_MM };
 }
 
 // layer mask: does pixel char c get material in layer k?
@@ -78,11 +76,13 @@ function mix(hex, toward, t) {
 }
 
 // ---------------------------------------------------------------- flat preview
-export function drawFlat(canvas, rows, pal, { scale = 6, relief = true } = {}) {
+export function drawFlat(canvas, rows, pal, { scale = 6, relief = true, stand = true } = {}) {
   const h = rows.length, w = rows[0].length;
-  canvas.width = w * scale; canvas.height = h * scale;
+  const barPx = stand ? Math.round(BAR / PIXEL_MM * scale) : 0;
+  canvas.width = w * scale; canvas.height = h * scale + barPx;
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
+  if (barPx) { g.fillStyle = pal.O; g.fillRect(0, h * scale, w * scale, barPx); }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = rows[y][x];
     if (c === '.') continue;
@@ -137,9 +137,15 @@ export function drawIso(canvas, art, pal, { az = 34, el = 16, pxPerMM = 6, backR
     quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], pal.O, 0.95, -1e9);
     quad([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], pal.O, 0.7, -1e9);
   }
+  {   // the bar, as deep as the two outline layers
+    const x0 = 0, x1 = W * P, y0 = -2, y1 = 2, z0 = POLE.h, z1 = POLE.h + BAR;
+    quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], pal.O, 1.12, -1e8);
+    quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], pal.O, 0.96, -1e8);
+    quad([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], pal.O, 0.7, -1e8);
+  }
   for (const [kk, col] of cells) {
     const [i, s, k] = kk.split(',').map(Number);
-    const x0 = i * P, x1 = x0 + P, y0 = s, y1 = s + 1, z0 = k * P + POLE.h, z1 = z0 + P;
+    const x0 = i * P, x1 = x0 + P, y0 = s, y1 = s + 1, z0 = k * P + POLE.h + BAR, z1 = z0 + P;
     const d = i + s + k, c = pal[col];
     if (!cells.has(key(i, s, k + 1))) quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], c, 1.12, d);
     if (!cells.has(key(i, s + 1, k))) quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], c, 0.96, d);

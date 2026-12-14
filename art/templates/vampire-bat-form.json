@@ -11,7 +11,7 @@
   "url": "https://github.com/crawl/tiles"
  },
  "w": 32,
- "h": 32,
+ "h": 31,
  "front": [
   ".OOOOO....................OOOOO.",
   "OLLLDOO..................OODLLLO",
@@ -37,38 +37,28 @@
   "......OO...OOOOOOOOO..OO........",
   "......O....OOOOOOOOO...O........",
   "............OOOOOOO.............",
-  "...............OO...............",
-  "...............OO...............",
+  "...............O................",
+  "................................",
   "...........OOOOOOOOO............",
   ".....OOOOOOOOOOOOOOOOOOOOOO.....",
   "......OOOOOOOOOOOOOOOOOOOO......",
   ".........OOOOOOOOOOOOOO.........",
-  "............OOOOOOOO............",
-  ".........OOOOOOOOOOOOOO........."
+  "............OOOOOOOO............"
  ],
  "back": null,
  "report": {
   "notes": [
    "195 near-black detail px use the outline colour",
-   "added 1 black stem(s) joining floating art to the ground line"
+   "art is in 2 separate pieces; floating ones get a black stem down to the bar"
   ],
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
-  "ground": [
-   9,
-   22
-  ],
-  "stems": [
-   15
-  ],
-  "pole_px": 16.0,
-  "brace_px": 0,
   "w": 32,
-  "h": 32,
-  "pieces": 1,
+  "h": 31,
+  "pieces": 2,
   "too_wide": false,
   "counts": {
-   "O": 363,
+   "O": 346,
    "L": 126,
    "M": 2,
    "D": 108

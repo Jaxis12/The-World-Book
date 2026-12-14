@@ -11,7 +11,7 @@
   "url": "https://github.com/crawl/tiles"
  },
  "w": 64,
- "h": 63,
+ "h": 62,
  "front": [
   "..OOOOOOOOOO........................................OOOOOOOOOO..",
   "..OOOOOOOOOO........................................OOOOOOOOOO..",
@@ -61,10 +61,10 @@
   "............OO........OOOOOOOOOOOOOOOOOO......OO................",
   "........................OOOOOOOOOOOOOO..........................",
   "........................OOOOOOOOOOOOOO..........................",
-  "..............................OOO...............................",
-  "..............................OOO...............................",
-  "...............................OO...............................",
-  "...............................OO...............................",
+  "..............................OO................................",
+  "..............................OO................................",
+  "................................................................",
+  "................................................................",
   "......................OOOOOOOOOOOOOOOOOO........................",
   "......................OOOOOOOOOOOOOOOOOO........................",
   "..........OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO..........",
@@ -73,7 +73,6 @@
   "............OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO............",
   "..................OOOOOOOOOOOOOOOOOOOOOOOOOOOO..................",
   "..................OOOOOOOOOOOOOOOOOOOOOOOOOOOO..................",
-  "........................OOOOOOOOOOOOOOOO........................",
   "........................OOOOOOOOOOOOOOOO........................",
   "........................OOOOOOOOOOOOOOOO........................"
  ],
@@ -82,25 +81,16 @@
   "notes": [
    "195 near-black detail px use the outline colour",
    "upscaled 2x (32 px tile -> 2\" wide class)",
-   "added 1 black stem(s) joining floating art to the ground line"
+   "art is in 2 separate pieces; floating ones get a black stem down to the bar"
   ],
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
-  "ground": [
-   24,
-   39
-  ],
-  "stems": [
-   31
-  ],
-  "pole_px": 32.0,
-  "brace_px": 0,
   "w": 64,
-  "h": 63,
-  "pieces": 1,
+  "h": 62,
+  "pieces": 2,
   "too_wide": false,
   "counts": {
-   "O": 1406,
+   "O": 1384,
    "L": 504,
    "M": 8,
    "D": 432

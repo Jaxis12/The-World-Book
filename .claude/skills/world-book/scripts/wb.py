@@ -147,12 +147,12 @@ def cmd_ingest(a):
     size = norm_size(c["size"])
     rgb, op, info = pixelate(a.front, cell=a.cell, cells_wide=a.cells_wide)
     scale = 1
-    grid, rep = make_template(rgb, op, size, scale, a.outline, base=False)
+    grid, rep = make_template(rgb, op, size, scale, a.outline)
     rep["source_info"] = info
     back = None
     if a.back:
         brgb, bop, binfo = pixelate(a.back, cell=a.cell, cells_wide=a.cells_wide)
-        bgrid, brep = make_template(brgb, bop, size, scale, a.outline, base=False)
+        bgrid, brep = make_template(brgb, bop, size, scale, a.outline)
         back = conform_back(grid, bgrid)
         rep["back_info"] = binfo
     src_dir = ART / "sources" / a.source
@@ -272,15 +272,12 @@ def cmd_build(a, quiet=False):
     creatures sharing one tile), and put an 8x reference image of every enlarged Dungeon Crawl tile in
     docs/ref/ for the redraw prompt."""
     temps = [json.loads(p.read_text()) for p in sorted(TEMPLATES.glob("*.json"))]
-    for t in temps:   # art stored without a stand (ChatGPT art) gets the current stand rule here
-        if t["report"].get("base") == "none":
-            from template import with_base
-            f = np.array([list(r) for r in t["front"]])
-            b = np.array([list(r) for r in t["back"]]) if t["back"] else None
-            f, b, info = with_base(f, b)
-            t.update(front=grid_to_rows(f), back=grid_to_rows(b) if b is not None else None,
-                     w=int(f.shape[1]), h=int(f.shape[0]))
-            t["report"] = {**t["report"], "pole_px": info["pole_px"]}
+    from template import with_stand
+    for t in temps:   # the stand is post-processing: join floating art to the bar (see with_stand)
+        f = np.array([list(r) for r in t["front"]])
+        b = np.array([list(r) for r in t["back"]]) if t["back"] else None
+        f, b, _ = with_stand(f, b)
+        t.update(front=grid_to_rows(f), back=grid_to_rows(b) if b is not None else None)
     groups = {}
     for t in temps:
         groups.setdefault("\n".join(t["front"]) + "|" + "\n".join(t["back"] or []), []).append(t)
@@ -293,9 +290,6 @@ def cmd_build(a, quiet=False):
                       key=lambda o: o["name"])
         e = {"w": t["w"], "h": t["h"], "front": t["front"], "back": t["back"],
              "source": {k: t["source"].get(k) for k in ("kind", "credit", "url") if t["source"].get(k)}}
-        pole = t["report"].get("pole_px")
-        if pole is not None and pole != t["w"] / 2:   # the site centres the pole unless told otherwise
-            e["pole"] = pole
         if same:
             e["same"] = [o["slug"] for o in same]
         k = TILE_SCALE[norm_size(t["size"])]

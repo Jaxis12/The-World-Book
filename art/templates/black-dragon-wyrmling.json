@@ -11,7 +11,7 @@
   "url": "https://github.com/crawl/tiles"
  },
  "w": 31,
- "h": 33,
+ "h": 32,
  "front": [
   "OO.....................OOOOOOOO",
   ".OOOO.............OOOOOOMMMMMO.",
@@ -42,10 +42,9 @@
   ".........OOOOOOOOOOOOOOOOOOOO..",
   ".........OOOOOOOOOOOOOOOOOOOOO.",
   "........OOOOOOOOOOOOOOOOOOOOOOO",
-  "......OOOOOOOOOOOOO.OOOOOOOOOOO",
-  ".....OOOLOOOOLOOOOOOOOLOOOLOOLO",
-  ".....OOOOOOOOOOOOOOO.OOOOOOOOO.",
-  ".....OOOOOOOOOOOOOOOOOOOOOOOOOO"
+  "......OOOOOOOOOOOO..OOOOOOOOOOO",
+  ".....OOOLOOOOLOO...OOOLOOOLOOLO",
+  ".....OOOOOOOOOO......OOOOOOOOO."
  ],
  "back": null,
  "report": {
@@ -56,19 +55,12 @@
   ],
   "outline": "recognised built-in outline (82% of the edge was dark)",
   "tones": 3,
-  "ground": [
-   5,
-   30
-  ],
-  "stems": [],
-  "pole_px": 15.5,
-  "brace_px": 9,
   "w": 31,
-  "h": 33,
+  "h": 32,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 553,
+   "O": 518,
    "L": 14,
    "M": 110,
    "D": 46

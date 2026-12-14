@@ -21,23 +21,15 @@ job is to turn source art into **templates**: grids where every pixel is `O` (ou
   pixels), mid 3–4 mm (M and L), light 4–5 mm (L). Darkest lowest, lightest on top: a stepped pyramid
   with no overhangs and three filament swaps. Two halves glue flat-to-flat: 10 mm thick.
 - The back half is the mirror of the front unless drawn back art exists.
-- The pole (6 mm wide, 4 mm deep when glued, 8 mm tall, outline colour) hangs from the horizontal
-  middle of the model, so every mini sits centred on its base. Above it, a 1-px outline-colour ground
-  line runs under the feet (whatever touches the art's bottom two rows) and always covers at least
-  `GROUND_MIN_MM` (10 mm) centred on the middle, as one unbroken bar. Any art not joined to the bar
-  (a flying creature above its shadow, a floating orb) gets a 2-px black stem straight down to it
-  (`template.add_ground`). Short gaps above the pole (up to `BRACE_MAX_PX`, e.g. between legs) are
-  filled black so the pole isn't hanging from a thin strip.
-- Exception, by the user's choice: enlarged Dungeon Crawl tiles (Large and up) keep the older rule until
-  ChatGPT redraws them: bar under the feet only, pole centred under that bar, no brace (stems still
-  join floating art). Their pole position goes into `art.json` as `pole`; the site uses the middle when
-  it's absent (`poleCenterPx` in `docs/js/mini.js`). Anything drawn at full size gets the centred rule.
-- ChatGPT art (new or redrawn) is stored **without** any stand: no ground line, stems or brace in
-  `art/templates/<slug>.json` (`report.base == "none"`), and the prompt tells ChatGPT not to draw a bar,
-  base or platform. The stand is post-processing: `wb.py build` adds the current centred rule
-  (`template.with_base`) only when it writes `docs/data/art.json`. The user plans to settle the final
-  stand design once all the art exists, so change `with_base`/`add_ground` then, never the art. The user designs
-  the bases (a pinch-to-release mechanism is planned); do not generate bases.
+- The stand is post-processing, never part of the art (the user's rule): every mini stands on a solid
+  outline-colour bar 2 mm tall and as wide as the model, directly under its lowest pixels, and the pole
+  (6 mm wide, 4 mm deep when glued, 8 mm tall) hangs from the bar's dead centre, so every mini's pole
+  lines up for storage. The bar and pole are geometry added by the site (`BAR`, `POLE` in
+  `docs/js/mini.js`; `halfParts` in `docs/js/threemf.js`). The only pixel step is `template.with_stand`,
+  run by `wb.py build`: any piece of art that doesn't reach the bottom row (a flying creature above its
+  shadow) gets a 2-px outline-colour stem down to what's below it. `art/templates/` hold the creature
+  only, and the image prompt asks for no ground line, bar, base or platform. The user designs the bases
+  (8 mm tall, with a slot for the pole; a pinch-to-release mechanism is planned); do not generate bases.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for
   planning only (the user can change filaments in Bambu Studio).
 
@@ -56,7 +48,7 @@ The numbers live in two places that must agree: `scripts/wb_common.py` (Python) 
 3. When the user provides the image(s), ingest them:
    `wb.py ingest --name "Owlbear" --front owlbear.png [--back owlbear_back.png] [--credit "..."]`
    It detects the AI image's pixel grid, removes the background, recognises or adds the outline,
-   reduces everything else to 3 tones, adds the ground line and rebuilds `docs/data/art.json`.
+   reduces everything else to 3 tones and rebuilds `docs/data/art.json` (which adds the stand).
 4. **Look at `art/review/<slug>.png`** (Read the image) before calling it done. Check the printed
    report: width within the size's limit, `pieces` = 1, 3 tones, sensible outline note. If the grid
    was misread (art looks blocky or doubled), compare `art/review/<slug>_grid.png` and re-run with

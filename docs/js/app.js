@@ -2,7 +2,7 @@
 // #/m/<slug>, which is what goes on its NFC tag.
 import { statBlock, esc, crText } from './statblock.js';
 import * as T from './themes.js';
-import { PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
+import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -91,7 +91,7 @@ function home() {
         <li>32 pixels = 1 inch, so every pixel is ${PIXEL_MM.toFixed(2)} mm on every mini.</li>
         <li>Each half prints face up: the outline colour first (2 mm, the whole silhouette plus the pole), then dark, mid and light at 1 mm each. Light stands highest, black detail sits lowest.</li>
         <li>Four filaments, three colour swaps, no overhangs. The front and back halves glue flat-to-flat into a 10 mm standee.</li>
-        <li>The ${POLE.w} × ${POLE.d} × ${POLE.h} mm pole hangs from the middle of a black ground line, so the mini sits centred on its base.</li>
+        <li>The mini stands on a ${BAR} mm black bar as wide as the model. The ${POLE.w} × ${POLE.d} × ${POLE.h} mm pole hangs from its dead centre, so every mini's pole lines up.</li>
       </ul>
     </div>
   </section>`;
@@ -189,7 +189,7 @@ function creatureView(c) {
   $('#copyRedraw')?.addEventListener('click', () => copy($('#redrawPrompt').textContent, $('#copyRedraw')));
 }
 function flatScale(a, target) { return Math.max(2, Math.floor(target / Math.max(a.w, a.h))); }
-function isoScale(a, target) { return Math.max(1.5, Math.min(9, target / (Math.max(a.w, a.h) * PIXEL_MM + POLE.h))); }
+function isoScale(a, target) { return Math.max(1.5, Math.min(9, target / (Math.max(a.w, a.h) * PIXEL_MM + BAR + POLE.h))); }
 
 function miniCard(c, a) {
   const s = sizeMM(a), size = DB.bySlug[c.slug].size;
@@ -352,7 +352,7 @@ function filament(a, back, copies) {
   return LAYERS.map((L, k) => {
     let px = 0;
     for (const rows of [a.front, back]) for (const r of rows) for (const ch of r) if (ch !== '.' && RANK[ch] >= k) px++;
-    const pole = k === 0 ? 2 * POLE.w * POLE.h * 2 : 0;
+    const pole = k === 0 ? 2 * (POLE.w * POLE.h + a.w * PIXEL_MM * BAR) * 2 : 0;
     return (px * P2 * (L.z1 - L.z0) + pole) * PLA * copies;
   });
 }
@@ -473,7 +473,8 @@ function settingsView() {
         <tr><td>Bases</td><td>Tiny, Small, Medium 1" · Large 2" · Huge 3" · Gargantuan 4"</td></tr>
         <tr><td>Layers per half</td><td>${LAYERS.map(L => `${L.name} ${L.z0}–${L.z1} mm`).join(' · ')}</td></tr>
         <tr><td>Glued thickness</td><td>${2 * HALF_MM} mm</td></tr>
-        <tr><td>Pole</td><td>${POLE.w} mm wide × ${POLE.d} mm deep × ${POLE.h} mm tall, outline colour, below a 1-px ground line</td></tr>
+        <tr><td>Pole</td><td>${POLE.w} mm wide × ${POLE.d} mm deep × ${POLE.h} mm tall, outline colour, hanging from the dead centre</td></tr>
+        <tr><td>Stand bar</td><td>${BAR} mm tall, as wide as the model, outline colour, under the lowest pixels</td></tr>
       </table>
     </div>
   </section>`;

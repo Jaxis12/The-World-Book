@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-from wb_common import POLE_W_MM, PIXEL_MM, GROUND_PX, GROUND_MIN_MM, BRACE_MAX_PX, BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
+from wb_common import PIXEL_MM, BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
 
 N4 = ((0, 1), (0, -1), (1, 0), (-1, 0))
 
@@ -85,12 +85,10 @@ def cluster_tones(lab: np.ndarray, k: int = 3) -> np.ndarray:
 
 # ------------------------------------------------------------ main
 def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1,
-                  outline_mode: str = "auto", black_detail: bool = True, base: bool = True):
-    """Returns (grid of chars HxW, report dict).
-
-    base=False (all ChatGPT art) keeps the art clean: no ground line, stems or brace. The stand is
-    added later by `with_base` when the site data is built, so the stand rule can change without
-    touching the art."""
+                  outline_mode: str = "auto", black_detail: bool = True):
+    """Returns (grid of chars HxW, report dict). The grid is the creature only: the stand (2 mm bar,
+    pole, stems for floating parts) is post-processing, added by `with_stand` when the site data is
+    built and by the site's exporter, so the stand rule can change without touching any art."""
     size = norm_size(size)
     rep = {"notes": []}
     mask = opaque.copy()
@@ -177,94 +175,36 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
 
     ys, xs = np.nonzero(grid != EMPTY)
     grid = grid[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    if base:
-        # Enlarged Dungeon Crawl tiles (Large and up) keep the older under-the-feet pole until they are
-        # redrawn; Medium and smaller tiles are centred.
-        grid, gr = add_ground(grid, centred=(scale == 1))
-        rep.update(gr)
-        if gr["stems"]:
-            rep["notes"].append(f"added {len(gr['stems'])} black stem(s) joining floating art to the ground line")
-    else:
-        rep["base"] = "none"
     _, ncomp = components(grid != EMPTY)
     h, w = grid.shape
     rep.update({"w": w, "h": h, "pieces": ncomp,
                 "too_wide": w > SIZES[size]["max_px"],
                 "counts": {c: int((grid == c).sum()) for c in "OLMD"}})
     if ncomp > 1:
-        rep["notes"].append(f"WARNING: art is in {ncomp} separate pieces; connect them before printing")
+        rep["notes"].append(f"art is in {ncomp} separate pieces; floating ones get a black stem down to the bar")
     if rep["too_wide"]:
         rep["notes"].append(f"WARNING: {w} px wide exceeds {SIZES[size]['max_px']} px for {size}")
     return grid, rep
 
 
-def center_span(W: int) -> tuple[int, int]:
-    """Pixel columns the ground line must always cover: GROUND_MIN_MM centred on the model's middle,
-    which is where the pole hangs, so every mini sits centred on its base."""
-    half = GROUND_MIN_MM / PIXEL_MM / 2
-    x0 = max(0, int(np.floor(W / 2 - half)))
-    x1 = min(W - 1, int(np.ceil(W / 2 + half)) - 1)
-    return x0, x1
+def with_stand(front, back=None):
+    """Post-processing applied to every mini when the site data is built.
 
-
-def add_ground(grid, centred: bool = True):
-    """Add the 1-px black ground line under the art and join everything to it. Returns the grid and
-    {"ground": [x0, x1], "stems": [...], "pole_px": pole centre in px from the left, "brace_px": n}.
-
-    centred=False is the older rule, kept for enlarged Large+ tiles until they're redrawn: the bar
-    runs under the feet only (at least pole-wide) and the pole hangs centred under the bar.
-
-    centred=True: the pole hangs from the middle of the model. The line runs under the feet (whatever touches the art's bottom two rows) and always covers the
-    centre span the pole hangs from; it is one unbroken bar from the outermost foot to the far side of
-    the centre span. Any piece of art that still isn't connected to it (a flying creature above its
-    shadow, a floating orb...) gets a 2-px black stem straight down to whatever is below it."""
-    H, W = grid.shape
-    feet = np.nonzero((grid[-2:] != EMPTY).any(0))[0]
-    need = int(np.ceil(POLE_W_MM / PIXEL_MM))
-    if centred:
-        c0, c1 = center_span(W)
-        x0, x1 = min(int(feet.min()), c0), max(int(feet.max()), c1)
-    else:   # legacy (enlarged tiles): bar under the feet only, at least pole-wide; pole centred under it
-        x0, x1 = int(feet.min()), int(feet.max())
-        while x1 - x0 + 1 < min(need, W):
-            if x1 < W - 1 and ((x1 - x0) % 2 == 0 or x0 == 0):
-                x1 += 1
-            else:
-                x0 -= 1
-    pole = W / 2 if centred else (x0 + x1 + 1) / 2
-    ground = np.full((GROUND_PX, W), EMPTY)
-    ground[:, x0:x1 + 1] = OUTLINE
-    grid = np.vstack([grid, ground])
-    if not centred:
-        grid, gr = _join_floating(grid, x0, x1, W)
-        gr.update({"pole_px": pole, "brace_px": 0})
-        return grid, gr
-    # brace: above the pole, fill the gap between the bar and the art (e.g. between the legs) so the
-    # pole isn't hanging from a 0.8 mm strip. Only short gaps; anything higher is joined by a stem below.
-    p0 = max(0, int(round(W / 2 - need / 2)))
-    braced = 0
-    for x in range(p0, min(W, p0 + need)):
-        col = grid[:-GROUND_PX, x]
-        filled = np.nonzero(col != EMPTY)[0]
-        if len(filled) and len(col) - 1 - filled.max() <= BRACE_MAX_PX:
-            grid[filled.max() + 1:-GROUND_PX, x] = OUTLINE
-            braced += len(col) - 1 - filled.max()
-    grid, gr = _join_floating(grid, x0, x1, W)
-    gr.update({"pole_px": pole, "brace_px": int(braced)})
-    return grid, gr
-
-
-def _join_floating(grid, x0, x1, W):
-    """Give every piece of art not joined to the ground bar a 2-px black stem down to what's below it."""
+    The stand itself (a 2 mm tall outline-colour bar as wide as the model, directly under its lowest
+    pixels, with the 6 x 4 x 8 mm pole hanging from its dead centre) is geometry the site adds in
+    docs/js. What has to happen in pixels is joining floating art to that bar: any piece that doesn't
+    reach the bottom row, through other art, gets a 2-px outline-colour stem straight down to whatever
+    is below it. The same pixels are added, mirrored, to drawn back art.
+    Returns (front, back or None, stems)."""
+    H, W = front.shape
+    g = np.vstack([front, np.full((1, W), OUTLINE)])     # stand-in for the bar
     stems = []
     for _ in range(50):
-        lab, n = components(grid != EMPTY)
+        lab, n = components(g != EMPTY)
         if n <= 1:
             break
-        base = lab[-1, (x0 + x1) // 2]
-        # the floating piece whose lowest pixel is lowest goes first; it may land on another piece
-        others = [k for k in range(1, n + 1) if k != base]
-        k = max(others, key=lambda k: np.nonzero(lab == k)[0].max())
+        bar = lab[-1, 0]
+        k = max((k for k in range(1, n + 1) if k != bar), key=lambda k: np.nonzero(lab == k)[0].max())
         ys, xs = np.nonzero(lab == k)
         cols = sorted(set(xs.tolist()))
         target = (W - 1) / 2 if xs.min() <= (W - 1) / 2 <= xs.max() else (xs.min() + xs.max()) / 2
@@ -272,27 +212,16 @@ def _join_floating(grid, x0, x1, W):
         pair = min(pairs, key=lambda p: abs((p[0] + p[1]) / 2 - target))
         for x in set(pair):
             y = int(ys[xs == x].max()) + 1
-            while y < grid.shape[0] and grid[y, x] == EMPTY:
-                grid[y, x] = OUTLINE
+            while g[y, x] == EMPTY:
+                g[y, x] = OUTLINE
                 y += 1
-            if y == grid.shape[0]:          # reached the bottom beside the bar: lengthen the bar to it
-                x0, x1 = min(x0, x), max(x1, x)
-                grid[-GROUND_PX:, x0:x1 + 1] = OUTLINE
         stems.append(pair[0])
-    return grid, {"ground": [x0, x1], "stems": stems}
-
-
-def with_base(front, back=None):
-    """Post-processing for art stored without a stand (ChatGPT art): add the current stand rule
-    (centred ground line, brace, stems) to the front, and the same pixels, mirrored, to the back art.
-    Returns (front, back or None, info)."""
-    out, info = add_ground(front.copy(), centred=True)
+    out = g[:-1]
     if back is None:
-        return out, None, info
-    b = np.vstack([back, np.full((out.shape[0] - back.shape[0], back.shape[1]), EMPTY)])
-    added = np.fliplr((out != EMPTY) & (np.vstack([front, np.full_like(b[front.shape[0]:], EMPTY)]) == EMPTY))
-    b[added] = OUTLINE
-    return out, b, info
+        return out, None, stems
+    b = back.copy()
+    b[np.fliplr((out != EMPTY) & (front == EMPTY))] = OUTLINE
+    return out, b, stems
 
 
 def grid_to_rows(grid) -> list[str]:
