@@ -58,6 +58,11 @@ def entries(lst):
                 key = "At will" if u.get("type") == "at will" else (
                     f"{u.get('times')}/Day each" if u.get("type") == "per day" else "Other")
                 groups.setdefault(key, []).append(sp["name"])
+            # spells with no usage limit are already named in the text ("casts Fear, ...")
+            other = groups.pop("Other", [])
+            missing = [n for n in other if n.lower() not in desc.lower()]
+            if missing:
+                groups["Also"] = missing
             desc += "".join(f"\n- {k}: {', '.join(v)}" for k, v in groups.items())
         out.append({"name": name, "desc": desc})
     return out
@@ -106,7 +111,7 @@ def convert(m, srd, npc):
         "vulnerable": names(m.get("damage_vulnerabilities")), "resist": names(m.get("damage_resistances")),
         "immune": names(m.get("damage_immunities")), "condImmune": names(m.get("condition_immunities")),
         "senses": senses, "passive": pp, "languages": m.get("languages") or "—",
-        "gear": names(m.get("gear")),
+        "gear": [g.strip() for g in m["gear"].split(",")] if isinstance(m.get("gear"), str) else names(m.get("gear")),
         "traits": entries(m.get("special_abilities")), "actions": entries(m.get("actions")),
         "bonus": entries(m.get("bonus_actions")), "reactions": entries(m.get("reactions")),
         "legendary": entries(m.get("legendary_actions")),

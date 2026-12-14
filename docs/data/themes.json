@@ -1,0 +1,15 @@
+{
+  "format": "world-book-themes",
+  "version": 1,
+  "outline": "#141416",
+  "themes": [
+    {"name": "Bone", "colors": ["#5c4a36", "#a48a66", "#e6d8b8"]},
+    {"name": "Swamp", "colors": ["#2f4a2a", "#6b8a3a", "#c4cf7a"]},
+    {"name": "Ember", "colors": ["#6e1d14", "#c2461e", "#f2b041"]},
+    {"name": "Frost", "colors": ["#2c4a6e", "#6e9cc8", "#e2f0fb"]},
+    {"name": "Stone", "colors": ["#3e4146", "#7d8288", "#c9ccd0"]},
+    {"name": "Gloom", "colors": ["#2e2240", "#6a4c8c", "#b9a3d9"]},
+    {"name": "Gilded", "colors": ["#5e4210", "#b5882a", "#f1d77a"]},
+    {"name": "Blood", "colors": ["#4a0f14", "#8f1f26", "#d9a28a"]}
+  ]
+}

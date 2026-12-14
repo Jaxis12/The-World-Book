@@ -1,0 +1,495 @@
+// The World Book: a static, hash-routed site. Every creature has a permanent address,
+// #/m/<slug>, which is what goes on its NFC tag.
+import { statBlock, esc, crText } from './statblock.js';
+import * as T from './themes.js';
+import { PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const view = $('#view');
+let DB = null;        // { list, bySlug, art }
+
+const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
+const BASE_IN = { Tiny: 1, Small: 1, Medium: 1, Large: 2, Huge: 3, Gargantuan: 4 };
+const GEN_WIDTH = { Tiny: 16, Small: 24, Medium: 32, Large: 64, Huge: 96, Gargantuan: 128 };
+const SITE = 'The World Book';
+
+async function load() {
+  const [cr, art] = await Promise.all([
+    fetch('data/creatures.json').then(r => r.json()),
+    fetch('data/art.json').then(r => r.json()),
+    T.loadThemes(),
+  ]);
+  const list = cr.creatures;
+  const bySlug = Object.fromEntries(list.map(c => [c.slug, c]));
+  DB = { list, bySlug, art };
+}
+
+// ---------------------------------------------------------------- routing
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, query = ''] = h.split('?');
+  return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(query) };
+}
+export function linkTo(slug) { return `${location.origin}${location.pathname}#/m/${slug}`; }
+
+async function route() {
+  if (!DB) {
+    view.innerHTML = '<p class="loading">Opening the book…</p>';
+    try { await load(); } catch (e) { view.innerHTML = `<p class="error">Could not load the book data: ${esc(e.message)}</p>`; return; }
+  }
+  const { parts, params } = parseHash();
+  const [a, b, c] = parts;
+  document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active',
+    el.dataset.nav === a || (a === 'm' && el.dataset.nav === (DB.bySlug[b]?.npc ? 'npcs' : 'monsters'))));
+  window.scrollTo(0, 0);
+  if (!a) return home();
+  if (a === 'monsters' || a === 'npcs') return listView(a, params);
+  if (a === 'm' && DB.bySlug[b]) return c === 'print' ? printView(DB.bySlug[b]) : creatureView(DB.bySlug[b]);
+  if (a === 'themes') return themesView();
+  if (a === 'settings') return settingsView();
+  if (a === 'players') return playersView();
+  if (a === 'credits') return creditsView();
+  notFound();
+}
+
+function setTitle(t) { document.title = t ? `${t} · ${SITE}` : SITE; }
+function notFound() {
+  setTitle('Not found');
+  view.innerHTML = `<section class="page"><h1>Page not found</h1><p>That page isn't in the book. <a href="#/monsters">Browse monsters</a> or <a href="#/">go to the cover</a>.</p></section>`;
+}
+
+const pal = (theme = T.defaultTheme()) => palette(theme, T.outline());
+function thumb(slug, box = 56) {
+  const a = DB.art[slug];
+  if (!a) return '<div class="thumb empty" title="No mini art yet">?</div>';
+  const cv = document.createElement('canvas');
+  drawFlat(cv, a.front, pal(), { scale: Math.max(1, Math.floor(box / Math.max(a.w, a.h))), relief: false });
+  return `<img class="thumb" alt="" src="${cv.toDataURL()}">`;
+}
+function crNum(c) { return c.cr ?? 0; }
+
+// ---------------------------------------------------------------- home
+function home() {
+  setTitle('');
+  const monsters = DB.list.filter(c => !c.npc), npcs = DB.list.filter(c => c.npc);
+  const withArt = DB.list.filter(c => DB.art[c.slug]).length;
+  view.innerHTML = `<section class="page cover">
+    <h1 class="cover-title">The World Book</h1>
+    <p class="lede">Every creature's stat block, and a two-sided pixel standee you can print for it.</p>
+    <form class="search big" id="homeSearch"><input type="search" name="q" placeholder="Search creatures…" aria-label="Search creatures" autofocus><button>Search</button></form>
+    <div class="tiles">
+      <a class="tile" href="#/monsters"><strong>Monsters</strong><span>${monsters.length} creatures</span></a>
+      <a class="tile" href="#/npcs"><strong>NPCs</strong><span>${npcs.length} people</span></a>
+      <a class="tile" href="#/themes"><strong>Themes</strong><span>${T.themes().length} colour sets</span></a>
+      <a class="tile muted" href="#/players"><strong>Players</strong><span>coming later</span></a>
+    </div>
+    <p class="note">${withArt} of ${DB.list.length} creatures have mini art so far.</p>
+    <h2>How the minis print</h2>
+    <div class="howto">
+      <div class="layers-diagram" aria-hidden="true">${LAYERS.slice().reverse().map(L => `<div class="ly ly-${L.key}" style="--h:${(L.z1 - L.z0) * 14}px"><span>${L.name} ${L.z0}–${L.z1} mm</span></div>`).join('')}</div>
+      <ul>
+        <li>32 pixels = 1 inch, so every pixel is ${PIXEL_MM.toFixed(2)} mm on every mini.</li>
+        <li>Each half prints face up: the outline colour first (2 mm, the whole silhouette plus the pole), then dark, mid and light at 1 mm each. Light stands highest, black detail sits lowest.</li>
+        <li>Four filaments, three colour swaps, no overhangs. The front and back halves glue flat-to-flat into a 10 mm standee.</li>
+        <li>The ${POLE.w} × ${POLE.d} × ${POLE.h} mm pole hangs from a black ground line and slots into your base.</li>
+      </ul>
+    </div>
+  </section>`;
+  $('#homeSearch').addEventListener('submit', e => {
+    e.preventDefault();
+    location.hash = `#/monsters?q=${encodeURIComponent(new FormData(e.target).get('q'))}&all=1`;
+  });
+}
+
+// ---------------------------------------------------------------- lists
+function listView(kind, params) {
+  const npc = kind === 'npcs';
+  setTitle(npc ? 'NPCs' : 'Monsters');
+  const all = params.get('all') === '1';      // search from the cover looks in both books
+  const pool = DB.list.filter(c => all || c.npc === npc);
+  const types = [...new Set(pool.map(c => c.type))].sort();
+  const crs = [...new Map(pool.map(c => [crNum(c), c.crLabel])).entries()].sort((x, y) => x[0] - y[0]);
+  view.innerHTML = `<section class="page">
+    <h1>${all ? 'Search' : npc ? 'NPCs' : 'Monsters'}</h1>
+    <form class="filters" id="filters" autocomplete="off">
+      <input type="search" name="q" placeholder="Name or type…" aria-label="Search">
+      <select name="type" aria-label="Type"><option value="">Any type</option>${types.map(t => `<option>${esc(t)}</option>`).join('')}</select>
+      <select name="size" aria-label="Size"><option value="">Any size</option>${SIZES.map(s => `<option>${s}</option>`).join('')}</select>
+      <label class="cr">CR <select name="crmin" aria-label="Minimum CR"><option value="">min</option>${crs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
+        to <select name="crmax" aria-label="Maximum CR"><option value="">max</option>${crs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
+      <select name="sort" aria-label="Sort"><option value="name">A–Z</option><option value="cr">By CR</option><option value="size">By size</option></select>
+      <label class="check"><input type="checkbox" name="art" value="1"> Has a mini</label>
+      ${all ? '<input type="hidden" name="all" value="1">' : ''}
+    </form>
+    <nav class="az" id="az"></nav>
+    <p class="count" id="count"></p>
+    <ul class="clist" id="results"></ul>
+  </section>`;
+  const form = $('#filters');
+  for (const [k, v] of params) if (form.elements[k]) {
+    const el = form.elements[k];
+    if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v;
+  }
+  const render = () => {
+    const f = new FormData(form);
+    const q = (f.get('q') || '').trim().toLowerCase();
+    const crmin = f.get('crmin') === '' ? -1 : +f.get('crmin'), crmax = f.get('crmax') === '' ? 1e9 : +f.get('crmax');
+    let rows = pool.filter(c =>
+      (!q || c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || (c.subtype || '').toLowerCase().includes(q)) &&
+      (!f.get('type') || c.type === f.get('type')) && (!f.get('size') || c.size === f.get('size')) &&
+      crNum(c) >= crmin && crNum(c) <= crmax && (!f.get('art') || DB.art[c.slug]));
+    const sort = f.get('sort');
+    rows.sort((x, y) => sort === 'cr' ? crNum(x) - crNum(y) || x.name.localeCompare(y.name)
+      : sort === 'size' ? SIZES.indexOf(x.size) - SIZES.indexOf(y.size) || x.name.localeCompare(y.name)
+        : x.name.localeCompare(y.name));
+    // keep the filters in the address so Back returns here
+    const qs = new URLSearchParams([...f].filter(([, v]) => v !== '' && v !== 'name'));
+    history.replaceState(null, '', `#/${kind}${qs.toString() ? '?' + qs : ''}`);
+    $('#count').textContent = `${rows.length} ${rows.length === 1 ? 'creature' : 'creatures'}`;
+    let lastLetter = '';
+    $('#results').innerHTML = rows.map(c => {
+      const letter = c.name[0].toUpperCase();
+      const anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : '';
+      lastLetter = letter;
+      return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
+        <span class="cmeta">${esc(c.size)} ${esc(c.type)}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+    }).join('') || '<li class="none">Nothing matches. Try fewer filters.</li>';
+    const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
+    $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
+      ? `<a href="#" data-l="${L}">${L}</a>` : `<span>${L}</span>`).join('') : '';
+  };
+  form.addEventListener('input', render);
+  form.addEventListener('submit', e => e.preventDefault());
+  $('#az').addEventListener('click', e => {
+    const L = e.target.dataset?.l; if (!L) return;
+    e.preventDefault();
+    document.getElementById('az-' + L)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  render();
+}
+
+// ---------------------------------------------------------------- creature page
+function creatureView(c) {
+  setTitle(c.name);
+  const book = c.npc ? 'npcs' : 'monsters';
+  const sib = DB.list.filter(x => x.npc === c.npc).sort((x, y) => x.name.localeCompare(y.name));
+  const i = sib.indexOf(c), prev = sib[i - 1], next = sib[i + 1];
+  const a = DB.art[c.slug];
+  view.innerHTML = `<section class="page creature-page">
+    <nav class="crumbs"><a href="#/${book}">${c.npc ? 'NPCs' : 'Monsters'}</a> › ${esc(c.name)}</nav>
+    <div class="creature">
+      <div class="col-sb">${statBlock(c)}</div>
+      <aside class="col-mini">${a ? miniCard(c, a) : noArtCard(c)}</aside>
+    </div>
+    <nav class="pager">${prev ? `<a href="#/m/${prev.slug}">‹ ${esc(prev.name)}</a>` : '<span></span>'}${next ? `<a href="#/m/${next.slug}">${esc(next.name)} ›</a>` : '<span></span>'}</nav>
+  </section>`;
+  if (a) drawIso($('#iso'), a, pal(), { pxPerMM: isoScale(a, 300) });
+  $('#copyLink')?.addEventListener('click', () => copy(linkTo(c.slug), $('#copyLink')));
+  $('#copyPrompt')?.addEventListener('click', () => copy($('#prompt').textContent, $('#copyPrompt')));
+}
+function isoScale(a, target) { return Math.max(1.5, Math.min(9, target / (Math.max(a.w, a.h) * PIXEL_MM + POLE.h))); }
+
+function miniCard(c, a) {
+  const s = sizeMM(a), size = DB.bySlug[c.slug].size;
+  return `<div class="card mini-card">
+    <h2>Mini</h2>
+    <div class="iso-wrap"><canvas id="iso" aria-label="3D preview of the ${esc(c.name)} mini"></canvas></div>
+    <p class="dims">${BASE_IN[size]}" base · ${s.w.toFixed(1)} × ${s.h.toFixed(1)} mm · ${s.d} mm thick<br><small>${a.w} × ${a.h} px, theme “${esc(T.defaultTheme().name)}”</small></p>
+    <a class="btn primary" href="#/m/${c.slug}/print">Print this mini</a>
+    <p class="src">Art: ${a.source?.url ? `<a href="${esc(a.source.url)}" target="_blank" rel="noopener">${esc(a.source.credit || a.source.kind)}</a>` : esc(a.source?.credit || a.source?.kind || 'unknown')}</p>
+    ${nfcBlock(c)}
+  </div>`;
+}
+function nfcBlock(c) {
+  return `<details class="nfc"><summary>NFC tag link</summary>
+    <p>Write this address to the tag in this mini's base; tapping it opens this page.</p>
+    <code class="url">${esc(linkTo(c.slug))}</code>
+    <button class="btn small" id="copyLink" type="button">Copy link</button></details>`;
+}
+
+function noArtCard(c) {
+  return `<div class="card mini-card noart">
+    <h2>Mini</h2>
+    <div class="placeholder" aria-hidden="true">?</div>
+    <p><strong>No mini art yet.</strong> Make some with ChatGPT using the prompt below, then give the image to Claude with the world-book skill to turn it into a mini.</p>
+    <details><summary>Art prompt for ${esc(c.name)}</summary><pre id="prompt">${esc(artPrompt(c))}</pre>
+    <button class="btn small" id="copyPrompt" type="button">Copy prompt</button></details>
+    ${nfcBlock(c)}
+  </div>`;
+}
+
+// keep in step with `wb.py prompt`
+export function artPrompt(c) {
+  const w = GEN_WIDTH[c.size] || 32;
+  const desc = `a ${c.name.toLowerCase()} from classic fantasy tabletop RPGs (${c.size.toLowerCase()} ${c.type})`;
+  return `Pixel art sprite of ${desc}, for a tabletop miniature standee.
+- Full body, straight front view (not 3/4), centred, with empty space around it.
+- Exactly ${w} pixels wide at most, chunky pixel art: every art pixel is a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.
+- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). A 1-pixel black outline goes around the whole silhouette; black may also be used inside for eyes, mouths, inner lines and deep shadow.
+- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.
+- Background: solid flat pure magenta (#FF00FF). No shadow, no ground, no text, no frame.`;
+}
+
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); flash(btn, 'Copied'); }
+  catch { flash(btn, 'Select and copy it by hand'); }
+}
+function flash(btn, msg) { const t = btn.textContent; btn.textContent = msg; setTimeout(() => (btn.textContent = t), 1600); }
+
+// ---------------------------------------------------------------- print page
+function printView(c) {
+  const a = DB.art[c.slug];
+  setTitle(`Print ${c.name}`);
+  if (!a) { creatureView(c); return; }
+  let theme = T.defaultTheme(), copies = 1;
+  const s = sizeMM(a);
+  view.innerHTML = `<section class="page print-page">
+    <nav class="crumbs"><a href="#/${c.npc ? 'npcs' : 'monsters'}">${c.npc ? 'NPCs' : 'Monsters'}</a> › <a href="#/m/${c.slug}">${esc(c.name)}</a> › Print</nav>
+    <h1>Print ${esc(c.name)}</h1>
+    <div class="print-grid">
+      <div class="card">
+        <h2>1. Pick a theme</h2>
+        <div class="chips" id="chips"></div>
+        <p class="hint">Outline colour: <span class="sw" style="background:${T.outline()}"></span> ${esc(T.outline())} · <a href="#/settings">change</a> · <a href="#/themes">edit themes</a></p>
+        <h2>2. How many?</h2>
+        <label class="copies">Copies on one plate <input type="number" id="copies" min="1" max="24" value="1"></label>
+        <p class="hint" id="fit"></p>
+        <h2>3. Download</h2>
+        <button class="btn primary" id="dl3mf" type="button">Download 3MF (Bambu Studio / Orca)</button>
+        <button class="btn" id="dlstl" type="button">STLs for other slicers (.zip)</button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+      <div class="card preview">
+        <div class="iso-wrap"><canvas id="iso"></canvas></div>
+        <div class="flats"><figure><canvas id="front"></canvas><figcaption>Front</figcaption></figure>
+          <figure><canvas id="back"></canvas><figcaption>Back${a.back ? '' : ' (mirror)'}</figcaption></figure></div>
+      </div>
+      <div class="card">
+        <h2>AMS slots</h2>
+        <table class="slots" id="slots"></table>
+        <p class="dims">${s.w.toFixed(1)} × ${s.h.toFixed(1)} mm, ${s.d} mm thick when glued · ${BASE_IN[c.size]}" base</p>
+        <h2>Printing</h2>
+        <ol class="steps">
+          <li>Open the 3MF. The front and back halves are on the plate with every colour already set to slots 1–4.</li>
+          <li>Load the filaments into those slots (or change them in the slicer; the colours here are for planning).</li>
+          <li>Print face up. The colour changes happen at 2, 3 and 4 mm: three swaps for any number of copies.</li>
+          <li>Glue the two flat backs together, lining up the pole. The pole (${POLE.w} × ${POLE.d} × ${POLE.h} mm) goes into your base.</li>
+        </ol>
+      </div>
+    </div>
+  </section>`;
+  const back = backGrid(a);
+  const update = () => {
+    const p = pal(theme);
+    drawIso($('#iso'), a, p, { pxPerMM: isoScale(a, 340) });
+    const sc = Math.max(2, Math.floor(160 / Math.max(a.w, a.h)));
+    drawFlat($('#front'), a.front, p, { scale: sc });
+    drawFlat($('#back'), back, p, { scale: sc });
+    $('#chips').innerHTML = T.themes().map(t => `<button type="button" class="chip${t.name === theme.name ? ' on' : ''}" data-t="${esc(t.name)}">
+      ${palette(t, T.outline()) && ['D', 'M', 'L'].map(k => `<span class="sw" style="background:${palette(t, T.outline())[k]}"></span>`).join('')} ${esc(t.name)}</button>`).join('');
+    const grams = filament(a, back, copies);
+    $('#slots').innerHTML = `<tr><th>Slot</th><th>Colour</th><th>Layer</th><th>Approx.</th></tr>` + LAYERS.map((L, k) =>
+      `<tr><td>${k + 1}</td><td><span class="sw" style="background:${p[L.key]}"></span> ${L.name} <code>${p[L.key]}</code></td><td>${L.z0}–${L.z1} mm</td><td>${grams[k].toFixed(1)} g</td></tr>`).join('');
+  };
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    theme = T.findTheme(b.dataset.t); update();
+  });
+  $('#copies').addEventListener('input', e => {
+    copies = Math.max(1, Math.min(24, +e.target.value || 1)); update(); checkFit();
+  });
+  const checkFit = async () => {
+    const { buildPlate } = await import('./threemf.js');
+    const pl = buildPlate(a, c.name, copies);
+    $('#fit').textContent = pl.fits ? `Fits on the 256 mm plate (${pl.totalW.toFixed(0)} × ${pl.totalH.toFixed(0)} mm).`
+      : `Too big for one plate (${pl.totalW.toFixed(0)} × ${pl.totalH.toFixed(0)} mm). Use fewer copies.`;
+  };
+  $('#dl3mf').addEventListener('click', () => exportFile('3mf'));
+  $('#dlstl').addEventListener('click', () => exportFile('stl'));
+  async function exportFile(kind) {
+    const st = $('#status');
+    st.textContent = 'Building…';
+    try {
+      const X = await import('./threemf.js');
+      const base = `${c.slug}-${theme.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}${copies > 1 ? '-x' + copies : ''}`;
+      if (kind === '3mf') {
+        const { bytes } = await X.make3MF(a, c.name, copies);
+        T.download(new Blob([bytes], { type: 'model/3mf' }), base + '.3mf');
+      } else {
+        T.download(new Blob([await X.makeSTLZip(a, c.slug, c.name)], { type: 'application/zip' }), c.slug + '-stl.zip');
+      }
+      st.textContent = 'Downloaded.';
+    } catch (e) { st.textContent = 'Something went wrong: ' + e.message; console.error(e); }
+  }
+  update(); checkFit();
+}
+
+// grams of filament per slot: (pixels in that layer x pixel area x thickness) + pole, both halves
+function filament(a, back, copies) {
+  const P2 = PIXEL_MM * PIXEL_MM, PLA = 1.24 / 1000;
+  return LAYERS.map((L, k) => {
+    let px = 0;
+    for (const rows of [a.front, back]) for (const r of rows) for (const ch of r) if (ch !== '.' && RANK[ch] >= k) px++;
+    const pole = k === 0 ? 2 * POLE.w * POLE.h * 2 : 0;
+    return (px * P2 * (L.z1 - L.z0) + pole) * PLA * copies;
+  });
+}
+
+// ---------------------------------------------------------------- themes
+function themesView() {
+  setTitle('Themes');
+  const samples = DB.list.filter(c => DB.art[c.slug]);
+  let sample = DB.art.orc ? 'orc' : samples[0].slug;
+  let editing = null;   // { theme, oldName }
+  view.innerHTML = `<section class="page">
+    <h1>Themes</h1>
+    <p class="lede small">A theme is three colours: dark, mid and light. Whichever order you pick them in, the darkest goes on the dark pixels and the lightest on the light ones. The outline colour is shared by every theme and lives in <a href="#/settings">Settings</a>.</p>
+    <div class="toolbar">
+      <button class="btn primary" id="newTheme" type="button">New theme</button>
+      <button class="btn" id="saveFile" type="button">Save themes to file</button>
+      <label class="btn">Load themes file <input type="file" id="loadFile" accept=".json,application/json" hidden></label>
+      <label class="sample">Preview on <select id="sample">${samples.map(c => `<option value="${c.slug}"${c.slug === sample ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div id="editor"></div>
+    <div class="theme-grid" id="grid"></div>
+    <p class="hint">Themes are kept in this browser. Save them to a file to back them up or move them to another device, and load that file whenever you need it. <button class="linklike" id="reset" type="button">Reset to the built-in themes</button></p>
+  </section>`;
+  const grid = $('#grid'), status = $('#status');
+  const say = m => { status.textContent = m; };
+  const drawGrid = () => {
+    grid.innerHTML = T.themes().map((t, i) => {
+      const isDef = t.name === T.defaultTheme().name;
+      return `<div class="card theme-card"><canvas data-i="${i}"></canvas><div class="tname">${esc(t.name)}${isDef ? ' <small class="tag">default</small>' : ''}</div>
+      <div class="sws">${['D', 'M', 'L'].map(k => `<span class="sw big" style="background:${palette(t, T.outline())[k]}"></span>`).join('')}</div>
+      <div class="tactions"><button class="linklike" data-act="edit" data-i="${i}">Edit</button><button class="linklike" data-act="dup" data-i="${i}">Duplicate</button>
+      ${isDef ? '' : `<button class="linklike" data-act="def" data-i="${i}">Make default</button>`}<button class="linklike danger" data-act="del" data-i="${i}">Delete</button></div></div>`;
+    }).join('');
+    grid.querySelectorAll('canvas').forEach(cv => {
+      const a = DB.art[sample];
+      drawFlat(cv, a.front, palette(T.themes()[+cv.dataset.i], T.outline()), { scale: Math.max(2, Math.floor(96 / Math.max(a.w, a.h))) });
+    });
+  };
+  const drawEditor = () => {
+    const ed = $('#editor');
+    if (!editing) { ed.innerHTML = ''; return; }
+    const t = editing.theme;
+    ed.innerHTML = `<div class="card editor"><h2>${editing.oldName ? 'Edit theme' : 'New theme'}</h2>
+      <div class="ed-grid"><div>
+        <label>Name <input id="tName" value="${esc(t.name)}" maxlength="40"></label>
+        ${t.colors.map((col, i) => `<label class="colrow">Colour ${i + 1} <input type="color" data-c="${i}" value="${col}"><input class="hex" data-h="${i}" value="${col}" maxlength="7" aria-label="Colour ${i + 1} hex"></label>`).join('')}
+        <p class="hint">Tip: pick colours that are clearly apart in lightness so the layers read from across the table.</p>
+        <button class="btn primary" id="tSave" type="button">Save theme</button> <button class="btn" id="tCancel" type="button">Cancel</button>
+      </div><div class="ed-prev"><canvas id="edIso"></canvas></div></div></div>`;
+    const redraw = () => { const a = DB.art[sample]; drawIso($('#edIso'), a, palette(t, T.outline()), { pxPerMM: isoScale(a, 260) }); };
+    ed.addEventListener('input', e => {
+      const i = e.target.dataset.c ?? e.target.dataset.h;
+      if (i === undefined) return;
+      const v = e.target.value;
+      if (!/^#[0-9a-f]{6}$/i.test(v)) return;
+      t.colors[+i] = v.toLowerCase();
+      ed.querySelector(`[data-c="${i}"]`).value = v; ed.querySelector(`[data-h="${i}"]`).value = v;
+      redraw();
+    });
+    $('#tSave').onclick = () => {
+      const name = $('#tName').value.trim();
+      if (!name) return say('Give the theme a name.');
+      if (name !== editing.oldName && T.findTheme(name)) return say(`There's already a theme called “${name}”.`);
+      T.upsertTheme({ name, colors: [...t.colors] }, editing.oldName);
+      editing = null; drawEditor(); drawGrid(); say(`Saved “${name}”. Save themes to file to keep a copy.`);
+    };
+    $('#tCancel').onclick = () => { editing = null; drawEditor(); };
+    redraw();
+    ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const t = T.themes()[+b.dataset.i];
+    if (b.dataset.act === 'edit') { editing = { theme: { name: t.name, colors: [...t.colors] }, oldName: t.name }; drawEditor(); }
+    if (b.dataset.act === 'dup') { T.upsertTheme({ name: T.uniqueName(t.name + ' copy'), colors: [...t.colors] }); drawGrid(); }
+    if (b.dataset.act === 'def') { T.setDefault(t.name); drawGrid(); say(`“${t.name}” is now the default.`); }
+    if (b.dataset.act === 'del') {
+      if (!confirm(`Delete the theme “${t.name}”?`)) return;
+      if (!T.deleteTheme(t.name)) say('Keep at least one theme.'); drawGrid();
+    }
+  });
+  $('#newTheme').onclick = () => { editing = { theme: { name: T.uniqueName('New theme'), colors: ['#3b2a1e', '#8a6a48', '#e0c9a0'] }, oldName: null }; drawEditor(); };
+  $('#saveFile').onclick = () => { T.downloadThemes(); say('Saved world-book-themes.json to your downloads.'); };
+  $('#loadFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const replace = confirm('Replace your current themes with the ones in this file?\n\nOK = replace, Cancel = add them to your current themes.');
+    try { const n = await T.importThemes(f, replace ? 'replace' : 'merge'); drawGrid(); say(`Loaded ${n} theme${n === 1 ? '' : 's'} from ${f.name}.`); }
+    catch (err) { say('Could not load that file: ' + err.message); }
+    e.target.value = '';
+  };
+  $('#reset').onclick = async () => {
+    if (!confirm('Replace your themes (and outline colour) with the built-in set?')) return;
+    await T.resetThemes(); drawGrid(); say('Back to the built-in themes.');
+  };
+  $('#sample').onchange = e => { sample = e.target.value; drawGrid(); if (editing) drawEditor(); };
+  drawGrid();
+}
+
+// ---------------------------------------------------------------- settings
+function settingsView() {
+  setTitle('Settings');
+  const sample = DB.art.orc ? 'orc' : Object.keys(DB.art)[0];
+  view.innerHTML = `<section class="page">
+    <h1>Settings</h1>
+    <div class="card">
+      <h2>Outline colour</h2>
+      <p class="hint">The outline filament also fills every black pixel and the pole. This is for planning what a mini will look like: you can still pick any filament in the slicer. It's saved with your themes (and in your themes file).</p>
+      <div class="presets" id="presets">${OUTLINE_PRESETS.map(([n, h]) => `<button type="button" class="chip" data-h="${h}"><span class="sw" style="background:${h}"></span> ${n}</button>`).join('')}</div>
+      <label class="colrow">Custom <input type="color" id="oc" value="${T.outline()}"><input class="hex" id="ohex" value="${T.outline()}" maxlength="7" aria-label="Outline hex"></label>
+      <div class="ed-prev"><canvas id="sIso"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Mini specification</h2>
+      <table class="spec">
+        <tr><td>Scale</td><td>32 px = 1 inch (${PIXEL_MM.toFixed(4)} mm per pixel)</td></tr>
+        <tr><td>Widest art</td><td>${SIZES.map(s => `${s} ${BASE_IN[s] * 32} px`).join(' · ')}</td></tr>
+        <tr><td>Bases</td><td>Tiny, Small, Medium 1" · Large 2" · Huge 3" · Gargantuan 4"</td></tr>
+        <tr><td>Layers per half</td><td>${LAYERS.map(L => `${L.name} ${L.z0}–${L.z1} mm`).join(' · ')}</td></tr>
+        <tr><td>Glued thickness</td><td>${2 * HALF_MM} mm</td></tr>
+        <tr><td>Pole</td><td>${POLE.w} mm wide × ${POLE.d} mm deep × ${POLE.h} mm tall, outline colour, below a 1-px ground line</td></tr>
+      </table>
+    </div>
+  </section>`;
+  const a = DB.art[sample];
+  const set = h => {
+    T.setOutline(h.toLowerCase()); $('#oc').value = h; $('#ohex').value = h;
+    drawIso($('#sIso'), a, pal(), { pxPerMM: isoScale(a, 260) });
+  };
+  $('#presets').onclick = e => { const b = e.target.closest('[data-h]'); if (b) set(b.dataset.h); };
+  $('#oc').oninput = e => set(e.target.value);
+  $('#ohex').oninput = e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) set(e.target.value); };
+  set(T.outline());
+}
+
+function playersView() {
+  setTitle('Players');
+  view.innerHTML = `<section class="page"><h1>Players</h1><p class="lede small">Nothing here yet. Player characters will get their own section once the table has players.</p></section>`;
+}
+
+function creditsView() {
+  setTitle('Credits');
+  const n51 = DB.list.filter(c => c.srd === '5.1').length;
+  view.innerHTML = `<section class="page credits">
+    <h1>Credits</h1>
+    <h2>Rules text</h2>
+    <p>This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+    <p>${n51} creatures that are not in SRD 5.2 come from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>. Each stat block says which SRD it comes from.</p>
+    <p>Stat blocks were converted from the open <a href="https://github.com/5e-bits/5e-database" target="_blank" rel="noopener">5e-database</a> (MIT License) and reformatted for this book.</p>
+    <h2>Mini art</h2>
+    <p>Most mini art is adapted from the <a href="https://github.com/crawl/tiles" target="_blank" rel="noopener">Dungeon Crawl Stone Soup tiles</a>, from the CC0 (public domain) release, recoloured and reduced to an outline plus three tones. Thank you to the Crawl tile artists. Other art is original to this book; each creature's page says where its art came from.</p>
+    <p class="hint">The World Book is an unofficial fan project and is not affiliated with or endorsed by Wizards of the Coast.</p>
+  </section>`;
+}
+
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) {
+    const s = $('input[type=search]'); if (s) { e.preventDefault(); s.focus(); }
+  }
+});
+route();

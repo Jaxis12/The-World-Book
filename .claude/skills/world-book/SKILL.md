@@ -1,0 +1,99 @@
+---
+name: world-book
+description: Maintain The World Book, a GitHub Pages site of SRD creature stat blocks where every creature can have a printable two-sided pixel-art standee mini (Bambu P1S, 0.2 mm nozzle, 4-slot AMS). Use this whenever the user wants to add or fix mini art for a monster or NPC, turn a ChatGPT or other pixel-art image into a mini, get the art prompt for a creature, see which creatures still need art, import or re-match Dungeon Crawl tiles, change themes, outline colour, layer heights, pole or base sizes, or change anything on the World Book website, even if they just say "make a mini for the owlbear" or "here's the goblin art".
+---
+
+# The World Book
+
+A static site in `docs/` (served by GitHub Pages from `main` /docs) plus the Python art pipeline in
+`scripts/`. The site renders stat blocks and builds the print files in the browser; the pipeline's only
+job is to turn source art into **templates**: grids where every pixel is `O` (outline/black), `D`, `M`,
+`L` (dark, mid, light tone) or `.` (empty).
+
+## The physical spec (agreed with the user, don't drift from it)
+
+- 32 px = 1 inch, 0.79375 mm per pixel, for every mini. Max art width by size: Medium 32 px (1"),
+  Large 64 (2"), Huge 96 (3"), Gargantuan 128 (4"). Tiny and Small use the same pixel size (so they are
+  physically smaller) and sit on 1" bases. Over-wide art is flagged, never shrunk.
+- 4 colours: the outline colour plus 3 tones. Near-black pixels anywhere in the art are printed in the
+  outline colour (black works as a 4th colour); Dungeon Crawl drop shadows are kept.
+- Each half prints face up: outline layer 0–2 mm (whole silhouette + pole), dark 2–3 mm (D, M and L
+  pixels), mid 3–4 mm (M and L), light 4–5 mm (L). Darkest lowest, lightest on top: a stepped pyramid
+  with no overhangs and three filament swaps. Two halves glue flat-to-flat: 10 mm thick.
+- The back half is the mirror of the front unless drawn back art exists.
+- A 1-px outline-colour ground line runs under the full width of every template; the pole (6 mm wide,
+  4 mm deep when glued, 8 mm tall, outline colour) hangs from it into the user's base. The user designs
+  the bases (a pinch-to-release mechanism is planned); do not generate bases.
+- Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for
+  planning only (the user can change filaments in Bambu Studio).
+
+The numbers live in two places that must agree: `scripts/wb_common.py` (Python) and `docs/js/mini.js`
+(site + exporter). Change both, then run the tests.
+
+## Adding art for a creature
+
+1. `python3 .claude/skills/world-book/scripts/wb.py status --missing` lists creatures without art.
+2. `wb.py prompt "Owlbear"` prints the ChatGPT prompts (front, and optional back). The same prompt is
+   on each creature's page on the site. Add `--desc "..."` for a specific look.
+3. When the user provides the image(s), ingest them:
+   `wb.py ingest --name "Owlbear" --front owlbear.png [--back owlbear_back.png] [--credit "..."]`
+   It detects the AI image's pixel grid, removes the background, recognises or adds the outline,
+   reduces everything else to 3 tones, adds the ground line and rebuilds `docs/data/art.json`.
+4. **Look at `art/review/<slug>.png`** (Read the image) before calling it done. Check the printed
+   report: width within the size's limit, `pieces` = 1, 3 tones, sensible outline note. If the grid
+   was misread (art looks blocky or doubled), compare `art/review/<slug>_grid.png` and re-run with
+   `--cells-wide N` (the intended pixel width) or `--cell PX`. If the art itself breaks the rules
+   (floating bits, too wide, many colours), tell the user what to ask ChatGPT for instead of forcing it.
+5. Show the user the review image, then commit and push (see below).
+
+Art the user supplies is theirs; art from elsewhere needs a licence that allows reuse and a `--credit`.
+Never scrape art from sites that sell minis or from artists who haven't licensed it.
+
+## Dungeon Crawl tiles
+
+The 201 current tile minis come from the CC0 export of `crawl/tiles` (`releases/Nov-2015/mon`, which
+leaves out every tile with unclear licensing). To refresh or add matches:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/crawl/tiles /tmp/crawl-tiles
+git -C /tmp/crawl-tiles sparse-checkout set releases/Nov-2015/mon
+python3 .claude/skills/world-book/scripts/wb.py dcss --tiles /tmp/crawl-tiles/releases/Nov-2015/mon
+```
+
+Matching is exact name or a hand-picked entry in `ALIASES_BY_NAME` in `scripts/dcss.py`, chosen by
+shape (themes recolour everything, so source colours don't matter). Fuzzy name matches are only
+listed in `art/review/dcss-matches.md` for a human to approve. Look at `art/review/dcss-imported.png`
+after a run. `dcss` never overwrites art that came from another source unless `--force`.
+
+## Rules data
+
+`docs/data/creatures.json` comes from 5e-bits/5e-database (SRD 5.2 first, plus SRD 5.1 creatures not in
+5.2). Rebuild with:
+`git clone --depth 1 https://github.com/5e-bits/5e-database /tmp/5e-db && python3 .claude/skills/world-book/scripts/build_data.py /tmp/5e-db`.
+Slugs are the creatures' permanent addresses (`#/m/<slug>`), and NFC tags in printed minis point at them:
+never rename a slug.
+
+## The site
+
+- `docs/js/app.js` routes and pages, `statblock.js` stat blocks, `mini.js` the layer model and previews,
+  `threemf.js` + `zip.js` the in-browser 3MF/STL export, `themes.js` theme storage, `css/app.css`.
+- Built-in themes: `docs/data/themes.json`. User themes live in their browser and in the
+  `world-book-themes.json` file they save and load from the Themes page.
+- The 3MF holds one object per half, one part per colour, parts set to extruders 1–4 via
+  `Metadata/model_settings.config` (Bambu Studio's format, checked against its loader source).
+  PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
+- Players section is a placeholder and the DM combat tracker is a future idea: don't build them unless asked.
+
+## Checks before pushing
+
+```bash
+python3 tests/test_pixelate.py          # grid detection on degraded AI-style images
+node tests/test_export.mjs              # watertight meshes, exact layer volumes, plate fit, 3MF zip
+```
+
+For site changes, serve `docs/` (`python3 -m http.server -d docs`) and load a few pages in Playwright
+with console errors captured: cover, a list with a search, a creature with art, one without, a print
+page (download the 3MF), Themes, Settings, and one creature page at phone size.
+
+Commit to `main` and push; GitHub Pages redeploys in a minute or two at
+https://jaxis12.github.io/The-World-Book/
