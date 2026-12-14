@@ -105,6 +105,20 @@ instructions it follows are in `AGENTS.md` at the repo root, so keep that file i
 - Only the user approves. If they tell you which ones they liked, run approve/reject for them, then
   commit and push. The code is `scripts/artqueue.py`.
 
+## Local generation (ComfyUI on the user's PC)
+
+The user has an RTX 5070 Ti and can run the queue overnight for free: `wb.py generate` (`scripts/gen.py`)
+talks to ComfyUI's HTTP API (auto-detects 127.0.0.1:8188 or :8000), builds a Flux (FLUX.1-dev fp8 +
+Modern Pixel art LoRA, trigger `umempart`) or SDXL (Pixel Art XL) workflow, makes N candidates per
+creature (redraws start from the `docs/ref` tile via img2img), scores each by converting it like the
+inbox does, puts the best in `art/inbox/` with a `.meta.json` (source kind `local`, credit) and the rest
+in `art/candidates/<slug>/` (gitignored), then runs the inbox step. Review pictures show the other
+tries; `wb.py pick <slug> <n>` swaps one in. Settings: `art/generator.json`. User guide:
+`LOCAL-GENERATION.md`. Test: `python3 tests/test_generate.py` (fake ComfyUI server).
+
+The inbox conversion fits images to the creature's target width (`GEN_WIDTH`) when the image's own
+pixel grid gives art that's too wide, much too narrow or uncertain (`artqueue._convert`).
+
 ## Identical minis
 
 Several creatures can share one tile (all goblins, same-colour dragons of one age...), so they print as

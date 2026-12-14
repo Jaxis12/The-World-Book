@@ -31,6 +31,10 @@ NEW_CREDIT = "Original art for The World Book"
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 
 
+def _np(o):   # numpy numbers in reports -> plain JSON
+    return o.item() if hasattr(o, "item") else str(o)
+
+
 def _font(size):
     try:
         return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", size)
@@ -119,14 +123,25 @@ def cmd_queue(a):
 
 # ------------------------------------------------------------------ inbox -> pending
 def _convert(c, front, back):
+    """Image -> template. AI images often ignore the asked-for size or have uneven fake pixels; when the
+    detected grid gives art that's too wide, much too narrow or uncertain, read the image again as
+    exactly the creature's target width (GEN_WIDTH) instead."""
     size = norm_size(c["size"])
     rgb, op, info = pixelate(front)
     grid, rep = make_template(rgb, op, size, 1)
+    target = GEN_WIDTH[size]
+    conf = info.get("grid_confidence")
+    if grid.shape[1] > SIZES[size]["max_px"] or grid.shape[1] < 0.6 * target or (conf is not None and conf < 0.5):
+        was = grid.shape[1]
+        rgb, op, info = pixelate(front, cells_wide=target)
+        grid, rep = make_template(rgb, op, size, 1)
+        rep["notes"].append(f"fitted to {target} px wide (the image's own pixel grid gave {was} px)")
+        rep["fitted"] = True
     rep["source_info"] = info
     bgrid = None
     if back:
         from wb import conform_back
-        brgb, bop, binfo = pixelate(back)
+        brgb, bop, binfo = pixelate(back, cells_wide=grid.shape[1] if rep.get("fitted") else None)
         b, _ = make_template(brgb, bop, size, 1)
         bgrid = conform_back(grid, b)
         rep["back_info"] = binfo
@@ -136,7 +151,6 @@ def _convert(c, front, back):
 def cmd_inbox(a):
     INBOX.mkdir(parents=True, exist_ok=True)
     PENDING.mkdir(parents=True, exist_ok=True)
-    SRC_DIR.mkdir(parents=True, exist_ok=True)
     by_slug = {c["slug"]: c for c in creatures()}
     have = {p.stem: json.loads(p.read_text()) for p in TEMPLATES.glob("*.json")}
     files = sorted(p for p in INBOX.iterdir() if p.suffix.lower() in IMG_EXT)
@@ -158,24 +172,30 @@ def cmd_inbox(a):
         back = next((p for p in files if key(p) == (slug, True)), None)
         try:
             grid, bgrid, rep = _convert(c, f, back)
-        except Exception as e:  # unreadable image, no foreground, ...
+        except (Exception, SystemExit) as e:  # unreadable image, no foreground, ...
             print(f"  ! {c['name']}: could not convert ({e}); left in the inbox")
             errors += 1
             continue
         cur = have.get(slug)
         kind = "redraw" if cur and cur["source"]["kind"] == "dcss" else ("replace" if cur else "new")
-        kept = SRC_DIR / f"{slug}_front{f.suffix.lower()}"
+        meta_p = INBOX / f"{slug}.meta.json"           # written by `wb.py generate` (local images)
+        meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+        src_kind = meta.get("kind", "gpt")
+        src_dir = ART / "sources" / src_kind
+        src_dir.mkdir(parents=True, exist_ok=True)
+        kept = src_dir / f"{slug}_front{f.suffix.lower()}"
         shutil.move(str(f), kept)
-        src = {"kind": "gpt", "file": str(kept.relative_to(ART.parent)),
-               "credit": REDRAW_CREDIT if kind == "redraw" else NEW_CREDIT}
+        meta_p.unlink(missing_ok=True)
+        src = {"kind": src_kind, "file": str(kept.relative_to(ART.parent)),
+               "credit": meta.get("credit") or (REDRAW_CREDIT if kind == "redraw" else NEW_CREDIT)}
         if back:
-            kb = SRC_DIR / f"{slug}_back{back.suffix.lower()}"
+            kb = src_dir / f"{slug}_back{back.suffix.lower()}"
             shutil.move(str(back), kb)
             src["back_file"] = str(kb.relative_to(ART.parent))
         t = {"slug": slug, "name": c["name"], "size": norm_size(c["size"]), "source": src,
              "w": int(grid.shape[1]), "h": int(grid.shape[0]), "front": grid_to_rows(grid),
              "back": grid_to_rows(bgrid) if bgrid is not None else None, "report": rep, "job": kind}
-        (PENDING / f"{slug}.json").write_text(json.dumps(t, indent=1))
+        (PENDING / f"{slug}.json").write_text(json.dumps(t, indent=1, default=_np))
         review_image(c, kept, grid, rep, cur)
         flags = problems(t)
         print(f"  + {c['name']}: {t['w']}x{t['h']} px, {kind}" + (f"  CHECK: {'; '.join(flags)}" if flags else ""))
@@ -219,6 +239,10 @@ def review_image(c, src_path, grid, rep, current):
         panels.append(("Current mini", render(g, max(1, target // max(g.shape)), pal)))
     W = sum(p.width for _, p in panels) + 24 * (len(panels) + 1)
     H = max(p.height for _, p in panels) + 90
+    strip = candidate_strip(c["slug"], pal)
+    if strip:
+        W = max(W, strip.width + 48)
+        H += strip.height + 10
     out = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(out)
     x = 24
@@ -229,8 +253,39 @@ def review_image(c, src_path, grid, rep, current):
     mm = f"{grid.shape[1] * PIXEL_MM:.1f} x {grid.shape[0] * PIXEL_MM:.1f} mm"
     d.text((24, 8), f"{c['name']}  ({norm_size(c['size'])}, {grid.shape[1]}x{grid.shape[0]} px = {mm})",
            fill=(20, 20, 20), font=_font(17))
+    if strip:
+        out.paste(strip, (24, H - 36 - strip.height))
     d.text((24, H - 26), "; ".join(rep.get("notes", [])) or "no notes", fill=(120, 120, 120), font=_font(12))
     out.save(PENDING / f"{c['slug']}.png")
+
+
+def candidate_strip(slug, pal, h=110):
+    """Every candidate `wb.py generate` made for this creature, as minis, numbered for `wb.py pick`."""
+    meta_p = ART / "candidates" / slug / "picked.json"
+    if not meta_p.exists():
+        return None
+    meta = json.loads(meta_p.read_text())
+    tiles = []
+    for k, s in sorted(meta.get("candidates", {}).items(), key=lambda kv: int(kv[0])):
+        if not s.get("rows"):
+            continue
+        g = np.array([list(r) for r in s["rows"]])
+        im = render(g, max(1, (h - 20) // max(g.shape)), pal)
+        tile = Image.new("RGB", (max(im.width, 60) + 12, h), (255, 255, 255))
+        dd = ImageDraw.Draw(tile)
+        picked = int(k) == meta.get("picked")
+        dd.text((2, 0), f"#{k}" + (" (used)" if picked else "") + (" !" if s.get("problems") else ""),
+                fill=(160, 30, 30) if picked else (90, 90, 90), font=_font(12))
+        tile.paste(im, (2, 18))
+        tiles.append(tile)
+    if len(tiles) < 2:
+        return None
+    strip = Image.new("RGB", (sum(t.width for t in tiles), h), (255, 255, 255))
+    x = 0
+    for t in tiles:
+        strip.paste(t, (x, 0))
+        x += t.width
+    return strip
 
 
 def write_pending_md():
@@ -247,6 +302,8 @@ def write_pending_md():
             flags = problems(t)
             lines += [f"## {t['name']} (`{t['slug']}`, {t['job']})", "",
                       f"![{t['name']}](../pending/{t['slug']}.png)", ""]
+            if (ART / "candidates" / t["slug"] / "picked.json").exists():
+                lines += [f"Other tries are numbered under the picture: `wb.py pick {t['slug']} <n>` uses another one.", ""]
             if flags:
                 lines += ["**Check:** " + "; ".join(flags), ""]
     REVIEW_MD.parent.mkdir(parents=True, exist_ok=True)
@@ -273,7 +330,7 @@ def cmd_approve(a):
     for slug in chosen:
         t = json.loads((PENDING / f"{slug}.json").read_text())
         t.pop("job", None)
-        (TEMPLATES / f"{slug}.json").write_text(json.dumps(t, indent=1))
+        (TEMPLATES / f"{slug}.json").write_text(json.dumps(t, indent=1, default=_np))
         (PENDING / f"{slug}.json").unlink()
         (PENDING / f"{slug}.png").unlink(missing_ok=True)
         fb.pop(slug, None)
@@ -297,6 +354,7 @@ def cmd_reject(a):
                 shutil.move(str(p), REJECTED / p.name)
         (PENDING / f"{slug}.json").unlink()
         (PENDING / f"{slug}.png").unlink(missing_ok=True)
+        shutil.rmtree(ART / "candidates" / slug, ignore_errors=True)   # `wb.py generate` makes new ones
         if a.note:
             fb.setdefault(slug, []).append(a.note)
         print(f"  rejected {t['name']}" + (f" ({a.note})" if a.note else ""))

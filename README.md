@@ -36,6 +36,9 @@ python3 tests/test_pixelate.py && node tests/test_export.mjs         # checks
 pushes. Look through `art/review/PENDING.md`, then approve or reject (`wb.py approve --all --except troll`,
 `wb.py reject mimic --note "needs a visible lid"`). Only approved minis go on the site.
 
+**Art overnight on your own PC:** `LOCAL-GENERATION.md` sets up ComfyUI (free, on your graphics card);
+`wb.py generate` then draws the whole queue, several tries per creature, ready for the same review.
+
 `art/templates/` holds each mini as a pixel grid, `art/sources/` the original images, and `art/review/` the sheets for checking them.
 
 ## Credits

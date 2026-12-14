@@ -59,10 +59,25 @@ python3 .claude/skills/world-book/scripts/wb.py <command>
 **Never approve your own work.** `wb.py approve` is only for when the owner says which ones are good.
 Pending minis are not on the website; only approved ones are (`docs/data/art.json`).
 
+## Research only ("research the queue, don't generate")
+
+Do step 2 above for every queue entry without a description, saving each with `wb.py describe`, and
+generate nothing. Then commit `art/descriptions.json`, `docs/data/descriptions.json` and `art/queue.*`
+and push. This is done before an overnight local run.
+
+## Local generation on the owner's PC
+
+The owner can also draw the queue with ComfyUI on their own graphics card (`LOCAL-GENERATION.md`):
+`wb.py generate [--limit N] [--profile flux|sdxl]` makes several tries per creature, keeps the best in the
+inbox, the rest in `art/candidates/<slug>/`, and runs the inbox step itself. `wb.py pick <slug> <n>` swaps
+in another try. If asked to run it, ComfyUI must already be running; don't install or download models
+unless the owner asks.
+
 ## When the owner has reviewed
 
 - "Approve all except the troll and the mimic": `wb.py approve --all --except troll mimic`.
   Then commit and push. The site updates a minute or two later.
+- "Mimic: use try 3": `wb.py pick mimic 3` (only for minis made by `wb.py generate`).
 - "The mimic needs a visible lid": `wb.py reject mimic --note "needs a visible lid"`. The note is added to
   that creature's prompt, and it goes back in the queue.
 - Rejected images go to `art/rejected/` (not committed).

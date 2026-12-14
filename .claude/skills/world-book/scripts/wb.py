@@ -14,6 +14,10 @@ Art queue (for Codex / ChatGPT desktop working in this repo; see AGENTS.md):
   wb.py reject slug --note "what to fix"         send one back to the queue with a note
   wb.py describe "Blink Dog" "lean dog with..."  save the researched look of a creature (goes in its prompt)
 
+Local generation with ComfyUI on your own graphics card (see LOCAL-GENERATION.md):
+  wb.py generate [--limit N] [--profile flux|sdxl]   best of 4 images per creature, then into review
+  wb.py pick <slug> <n>                          use another of the generated tries
+
 Run from anywhere; paths resolve to the repo this skill lives in.
 """
 from __future__ import annotations
@@ -381,7 +385,9 @@ def main():
     p = sub.add_parser("build"); p.set_defaults(fn=cmd_build)
     p = sub.add_parser("status"); p.add_argument("--missing", action="store_true"); p.set_defaults(fn=cmd_status)
     import artqueue
+    import gen
     artqueue.add_commands(sub)
+    gen.add_commands(sub)
     a = ap.parse_args()
     a.fn(a)
 

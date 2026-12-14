@@ -1,5 +1,6 @@
-__pycache__/
 *.pyc
-tests/out/
+__pycache__/
+art/candidates/
 art/inbox/
 art/rejected/
+tests/out/
