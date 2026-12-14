@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import random
+import subprocess
 import shutil
 import time
 import uuid
@@ -36,6 +38,7 @@ INBOX = ART / "inbox"
 
 DEFAULT_CONFIG = {
     "url": "auto",
+    "comfyui_dir": "",          # e.g. C:\\ComfyUI\\ComfyUI_windows_portable: lets generate start ComfyUI itself
     "profile": "flux",
     "candidates": 4,
     "profiles": {
@@ -88,16 +91,29 @@ class Comfy:
         self.client_id = uuid.uuid4().hex
 
     @staticmethod
-    def find(url: str) -> "Comfy":
+    def find(url: str, comfyui_dir: str = "") -> "Comfy":
         tries = ["http://127.0.0.1:8188", "http://127.0.0.1:8000"] if url == "auto" else [url]
-        for u in tries:
-            try:
-                urllib.request.urlopen(u + "/system_stats", timeout=3).read()
-                return Comfy(u)
-            except (urllib.error.URLError, OSError):
-                continue
+
+        def probe():
+            for u in tries:
+                try:
+                    urllib.request.urlopen(u + "/system_stats", timeout=3).read()
+                    return Comfy(u)
+                except (urllib.error.URLError, OSError):
+                    continue
+            return None
+
+        found = probe()
+        if found:
+            return found
+        if comfyui_dir and start_comfyui(Path(comfyui_dir)):
+            for _ in range(120):            # first start can take a minute or two
+                time.sleep(2)
+                found = probe()
+                if found:
+                    return found
         raise SystemExit("Can't reach ComfyUI at " + " or ".join(tries) + ". Start ComfyUI first "
-                         "(see LOCAL-GENERATION.md), or set \"url\" in art/generator.json.")
+                         "(see LOCAL-GENERATION.md), or set \"comfyui_dir\" or \"url\" in art/generator.json.")
 
     def get(self, path: str):
         with urllib.request.urlopen(self.url + path, timeout=60) as r:
@@ -157,6 +173,28 @@ class Comfy:
                     return imgs
             time.sleep(1.0)
         raise RuntimeError("timed out waiting for ComfyUI")
+
+
+def start_comfyui(folder: Path) -> bool:
+    """Start the Windows portable ComfyUI in its own window (without opening a browser tab)."""
+    py = folder / "python_embeded" / "python.exe"
+    main = folder / "ComfyUI" / "main.py"
+    if os.name != "nt" or not py.exists() or not main.exists():
+        print(f"note: can't start ComfyUI from {folder} (expected python_embeded\\python.exe and ComfyUI\\main.py)")
+        return False
+    print(f"starting ComfyUI from {folder} ...")
+    subprocess.Popen([str(py), "-s", str(main), "--windows-standalone-build", "--disable-auto-launch"],
+                     cwd=str(folder), creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+    return True
+
+
+def keep_awake(on: bool):
+    """Stop Windows from going to sleep while a run is going (the screen may still turn off)."""
+    if os.name != "nt":
+        return
+    import ctypes
+    ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+    ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | (ES_SYSTEM_REQUIRED if on else 0))
 
 
 def pick_file(available: list[str], wanted: str, hints: list[list[str]], what: str) -> str:
@@ -272,7 +310,7 @@ def cmd_generate(a):
     prof_name = a.profile or cfg["profile"]
     prof = cfg["profiles"][prof_name]
     n = a.candidates or cfg["candidates"]
-    comfy = Comfy.find(a.url or cfg["url"])
+    comfy = Comfy.find(a.url or cfg["url"], cfg.get("comfyui_dir", ""))
     ckpt = pick_file(comfy.choices("CheckpointLoaderSimple", "ckpt_name"), prof["checkpoint"],
                      [["flux", "dev"]] if prof_name == "flux" else [["xl", "base"], ["sdxl"]], "checkpoint")
     lora = None
@@ -294,7 +332,7 @@ def cmd_generate(a):
         if not a.redo and ((INBOX / f"{e['slug']}.png").exists() or (d / "picked.json").exists()):
             continue
         todo.append(e)
-    if a.limit:
+    if a.limit is not None:
         todo = todo[:a.limit]
     if not todo:
         print("Nothing to generate: everything in the queue is pending review or already generated.")
@@ -308,6 +346,17 @@ def cmd_generate(a):
     log = CANDIDATES / "run-log.txt"
     CANDIDATES.mkdir(parents=True, exist_ok=True)
     t_start, done, per_image = time.time(), 0, []
+    keep_awake(True)
+    try:
+        _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, per_image)
+    finally:
+        keep_awake(False)
+    print(f"finished in {(time.time() - t_start) / 60:.0f} min. Converting for review...")
+    cmd_inbox(None)
+
+
+def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, per_image):
+    done = 0
     for idx, e in enumerate(todo, 1):
         c = by_slug[e["slug"]]
         redraw = e["kind"] == "redraw"
@@ -355,8 +404,7 @@ def cmd_generate(a):
         print(line)
         with log.open("a") as f:
             f.write(time.strftime("%Y-%m-%d %H:%M ") + line + "\n")
-    print(f"generated {done} creature(s) in {(time.time() - t_start) / 60:.0f} min. Converting for review...")
-    cmd_inbox(None)
+    print(f"generated {done} creature(s).")
 
 
 def cmd_pick(a):
@@ -391,7 +439,41 @@ def cmd_pick(a):
     cmd_inbox(None)
 
 
+def cmd_genconfig(a):
+    """Create art/generator.json if needed and change settings without editing JSON by hand."""
+    cfg = load_config()
+    if a.comfyui_dir is not None:
+        cfg["comfyui_dir"] = a.comfyui_dir
+    if a.url:
+        cfg["url"] = a.url
+    if a.profile:
+        if a.profile not in cfg["profiles"]:
+            raise SystemExit(f"unknown profile {a.profile}; have {', '.join(cfg['profiles'])}")
+        cfg["profile"] = a.profile
+    if a.candidates:
+        cfg["candidates"] = a.candidates
+    for spec in a.set or []:            # e.g. flux.lora=my_pixel_lora.safetensors
+        key, _, val = spec.partition("=")
+        prof, _, field = key.partition(".")
+        if prof not in cfg["profiles"] or not field:
+            raise SystemExit(f"--set wants profile.field=value, e.g. flux.lora=file.safetensors (got {spec})")
+        try:
+            val = json.loads(val)
+        except json.JSONDecodeError:
+            pass
+        cfg["profiles"][prof][field] = val
+    CONFIG.write_text(json.dumps(cfg, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in cfg.items() if k != "profiles"}, indent=1))
+    p = cfg["profiles"][cfg["profile"]]
+    print(f"{cfg['profile']}: checkpoint {p['checkpoint']}, lora {p['lora']}, steps {p['steps']}")
+
+
 def add_commands(sub):
+    p = sub.add_parser("genconfig", help="show or change local generation settings (art/generator.json)")
+    p.add_argument("--comfyui-dir", help="ComfyUI portable folder, so generate can start it")
+    p.add_argument("--url"); p.add_argument("--profile"); p.add_argument("--candidates", type=int)
+    p.add_argument("--set", nargs="*", help="profile.field=value, e.g. flux.lora=file.safetensors")
+    p.set_defaults(fn=cmd_genconfig)
     p = sub.add_parser("generate", help="make art for the queue with ComfyUI on this computer")
     p.add_argument("--limit", type=int, help="only this many creatures")
     p.add_argument("--only", nargs="*", help="only these slugs")

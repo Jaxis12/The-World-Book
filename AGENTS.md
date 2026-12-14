@@ -1,5 +1,8 @@
 # The World Book: instructions for coding agents (Codex, ChatGPT desktop)
 
+Setting up local image generation on the owner's PC: follow `CODEX-SETUP.md`. The overall plan is in
+`GAME-PLAN.md`.
+
 This repo is a website of D&D creature stat blocks (`docs/`, served by GitHub Pages). Each creature can
 have a pixel-art mini that prints as a flat two-sided standee. Your usual job here is **making art from
 the art queue**. Nothing you make goes on the site until the owner approves it.

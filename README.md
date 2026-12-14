@@ -22,6 +22,9 @@ Creature stat blocks, each with a printable two-sided pixel-art standee mini.
 
 ## Working on it
 
+The current plan and next steps are in `GAME-PLAN.md`.
+
+
 The art pipeline is a Claude Code skill in `.claude/skills/world-book/` (see its `SKILL.md`). The short version:
 
 ```bash

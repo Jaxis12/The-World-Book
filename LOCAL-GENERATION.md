@@ -1,5 +1,8 @@
 # Making mini art on your own PC (free, overnight)
 
+Easiest: open the repo in Codex and say **"Read CODEX-SETUP.md in this repo and set everything up."**
+It does steps 1 to 3 below for you and reports back. This page is the same thing by hand.
+
 This uses your graphics card (an RTX 5070 Ti is plenty) to draw every creature in the art queue with an
 open-source image model, then turns the images into minis that wait for your review. Nothing goes on the
 website until you approve it. Personal, non-commercial use only (the FLUX.1-dev licence).
@@ -61,16 +64,14 @@ their name only.
 
 ## 5. Overnight run
 
-1. Stop Windows from sleeping: Settings > System > Power > Screen and sleep > "When plugged in, put my
-   device to sleep after" > Never.
-2. Start ComfyUI (step 2).
-3. Run:
-   ```
-   python .claude/skills/world-book/scripts/wb.py generate
-   ```
-   It works through the whole queue (about 270 creatures, 4 tries each, roughly 8 to 9 hours with Flux).
-   If it stops for any reason, run the same command again: it skips creatures already done.
-   A log is written to `art/candidates/run-log.txt`.
+Double-click **`overnight.bat`** in the repo folder. It pulls the latest repo, starts ComfyUI if it isn't
+running (once its folder is saved with `wb.py genconfig --comfyui-dir <folder>`; Codex does this during
+setup), keeps the PC from sleeping while it works (the screen may still turn off), and draws the whole
+queue: about 270 creatures, 4 tries each, roughly 8 to 9 hours with Flux. If it stops for any reason,
+run it again: it skips creatures already done. A log is written to `art/candidates/run-log.txt`.
+
+The same from a terminal: `python .claude/skills/world-book/scripts/wb.py generate`
+(add `--profile sdxl` for the faster model, `--limit 20` for a shorter run).
 
 ## 6. In the morning: review
 
@@ -85,7 +86,7 @@ wb.py reject troll --note "longer arms"  back in the queue with a note
 
 Then commit and push. The site updates a minute or two later. Rejected creatures are drawn again next run.
 
-## Settings (`art/generator.json`, created on the first run)
+## Settings (`art/generator.json`, this PC only; change with `wb.py genconfig`)
 
 - `profile`: `flux` (better at following descriptions) or `sdxl` (several times faster)
 - `candidates`: tries per creature (default 4)

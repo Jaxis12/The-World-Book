@@ -1,0 +1,66 @@
+# The World Book: game plan
+
+Where the project stands and what happens next. Personal, non-commercial use.
+
+## Done
+
+- **Website** (<https://jaxis12.github.io/The-World-Book/>): 377 creatures (351 monsters, 26 NPCs) with
+  full stat blocks, search, filters and an A to Z index; a permanent link per creature for NFC tags
+  (`#/m/<slug>`); a print page with themes, a 3D preview and 3MF/STL downloads; a themes editor that saves
+  to a file; an outline colour setting; Players is a placeholder.
+- **Print rules:** 32 px = 1 inch; layers black 0 to 2 mm, then dark, mid and light at 1 mm each (darkest
+  lowest, 3 filament swaps, no overhangs); black can be a 4th colour inside the art; the two halves glue
+  back to back, 10 mm thick.
+- **Stand** (added by the site, never stored in the art): a 2 mm black bar as wide as the model, under
+  its lowest pixels; the 6 x 4 x 8 mm pole from its dead centre, so every pole lines up; stems for
+  floating parts. Medium and smaller minis that barely touch the bar get planted feet, wedges or a
+  support column. Large and bigger tile minis skip that until they're redrawn.
+- **Art:** 201 of 377 creatures have a mini from Dungeon Crawl Stone Soup tiles (public domain); 74 of
+  them share a mini with others (listed on their pages).
+- **Art pipeline:** turns AI images into clean outline + 3 tone pixel art; an art queue of about 270
+  jobs (176 new creatures, 94 redraws of enlarged tiles); research descriptions; review, approve,
+  reject and pick; nothing goes on the site until the owner approves it.
+- **Local generation:** `wb.py generate` draws the queue with ComfyUI on the owner's RTX 5070 Ti
+  (FLUX.1-dev + a pixel-art LoRA, or SDXL), 4 tries per creature, ready for review; `overnight.bat` runs
+  it in one click.
+
+## Next, in order
+
+| # | What | Who | Notes |
+|---|---|---|---|
+| 1 | Open one 3MF in Bambu Studio | Owner | Goblin, Bone theme: front and back on the plate, colours in slots 1 to 4, changes at 2, 3 and 4 mm |
+| 2 | Set up local generation | Codex on the PC | Say: "Read CODEX-SETUP.md in this repo and set everything up." About an hour, ~25 GB of downloads |
+| 3 | Test run of 3 creatures | Codex | Part of step 2; reports seconds per image and the estimate for the whole queue |
+| 4 | Research descriptions | Codex | "Research every creature in the art queue that has no description yet. Don't generate images." Then push |
+| 5 | Overnight run | Owner | Double-click `overnight.bat`; about 8 to 9 hours; re-run to resume |
+| 6 | Review | Owner (+ Codex or Claude) | `art/review/PENDING.md`; approve, pick another try, or reject with a note; then push |
+| 7 | Test print and glue-up | Owner | Colour changes, 0.8 mm pixels, halves lining up, bar and pole strength |
+| 8 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
+| 9 | Repeat 5 and 6 | Owner | Rejected creatures get drawn again on each run until the queue is empty |
+
+Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
+model loading a little, so it doesn't block anything).
+
+## Open decisions
+
+- **Final stand design**, including the pinch-to-release pole: settle once all the art is in. It's one
+  place in the code (`docs/js/mini.js`, `template.with_stand`), so every mini picks it up.
+- **Drop shadow** in the image prompts: keep it, or drop it now that the bar is added afterwards.
+- **Strength thresholds** (at least 6 px touching the bar, 4 px thinnest neck): tune after the test print.
+
+## Parked until asked
+
+DM combat tracker; the Players section; several sprites per image; drawn back views (backs are mirrored);
+legendary action counts (not in the free rules data); different creatures on one plate.
+
+## Where things are
+
+| Need | File |
+|---|---|
+| How everything works (for Claude) | `.claude/skills/world-book/SKILL.md` |
+| Instructions for Codex | `AGENTS.md`, `CODEX-SETUP.md` |
+| Local generation by hand | `LOCAL-GENERATION.md` |
+| What needs art | `art/queue.md` |
+| Minis waiting for review | `art/review/PENDING.md` |
+| Creature descriptions | `art/descriptions.json` |
+| Generation settings (this PC) | `art/generator.json`, via `wb.py genconfig` |

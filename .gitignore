@@ -1,6 +1,7 @@
 *.pyc
 __pycache__/
 art/candidates/
+art/generator.json
 art/inbox/
 art/rejected/
 tests/out/
