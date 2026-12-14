@@ -84,20 +84,28 @@ def cmd_prompt(a):
     w = GEN_WIDTH[size]
     print(f"{c['name']}: {size} {c['type']}, CR {c['crLabel']}. Target art width {w} px "
           f"(= {w * PIXEL_MM:.1f} mm; max {SIZES[size]['max_px']} px).\n")
-    desc = a.desc or f"a {c['name'].lower()} from classic fantasy tabletop RPGs ({size.lower()} {c['type']})"
+    n = c["name"].lower()
+    desc = a.desc or f"{'an' if n[0] in 'aeiou' else 'a'} {n} ({size.lower()} {c['type']}) from classic fantasy tabletop RPGs"
+    # keep in step with artPrompt() in docs/js/app.js
     front = (
         f"Pixel art sprite of {desc}, for a tabletop miniature standee.\n"
-        f"- Full body, straight front view (not 3/4), centred, with empty space around it.\n"
-        f"- Exactly {w} pixels wide at most, chunky pixel art: every art pixel is a crisp square block of the "
-        f"same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n"
+        f"- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky "
+        f"hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top "
+        f"left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't "
+        f"copy an existing tile.\n"
+        f"- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space "
+        f"around it.\n"
+        f"- Exactly {w} pixels wide at most, every art pixel a crisp square block of the same size. No "
+        f"anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n"
         f"- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, "
         f"the dark one still clearly lighter than black). A 1-pixel black outline goes around the whole "
-        f"silhouette; black may also be used inside for eyes, mouths, inner lines and deep shadow.\n"
+        f"silhouette; black is also used inside for eyes, mouths, inner lines, deep shadow and the drop shadow.\n"
         f"- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and "
         f"nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n"
-        f"- Background: solid flat pure magenta (#FF00FF). No shadow, no ground, no text, no frame.")
-    back = ("Now draw the exact same creature seen from directly behind: same pose, same size, same outline "
-            "mirrored left-to-right, same 4 colours (black + the same 3), same pixel grid, same magenta background.")
+        f"- Background: solid flat pure magenta (#FF00FF). No ground, no text, no frame.")
+    back = ("Now draw the exact same creature seen from directly behind, in the same Dungeon Crawl Stone Soup "
+            "tile style: same pose, same size, same outline mirrored left-to-right, same 4 colours "
+            "(black + the same 3), same pixel grid, same drop shadow, same magenta background.")
     print("FRONT PROMPT:\n" + front + "\n\nBACK PROMPT (optional, same chat):\n" + back)
     print(f"\nThen: wb.py ingest --name \"{c['name']}\" --front <file.png> [--back <file.png>]")
 

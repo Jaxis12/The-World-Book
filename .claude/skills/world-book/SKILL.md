@@ -34,7 +34,11 @@ The numbers live in two places that must agree: `scripts/wb_common.py` (Python) 
 
 1. `python3 .claude/skills/world-book/scripts/wb.py status --missing` lists creatures without art.
 2. `wb.py prompt "Owlbear"` prints the ChatGPT prompts (front, and optional back). The same prompt is
-   on each creature's page on the site. Add `--desc "..."` for a specific look.
+   on each creature's page on the site. Add `--desc "..."` for a specific look. All generated art
+   should match the Dungeon Crawl Stone Soup tile style the existing minis use (chunky pixels, bold
+   black outlines, top-left shading, a black drop shadow touching the feet), as an original design.
+   The prompt text exists twice, `cmd_prompt` in `wb.py` and `artPrompt()` in `docs/js/app.js`:
+   change both together.
 3. When the user provides the image(s), ingest them:
    `wb.py ingest --name "Owlbear" --front owlbear.png [--back owlbear_back.png] [--credit "..."]`
    It detects the AI image's pixel grid, removes the background, recognises or adds the outline,
@@ -75,6 +79,7 @@ never rename a slug.
 
 ## The site
 
+- Creature pages, theme cards and Settings show the mini head-on; only the print page shows it in 3D.
 - `docs/js/app.js` routes and pages, `statblock.js` stat blocks, `mini.js` the layer model and previews,
   `threemf.js` + `zip.js` the in-browser 3MF/STL export, `themes.js` theme storage, `css/app.css`.
 - Built-in themes: `docs/data/themes.json`. User themes live in their browser and in the

@@ -183,17 +183,18 @@ function creatureView(c) {
     </div>
     <nav class="pager">${prev ? `<a href="#/m/${prev.slug}">‹ ${esc(prev.name)}</a>` : '<span></span>'}${next ? `<a href="#/m/${next.slug}">${esc(next.name)} ›</a>` : '<span></span>'}</nav>
   </section>`;
-  if (a) drawIso($('#iso'), a, pal(), { pxPerMM: isoScale(a, 300) });
+  if (a) drawFlat($('#front'), a.front, pal(), { scale: flatScale(a, 260) });
   $('#copyLink')?.addEventListener('click', () => copy(linkTo(c.slug), $('#copyLink')));
   $('#copyPrompt')?.addEventListener('click', () => copy($('#prompt').textContent, $('#copyPrompt')));
 }
+function flatScale(a, target) { return Math.max(2, Math.floor(target / Math.max(a.w, a.h))); }
 function isoScale(a, target) { return Math.max(1.5, Math.min(9, target / (Math.max(a.w, a.h) * PIXEL_MM + POLE.h))); }
 
 function miniCard(c, a) {
   const s = sizeMM(a), size = DB.bySlug[c.slug].size;
   return `<div class="card mini-card">
     <h2>Mini</h2>
-    <div class="iso-wrap"><canvas id="iso" aria-label="3D preview of the ${esc(c.name)} mini"></canvas></div>
+    <div class="iso-wrap flat"><canvas id="front" aria-label="Front of the ${esc(c.name)} mini"></canvas></div>
     <p class="dims">${BASE_IN[size]}" base · ${s.w.toFixed(1)} × ${s.h.toFixed(1)} mm · ${s.d} mm thick<br><small>${a.w} × ${a.h} px, theme “${esc(T.defaultTheme().name)}”</small></p>
     <a class="btn primary" href="#/m/${c.slug}/print">Print this mini</a>
     <p class="src">Art: ${a.source?.url ? `<a href="${esc(a.source.url)}" target="_blank" rel="noopener">${esc(a.source.credit || a.source.kind)}</a>` : esc(a.source?.credit || a.source?.kind || 'unknown')}</p>
@@ -221,13 +222,15 @@ function noArtCard(c) {
 // keep in step with `wb.py prompt`
 export function artPrompt(c) {
   const w = GEN_WIDTH[c.size] || 32;
-  const desc = `a ${c.name.toLowerCase()} from classic fantasy tabletop RPGs (${c.size.toLowerCase()} ${c.type})`;
+  const n = c.name.toLowerCase();
+  const desc = `${/^[aeiou]/.test(n) ? 'an' : 'a'} ${n} (${c.size.toLowerCase()} ${c.type}) from classic fantasy tabletop RPGs`;
   return `Pixel art sprite of ${desc}, for a tabletop miniature standee.
-- Full body, straight front view (not 3/4), centred, with empty space around it.
-- Exactly ${w} pixels wide at most, chunky pixel art: every art pixel is a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.
-- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). A 1-pixel black outline goes around the whole silhouette; black may also be used inside for eyes, mouths, inner lines and deep shadow.
+- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't copy an existing tile.
+- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.
+- Exactly ${w} pixels wide at most, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.
+- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). A 1-pixel black outline goes around the whole silhouette; black is also used inside for eyes, mouths, inner lines, deep shadow and the drop shadow.
 - Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.
-- Background: solid flat pure magenta (#FF00FF). No shadow, no ground, no text, no frame.`;
+- Background: solid flat pure magenta (#FF00FF). No ground, no text, no frame.`;
 }
 
 async function copy(text, btn) {
@@ -380,8 +383,8 @@ function themesView() {
         ${t.colors.map((col, i) => `<label class="colrow">Colour ${i + 1} <input type="color" data-c="${i}" value="${col}"><input class="hex" data-h="${i}" value="${col}" maxlength="7" aria-label="Colour ${i + 1} hex"></label>`).join('')}
         <p class="hint">Tip: pick colours that are clearly apart in lightness so the layers read from across the table.</p>
         <button class="btn primary" id="tSave" type="button">Save theme</button> <button class="btn" id="tCancel" type="button">Cancel</button>
-      </div><div class="ed-prev"><canvas id="edIso"></canvas></div></div></div>`;
-    const redraw = () => { const a = DB.art[sample]; drawIso($('#edIso'), a, palette(t, T.outline()), { pxPerMM: isoScale(a, 260) }); };
+      </div><div class="ed-prev"><canvas id="edFlat"></canvas></div></div></div>`;
+    const redraw = () => { const a = DB.art[sample]; drawFlat($('#edFlat'), a.front, palette(t, T.outline()), { scale: flatScale(a, 220) }); };
     ed.addEventListener('input', e => {
       const i = e.target.dataset.c ?? e.target.dataset.h;
       if (i === undefined) return;
@@ -441,7 +444,7 @@ function settingsView() {
       <p class="hint">The outline filament also fills every black pixel and the pole. This is for planning what a mini will look like: you can still pick any filament in the slicer. It's saved with your themes (and in your themes file).</p>
       <div class="presets" id="presets">${OUTLINE_PRESETS.map(([n, h]) => `<button type="button" class="chip" data-h="${h}"><span class="sw" style="background:${h}"></span> ${n}</button>`).join('')}</div>
       <label class="colrow">Custom <input type="color" id="oc" value="${T.outline()}"><input class="hex" id="ohex" value="${T.outline()}" maxlength="7" aria-label="Outline hex"></label>
-      <div class="ed-prev"><canvas id="sIso"></canvas></div>
+      <div class="ed-prev"><canvas id="sFlat"></canvas></div>
     </div>
     <div class="card">
       <h2>Mini specification</h2>
@@ -458,7 +461,7 @@ function settingsView() {
   const a = DB.art[sample];
   const set = h => {
     T.setOutline(h.toLowerCase()); $('#oc').value = h; $('#ohex').value = h;
-    drawIso($('#sIso'), a, pal(), { pxPerMM: isoScale(a, 260) });
+    drawFlat($('#sFlat'), a.front, pal(), { scale: flatScale(a, 220) });
   };
   $('#presets').onclick = e => { const b = e.target.closest('[data-h]'); if (b) set(b.dataset.h); };
   $('#oc').oninput = e => set(e.target.value);

@@ -224,3 +224,4 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   .top { padding: .5rem .75rem; }
   .nav a { padding: .25rem .45rem; font-size: .9rem; }
 }
+.iso-wrap.flat canvas, .ed-prev canvas { image-rendering: pixelated; }
