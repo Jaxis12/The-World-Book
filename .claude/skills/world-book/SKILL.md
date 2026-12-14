@@ -27,7 +27,12 @@ job is to turn source art into **templates**: grids where every pixel is `O` (ou
   lines up for storage. The bar and pole are geometry added by the site (`BAR`, `POLE` in
   `docs/js/mini.js`; `halfParts` in `docs/js/threemf.js`). The only pixel step is `template.with_stand`,
   run by `wb.py build`: any piece of art that doesn't reach the bottom row (a flying creature above its
-  shadow) gets a 2-px outline-colour stem down to what's below it. `art/templates/` hold the creature
+  shadow) gets a 4-px outline-colour stem down to what's below it, and minis that barely touch the bar
+  are strengthened so they can't snap off the base: if fewer than 6 px (or W // 8 on wide minis) touch
+  it, columns ending within 2 tile pixels of the bottom are extended down onto it, then wedge-shaped
+  black feet grow from the contact points; and if the art within 12 mm of the bar is ever thinner than
+  4 px, a black support column fills from the bar up past that neck. Constants are at the top of
+  `with_stand`; `art/review/stand-contact.png` shows before/after for the worst cases. `art/templates/` hold the creature
   only, and the image prompt asks for no ground line, bar, base or platform. The user designs the bases
   (8 mm tall, with a slot for the pole; a pinch-to-release mechanism is planned); do not generate bases.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for

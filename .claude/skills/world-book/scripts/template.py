@@ -187,18 +187,34 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
     return grid, rep
 
 
+STEM_PX = 4          # width of the stem joining floating art to the bar (3.2 mm)
+PLANT_PX = 2         # art this close above the bar is extended down onto it
+MIN_CONTACT_PX = 6   # at least this many pixels (4.8 mm) touch the bar; more on wide minis (W // 8)
+MAX_FOOT_PX = 12     # how far a wedge foot may reach out from a contact point
+NECK_MIN_PX = 4      # thinnest the art may be just above the bar (3.2 mm)
+NECK_MM = 12         # how far up the support column may go looking for solid art
+
+
 def with_stand(front, back=None):
     """Post-processing applied to every mini when the site data is built.
 
     The stand itself (a 2 mm tall outline-colour bar as wide as the model, directly under its lowest
     pixels, with the 6 x 4 x 8 mm pole hanging from its dead centre) is geometry the site adds in
-    docs/js. What has to happen in pixels is joining floating art to that bar: any piece that doesn't
-    reach the bottom row, through other art, gets a 2-px outline-colour stem straight down to whatever
-    is below it. The same pixels are added, mirrored, to drawn back art.
-    Returns (front, back or None, stems)."""
+    docs/js. What has to happen in pixels is making the art hold on to that bar, in outline colour:
+
+    1. stems: any piece that doesn't reach the bar (a flying creature above its shadow) gets a
+       STEM_PX-wide stem straight down to whatever is below it;
+    2. if fewer than MIN_CONTACT_PX pixels (or W // 8 on wide minis) touch the bar:
+       plant: columns whose lowest pixel is at most PLANT_PX above the bottom are extended down to it,
+       so legs and hooves that nearly touch stand on the bar; then, if still short,
+       feet: each contact point grows a wedge-shaped foot (wide at the bar, narrowing upward) until
+       enough pixels touch.
+
+    The same pixels are added, mirrored, to drawn back art. Returns (front, back or None, info)."""
     H, W = front.shape
-    g = np.vstack([front, np.full((1, W), OUTLINE)])     # stand-in for the bar
-    stems = []
+    g = np.vstack([front, np.full((1, W), OUTLINE)])     # last row stands in for the bar
+    info = {"planted": 0, "stems": [], "feet_px": 0}
+    # stems
     for _ in range(50):
         lab, n = components(g != EMPTY)
         if n <= 1:
@@ -206,22 +222,70 @@ def with_stand(front, back=None):
         bar = lab[-1, 0]
         k = max((k for k in range(1, n + 1) if k != bar), key=lambda k: np.nonzero(lab == k)[0].max())
         ys, xs = np.nonzero(lab == k)
-        cols = sorted(set(xs.tolist()))
+        cols = set(xs.tolist())
         target = (W - 1) / 2 if xs.min() <= (W - 1) / 2 <= xs.max() else (xs.min() + xs.max()) / 2
-        pairs = [(a, a + 1) for a in cols if a + 1 in cols] or [(a, a) for a in cols]
-        pair = min(pairs, key=lambda p: abs((p[0] + p[1]) / 2 - target))
-        for x in set(pair):
+        runs = [r for r in (list(range(a, a + STEM_PX)) for a in range(W)) if all(c in cols for c in r)]
+        run = min(runs or [[c] for c in cols], key=lambda r: abs(sum(r) / len(r) - target))
+        for x in run:
             y = int(ys[xs == x].max()) + 1
             while g[y, x] == EMPTY:
                 g[y, x] = OUTLINE
                 y += 1
-        stems.append(pair[0])
+        info["stems"].append(run[0])
+    # only minis with too little contact get planted, feet and a support column
+    need = min(W, max(MIN_CONTACT_PX, W // 8))
+    k = max(1, round(W / 32))       # enlarged tiles: one tile pixel is k x k pixels
+    if (g[H - 1] != EMPTY).sum() < need:
+        for x in range(W):   # plant
+            filled = np.nonzero(g[:H, x] != EMPTY)[0]
+            if len(filled) and 0 < H - 1 - filled.max() <= PLANT_PX * k:
+                g[filled.max() + 1:H, x] = OUTLINE
+                info["planted"] += 1
+    base = g[H - 1] != EMPTY
+    if base.sum() < need:     # feet
+        clusters, x = [], 0
+        while x < W:
+            if base[x]:
+                x0 = x
+                while x < W and base[x]:
+                    x += 1
+                clusters.append((x0, x - 1))
+            else:
+                x += 1
+        before = int((g[:H] != EMPTY).sum())
+        for e in range(1, MAX_FOOT_PX * k + 1):
+            for a, b in clusters:
+                for j in range(e):                     # row H-1-j reaches e-j pixels out
+                    y, r = H - 1 - j, e - j
+                    for xx in range(max(0, a - r), min(W, b + r + 1)):
+                        if g[y, xx] == EMPTY:
+                            g[y, xx] = OUTLINE
+            if (g[H - 1] != EMPTY).sum() >= need:
+                break
+        info["feet_px"] = int((g[:H] != EMPTY).sum()) - before
+    # support column: the art just above the bar mustn't be a thin neck (a 1-px tail, one spider leg).
+    # If any row within NECK_MM of the bar has fewer than NECK_MIN_PX pixels, a need-wide column of
+    # outline colour centred on the contact fills from the bar up past the highest such row.
+    xs = np.nonzero(g[H - 1] != EMPTY)[0]
+    c = int(round(xs.mean()))
+    x0 = max(0, min(W - need, c - need // 2))
+    info["support_px"] = 0
+    neck = max(NECK_MIN_PX, need // 2)
+    reach = int(NECK_MM / PIXEL_MM)
+    thin = [y for y in range(max(0, H - reach), H) if (g[y] != EMPTY).sum() < neck]
+    if thin:
+        for y in range(min(thin) - 1, H):          # bar up to (one row past) the highest thin row
+            for x in range(x0, x0 + need):
+                if y >= 0 and g[y, x] == EMPTY:
+                    g[y, x] = OUTLINE
+                    info["support_px"] += 1
+    info["contact_px"] = int((g[H - 1] != EMPTY).sum())
     out = g[:-1]
     if back is None:
-        return out, None, stems
+        return out, None, info
     b = back.copy()
     b[np.fliplr((out != EMPTY) & (front == EMPTY))] = OUTLINE
-    return out, b, stems
+    return out, b, info
 
 
 def grid_to_rows(grid) -> list[str]:
