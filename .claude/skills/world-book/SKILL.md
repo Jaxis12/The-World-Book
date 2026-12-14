@@ -10,6 +10,12 @@ A static site in `docs/` (served by GitHub Pages from `main` /docs) plus the Pyt
 job is to turn source art into **templates**: grids where every pixel is `O` (outline/black), `D`, `M`,
 `L` (dark, mid, light tone) or `.` (empty).
 
+## Use
+
+Personal and non-commercial: minis are printed for the user's own games and the site is free and public.
+No commercial use is planned, so tools and models with non-commercial licences (e.g. FLUX.1-dev) are fine.
+Still credit every art source on the site.
+
 ## The physical spec (agreed with the user, don't drift from it)
 
 - 32 px = 1 inch, 0.79375 mm per pixel, for every mini. Max art width by size: Medium 32 px (1"),
