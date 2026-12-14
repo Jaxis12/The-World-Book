@@ -78,23 +78,9 @@ def review_sheet(c, src_path, grid, rep, info, back=None):
 
 
 # ------------------------------------------------------------------ commands
-def cmd_prompt(a):
-    c = need_creature(a.name)
-    size = norm_size(c["size"])
-    w = GEN_WIDTH[size]
-    print(f"{c['name']}: {size} {c['type']}, CR {c['crLabel']}. Target art width {w} px "
-          f"(= {w * PIXEL_MM:.1f} mm; max {SIZES[size]['max_px']} px).\n")
-    n = c["name"].lower()
-    desc = a.desc or f"{'an' if n[0] in 'aeiou' else 'a'} {n} ({size.lower()} {c['type']}) from classic fantasy tabletop RPGs"
-    # keep in step with artPrompt() in docs/js/app.js
-    front = (
-        f"Pixel art sprite of {desc}, for a tabletop miniature standee.\n"
-        f"- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky "
-        f"hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top "
-        f"left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't "
-        f"copy an existing tile.\n"
-        f"- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space "
-        f"around it.\n"
+def art_rules(w):
+    """The rules every piece of mini art follows. Keep in step with artRules() in docs/js/app.js."""
+    return (
         f"- Exactly {w} pixels wide at most, every art pixel a crisp square block of the same size. No "
         f"anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n"
         f"- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, "
@@ -103,10 +89,50 @@ def cmd_prompt(a):
         f"- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and "
         f"nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n"
         f"- Background: solid flat pure magenta (#FF00FF). No ground, no text, no frame.")
+
+
+def art_prompt(c, desc=None, redraw=False):
+    size = norm_size(c["size"])
+    w = GEN_WIDTH[size]
+    n = c["name"].lower()
+    if redraw:
+        return (
+            f"The attached image is a small 32x32 pixel-art tile of {'an' if n[0] in 'aeiou' else 'a'} {n} from the "
+            f"open-source roguelike Dungeon Crawl Stone Soup (public domain, CC0), shown enlarged. Redraw this same "
+            f"creature as pixel art for a tabletop miniature standee, {w} pixels wide: keep its design, pose, "
+            f"proportions, colour scheme and drop shadow, but use the extra resolution to add real detail "
+            f"(faces, hands, armour, texture) instead of just enlarging the pixels. Keep the Dungeon Crawl tile "
+            f"style: chunky hand-placed pixels, bold black outlines, simple shading lit from the top left.\n"
+            + art_rules(w))
+    desc = desc or f"{'an' if n[0] in 'aeiou' else 'a'} {n} ({size.lower()} {c['type']}) from classic fantasy tabletop RPGs"
+    return (
+        f"Pixel art sprite of {desc}, for a tabletop miniature standee.\n"
+        f"- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky "
+        f"hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top "
+        f"left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't "
+        f"copy an existing tile.\n"
+        f"- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space "
+        f"around it.\n" + art_rules(w))
+
+
+def cmd_prompt(a):
+    c = need_creature(a.name)
+    size = norm_size(c["size"])
+    w = GEN_WIDTH[size]
+    print(f"{c['name']}: {size} {c['type']}, CR {c['crLabel']}. Target art width {w} px "
+          f"(= {w * PIXEL_MM:.1f} mm; max {SIZES[size]['max_px']} px).\n")
+    if a.redraw:
+        ref = DOCS / "ref" / f"{c['slug']}.png"
+        if not ref.exists():
+            raise SystemExit(f"{c['name']} has no enlarged Dungeon Crawl tile to redraw.")
+        print(f"Attach this reference image in ChatGPT: {ref}\n")
+        print("REDRAW PROMPT:\n" + art_prompt(c, redraw=True))
+        print(f"\nThen: wb.py ingest --name \"{c['name']}\" --front <file.png>")
+        return
     back = ("Now draw the exact same creature seen from directly behind, in the same Dungeon Crawl Stone Soup "
             "tile style: same pose, same size, same outline mirrored left-to-right, same 4 colours "
             "(black + the same 3), same pixel grid, same drop shadow, same magenta background.")
-    print("FRONT PROMPT:\n" + front + "\n\nBACK PROMPT (optional, same chat):\n" + back)
+    print("FRONT PROMPT:\n" + art_prompt(c, a.desc) + "\n\nBACK PROMPT (optional, same chat):\n" + back)
     print(f"\nThen: wb.py ingest --name \"{c['name']}\" --front <file.png> [--back <file.png>]")
 
 
@@ -129,7 +155,11 @@ def cmd_ingest(a):
     shutil.copy(a.front, kept)
     if a.back:
         shutil.copy(a.back, src_dir / f"{c['slug']}_back{Path(a.back).suffix.lower()}")
-    source = {"kind": a.source, "file": str(kept.relative_to(ART.parent)), "credit": a.credit or ""}
+    credit = a.credit or ""
+    prev = TEMPLATES / f"{c['slug']}.json"
+    if not credit and prev.exists() and json.loads(prev.read_text())["source"]["kind"] == "dcss":
+        credit = "Redrawn from the Dungeon Crawl Stone Soup tile (CC0)"
+    source = {"kind": a.source, "file": str(kept.relative_to(ART.parent)), "credit": credit}
     save_template(c, grid, rep, source, back)
     review_sheet(c, a.front, grid, rep, info, back)
     if info["cell_px"] >= 3:
@@ -232,16 +262,48 @@ def contact_sheet(items, path, title):
 
 
 def cmd_build(a, quiet=False):
+    """Write docs/data/art.json. Also: flag minis that came out identical (same template, e.g. several
+    creatures sharing one tile), and put an 8x reference image of every enlarged Dungeon Crawl tile in
+    docs/ref/ for the redraw prompt."""
+    temps = [json.loads(p.read_text()) for p in sorted(TEMPLATES.glob("*.json"))]
+    groups = {}
+    for t in temps:
+        groups.setdefault("\n".join(t["front"]) + "|" + "\n".join(t["back"] or []), []).append(t)
+    ref_dir = DOCS / "ref"
+    ref_dir.mkdir(parents=True, exist_ok=True)
+    wanted_refs = set()
     art = {}
-    for p in sorted(TEMPLATES.glob("*.json")):
-        t = json.loads(p.read_text())
-        art[t["slug"]] = {"w": t["w"], "h": t["h"], "front": t["front"], "back": t["back"],
-                          "source": {k: t["source"].get(k) for k in ("kind", "credit", "url") if t["source"].get(k)}}
+    for t in temps:
+        same = sorted((o for o in groups["\n".join(t["front"]) + "|" + "\n".join(t["back"] or [])] if o is not t),
+                      key=lambda o: o["name"])
+        e = {"w": t["w"], "h": t["h"], "front": t["front"], "back": t["back"],
+             "source": {k: t["source"].get(k) for k in ("kind", "credit", "url") if t["source"].get(k)}}
+        if same:
+            e["same"] = [o["slug"] for o in same]
+        k = TILE_SCALE[norm_size(t["size"])]
+        if t["source"]["kind"] == "dcss" and k > 1:
+            e["upscaled"] = k
+            src = ART.parent / t["source"]["file"]
+            ref = ref_dir / f"{t['slug']}.png"
+            wanted_refs.add(ref.name)
+            if src.exists() and not ref.exists():
+                im = Image.open(src).convert("RGBA")
+                im.resize((im.width * 8, im.height * 8), Image.NEAREST).save(ref)
+        art[t["slug"]] = e
+    for old in ref_dir.glob("*.png"):          # drop references for minis that have been redrawn
+        if old.name not in wanted_refs:
+            old.unlink()
     out = DOCS / "data" / "art.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(art, separators=(",", ":")))
+    dup = [g for g in groups.values() if len(g) > 1]
+    lines = ["# Identical minis\n", "These creatures print as exactly the same mini (shown on their pages too). "
+             "Give one of them its own art to tell them apart.\n"]
+    lines += ["- " + " · ".join(sorted(t["name"] for t in g)) for g in sorted(dup, key=lambda g: min(t["name"] for t in g))]
+    (REVIEW / "identical-minis.md").write_text("\n".join(lines) + "\n")
     if not quiet:
-        print(f"wrote {out} with {len(art)} minis")
+        print(f"wrote {out} with {len(art)} minis; {sum(len(g) for g in dup)} share a mini in {len(dup)} groups; "
+              f"{len(wanted_refs)} enlarged tiles have redraw references")
 
 
 def cmd_status(a):
@@ -259,6 +321,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prompt"); p.add_argument("name"); p.add_argument("--desc", help="visual description")
+    p.add_argument("--redraw", action="store_true", help="prompt to redraw an enlarged Dungeon Crawl tile at full size")
     p.set_defaults(fn=cmd_prompt)
     p = sub.add_parser("ingest")
     p.add_argument("--name", required=True); p.add_argument("--front", required=True); p.add_argument("--back")

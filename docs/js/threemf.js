@@ -1,6 +1,6 @@
 // Builds the print files in the browser: a Bambu Studio / OrcaSlicer 3MF with every colour as its
 // own part already assigned to AMS slots 1-4, or a zip of plain STLs for any other slicer.
-import { LAYERS, PIXEL_MM, POLE, backGrid, inLayer } from './mini.js';
+import { LAYERS, PIXEL_MM, POLE, backGrid, inLayer, poleCenterPx } from './mini.js';
 import { makeZip } from './zip.js';
 
 const PLATE = 256;   // P1S plate, mm
@@ -47,7 +47,7 @@ function uniq(a) {
 // (empty layers are left out) in local coordinates: x 0..width, y 0..height (pole at y 0..8), z 0..5.
 export function halfParts(rows) {
   const H = rows.length, W = rows[0].length, P = PIXEL_MM;
-  const cx = W * P / 2;
+  const cx = poleCenterPx(rows) * P;
   const pixelXs = Array.from({ length: W + 1 }, (_, i) => i * P);
   const pixelYs = Array.from({ length: H + 1 }, (_, j) => POLE.h + j * P);
   const charAt = (x, y) => {   // physical point -> art char

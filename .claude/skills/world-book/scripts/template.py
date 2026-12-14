@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-from wb_common import GROUND_PX, BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
+from wb_common import POLE_W_MM, PIXEL_MM, GROUND_PX, BLACK_L, BLACK_CHROMA, EMPTY, OUTLINE, SIZES, norm_size, srgb_to_lab
 
 N4 = ((0, 1), (0, -1), (1, 0), (-1, 0))
 
@@ -173,8 +173,20 @@ def make_template(rgb: np.ndarray, opaque: np.ndarray, size: str, scale: int = 1
 
     ys, xs = np.nonzero(grid != EMPTY)
     grid = grid[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    # ground line: full-width outline row(s) under everything, which the pole hangs from
-    grid = np.vstack([grid, np.full((GROUND_PX, grid.shape[1]), OUTLINE)])
+    # ground line under the feet: spans whatever touches the bottom two rows, at least pole-wide
+    W = grid.shape[1]
+    feet = np.nonzero((grid[-2:] != EMPTY).any(0))[0]
+    x0, x1 = int(feet.min()), int(feet.max())
+    need = int(np.ceil(POLE_W_MM / PIXEL_MM))
+    while x1 - x0 + 1 < min(need, W):      # widen evenly on both sides, staying inside the art
+        if x1 < W - 1 and ((x1 - x0) % 2 == 0 or x0 == 0):
+            x1 += 1
+        else:
+            x0 -= 1
+    ground = np.full((GROUND_PX, W), EMPTY)
+    ground[:, x0:x1 + 1] = OUTLINE
+    grid = np.vstack([grid, ground])
+    rep["ground"] = [x0, x1]
     _, ncomp = components(grid != EMPTY)
     h, w = grid.shape
     rep.update({"w": w, "h": h, "pieces": ncomp,

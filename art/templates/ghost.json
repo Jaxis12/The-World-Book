@@ -28,6 +28,10 @@
   ],
   "outline": "added a 1-px outline around the art",
   "tones": 2,
+  "ground": [
+   0,
+   7
+  ],
   "w": 8,
   "h": 7,
   "pieces": 1,

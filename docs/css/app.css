@@ -225,3 +225,6 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   .nav a { padding: .25rem .45rem; font-size: .9rem; }
 }
 .iso-wrap.flat canvas, .ed-prev canvas { image-rendering: pixelated; }
+.same { text-align: left; font-size: .88rem; background: #fbf1dc; border-left: 3px solid var(--rule); padding: .4rem .6rem; border-radius: 4px; }
+.redraw pre { white-space: pre-wrap; font-size: .8rem; background: var(--paper); padding: .6rem; border-radius: 6px; max-height: 16rem; overflow: auto; }
+.shared { color: #8a6d3b; font-style: italic; }

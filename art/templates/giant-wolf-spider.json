@@ -45,7 +45,7 @@
   "...........ODDO.....ODO.........",
   "...........ODO.......O..........",
   "............O...................",
-  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+  "...........OOOOOOOOOOO.........."
  ],
  "back": null,
  "report": {
@@ -55,12 +55,16 @@
   ],
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
+  "ground": [
+   11,
+   21
+  ],
   "w": 32,
   "h": 33,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 298,
+   "O": 277,
    "L": 4,
    "M": 161,
    "D": 199

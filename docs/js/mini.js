@@ -29,6 +29,13 @@ export function backGrid(art) {
   return art.back || art.front.map(r => [...r].reverse().join(''));
 }
 
+// The pole hangs centred under the ground line (the art's bottom row, which only runs under the feet).
+export function poleCenterPx(rows) {
+  const last = rows[rows.length - 1];
+  const x0 = last.search(/[^.]/), x1 = last.length - 1 - [...last].reverse().join('').search(/[^.]/);
+  return x0 < 0 ? last.length / 2 : (x0 + x1 + 1) / 2;
+}
+
 export function sizeMM(art) {
   return { w: art.w * PIXEL_MM, h: art.h * PIXEL_MM + POLE.h, d: 2 * HALF_MM };
 }
@@ -122,7 +129,7 @@ export function drawIso(canvas, art, pal, { az = 34, el = 16, pxPerMM = 6, backR
   const faces = [];
   const quad = (pts, col, f, depth) => faces.push([depth, pts.map(p => proj(...p)), shade(col, f)]);
   // pole first: it sits below everything
-  const cx = W * P / 2;
+  const cx = (W - poleCenterPx(front)) * P;   // front columns are mirrored in world x
   {
     const x0 = cx - POLE.w / 2, x1 = cx + POLE.w / 2, y0 = -POLE.d / 2, y1 = POLE.d / 2, z0 = 0, z1 = POLE.h;
     quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], pal.O, 0.95, -1e9);

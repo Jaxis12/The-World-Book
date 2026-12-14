@@ -44,7 +44,7 @@
   ".OMMMOOO.OMMLMOO...............",
   ".OOOOOO..OLLMOO................",
   "..........OOOO.................",
-  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+  ".OOOOOOOOOOOOOO................"
  ],
  "back": null,
  "report": {
@@ -54,12 +54,16 @@
   ],
   "outline": "turned the edge pixels into the outline (no room to grow)",
   "tones": 3,
+  "ground": [
+   1,
+   14
+  ],
   "w": 31,
   "h": 32,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 237,
+   "O": 220,
    "L": 51,
    "M": 230,
    "D": 6

@@ -109,7 +109,7 @@
   "..........................................OOOOOOOOOOOOOOOOOOOOOOOO..............................",
   "..........................................OOOOOOOOOOOOOOOOOOOOOOOO..............................",
   "..........................................OOOOOOOOOOOOOOOOOOOOOOOO..............................",
-  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+  "..........................................OOOOOOOOOOOOOOOOOOOOOOOO.............................."
  ],
  "back": null,
  "report": {
@@ -119,12 +119,16 @@
   ],
   "outline": "recognised built-in outline (100% of the edge was dark)",
   "tones": 3,
+  "ground": [
+   42,
+   65
+  ],
   "w": 96,
   "h": 97,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 2598,
+   "O": 2526,
    "L": 1494,
    "M": 1863,
    "D": 1710

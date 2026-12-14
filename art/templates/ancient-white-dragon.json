@@ -141,7 +141,7 @@
   "....................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........",
   "....................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........",
   "....................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........",
-  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+  "....................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........"
  ],
  "back": null,
  "report": {
@@ -151,12 +151,16 @@
   ],
   "outline": "recognised built-in outline (93% of the edge was dark)",
   "tones": 3,
+  "ground": [
+   20,
+   119
+  ],
   "w": 128,
   "h": 129,
   "pieces": 1,
   "too_wide": false,
   "counts": {
-   "O": 3936,
+   "O": 3908,
    "L": 7216,
    "M": 1712,
    "D": 80

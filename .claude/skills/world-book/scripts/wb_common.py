@@ -34,8 +34,10 @@ TILE_SCALE = {"Tiny": 1, "Small": 1, "Medium": 1, "Large": 2, "Huge": 3, "Gargan
 BLACK_L = 22        # Lab lightness below this ...
 BLACK_CHROMA = 14   # ... and chroma below this = "black"
 
-# A solid row of outline colour under the whole art, so feet, shadow and the pole are one piece.
+# A row of outline colour under the feet (the art's bottom two rows), so feet, shadow and the
+# pole are one piece. At least as wide as the pole, which is centred under it.
 GROUND_PX = 1
+POLE_W_MM = 6
 
 GEN_WIDTH = {"Tiny": 16, "Small": 24, "Medium": 32, "Large": 64, "Huge": 96, "Gargantuan": 128}
 

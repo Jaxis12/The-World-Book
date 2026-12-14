@@ -152,7 +152,7 @@ function listView(kind, params) {
       const anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : '';
       lastLetter = letter;
       return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
-        <span class="cmeta">${esc(c.size)} ${esc(c.type)}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.same ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
     }).join('') || '<li class="none">Nothing matches. Try fewer filters.</li>';
     const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
     $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
@@ -186,6 +186,7 @@ function creatureView(c) {
   if (a) drawFlat($('#front'), a.front, pal(), { scale: flatScale(a, 260) });
   $('#copyLink')?.addEventListener('click', () => copy(linkTo(c.slug), $('#copyLink')));
   $('#copyPrompt')?.addEventListener('click', () => copy($('#prompt').textContent, $('#copyPrompt')));
+  $('#copyRedraw')?.addEventListener('click', () => copy($('#redrawPrompt').textContent, $('#copyRedraw')));
 }
 function flatScale(a, target) { return Math.max(2, Math.floor(target / Math.max(a.w, a.h))); }
 function isoScale(a, target) { return Math.max(1.5, Math.min(9, target / (Math.max(a.w, a.h) * PIXEL_MM + POLE.h))); }
@@ -197,9 +198,22 @@ function miniCard(c, a) {
     <div class="iso-wrap flat"><canvas id="front" aria-label="Front of the ${esc(c.name)} mini"></canvas></div>
     <p class="dims">${BASE_IN[size]}" base · ${s.w.toFixed(1)} × ${s.h.toFixed(1)} mm · ${s.d} mm thick<br><small>${a.w} × ${a.h} px, theme “${esc(T.defaultTheme().name)}”</small></p>
     <a class="btn primary" href="#/m/${c.slug}/print">Print this mini</a>
+    ${sameNote(a)}
+    ${a.upscaled ? redrawBlock(c, a) : ''}
     <p class="src">Art: ${a.source?.url ? `<a href="${esc(a.source.url)}" target="_blank" rel="noopener">${esc(a.source.credit || a.source.kind)}</a>` : esc(a.source?.credit || a.source?.kind || 'unknown')}</p>
     ${nfcBlock(c)}
   </div>`;
+}
+function sameNote(a) {
+  if (!a.same?.length) return '';
+  return `<p class="same"><strong>Same mini as</strong> ${a.same.map(s => `<a href="#/m/${s}">${esc(DB.bySlug[s]?.name || s)}</a>`).join(', ')}. They print identically, so one mini can stand in for all of them.</p>`;
+}
+function redrawBlock(c, a) {
+  return `<details class="redraw"><summary>Redraw at full detail</summary>
+    <p>This mini is a 32 px Dungeon Crawl tile enlarged ${a.upscaled}×, so its pixels are chunky. Give ChatGPT the original tile and this prompt to redraw it at the full ${GEN_WIDTH[c.size]} px.</p>
+    <a class="btn small" href="ref/${c.slug}.png" download="${c.slug}-reference.png">Download the original tile</a>
+    <pre id="redrawPrompt">${esc(artPrompt(c, { redraw: true }))}</pre>
+    <button class="btn small" id="copyRedraw" type="button">Copy prompt</button></details>`;
 }
 function nfcBlock(c) {
   return `<details class="nfc"><summary>NFC tag link</summary>
@@ -219,18 +233,22 @@ function noArtCard(c) {
   </div>`;
 }
 
-// keep in step with `wb.py prompt`
-export function artPrompt(c) {
-  const w = GEN_WIDTH[c.size] || 32;
-  const n = c.name.toLowerCase();
-  const desc = `${/^[aeiou]/.test(n) ? 'an' : 'a'} ${n} (${c.size.toLowerCase()} ${c.type}) from classic fantasy tabletop RPGs`;
-  return `Pixel art sprite of ${desc}, for a tabletop miniature standee.
-- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't copy an existing tile.
-- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.
-- Exactly ${w} pixels wide at most, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.
+// keep in step with art_rules() / art_prompt() in wb.py
+function artRules(w) {
+  return `- Exactly ${w} pixels wide at most, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.
 - Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). A 1-pixel black outline goes around the whole silhouette; black is also used inside for eyes, mouths, inner lines, deep shadow and the drop shadow.
 - Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.
 - Background: solid flat pure magenta (#FF00FF). No ground, no text, no frame.`;
+}
+export function artPrompt(c, { redraw = false } = {}) {
+  const w = GEN_WIDTH[c.size] || 32;
+  const n = c.name.toLowerCase(), an = /^[aeiou]/.test(n) ? 'an' : 'a';
+  if (redraw) return `The attached image is a small 32x32 pixel-art tile of ${an} ${n} from the open-source roguelike Dungeon Crawl Stone Soup (public domain, CC0), shown enlarged. Redraw this same creature as pixel art for a tabletop miniature standee, ${w} pixels wide: keep its design, pose, proportions, colour scheme and drop shadow, but use the extra resolution to add real detail (faces, hands, armour, texture) instead of just enlarging the pixels. Keep the Dungeon Crawl tile style: chunky hand-placed pixels, bold black outlines, simple shading lit from the top left.
+${artRules(w)}`;
+  return `Pixel art sprite of ${an} ${n} (${c.size.toLowerCase()} ${c.type}) from classic fantasy tabletop RPGs, for a tabletop miniature standee.
+- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't copy an existing tile.
+- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.
+${artRules(w)}`;
 }
 
 async function copy(text, btn) {
@@ -271,6 +289,7 @@ function printView(c) {
         <h2>AMS slots</h2>
         <table class="slots" id="slots"></table>
         <p class="dims">${s.w.toFixed(1)} × ${s.h.toFixed(1)} mm, ${s.d} mm thick when glued · ${BASE_IN[c.size]}" base</p>
+        ${sameNote(a)}
         <h2>Printing</h2>
         <ol class="steps">
           <li>Open the 3MF. The front and back halves are on the plate with every colour already set to slots 1–4.</li>

@@ -21,8 +21,9 @@ job is to turn source art into **templates**: grids where every pixel is `O` (ou
   pixels), mid 3–4 mm (M and L), light 4–5 mm (L). Darkest lowest, lightest on top: a stepped pyramid
   with no overhangs and three filament swaps. Two halves glue flat-to-flat: 10 mm thick.
 - The back half is the mirror of the front unless drawn back art exists.
-- A 1-px outline-colour ground line runs under the full width of every template; the pole (6 mm wide,
-  4 mm deep when glued, 8 mm tall, outline colour) hangs from it into the user's base. The user designs
+- A 1-px outline-colour ground line runs only under the feet (whatever touches the art's bottom two
+  rows), at least pole-wide; the pole (6 mm wide, 4 mm deep when glued, 8 mm tall, outline colour) hangs
+  centred under it into the user's base. The user designs
   the bases (a pinch-to-release mechanism is planned); do not generate bases.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for
   planning only (the user can change filaments in Bambu Studio).
@@ -52,6 +53,20 @@ The numbers live in two places that must agree: `scripts/wb_common.py` (Python) 
 
 Art the user supplies is theirs; art from elsewhere needs a licence that allows reuse and a `--credit`.
 Never scrape art from sites that sell minis or from artists who haven't licensed it.
+
+## Redrawing enlarged tiles (Large and up)
+
+Dungeon Crawl tiles are 32 px, so Large/Huge/Gargantuan tile minis are enlarged 2–4× and look chunky.
+The user wants these redrawn by ChatGPT from the original tile at full resolution. `wb.py build` puts an
+8× reference of each such tile in `docs/ref/<slug>.png`; `wb.py prompt "Ogre" --redraw` (and the
+"Redraw at full detail" box on the creature page) gives the prompt to use with it. Ingesting the result
+replaces the tile mini and credits it as redrawn from the tile.
+
+## Identical minis
+
+Several creatures can share one tile (all goblins, same-colour dragons of one age...), so they print as
+the same mini. `wb.py build` lists them in `art/review/identical-minis.md`, and the site says "Same mini
+as ..." on their pages and "shared mini" in lists. Giving one its own art breaks it out of the group.
 
 ## Dungeon Crawl tiles
 
