@@ -32,7 +32,9 @@ job is to turn source art into **templates**: grids where every pixel is `O` (ou
   it, columns ending within 2 tile pixels of the bottom are extended down onto it, then wedge-shaped
   black feet grow from the contact points; and if the art within 12 mm of the bar is ever thinner than
   4 px, a black support column fills from the bar up past that neck. Constants are at the top of
-  `with_stand`; `art/review/stand-contact.png` shows before/after for the worst cases. `art/templates/` hold the creature
+  `with_stand`; `art/review/stand-contact.png` shows before/after for the worst cases.
+  By the user's choice, enlarged Dungeon Crawl tiles (Large and up) skip this strengthening (they still
+  get the bar, centred pole and stems) until ChatGPT redraws them and the final pixels are known. `art/templates/` hold the creature
   only, and the image prompt asks for no ground line, bar, base or platform. The user designs the bases
   (8 mm tall, with a slot for the pole; a pinch-to-release mechanism is planned); do not generate bases.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for

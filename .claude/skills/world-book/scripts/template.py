@@ -195,7 +195,7 @@ NECK_MIN_PX = 4      # thinnest the art may be just above the bar (3.2 mm)
 NECK_MM = 12         # how far up the support column may go looking for solid art
 
 
-def with_stand(front, back=None):
+def with_stand(front, back=None, strengthen: bool = True):
     """Post-processing applied to every mini when the site data is built.
 
     The stand itself (a 2 mm tall outline-colour bar as wide as the model, directly under its lowest
@@ -209,6 +209,9 @@ def with_stand(front, back=None):
        so legs and hooves that nearly touch stand on the bar; then, if still short,
        feet: each contact point grows a wedge-shaped foot (wide at the bar, narrowing upward) until
        enough pixels touch.
+
+    strengthen=False skips step 2: the user's choice for enlarged Dungeon Crawl tiles (Large and up),
+    which wait until ChatGPT redraws them and the final pixels are known.
 
     The same pixels are added, mirrored, to drawn back art. Returns (front, back or None, info)."""
     H, W = front.shape
@@ -235,14 +238,15 @@ def with_stand(front, back=None):
     # only minis with too little contact get planted, feet and a support column
     need = min(W, max(MIN_CONTACT_PX, W // 8))
     k = max(1, round(W / 32))       # enlarged tiles: one tile pixel is k x k pixels
-    if (g[H - 1] != EMPTY).sum() < need:
+    info["support_px"] = 0
+    if strengthen and (g[H - 1] != EMPTY).sum() < need:
         for x in range(W):   # plant
             filled = np.nonzero(g[:H, x] != EMPTY)[0]
             if len(filled) and 0 < H - 1 - filled.max() <= PLANT_PX * k:
                 g[filled.max() + 1:H, x] = OUTLINE
                 info["planted"] += 1
     base = g[H - 1] != EMPTY
-    if base.sum() < need:     # feet
+    if strengthen and base.sum() < need:     # feet
         clusters, x = [], 0
         while x < W:
             if base[x]:
@@ -269,10 +273,9 @@ def with_stand(front, back=None):
     xs = np.nonzero(g[H - 1] != EMPTY)[0]
     c = int(round(xs.mean()))
     x0 = max(0, min(W - need, c - need // 2))
-    info["support_px"] = 0
     neck = max(NECK_MIN_PX, need // 2)
     reach = int(NECK_MM / PIXEL_MM)
-    thin = [y for y in range(max(0, H - reach), H) if (g[y] != EMPTY).sum() < neck]
+    thin = [y for y in range(max(0, H - reach), H) if (g[y] != EMPTY).sum() < neck] if strengthen else []
     if thin:
         for y in range(min(thin) - 1, H):          # bar up to (one row past) the highest thin row
             for x in range(x0, x0 + need):

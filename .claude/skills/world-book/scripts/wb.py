@@ -276,7 +276,8 @@ def cmd_build(a, quiet=False):
     for t in temps:   # the stand is post-processing: join floating art to the bar (see with_stand)
         f = np.array([list(r) for r in t["front"]])
         b = np.array([list(r) for r in t["back"]]) if t["back"] else None
-        f, b, _ = with_stand(f, b)
+        enlarged = t["source"]["kind"] == "dcss" and TILE_SCALE[norm_size(t["size"])] > 1
+        f, b, _ = with_stand(f, b, strengthen=not enlarged)   # enlarged tiles wait for their redraw
         t.update(front=grid_to_rows(f), back=grid_to_rows(b) if b is not None else None)
     groups = {}
     for t in temps:
