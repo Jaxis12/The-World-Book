@@ -1,12 +1,21 @@
-# Setting up local art generation (instructions for Codex on the owner's Windows PC)
+# Setting up local art generation (instructions for Claude Code on the owner's Windows PC)
 
-The owner will paste: **"Read CODEX-SETUP.md in this repo and set everything up."** Work through the steps
-in order, in PowerShell, from the repo root. Tell the owner what you're about to download or install
+The owner will paste: **"Read PC-SETUP.md in this repo and set everything up."** Work through the steps
+in order, from the repo root. These notes are written for Claude Code; another coding agent (Codex) can
+follow them the same way. Tell the owner what you're about to download or install
 (with sizes) before you do it, and stop and ask whenever a step says so or something fails in a way
 these notes don't cover. Background on the project is in `AGENTS.md` and `LOCAL-GENERATION.md`.
 
 You'll need permission to use the network and to write outside the repo (ComfyUI lives in
-`C:\ComfyUI`). If your sandbox blocks that, ask the owner to allow it for this task.
+`C:\ComfyUI`). The owner approves those when you ask.
+
+**Shell:** the blocks below are PowerShell. If your shell tool is Git Bash (Claude Code's default on
+Windows), run each block through `powershell.exe -NoProfile -Command '...'` or save it as a `.ps1` file in
+your scratch folder and run it with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File <file>`.
+
+**Long downloads:** the Flux model is about 17 GB and takes longer than a single command is allowed to
+run. Start big downloads in the background, check the file size every few minutes, and tell the owner
+how far along it is. `curl -C -` resumes a download that was cut off.
 
 Don't change Windows settings, drivers, BIOS or hardware, don't put tokens or passwords in any file in
 the repo, and don't approve, push or publish art: that's the owner's call.

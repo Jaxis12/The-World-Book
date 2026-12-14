@@ -1,6 +1,6 @@
 # Making mini art on your own PC (free, overnight)
 
-Easiest: open the repo in Codex and say **"Read CODEX-SETUP.md in this repo and set everything up."**
+Easiest: open the repo in Claude Code and say **"Read PC-SETUP.md in this repo and set everything up."**
 It does steps 1 to 3 below for you and reports back. This page is the same thing by hand.
 
 This uses your graphics card (an RTX 5070 Ti is plenty) to draw every creature in the art queue with an
@@ -29,7 +29,7 @@ Commands below are for PowerShell on Windows, run from the repo folder (where `A
    its name and a LoRA with "pixel" in its name. Names can also be set in `art/generator.json`.
 4. **Python for the World Book scripts.** Install Python 3.12 or newer from <https://www.python.org>
    (tick "Add python.exe to PATH"), then: `pip install numpy pillow`
-5. **The repo** must be cloned on this PC (it already is if Codex works in it). Pull the latest first:
+5. **The repo** must be cloned on this PC (it already is if Claude Code works in it). Pull the latest first:
    `git pull`
 
 Flux on a 16 GB card runs best with 32 GB of system memory; with less, use the SDXL profile.
@@ -57,7 +57,7 @@ To start a test over: `wb.py reject <slug>` for each one, then generate again.
 
 ## 4. During the day: research
 
-Ask Codex: **"Research every creature in the art queue that has no description yet. Don't generate
+Ask Claude Code: **"Research every creature in the art queue that has no description yet. Don't generate
 images."** It saves a short description of each creature's look (`art/descriptions.json`), which goes into
 the image prompts. Then have it commit and push. Creatures without a description still work, just with
 their name only.
@@ -65,7 +65,7 @@ their name only.
 ## 5. Overnight run
 
 Double-click **`overnight.bat`** in the repo folder. It pulls the latest repo, starts ComfyUI if it isn't
-running (once its folder is saved with `wb.py genconfig --comfyui-dir <folder>`; Codex does this during
+running (once its folder is saved with `wb.py genconfig --comfyui-dir <folder>`; Claude Code does this during
 setup), keeps the PC from sleeping while it works (the screen may still turn off), and draws the whole
 queue: about 270 creatures, 4 tries each, roughly 8 to 9 hours with Flux. If it stops for any reason,
 run it again: it skips creatures already done. A log is written to `art/candidates/run-log.txt`.
@@ -75,7 +75,7 @@ The same from a terminal: `python .claude/skills/world-book/scripts/wb.py genera
 
 ## 6. In the morning: review
 
-Open `art/review/PENDING.md`, then tell Codex (or Claude) what you think, for example:
+Open `art/review/PENDING.md`, then tell Claude Code what you think, for example:
 *"Approve all except the troll and the mimic. Mimic: use try 3. Troll: needs longer arms."* That runs:
 
 ```

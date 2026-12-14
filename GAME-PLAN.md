@@ -29,11 +29,11 @@ Where the project stands and what happens next. Personal, non-commercial use.
 | # | What | Who | Notes |
 |---|---|---|---|
 | 1 | Open one 3MF in Bambu Studio | Owner | Goblin, Bone theme: front and back on the plate, colours in slots 1 to 4, changes at 2, 3 and 4 mm |
-| 2 | Set up local generation | Codex on the PC | Say: "Read CODEX-SETUP.md in this repo and set everything up." About an hour, ~25 GB of downloads |
-| 3 | Test run of 3 creatures | Codex | Part of step 2; reports seconds per image and the estimate for the whole queue |
-| 4 | Research descriptions | Codex | "Research every creature in the art queue that has no description yet. Don't generate images." Then push |
+| 2 | Set up local generation | Claude Code on the PC | Say: "Read PC-SETUP.md in this repo and set everything up." About an hour, ~25 GB of downloads |
+| 3 | Test run of 3 creatures | Claude Code | Part of step 2; reports seconds per image and the estimate for the whole queue |
+| 4 | Research descriptions | Claude Code | "Research every creature in the art queue that has no description yet. Don't generate images." Then push |
 | 5 | Overnight run | Owner | Double-click `overnight.bat`; about 8 to 9 hours; re-run to resume |
-| 6 | Review | Owner (+ Codex or Claude) | `art/review/PENDING.md`; approve, pick another try, or reject with a note; then push |
+| 6 | Review | Owner (+ Claude Code) | `art/review/PENDING.md`; approve, pick another try, or reject with a note; then push |
 | 7 | Test print and glue-up | Owner | Colour changes, 0.8 mm pixels, halves lining up, bar and pole strength |
 | 8 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
 | 9 | Repeat 5 and 6 | Owner | Rejected creatures get drawn again on each run until the queue is empty |
@@ -58,7 +58,7 @@ legendary action counts (not in the free rules data); different creatures on one
 | Need | File |
 |---|---|
 | How everything works (for Claude) | `.claude/skills/world-book/SKILL.md` |
-| Instructions for Codex | `AGENTS.md`, `CODEX-SETUP.md` |
+| Instructions for the PC agent | `CLAUDE.md` → `AGENTS.md`, `PC-SETUP.md` |
 | Local generation by hand | `LOCAL-GENERATION.md` |
 | What needs art | `art/queue.md` |
 | Minis waiting for review | `art/review/PENDING.md` |

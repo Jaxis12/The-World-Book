@@ -114,7 +114,7 @@ creature (redraws start from the `docs/ref` tile via img2img), scores each by co
 inbox does, puts the best in `art/inbox/` with a `.meta.json` (source kind `local`, credit) and the rest
 in `art/candidates/<slug>/` (gitignored), then runs the inbox step. Review pictures show the other
 tries; `wb.py pick <slug> <n>` swaps one in. Settings: `art/generator.json`. User guide:
-`LOCAL-GENERATION.md`; Codex setup: `CODEX-SETUP.md`; one-click run: `overnight.bat`. `wb.py genconfig`
+`LOCAL-GENERATION.md`; PC setup: `PC-SETUP.md`; one-click run: `overnight.bat`. `wb.py genconfig`
 changes settings (`--comfyui-dir` lets generate start ComfyUI itself; it also keeps Windows awake).
 The project plan is `GAME-PLAN.md`: keep it current. Test: `python3 tests/test_generate.py` (fake ComfyUI).
 

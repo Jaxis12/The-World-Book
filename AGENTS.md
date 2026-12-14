@@ -1,6 +1,9 @@
-# The World Book: instructions for coding agents (Codex, ChatGPT desktop)
+# The World Book: instructions for coding agents (Claude Code, Codex, ChatGPT desktop)
 
-Setting up local image generation on the owner's PC: follow `CODEX-SETUP.md`. The overall plan is in
+Claude Code reads this file through `CLAUDE.md`, and also has the `world-book` skill
+(`.claude/skills/world-book/SKILL.md`) with the full print rules.
+
+Setting up local image generation on the owner's PC: follow `PC-SETUP.md`. The overall plan is in
 `GAME-PLAN.md`.
 
 This repo is a website of D&D creature stat blocks (`docs/`, served by GitHub Pages). Each creature can
@@ -12,6 +15,8 @@ Needs Python 3 with numpy and Pillow (`pip install numpy pillow`). Commands are 
 ```
 python3 .claude/skills/world-book/scripts/wb.py <command>
 ```
+
+On Windows the command is usually `python` rather than `python3`.
 
 ## Doing the art queue ("do the next 10 in the art queue")
 
@@ -34,7 +39,12 @@ python3 .claude/skills/world-book/scripts/wb.py <command>
    - Save it: `wb.py describe "<Name>" "<description>"`. It's stored in `art/descriptions.json`, shown
      in the creature's prompt on the website, and kept for retries and back views.
    - Run `wb.py queue` again (or `wb.py prompt "<Name>"`) to get the prompt with the description in it.
-3. Generate **one image of one creature** with your built-in image generation, using the entry's
+3. **If you can't generate images yourself (Claude Code):** skip steps 3 to 6 and draw the batch with
+   the owner's graphics card instead: `wb.py generate --only <slug> <slug> ...` (or `--limit N` for the
+   next N). It makes 4 tries per creature, keeps the best and runs the inbox step itself. Then read its
+   output for `CHECK:` lines and go on with step 7.
+
+   Otherwise, generate **one image of one creature** with your built-in image generation, using the entry's
    `prompt` word for word. Don't shorten it or add your own style notes: the rules in it (black
    outline, 4 flat colours, magenta background, pixel width, nothing floating) are what make the image
    convert into a printable mini.
@@ -73,8 +83,8 @@ and push. This is done before an overnight local run.
 The owner can also draw the queue with ComfyUI on their own graphics card (`LOCAL-GENERATION.md`):
 `wb.py generate [--limit N] [--profile flux|sdxl]` makes several tries per creature, keeps the best in the
 inbox, the rest in `art/candidates/<slug>/`, and runs the inbox step itself. `wb.py pick <slug> <n>` swaps
-in another try. If asked to run it, ComfyUI must already be running; don't install or download models
-unless the owner asks.
+in another try. It starts ComfyUI by itself once `wb.py genconfig --comfyui-dir <folder>` has been run
+(`PC-SETUP.md` does that). Don't install or download models unless the owner asks.
 
 ## When the owner has reviewed
 
