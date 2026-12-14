@@ -14,14 +14,15 @@ const GEN_WIDTH = { Tiny: 16, Small: 24, Medium: 32, Large: 64, Huge: 96, Gargan
 const SITE = 'The World Book';
 
 async function load() {
-  const [cr, art] = await Promise.all([
+  const [cr, art, desc] = await Promise.all([
     fetch('data/creatures.json').then(r => r.json()),
     fetch('data/art.json').then(r => r.json()),
+    fetch('data/descriptions.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
     T.loadThemes(),
   ]);
   const list = cr.creatures;
   const bySlug = Object.fromEntries(list.map(c => [c.slug, c]));
-  DB = { list, bySlug, art };
+  DB = { list, bySlug, art, desc };
 }
 
 // ---------------------------------------------------------------- routing
@@ -240,13 +241,15 @@ function artRules(w) {
 - Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.
 - Background: solid flat pure magenta (#FF00FF). No ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.`;
 }
-export function artPrompt(c, { redraw = false } = {}) {
+// Keep in step with art_prompt() in .claude/skills/world-book/scripts/wb.py.
+export function artPrompt(c, { redraw = false, desc = DB?.desc?.[c.slug] } = {}) {
   const w = GEN_WIDTH[c.size] || 32;
   const n = c.name.toLowerCase(), an = /^[aeiou]/.test(n) ? 'an' : 'a';
+  const looks = desc ? `- What it looks like: ${desc}\n` : '';
   if (redraw) return `The attached image is a small 32x32 pixel-art tile of ${an} ${n} from the open-source roguelike Dungeon Crawl Stone Soup (public domain, CC0), shown enlarged. Redraw this same creature as pixel art for a tabletop miniature standee, ${w} pixels wide: keep its design, pose, proportions, colour scheme and drop shadow, but use the extra resolution to add real detail (faces, hands, armour, texture) instead of just enlarging the pixels. Keep the Dungeon Crawl tile style: chunky hand-placed pixels, bold black outlines, simple shading lit from the top left.
-${artRules(w)}`;
+${looks}${artRules(w)}`;
   return `Pixel art sprite of ${an} ${n} (${c.size.toLowerCase()} ${c.type}) from classic fantasy tabletop RPGs, for a tabletop miniature standee.
-- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't copy an existing tile.
+${looks}- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't copy an existing tile.
 - Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.
 ${artRules(w)}`;
 }

@@ -90,6 +90,12 @@ instructions it follows are in `AGENTS.md` at the repo root, so keep that file i
 - `wb.py approve <slugs> | --all [--except ...]` moves them into `art/templates/` and rebuilds;
   `wb.py reject <slug> --note "..."` moves the image to `art/rejected/` (gitignored) and adds the note to
   that creature's next prompt.
+- Research: before drawing a creature with no saved description, the agent studies its stat block and
+  how it's usually depicted (folklore, wikis, a range of art), then saves 1 to 3 sentences in its own
+  words with `wb.py describe "<Name>" "<text>"` (`art/descriptions.json`). `art_prompt` adds it as a
+  "What it looks like" line; `wb.py build` copies the file to `docs/data/descriptions.json` so the
+  site's prompt matches (`artPrompt` in `docs/js/app.js`). Descriptions name features, never a specific
+  artwork, and at most 3 colours besides black. Found images are never used as image input.
 - Only the user approves. If they tell you which ones they liked, run approve/reject for them, then
   commit and push. The code is `scripts/artqueue.py`.
 

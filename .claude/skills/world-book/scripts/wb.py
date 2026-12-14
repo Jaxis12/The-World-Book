@@ -12,6 +12,7 @@ Art queue (for Codex / ChatGPT desktop working in this repo; see AGENTS.md):
   wb.py inbox                                    convert art/inbox/<slug>.png into minis waiting for review
   wb.py approve --all [--except slug ...]        put reviewed minis on the site
   wb.py reject slug --note "what to fix"         send one back to the queue with a note
+  wb.py describe "Blink Dog" "lean dog with..."  save the researched look of a creature (goes in its prompt)
 
 Run from anywhere; paths resolve to the repo this skill lives in.
 """
@@ -97,28 +98,54 @@ def art_rules(w):
         f"- Background: solid flat pure magenta (#FF00FF). No ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.")
 
 
+DESCRIPTIONS = ART / "descriptions.json"
+
+
+def descriptions() -> dict:
+    """slug -> a short visual description written after researching the creature (wb.py describe)."""
+    return json.loads(DESCRIPTIONS.read_text()) if DESCRIPTIONS.exists() else {}
+
+
 def art_prompt(c, desc=None, redraw=False):
+    """The image prompt. Keep in step with artPrompt() in docs/js/app.js."""
     size = norm_size(c["size"])
     w = GEN_WIDTH[size]
     n = c["name"].lower()
+    an = "an" if n[0] in "aeiou" else "a"
+    desc = desc or descriptions().get(c["slug"])
+    looks = f"- What it looks like: {desc}\n" if desc else ""
     if redraw:
         return (
-            f"The attached image is a small 32x32 pixel-art tile of {'an' if n[0] in 'aeiou' else 'a'} {n} from the "
+            f"The attached image is a small 32x32 pixel-art tile of {an} {n} from the "
             f"open-source roguelike Dungeon Crawl Stone Soup (public domain, CC0), shown enlarged. Redraw this same "
             f"creature as pixel art for a tabletop miniature standee, {w} pixels wide: keep its design, pose, "
             f"proportions, colour scheme and drop shadow, but use the extra resolution to add real detail "
             f"(faces, hands, armour, texture) instead of just enlarging the pixels. Keep the Dungeon Crawl tile "
             f"style: chunky hand-placed pixels, bold black outlines, simple shading lit from the top left.\n"
-            + art_rules(w))
-    desc = desc or f"{'an' if n[0] in 'aeiou' else 'a'} {n} ({size.lower()} {c['type']}) from classic fantasy tabletop RPGs"
+            + looks + art_rules(w))
     return (
-        f"Pixel art sprite of {desc}, for a tabletop miniature standee.\n"
+        f"Pixel art sprite of {an} {n} ({size.lower()} {c['type']}) from classic fantasy tabletop RPGs, "
+        f"for a tabletop miniature standee.\n" + looks +
         f"- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky "
         f"hand-placed pixels, bold black outlines, a strong readable silhouette, simple shading lit from the top "
         f"left, and a small solid black drop shadow touching the feet. Make an original design in that style; don't "
         f"copy an existing tile.\n"
         f"- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space "
         f"around it.\n" + art_rules(w))
+
+
+def cmd_describe(a):
+    c = need_creature(a.name)
+    d = descriptions()
+    if a.text is None:
+        print(d.get(c["slug"], f"{c['name']} has no description yet."))
+        return
+    d[c["slug"]] = " ".join(a.text.split())
+    DESCRIPTIONS.write_text(json.dumps(dict(sorted(d.items())), indent=1, ensure_ascii=False) + "\n")
+    import artqueue
+    artqueue.write_queue()
+    cmd_build(None, quiet=True)
+    print(f"saved the description for {c['name']}; its prompt now includes it.")
 
 
 def cmd_prompt(a):
@@ -306,6 +333,7 @@ def cmd_build(a, quiet=False):
     for old in ref_dir.glob("*.png"):          # drop references for minis that have been redrawn
         if old.name not in wanted_refs:
             old.unlink()
+    (DOCS / "data" / "descriptions.json").write_text(json.dumps(descriptions(), separators=(",", ":"), ensure_ascii=False))
     out = DOCS / "data" / "art.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(art, separators=(",", ":")))
@@ -333,7 +361,7 @@ def cmd_status(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("prompt"); p.add_argument("name"); p.add_argument("--desc", help="visual description")
+    p = sub.add_parser("prompt"); p.add_argument("name"); p.add_argument("--desc", help="visual description (default: the saved one, see describe)")
     p.add_argument("--redraw", action="store_true", help="prompt to redraw an enlarged Dungeon Crawl tile at full size")
     p.set_defaults(fn=cmd_prompt)
     p = sub.add_parser("ingest")
@@ -348,6 +376,8 @@ def main():
     p.add_argument("--include-fuzzy", action="store_true"); p.add_argument("--force", action="store_true")
     p.add_argument("--strip-shadow", action="store_true", help="remove the tiles' black drop shadows (kept by default)")
     p.set_defaults(fn=cmd_dcss)
+    p = sub.add_parser("describe", help="save (or show) a researched visual description used in the prompt")
+    p.add_argument("name"); p.add_argument("text", nargs="?"); p.set_defaults(fn=cmd_describe)
     p = sub.add_parser("build"); p.set_defaults(fn=cmd_build)
     p = sub.add_parser("status"); p.add_argument("--missing", action="store_true"); p.set_defaults(fn=cmd_status)
     import artqueue

@@ -77,8 +77,9 @@ def work_items():
 
 
 def write_queue():
-    from wb import art_prompt   # shared with `wb.py prompt`
+    from wb import art_prompt, descriptions   # shared with `wb.py prompt`
     fb = feedback()
+    descs = descriptions()
     out = []
     for kind, c in work_items():
         size = norm_size(c["size"])
@@ -87,7 +88,8 @@ def write_queue():
             prompt += "\n- Earlier attempts were rejected. Fix this: " + " / ".join(fb[c["slug"]])
         e = {"slug": c["slug"], "name": c["name"], "kind": kind, "size": size, "width_px": GEN_WIDTH[size],
              "max_px": SIZES[size]["max_px"], "cr": c["crLabel"], "type": c["type"],
-             "save_as": f"art/inbox/{c['slug']}.png", "prompt": prompt}
+             "save_as": f"art/inbox/{c['slug']}.png", "description": descs.get(c["slug"]),
+             "prompt": prompt}
         if kind == "redraw":
             e["reference"] = f"docs/ref/{c['slug']}.png"
         out.append(e)
@@ -96,9 +98,10 @@ def write_queue():
     lines = ["# Art queue", "",
              f"{len(out)} creatures need art: {n_new} new, {len(out) - n_new} redraws of enlarged Dungeon Crawl tiles. "
              "Work from the top. Instructions for agents are in `AGENTS.md`.", "",
-             "| # | Creature | Job | Size | Width | Save as | Reference |", "|---|---|---|---|---|---|---|"]
+             "| # | Creature | Job | Size | Width | Researched | Save as | Reference |", "|---|---|---|---|---|---|---|---|"]
     for i, e in enumerate(out, 1):
-        lines.append(f"| {i} | {e['name']} | {e['kind']} | {e['size']} | {e['width_px']} px | `{e['save_as']}` | "
+        lines.append(f"| {i} | {e['name']} | {e['kind']} | {e['size']} | {e['width_px']} px | "
+                     f"{'yes' if e['description'] else 'no'} | `{e['save_as']}` | "
                      f"{'`' + e['reference'] + '`' if e.get('reference') else ''} |")
     lines += ["", "Each creature's exact prompt is in `art/queue.json` (or run `wb.py prompt \"Name\"`)."]
     (ART / "queue.md").write_text("\n".join(lines) + "\n")

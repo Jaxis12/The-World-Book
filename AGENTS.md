@@ -14,8 +14,25 @@ python3 .claude/skills/world-book/scripts/wb.py <command>
 
 1. Run `wb.py queue`. It writes `art/queue.md` (the list, in order) and `art/queue.json` (every entry with
    its exact `prompt`, `save_as` path and, for redraws, a `reference` image). Take entries from the top.
-2. For each entry, generate **one image of one creature** with your built-in image generation, using the
-   entry's `prompt` word for word. Don't shorten it or add your own style notes: the rules in it (black
+2. **Research the creature first** if its entry has no `description` (the `Researched` column in
+   `art/queue.md` says `no`). The aim is the most recognisable sprite you can make, so find out what
+   the creature is expected to look like:
+   - Read its stat block in `docs/data/creatures.json` (by `slug`): size, type, speeds (flying means
+     wings, swimming may mean fins), traits and actions (a bite, horns, a tail attack, a weapon it
+     wields, a breath weapon, many heads, tentacles) all say something about its body.
+   - Look it up on the web: folklore and mythology, encyclopedia and wiki entries, and a range of fan
+     and official art, to learn which features people expect (body shape, posture, colours, gear).
+   - Write 1 to 3 sentences in your own words describing the features that make it recognisable and
+     will still read at 16 to 64 pixels: silhouette and posture first, then 2 or 3 signature details
+     and its colours (at most 3 besides black: a light, a mid and a dark). Describe features, not a particular picture: don't reproduce or closely imitate
+     any one artwork, official book art, or another game's sprite, and don't use found images as input
+     to the image tool (the only input images are the public-domain tiles in `docs/ref/`).
+   - Everything must stay connected to the body, so don't describe floating sparks, auras or effects.
+   - Save it: `wb.py describe "<Name>" "<description>"`. It's stored in `art/descriptions.json`, shown
+     in the creature's prompt on the website, and kept for retries and back views.
+   - Run `wb.py queue` again (or `wb.py prompt "<Name>"`) to get the prompt with the description in it.
+3. Generate **one image of one creature** with your built-in image generation, using the entry's
+   `prompt` word for word. Don't shorten it or add your own style notes: the rules in it (black
    outline, 4 flat colours, magenta background, pixel width, nothing floating) are what make the image
    convert into a printable mini.
    - `kind: "redraw"`: give the image tool the `reference` file (`docs/ref/<slug>.png`) as an input image.
@@ -23,16 +40,19 @@ python3 .claude/skills/world-book/scripts/wb.py <command>
      If your image tool can't take an input image, look at the reference yourself and describe the
      creature's design, pose and colours in the prompt.
    - `kind: "new"`: no reference. Make an original design; don't copy an existing tile or game sprite.
-3. Save the image as the entry's `save_as` path: `art/inbox/<slug>.png`. The slug must match the queue.
+   - **Check it before keeping it.** Compare the image with the description: if a defining feature is
+     missing, it reads as a different creature, it has more than 4 colours, it's blurry, or it isn't
+     one creature on flat magenta, generate it again (up to 3 tries; then keep the best and mention it).
+4. Save the image as the entry's `save_as` path: `art/inbox/<slug>.png`. The slug must match the queue.
    A back view is optional: `art/inbox/<slug>_back.png`. Without one the back is the mirrored front.
-4. Don't draw, edit or repair sprites with code (no PIL drawing, no hand-written pixel grids). If an image
+5. Don't draw, edit or repair sprites with code (no PIL drawing, no hand-written pixel grids). If an image
    comes out wrong (blurry, too many colours, wrong creature, several creatures), generate it again.
-5. After the batch, run `wb.py inbox`. It converts each image into a mini **waiting for review**
+6. After the batch, run `wb.py inbox`. It converts each image into a mini **waiting for review**
    (`art/pending/`), moves the image to `art/sources/gpt/`, writes `art/review/PENDING.md` with a review
    picture per creature, and refreshes the queue. Read its output: if a creature says `CHECK:` (too wide,
    separate pieces, too narrow, unclear pixel grid), look at `art/pending/<slug>.png`, and if it really is
    wrong, run `wb.py reject <slug> --note "<what's wrong>"` and generate that creature again.
-6. Commit `art/` (pending minis, sources, queue, PENDING.md) with a message like
+7. Commit `art/` (pending minis, sources, queue, descriptions, PENDING.md) and `docs/data/descriptions.json` with a message like
    `Art queue: 10 minis for review` and push, so the owner can look through `art/review/PENDING.md`,
    even from the GitHub phone app.
 
