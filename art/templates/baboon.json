@@ -1,0 +1,76 @@
+{
+ "slug": "baboon",
+ "name": "Baboon",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\baboon_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 28,
+ "h": 22,
+ "front": [
+  ".....OOOOO..................",
+  "....OMMMMMO.................",
+  "...OMMMMMMMOO...............",
+  "..OMMMMMMMMMMOOOOOOOOO......",
+  "..OLLLMLMMMMMMMMMMMMMMO.....",
+  "..OLOLMMMMMMMMMMMMMMMMMOO...",
+  ".OLLLLMMMMMMMMMMMMMMMMMMMO..",
+  "OLLLLLMMMMMMMMMMMMMMMMMMDMO.",
+  ".OOLMMMMMMMMMMMMMMMMMMMMDDMO",
+  "...OMMMMMMMMMMMMMMMMMMMMODMO",
+  "...ODMMMDMMMMMMDMDMMMMMMODMO",
+  "...ODDMMMMMMMDDDDMMMMMMOODMO",
+  "...ODDDDMMMMMDDDDMMMMMO.ODMO",
+  "...ODDDDOMMMMOODDDMMMMOODDO.",
+  "...ODDDOOMMMMOODDDMMMMOODMO.",
+  "...ODDDO.ODMMO.ODDDMMMMODMO.",
+  "...OMDDO.ODMMO..ODDDMMMMDMO.",
+  "....ODDO.OMMMO..ODDOOMMMODO.",
+  "...OODDO.OMMO..OODDOODMMOO..",
+  "..ODDDDOOOMMO.ODDDOOODMO....",
+  "..ODDDOODMMO...OOOODMMMO....",
+  "...OOO..OOO........OOOO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 3 px of tiny detached specks",
+   "1 near-black detail px use the outline colour",
+   "fitted to 28x22 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 124x86)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 28,
+  "h": 22,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 124,
+   "L": 16,
+   "M": 226,
+   "D": 79
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\baboon.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #DA0177 everywhere; removed a 25835 px cast shadow in darker #DA0177",
+   "cell_px": 24.438,
+   "phase": [
+    122,
+    319
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    28,
+    20
+   ]
+  }
+ }
+}

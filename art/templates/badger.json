@@ -1,0 +1,71 @@
+{
+ "slug": "badger",
+ "name": "Badger",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\badger_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 26,
+ "h": 18,
+ "front": [
+  "............OOOOOOO.......",
+  ".........OOOLLLLLLLOO.....",
+  "......OOOLLLLLLLLLLLLO....",
+  "..OOOOLLLLLLLLLLLLLLLO....",
+  "..ODLMDOOLLLLLLLLLLLLLO...",
+  ".ODLLDDODLLLLLLLLLLLLLO...",
+  ".OLLDDDDMLLLLLLLLLLLLLO...",
+  "ODLDODDDLLLLLLLLLLLLLLLO..",
+  "ODLDOODLLLLLLLLLLLLLLLLO..",
+  ".ODDDDLLLMLLLLLLLLLLLLLLO.",
+  "OLDDDLLMMMMLLLLLLLMLLLMMDO",
+  "OOOOLLMMMMDDDDDLMMMLMMMMOO",
+  "....OOMMOODDDDDDMOMMDMMO..",
+  "....OOOO..ODDDDDO.ODDDO...",
+  "....OOOO...ODDDDO..ODDO...",
+  "...OOOOO..ODDDOO...ODO....",
+  "..OOOOO..ODDDO...OOOOO....",
+  "........OOOOO............."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "14 near-black detail px use the outline colour",
+   "fitted to 26x18 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 74x52)"
+  ],
+  "outline": "recognised built-in outline (63% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 18,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 96,
+   "L": 145,
+   "M": 28,
+   "D": 59
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\badger.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D6027A everywhere; removed a 68 px cast shadow in darker #D6027A",
+   "cell_px": 24.036,
+   "phase": [
+    170,
+    316
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    26,
+    18
+   ]
+  }
+ }
+}

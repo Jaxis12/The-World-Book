@@ -1,0 +1,73 @@
+{
+ "slug": "cat",
+ "name": "Cat",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\cat_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 17,
+ "h": 19,
+ "front": [
+  "......O.....O....",
+  ".....OMO...OMO...",
+  ".....OLMOOOMMO...",
+  ".....OLMMMMMLLO..",
+  ".....OMMMMMMMO...",
+  "...O.OMMMMMMMMOO.",
+  "..OOOMLDDMDDLMOOO",
+  "..OOODMMMLLMMLOO.",
+  "...OODLLLLLLLO...",
+  ".....OOMMLLMO....",
+  ".....OMMLLLLMO...",
+  "....OMMMLLLLMO...",
+  "...OMMMMLLLMMO...",
+  "...OMMMMMLLMO....",
+  ".OOOMMMMMLLMMO...",
+  "OMMMMMMMMLMMMO...",
+  ".OOOMMLLMLMMLO...",
+  "...OOOOOOOOOO....",
+  "....OOOOOOOO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 6 px of tiny detached specks",
+   "13 near-black detail px use the outline colour",
+   "fitted to 17x19 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 106x113)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 17,
+  "h": 19,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 72,
+   "L": 38,
+   "M": 78,
+   "D": 6
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\cat.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #F1046A everywhere; removed a 22422 px cast shadow in darker #F1046A",
+   "cell_px": 30.947,
+   "phase": [
+    251,
+    299
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    16,
+    17
+   ]
+  }
+ }
+}
