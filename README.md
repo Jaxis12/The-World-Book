@@ -31,6 +31,11 @@ python3 .claude/skills/world-book/scripts/wb.py ingest --name "Owlbear" --front 
 python3 tests/test_pixelate.py && node tests/test_export.mjs         # checks
 ```
 
+**Art in bulk with Codex:** open this repo in Codex and say "do the next 10 in the art queue". It follows
+`AGENTS.md`: generates each image from `art/queue.md`, converts them into minis waiting for review, and
+pushes. Look through `art/review/PENDING.md`, then approve or reject (`wb.py approve --all --except troll`,
+`wb.py reject mimic --note "needs a visible lid"`). Only approved minis go on the site.
+
 `art/templates/` holds each mini as a pixel grid, `art/sources/` the original images, and `art/review/` the sheets for checking them.
 
 ## Credits

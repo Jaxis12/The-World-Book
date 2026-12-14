@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 tests/out/
+art/inbox/
+art/rejected/

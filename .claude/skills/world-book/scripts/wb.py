@@ -7,6 +7,12 @@
   wb.py build                                    rebuild docs/data/art.json for the site
   wb.py status                                   what has art, what doesn't
 
+Art queue (for Codex / ChatGPT desktop working in this repo; see AGENTS.md):
+  wb.py queue                                    what needs art next -> art/queue.md, art/queue.json
+  wb.py inbox                                    convert art/inbox/<slug>.png into minis waiting for review
+  wb.py approve --all [--except slug ...]        put reviewed minis on the site
+  wb.py reject slug --note "what to fix"         send one back to the queue with a note
+
 Run from anywhere; paths resolve to the repo this skill lives in.
 """
 from __future__ import annotations
@@ -337,6 +343,8 @@ def main():
     p.set_defaults(fn=cmd_dcss)
     p = sub.add_parser("build"); p.set_defaults(fn=cmd_build)
     p = sub.add_parser("status"); p.add_argument("--missing", action="store_true"); p.set_defaults(fn=cmd_status)
+    import artqueue
+    artqueue.add_commands(sub)
     a = ap.parse_args()
     a.fn(a)
 

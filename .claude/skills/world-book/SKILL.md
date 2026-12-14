@@ -62,6 +62,25 @@ The user wants these redrawn by ChatGPT from the original tile at full resolutio
 "Redraw at full detail" box on the creature page) gives the prompt to use with it. Ingesting the result
 replaces the tile mini and credits it as redrawn from the tile.
 
+## The art queue (Codex / ChatGPT desktop doing art in bulk)
+
+The user runs Codex (or ChatGPT desktop) in their local clone and has it make art from a queue; the
+instructions it follows are in `AGENTS.md` at the repo root, so keep that file in step with this one.
+
+- `wb.py queue` writes `art/queue.md` and `art/queue.json`: every creature with no art (new) or with an
+  enlarged tile (redraw), new Tiny/Small/Medium first by CR, then new Large+, then redraws. Each entry has
+  the exact prompt (from `art_prompt`, plus any rejection notes from `art/feedback.json`), the save path
+  `art/inbox/<slug>.png` and, for redraws, the reference `docs/ref/<slug>.png`.
+- `wb.py inbox` converts everything in `art/inbox/` (names are slugified, `_back` marks a back view) into
+  `art/pending/<slug>.json` plus a review picture `art/pending/<slug>.png` (drawn image | new mini in
+  the default theme | current mini), writes `art/review/PENDING.md` and refreshes the queue. Pending minis
+  are not on the site: `wb.py build` only reads `art/templates/`.
+- `wb.py approve <slugs> | --all [--except ...]` moves them into `art/templates/` and rebuilds;
+  `wb.py reject <slug> --note "..."` moves the image to `art/rejected/` (gitignored) and adds the note to
+  that creature's next prompt.
+- Only the user approves. If they tell you which ones they liked, run approve/reject for them, then
+  commit and push. The code is `scripts/artqueue.py`.
+
 ## Identical minis
 
 Several creatures can share one tile (all goblins, same-colour dragons of one age...), so they print as
