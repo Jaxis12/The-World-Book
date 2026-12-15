@@ -85,6 +85,9 @@ The owner can also draw the queue with ComfyUI on their own graphics card (`LOCA
 inbox, the rest in `art/candidates/<slug>/`, and runs the inbox step itself. `wb.py pick <slug> <n>` swaps
 in another try. It starts ComfyUI by itself once `wb.py genconfig --comfyui-dir <folder>` has been run
 (`PC-SETUP.md` does that). Don't install or download models unless the owner asks.
+`overnight.bat` runs it in chunks of 25 (`--chunk 25`); the owner rates finished chunks on the review page
+(`review.bat`, see `LOCAL-GENERATION.md`), which approves, sends back and pushes by itself. Don't publish
+chunks or approve minis for the owner.
 
 ## When the owner has reviewed
 

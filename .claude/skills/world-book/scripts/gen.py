@@ -331,6 +331,9 @@ def cmd_generate(a):
     print(f"ComfyUI at {comfy.url}; profile {prof_name}: {ckpt}" + (f" + {lora}" if lora else "")
           + f"; {n} candidates per creature")
 
+    if a.chunk:
+        from chunks import run_chunks
+        return run_chunks(a, comfy, prof, prof_name, ckpt, lora, n)
     queue = write_queue()
     by_slug = {c["slug"]: c for c in creatures()}
     if a.only:
@@ -366,7 +369,8 @@ def cmd_generate(a):
     cmd_inbox(None)
 
 
-def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, per_image):
+def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, per_image,
+         defer_inbox=False, on_done=None, label=""):
     from artqueue import feedback
     fixes = feedback()        # the owner's notes from rejected tries go into the next prompt
     done = 0
@@ -404,14 +408,14 @@ def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, pe
                 "seed": base_seed, "redraw_from_tile": bool(init), "picked": best[0],
                 "candidates": {str(k): {kk: v for kk, v in s.items()} for k, _, s in results}}
         (d / "picked.json").write_text(json.dumps(meta, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
-        shutil.copy(best[1], INBOX / f"{c['slug']}.png")
-        (INBOX / f"{c['slug']}.meta.json").write_text(json.dumps(
-            {"kind": "local", "credit": prof["credit"] + (" (redrawn from the Dungeon Crawl Stone Soup tile, CC0)"
-                                                          if init else ""), "candidate": best[0]}))
+        if not defer_inbox:
+            stage_inbox(c["slug"])
         done += 1
+        if on_done:
+            on_done(c["slug"])
         avg = sum(per_image) / len(per_image)
         left = (len(todo) - idx) * n * avg
-        line = (f"[{idx}/{len(todo)}] {c['name']}: picked {best[0]} of {len(results)}"
+        line = (f"{label}[{idx}/{len(todo)}] {c['name']}: picked {best[0]} of {len(results)}"
                 + (f" ({'; '.join(best[2]['problems'])})" if best[2]["problems"] else "")
                 + f"  ~{avg:.0f}s/image, about {left / 3600:.1f} h left")
         print(line)
@@ -438,18 +442,28 @@ def cmd_pick(a):
                 (ART.parent / t["source"][key]).unlink(missing_ok=True)
         pend.unlink()
         (PENDING / f"{a.slug}.png").unlink(missing_ok=True)
-    INBOX.mkdir(parents=True, exist_ok=True)
-    shutil.copy(src, INBOX / f"{a.slug}.png")
+    if meta_p.exists():
+        meta["picked"] = a.n
+        meta_p.write_text(json.dumps(meta, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
+    stage_inbox(a.slug, a.n)
+    if not getattr(a, "no_convert", False):
+        cmd_inbox(None)
+
+
+def stage_inbox(slug, n=None):
+    """Copy candidate n (default: the picked one) of a generated creature into the inbox."""
+    d = CANDIDATES / slug
+    meta_p = d / "picked.json"
+    meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    n = n or meta.get("picked") or 1
     cfg = load_config()
     prof = cfg["profiles"].get(meta.get("profile", cfg["profile"]), {})
-    (INBOX / f"{a.slug}.meta.json").write_text(json.dumps(
+    INBOX.mkdir(parents=True, exist_ok=True)
+    shutil.copy(d / f"{n}.png", INBOX / f"{slug}.png")
+    (INBOX / f"{slug}.meta.json").write_text(json.dumps(
         {"kind": "local", "credit": prof.get("credit", "Generated locally")
          + (" (redrawn from the Dungeon Crawl Stone Soup tile, CC0)" if meta.get("redraw_from_tile") else ""),
-         "candidate": a.n}))
-    meta["picked"] = a.n
-    if meta_p.exists():
-        meta_p.write_text(json.dumps(meta, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
-    cmd_inbox(None)
+         "candidate": n}))
 
 
 def cmd_genconfig(a):
@@ -496,6 +510,9 @@ def add_commands(sub):
     p.add_argument("--seed", type=int)
     p.add_argument("--url", help="ComfyUI address, e.g. http://127.0.0.1:8188")
     p.add_argument("--redo", action="store_true", help="generate again even if already done")
+    p.add_argument("--chunk", type=int, metavar="N",
+                   help="work in chunks of N creatures: each finished chunk is converted and shows up on the "
+                        "review page (wb.py review) while the next one is drawn")
     p.set_defaults(fn=cmd_generate)
     p = sub.add_parser("pick", help="use a different candidate for a pending mini")
     p.add_argument("slug"); p.add_argument("n", type=int)

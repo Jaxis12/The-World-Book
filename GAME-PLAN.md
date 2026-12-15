@@ -27,20 +27,24 @@ Where the project stands and what happens next. Personal, non-commercial use.
 - **Local generation:** `wb.py generate` draws the queue with ComfyUI on the owner's RTX 5070 Ti
   (FLUX.1-dev + a pixel-art LoRA, or SDXL), 4 tries per creature, ready for review; `overnight.bat` runs
   it in one click.
+- **PC set up and first minis** (2026-12-14): ComfyUI, Flux and SDXL on the PC; descriptions researched for
+  the whole queue; 12 locally drawn minis on the site (baboon, badger, cat, crab, deer, eagle, goat, hawk,
+  homunculus, lemure, octopus, owl).
+- **Chunks and the review page:** the run draws 25 creatures at a time; each finished chunk opens on the
+  review page (`review.bat`): 1 to 4 keeps a try, R asks for a redraw with a note, hover to compare with
+  the original drawing; publishing a fully rated chunk pushes it to the site. Redraws join the end of the
+  next chunk. Chunks still being drawn can't be opened.
 
 ## Next, in order
 
 | # | What | Who | Notes |
 |---|---|---|---|
 | 1 | Open one 3MF in Bambu Studio | Owner | Goblin, Bone theme: front and back on the plate, colours in slots 1 to 4, changes at 2, 3 and 4 mm |
-| 2 | Set up local generation | Claude Code on the PC | Say: "Read PC-SETUP.md in this repo and set everything up." About an hour, ~25 GB of downloads |
-| 3 | Test run of 3 creatures | Claude Code | Part of step 2; reports seconds per image and the estimate for the whole queue |
-| 4 | Research descriptions | Claude Code | "Research every creature in the art queue that has no description yet. Don't generate images." Then push |
-| 5 | Overnight run | Owner | Double-click `overnight.bat`; about 8 to 9 hours; re-run to resume |
-| 6 | Review | Owner (+ Claude Code) | `art/review/PENDING.md`; approve, pick another try, or reject with a note; then push |
-| 7 | Test print and glue-up | Owner | Colour changes, 0.8 mm pixels, halves lining up, bar and pole strength |
-| 8 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
-| 9 | Repeat 5 and 6 | Owner | Rejected creatures get drawn again on each run until the queue is empty |
+| 2 | Draw the queue | Owner | `overnight.bat`: chunks of 25, about 40 minutes each, ~7 hours in all; re-run to resume |
+| 3 | Review chunk by chunk | Owner | `review.bat`; rate every creature in a chunk, then Publish; redraws come back in the next chunk |
+| 4 | Test print and glue-up | Owner | Colour changes, 0.8 mm pixels, halves lining up, bar and pole strength |
+| 5 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
+| 6 | Repeat 2 and 3 | Owner | Until the queue is empty |
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).

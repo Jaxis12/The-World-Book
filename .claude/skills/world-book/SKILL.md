@@ -127,6 +127,21 @@ tries; `wb.py pick <slug> <n>` swaps one in. Settings: `art/generator.json`. Use
 changes settings (`--comfyui-dir` lets generate start ComfyUI itself; it also keeps Windows awake).
 The project plan is `GAME-PLAN.md`: keep it current. Test: `python3 tests/test_generate.py` (fake ComfyUI).
 
+**Chunks and the review page (how the owner reviews, since 2026-12-14).** `overnight.bat` runs
+`wb.py generate --chunk 25` (`scripts/chunks.py`): 25 creatures at a time, 4 tries each. A chunk being drawn
+writes only `art/candidates/`; when all of it is drawn, its picks are copied to the inbox and converted
+(`art/pending/`) and it becomes *ready*. After that the generator never touches it again. The owner rates
+ready chunks on the review page (`review.bat` = `wb.py review`, `scripts/review.py` + `review_page.html`,
+127.0.0.1:8790, this PC only): keys 1-4 keep a try, R asks for a redraw with a note (into
+`art/feedback.json`, then into the local prompt via `gen.diffusion_prompt(fixes=...)`), hovering a try shows
+it big next to the original image. Publish works only once every creature in the chunk is rated: it swaps
+in the chosen tries, approves, rejects the redraws, adds them to `art/chunks/redraws.json` (they're added
+at the end of the chunk being drawn, or the next one), commits only those files and pushes. The
+generator's convert step and publishing both hold `chunks.art_lock()` (an OS file lock in
+`art/chunks/.lock`). Chunk state is `art/chunks/chunk-NNN.json` (gitignored); a stopped run carries on
+with its unfinished chunk. `wb.py review --demo` shows the page on old tries and saves nothing.
+Test: `python3 tests/test_chunks.py`. Never publish or approve for the owner.
+
 The inbox conversion re-reads an image to fill the creature's target box (at most `GEN_WIDTH` wide,
 about `GEN_HEIGHT` tall, keeping its proportions) when the image's own pixel grid gives art that's too
 wide, more than 20% too tall, much too small or uncertain (`artqueue._convert`). When `generate` picks

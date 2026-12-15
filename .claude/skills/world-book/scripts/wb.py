@@ -402,8 +402,10 @@ def main():
     p = sub.add_parser("status"); p.add_argument("--missing", action="store_true"); p.set_defaults(fn=cmd_status)
     import artqueue
     import gen
+    import review
     artqueue.add_commands(sub)
     gen.add_commands(sub)
+    review.add_commands(sub)
     a = ap.parse_args()
     a.fn(a)
 

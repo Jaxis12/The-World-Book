@@ -67,13 +67,28 @@ their name only.
 Double-click **`overnight.bat`** in the repo folder. It pulls the latest repo, starts ComfyUI if it isn't
 running (once its folder is saved with `wb.py genconfig --comfyui-dir <folder>`; Claude Code does this during
 setup), keeps the PC from sleeping while it works (the screen may still turn off), and draws the whole
-queue: about 270 creatures, 4 tries each, roughly 8 to 9 hours with Flux. If it stops for any reason,
-run it again: it skips creatures already done. A log is written to `art/candidates/run-log.txt`.
+queue in chunks of 25 creatures, 4 tries each (about 40 minutes a chunk with Flux; the whole queue is
+roughly 7 hours). Each chunk can be reviewed as soon as it's finished, while the next one is drawn. If it
+stops for any reason, run it again: it carries on where it stopped. A log is written to
+`art/candidates/run-log.txt`.
 
-The same from a terminal: `python .claude/skills/world-book/scripts/wb.py generate`
+The same from a terminal: `python .claude/skills/world-book/scripts/wb.py generate --chunk 25`
 (add `--profile sdxl` for the faster model, `--limit 20` for a shorter run).
 
-## 6. In the morning: review
+## 6. Review in the browser
+
+Double-click **`review.bat`**. A page opens (on this PC only) with the oldest finished chunk:
+
+- **1 to 4** (or the Keep buttons) keeps that try; **R** asks for a redraw: type what's wrong and press Enter.
+  The note goes into that creature's next prompt, and it's drawn again at the end of the next chunk.
+- **Hover** a try to see it big next to the original drawing. Arrow keys move between creatures.
+- Choices are saved as you go, so you can close the page and come back.
+- **Publish chunk** works once every creature in it is rated: it puts the kept minis on the website
+  (commit and push; the site updates a minute or two later).
+
+Chunks that are still being drawn can't be opened, so nothing can change under you.
+
+## 7. Or review by telling Claude Code
 
 Open `art/review/PENDING.md`, then tell Claude Code what you think, for example:
 *"Approve all except the troll and the mimic. Mimic: use try 3. Troll: needs longer arms."* That runs:

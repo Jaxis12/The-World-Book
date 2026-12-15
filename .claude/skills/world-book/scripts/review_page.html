@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Book review</title>
+<style>
+:root{--bg:#f5f2ec;--panel:#fffdf9;--ink:#1d1b18;--soft:#6d665c;--rule:#ddd5c8;--acc:#7b2d1e;--ok:#2f6b3a;--warn:#a2601a;--tile:#ebe5da}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:600}
+.badge{background:#ffd76a;color:#3a2a00;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.03em}
+header select{font:inherit;padding:3px 6px;border-radius:4px;border:0}
+.progress{margin-left:auto;font-size:14px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--rule);background:var(--panel);padding:6px 12px}
+button.primary{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 48px)}
+aside{border-right:1px solid var(--rule);padding:10px 0;background:var(--panel);overflow-y:auto;max-height:calc(100vh - 48px);position:sticky;top:48px}
+aside a{display:flex;justify-content:space-between;gap:6px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:14px;border-left:3px solid transparent}
+aside a.cur{background:var(--tile);border-left-color:var(--acc);font-weight:600}
+aside .st{font-size:12px;color:var(--soft);white-space:nowrap}
+aside .st.keep{color:var(--ok)} aside .st.redo{color:var(--warn)}
+main{padding:18px 26px 60px}
+.head h2{margin:0;font-size:26px}
+.meta{color:var(--soft);font-size:14px;margin:2px 0 8px}
+.desc{max-width:80ch;font-size:14px;margin:0 0 16px;color:#3b362f}
+.tries{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.tile{width:214px;background:var(--panel);border:2px solid var(--rule);border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.tile.chosen{border-color:var(--ok);box-shadow:0 0 0 3px #2f6b3a33}
+.tile .key{position:absolute;top:6px;left:8px;font-weight:700;font-size:18px;color:var(--soft)}
+.tile .auto{position:absolute;top:8px;right:8px;font-size:11px;color:var(--soft)}
+.stage{width:190px;height:190px;background:var(--tile);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.info{font-size:12px;color:var(--soft);text-align:center;min-height:2.6em}
+.info .prob{color:var(--warn)}
+.tile button{width:100%}
+.tile.redraw .stage{cursor:default;flex-direction:column;gap:6px;color:var(--soft);font-size:14px;text-align:center;padding:10px}
+.tile.redraw.chosen{border-color:var(--warn);box-shadow:0 0 0 3px #a2601a33}
+textarea{width:100%;font:inherit;font-size:14px;min-height:96px;border-radius:6px;border:1px solid var(--rule);padding:6px}
+.redraw-note{font-size:13px;color:var(--warn);max-width:180px;overflow-wrap:anywhere}
+#inspect{position:fixed;z-index:20;top:60px;right:20px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 40px #0003;padding:14px;display:none;gap:16px;pointer-events:none}
+#inspect.on{display:flex}
+#inspect figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+#inspect figcaption{font-size:13px;color:var(--soft)}
+#inspect .big{width:min(42vw,520px);height:min(42vw,520px);background:var(--tile);border-radius:8px;display:flex;align-items:center;justify-content:center}
+#inspect img{width:min(42vw,520px);height:min(42vw,520px);object-fit:contain;border-radius:8px;background:#f0f}
+.keys{margin-top:22px;font-size:13px;color:var(--soft)}
+kbd{background:var(--panel);border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px}
+#done{max-width:760px}
+#done h2{margin-top:0}
+#done li{margin:.25em 0}
+.msg{background:#fff3cd;border:1px solid #e6cf7a;padding:10px 12px;border-radius:8px;margin:12px 0}
+.err{background:#fde2e0;border-color:#e3a39c}
+</style>
+</head>
+<body>
+<header>
+  <h1>World Book · review</h1>
+  <span class="badge" id="demo" hidden>DEMO · nothing is saved or pushed</span>
+  <select id="chunk" aria-label="Chunk"></select>
+  <span class="progress" id="progress"></span>
+  <button class="primary" id="publish" disabled>Publish chunk</button>
+</header>
+<div class="wrap">
+  <aside id="list" aria-label="Creatures in this chunk"></aside>
+  <main id="main"></main>
+</div>
+<div id="inspect" aria-hidden="true">
+  <figure><div class="big" id="bigMini"></div><figcaption id="bigCap"></figcaption></figure>
+  <figure><img id="bigImg" alt=""><figcaption>Original drawing</figcaption></figure>
+</div>
+<script>
+let S = null, chunk = null, idx = 0, editing = false, busy = false;   // busy: a choice is being saved
+const $ = s => document.querySelector(s);
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function drawMini(rows, box) {
+  const c = document.createElement('canvas');
+  if (!rows) { c.width = c.height = 1; return c; }
+  const h = rows.length, w = Math.max(...rows.map(r => r.length));
+  const s = Math.max(1, Math.floor(box / Math.max(w, h, 1)));
+  c.width = w * s; c.height = h * s;
+  const g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => {
+    const col = S.palette[ch]; if (!col) return;
+    g.fillStyle = col; g.fillRect(x * s, y * s, s, s);
+  }));
+  return c;
+}
+const dec = slug => chunk.decisions[slug];
+function status(slug) {
+  const d = dec(slug);
+  if (!d) return ['', '·'];
+  return d.choice === 'redraw' ? ['redo', 'redraw'] : ['keep', 'try ' + d.choice];
+}
+function renderList() {
+  const L = $('#list'); L.innerHTML = '';
+  chunk.creatures.forEach((c, i) => {
+    const a = document.createElement('a'); a.href = '#'; a.className = i === idx ? 'cur' : '';
+    const [cls, txt] = status(c.slug);
+    a.innerHTML = `<span>${c.name}</span><span class="st ${cls}">${txt}</span>`;
+    a.onclick = e => { e.preventDefault(); idx = i; render(); };
+    L.appendChild(a);
+  });
+  const n = chunk.creatures.filter(c => dec(c.slug)).length;
+  $('#progress').textContent = `${n} of ${chunk.creatures.length} rated`;
+  $('#publish').disabled = chunk.status !== 'ready' || n < chunk.creatures.length;
+}
+function render() {
+  editing = false;
+  renderList();
+  const M = $('#main');
+  if (chunk.status !== 'ready') { M.innerHTML = waitingHtml(); return; }
+  const c = chunk.creatures[idx], d = dec(c.slug);
+  M.innerHTML = `<div class="head"><h2>${c.name}</h2>
+    <div class="meta">${c.size} ${c.type}${c.cr ? ', CR ' + c.cr : ''} · ${c.kind === 'redraw' ? 'redraw of an enlarged tile' : 'new'} · aim about ${c.aim.h} px tall, up to ${c.aim.w} wide</div>
+    ${c.description ? `<p class="desc">${c.description}</p>` : ''}</div><div class="tries" id="tries"></div>
+    <div class="keys"><kbd>1</kbd>–<kbd>4</kbd> keep that try · <kbd>R</kbd> redraw · <kbd>←</kbd> <kbd>→</kbd> previous / next · hover a try to inspect it</div>`;
+  const T = $('#tries');
+  c.tries.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'tile' + (d && d.choice === t.n ? ' chosen' : '');
+    const info = t.ok ? `${t.w}×${t.h} px${t.black != null ? ' · ' + Math.round(t.black * 100) + '% black' : ''}` +
+      (t.problems && t.problems.length ? `<br><span class="prob">⚠ ${t.problems.join('; ')}</span>` : '') : '<span class="prob">could not convert</span>';
+    el.innerHTML = `<span class="key">${t.n}</span>${c.auto_pick === t.n ? '<span class="auto">generator\'s pick</span>' : ''}
+      <div class="stage"></div><div class="info">${info}</div><button ${t.ok ? '' : 'disabled'}>Keep try ${t.n}</button>`;
+    el.querySelector('.stage').appendChild(drawMini(t.rows, 180));
+    el.querySelector('.stage').addEventListener('mouseenter', ev => inspect(c, t, ev.currentTarget));
+    el.querySelector('.stage').addEventListener('mouseleave', hideInspect);
+    el.querySelector('button').onclick = () => choose(t.n);
+    T.appendChild(el);
+  });
+  const r = document.createElement('div');
+  r.className = 'tile redraw' + (d && d.choice === 'redraw' ? ' chosen' : '');
+  r.innerHTML = `<span class="key">R</span><div class="stage">${d && d.choice === 'redraw'
+      ? `<span class="redraw-note">“${esc(d.note)}”</span>` : 'None of these.<br>Say what to fix and it gets drawn again.'}</div>
+    <div class="info"></div><button>Redraw…</button>`;
+  r.querySelector('button').onclick = openRedraw;
+  T.appendChild(r);
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch])); }
+function inspect(c, t, stage) {
+  if (busy) return;
+  const B = $('#bigMini'); B.innerHTML = ''; B.appendChild(drawMini(t.rows, Math.min(innerWidth * 0.42, 520)));
+  $('#bigCap').textContent = `Try ${t.n} as a mini (${t.w}×${t.h} px)`;
+  $('#bigImg').src = t.img;
+  const P = $('#inspect'), r = stage.getBoundingClientRect();
+  const leftHalf = r.left + r.width / 2 < innerWidth / 2;      // open on the other side of the hovered try
+  P.style.left = leftHalf ? 'auto' : '20px';
+  P.style.right = leftHalf ? '20px' : 'auto';
+  P.classList.add('on');
+}
+function hideInspect() { $('#inspect').classList.remove('on'); }
+async function choose(choice, note) {
+  if (busy) return;
+  const c = chunk.creatures[idx];
+  busy = true;
+  try {
+    const j = await api('/api/decide', {chunk: chunk.id, slug: c.slug, choice, note});
+    chunk.decisions = j.decisions;
+  } catch (e) { alert(e.message); return; }
+  finally { busy = false; }
+  hideInspect();
+  const next = chunk.creatures.findIndex((x, i) => i > idx && !dec(x.slug));
+  const first = chunk.creatures.findIndex(x => !dec(x.slug));
+  if (next >= 0) idx = next; else if (first >= 0) idx = first;
+  render();
+  if (first < 0) showDone();
+}
+function openRedraw() {
+  const c = chunk.creatures[idx], d = dec(c.slug);
+  const tile = document.querySelector('.tile.redraw');
+  editing = true;
+  tile.querySelector('.stage').innerHTML = `<textarea id="note" placeholder="What's wrong or what should change? e.g. too long, looks like a bass; make it short and round"></textarea>`;
+  tile.querySelector('.info').textContent = 'Enter to save · Shift+Enter new line · Esc cancel';
+  const ta = $('#note'); ta.value = d && d.choice === 'redraw' ? d.note : ''; ta.focus();
+  tile.querySelector('button').textContent = 'Save redraw note';
+  tile.querySelector('button').onclick = saveRedraw;
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveRedraw(); }
+    if (e.key === 'Escape') { e.preventDefault(); render(); }
+  });
+}
+function saveRedraw() {
+  const note = $('#note').value.trim();
+  if (!note) { $('#note').placeholder = 'Please say what to fix, so the next try is different.'; $('#note').focus(); return; }
+  choose('redraw', note);
+}
+function showDone() {
+  const keep = chunk.creatures.filter(c => dec(c.slug).choice !== 'redraw');
+  const redo = chunk.creatures.filter(c => dec(c.slug).choice === 'redraw');
+  $('#main').insertAdjacentHTML('afterbegin', `<div class="msg" id="donebox"><strong>All ${chunk.creatures.length} rated.</strong>
+    Keeping ${keep.length}, redrawing ${redo.length}. Check anything in the list on the left, then press <strong>Publish chunk</strong>.</div>`);
+}
+async function publish() {
+  try {
+    $('#publish').disabled = true; $('#publish').textContent = 'Publishing…';
+    const j = await api('/api/publish', {chunk: chunk.id});
+    chunk.status = 'published'; showingResult = true;
+    $('#publish').textContent = 'Publish chunk';
+    renderList(); fillChunks();
+    const next = S.chunks.find(c => c.status === 'ready' && c.id !== chunk.id);
+    $('#main').innerHTML = `<div id="done"><h2>${j.demo ? 'Demo finished' : chunk.label + ' published'}</h2>
+      ${j.message ? `<div class="msg">${esc(j.message)}</div>` : ''}
+      ${j.error ? `<div class="msg err">${esc(j.error)}</div>` : ''}
+      ${next ? `<p><button class="primary" onclick="openChunk('${next.id}')">Go to ${esc(next.label)}</button></p>`
+             : (j.demo ? '' : '<p>The next chunk shows up here as soon as it is drawn.</p>')}
+      <p><strong>Kept (${j.kept.length})</strong></p><ul>${j.kept.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
+      <p><strong>Redraw (${j.redraw.length})</strong></p><ul>${j.redraw.map(k => `<li>${esc(k)}</li>`).join('') || '<li>none</li>'}</ul></div>`;
+  } catch (e) {
+    $('#publish').textContent = 'Publish chunk'; renderList();
+    $('#main').insertAdjacentHTML('afterbegin', `<div class="msg err">${esc(e.message)}</div>`);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (editing || busy || !chunk || chunk.status !== 'ready' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const c = chunk.creatures[idx];
+  if (/^[1-9]$/.test(e.key)) { const t = c.tries.find(t => t.n === +e.key); if (t && t.ok) choose(t.n); }
+  else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); openRedraw(); }
+  else if (e.key === 'ArrowRight') { idx = Math.min(idx + 1, chunk.creatures.length - 1); render(); }
+  else if (e.key === 'ArrowLeft') { idx = Math.max(idx - 1, 0); render(); }
+});
+$('#publish').onclick = publish;
+$('#chunk').onchange = () => openChunk($('#chunk').value);
+function chunkLabel(c) {
+  if (c.status === 'drawing') return `${c.label} (drawing ${c.drawn} of ${c.total})`;
+  if (c.status === 'published') return `${c.label} (published${c.pushed === false ? ', not pushed' : ''})`;
+  return `${c.label} (${c.creatures.length} to rate)`;
+}
+function fillChunks() {
+  $('#chunk').innerHTML = S.chunks.map(c => `<option value="${c.id}">${esc(chunkLabel(c))}</option>`).join('')
+    || '<option>no chunks yet</option>';
+  if (chunk) $('#chunk').value = chunk.id;
+}
+function openChunk(id) { showingResult = false; chunk = S.chunks.find(c => c.id === id); const f = chunk.creatures.findIndex(c => !chunk.decisions[c.slug]); idx = f >= 0 ? f : 0; fillChunks(); render(); }
+function waitingHtml() {
+  const drawing = S.chunks.find(c => c.status === 'drawing');
+  const ready = S.chunks.filter(c => c.status === 'ready');
+  let h = '<div id="done">';
+  if (chunk && chunk.status === 'published') h += `<h2>${esc(chunk.label)} is published</h2>`;
+  else if (chunk && chunk.status === 'drawing') h += `<h2>${esc(chunk.label)} is still being drawn</h2><p>It can be rated once all of it is drawn and converted.</p>`;
+  else h += '<h2>Nothing to rate yet</h2>';
+  if (ready.length) h += '<p>' + ready.map(c => `<button class="primary" onclick="openChunk('${c.id}')">Rate ${esc(c.label)}</button>`).join(' ') + '</p>';
+  if (drawing) h += `<p>Being drawn now: ${esc(drawing.label)}, ${drawing.drawn} of ${drawing.total} done. It appears here when finished (this page checks every 30 seconds).</p>`;
+  else if (!ready.length) h += '<p>No chunk is being drawn. Start the run with overnight.bat.</p>';
+  return h + '</div>';
+}
+let knownReady = new Set(), showingResult = false;
+async function refresh() {          // new chunks appear; the one you're rating is left alone
+  if (S.demo || busy || editing) return;
+  let fresh;
+  try { fresh = await api('/api/state'); } catch (e) { return; }
+  const cur = chunk && chunk.id;
+  S.chunks = fresh.chunks.map(c => c.id === cur && chunk.status === 'ready' && c.status === 'ready' ? chunk : c);
+  if (cur) chunk = S.chunks.find(c => c.id === cur) || chunk;
+  const newly = S.chunks.find(c => c.status === 'ready' && !knownReady.has(c.id));
+  S.chunks.filter(c => c.status === 'ready').forEach(c => knownReady.add(c.id));
+  fillChunks();
+  if (!chunk || chunk.status !== 'ready') {
+    if (newly) openChunk(newly.id);
+    else if (!showingResult) $('#main').innerHTML = waitingHtml();
+  }
+}
+(async () => {
+  S = await api('/api/state');
+  $('#demo').hidden = !S.demo;
+  chunk = S.chunks.find(c => c.status === 'ready') || S.chunks.find(c => c.status === 'drawing') || S.chunks[S.chunks.length - 1] || null;
+  fillChunks();
+  if (chunk) {
+    const first = chunk.creatures.findIndex(c => !chunk.decisions[c.slug]);
+    idx = first >= 0 ? first : 0;
+    render();
+  } else { $('#main').innerHTML = waitingHtml(); }
+  S.chunks.filter(c => c.status === 'ready').forEach(c => knownReady.add(c.id));
+  setInterval(refresh, 30000);
+})();
+</script>
+</body>
+</html>
