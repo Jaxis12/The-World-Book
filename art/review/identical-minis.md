@@ -32,6 +32,7 @@ These creatures print as exactly the same mini (shown on their pages too). Give 
 - Shrieker · Shrieker Fungus
 - Spider · Swarm of Spiders
 - Werewolf, Wolf Form · Wolf
+- Will-o'-Wisp · Will-o’-Wisp
 - Young Blue Dragon · Young Bronze Dragon
 - Young Brass Dragon · Young Gold Dragon · Young Red Dragon
 - Young Copper Dragon · Young Silver Dragon
