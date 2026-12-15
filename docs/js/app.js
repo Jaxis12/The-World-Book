@@ -2,6 +2,7 @@
 // #/m/<slug>, which is what goes on its NFC tag.
 import { statBlock, esc, crText } from './statblock.js';
 import * as T from './themes.js';
+import { playersRoute } from './players.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -50,7 +51,7 @@ async function route() {
   if (a === 'm' && DB.bySlug[b]) return c === 'print' ? printView(DB.bySlug[b]) : creatureView(DB.bySlug[b]);
   if (a === 'themes') return themesView();
   if (a === 'settings') return settingsView();
-  if (a === 'players') return playersView();
+  if (a === 'players') return playersRoute(parts.slice(1), { view, setTitle, thumb, DB });
   if (a === 'credits') return creditsView();
   notFound();
 }
@@ -84,7 +85,7 @@ function home() {
       <a class="tile" href="#/monsters"><strong>Monsters</strong><span>${monsters.length} creatures</span></a>
       <a class="tile" href="#/npcs"><strong>NPCs</strong><span>${npcs.length} people</span></a>
       <a class="tile" href="#/themes"><strong>Themes</strong><span>${T.themes().length} colour sets</span></a>
-      <a class="tile muted" href="#/players"><strong>Players</strong><span>coming later</span></a>
+      <a class="tile" href="#/players"><strong>Players</strong><span>make a character</span></a>
     </div>
     <p class="note">${withArt} of ${DB.list.length} creatures have mini art so far.</p>
     <h2>How the minis print</h2>
@@ -499,11 +500,6 @@ function settingsView() {
   set(T.outline());
 }
 
-function playersView() {
-  setTitle('Players');
-  view.innerHTML = `<section class="page"><h1>Players</h1><p class="lede small">Nothing here yet. Player characters will get their own section once the table has players.</p></section>`;
-}
-
 function creditsView() {
   setTitle('Credits');
   const n51 = DB.list.filter(c => c.srd === '5.1').length;
@@ -513,10 +509,16 @@ function creditsView() {
     <p>This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
     <p>${n51} creatures that are not in SRD 5.2 come from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>. Each stat block says which SRD it comes from.</p>
     <p>Stat blocks were converted from the open <a href="https://github.com/5e-bits/5e-database" target="_blank" rel="noopener">5e-database</a> (MIT License) and reformatted for this book.</p>
+    <h2>Character builder</h2>
+    <p>Classes, species, feats, spells, equipment, 12 subclasses and 4 backgrounds are from SRD 5.2, credited above. The text was taken from the 5e-database and from <a href="https://github.com/open5e/open5e-api" target="_blank" rel="noopener">Open5e</a>. Short descriptions were written for this book, and older features were moved to the levels the 2024 rules use.</p>
+    <p>Backgrounds marked Level Up: this work includes material taken from the A5E System Reference Document (A5ESRD) by EN Publishing and available at <a href="https://a5esrd.com" target="_blank" rel="noopener">A5ESRD.com</a>, based on Level Up: Advanced 5th Edition, available at <a href="https://www.levelup5e.com" target="_blank" rel="noopener">www.levelup5e.com</a>. The A5ESRD is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+    <p>Subclasses and backgrounds marked Tome of Heroes, Tal'Dorei Campaign Setting or Open5e are Open Game Content, used under the Open Game License 1.0a. This site isn't affiliated with or endorsed by their publishers.</p>
+    <details><summary>Open Game License 1.0a and copyright notices</summary><div class="ogl" id="ogl">Loading…</div></details>
     <h2>Mini art</h2>
     <p>Most mini art is adapted from the <a href="https://github.com/crawl/tiles" target="_blank" rel="noopener">Dungeon Crawl Stone Soup tiles</a>, from the CC0 (public domain) release, recoloured and reduced to an outline plus three tones. Thank you to the Crawl tile artists. Other art is original to this book; each creature's page says where its art came from.</p>
     <p class="hint">The World Book is an unofficial fan project and is not affiliated with or endorsed by Wizards of the Coast.</p>
   </section>`;
+  fetch('data/players.json').then(r => r.json()).then(d => { $('#ogl').textContent = d.ogl; }).catch(() => { $('#ogl').textContent = 'Could not load the license text. See https://open5e.com/legal'; });
 }
 
 window.addEventListener('hashchange', route);

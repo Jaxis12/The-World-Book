@@ -199,7 +199,11 @@ never rename a slug.
 - The 3MF holds one object per half, one part per colour, parts set to extruders 1–4 via
   `Metadata/model_settings.config` (Bambu Studio's format, checked against its loader source).
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
-- Players section is a placeholder and the DM combat tracker is a future idea: don't build them unless asked.
+- The DM combat tracker is a future idea: don't build it unless asked.
+- Players is the character builder. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
+  and mini page, `players.js` storage and private content packs. `node tests/test_rules.mjs` checks it. The data comes from
+  `build_players.py <5e-database clone> <open5e-api clone>` with the tables in `players_tables.py`: don't edit `players.json` or
+  `spells.json` by hand, and only add openly licensed text, because the site is public.
 
 ## Checks before pushing
 
