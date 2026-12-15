@@ -1,0 +1,84 @@
+{
+ "slug": "gargoyle",
+ "name": "Gargoyle",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\gargoyle_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 30,
+ "h": 31,
+ "front": [
+  "..........OO..................",
+  ".........OMMO.............OOO.",
+  "........OOMO...........OOOMMMO",
+  ".......OMMMO.........OOMDMMOO.",
+  ".......ODMO........OOMDMMOO...",
+  "......OMMMO.......OMDMMMMO....",
+  "......ODMDO......OMMMMMMO.....",
+  ".....OMMDMO.....OMMMMDDO......",
+  ".....OMMMMO....OMDDMMMMO......",
+  ".....ODDMMO....OMDMMMMMO......",
+  "...O.OMDDDO....OMDDMMMMO......",
+  "..OLOOMDDMO....OMMMMMMMMO.....",
+  "..OLO.ODLMOOOO.ODDDMMOOO......",
+  ".OMMO.OMDLLLLLOMDMMDMO........",
+  ".OMMOOLLLMLLLLLMDDMOO.........",
+  ".OMMMLLLMMLLLLMDMMDO..........",
+  "..OMLLLLMMLLLLDDMDO...........",
+  "...OLLLLLLDLDLLLDDO...........",
+  "...OLLLDLLDDDLLLDDDOO.........",
+  "...OLLDLLDDDLLLLDDDLLO........",
+  "..OLLLLDLDDDDLLLDDDLLLO.......",
+  "..OLDDMDOODDDDLDDDDLLLO.......",
+  ".OLDDDLOLDDDDDLLDDDLLDO...OO..",
+  ".OLDOOOLLLDDDDLLLDDLDO..OOMMO.",
+  ".OLDOOLLLDDDDDOLLDDDDLOOLDDDDO",
+  ".OLO.OLLDDDDDOOLLOODDDLLOOOOO.",
+  "ODDO..ODOOOOO.OLDOODOOOO......",
+  "OLO....O......OLDODDO.........",
+  ".O..........OOLLOODDO.........",
+  "...........OLLLLO.OO..........",
+  "............OOOO.............."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 4 px of tiny detached specks",
+   "fitted to 30x31 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 117x128)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 30,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 162,
+   "L": 114,
+   "M": 101,
+   "D": 124
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\gargoyle.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #9D0478 everywhere; removed a 26236 px cast shadow in darker #9D0478",
+   "cell_px": 17.379,
+   "phase": [
+    297,
+    235
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    28,
+    31
+   ]
+  }
+ }
+}

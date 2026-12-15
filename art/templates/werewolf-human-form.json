@@ -1,0 +1,88 @@
+{
+ "slug": "werewolf-human-form",
+ "name": "Werewolf, Human Form",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\werewolf-human-form_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 26,
+ "h": 33,
+ "front": [
+  "........OO................",
+  ".......ODDOOOO............",
+  "......ODDDDDDDO...........",
+  "......ODDMLDDDO...........",
+  "......ODLLDLLDO...........",
+  "......OLLLLLLDO...........",
+  "......OOLLLDDDO...........",
+  ".....ODDDDMDDDDOO.........",
+  ".....OMODDDDDLLLLO........",
+  "....OMLLDDDOOLLLMO........",
+  "....OMMLLLMLLLMMMO........",
+  "....OMMMMLLLMMMMMMO.......",
+  "...OMMMMMMMMMMOMMMO.......",
+  "..OMMDOMMMMMMOOOMMMO...OO.",
+  "..OMMO.OMMMMMMO.OMMO..OO..",
+  ".OMMO..OMMMMMMO.OMMO..ODO.",
+  ".OMMO..OMMMMMMO..OMO..OOO.",
+  ".OLLO..OMDDOMMO..OMMO.OOOO",
+  "OLLLO..OMDDMMMMO.OMO..OMOO",
+  ".OOOOOOMMMMMMMMDOLLMOOMOOO",
+  ".......OMMODMMMMMMLLMMOOOO",
+  ".....OOMMMODMMMMDLLODOOOO.",
+  ".....OMMMDOODMMMMOOOOOOOO.",
+  "....OMMMODOODDMMMMOOOOOO..",
+  "...OMMMMDOOOODMMMMMOOO....",
+  "..OOMMMDOOOOOOOMMMO.......",
+  "....OOMDOO..OODMMO........",
+  "......ODDO...ODMO.........",
+  "......ODOO...OOOO.........",
+  ".......OOO...OOO..........",
+  "......ODDO...OOOO.........",
+  ".....OOOOO...OOODO........",
+  "................OO........"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "54 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 26x33 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 151x175)"
+  ],
+  "outline": "recognised built-in outline (92% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 194,
+   "L": 43,
+   "M": 146,
+   "D": 65
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\werewolf-human-form.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B2005C everywhere; removed a 1096 px cast shadow in darker #B2005C",
+   "cell_px": 27.25,
+   "phase": [
+    139,
+    68
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    28,
+    33
+   ]
+  }
+ }
+}

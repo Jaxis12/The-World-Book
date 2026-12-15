@@ -1,0 +1,86 @@
+{
+ "slug": "green-hag",
+ "name": "Green Hag",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\green-hag_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 27,
+ "h": 32,
+ "front": [
+  ".............OO............",
+  "..........OOODDO...........",
+  ".........ODLLLDDO..........",
+  ".........OLLLLLDDO.........",
+  ".........OLLLLLDDO.........",
+  "........ODLLLLLLDDOO.......",
+  "........ODOLLLLDDOOOO......",
+  "........ODOLLDLDDOOOOO.....",
+  ".......ODOOLMMLDDODDDO.....",
+  "......ODDDDLLLLDDODDDDO....",
+  "......ODDOOLLLODDODDDDO....",
+  "......ODDDOOOOODDODDDODO...",
+  ".....OOOODODDDODDOOOODDO...",
+  ".....OOODDDDODODODOOODODO..",
+  "....ODDOODODDDOODDOOOOODDO.",
+  "...ODDDOOODOOODDDOOOOODDDOO",
+  "...ODDOOOODODDODOOOOODODOOO",
+  "..OOOOOOODDDDDODDOOOOLLLDOO",
+  "..OLLLOOODDODDODDOOOLLLLLOO",
+  "..OLLLLOODDODDODDOOLLOLLLO.",
+  ".OLLOLLOODOODDODDODLDOLLLO.",
+  ".OLOOOLOOOOODDDDDODLOOLLLO.",
+  "OLO...OODODODDODDODLOOLMOO.",
+  "OLO...OOOOOODDODDODOOOLO.O.",
+  "OO.....OOODOODDODODOOOO..O.",
+  ".O.....OODDDODOODODOOOO....",
+  "......OOOOODOOOODOOOOOO....",
+  "......OOOOODOOOODOOOOOO....",
+  "..........OOMOOOOLLOOO.....",
+  ".........OLLMMOOMLLO.......",
+  "..OOOOOOOLLLOOOOOLLLOOOOOO.",
+  "....OOOOOOOOOOOOOOOOOOOO..."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "192 near-black detail px use the outline colour",
+   "fitted to 27x32 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 160x190)"
+  ],
+  "outline": "recognised built-in outline (77% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 305,
+   "L": 86,
+   "M": 7,
+   "D": 157
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\green-hag.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "flood-filled background #880053 from the border",
+   "cell_px": 24.63,
+   "phase": [
+    179,
+    159
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    27,
+    32
+   ]
+  }
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "slug": "wererat-human-form",
+ "name": "Wererat, Human Form",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\wererat-human-form_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 21,
+ "h": 32,
+ "front": [
+  ".............O.......",
+  ".............O..O....",
+  "..........O.ODOOO....",
+  "..........OODDDDDOO..",
+  ".........ODDDDDDDDO..",
+  ".........ODLLDDDDDDO.",
+  ".........OLLLLLDDDDO.",
+  ".........OLLLLLLDDDO.",
+  ".........ODLLLDOLLDO.",
+  "........OLOLLOOLLLOOO",
+  ".........OLLLLLLLO...",
+  "..........OLLLLLODOO.",
+  "..........OLLLLDOMO..",
+  ".........OMDMODMMMO..",
+  ".........OMMDDOMMMMO.",
+  ".........OMMDDMMMMMO.",
+  "........OMMDODMMMMMO.",
+  ".......OMMDMMMDMMMMO.",
+  "...OO..OMMDMMMMDDMMO.",
+  "..ODDOOLMODDDDDDMMMO.",
+  ".ODOLDOLODDDDDDDLLMO.",
+  "ODDOODDODDDDDDDDLLLO.",
+  "ODO..OO.OMMOMMMLLLO..",
+  ".OOOOOOOMMMOOMMMLMO..",
+  "...O...OMOOOOOMMMMMO.",
+  "...O...OMOOOO.OMMMOO.",
+  "........OOOO...OMMOO.",
+  ".........OO.....OOOO.",
+  ".........OO.......OO.",
+  "........ODO.......OO.",
+  ".......OOOO.......ODO",
+  "..................OOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 5 px of tiny detached specks",
+   "28 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 21x32 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 128x164)"
+  ],
+  "outline": "recognised built-in outline (79% of the edge was dark)",
+  "tones": 3,
+  "w": 21,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 135,
+   "L": 52,
+   "M": 72,
+   "D": 78
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\wererat-human-form.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #EA0C89 everywhere; removed a 30730 px cast shadow in darker #EA0C89",
+   "cell_px": 26.64,
+   "phase": [
+    75,
+    80
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    25,
+    32
+   ]
+  }
+ }
+}

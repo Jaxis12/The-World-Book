@@ -1,0 +1,82 @@
+{
+ "slug": "swarm-of-piranhas",
+ "name": "Swarm of Piranhas",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\swarm-of-piranhas_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 31,
+ "h": 29,
+ "front": [
+  "............OOOOO..............",
+  "........O.OOLLDDOOOOO..........",
+  "......OODODOLMMDDDDDOOO........",
+  "......OLMDDDMLLDLMMDDDDOOO.....",
+  "....O.OMMMDDDDDDMMMMDOODDDO....",
+  "..OODODLDDLLDOODDDDDDDDOMDO....",
+  "..OLLODOODMMMDDMMOOLMMDDDOOO...",
+  "..OMMMLDMLLLLDDDODDLLLLDDDDO...",
+  "..OMLLDDDDDDDLLDOLMDODDOODDOO..",
+  "..OOODDDLDDDMMMDDLLLLLDDLLDDO..",
+  "OODDDOOOMMMDLMLLDDDDMMMLOMMLDO.",
+  "OLMMDDDLMLLDDDDDOODDLLLDLLDOO..",
+  "OLLLDLLLDDDDOODOODLLODDDDDDDOO.",
+  "ODDDDOMMMDLLDDODDOMMMDLMDLLDDO.",
+  "OMOOOLLLLDMMMDLLDDDDDDMMDMMMDOO",
+  "ODDDDDDDDLMMMDMMMMDLLDDDDLLLDO.",
+  ".OLLODDDDDDDDDLMMMOMMMDOODDOOO.",
+  ".OMMMDLLLDDDLLDDDDLMLLDDDLLDO..",
+  ".OMLLDMMMLDOMMMDOLLDDDDDDMMMDO.",
+  "..ODDOLLLDDLMLLDOMMMDDLODLLDO..",
+  "..OMDDDDDDDDODDDDMLLDDDMDDOO...",
+  "..ODLLDDOLLDDOLMMDDDDLLLDOOO...",
+  "...OMMMDOMMMLDMLLLDOLLDDLDDO...",
+  "...OODDDDLLLDDDDDDOOMLLMMMDO...",
+  ".....OMLLODODOOOODDDDDDDDDOO...",
+  "......OMMMDDLLODDLLDDOOOOO.....",
+  "......OLLDDOMMMLDMMMDDO........",
+  ".......OOOOOLLLDDMLLLO.........",
+  "............OOOOOOOOOO........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "74 near-black detail px use the outline colour",
+   "fitted to 31x29 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 142x133)"
+  ],
+  "outline": "recognised built-in outline (85% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 165,
+   "L": 138,
+   "M": 116,
+   "D": 268
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\swarm-of-piranhas.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #FE0097 everywhere; removed a 56116 px cast shadow in darker #FE0097; ignored 2034 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 21.688,
+   "phase": [
+    163,
+    178
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    31,
+    29
+   ]
+  }
+ }
+}

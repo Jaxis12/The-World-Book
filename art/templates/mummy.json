@@ -1,0 +1,86 @@
+{
+ "slug": "mummy",
+ "name": "Mummy",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\mummy_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 15,
+ "h": 33,
+ "front": [
+  "......OOO......",
+  ".....OLLLO.....",
+  ".....OLMMO.....",
+  ".....ODMOO.....",
+  "...OOODMDOOO...",
+  "..OLMLMDLDLLO..",
+  ".OMLLMMMMLMMMO.",
+  ".OMMMLLLLDLDLO.",
+  ".OLLLLDLLLLDMO.",
+  ".OMDLMMLDLDDLDO",
+  "OMMOMLLLMDLOLLO",
+  "OLLOMLMDLLLODMO",
+  "OLLOOLDMDMOOLLO",
+  "ODMOOMLLLLOOMLO",
+  "OLLOOLLLLMOOLDO",
+  ".OLOODMMMLLOLO.",
+  ".ODOLLLLLMDDMO.",
+  "OMOOMDDMMMLDDMO",
+  "ODOOMMDDLLLODO.",
+  "ODDOLLLOMMLOO..",
+  ".OOOLLLOMMMO...",
+  "...OLLDOLLLO...",
+  "...OMMOODMLO...",
+  "...OLLOOLDDO...",
+  "...OMMMODLLO...",
+  "...OLLLOLMMO...",
+  "....OMOOMLO....",
+  "....OMOOLLO....",
+  "....OMDOLLO....",
+  "...OOMDODMO....",
+  "..OMMMOODMMO...",
+  "...OOO..ODDO...",
+  ".........OO...."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "1 near-black detail px use the outline colour",
+   "fitted to 15x33 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 92x220)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 15,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 122,
+   "L": 99,
+   "M": 71,
+   "D": 46
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\mummy.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #A1025D everywhere; removed a 11026 px cast shadow in darker #A1025D",
+   "cell_px": 30.154,
+   "phase": [
+    309,
+    44
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    13,
+    31
+   ]
+  }
+ }
+}

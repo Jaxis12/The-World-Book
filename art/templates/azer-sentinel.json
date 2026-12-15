@@ -1,0 +1,86 @@
+{
+ "slug": "azer-sentinel",
+ "name": "Azer Sentinel",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\azer-sentinel_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 27,
+ "h": 31,
+ "front": [
+  ".......................O...",
+  "..............O.......OO...",
+  ".............OO....O..OOO..",
+  ".........O...OO...OO.OMOO.O",
+  "....O....OO...O..OOMOLLOOOO",
+  "....O...OMO...OO...OLLLMOO.",
+  "...OO...OLO.O..O..OLLLLLLO.",
+  "...O...OLLLOMOOO..OLLLLLLO.",
+  "...OOOOMLLLLLMLOOOLLLLLLLLO",
+  "....OLLLMLLLLLLOO.ODODDDDO.",
+  ".O..OMMLLMLLLLO.OODDDDDDOO.",
+  ".O.OLLDLMMLLLLLOLOOOODOOOO.",
+  ".OOLLLLDLMMMLMLLO....O...O.",
+  "..OMLDDDDMMDMDLO.....O.....",
+  "...ODMMMDDLMDDDMO....O.....",
+  "...OMDMDDDMLDLMDDO...O.....",
+  "..ODMMDDDDDMLMDDDMOOODOO...",
+  ".ODMMMDDDDDDMMDDDMOODMMO...",
+  ".ODMMDDDMMDDDDDMDDOODDO....",
+  "OMMDDODDDDMDDDDDODOODDO....",
+  "OODOO.OODMMMDDMO.OOODO.....",
+  "OODOO...OMMMDMMO....OO.....",
+  ".ODO...OOODDDDOO....OO.....",
+  ".OMMO..ODOOODOODO...OO.....",
+  ".ODMO.OMMDDDODDMDO..OO.....",
+  ".OOOO.ODMDOODODODO..O......",
+  "....OOODDO.OO.O.ODO.O......",
+  ".....OOOO.....OOOO..O......",
+  ".....OOO.......OO...O......",
+  "....OOODOOOOOOOOOOOODOO....",
+  ".OOOOOOOOOOOOOOOOOOOOOOOOO."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 3 px of tiny detached specks",
+   "31 near-black detail px use the outline colour",
+   "bridged 5 corner-only joint(s) with outline",
+   "fitted to 27x31 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 98x113)"
+  ],
+  "outline": "recognised built-in outline (61% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 244,
+   "L": 73,
+   "M": 67,
+   "D": 113
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\azer-sentinel.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C60163 everywhere; removed a 4685 px cast shadow in darker #C60163; ignored 399 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 22.393,
+   "phase": [
+    211,
+    178
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    28,
+    31
+   ]
+  }
+ }
+}

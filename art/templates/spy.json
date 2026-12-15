@@ -1,0 +1,86 @@
+{
+ "slug": "spy",
+ "name": "Spy",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\spy_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  "....................OOOOO......",
+  "...................OOOOOOOO....",
+  "...............OOOOOOOOOLOO....",
+  ".............OOOOOOOOOMLLOO....",
+  "............OOOOOOOOOOLLOOO....",
+  "...........OOOOOOOOOOOOOOOO....",
+  "...........OOOOOOOOOOOOOOO..O.O",
+  "...........OOOOOOOOOOOOOO..OO.O",
+  ".........OOOOOLMOOOOOOOOO...OOO",
+  "........OOOOOMLLOOOOOOOOO.OOMOO",
+  "........OOOOOOMLLOOOOOOOOOMMO..",
+  "........OOOOOOOOLLMLOOOOOMOO...",
+  "........OOOOOOOOOLLLOOOOOO.....",
+  "........OOOOOOOOOLLMMO.........",
+  "........OOOOOOOOOMMMO..........",
+  ".......OOOOOOOOOOLMMO..........",
+  ".....OOOOOOMMOOMOOMOMO.........",
+  "....OOOOOOOOMMOOOMMMMMO........",
+  ".....OOOOOOMMOOOOOOOOOO........",
+  ".......OOOMMMOOOOOOOMOO........",
+  ".......OOOMMMOOOOOOOMOOO.......",
+  "........OMMMMOOOOOOOOO.........",
+  "........OMOMOOOOODOOO..........",
+  ".......OOOOMOOOODDOOO..........",
+  ".....OOOOOOMDODDOOO............",
+  "...OOOOOOMDDDDDDOOOOOOOO.......",
+  "..OMOODDDDDDDDDDOOOOMMDDOOOO...",
+  "OODOOODDDDDDDDDDDDDDDDDDDDDDOO.",
+  "ODDDOOOODDDDDDDDDDDDDDDDDDDDDO.",
+  ".OOOODDDDDDDDDDDDDDDDDDDDDOOO..",
+  ".....OOOOOODDDDDDDDOOOOOOO.....",
+  "...........OOOOOOOO............"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "255 near-black detail px use the outline colour",
+   "fitted to 31x32 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 141x144)"
+  ],
+  "outline": "recognised built-in outline (95% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 382,
+   "L": 19,
+   "M": 50,
+   "D": 100
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\spy.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "flood-filled background #760B43 from the border",
+   "cell_px": 22.065,
+   "phase": [
+    178,
+    261
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    31,
+    32
+   ]
+  }
+ }
+}

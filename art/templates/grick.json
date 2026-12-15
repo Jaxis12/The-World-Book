@@ -1,0 +1,87 @@
+{
+ "slug": "grick",
+ "name": "Grick",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\grick_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 22,
+ "h": 33,
+ "front": [
+  "................O.....",
+  "...............OMO....",
+  "..............OMDO....",
+  ".........OOO.OMOO.....",
+  "........ODMMOOMO......",
+  ".........OOMOOMOOOO...",
+  "........OOOMOMOODOOO..",
+  "...OOOOODMOMMMOMOOO...",
+  "..ODDDDOOOMMMMMDO.....",
+  "...OOOOOODMMMMLDO.....",
+  "........ODMDLLLMOO....",
+  "........ODMMMLLDDO....",
+  "........ODLOOMMDDO....",
+  "........ODDDMMMMDO....",
+  "........ODDOMLLMOO....",
+  "........OMDDMLMLDMO...",
+  ".......OMMMMMMMMMMDO..",
+  "........ODDOMMMDDDO...",
+  ".........OOOMMMMOO....",
+  "........ODDMLLLMO.....",
+  "........OODDLLLLDO....",
+  "........OMMDLLLLDO....",
+  "........ODMDLLLLDO....",
+  ".......ODMMDLLLLDO....",
+  ".......ODDDMMMMMDO....",
+  "......OOMMDLLLLLO.....",
+  "...OOOMDDDDMMMMMOO....",
+  "..OMMMMDMMDMMMMODMO...",
+  ".OMMDMOMMDMMMMMODDO...",
+  ".ODODODMMOMMMMOOODMOO.",
+  "ODDOOMMDDOOOOOOOOOMMMO",
+  ".OO..OMDMMO....O.OOOO.",
+  "......OOOO............"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 4 px of tiny detached specks",
+   "27 near-black detail px use the outline colour",
+   "fitted to 22x33 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 129x197)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 22,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 144,
+   "L": 35,
+   "M": 114,
+   "D": 72
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\grick.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C50073 everywhere; removed a 35846 px cast shadow in darker #C50073",
+   "cell_px": 28.0,
+   "phase": [
+    192,
+    58
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    20,
+    31
+   ]
+  }
+ }
+}

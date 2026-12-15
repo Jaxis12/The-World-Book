@@ -1,0 +1,84 @@
+{
+ "slug": "bugbear-stalker",
+ "name": "Bugbear Stalker",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\bugbear-stalker_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 25,
+ "h": 31,
+ "front": [
+  "..........O.OO.O.........",
+  "..........OOMLOO.........",
+  "........OOMLLLLLOO.......",
+  "......OOOMLLLLLLMO.......",
+  ".....OOMLLLLLLLLLLO......",
+  "....OOOOMLLMMLLLLLLO.....",
+  "....OOOOMLMMMMMLLLLO.....",
+  "...OMMOMDLLLDMMMLLLMOO...",
+  "...OMMMMMLLLMMMMDLMO.....",
+  "..OMMMMMMMLLMMMMMMMO.....",
+  "...OMMMMMMLLMMMMMMMMO....",
+  "..ODMMMMDMMLMMMMMMOOO....",
+  "..ODDMMDDDMMMMDMMO.......",
+  "..ODMMMODMMMMMMMMDO......",
+  "..OMMMDODMLLMLMDDMO......",
+  "..OMMMMODMLLLLODMMO......",
+  "..ODMMMMDDDDDO.OMMO...OO.",
+  "...ODMMMDDMDDOODDMO..ODO.",
+  "...OODMMMDDDDDDDDMO..ODDO",
+  "...ODOMMMDODDDDMODMOODOOO",
+  "OOOOMMDMMDOODDMMMDMMDO...",
+  "OOOMMMMOOO..ODMMMMDMO....",
+  "..OMMMO.OO..ODDMMMDO.....",
+  "..ODMMO....OODODMMO......",
+  "..ODDO.....OODDDDO.......",
+  "..ODDO......ODDDO........",
+  "..ODDO......ODDDO........",
+  "..ODDO......ODDDDOOOO....",
+  ".OOODOO.....OOODDOOOO....",
+  ".OODOOO........OOOOOO....",
+  "..OOOOO.................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "32 near-black detail px use the outline colour",
+   "fitted to 25x31 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 148x191)"
+  ],
+  "outline": "recognised built-in outline (90% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 156,
+   "L": 57,
+   "M": 152,
+   "D": 93
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\bugbear-stalker.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #FE029A everywhere; removed a 38679 px cast shadow in darker #FE029A",
+   "cell_px": 23.76,
+   "phase": [
+    252,
+    200
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    25,
+    31
+   ]
+  }
+ }
+}

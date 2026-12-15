@@ -1,0 +1,88 @@
+{
+ "slug": "azer",
+ "name": "Azer",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\azer_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 24,
+ "h": 34,
+ "front": [
+  "............O.O.........",
+  "...........OLOLO........",
+  "...........OLOLO........",
+  "..........OOLLLO........",
+  ".........OLLLLLLO.O.....",
+  ".........OLLMMLLOOLO....",
+  "..........OMMMMLLOLLO...",
+  "........OOMMMMMLLLLO....",
+  ".......OMLMOMOMLLLLO....",
+  "........OLLMLMMLLLLOO...",
+  "........OLLLLLLLLMMMMO..",
+  ".......OMMLLLLLLMMMMMMO.",
+  ".......OMMLLLLLLMMMMMMO.",
+  ".......OMMLLLMMLMMMMMMO.",
+  "......OMMMMMMMMMMMMMMMMO",
+  "......OMMMMMMMMMMMMMMMMO",
+  "......OMMMMMMMMMMMMMMMMO",
+  ".....OMMMMMMMMMMMMOMMMMO",
+  ".....ODMMDMMMMMDDDOOMMMO",
+  ".....ODDODDDDDDDDDOODDOO",
+  "....ODDOODDDDDDDDOOODDOO",
+  ".....OMDODDDDDDDDDDMMMMO",
+  "....OMMMODDDDDDDDDMMMMMO",
+  ".....ODOOMDDDDDDMMMMMMMO",
+  "...OOOOOOMDDDDDDMMMOMMO.",
+  "..ODDDOOOMMDDDDOMMMMOO..",
+  ".ODDDODDOMMDDDDOMMMMO...",
+  ".ODDDOOOOODMOOOODMMOO...",
+  "ODDDOOOOOODDDOOODDDO....",
+  "ODDDOOODOODDDOOODDDOO...",
+  ".OOOOOOOODDDDO.ODDOOO...",
+  "...OOOOOMMMDOO.OODMMMO..",
+  "........OMOOO...OOMMMO..",
+  ".........O........OOO..."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "42 near-black detail px use the outline colour",
+   "fitted to 24x34 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 135x198)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 24,
+  "h": 34,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 164,
+   "L": 62,
+   "M": 174,
+   "D": 111
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\azer.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B7005C everywhere; removed a 31055 px cast shadow in darker #B7005C",
+   "cell_px": 24.727,
+   "phase": [
+    182,
+    77
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    22,
+    32
+   ]
+  }
+ }
+}

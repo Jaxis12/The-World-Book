@@ -1,0 +1,71 @@
+{
+ "slug": "will-o-wisp",
+ "name": "Will-o\u2019-Wisp",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\will-o-wisp_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 18,
+ "h": 19,
+ "front": [
+  ".....O..O.........",
+  ".....OOODOO.......",
+  ".....ODDMDDOOO....",
+  "..OOODDDMDDMDDOO..",
+  "..ODDDDDLLMLDMDO..",
+  ".ODDDLLLLLLLLDDO..",
+  ".ODDMMLLLLLLLLLDO.",
+  "ODDMDLLDLLLDLLDDDO",
+  "ODMLLLDDLLDDLLMDO.",
+  ".ODDLLLDLLLDLLMDO.",
+  "ODDMLLLLLLLLLLMDDO",
+  "OODLLLLLLLLLLLMDDO",
+  "..ODMLLLLLLLLLDDO.",
+  "..ODMLLLLLLLLMMDO.",
+  "..ODDDLLLLLMLDDDO.",
+  ".ODDDDDDLDMMDDDO..",
+  ".ODOODDDDDDDDDDO..",
+  "..O..ODDDMDDDDDO..",
+  "......OOOOOOOOO..."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "fitted to 18x19 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 144x156)"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 18,
+  "h": 19,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 57,
+   "L": 87,
+   "M": 22,
+   "D": 93
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\will-o-wisp.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "flood-filled background #5D025B from the border",
+   "cell_px": 33.833,
+   "phase": [
+    199,
+    177
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    18,
+    19
+   ]
+  }
+ }
+}
