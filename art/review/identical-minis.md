@@ -19,6 +19,7 @@ These creatures print as exactly the same mini (shown on their pages too). Give 
 - Dire Wolf · Winter Wolf · Worg
 - Frog · Giant Frog
 - Giant Poisonous Snake · Giant Venomous Snake
+- Giant Rat · Giant Rat (Diseased)
 - Giant Wasp · Swarm of Wasps
 - Gnoll · Gnoll Warrior
 - Goblin · Goblin Boss · Goblin Minion · Goblin Warrior
@@ -27,6 +28,7 @@ These creatures print as exactly the same mini (shown on their pages too). Give 
 - Kobold · Kobold Warrior
 - Merfolk · Merfolk Skirmisher
 - Poisonous Snake · Swarm of Poisonous Snakes · Swarm of Venomous Snakes · Venomous Snake
+- Sea Horse · Seahorse
 - Shrieker · Shrieker Fungus
 - Spider · Swarm of Spiders
 - Werewolf, Wolf Form · Wolf
