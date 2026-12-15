@@ -240,6 +240,8 @@ def diffusion_prompt(c, desc, prof, redraw=False, fixes=None) -> str:
              "flat magenta background, no magenta tint on the creature. No text, no signature or logo, no ground, "
              "no shadow, no frame, "
              "one creature only.")
+    if size in ("tiny", "small", "medium") and "sword" not in n:
+        style += " Empty hands, no weapons or held items."   # they garble at 32 px; Large and up can hold them
     return lead + what + looks + style
 
 
@@ -378,7 +380,7 @@ def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, pe
         c = by_slug[e["slug"]]
         redraw = e["kind"] == "redraw"
         init = None
-        if redraw:
+        if redraw and prof.get("redraw_from_tile", False):   # off: redraws are drawn fresh from the description
             png = reference_png(c["slug"])
             init = comfy.upload(png, f"worldbook_ref_{c['slug']}.png") if png else None
         prompt = diffusion_prompt(c, descs.get(c["slug"]), prof, redraw=bool(init), fixes=fixes.get(c["slug"]))
@@ -405,7 +407,7 @@ def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, pe
             continue
         best = min(results, key=lambda r: r[2]["score"])
         meta = {"slug": c["slug"], "profile": prof_name, "checkpoint": ckpt, "lora": lora, "prompt": prompt,
-                "seed": base_seed, "redraw_from_tile": bool(init), "picked": best[0],
+                "seed": base_seed, "kind": e["kind"], "redraw_from_tile": bool(init), "picked": best[0],
                 "candidates": {str(k): {kk: v for kk, v in s.items()} for k, _, s in results}}
         (d / "picked.json").write_text(json.dumps(meta, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
         if not defer_inbox:

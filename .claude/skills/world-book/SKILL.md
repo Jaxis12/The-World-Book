@@ -107,6 +107,13 @@ instructions it follows are in `AGENTS.md` at the repo root, so keep that file i
   "What it looks like" line; `wb.py build` copies the file to `docs/data/descriptions.json` so the
   site's prompt matches (`artPrompt` in `docs/js/app.js`). Descriptions name features, never a specific
   artwork, and at most 3 colours besides black. Found images are never used as image input.
+  Tiny, Small and Medium creatures get no weapons or held items (they garble at 32 px; the local prompt
+  also says "Empty hands" for them): tell variants apart by armour, headgear, colours and pose. Large
+  and up can hold weapons (owner, 2026-12-15).
+- The queue (`artqueue.work_items`) has three kinds: `new` (no art), `redraw` (an enlarged Dungeon Crawl tile)
+  and `reskin` (a Dungeon Crawl tile several creatures share, so each gets its own art). `TWINS` lists the
+  same creature under its SRD 5.1 and 5.2 names: only one is drawn, and approving it gives the twin the same
+  mini (`share_twins`).
 - Only the user approves. If they tell you which ones they liked, run approve/reject for them, then
   commit and push. The code is `scripts/artqueue.py`.
 
@@ -119,7 +126,9 @@ but don't spend effort extending them or keeping them in exact step; improve `ge
 The user has an RTX 5070 Ti and can run the queue overnight for free: `wb.py generate` (`scripts/gen.py`)
 talks to ComfyUI's HTTP API (auto-detects 127.0.0.1:8188 or :8000), builds a Flux (FLUX.1-dev fp8 +
 Modern Pixel art LoRA, trigger `umempart`) or SDXL (Pixel Art XL) workflow, makes N candidates per
-creature (redraws start from the `docs/ref` tile via img2img), scores each by converting it like the
+creature (redraws of enlarged tiles and reskins are drawn fresh from their description since 2026-12-15:
+img2img from the `docs/ref` tile only copied the tile; `"redraw_from_tile": true` in a profile turns it
+back on), scores each by converting it like the
 inbox does, puts the best in `art/inbox/` with a `.meta.json` (source kind `local`, credit) and the rest
 in `art/candidates/<slug>/` (gitignored), then runs the inbox step. Review pictures show the other
 tries; `wb.py pick <slug> <n>` swaps one in. Settings: `art/generator.json`. User guide:
@@ -132,7 +141,7 @@ The project plan is `GAME-PLAN.md`: keep it current. Test: `python3 tests/test_g
 writes only `art/candidates/`; when all of it is drawn, its picks are copied to the inbox and converted
 (`art/pending/`) and it becomes *ready*. After that the generator never touches it again. The owner rates
 ready chunks on the review page (`review.bat` = `wb.py review`, `scripts/review.py` + `review_page.html`,
-127.0.0.1:8790, this PC only): keys 1-4 keep a try, R asks for a redraw with a note (into
+127.0.0.1:8790, this PC only): number keys keep a try (4 or 8 tries; `--candidates 8` for 8), R asks for a redraw with a note (into
 `art/feedback.json`, then into the local prompt via `gen.diffusion_prompt(fixes=...)`), hovering a try shows
 it big next to the original image. Publish works only once every creature in the chunk is rated: it swaps
 in the chosen tries, approves, rejects the redraws, adds them to `art/chunks/redraws.json` (they're added

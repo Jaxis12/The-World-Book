@@ -36,6 +36,8 @@ On Windows the command is usually `python` rather than `python3`.
      any one artwork, official book art, or another game's sprite, and don't use found images as input
      to the image tool (the only input images are the public-domain tiles in `docs/ref/`).
    - Everything must stay connected to the body, so don't describe floating sparks, auras or effects.
+   - Tiny, Small and Medium creatures: no weapons or held items (they garble at 32 px); tell variants apart
+     by armour, headgear, colours and pose. Large and bigger creatures can hold weapons.
    - Save it: `wb.py describe "<Name>" "<description>"`. It's stored in `art/descriptions.json`, shown
      in the creature's prompt on the website, and kept for retries and back views.
    - Run `wb.py queue` again (or `wb.py prompt "<Name>"`) to get the prompt with the description in it.

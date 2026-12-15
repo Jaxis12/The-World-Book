@@ -58,14 +58,40 @@ def theme_colours():
 
 
 # ------------------------------------------------------------------ queue
+# The same creature under its SRD 5.1 and 5.2 names: draw the first, the second gets the same mini.
+TWINS = {"flying-sword": "animated-flying-sword", "giant-poisonous-snake": "giant-venomous-snake",
+         "poisonous-snake": "venomous-snake", "shrieker": "shrieker-fungus",
+         "swarm-of-poisonous-snakes": "swarm-of-venomous-snakes",
+         "seahorse": "sea-horse", "giant-rat-diseased": "giant-rat", "will-o-wisp-2": "will-o-wisp"}
+
+
+def share_twins(slugs):
+    """Give each twin of an approved creature the same mini (see TWINS). Returns the twins changed."""
+    from wb_common import creatures as _cr
+    names = {c["slug"]: c["name"] for c in _cr()}
+    done = []
+    for twin, main in TWINS.items():
+        if main in slugs and (TEMPLATES / f"{main}.json").exists() and twin in names:
+            t = json.loads((TEMPLATES / f"{main}.json").read_text())
+            t["slug"], t["name"] = twin, names[twin]
+            (TEMPLATES / f"{twin}.json").write_text(json.dumps(t, indent=1))
+            done.append(twin)
+    return done
+
+
 def work_items():
     """Every creature that still needs art, in the order to do them: new art for the commonest
     (low-CR, Medium/Small) creatures first, then bigger new creatures, then redraws of enlarged tiles."""
     have = {p.stem: json.loads(p.read_text()) for p in TEMPLATES.glob("*.json")}
     pending = {p.stem for p in PENDING.glob("*.json")}
+    tiles = {}
+    for s, t in have.items():
+        if t["source"]["kind"] == "dcss":
+            tiles.setdefault(t["source"].get("file"), []).append(s)
+    shared = {s for g in tiles.values() if len(g) > 1 for s in g}   # several creatures on one tile
     items = []
     for c in creatures():
-        if c["slug"] in pending:
+        if c["slug"] in pending or c["slug"] in TWINS:
             continue
         size = norm_size(c["size"])
         t = have.get(c["slug"])
@@ -73,6 +99,8 @@ def work_items():
             kind = "new"
         elif t["source"]["kind"] == "dcss" and TILE_SCALE[size] > 1:
             kind = "redraw"
+        elif t["source"]["kind"] == "dcss" and c["slug"] in shared:
+            kind = "reskin"
         else:
             continue
         big = TILE_SCALE[size] > 1
@@ -88,20 +116,21 @@ def write_queue():
     out = []
     for kind, c in work_items():
         size = norm_size(c["size"])
-        prompt = art_prompt(c, redraw=(kind == "redraw"))
+        prompt = art_prompt(c)
         if fb.get(c["slug"]):
             prompt += "\n- Earlier attempts were rejected. Fix this: " + " / ".join(fb[c["slug"]])
         e = {"slug": c["slug"], "name": c["name"], "kind": kind, "size": size, "width_px": GEN_WIDTH[size],
              "height_px": GEN_HEIGHT[size], "max_px": SIZES[size]["max_px"], "cr": c["crLabel"], "type": c["type"],
              "save_as": f"art/inbox/{c['slug']}.png", "description": descs.get(c["slug"]),
              "prompt": prompt}
-        if kind == "redraw":
+        if kind == "redraw" and (DOCS / "ref" / f"{c['slug']}.png").exists():
             e["reference"] = f"docs/ref/{c['slug']}.png"
         out.append(e)
     (ART / "queue.json").write_text(json.dumps(out, indent=1))
     n_new = sum(e["kind"] == "new" for e in out)
     lines = ["# Art queue", "",
-             f"{len(out)} creatures need art: {n_new} new, {len(out) - n_new} redraws of enlarged Dungeon Crawl tiles. "
+             f"{len(out)} creatures need art: {n_new} new, {sum(e['kind'] == 'redraw' for e in out)} redraws of enlarged "
+             f"Dungeon Crawl tiles, {sum(e['kind'] == 'reskin' for e in out)} reskins (own art for a shared tile). "
              "Work from the top. Instructions for agents are in `AGENTS.md`.", "",
              "| # | Creature | Job | Size | Aim (w x h) | Researched | Save as | Reference |", "|---|---|---|---|---|---|---|---|"]
     for i, e in enumerate(out, 1):
@@ -116,7 +145,8 @@ def write_queue():
 def cmd_queue(a):
     out = write_queue()
     n_new = sum(e["kind"] == "new" for e in out)
-    print(f"queue: {len(out)} creatures ({n_new} new, {len(out) - n_new} redraws). Next up:")
+    print(f"queue: {len(out)} creatures ({n_new} new, {sum(e['kind'] == 'redraw' for e in out)} redraws, "
+          f"{sum(e['kind'] == 'reskin' for e in out)} reskins). Next up:")
     for e in out[:a.show]:
         print(f"  {e['name']:<28} {e['kind']:<7} {e['width_px']:>3}x{e['height_px']:<3} px -> {e['save_as']}"
               + (f"  (attach {e['reference']})" if e.get("reference") else ""))
@@ -345,6 +375,9 @@ def cmd_approve(a):
         (PENDING / f"{slug}.png").unlink(missing_ok=True)
         fb.pop(slug, None)
         print(f"  approved {t['name']}")
+    for twin in share_twins(chosen):
+        fb.pop(twin, None)
+        print(f"  {twin} shares that mini (same creature)")
     FEEDBACK.write_text(json.dumps(fb, indent=1))
     write_pending_md()
     write_queue()

@@ -29,6 +29,9 @@ main{padding:18px 26px 60px}
 .tries{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
 .tile{width:214px;background:var(--panel);border:2px solid var(--rule);border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .tile.chosen{border-color:var(--ok);box-shadow:0 0 0 3px #2f6b3a33}
+.tries.many .tile{width:176px;padding:8px}
+.tries.many .stage{width:156px;height:156px}
+.tries.many .redraw-note{max-width:150px}
 .tile .key{position:absolute;top:6px;left:8px;font-weight:700;font-size:18px;color:var(--soft)}
 .tile .auto{position:absolute;top:8px;right:8px;font-size:11px;color:var(--soft)}
 .stage{width:190px;height:190px;background:var(--tile);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:zoom-in}
@@ -120,10 +123,12 @@ function render() {
   if (chunk.status !== 'ready') { M.innerHTML = waitingHtml(); return; }
   const c = chunk.creatures[idx], d = dec(c.slug);
   M.innerHTML = `<div class="head"><h2>${c.name}</h2>
-    <div class="meta">${c.size} ${c.type}${c.cr ? ', CR ' + c.cr : ''} · ${c.kind === 'redraw' ? 'redraw of an enlarged tile' : 'new'} · aim about ${c.aim.h} px tall, up to ${c.aim.w} wide</div>
+    <div class="meta">${c.size} ${c.type}${c.cr ? ', CR ' + c.cr : ''} · ${{redraw: 'redraw of an enlarged tile', reskin: 'own art for a shared tile'}[c.kind] || 'new'} · aim about ${c.aim.h} px tall, up to ${c.aim.w} wide</div>
     ${c.description ? `<p class="desc">${c.description}</p>` : ''}</div><div class="tries" id="tries"></div>
-    <div class="keys"><kbd>1</kbd>–<kbd>4</kbd> keep that try · <kbd>R</kbd> redraw · <kbd>←</kbd> <kbd>→</kbd> previous / next · hover a try to inspect it</div>`;
+    <div class="keys"><kbd>1</kbd>–<kbd>${Math.max(...c.tries.map(t => t.n), 1)}</kbd> keep that try · <kbd>R</kbd> redraw · <kbd>←</kbd> <kbd>→</kbd> previous / next · hover a try to inspect it</div>`;
   const T = $('#tries');
+  const many = c.tries.length > 4;
+  if (many) T.classList.add('many');
   c.tries.forEach(t => {
     const el = document.createElement('div');
     el.className = 'tile' + (d && d.choice === t.n ? ' chosen' : '');
@@ -131,7 +136,7 @@ function render() {
       (t.problems && t.problems.length ? `<br><span class="prob">⚠ ${t.problems.join('; ')}</span>` : '') : '<span class="prob">could not convert</span>';
     el.innerHTML = `<span class="key">${t.n}</span>${c.auto_pick === t.n ? '<span class="auto">generator\'s pick</span>' : ''}
       <div class="stage"></div><div class="info">${info}</div><button ${t.ok ? '' : 'disabled'}>Keep try ${t.n}</button>`;
-    el.querySelector('.stage').appendChild(drawMini(t.rows, 180));
+    el.querySelector('.stage').appendChild(drawMini(t.rows, many ? 146 : 180));
     el.querySelector('.stage').addEventListener('mouseenter', ev => inspect(c, t, ev.currentTarget));
     el.querySelector('.stage').addEventListener('mouseleave', hideInspect);
     el.querySelector('button').onclick = () => choose(t.n);

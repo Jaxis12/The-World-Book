@@ -3,7 +3,7 @@
   wb.py review            open the review page (this PC only, http://127.0.0.1:8790); review.bat does this
   wb.py review --demo     the same page on a copy of recent tries; nothing is saved, approved or pushed
 
-Each creature shows its tries as minis (in the site's default theme). Keep one with 1-4, or press
+Each creature shows its tries as minis (in the site's default theme). Keep one with its number key, or press
 Redraw and say what's wrong. Hovering a try shows it big next to the original drawing.
 """
 from __future__ import annotations
@@ -127,7 +127,7 @@ class ChunkSource:
                           "w": s.get("w"), "h": s.get("h"), "black": s.get("black"),
                           "problems": s.get("problems", []), "img": f"/img/{slug}/{k}"})
         return creature_card(c, self.descriptions().get(slug), tries, meta.get("picked"),
-                             "redraw" if meta.get("redraw_from_tile") else "new")
+                             meta.get("kind") or ("redraw" if meta.get("redraw_from_tile") else "new"))
 
     def state(self):
         from chunks import all_chunks, rated_slugs, chunk_slugs

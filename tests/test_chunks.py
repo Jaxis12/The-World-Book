@@ -37,13 +37,14 @@ def main():
         shutil.rmtree(p, ignore_errors=True)
     try:
         import chunks
-        out = tg.run("generate", "--url", url, "--chunk", "2", "--only", "blink-dog", "ogre", "owlbear",
+        T = [c["slug"] for c in tg.test_creatures()]
+        out = tg.run("generate", "--url", url, "--chunk", "2", "--only", *T,
                      "--candidates", "2", "--seed", "0")
         assert "Chunk 1 is ready for review: 2 creatures" in out, out
         assert "Chunk 2 is ready for review: 1 creatures" in out, out
         c1, c2 = chunks.all_chunks()
         assert c1["status"] == c2["status"] == "ready"
-        assert set(c1["done"]) | set(c2["done"]) == {"blink-dog", "ogre", "owlbear"}
+        assert set(c1["done"]) | set(c2["done"]) == set(T)
         for s in c1["done"] + c2["done"]:
             assert (ART / "pending" / f"{s}.json").exists(), s
         assert not list((ART / "inbox").glob("*.png")), "inbox must be empty once a chunk is converted"
@@ -57,7 +58,7 @@ def main():
 
         # choices: refused for unknown creature / missing note; publishing needs every creature rated
         a, b = c1["done"]
-        for bad in ((a, "redraw", ""), ("goblin", 1, ""), (a, 7, "")):
+        for bad in ((a, "redraw", ""), ("cat", 1, ""), (a, 7, "")):
             try:
                 chunks.decide(c1["id"], *bad)
                 raise AssertionError(f"decide{bad} should be refused")
@@ -97,14 +98,14 @@ def main():
 
         # next run: the redraw goes at the end of the next chunk, with the note in its prompt
         n = len(tg.JOBS)
-        out = tg.run("generate", "--url", url, "--chunk", "2", "--only", "blink-dog", "ogre", "owlbear",
+        out = tg.run("generate", "--url", url, "--chunk", "2", "--only", *T,
                      "--candidates", "1", "--seed", "1")
         c3 = chunks.all_chunks()[-1]
         assert c3["number"] == 3 and c3["slugs"] == [] and c3["redraws"] == [b] and c3["status"] == "ready", c3
         prompts = [j["wf"]["3"]["inputs"]["text"] for j in list(tg.JOBS.values())[n:]]
         assert prompts and all("make it taller" in p for p in prompts), prompts
         assert chunks.pending_redraws() == []
-        out = tg.run("generate", "--url", url, "--chunk", "2", "--only", "blink-dog", "ogre", "owlbear")
+        out = tg.run("generate", "--url", url, "--chunk", "2", "--only", *T)
         assert "All done: 0 creature(s)" in out, "nothing left: creatures waiting in ready chunks are skipped"
         print("all passed")
     finally:

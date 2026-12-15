@@ -352,7 +352,7 @@ def _commit_and_push(ch, keep, redo, by_slug):
         for key in ("file", "back_file"):
             if t["source"].get(key):
                 paths.append(t["source"][key].replace("\\", "/"))
-    paths = [p for p in paths if (REPO / p).exists()] + ["docs/ref"]
+    paths = [p for p in paths if (REPO / p).exists()] + ["docs/ref", "art/templates"]   # templates: twins too
     _git("add", "-A", "--", *paths)
     if not _git("diff", "--cached", "--quiet", check=False).returncode:
         return {"pushed": True, "message": "Nothing new to commit."}

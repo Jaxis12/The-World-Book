@@ -25,6 +25,18 @@ COLS = {"O": (5, 5, 8), "D": (70, 50, 40), "M": (140, 110, 80), "L": (220, 200, 
 JOBS, UPLOADS = {}, {}
 
 
+def test_creatures():
+    """(small, big, other): creatures still in the art queue, so approving art never breaks the tests."""
+    sys.path.insert(0, str(REPO / ".claude/skills/world-book/scripts"))
+    from artqueue import work_items
+    from wb_common import norm_size
+    q = [c for _, c in work_items() if not (ART / "candidates" / c["slug"]).exists()]   # not mid-review
+    small = next(c for c in q if norm_size(c["size"]) in ("Tiny", "Small", "Medium"))
+    big = next(c for c in q if norm_size(c["size"]) == "Large")
+    other = next(c for c in q if c["slug"] not in (small["slug"], big["slug"]))
+    return small, big, other
+
+
 def fake_image(seed):
     if seed % 3 == 2:                                   # a failed generation: just background
         return Image.new("RGB", (1024, 1024), (255, 0, 255))
@@ -113,32 +125,33 @@ def main():
         if p.exists():
             shutil.copytree(p, backup / p.relative_to(ART))
     try:
-        out = run("generate", "--url", url, "--only", "blink-dog", "ogre", "--candidates", "3", "--seed", "0")
-        assert "Blink Dog: picked" in out and "Ogre: picked" in out, out
+        sm, bg, ot = test_creatures()
+        S, B = sm["slug"], bg["slug"]
+        out = run("generate", "--url", url, "--only", S, B, "--candidates", "3", "--seed", "0")
+        assert f"{sm['name']}: picked" in out and f"{bg['name']}: picked" in out, out
         flux = [j["wf"] for j in JOBS.values() if "4" in j["wf"]]
         assert flux and all(w["1"]["inputs"]["ckpt_name"] == "flux1-dev-fp8.safetensors" for w in flux)
         assert all("ume_modern_pixelart" in w["2"]["inputs"]["lora_name"] for w in flux)
         assert all(w["3"]["inputs"]["text"].startswith("umempart, ") for w in flux)
-        redraws = [w for w in flux if "10" in w]
-        assert redraws and all(w["7"]["inputs"]["denoise"] < 1 for w in redraws), "ogre should start from its tile"
-        for slug in ("blink-dog", "ogre"):
+        assert all("10" not in w and w["7"]["inputs"]["denoise"] == 1 for w in flux), "everything is drawn fresh"
+        for slug in (S, B):
             meta = json.loads((ART / "candidates" / slug / "picked.json").read_text())
             assert meta["picked"] != 3, "the empty candidate (seed 2) must not win"
             t = json.loads((ART / "pending" / f"{slug}.json").read_text())
             assert t["source"]["kind"] == "local" and "FLUX" in t["source"]["credit"], t["source"]
             assert (ART / "pending" / f"{slug}.png").exists()
-        bd = json.loads((ART / "pending" / "blink-dog.json").read_text())
-        assert bd["w"] <= 32, f"blink dog should fit 32 px, got {bd['w']}"
-        assert "wb.py pick blink-dog" in (ART / "review/PENDING.md").read_text()
-        out = run("generate", "--url", url, "--only", "blink-dog")
+        bd = json.loads((ART / "pending" / f"{S}.json").read_text())
+        assert bd["w"] <= 32, f"{S} should fit 32 px, got {bd['w']}"
+        assert f"wb.py pick {S}" in (ART / "review/PENDING.md").read_text()
+        out = run("generate", "--url", url, "--only", S)
         assert "Nothing to generate" in out, "a second run must skip finished creatures"
         other = next(k for k in ("1", "2") if int(k) != json.loads(
-            (ART / "candidates/blink-dog/picked.json").read_text())["picked"])
-        run("pick", "blink-dog", other)
-        assert json.loads((ART / "candidates/blink-dog/picked.json").read_text())["picked"] == int(other)
-        assert len(list((ART / "sources/local").glob("blink-dog_*"))) == 1
+            (ART / f"candidates/{S}/picked.json").read_text())["picked"])
+        run("pick", S, other)
+        assert json.loads((ART / f"candidates/{S}/picked.json").read_text())["picked"] == int(other)
+        assert len(list((ART / "sources/local").glob(f"{S}_*"))) == 1
         n = len(JOBS)
-        run("generate", "--url", url, "--only", "owlbear", "--profile", "sdxl", "--candidates", "1", "--seed", "4")
+        run("generate", "--url", url, "--only", ot["slug"], "--profile", "sdxl", "--candidates", "1", "--seed", "4")
         w = list(JOBS.values())[n]["wf"]
         assert w["1"]["inputs"]["ckpt_name"] == "sd_xl_base_1.0.safetensors" and "4" not in w
         assert w["2"]["inputs"]["lora_name"] == "pixel-art-xl.safetensors"
