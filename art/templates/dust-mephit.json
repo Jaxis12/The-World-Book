@@ -1,0 +1,80 @@
+{
+ "slug": "dust-mephit",
+ "name": "Dust Mephit",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\dust-mephit_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 26,
+ "front": [
+  "...............O................",
+  "............O.OMO.O.............",
+  "...........OMOMMOOMO............",
+  "...........OMMMMMMMMOO..........",
+  ".........OOMMMMMMMMMMMO.........",
+  "........OMMMMMMMMMMMMMO.........",
+  ".........OMMMMMMMMMMMMO.........",
+  ".....OOO.OMMMMMMMMMMMMMOOOO.....",
+  ".OOOOLLLOMMMMMMMMMMMMMMOLLLOOOO.",
+  "OLDDDDOLOMMMMMMMMMMMMMMOLDDDDDLO",
+  ".OODDOODMMLLLLMMMMMMLLMMDOODDOO.",
+  "...ODDDDDMLLLLLMMLLLLLMDDDDDO...",
+  "....ODDDDMLOOLLLLLLOOLMDDDDO....",
+  ".....OODDMLLOOLLLLOOLLMDDOO.....",
+  ".......ODMMLLLLLLLLLLMMDO.......",
+  "....OO..OOMMLLLLLLLLMMOO........",
+  "...OMMO..OMMMLLLLLLMMMMO........",
+  "....OMMOOOMMMMLLLLMMMMMO........",
+  ".....OMMMMMMMMMMMMMMMLLO........",
+  "......OOMMMMMMMMMMMMMLLO........",
+  "........OMMMMMMMMMMMLLLO........",
+  "........OMMMMMMMMMMMLLMO........",
+  "........OMMMMMMMMMMMMLMO........",
+  "........OMMMOOOOOOOOMMLO........",
+  ".......OMMMO........OLLMO.......",
+  "........OOO..........OOO........"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "13 near-black detail px use the outline colour",
+   "fitted to 32x26 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 151x115)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 32,
+  "h": 26,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 115,
+   "L": 83,
+   "M": 209,
+   "D": 39
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\dust-mephit.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D71581 everywhere; removed a 33750 px cast shadow in darker #D71581",
+   "cell_px": 26.938,
+   "phase": [
+    78,
+    197
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    30,
+    24
+   ]
+  }
+ }
+}

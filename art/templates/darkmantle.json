@@ -1,0 +1,78 @@
+{
+ "slug": "darkmantle",
+ "name": "Darkmantle",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\darkmantle_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 17,
+ "h": 25,
+ "front": [
+  "........O........",
+  "........O........",
+  "........O........",
+  ".......OLO.......",
+  ".......OLO.......",
+  ".......OLO.......",
+  "....OOOLLLOOO....",
+  "...OMMMLLLMMMO...",
+  "..OMMMMMMMMMMMO..",
+  "..OMMMLLMMMMMMO..",
+  ".OMMMMMMMMMMMMO..",
+  ".OMMMMMMMMMMMMMO.",
+  ".OMMMMMMMMMMMMMO.",
+  "..OMMMMMMMMMMMO..",
+  "..OMMMMMMMMMMMO..",
+  "...OMMMMMMMMMO...",
+  "O..OMMMMMMMMMO..O",
+  "OO.OMMMMMMMMMO.OO",
+  "OMOMOMMMMMMMMMOMO",
+  "OOMMOMMMOMMMMMMOO",
+  "O.OMOMMMOMMMOMO.O",
+  "OOMODMDMDMDMDOMOO",
+  ".OMDLLDMDMDLLDMO.",
+  "ODDDDDDDDDDDDDDDO",
+  ".OOOOOOOOOOOOOOO."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "8 near-black detail px use the outline colour",
+   "fitted to 17x25 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 117x175)"
+  ],
+  "outline": "recognised built-in outline (79% of the edge was dark)",
+  "tones": 3,
+  "w": 17,
+  "h": 25,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 86,
+   "L": 15,
+   "M": 154,
+   "D": 25
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\darkmantle.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "flood-filled background #820165 from the border",
+   "cell_px": 28.294,
+   "phase": [
+    275,
+    158
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    17,
+    25
+   ]
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "slug": "magma-mephit",
+ "name": "Magma Mephit",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\magma-mephit_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 26,
+ "h": 26,
+ "front": [
+  "........O.................",
+  "........OO................",
+  "...OO...OO..O.......OO....",
+  "...ODO..OMO.O...OO..ODO...",
+  "..ODDO..OMLOMOOOOO..ODDO..",
+  "..ODDO..OLLLMMLLLO.ODDDO..",
+  ".ODDDDO.OMLLMMLLLO.ODDDDO.",
+  ".ODDDDDOOMMMMMMMMMODDDDDO.",
+  "ODMDDDDMOLOMMMMMLMMDDDDMDO",
+  "OOMDDOMMMMMMMMOLOMMMODMMOO",
+  "..OMO.OOMOOOOOMDMMOO.OMO..",
+  "..OO....OMMMMOMMMO....OO..",
+  ".......OMMMMMMMMMO........",
+  ".......OMMMMMMMMMMO.......",
+  "......OMMLMMMMMMMMO.......",
+  ".......OMLMMMMMMMMO.......",
+  "......OOOMMMMMMMMO........",
+  ".........OMMMMMMO.........",
+  "........OMMMOOMMMO........",
+  ".......OMMMO..OMMO........",
+  ".......OOMMO..OMOO........",
+  ".........OO....O..........",
+  "........ODDOOOODOO........",
+  "....OOOODDDDDDDDDDOOOO....",
+  "....OOOODDDDDDDDDDOOOO....",
+  "........OOOOOOOOOO........"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 5 px of tiny detached specks",
+   "12 near-black detail px use the outline colour",
+   "fitted to 26x26 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 141x129)"
+  ],
+  "outline": "recognised built-in outline (64% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 26,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 143,
+   "L": 17,
+   "M": 120,
+   "D": 66
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\magma-mephit.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "flood-filled background #9A0045 from the border; ignored 672 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 25.75,
+   "phase": [
+    158,
+    237
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    28,
+    26
+   ]
+  }
+ }
+}

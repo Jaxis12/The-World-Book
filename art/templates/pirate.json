@@ -1,0 +1,76 @@
+{
+ "slug": "pirate",
+ "name": "Pirate",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\pirate_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 23,
+ "front": [
+  ".............OOOOOOO............",
+  "............OMMMMMMMO...........",
+  "...........OMMMMMMMMMO..........",
+  "...........OMMMMMMMMMO..........",
+  "...........OMMMMMMMMMO..........",
+  "...........ODDDDOOOOOO..........",
+  ".........OODLOLLOOOLDO..........",
+  "........ODOOLOLLOOOLDO..........",
+  ".......OOOOOLLLLLLLMOO........OO",
+  "..........ODMLMMMMLMDLOO......OO",
+  "OO.......ODDDDLMMDDDLLLLO....OLO",
+  "OLO.....OLLDDDDMMLDDLLLLLO..OLLO",
+  "OLLO...OLLLLLDDDLLLDDDOLLLOOLLO.",
+  ".OLLOO.OMLLDLLDDDDLDDO.OLLOLLO..",
+  "..OLLLOLLMODDDDDDDDDDO.OLLDOOO..",
+  "...ODOLLLO.ODDDDDDDDDO.OLODDDO..",
+  "...OOMDLMO.ODDDDDDDDDO.ODMMDO...",
+  "...OOMLDO..ODODDDODDDO.OOMOO....",
+  "....OOOOO.ODDOOOOOODDDOOOO......",
+  "..........ODDO....OODDO.........",
+  "..........OOOO....OOOO..........",
+  "..........ODOO....OOOO..........",
+  "..........OOOO.....OOO.........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "38 near-black detail px use the outline colour",
+   "fitted to 32x23 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 151x108)"
+  ],
+  "outline": "recognised built-in outline (79% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 23,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 155,
+   "L": 74,
+   "M": 53,
+   "D": 90
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\pirate.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #BB0155 everywhere; removed a 22305 px cast shadow in darker #BB0155",
+   "cell_px": 20.531,
+   "phase": [
+    179,
+    338
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    23
+   ]
+  }
+ }
+}

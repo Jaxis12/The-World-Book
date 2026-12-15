@@ -1,0 +1,86 @@
+{
+ "slug": "swarm-of-centipedes",
+ "name": "Swarm of Centipedes",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\swarm-of-centipedes_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 31,
+ "front": [
+  "...........OO........OOOO.......",
+  "..........OLMOOOO..OOLMDMOO.....",
+  "........OODDDLDMMOOMMLDMMLDO....",
+  "......OODMLDLLDDDLDMDOOOLLDLO...",
+  ".....OLDLMMOOODDDDDDO...OLDLO...",
+  ".....OLLLOO...ODMMDMLOOOMMDMO...",
+  ".....OLLO.OOOOLMMMLLLLMLLDLO....",
+  ".....OLDO.OMMDMLDODDDOOOMDO.....",
+  ".....OLLO.OMLLODO.ODO...OO......",
+  ".....ODLO.ODMO.OMOLMO...O.......",
+  "....OOLLO.OLOOODLMMMLOOODOO.....",
+  "...OLMMLMOMLO.ODLMMMMLMLDLLOO...",
+  ".OODDLMMO.OLLODOOOODMMDDLLDLLOO.",
+  ".OLLDOOOOODDDDO....ODDOOOOMLLMO.",
+  "OODLO.....OLDMO...OLMO....OMLLO.",
+  "O.OO....OODOLLMOOOMLDO....ODLDDO",
+  "OOMO....OLO.OOMMO.OMMMOOOOODDLMO",
+  "OLLMOO..OLO...OLDOLLMOLMMLMMLLMO",
+  "ODDLLMOOODLO...ODDMLO.OMMLLLLDO.",
+  ".OLDDLMO.ODMOOODDLLDO..ODOLDLLO.",
+  "..ODDLMLOMDMDDDDMMLOOOODO.OOOO..",
+  "...ODLMDLLMLMLMDDDO.ODDDO.O.....",
+  "....ODDLLLDLLLMLDO...OLMLOO.....",
+  "...ODLDDOOOOLDLMO...ODLDMO......",
+  "....OLDO....OOOLDOOOLLMLMO......",
+  "....ODLLOO.....OLLLMDMDLO.......",
+  "....ODDDLMOOOOODODMMDLDDO.......",
+  ".....ODDMMLLMLLO.ODLDLOO........",
+  "......OMLDLLMMMLODOOOO..........",
+  ".......OOODLMDMOOO..............",
+  "..........OOOOO................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "2 near-black detail px use the outline colour",
+   "bridged 4 corner-only joint(s) with outline",
+   "fitted to 32x31 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 84x81)"
+  ],
+  "outline": "recognised built-in outline (72% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 252,
+   "L": 143,
+   "M": 103,
+   "D": 127
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\swarm-of-centipedes.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #A80043 everywhere; removed a 10374 px cast shadow in darker #A80043",
+   "cell_px": 12.719,
+   "phase": [
+    307,
+    313
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    31
+   ]
+  }
+ }
+}

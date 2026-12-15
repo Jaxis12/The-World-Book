@@ -1,0 +1,86 @@
+{
+ "slug": "lizardfolk",
+ "name": "Lizardfolk",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\lizardfolk_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 27,
+ "h": 31,
+ "front": [
+  "..............O............",
+  "............OODO...........",
+  "..........OODMMMO..........",
+  ".........ODDDMDDMO.........",
+  "..........ODMMMMMMO........",
+  "..........ODDDLLLO.........",
+  "..........ODDLLLDO.........",
+  "........OOMDDLLLDMO........",
+  "........OMMMLLLLLMMOOOO....",
+  "........OMMLLLLLLLDDDDDO...",
+  ".......OMDDLLLLLLLDMDDDDO..",
+  ".......OMODDLLLLLDDMDDDDDO.",
+  "......ODO.ODLLLLLDODMODDDO.",
+  "......ODO..ODLLLLMDDDMODDDO",
+  "......OOOOODDLLLLMDDODDODDO",
+  ".....ODO..ODLLLLLLODDDDODDO",
+  ".....ODO..ODLLLLLLMDDDDDDDO",
+  ".....ODDOODDLLLLLLDDDDDDDDO",
+  "......ODDDMDLLLLLLDMDDDDDO.",
+  ".......ODDMMDLLLLLDMMDDDDO.",
+  ".......ODMMDDLLLLDDMMMDDO..",
+  "O.......OMMDDDDDDODDMMDO...",
+  "OO.....ODDDDDDDDO.OODMO....",
+  "ODO...OMDODDDDDO....ODO....",
+  ".OO.O.ODODDDDDO.....ODO....",
+  "..OODODDDDDDDO......ODO....",
+  "...OODDDDDOOO.......ODO....",
+  ".....OOOOO...........OO....",
+  "....OO...............OO....",
+  "....ODO.............ODOOO..",
+  ".....O.............OOO.OO.."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "9 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 27x31 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 139x163)"
+  ],
+  "outline": "recognised built-in outline (87% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 131,
+   "L": 79,
+   "M": 46,
+   "D": 165
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\lizardfolk.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #EA0588 everywhere; removed a 61601 px cast shadow in darker #EA0588",
+   "cell_px": 25.519,
+   "phase": [
+    136,
+    98
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    27,
+    31
+   ]
+  }
+ }
+}

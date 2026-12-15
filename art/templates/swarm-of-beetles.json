@@ -1,0 +1,77 @@
+{
+ "slug": "swarm-of-beetles",
+ "name": "Swarm of Beetles",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\swarm-of-beetles_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 23,
+ "front": [
+  ".............OOOOO..............",
+  ".........O.OOLLLMMOO............",
+  ".........O.OLLLMMMOO............",
+  ".........OOLLMMMLDDMOO..........",
+  "........OOOLLMMLDDLLLDO.........",
+  "........OMOLDLMDODMLLMMO........",
+  ".......OMDOLMDDDOOMOLMOOO.......",
+  "......OOOOOLOOOOOOOOLLDDLOO.....",
+  ".....OMMMDOOOODOOOOODDDDLLMO....",
+  "....OMMLLDODDODOOODDODDODMDO....",
+  "....OMMLMMDLLDODLDODDMLLOOO.....",
+  "...OMMMMMOMLLDOLLLMOMMLDMODO....",
+  "..OMDDDDOOLLMDDMMMMOOMMMDOOMO...",
+  ".OMOOOOODOMDMOODLMMODODDDOODO...",
+  "..OMDOODOOLDODDOODOOODOODOODMO..",
+  "OOLMDMDOOODOODDOOODOODOOODMDMLO.",
+  "ODMOLMDOMDODOOODDODMMODDODMLODDO",
+  ".OOMMMOLMDOLMDDLMDDMLLDLMOMMMDO.",
+  ".OOLDOODMDMLLDDMLMDMMMDMMOODLDO.",
+  ".OOOODMMDOMMMOOMMMOOMLODDLDOOOO.",
+  "...OODDOOODOOODOOLODOODDODOOO...",
+  ".....OOOOOOODODOODOOOOOOOO......",
+  "............O.OOOO.............."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "135 near-black detail px use the outline colour",
+   "fitted to 32x23 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 150x108)"
+  ],
+  "outline": "recognised built-in outline (72% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 23,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 214,
+   "L": 63,
+   "M": 98,
+   "D": 116
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\swarm-of-beetles.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C90064 everywhere; removed a 21615 px cast shadow in darker #C90064",
+   "cell_px": 26.719,
+   "phase": [
+    90,
+    187
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    23
+   ]
+  }
+ }
+}

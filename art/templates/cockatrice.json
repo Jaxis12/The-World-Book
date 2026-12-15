@@ -1,0 +1,81 @@
+{
+ "slug": "cockatrice",
+ "name": "Cockatrice",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\cockatrice_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 20,
+ "h": 27,
+ "front": [
+  "..........O.........",
+  ".........ODOO.......",
+  ".........ODDDO......",
+  "..........ODDDO.....",
+  "..........ODDDDO....",
+  "..........ODDDDDO...",
+  "..........ODDDDDO...",
+  "..........ODDDDDDO..",
+  "...........ODDDDDO..",
+  "...O......ODLDDDDMO.",
+  "..OLO.....OLMLDDMMO.",
+  "..OLLO...ODLOLDMMMO.",
+  "...OLLO.ODLLLLDDDDO.",
+  "...OLDMODLLLLLLDDO..",
+  "..OMLDMDDDLLLLLLLO..",
+  ".OMMMLDDDDLLDLLLLO..",
+  ".OMMOLDDDDDDDLLLLO..",
+  "OMMO.ODDLDDDLLLLLO..",
+  "OMMO..OMLLLLLLLLLO..",
+  "OMMOOOMMLLLLLLLLDOO.",
+  ".OMMMMMMDLLLLLLDDDDO",
+  ".OMMMMMOOOOLDOODDDDO",
+  "..OOOOO.ODDDDDOOODDO",
+  ".........ODDDDDOOOO.",
+  "..........ODDDDDO...",
+  "...........ODDDO....",
+  "............OOO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "1 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 20x27 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 52x72)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 20,
+  "h": 27,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 90,
+   "L": 71,
+   "M": 35,
+   "D": 102
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\cockatrice.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C10056 everywhere; removed a 85001 px cast shadow in darker #C10056",
+   "cell_px": 19.368,
+   "phase": [
+    267,
+    296
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    18,
+    25
+   ]
+  }
+ }
+}

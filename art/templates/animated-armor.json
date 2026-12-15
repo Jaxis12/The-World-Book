@@ -1,0 +1,86 @@
+{
+ "slug": "animated-armor",
+ "name": "Animated Armor",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\animated-armor_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 25,
+ "h": 33,
+ "front": [
+  "...........OOO...........",
+  "..........OMLDO..........",
+  "..........OLLLO..........",
+  ".......O.OLLLLDO.O.......",
+  ".....OOMOOLOLOMOOMOO.....",
+  "....OLLMDOMOOODODLLLO....",
+  "...OLLLMDDMDMDMMDMLLLO...",
+  "..OLLLLDDLLDDDLLDDLLLMO..",
+  "..OMLLLDDLLLLLLLDDLLLMO..",
+  "..ODMMMDDLLLLLLLDDMMMDO..",
+  "...ODDDDMLLLLLLMDDDDDO...",
+  "..OMLDDODLLLLMMMDODDLMO..",
+  "..OMLDO.OMMLLMMDO.ODLDDO.",
+  ".OMLDDO.ODDMMMDDO.ODDLMO.",
+  ".OLLMMOODDDDDDDDDOOMMLLO.",
+  "ODLLMO.OLDMLMLMDMO.OMLLDO",
+  "ODDMO..OLLDLLLDMLO..OMDDO",
+  "OMLDO.OMMMDMLMDMMMO.ODLMO",
+  "OLDMO.OMMDDDDDDDMMO.OMDLO",
+  "OMDDO.ODDDDOOODDDDO.ODMMO",
+  ".ODO..OLDDDO.ODDMLO..ODO.",
+  "..O..ODLLDO...ODLLDO..O..",
+  ".....ODMMDO...ODMMO......",
+  ".....ODLMMO...OMMLDO.....",
+  ".....OLLMMO...OMMLLO.....",
+  ".....OLLMDO...ODMLLO.....",
+  ".....OLLDO.....ODLLO.....",
+  ".....OMMDO.....ODMMO.....",
+  "....ODLMDO.....ODMLDO....",
+  "....OMMDMO.....OMDMMO....",
+  "...ODLLMDO.....ODMLLDO...",
+  "...ODDDDO.......ODDDDO...",
+  "....OOOO.........OOOO...."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "5 near-black detail px use the outline colour",
+   "fitted to 25x33 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 162x221)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 25,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 155,
+   "L": 118,
+   "M": 99,
+   "D": 138
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\animated-armor.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #E60799 everywhere; removed a 37910 px cast shadow in darker #E60799",
+   "cell_px": 28.609,
+   "phase": [
+    185,
+    72
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    23,
+    31
+   ]
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "slug": "swarm-of-rats",
+ "name": "Swarm of Rats",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\swarm-of-rats_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 26,
+ "front": [
+  "...........OOO..................",
+  ".........OOMDO....OOO...........",
+  "..........OLDO.OOODO............",
+  ".........OODDO...ODDO...........",
+  "..........ODDO.OOLDDO...........",
+  ".........ODDDDODDODODO..........",
+  "........ODDMDDDDODLODMOO........",
+  ".....OOODDLDDDLOMDODLDO.........",
+  "....OMDDDDDOODDDLDDDDDDO........",
+  ".....OLDDDODDMDDDDDDODMO........",
+  "......OODDDLDODDDDDDDLLDOO......",
+  "...OOODODMDDODODODDDOLDDDO......",
+  "....OMDDOLDDDDDMDDDDDDMDDO......",
+  "....OLDDDDODDDDDDDODMDODDDO.....",
+  "....ODOMDDDLDDDLDDDDLDDDDO......",
+  "OOOODDOLDDDLLMDDDDDDDDODDOO.....",
+  ".OMDDDDDDDDDOMDDDDDDDDDODDDOO.OO",
+  ".OLMDDDDDDDDDODDDDOLMDDODDDO...O",
+  "..OLDDDDDODDDODDMDDDLLDDDDOO.OOO",
+  ".OOODDDDDDDDDDDDDDDOODDDDOOO.O..",
+  "....OMDDDLODMDDDDDDODODDDMO.....",
+  "....OMDODDODMDDDODDDDDDDLMO.....",
+  "...OOOO.OODDDODDDDDDDMODDOO.....",
+  "........OOMDDDDDDMLOOODDO.......",
+  "........ODOOOOODLMOO..OO........",
+  ".........OO....OOO.............."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "46 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "art is in 2 separate pieces; floating ones get a black stem down to the bar",
+   "fitted to 32x26 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 179x145)"
+  ],
+  "outline": "recognised built-in outline (81% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 26,
+  "pieces": 2,
+  "too_wide": false,
+  "counts": {
+   "O": 153,
+   "L": 29,
+   "M": 29,
+   "D": 271
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\swarm-of-rats.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #CC07A3 everywhere; removed a 15115 px cast shadow in darker #CC07A3",
+   "cell_px": 22.969,
+   "phase": [
+    157,
+    226
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    26
+   ]
+  }
+ }
+}

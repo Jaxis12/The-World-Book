@@ -1,0 +1,81 @@
+{
+ "slug": "steam-mephit",
+ "name": "Steam Mephit",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\steam-mephit_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 30,
+ "h": 28,
+ "front": [
+  "..........O.....O.............",
+  ".........ODO...ODO............",
+  "........ODDO...ODMO...........",
+  ".......OMDO....ODDDO..........",
+  ".......OMDDOOOOODDMO..........",
+  ".......OMDDOMMMDDMMO..........",
+  ".......ODDMMMMMMMDDO..........",
+  ".......ODMMMMLLMMMDO..........",
+  ".......OMMLLLLLLMMMO..........",
+  ".......OMLLLLLLLLMMO..........",
+  "......OMMLLLLLLLLLMO..........",
+  "......OMMDOLLLLLOLMOO.........",
+  ".....ODMMOOOLLLOOOMDDO........",
+  "....ODDDMLLLLLLLLLMDDDO.......",
+  "...ODDDDMMMMMMMMMMMDDDDO......",
+  "....OMMMMMMLMMMMMMDDDOO.......",
+  "...OMMMLLLLLLMMMMMDMMMO.......",
+  "..OOMMMLLLLLLMMMMMMMMMO.......",
+  ".OMMMLLLLLLLMMLLLMLLLMMOO.....",
+  ".OMMLLLLLLMMMMLLLLLLMMMMMOOOO.",
+  ".OMMLMLLLMMMLLLLLLLLMMLMLLLLMO",
+  "OMMMMMLLMLMLLLLLMMMMMLLMMMMOO.",
+  "OMMMMMMMLLLLLLLLMLLMMMMMMMMO..",
+  ".OMMMMMLLLLLLLLLLLLMMMMMMMO...",
+  "..OOMMMMMMLLMLLLLLLMMMMMMMO...",
+  "....OMMMOMMMMMMMMMMMMOOOOO....",
+  ".....OOO.OOOMMMOOOOOO.........",
+  "............OOO..............."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "8 near-black detail px use the outline colour",
+   "fitted to 30x28 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 126x118)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 30,
+  "h": 28,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 101,
+   "L": 138,
+   "M": 194,
+   "D": 45
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\steam-mephit.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #BC138D everywhere; removed a 17029 px cast shadow in darker #BC138D",
+   "cell_px": 25.714,
+   "phase": [
+    194,
+    170
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    28,
+    26
+   ]
+  }
+ }
+}

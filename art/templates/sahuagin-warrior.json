@@ -1,0 +1,88 @@
+{
+ "slug": "sahuagin-warrior",
+ "name": "Sahuagin Warrior",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\sahuagin-warrior_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 34,
+ "front": [
+  "...............OO...............",
+  "..............OMMO..............",
+  ".............OMMO...............",
+  "............OMMO................",
+  "...........OMMMO................",
+  "...........OMMMO................",
+  "........OOOMMMMO................",
+  ".......OMMMMMMMO................",
+  "......OMMMMMMMMMO...............",
+  ".....OMMMMMMMMMMMO..............",
+  ".....OMMOOOLMMMMMMO.............",
+  "......ODDLMMDMMMMMMO............",
+  "......OLLMLDMMMMMMDO............",
+  "......OMDLLLMMDMMMMMO...........",
+  "......ODDLLLLMMDMMMMDO..........",
+  ".....OODDLLLLLMDDDDMMMO....OO...",
+  "..OOOMDDDLLLLLMMDOMMMMO...OMMO..",
+  ".OMMMMDDDLLLLLMMMOOMMMO..OMMO...",
+  "OMDMMMDDOLLLLLMMDMMOMMO..OMO....",
+  "OMDDMDOOOLLLLMMMOOMMMMO..OMO....",
+  "OMDMDO..OMLLLMMMDMMMMDO.OMMO....",
+  ".OMDO..OMMLLLMMMMMDMDDO.OMMOO...",
+  "..OO..OMMMLLLMMMMMMMMO..OMMMMO..",
+  "......OMMMDLLMMMMMDOO..OMMMMMMO.",
+  ".....OMMMMDOLLMMMMDDOOOMMMOOOMMO",
+  ".....OMMMMOOOOMMMMDDDDMMOO...OMO",
+  "......OMMDDO..OMMMDDDDDDO.....O.",
+  ".......OODDO...ODDMDDDOO........",
+  ".......ODDDO...OMMMOOO..........",
+  "......OOMMDO...OMMMMO...........",
+  "....OOMMMDO....OMMMMO...........",
+  "...OLLLMDDO...OLMMDDLO..........",
+  "....OOOOOO.....OLOOLO...........",
+  "................O..O............"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "5 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 32x34 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 143x154)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 32,
+  "h": 34,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 153,
+   "L": 56,
+   "M": 227,
+   "D": 72
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\sahuagin-warrior.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B60073 everywhere; removed a 41328 px cast shadow in darker #B60073; ignored 805 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 24.667,
+   "phase": [
+    232,
+    151
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    30,
+    32
+   ]
+  }
+ }
+}
