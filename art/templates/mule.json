@@ -1,0 +1,85 @@
+{
+ "slug": "mule",
+ "name": "Mule",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\mule_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 31,
+ "h": 32,
+ "front": [
+  "......O....O...................",
+  ".....OO....O...................",
+  ".....OO...OO...................",
+  "....OOO..ODO...................",
+  "....OOO..ODO...................",
+  "....OOOOODDO...................",
+  "...OOOOODDO....................",
+  "...OOOOODO.....................",
+  "...OOODDDOO....................",
+  "...OODDDDDOO...................",
+  "...ODDMDDDDO...................",
+  ".OOLDDDDDDDOO..................",
+  "OLLLLLDDDDDDOO.................",
+  "OLLOLLDDDDDDOOOO...............",
+  "OLLLLDOOODDDDOO................",
+  ".ODDOO.ODDDDDDDOOOOOOOOOOO.....",
+  "..OO...ODDDDDDDDDDDDDDDDDDOO...",
+  ".......ODDDDDDDDDDDDDDDDDDDDO..",
+  ".......ODDDDDDDDDDDDDDDDDDDDO..",
+  ".......ODDDDDDDDDDDDDDDDDDDDO..",
+  ".......ODDDDDDDDDDDDDDDDDDDDO..",
+  "........ODDDDDDDDDDDDDDDDDDDO..",
+  "........ODDDDDDDDDDDDDDDDDDDO..",
+  "........ODDDDDDLLLLLLDDDDDDDO..",
+  "........OOODDDDOOOOOOOODDDDDOO.",
+  "........OOODDDO......OOODDDDOOO",
+  ".........OODDDO......OOOODDO.OO",
+  ".........OOODDO.......OO.ODO.O.",
+  ".........OO.ODO.......OO.ODO.O.",
+  ".........OO.ODO.......OO.ODO...",
+  ".........OOOOOO......OOO.OOO...",
+  "........OOOOOO.......OOOOOO...."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "44 near-black detail px use the outline colour",
+   "fitted to 31x32 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 130x135)"
+  ],
+  "outline": "recognised built-in outline (86% of the edge was dark)",
+  "tones": 3,
+  "w": 31,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 184,
+   "L": 20,
+   "M": 1,
+   "D": 231
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\mule.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #DA076C everywhere; removed a 30477 px cast shadow in darker #DA076C",
+   "cell_px": 23.774,
+   "phase": [
+    178,
+    121
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    31,
+    32
+   ]
+  }
+ }
+}

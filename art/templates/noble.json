@@ -1,0 +1,85 @@
+{
+ "slug": "noble",
+ "name": "Noble",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\noble_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 18,
+ "h": 32,
+ "front": [
+  ".......OOOO.......",
+  "......OMLLO.......",
+  ".....OMMDLO.......",
+  ".....OMMMLLO......",
+  "......OMMLMO......",
+  "......OLLLLO......",
+  "......OOOLOO......",
+  "......OOLLLO......",
+  ".....OOOOOOO......",
+  "....OLLLOOOLO.....",
+  "....OMLLLOOLMO....",
+  "...OMMMMLLLMMMO...",
+  "..OMMMMMMMDMMMMOO.",
+  ".OMMMMMMMDMMMMMMMO",
+  "OMMMDMMMMMMMMDOMMO",
+  "OMMDDDMMMDMMMO.OMO",
+  "OMMMDDMMMMMMMDOMO.",
+  ".OMDDDMMMDDMDLLO..",
+  "..OLLDOOOLOOOLO...",
+  "..OLLDLMMLLMMO....",
+  "..OLLLMMMMMMMO....",
+  ".ODLDMMMMMMMMMO...",
+  ".ODDDMMMMMMMMMO...",
+  ".ODDDMMMMDDMMMO...",
+  ".ODDDMMMMDDMMMO...",
+  ".ODDDMMMMDDMMMO...",
+  ".ODDMMMMMDDMMMO...",
+  ".ODDMMMMMDDMMMMO..",
+  "ODDDMMMMMDDMMMMO..",
+  "OODOOMMMMDOOMMOO..",
+  "..O..ODOOO..OO....",
+  ".....OO.....OOO..."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "20 near-black detail px use the outline colour",
+   "fitted to 18x32 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 112x201)"
+  ],
+  "outline": "recognised built-in outline (82% of the edge was dark)",
+  "tones": 3,
+  "w": 18,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 105,
+   "L": 40,
+   "M": 163,
+   "D": 56
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\noble.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D3038C everywhere; removed a 15811 px cast shadow in darker #D3038C",
+   "cell_px": 25.889,
+   "phase": [
+    294,
+    105
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    18,
+    32
+   ]
+  }
+ }
+}

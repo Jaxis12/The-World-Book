@@ -1,0 +1,62 @@
+{
+ "slug": "weasel",
+ "name": "Weasel",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\weasel_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 9,
+ "front": [
+  "...........................OO...",
+  "..........................OMO...",
+  ".............OOOOOOOOOOOOOMMMOO.",
+  "..OO.......OOMMMMMMMMMMMMMMLMMMO",
+  "OOOOOOOOOOOMMMMMMMMMMMMMMMLOOLO.",
+  "OO..OOOOODDMMMMMMMMMMMMMLLO..O..",
+  "OO.......OMMMMOOOOOOODMOLO......",
+  "OO.......ODOOO.......OOOOO......",
+  "........OOO..OO......OOO.OO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 32x9 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 102x30)"
+  ],
+  "outline": "recognised built-in outline (77% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 9,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 80,
+   "L": 6,
+   "M": 54,
+   "D": 4
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\weasel.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #CE136A everywhere",
+   "cell_px": 14.406,
+   "phase": [
+    273,
+    450
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    9
+   ]
+  }
+ }
+}

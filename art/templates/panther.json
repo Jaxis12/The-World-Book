@@ -1,0 +1,67 @@
+{
+ "slug": "panther",
+ "name": "Panther",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\panther_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 12,
+ "front": [
+  ".......................OOO......",
+  ".....................OOMDDO.....",
+  ".............OOOOOOOODDDDDDOOO..",
+  "...........OODDDMDDDDMDDMDDODDO.",
+  "...........ODDDOODDDDDDMDDOODLDO",
+  "..........ODDDDMOOODOOODDDOOMODO",
+  ".OOOO....OODDDDDMOOOOOMDDDO.ODOO",
+  "OO..O...OOOOODDDMOOOOODODO...OO.",
+  "OO....OODOOO.OOOO.....OODMO.....",
+  ".OOOOOOOOOOOOOO.......OOODO.....",
+  "......OO....OOO.......OOOOOO....",
+  "......OOO....OOOO.....OOO..OOOO."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "33 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline",
+   "fitted to 32x12 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 190x72)"
+  ],
+  "outline": "recognised built-in outline (98% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 12,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 127,
+   "L": 1,
+   "M": 11,
+   "D": 60
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\panther.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #970368 everywhere; removed a 4589 px cast shadow in darker #970368; ignored 348 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 24.062,
+   "phase": [
+    104,
+    392
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    12
+   ]
+  }
+ }
+}

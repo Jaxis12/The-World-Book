@@ -1,0 +1,75 @@
+{
+ "slug": "giant-badger",
+ "name": "Giant Badger",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\giant-badger_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 22,
+ "front": [
+  "...............OO..O............",
+  "............OOOMMOOMOO..........",
+  "..........OOMMMMMMMMMMOO........",
+  ".........OMMMMMMMMMMMMMMOO......",
+  ".......OOMMMMMMMMMMMMMMMMMO.....",
+  "......OMMMMMMMMMMMMMMMMMMMMO....",
+  ".....OMMMMMMMMMMMMMMMMMMMMMO....",
+  "....OMMMMLLLMMMMMMMMMMMMMMMO....",
+  ".OOOLMMMLLLLMMMMMMMMMMMMMMMMO...",
+  ".OOLMMLLLLMOOOMMMMMMMMMMMMMMO...",
+  "..OLMLLDDDMOOOMMMMMMMMMMMMMMMO..",
+  "..OLMLDDDDMMOMMMMMMMMMMMMMMMMOOO",
+  "..OLLOOODDMMMMMMMMMMMMMMMMMMMOLO",
+  "..OLDOLOOLLLLMMMMMMMMMMMMMMMOOO.",
+  ".OLDDDDOLLLLMMMMMMMMMMMMMMMOO...",
+  "OOOODLLLLLLMMMMMOMMMMODMMMMO....",
+  "OOODOOOLOOODMMMOOOOOOODDMMDO....",
+  ".OOO...OOO.ODDDO...OOOOODDDO....",
+  ".......OOO..ODDO.OOOOOO.OOOO....",
+  "....OOOOOO..OODO.OOOOOOODDDO....",
+  ".....OOOO..OODDO......OOOOOO....",
+  "...........OOOO................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "47 near-black detail px use the outline colour",
+   "fitted to 32x22 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 151x104)"
+  ],
+  "outline": "recognised built-in outline (63% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 22,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 150,
+   "L": 39,
+   "M": 243,
+   "D": 35
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\giant-badger.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B1036E everywhere; removed a 37275 px cast shadow in darker #B1036E",
+   "cell_px": 24.25,
+   "phase": [
+    154,
+    266
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    22
+   ]
+  }
+ }
+}

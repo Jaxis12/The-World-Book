@@ -1,0 +1,73 @@
+{
+ "slug": "raven",
+ "name": "Raven",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\raven_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 21,
+ "h": 20,
+ "front": [
+  ".............OOO.....",
+  "............OMMMOO...",
+  "...........OMMDMMDO..",
+  "...........OMMOMDMMOO",
+  "...........OMMMMMDDOO",
+  "...........OMMMLLDO..",
+  "..........ODDMMLLLO..",
+  "........OOMMMDLLLLLO.",
+  "........OMMMMDLLLLLO.",
+  ".......OMMMMMDDLLLLO.",
+  "......OMMMMMMDDDLLLO.",
+  ".....ODMMMMMDDDDLLLO.",
+  "...OODDMDMMDDDDDDDO..",
+  "...ODMMDDDDDDDDDDDO..",
+  ".OODDDDODDDDDDDDDO...",
+  "OOOOOOO.ODDDDDDDO....",
+  ".........OOOOOOO.....",
+  ".........O.....O.....",
+  ".........O....OOOO...",
+  ".......OOOO.....OO..."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "1 near-black detail px use the outline colour",
+   "fitted to 21x20 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 126x122)"
+  ],
+  "outline": "recognised built-in outline (93% of the edge was dark)",
+  "tones": 3,
+  "w": 21,
+  "h": 20,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 68,
+   "L": 25,
+   "M": 50,
+   "D": 62
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\raven.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #9B0166 everywhere",
+   "cell_px": 26.0,
+   "phase": [
+    176,
+    305
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    21,
+    20
+   ]
+  }
+ }
+}

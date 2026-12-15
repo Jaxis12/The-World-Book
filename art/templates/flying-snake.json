@@ -1,0 +1,77 @@
+{
+ "slug": "flying-snake",
+ "name": "Flying Snake",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\flying-snake_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 24,
+ "h": 22,
+ "front": [
+  ".....OO.................",
+  "....OOMOOO..............",
+  ".OOODDDMMOO.............",
+  "ODDDDMMMMMOO............",
+  ".OMMMMMMMMMOOOOO........",
+  "OMMMMMMDLMMODDDOOOO.....",
+  "ODMMMMOOLMMODDDDDDDOO...",
+  ".OOOOOODLMDDDDDDDDDDDO..",
+  "...O.ODLMDDDDDDDDDDDDDO.",
+  ".....OLMMDDDDDDDDDDOODDO",
+  "....OLMMLDDDDDDDDDOOOOO.",
+  "...OLMMLOOOODDDDODDO....",
+  "..OLMMLDO..OOODDOOO.....",
+  ".OLMMMDOOOOOOODO........",
+  "OOLMMDO.OMMMMMMOOOO.....",
+  "ODLMMO..OMLLLLLMMDDO....",
+  "ODLMMOOOOOOOOOMMMMMMO...",
+  "OOLMMMDOODMMMMMMLLLMMO..",
+  ".OLLMMMMMMMMMLLOOOODMO..",
+  ".OODLLLLLLLLLOOOO..OMO..",
+  "..OOOOODOOOOOO....ODMO..",
+  "....OOOOOOO........OO..."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "26 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 24x22 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 90x83)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 24,
+  "h": 22,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 141,
+   "L": 37,
+   "M": 88,
+   "D": 88
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\flying-snake.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #AC0069 everywhere; removed a 9295 px cast shadow in darker #AC0069; ignored 378 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 16.909,
+   "phase": [
+    373,
+    347
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    22,
+    20
+   ]
+  }
+ }
+}

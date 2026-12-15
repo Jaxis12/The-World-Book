@@ -1,0 +1,87 @@
+{
+ "slug": "pony",
+ "name": "Pony",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\pony_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 33,
+ "front": [
+  ".........O......................",
+  "..O.OOO..O......................",
+  ".OOOLLLOOOO.....................",
+  ".OLLLLLMOOO.....................",
+  ".OLLLLLMOOLO....................",
+  "OLLLLLLMDMDLO...................",
+  "OLLLLLLMMMMLLO..................",
+  ".OLLLLMMMMMLLO..................",
+  ".OMLMOOMMMMLLLO.................",
+  ".OMMMOOMMMMLLLO...........OOO...",
+  ".OLLMMMMMMLLLLLOOOOOOOOOOOLLLO..",
+  "OLLOLMMMMMLLLLLLMMMMMMMMMMLLLO..",
+  "OLLLLDMDDLLLLLLMMMMMMMMMMMMLLLO.",
+  ".OODLDDDLLLLLLLMMMMMMMMMMMMMLLO.",
+  "...OLLLLLLLLLLMMMMMMMMMMMMMMLLLO",
+  "...OLLLLLLLLMLMMMMMMMMMMMMMMLLLO",
+  "...OLLLLLLLLMMMMMMMMMMMMMMMMLLO.",
+  "...OLLLLLLLMMMMMMMMMMMMMMMMMLLLO",
+  "...OLLLLLLDMMMMMMMMMMDMMMMMMLLO.",
+  "....OLLLLDMMMMMMMMMMDDMMMMMMLLO.",
+  ".....OLLLMMMMMDDDDDDDDMMMMMDLLO.",
+  ".....OLDLMMMMMDOOODDDDMMMMMMLLO.",
+  ".....ODDDMMMMMO...ODDDDMMMMMDO..",
+  ".....ODDDMMMMMO....ODDDDMMMMDO..",
+  "......ODDDMMMMO....ODDDDMMMMDO..",
+  "......ODDDMMMMO....ODDDDOMMMO...",
+  "......ODDDMMMMO....ODDDO.OMMO...",
+  "......ODDDMMMMO....ODDDDOMMMO...",
+  "......ODDOMMMMO....ODDDOMMMMO...",
+  ".....ODDO.OMMMO....ODDO.OMMMO...",
+  ".....ODDO.OMMO....ODDO..OLDO....",
+  ".....OOOOOLLLO....OOOO.OOOO.....",
+  "..........OOO..................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "11 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 32x33 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 167x169)"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 32,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 145,
+   "L": 159,
+   "M": 251,
+   "D": 87
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\pony.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #CB035E everywhere; removed a 46083 px cast shadow in darker #CB035E",
+   "cell_px": 21.875,
+   "phase": [
+    171,
+    154
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    33
+   ]
+  }
+ }
+}

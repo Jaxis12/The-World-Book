@@ -1,0 +1,89 @@
+{
+ "slug": "grimlock",
+ "name": "Grimlock",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\grimlock_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 29,
+ "h": 35,
+ "front": [
+  "............O................",
+  "...........OMO...............",
+  "...........OMO..O............",
+  "..........OMMO.OMO...........",
+  "..........OMOOOOMO...........",
+  "..........OMMMMMMO...........",
+  "..........OMMMMMMO...........",
+  "..........ODMMMMDDO..........",
+  "........OOMDMMMMMDMOO........",
+  ".....OOODMMDMMMMDDMMDOO......",
+  "....ODMMMMDMLMLLDDMMMMMO.....",
+  "....OMMMMMMDLOOOLDMMMMMDO....",
+  "..OODMMMMMMMLOOODMMMMMMMOO...",
+  ".OLODMMMMMMMDMMDMMMMMMMDDMO..",
+  "OLLLMMMDDMMMMDDMMMMDDMMMMDDO.",
+  "OLLLLLLLMMMMMMMMMMMDDMMMMMMO.",
+  ".OLLLLLLLLLMDDDMMMMDDDDMMMMDO",
+  ".OMMMDLLLLLLLLMDDDDDDOOMMMMDO",
+  ".OMMMMDOODLLLLLLLMDDDMMMMMMO.",
+  ".OMMMDO.ODDDMDLLLLLLMMMMMDO..",
+  ".OMMDDO..ODDMMMMDMLLMMMMDO...",
+  ".OMMDMMOOOODMMMMDOODMMMDLLO..",
+  ".OMDDODOOOOOOOOOOOOODMMOLO...",
+  "..OMO.OODMMDODOOOMMMDOO.O....",
+  "...O..ODMMMMOODOMMMMMO.......",
+  "......OMMMMMDOOOMMMMMO.......",
+  "......OMMMMDDOOODMMMMDO......",
+  ".....ODMMMDOOOOOOMMMMDO......",
+  ".....ODMMDDO.OOOODMMDDDO.....",
+  "......ODDDDO..O..ODDDDDO.....",
+  "......ODDDDO......OODDDDO....",
+  ".....ODDDDDO........ODDDO....",
+  "....OMDDDDDO.......ODDDDDO...",
+  ".....ODOOOO.........ODDOO....",
+  "......O..............OO......"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "38 near-black detail px use the outline colour",
+   "fitted to 29x35 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 140x168)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 29,
+  "h": 35,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 166,
+   "L": 52,
+   "M": 230,
+   "D": 135
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\grimlock.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #BA026B everywhere; removed a 23890 px cast shadow in darker #BA026B; ignored 1100 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 26.37,
+   "phase": [
+    161,
+    92
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    27,
+    33
+   ]
+  }
+ }
+}

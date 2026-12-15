@@ -1,0 +1,75 @@
+{
+ "slug": "sea-horse",
+ "name": "Sea Horse",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\sea-horse_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 15,
+ "h": 22,
+ "front": [
+  "......O........",
+  ".....OMOOO.....",
+  ".....OMDDDO....",
+  "....OMMMDDO....",
+  "...OMMMMMDDO...",
+  "...OMMOMMMDO...",
+  ".OOMMMMMLMDDO..",
+  "OMMMODDOMMDO...",
+  "OMMO.OOLMMDO...",
+  ".OO..OLMMDDO...",
+  ".....OLMMDDDO..",
+  "....OLLMMDDDDO.",
+  "....ODLMMDDDO..",
+  ".....OMLMMMDDO.",
+  "......ODLMMMDO.",
+  "......OOOOMMDDO",
+  ".....ODMMDOLDDO",
+  ".....OMOMDOMDO.",
+  ".....OMDOOMMDO.",
+  "......OMMMMMO..",
+  ".......ODDDO...",
+  "........OOO...."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "1 near-black detail px use the outline colour",
+   "fitted to 15x22 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 111x169)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 15,
+  "h": 22,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 63,
+   "L": 10,
+   "M": 60,
+   "D": 44
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\sea-horse.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D3027B everywhere; removed a 29320 px cast shadow in darker #D3027B",
+   "cell_px": 38.615,
+   "phase": [
+    259,
+    131
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    13,
+    20
+   ]
+  }
+ }
+}

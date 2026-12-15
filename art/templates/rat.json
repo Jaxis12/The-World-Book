@@ -1,0 +1,67 @@
+{
+ "slug": "rat",
+ "name": "Rat",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\rat_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 14,
+ "front": [
+  "........................OO......",
+  ".......................OLLO.....",
+  ".................OOO.OOOLLO.....",
+  "...............OODDDOOLDDLLO....",
+  "..............ODMMMMOLLLMMMO....",
+  "..............ODMMMMMLLLMMMMO...",
+  ".............ODMDMMMMODMMMOMMO..",
+  ".............ODMMDMMMMDMMLLMMMOO",
+  ".............ODMMMDDMMMMMMMOOOO.",
+  "............OMDDDDMDDDMDDDO.....",
+  "...........OLDDDDDDOODMDOO......",
+  "..OOOOOOOOOLDOOODOOOODMOOO......",
+  "OOLLOOOOOOOOODDOLLOODOMLOLOOO...",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "31 near-black detail px use the outline colour",
+   "fitted to 32x14 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 99x45)"
+  ],
+  "outline": "recognised built-in outline (82% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 14,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 108,
+   "L": 23,
+   "M": 53,
+   "D": 40
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\rat.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "flood-filled background #AE2863 from the border",
+   "cell_px": 15.406,
+   "phase": [
+    249,
+    477
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    14
+   ]
+  }
+ }
+}

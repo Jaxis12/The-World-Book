@@ -1,0 +1,64 @@
+{
+ "slug": "giant-weasel",
+ "name": "Giant Weasel",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\giant-weasel_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 11,
+ "front": [
+  ".....O...OOOOO..................",
+  "..OOOMOOOMMMMMOO................",
+  "OOMMMMMMMMMMMMMMOO..............",
+  "OLMMLMMMMMMMMMMMMMOO..OOOOO.....",
+  ".OOOMMLMMMMMMMMMMMMMOOMMMMMOOO..",
+  "....OOLLMMMMLLLMMMMMMMMMMMMMDDOO",
+  "......OOLMMDLLLLLMMMMOOOOOOOOOO.",
+  "......ODDMMOOOODDMMMO...........",
+  "......ODDMO....ODOMMO...........",
+  ".....OOODDO....OOODDO...........",
+  "........OO........OO............"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "2 near-black detail px use the outline colour",
+   "fitted to 32x11 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 135x47)"
+  ],
+  "outline": "recognised built-in outline (70% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 11,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 73,
+   "L": 14,
+   "M": 86,
+   "D": 14
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\giant-weasel.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B50252 everywhere; removed a 12731 px cast shadow in darker #B50252",
+   "cell_px": 17.594,
+   "phase": [
+    262,
+    461
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    11
+   ]
+  }
+ }
+}

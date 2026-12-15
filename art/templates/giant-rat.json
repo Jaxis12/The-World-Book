@@ -1,0 +1,79 @@
+{
+ "slug": "giant-rat",
+ "name": "Giant Rat",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\giant-rat_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 30,
+ "h": 26,
+ "front": [
+  "........OO....OO..............",
+  ".......OMO...OOMO.............",
+  ".......OMO...O.OO.............",
+  ".......OLMOO.OOMMO............",
+  ".......OLOOOOLMMMO............",
+  ".......ODDDDDMMMO.............",
+  ".......ODDDDDDOOO.........OOOO",
+  ".....OODDDOLLODDOO.......OMOOO",
+  ".....OMDDDOMMLDDDOO......OO...",
+  ".....ODODDDOLDDOODDO....OMO...",
+  ".....OO.OLLMDDDODDDDO...OO....",
+  "....OLLOLMMMOOODDDDDO...OO....",
+  "...OLLMMMMMOMOOODDDOO....OO...",
+  "..OLMMMMMOMDMMLMODDODO...OO...",
+  "OOMOOOOOOOOMLLLLODDODO...OO...",
+  "OOO.....ODOLMLLLDDOODOO..OMO..",
+  "........ODOLMLLMDOOODDO..OO...",
+  ".........OMMLLLMMDODDDDOOMO...",
+  "........OOOMLLLDMLDDDDDOMO....",
+  "........ODLLMLLLLLDDDDDOMO....",
+  "........ODMLLLLLLODDDDOOO.....",
+  "........OOOMLLLMMODDDOOO......",
+  ".........OOOMMMMMOOOOOO.......",
+  ".........OOOOOOOOOOOOO........",
+  "......OOODOOO.....OOOMOOO.....",
+  "......OOOOOO......OOOOOOO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "68 near-black detail px use the outline colour",
+   "fitted to 30x26 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 133x114)"
+  ],
+  "outline": "recognised built-in outline (68% of the edge was dark)",
+  "tones": 3,
+  "w": 30,
+  "h": 26,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 197,
+   "L": 50,
+   "M": 62,
+   "D": 86
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\giant-rat.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B70065 everywhere; removed a 36766 px cast shadow in darker #B70065",
+   "cell_px": 21.533,
+   "phase": [
+    192,
+    257
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    30,
+    26
+   ]
+  }
+ }
+}

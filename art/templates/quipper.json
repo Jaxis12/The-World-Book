@@ -1,0 +1,75 @@
+{
+ "slug": "quipper",
+ "name": "Quipper",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\quipper_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 22,
+ "front": [
+  ".............OO.................",
+  "...........OODDO................",
+  "..........ODDDDO................",
+  ".........ODDDDDDO...............",
+  ".....OOOOOODDDDDDO..............",
+  "....OMMMMMMMMMDDDDO........OOO..",
+  "...OMMMMMMMMMMMMDDDOO....OODDDO.",
+  "..OMMMMMMMMMMMMMMDDDDO..ODDDDDDO",
+  ".ODMMMMMMMMMMMMMMMODO..ODDDDDDO.",
+  ".OLLLMMMMMMMMMMMMMMODOODDDDDDO..",
+  "OLLLLLLMMMMMMMMMMMMMMODDDDDDDO..",
+  "OLLLLLLOLLMMMMMMMMMMMMMMDDDDDO..",
+  "OLLLLLLLLLLLLMMMMMMMMMMMDDDDDO..",
+  ".OOOOLLLLLLLLLLLLLLLLLLLDDDDDO..",
+  "..OOOOOOLLLLLLLLLLLLLLODDDDDDO..",
+  ".OOOOLOLLLLLLDDDLLLLLDOODDDDDDO.",
+  "ODLLLLLLLLLLLDDDDLLODDOODDDDDDDO",
+  ".OLLLLLLLLLLLDDDDLODDDO.OODDDDO.",
+  "..OOOLLLLLLLLLDDDOOOOO....OOOO..",
+  ".....OOOODDDDODDDDO.............",
+  ".........OODDOODDDO.............",
+  "...........OO..OOO.............."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "17 near-black detail px use the outline colour",
+   "fitted to 32x22 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 151x102)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 32,
+  "h": 22,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 109,
+   "L": 108,
+   "M": 103,
+   "D": 132
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\quipper.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B7036B everywhere; removed a 20640 px cast shadow in darker #B7036B",
+   "cell_px": 21.6,
+   "phase": [
+    233,
+    300
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    30,
+    20
+   ]
+  }
+ }
+}
