@@ -60,6 +60,7 @@ legendary action counts (not in the free rules data); different creatures on one
 
 | Need | File |
 |---|---|
+| Everything decided so far, and why | `PROJECT-NOTES.md` (web: `docs/notes.html`) |
 | How everything works (for Claude) | `.claude/skills/world-book/SKILL.md` |
 | Instructions for the PC agent | `CLAUDE.md` → `AGENTS.md`, `PC-SETUP.md` |
 | Local generation by hand | `LOCAL-GENERATION.md` |

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The World Book: project notes</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: light dark; --ink:#1d1b18; --paper:#faf6ee; --rule:#d9cfbd; --accent:#7b2d1e; --code:#efe7d8; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#ece6da; --paper:#1a1816; --rule:#3a342c; --accent:#e08a6c; --code:#26221d; } }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 20px 64px; }
+  h1 { font-size:1.9rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.3rem; margin-top:2em; padding-top:.6em; border-top:1px solid var(--rule); }
+  h3 { font-size:1.08rem; margin-top:1.5em; }
+  a { color:var(--accent); }
+  code { background:var(--code); padding:.1em .35em; border-radius:4px; font-size:.92em; }
+  pre { background:var(--code); padding:12px 14px; border-radius:6px; overflow-x:auto; line-height:1.45; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:1em 0; font-size:.95em; display:block; overflow-x:auto; }
+  th, td { border:1px solid var(--rule); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code); }
+  li { margin:.25em 0; }
+  .back { font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="./">← The World Book</a></p>
+<h1 id="the-world-book-project-notes">The World Book: project notes</h1>
+<p>Everything decided so far, with the reasons and the history, for any Claude session picking this
+project up (cloud or on the owner's PC). Read this once at the start; <code>GAME-PLAN.md</code> has the current
+to-do list and <code>.claude/skills/world-book/SKILL.md</code> has the exact rules and commands.</p>
+<p>Last updated: 2026-12-14.</p>
+<h2 id="1-what-this-is">1. What this is</h2>
+<p>A personal, non-commercial project by the repo owner (GitHub <code>Jaxis12</code>):</p>
+<ul>
+<li><strong>The World Book</strong>, a website (GitHub Pages, <a href="https://jaxis12.github.io/The-World-Book/">https://jaxis12.github.io/The-World-Book/</a>) of D&amp;D
+  creature stat blocks, like a monster manual, used at the table.</li>
+<li>Every creature can have a <strong>printable pixel-art standee mini</strong>: two flat halves printed face up and
+  glued back to back, standing in a base the owner designs.</li>
+<li>A Claude skill (<code>world-book</code>) and scripts that turn pixel art into those minis.</li>
+</ul>
+<p>Printer: <strong>Bambu Lab P1S with a 0.2 mm nozzle and one AMS (4 filament slots).</strong>
+Owner's PC: <strong>RTX 5070 Ti (16 GB), 32 GB RAM, Windows.</strong> The card currently reads PCIe x4 instead of
+x16 (a seating or slot issue); it's on the owner's list and only slows model loading slightly.</p>
+<p>The idea started from looking at an existing commercial shop that sells pixel-art minis. Nothing of
+theirs was copied or extracted (their models are a paid product), and this project must stay its own
+art, name and look.</p>
+<h2 id="2-how-the-owner-likes-to-work">2. How the owner likes to work</h2>
+<ul>
+<li><strong>Discuss before building.</strong> For anything new, talk it through, ask questions, play back your
+  understanding, and wait for "send it" before implementing. Don't make a pile of things up front.</li>
+<li>When the owner says "send it" or "go", they may be away: ask for anything you'll need at the start,
+  then run.</li>
+<li>Show test batches (contact sheets, before/after, side-by-side options) and let the owner choose
+  rather than deciding visual questions alone.</li>
+<li>Plain language; explain trade-offs briefly; give a recommendation.</li>
+<li>Personal GitHub account only (<code>Jaxis12</code>). Nothing to do with the owner's work organisations.</li>
+<li>Don't build parked items (section 10) until asked.</li>
+</ul>
+<h2 id="3-the-physical-spec-locked">3. The physical spec (locked)</h2>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pixel size</td>
+<td>32 px = 1 inch = 0.79375 mm per pixel, the same on every mini</td>
+</tr>
+<tr>
+<td>Max width</td>
+<td>Medium 32 px (1"), Large 64 (2"), Huge 96 (3"), Gargantuan 128 (4")</td>
+</tr>
+<tr>
+<td>Tiny and Small</td>
+<td>Same 32 px box as Medium and 1" bases, but new art aims shorter: about 20 px tall for Tiny, 26 for Small, ~31 for Medium (a cat or goblin shouldn't stand as tall as a PC)</td>
+</tr>
+<tr>
+<td>Colours</td>
+<td>An outline colour plus 3 tones (dark, mid, light). Every near-black pixel anywhere in the art prints in the outline colour, so black works as a 4th colour</td>
+</tr>
+<tr>
+<td>Layers per half</td>
+<td>Outline 0–2 mm (the whole silhouette), dark 2–3, mid 3–4, light 4–5</td>
+</tr>
+<tr>
+<td>Layer order</td>
+<td><strong>Darkest lowest</strong>, by lightness. Each layer covers every pixel of its tone and every lighter tone, so the half is a stepped pyramid: no overhangs, 3 filament swaps per plate, and any creatures sharing a theme can share a plate</td>
+</tr>
+<tr>
+<td>Assembly</td>
+<td>Two halves (front, and back = mirrored front by default), glued flat side to flat side: 10 mm thick</td>
+</tr>
+<tr>
+<td>Theme mapping</td>
+<td>A theme gives light, mid and dark colours; they map onto the art's tones by lightness. The outline colour is a separate setting, the same for every mini</td>
+</tr>
+<tr>
+<td>Pole</td>
+<td>6 mm wide x 8 mm tall x 4 mm deep (2 mm in each half), outline colour, always at the model's dead centre so every pole lines up for storage</td>
+</tr>
+<tr>
+<td>Bases</td>
+<td><strong>The owner designs them; never generate bases.</strong> 8 mm tall with a hole for the pole; start the hole around 6.2 x 4.2 mm and tune after a test print. A pinch-to-release mechanism is a future idea to design together</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-stand-post-processing-only">The stand (post-processing only)</h3>
+<p>The stand is <strong>never stored in the art</strong>. <code>template.with_stand</code> (Python, at build time) and
+<code>docs/js/mini.js</code> / <code>docs/js/threemf.js</code> (in the browser) add it, so changing it later is one place in
+code and every mini follows.</p>
+<ul>
+<li>A <strong>2 mm tall outline-colour bar</strong>, as wide as the model, directly under its lowest pixels.</li>
+<li>The pole hangs from the bar's dead centre.</li>
+<li><strong>Floating art</strong> (a bat above its shadow) gets a 4 px stem down to the bar.</li>
+<li><strong>Strengthening</strong> for minis that barely touch the bar: at least 6 px of contact (or one-eighth of the
+  width on wide minis). Steps in order: plant legs or tails that end within 2 px of the bar; grow small
+  wedge feet; and if the art gets thinner than 4 px within 12 mm of the bar, a support column.</li>
+<li><strong>Large and bigger minis made from enlarged Dungeon Crawl tiles are not strengthened</strong> (only the bar,
+  centred pole and stems) until they're redrawn at full detail, because their pixels will move.</li>
+<li>Generated art is stored with no ground line, bar, base or platform; the prompts say so.</li>
+</ul>
+<h3 id="history-so-nobody-reverts-to-an-old-idea">History (so nobody reverts to an old idea)</h3>
+<ol>
+<li>Colour by height was the owner's own idea from the start (one colour per layer band, not many colour
+   changes per layer), which is why minis print lying flat.</li>
+<li>First draft: a 1-pixel outline plus exactly 3 tones, ordered by how common each tone was, with Dungeon
+   Crawl drop shadows removed. <strong>Replaced:</strong> shadows are kept, and black can appear anywhere as a 4th colour
+   (option "C" in the test batch: more detail, same filament and swaps).</li>
+<li>Layer order by how common → <strong>darkest lowest</strong> (reads like sculpted relief, predictable AMS order).</li>
+<li>Ground line: a 1-px row under the whole art → only under the feet → a 10 mm minimum under the centre
+   with black fill between legs → per-size rules → <strong>the current 2 mm full-width bar with a dead-centre
+   pole and strengthening</strong> (owner: "I'm wanting to guarantee the minis don't break off the bases").</li>
+<li>Prompts asked for a black drop shadow under the feet → <strong>removed</strong> after the first local run (the bar
+   replaces it, and the shadow turned into a ground slab).</li>
+</ol>
+<h2 id="4-the-website-docs">4. The website (<code>docs/</code>)</h2>
+<ul>
+<li>377 creatures from the SRD 5.2 rules (CC-BY-4.0, credited on the Credits page): 351 monsters and 26
+  NPCs, from the <code>5e-bits/5e-database</code> data. Full stat blocks: abilities, AC, HP, speed, senses,
+  languages, traits, actions, reactions, legendary actions (use counts aren't in the free data).</li>
+<li>Search, filters (CR, size, type), sorting and an A–Z index; works on a phone at the table.</li>
+<li><strong>Every creature has a permanent link <code>#/m/&lt;slug&gt;</code> for NFC tags</strong> built into the minis. Never rename a
+  slug.</li>
+<li>Creature pages show the mini <strong>head-on</strong> (flat). The 3D view appears only on the print page.</li>
+<li><strong>Print page</strong> (from the creature's Print button): pick a theme, live 3D preview, and download a Bambu
+  3MF (or STL) generated in the browser. Several copies can go on one plate.</li>
+<li><strong>Themes page</strong>: build named colour sets (light, mid, dark), save them to a themes file and load it
+  later (<code>world-book-themes.json</code>); the outline colour setting is in the same file. It's for planning:
+  colours can still be changed in Bambu Studio.</li>
+<li><strong>Players</strong>: an empty placeholder (no players for this system yet). NPCs work like monsters.</li>
+<li>Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
+  pages say so.</li>
+<li>Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and
+  conditions), maybe later a player and DM interaction system. Links are stable so this can be added
+  without breaking tags.</li>
+</ul>
+<h2 id="5-art">5. Art</h2>
+<ul>
+<li><strong>Dungeon Crawl Stone Soup tiles</strong> (public domain, CC0, credited) give 201 of 377 creatures a mini,
+  reduced to outline + 3 tones. Large and bigger ones are 32 px tiles enlarged 2–4x, so they're chunky
+  and queued for a redraw at full detail ("extrapolate the original into the correct detail").</li>
+<li>Blink Dog and Horned Devil get new art rather than their poor tile matches. The Troll tile is noisy and
+  a good candidate for new art.</li>
+<li><strong>New art is original</strong>, in the Dungeon Crawl style (chunky pixels, bold black outline, top-left
+  lighting), with bright, clearly lit colours, black only for outlines and small details, no drop shadow,
+  on a flat magenta (#FF00FF) background, nothing floating. Never copy another game's sprites or a
+  specific artwork, and never feed found images into the image generator (the only input images are the
+  public-domain tiles in <code>docs/ref/</code>).</li>
+<li><strong>Research step</strong>: before drawing, an agent reads the stat block and looks the creature up (folklore,
+  wikis, a range of art) to learn which features people expect, then saves 1–3 sentences in its own
+  words (<code>wb.py describe</code>), which go into the prompt.</li>
+<li><strong>Review is mandatory</strong>: everything new waits in <code>art/pending/</code> and <code>art/review/PENDING.md</code> until the
+  owner approves it. Agents never approve their own work.</li>
+</ul>
+<h3 id="where-art-comes-from-decided-2026-12-14">Where art comes from (decided 2026-12-14)</h3>
+<p>The owner decided <strong>all new art is generated locally</strong> on the PC with ComfyUI: FLUX.1-dev (fp8) with
+the Modern Pixel art LoRA (trigger word <code>umempart</code>), or SDXL with Pixel Art XL as the faster option.
+<code>wb.py generate</code> makes 4 tries per creature, picks the best, and puts it up for review;
+<code>overnight.bat</code> runs the whole queue (about 8–9 hours). The first local run made the baboon, badger and
+cat, which the owner approved.</p>
+<p>Earlier routes, now secondary: pasting ChatGPT prompts by hand (prompts are still on every creature
+page), and a Codex queue workflow (<code>AGENTS.md</code>). Paid tools (Retro Diffusion, PixelLab, OpenAI API) were
+researched and not chosen. A sheet of 4 sprites per image was considered and parked.</p>
+<h2 id="6-how-the-code-fits-together">6. How the code fits together</h2>
+<pre><code>image (PNG) → pixelate.py   find the pixel grid, remove the magenta background and painted shadow
+            → template.py   detect the outline, cluster into 3 tones, black detail → art/templates/&lt;slug&gt;.json
+            → wb.py build   add the stand (with_stand), write docs/data/art.json for the site
+site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
+            → threemf.js    the Bambu 3MF: one object per half, parts per colour, extruders 1–4
+</code></pre>
+<ul>
+<li><code>art/queue.md</code> / <code>queue.json</code>: what still needs art (new creatures first, by CR; then redraws).</li>
+<li><code>art/descriptions.json</code>: researched descriptions. <code>art/feedback.json</code>: notes from rejections.</li>
+<li><code>art/generator.json</code> (not committed): this PC's generation settings, changed with <code>wb.py genconfig</code>.</li>
+<li>Commands: <code>wb.py status | prompt | ingest | queue | describe | inbox | approve | reject | pick |
+  generate | genconfig | build</code>. On Windows use <code>python</code>, elsewhere <code>python3</code>.</li>
+<li>Tests: <code>python tests/test_pixelate.py</code>, <code>node tests/test_export.mjs</code>, <code>python tests/test_generate.py</code>
+  (a fake ComfyUI). Run them after changing the pipeline.</li>
+<li>The numbers live in two places that must agree: <code>scripts/wb_common.py</code> and <code>docs/js/mini.js</code>.</li>
+</ul>
+<h2 id="7-verified-and-not-verified">7. Verified and not verified</h2>
+<ul>
+<li>Verified: every model part is watertight; layer volumes match pixel counts; the 3MF passes the
+  official 3MF library's strict check; PrusaSlicer slices a half cleanly (about 30 min per Medium half);
+  the site runs without errors on desktop and phone sizes; local generation works on the owner's PC.</li>
+<li><strong>Not yet verified: that Bambu Studio puts the 4 colours into AMS slots 1–4 on its own</strong>, and a real
+  test print and glue-up (colour changes at 2, 3, 4 mm; clean 0.8 mm pixels; halves lining up; bar and
+  pole strength).</li>
+</ul>
+<h2 id="8-rules-for-any-agent-working-here">8. Rules for any agent working here</h2>
+<ul>
+<li>Never rename creature slugs or hand-edit <code>docs/data/creatures.json</code> (NFC tags link to them).</li>
+<li>Don't change the print spec (section 3) unless the owner asks.</li>
+<li>No art from other games or artists; no found images as generator input.</li>
+<li>Never approve art on the owner's behalf.</li>
+<li>Never put API keys, tokens or passwords in the repo (a Hugging Face token, if needed, is set by the
+  owner in their own terminal only).</li>
+<li>Keep the owner's personal details out of commits, pages and outside requests.</li>
+<li>Commit messages describe the change; push to <code>main</code>. The site updates a minute or two after a push.</li>
+<li>Keep <code>GAME-PLAN.md</code> current, and add new decisions to this file (then rebuild the web version, below).</li>
+</ul>
+<h2 id="9-open-decisions">9. Open decisions</h2>
+<ul>
+<li>The final stand design, including pinch-to-release: settle once all the art is in.</li>
+<li>Strengthening thresholds (6 px contact, 4 px neck): tune after the test print.</li>
+</ul>
+<h2 id="10-parked-until-the-owner-asks">10. Parked until the owner asks</h2>
+<p>DM combat tracker; the Players section; several sprites per image; drawn back views (backs are
+mirrored); legendary action counts; different creatures on one plate.</p>
+<hr />
+<p>The web version of this file is <code>docs/notes.html</code>
+(<a href="https://jaxis12.github.io/The-World-Book/notes.html">https://jaxis12.github.io/The-World-Book/notes.html</a>). After editing this file, rebuild it with
+<code>python .claude/skills/world-book/scripts/notes_page.py</code> (needs <code>pip install markdown</code>).</p>
+</main>
+</body>
+</html>
