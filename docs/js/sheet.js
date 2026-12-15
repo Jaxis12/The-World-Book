@@ -2,6 +2,7 @@
 import { esc } from './statblock.js';
 import { download } from './themes.js';
 import { ABIL, ABIL_NAME, MAX_LEVEL, signed, miniText, cap } from './rules.js';
+import { encode, qrSvg } from './share.js';
 import { md, shortTime, spellText, slotText, sourceName } from './builder.js';
 
 const boxes = n => `<span class="boxes" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 12))}</span>`;
@@ -62,12 +63,28 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
       <section class="sh-feats"><h2>Features</h2><div class="cols">${s.feats.map(feat).join('')}${shown.map(feat).join('')}${s.bg?.feature ? feat({ ...s.bg.feature, src: s.bg.name }) : ''}</div>
         ${s.later.length ? `<p class="hint">After level 5: ${s.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${s.sub?.book ? `<p class="hint">${esc(s.sub.name)}: ${esc(s.sub.book)}</p>` : ''}</section>
       ${['looks', 'personality', 'ideal', 'flaw', 'story', 'notes'].some(k => d[k]) ? `<section class="sh-story"><h2>About ${esc(ch.name || 'them')}</h2>${[['looks', 'Looks'], ['personality', 'Personality'], ['ideal', 'Beliefs and bonds'], ['flaw', 'Trouble'], ['story', 'Backstory'], ['notes', 'Notes']].filter(([k]) => d[k]).map(([k, n]) => `<h4>${n}</h4><p class="pre">${esc(d[k])}</p>`).join('')}</section>` : ''}
+      <section class="sh-code"><div class="qr-box"></div><div><h3>Character code</h3>
+        <p>${ch.level < MAX_LEVEL || s.problems.length ? 'This code opens this exact character on any device. If you change or level up the character, copy the new code.' : 'This code opens this exact character on any device. If you change the character, copy the new code.'} <span class="print-only">Scan it with a phone.</span></p>
+        <textarea class="no-print code-text" readonly rows="4" aria-label="Character code">Making the code…</textarea>
+        <p class="no-print"><button class="btn small" data-act="code">Copy the code</button> <button class="btn small" data-act="link">Copy as a link</button> <span class="status" role="status"></span></p></div></section>
       <p class="sh-src">Made with The World Book. Rules text: SRD 5.2 (CC-BY-4.0)${[s.sub, s.bg].filter(x => x && x.src !== 'srd').map(x => `, ${esc(sourceName(R, x))}`).filter((x, i, a) => a.indexOf(x) === i).join('')}. Full credits are on the site.</p>
     </div></section>`;
 
   const root = view.firstElementChild;
-  root.addEventListener('click', e => {
+  const base = `${location.origin}${location.pathname}#/players/open/`;
+  const codeBox = root.querySelector('.code-text'), said = root.querySelector('.sh-code .status');
+  let code = '';
+  encode(ch, s.choices).then(async c => {
+    code = c; codeBox.value = c;
+    // the QR leaves out long stories, so it stays easy to scan
+    root.querySelector('.qr-box').innerHTML = qrSvg(base + await encode(ch, s.choices, { short: true }), 'QR code that opens this character');
+  }).catch(() => { if (!code) codeBox.value = 'This browser is too old to make codes. Use "Save to a file" instead.'; });
+  root.addEventListener('click', async e => {
     const a = e.target.closest('[data-act]')?.dataset.act;
+    if ((a === 'code' || a === 'link') && code) {
+      const text = a === 'link' ? base + code : code;
+      try { await navigator.clipboard.writeText(text); said.textContent = 'Copied.'; } catch { codeBox.value = text; codeBox.select(); said.textContent = 'Press Ctrl+C to copy it.'; }
+    }
     if (a === 'print') window.print();
     if (a === 'save') exportCharacter(ch);
     if (a === 'up') { ch.level += 1; store.put(ch); const p = R.resolve(ch).problems; location.hash = `#/players/c/${ch.id}/${p[0]?.step || 'class'}`; }

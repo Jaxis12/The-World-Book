@@ -201,7 +201,9 @@ never rename a slug.
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
 - The DM combat tracker is a future idea: don't build it unless asked.
 - Players is the character builder. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
-  and mini page, `players.js` storage and private content packs. `node tests/test_rules.mjs` checks it. The data comes from
+  and mini page, `players.js` storage and private content packs. `share.js` makes the character codes and their QR
+  codes: codes people already have must keep opening, so add a new version (WB2-) rather than changing what WB1- means.
+  `node tests/test_rules.mjs` and `node tests/test_share.mjs` check it all. The data comes from
   `build_players.py <5e-database clone> <open5e-api clone>` with the tables in `players_tables.py`: don't edit `players.json` or
   `spells.json` by hand, and only add openly licensed text, because the site is public.
 

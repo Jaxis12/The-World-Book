@@ -3,6 +3,7 @@
 import { esc } from './statblock.js';
 import { download } from './themes.js';
 import { Rules, blank, tidy, ABIL, ABIL_NAME, cap } from './rules.js';
+import { decode } from './share.js';
 import { builderPage } from './builder.js';
 import { sheetPage, miniPage } from './sheet.js';
 
@@ -100,15 +101,38 @@ export async function playersRoute(parts, site) {
   const [a, id, page] = parts;
   if (a === 'new') { const ch = blank(newId()); store.put(ch); location.replace(`#/players/c/${ch.id}/class`); return; }
   if (a === 'content') return contentPage(site);
+  if (a === 'open') return openCode(site, id);
   if (a === 'c') {
     const ch = store.get(id);
-    if (!ch) { setTitle('Character not found'); view.innerHTML = '<section class="page"><h1>Character not found</h1><p>Characters are kept in the browser they were made in. If this one was made on another device, save it to a file there and open the file here. <a href="#/players">See your characters</a>.</p></section>'; return; }
+    if (!ch) { setTitle('Character not found'); view.innerHTML = '<section class="page"><h1>Character not found</h1><p>Characters are kept in the browser they were made in. If this one was made on another device, copy the code at the bottom of its sheet there and paste it here. <a href="#/players">See your characters</a>.</p></section>'; return; }
     const ctx = { ...site, R, ch, store, exportCharacter };
     if (!page) return sheetPage(ctx);
     if (page === 'mini') return miniPage(ctx);
     return builderPage(ctx, page);
   }
   listPage(site);
+}
+
+/** Open a character from a code. status: where to say what's wrong when the code was typed in. */
+async function openCode(site, text, status = null) {
+  const { view, setTitle } = site;
+  let ch;
+  try { const raw = await decode(text); ch = tidy(raw, /^[a-z0-9]{1,12}$/.test(raw.id) ? raw.id : newId()); } catch (e) {
+    if (status) { status.textContent = e.message; return; }
+    setTitle('Character code'); view.innerHTML = `<section class="page"><h1>That code didn’t work</h1><p>${esc(e.message)}</p><p><a class="btn" href="#/players">Go to Players</a></p></section>`; return;
+  }
+  const go = c => { if (store.put(c)) location.replace(`#/players/c/${c.id}`); };
+  const had = store.get(ch.id), plain = c => { const s = R.resolve(c); return `Level ${c.level} ${[s.sp?.name, s.cls?.name].filter(Boolean).join(' ')}, HP ${s.hp}, AC ${s.ac.value}`; };
+  if (!had || JSON.stringify(had) === JSON.stringify(ch)) return go(ch);
+  setTitle('Character code');
+  view.innerHTML = `<section class="page players"><h1>You already have ${esc(had.name || 'this character')}</h1>
+    <div class="card"><p><b>Here now:</b> ${esc(plain(had))}</p><p><b>In the code:</b> ${esc(ch.name || 'No name')}, ${esc(plain(ch))}</p>
+    <p><button class="btn primary" data-do="swap">Replace it with the code’s version</button> <button class="btn" data-do="both">Keep both</button> <a class="btn" href="#/players/c/${had.id}">Keep mine</a></p></div></section>`;
+  view.firstElementChild.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.do === 'both') { ch.id = newId(); ch.name = `${ch.name || 'No name'} (from code)`; }
+    go(ch);
+  });
 }
 
 function listPage(site) {
@@ -118,6 +142,7 @@ function listPage(site) {
     <h1>Players</h1>
     <p class="lede small">Build a character step by step, from level 1 to 5. You don’t need to know the rules: pick what sounds fun and the sheet does the maths.</p>
     <p><a class="btn primary" href="#/players/new">Make a character</a> <button class="btn" data-open>Open a file</button> <a class="btn" href="#/players/content">My content</a><input type="file" accept=".json,application/json" hidden></p>
+    <form class="card code-in"><label>Got a character code? <textarea name="code" rows="2" placeholder="Paste the code or link here" required></textarea></label><button class="btn">Open the character</button></form>
     <p class="status" role="status"></p>
     ${list.length ? `<div class="pc-list">${list.map(ch => { const s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">
       ${ch.look.mini && site.DB.art[ch.look.mini] ? thumb(ch.look.mini) : '<div class="thumb empty">?</div>'}
@@ -126,7 +151,7 @@ function listPage(site) {
       <p class="hint">${left ? `Not finished: ${esc(s.problems[0].msg)}` : `HP ${s.hp} · AC ${s.ac.value}`}</p></div>
       <div class="pc-act"><button class="linklike" data-copy="${ch.id}">Copy</button><button class="linklike" data-save="${ch.id}">Save to a file</button><button class="linklike danger" data-del="${ch.id}">Delete</button></div>
     </article>`; }).join('')}</div>` : '<p class="note">No characters in this browser yet.</p>'}
-    <p class="hint">Characters are saved in this browser only. Save one to a file to back it up or send it to your DM.</p>
+    <p class="hint">Characters are saved in this browser only. To use one on another device or send it to your DM, copy the code at the bottom of its sheet.</p>
   </section>`;
   const root = view.firstElementChild, file = root.querySelector('input[type=file]'), status = root.querySelector('.status');
   root.addEventListener('click', e => {
@@ -136,6 +161,7 @@ function listPage(site) {
     if (b.dataset.save) exportCharacter(store.get(b.dataset.save));
     if (b.dataset.del) { const c = store.get(b.dataset.del); if (confirm(`Delete ${c.name || 'this character'}? This can’t be undone.`)) { store.remove(c.id); listPage(site); } }
   });
+  root.querySelector('.code-in').addEventListener('submit', e => { e.preventDefault(); openCode(site, new FormData(e.target).get('code'), status); });
   file.addEventListener('change', async () => {
     try { const got = await importFile(file.files[0]); if (got.ch) location.hash = `#/players/c/${got.ch.id}`; else { listPage(site); view.querySelector('.status').textContent = `Added ${got.pack.name}: ${packSize(got.pack)}.`; } } catch (e) { status.textContent = e.message; }
     file.value = '';

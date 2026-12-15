@@ -318,3 +318,9 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   .sh-spells { break-before: page; } .sheet:not(:has(.sh-spells)) .sh-feats { break-before: page; }
   .sp summary { list-style: none; } .sp summary::marker { content: ""; } .ft { font-size: 8.5pt; } .long-sp .sp { break-inside: auto; font-size: 8.5pt; }
 }
+
+/* character codes */
+.sh-code { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin-top: 1.2rem; } .sh-code > div:last-child { flex: 1 1 16rem; min-width: 0; } .sh-code h3 { margin-top: 0; }
+.qr { width: 11rem; height: 11rem; display: block; } .code-text { font: .78rem/1.35 ui-monospace, Consolas, monospace !important; word-break: break-all; }
+.code-in { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; max-width: 34rem; } .code-in label { width: 100%; font-weight: 600; } .code-in textarea { display: block; margin-top: .3rem; font-weight: 400; word-break: break-all; }
+@media print { .sh-code { break-inside: avoid; flex-wrap: nowrap; } .qr { width: 4.6cm; height: 4.6cm; } }

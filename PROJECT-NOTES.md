@@ -102,7 +102,9 @@ code and every mini follows.
     their notices. Text from the official books, or wikis that repeat it, stays off the site.
   - Anything else goes in a **private content pack**: a file loaded on the Players > My content page and kept in
     that browser. The owner's starter pack is in `personal/`, which is never committed.
-  - There is no server: characters are saved in the browser they were made in and move as files.
+  - **Character codes**: the bottom of each sheet has a code (and a QR code on the printout) that holds the whole
+    character, so it opens on any device with no server or accounts. A changed character has a new code. The owner
+    chose this over an online database with player codes and a master code; that stays possible later.
 - Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.
 - Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and
