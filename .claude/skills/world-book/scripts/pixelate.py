@@ -210,14 +210,54 @@ def sample_cells(a: np.ndarray, fg: np.ndarray, s: float, phx: float, phy: float
     return rgb[sl], opaque[sl]
 
 
+def drop_stray_marks(fg: np.ndarray, frac: float = 0.02, k: int = 8):
+    """Image models sometimes add a fake signature or logo in a corner. Left in, it stretches the art's
+    bounding box and the creature gets shrunk to fit. Drop foreground blobs (grouped at k-px blocks, so
+    nearby bits stay together) smaller than `frac` of the biggest one. Returns (mask, px dropped)."""
+    h, w = fg.shape
+    hb, wb = -(-h // k), -(-w // k)
+    pad = np.zeros((hb * k, wb * k), bool)
+    pad[:h, :w] = fg
+    blocks = pad.reshape(hb, k, wb, k)
+    occ = blocks.any(axis=(1, 3))
+    weight = blocks.sum(axis=(1, 3))
+    label = np.zeros((hb, wb), int)
+    sizes = [0]
+    for y0, x0 in zip(*np.nonzero(occ)):
+        if label[y0, x0]:
+            continue
+        n = len(sizes)
+        label[y0, x0] = n
+        stack, total = [(y0, x0)], 0
+        while stack:
+            y, x = stack.pop()
+            total += weight[y, x]
+            for yy in range(max(y - 1, 0), min(y + 2, hb)):
+                for xx in range(max(x - 1, 0), min(x + 2, wb)):
+                    if occ[yy, xx] and not label[yy, xx]:
+                        label[yy, xx] = n
+                        stack.append((yy, xx))
+        sizes.append(total)
+    sizes = np.array(sizes)
+    keep = sizes >= frac * sizes.max()
+    keep[0] = False
+    full = np.repeat(np.repeat(keep[label], k, 0), k, 1)[:h, :w]
+    out = fg & full
+    return out, int(fg.sum() - out.sum())
+
+
 def pixelate(path, cell: float | None = None, cells_wide: int | None = None, bg_mode: str = "auto"):
     """Returns (rgb, opaque, info)."""
     a = load_rgba(path)
     fg, bginfo = foreground_mask(a, mode=bg_mode)
     if fg.sum() == 0:
         raise SystemExit(f"{path}: nothing left after background removal")
-    ys, xs = np.nonzero(fg)
     native = max(a.shape[:2]) <= 256   # small images are already 1 px per art pixel
+    if not native:
+        fg, stray = drop_stray_marks(fg)
+        if stray > 200:
+            bginfo +=f"; ignored {stray} px of stray marks away from the creature (a signature or logo?)"
+    ys, xs = np.nonzero(fg)
     conf = None
     if cells_wide:
         s = (xs.max() + 1 - xs.min()) / cells_wide

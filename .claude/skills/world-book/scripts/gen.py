@@ -217,9 +217,10 @@ def pick_file(available: list[str], wanted: str, hints: list[list[str]], what: s
 
 
 # ------------------------------------------------------------------ prompts and workflows
-def diffusion_prompt(c, desc, prof, redraw=False) -> str:
+def diffusion_prompt(c, desc, prof, redraw=False, fixes=None) -> str:
     """Image models don't count pixels or colours, so this is shorter than the ChatGPT prompt:
-    what the creature is and looks like first (SDXL only reads about the first 75 words)."""
+    what the creature is and looks like first (SDXL only reads about the first 75 words). Notes from
+    rejected tries (`fixes`) go right after the description."""
     n = c["name"].lower()
     an = "an" if n[0] in "aeiou" else "a"
     size = norm_size(c["size"]).lower()
@@ -227,14 +228,17 @@ def diffusion_prompt(c, desc, prof, redraw=False) -> str:
     what = f"pixel art sprite of {an} {n}, a {size} {c['type']} monster from a fantasy roguelike"
     if redraw:
         what = f"detailed pixel art redraw of this {n} sprite, a {size} {c['type']} monster, same design, pose and colours"
-    looks = f". {desc}" if desc else ""
+    looks = f". {desc.strip().rstrip('.')}" if desc else ""
+    if fixes:
+        looks += ". Important: " + ". ".join(f.strip().rstrip(".") for f in fixes)
     # Bright and evenly lit on purpose: dark, moody images turn into black blobs, because every
     # near-black pixel prints in the outline colour.
     style = (". Classic roguelike monster tile style: chunky square pixels, a thin black outline, strong readable "
              "silhouette, bright evenly lit natural colours, light and mid tones covering most of the body so its "
              "face and features read clearly, black only for the outline, eyes and small details. Flat shading "
              "with three colours plus black, lit from the top left. Full body, front view, centred. Plain solid "
-             "flat magenta background, no magenta tint on the creature. No text, no ground, no shadow, no frame, "
+             "flat magenta background, no magenta tint on the creature. No text, no signature or logo, no ground, "
+             "no shadow, no frame, "
              "one creature only.")
     return lead + what + looks + style
 
@@ -363,6 +367,8 @@ def cmd_generate(a):
 
 
 def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, per_image):
+    from artqueue import feedback
+    fixes = feedback()        # the owner's notes from rejected tries go into the next prompt
     done = 0
     for idx, e in enumerate(todo, 1):
         c = by_slug[e["slug"]]
@@ -371,7 +377,7 @@ def _run(a, todo, comfy, prof, prof_name, ckpt, lora, n, by_slug, descs, log, pe
         if redraw:
             png = reference_png(c["slug"])
             init = comfy.upload(png, f"worldbook_ref_{c['slug']}.png") if png else None
-        prompt = diffusion_prompt(c, descs.get(c["slug"]), prof, redraw=bool(init))
+        prompt = diffusion_prompt(c, descs.get(c["slug"]), prof, redraw=bool(init), fixes=fixes.get(c["slug"]))
         d = CANDIDATES / c["slug"]
         if d.exists():
             shutil.rmtree(d)
