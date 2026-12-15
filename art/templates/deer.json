@@ -1,0 +1,85 @@
+{
+ "slug": "deer",
+ "name": "Deer",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\deer_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 16,
+ "h": 30,
+ "front": [
+  ".....O..........",
+  "....ODO.....O...",
+  "...ODDOO...ODO..",
+  "...ODDDDO.OODDO.",
+  "...ODODOOODODDO.",
+  "...ODODDOODDDO..",
+  "...ODDDO..OODDO.",
+  "...ODDDO..OODDO.",
+  "...ODDDDOODDDDDO",
+  "....OODDDDDDMMO.",
+  "......ODMDMMDO..",
+  "......OMMLMDO...",
+  "......OMLLMO....",
+  ".....OOLLLMO....",
+  ".....OLLDLLO....",
+  "...OOOOOOLLO....",
+  ".OOMMMOOMLLDO...",
+  "OMMMMMMMMLLDO...",
+  "OLMMMMMMMLLO....",
+  "ODMMMMMMMLLO....",
+  ".OMMLMMMLLLO....",
+  ".OMMDDMMLLDO....",
+  "OMMODDMMDDO.....",
+  "OMMODOOMODO.....",
+  "OMOODOOMODO.....",
+  "OMOODOOMODO.....",
+  "OMOODOODODO.....",
+  "OOO.O.ODODO.....",
+  ".O....OOOO......",
+  ".......O........"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "3 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 16x30 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 34x67)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 16,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 119,
+   "L": 27,
+   "M": 58,
+   "D": 72
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\deer.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D0256B everywhere; removed a 4686 px cast shadow in darker #D0256B",
+   "cell_px": 11.125,
+   "phase": [
+    402,
+    382
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    14,
+    28
+   ]
+  }
+ }
+}

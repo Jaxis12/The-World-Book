@@ -1,0 +1,73 @@
+{
+ "slug": "hawk",
+ "name": "Hawk",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\hawk_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 16,
+ "h": 20,
+ "front": [
+  "....OOOO........",
+  "...ODDMDO.......",
+  "...ODMOOO.......",
+  "...ODDMDLO......",
+  "...ODDDDO.......",
+  "...ODDDDO.......",
+  "..ODDDDMDO......",
+  ".ODDDDMDDO......",
+  ".ODMMMMDDDO.....",
+  ".OOMMMMDDDO.....",
+  ".OOMMMMMDDO.....",
+  ".OOMMMMMDDO.....",
+  ".OOMMMMMDDO.....",
+  "..OOMMMDMOO.....",
+  "...ODDDDMMO.....",
+  "...OMDDMMOOO....",
+  ".OODLOODDOOOOO..",
+  "ODLLLOLLOOOODDOO",
+  "OOOOOLLODDDOOO..",
+  ".....OO.OOO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "20 near-black detail px use the outline colour",
+   "fitted to 16x20 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 92x106)"
+  ],
+  "outline": "recognised built-in outline (67% of the edge was dark)",
+  "tones": 3,
+  "w": 16,
+  "h": 20,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 75,
+   "L": 9,
+   "M": 37,
+   "D": 55
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\hawk.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C90163 everywhere; removed a 1779 px cast shadow in darker #C90163",
+   "cell_px": 39.353,
+   "phase": [
+    194,
+    188
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    16,
+    20
+   ]
+  }
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "slug": "crab",
+ "name": "Crab",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\crab_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 27,
+ "h": 20,
+ "front": [
+  ".........OO......OO........",
+  "........OMMO....OMMO.......",
+  ".......OMDO......ODMO......",
+  "......OMDOMO....OMODMO.....",
+  ".....OMMMMDO....ODMMMMO....",
+  ".....OMMDDO......ODDMMO....",
+  "....OMMMDO........ODMMMO...",
+  "....ODDDO..........ODDDO...",
+  ".....ODDO..OOOOOO..ODDO....",
+  ".OOO.ODDOOOMDMMDMOOODDOOO..",
+  "OMDMOOODDMMMMMMMMMMDDOOMDO.",
+  "ODODDMOOMMMMMMMMMMMMOOMDO..",
+  ".O.OODDMMMMMMMMMMMMMMDOOO..",
+  ".OOMMMOMDMLLLLLLLLMDMOMMMO.",
+  ".ODDDDDMMDLLLLLLLLDMMMDDDDO",
+  ".ODOOOOOMLLLLLLLLLLMOOOOODO",
+  ".OMO.OMDDLLLLLLLLLLDMMO.OMO",
+  "..O..OMOOLLOOOOOOLLOOMO..O.",
+  ".....ODDOOLLO..OLLOODDO....",
+  "......OO..OO....OO..OO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 10 px of tiny detached specks",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 27x20 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 129x99)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 27,
+  "h": 20,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 132,
+   "L": 44,
+   "M": 97,
+   "D": 63
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\crab.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #DA0063 everywhere; removed a 32662 px cast shadow in darker #DA0063",
+   "cell_px": 27.346,
+   "phase": [
+    160,
+    247
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    26,
+    20
+   ]
+  }
+ }
+}

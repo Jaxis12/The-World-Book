@@ -1,0 +1,81 @@
+{
+ "slug": "octopus",
+ "name": "Octopus",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\octopus_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 31,
+ "h": 28,
+ "front": [
+  "...............OOOOOO..........",
+  "............OOODMDDDDO.........",
+  "...........ODLLMMMMMDDO........",
+  "..........OLLMMMMMMMDDDO.......",
+  ".........OLLLMMMMMMDDDDDO......",
+  "........ODLLMDMMMMMMDDDDO......",
+  "........OMLLLMMMMMMMDDDDDO.....",
+  ".......ODMLLMMMMMMMDDDDDDO.....",
+  ".......OMMMMMMMMDMMDDDDDDO.....",
+  "......ODDDMMMMMMDMLDDDDDDO.....",
+  ".....ODDDDDMMMMDDDDDDDDDDO.....",
+  "......ODDDDMMMMDDDDDDDDDO......",
+  "......ODODDMMMDDDOODDDDDO......",
+  ".......ODDDDDDDDOODDDDDDO......",
+  ".......ODDDDDDDDDDDDDDDO.......",
+  "........ODDDDDDDDDDDDDO........",
+  ".....OO.ODDDDDDDDDDDDDDO.OO....",
+  "....ODDODDDDDDDDDDDDDDDOODDO...",
+  "....ODDDDDDDDDDDDDDDDDDDDDDO...",
+  "..OOOOMDDDDDDDDDDDDDDDDDLLDOO..",
+  ".ODDDDDDDDDDDDDDDDDDDDDDDDOODO.",
+  "ODDDDDDDDDDDDDDDDDDDDDLLDDDDDDO",
+  "OLDDDLLDDDDDDDDLDDDDDDDDLMLLLLO",
+  ".OLLDDDDDLLDDDLOLDDDLLDDDDDOOO.",
+  "..OOLDLLLLDDDLLOLLDDDLLLDDLO...",
+  "....OLLOOLDDLLO.OLLLDLOLLLO....",
+  ".....OO..OLLLO...OOLLO.OOO.....",
+  "..........OOO......OO.........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "5 near-black detail px use the outline colour",
+   "fitted to 31x28 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 106x96)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 31,
+  "h": 28,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 101,
+   "L": 66,
+   "M": 72,
+   "D": 304
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\octopus.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #CA005C everywhere; removed a 8324 px cast shadow in darker #CA005C",
+   "cell_px": 14.828,
+   "phase": [
+    301,
+    337
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    29,
+    26
+   ]
+  }
+ }
+}

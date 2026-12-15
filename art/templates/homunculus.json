@@ -1,0 +1,73 @@
+{
+ "slug": "homunculus",
+ "name": "Homunculus",
+ "size": "Tiny",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\homunculus_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 27,
+ "h": 20,
+ "front": [
+  "...........O...O...........",
+  ".....O.....O...O.....O.....",
+  "....OO....OO...OO....OO....",
+  "...ODDO...OO...OO...ODDO...",
+  "...ODDDOOOMMOOOMOOOODDDO...",
+  "..ODDDDDOOMMMMMMMOODDDDDO..",
+  ".ODDDDDDDMMMMMMMMMDDDDDDDO.",
+  "ODDDDDDDDMMDMMMDMMDDDDDDDDO",
+  "ODDDDDOOOMMMMMMMMMOOODDDDDO",
+  "ODDOOO...OMDMDMDMO...OOODDO",
+  "ODO.......ODDDDDO.......ODO",
+  "OO......OOMLLLLLMOO......OO",
+  "OO.....OMMMLLLLLMMMO.....OO",
+  ".O.....OMMMLLLLLMMMO.....O.",
+  ".......OMMMLLLLLMMMO.......",
+  "........OMMOMLMOMMO........",
+  ".........OO.OOO.OO.........",
+  ".........OO.....OO.........",
+  "......OOOMO.....OMOOO......",
+  "......OOOO.......OOOO......"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "5 near-black detail px use the outline colour",
+   "fitted to 27x20 px (aim for Tiny: up to 32 wide, ~20 tall; the image's own pixel grid gave 137x102)"
+  ],
+  "outline": "recognised built-in outline (67% of the edge was dark)",
+  "tones": 3,
+  "w": 27,
+  "h": 20,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 119,
+   "L": 21,
+   "M": 67,
+   "D": 76
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\homunculus.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C20066 everywhere; removed a 34639 px cast shadow in darker #C20066; ignored 593 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 27.259,
+   "phase": [
+    144,
+    301
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    27,
+    20
+   ]
+  }
+ }
+}
