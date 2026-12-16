@@ -1,0 +1,14 @@
+name = "world-book"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+send_metrics = false
+
+[vars]
+SITES = "https://jaxis12.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "world-book"
+database_id = "fa34957a-137c-4f67-8e9c-6775f8427ab3"

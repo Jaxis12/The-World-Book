@@ -1,0 +1,1 @@
+{"name":"world-book-cloud","private":true,"type":"module","scripts":{"test":"node test_cloud.mjs"},"devDependencies":{"wrangler":"4.173.1"}}

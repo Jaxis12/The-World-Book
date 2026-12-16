@@ -1,9 +1,10 @@
 // The Players section: the list of characters, where they're stored, and the private content packs.
-// There's no server: characters live in this browser, and move between devices as files.
+// Characters live in this browser. Signed in with a code (cloud.js), they're saved online as well.
 import { esc } from './statblock.js';
 import { download } from './themes.js';
 import { Rules, blank, tidy, ABIL, ABIL_NAME, cap } from './rules.js';
 import { decode } from './share.js';
+import { cloud } from './cloud.js';
 import { builderPage } from './builder.js';
 import { sheetPage, miniPage } from './sheet.js';
 
@@ -14,11 +15,25 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 function write(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { alert('This browser couldn’t save that. Its storage may be full or turned off. Use "Save to a file" to keep your character.'); return false; }
 }
+/** Every character this browser can open: the online ones when signed in, then the ones only kept here. */
 export const store = {
-  all() { const o = read(KEY, {}); return Object.values(o && typeof o === 'object' ? o : {}).map(c => tidy(c, String(c.id))).sort((a, b) => (read(KEY, {})[b.id]?.saved || 0) - (read(KEY, {})[a.id]?.saved || 0)); },
-  get(id) { const c = read(KEY, {})[id]; return c ? tidy(c, id) : null; },
-  put(ch) { const o = read(KEY, {}); o[ch.id] = { ...ch, saved: Date.now() }; return write(KEY, o); },
-  remove(id) { const o = read(KEY, {}); delete o[id]; write(KEY, o); },
+  all() { return [...this.online(), ...this.here()]; },
+  online() { return cloud.items().sort((a, b) => (b.changed || 0) - (a.changed || 0)).map(it => tidy(it.data.character, it.id)); },
+  here() {
+    const o = read(KEY, {}), list = Object.values(o && typeof o === 'object' ? o : {});
+    return list.filter(c => !cloud.get(c.id)).sort((a, b) => (b.saved || 0) - (a.saved || 0)).map(c => tidy(c, String(c.id)));
+  },
+  get(id) { const it = cloud.get(id), c = it ? it.data.character : read(KEY, {})[id]; return c ? tidy(c, id) : null; },
+  put(ch) {
+    const o = read(KEY, {});
+    if (cloud.get(ch.id) || (cloud.on() && !o[ch.id])) { const pack = ownPieces(ch); return cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }); }
+    o[ch.id] = { ...ch, saved: Date.now() }; return write(KEY, o);
+  },
+  remove(id) { if (cloud.get(id)) return cloud.remove(id); const o = read(KEY, {}); delete o[id]; write(KEY, o); },
+  /** Move a character that's only in this browser online. owner: a player's number, for the DM. */
+  goOnline(ch, owner) { const pack = ownPieces(ch); if (cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }, owner)) { const o = read(KEY, {}); delete o[ch.id]; write(KEY, o); } },
+  /** Keep characters that couldn't be sent when signing out. */
+  keepHere(list) { const o = read(KEY, {}); for (const d of list) { o[d.character.id] = { ...d.character, saved: Date.now() }; if (d.pack) { try { savePack(tidyPack(d.pack)); } catch { /* leave it out */ } } } if (list.length) write(KEY, o); },
   packs() { const p = read(PACKS, []); return Array.isArray(p) ? p : []; },
 };
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -58,30 +73,41 @@ export function tidyPack(p) {
     .map(s => ({ n: s.n.slice(0, 80), l: Math.round(s.l), c: strs(s.c), s: str(s.s, 30), t: str(s.t, 60), r: str(s.r, 60), comp: str(s.comp, 40), d: str(s.d, 60), conc: !!s.conc, rit: !!s.rit, atk: s.atk ? 1 : 0, desc: str(s.desc), up: str(s.up) }));
   return out;
 }
-const packSize = p => ['subclasses', 'backgrounds', 'species', 'feats', 'spells'].filter(k => p[k]?.length).map(k => `${p[k].length} ${p[k].length === 1 ? { subclasses: 'subclass', backgrounds: 'background', species: 'species', feats: 'feat', spells: 'spell' }[k] : k}`).join(', ') || 'empty';
+const KINDS = ['subclasses', 'backgrounds', 'species', 'feats', 'spells'];
+const packSize = p => KINDS.filter(k => p[k]?.length).map(k => `${p[k].length} ${p[k].length === 1 ? { subclasses: 'subclass', backgrounds: 'background', species: 'species', feats: 'feat', spells: 'spell' }[k] : k}`).join(', ') || 'empty';
 function savePack(p) {
   const packs = store.packs().filter(x => x.name !== p.name); packs.push(p);
   if (write(PACKS, packs)) makeRules();
 }
-function makeRules() { R = new Rules(DATA, SPELLS, store.packs()); }
+/** The rules, with the packs in this browser and any home-made pieces that came with online characters. */
+function makeRules() {
+  const packs = store.packs(), key = (k, x) => `${k} ${x.slug || x.n}`, seen = new Set(packs.flatMap(p => KINDS.flatMap(k => (p[k] || []).map(x => key(k, x)))));
+  for (const it of cloud.items()) if (it.data.pack) {
+    try { const p = tidyPack(it.data.pack); for (const k of KINDS) p[k] = p[k].filter(x => !seen.has(key(k, x)) && seen.add(key(k, x))); packs.push(p); } catch { /* not a pack */ }
+  }
+  R = new Rules(DATA, SPELLS, packs);
+}
 
-/** A character as a file, with any home-made pieces it uses so it opens on another device. */
-export function exportCharacter(ch) {
+/** The home-made pieces a character uses, so it opens on another device. Null if there are none. */
+function ownPieces(ch) {
   const own = { format: 'world-book-pack', version: 1, name: `With ${ch.name || 'character'}` };
   own.subclasses = R.subclasses.filter(x => x.src === 'mine' && x.slug === ch.subclass).map(x => ({ ...x, features: [...x.features, ...(x.later || []).map(([l, n]) => ({ n, l, d: '' }))] }));
   own.backgrounds = R.backgrounds.filter(x => x.src === 'mine' && x.slug === ch.background);
   own.species = R.species.filter(x => x.src === 'mine' && x.slug === ch.species);
   const picked = new Set(Object.values(ch.picks).flat());
-  own.feats = R.feats.filter(x => x.src === 'mine' && (picked.has(x.slug) || picked.has(x.name)));
+  own.feats = R.feats.filter(x => x.src === 'mine' && (picked.has(x.slug) || picked.has(x.name) || own.backgrounds.some(b => b.feat === x.slug)));
   own.spells = R.spells.filter(x => x.mine && picked.has(x.n));
-  const any = ['subclasses', 'backgrounds', 'species', 'feats', 'spells'].some(k => own[k].length);
-  const file = { format: 'world-book-character', version: 1, character: ch, ...(any ? { pack: own } : {}) };
+  return KINDS.some(k => own[k].length) ? own : null;
+}
+export function exportCharacter(ch) {
+  const pack = ownPieces(ch), file = { format: 'world-book-character', version: 1, character: ch, ...(pack ? { pack } : {}) };
   download(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }), `${(ch.name || 'character').replace(/[^\w -]+/g, '').trim() || 'character'}.character.json`);
 }
 async function importFile(file) {
   if (file.size > 5e6) throw new Error('That file is too big to be a character.');
   let o; try { o = JSON.parse(await file.text()); } catch { throw new Error('That file isn’t a World Book file.'); }
   if (o?.format === 'world-book-pack') { const p = tidyPack(o); savePack(p); return { pack: p }; }
+  if (o?.format === 'world-book-backup') return { restored: restore(o) };
   if (o?.format !== 'world-book-character' || !o.character) throw new Error('That file isn’t a World Book character.');
   if (o.pack) savePack(tidyPack(o.pack));
   const ch = tidy(o.character, newId());
@@ -89,8 +115,24 @@ async function importFile(file) {
 }
 
 // ---------------------------------------------------------------- pages
+let lastEdit = null;
+const busy = () => ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && document.activeElement.type !== 'checkbox';
+const chip = document.createElement('div'); chip.className = 'cloud-state no-print'; chip.setAttribute('role', 'status');
+const SAID = { saving: 'Saving…', saved: 'Saved online', offline: 'No connection. Saved in this browser for now.', off: 'Your code stopped working. Sign in again on the Players page.', problem: 'Not saved online: ' };
+cloud.listen({
+  state(s, why) { chip.textContent = s === 'problem' ? SAID.problem + why : SAID[s] || ''; chip.dataset.s = s; },
+  moved(from, to) { if (location.hash.includes(`/c/${from}`)) location.replace(location.hash.replace(`/c/${from}`, `/c/${to}`)); },
+});
+// The list stays up to date while it's open.
+let listSite = null;
+setInterval(async () => {
+  const open = () => location.hash === '#/players' && document.visibilityState === 'visible' && !busy() && listSite;
+  if (open() && await cloud.fresh(30000) && open()) { makeRules(); listPage(listSite, '', !!document.querySelector('.codes[open]')); }
+}, 60000);
+
 export async function playersRoute(parts, site) {
   const { view, setTitle } = site;
+  if (cloud.available() && !chip.isConnected) document.body.append(chip);
   if (!R) {
     view.innerHTML = '<p class="loading">Getting the classes and spells…</p>';
     try {
@@ -98,13 +140,19 @@ export async function playersRoute(parts, site) {
       makeRules();
     } catch (e) { view.innerHTML = `<p class="error">Could not load the character data: ${esc(e.message)}</p>`; return; }
   }
-  const [a, id, page] = parts;
+  const [a, id, page] = parts, editing = a === 'c' && page ? id : null;
+  // While someone is editing, nothing changes under them. Everywhere else, show what's here and then catch up.
+  if (cloud.on()) {
+    if ((editing && editing !== lastEdit) || (a === 'c' && !store.get(id))) { if (await cloud.fresh()) makeRules(); }
+    else if (!editing) { const at = location.hash; cloud.fresh().then(diff => { if (!diff) return; makeRules(); if (location.hash === at && !busy()) playersRoute(parts, site); }); }
+  }
+  lastEdit = editing;
   if (a === 'new') { const ch = blank(newId()); store.put(ch); location.replace(`#/players/c/${ch.id}/class`); return; }
   if (a === 'content') return contentPage(site);
   if (a === 'open') return openCode(site, id);
   if (a === 'c') {
     const ch = store.get(id);
-    if (!ch) { setTitle('Character not found'); view.innerHTML = '<section class="page"><h1>Character not found</h1><p>Characters are kept in the browser they were made in. If this one was made on another device, copy the code at the bottom of its sheet there and paste it here. <a href="#/players">See your characters</a>.</p></section>'; return; }
+    if (!ch) { setTitle('Character not found'); view.innerHTML = '<section class="page"><h1>Character not found</h1><p>If this one was made on another device, sign in with your player code, or copy the code at the bottom of its sheet there and paste it here. <a href="#/players">See your characters</a>.</p></section>'; return; }
     const ctx = { ...site, R, ch, store, exportCharacter };
     if (!page) return sheetPage(ctx);
     if (page === 'mini') return miniPage(ctx);
@@ -135,35 +183,97 @@ async function openCode(site, text, status = null) {
   });
 }
 
-function listPage(site) {
-  const { view, setTitle, thumb } = site, list = store.all();
-  setTitle('Players');
+const randomCode = () => { const n = crypto.getRandomValues(new Uint32Array(2)); return [...n].map(x => String(x % 10000).padStart(4, '0')).join('-'); };
+const showCode = c => (/^\d{8}$/.test(c || '') ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '');
+const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/** Put back characters from a backup that aren't online any more. Returns how many. */
+function restore(o) {
+  const me = cloud.who(), list = Array.isArray(o.characters) ? o.characters : [];
+  if (me?.me.role !== 'dm') throw new Error('Sign in with your master code first, then open the backup.');
+  let n = 0;
+  for (const c of list) {
+    if (!c?.character || !/^[a-z0-9]{1,12}$/.test(c.character.id) || cloud.get(c.character.id)) continue;
+    const ch = tidy(c.character, c.character.id), owner = me.players.find(p => p.name === c.player)?.id || 0;
+    cloud.put(ch.id, { character: ch, ...(c.pack ? { pack: c.pack } : {}) }, owner); n++;
+  }
+  makeRules(); return n;
+}
+
+function listPage(site, said = '', openCodes = false) {
+  const { view, setTitle, thumb } = site, me = cloud.who(), dm = me?.me.role === 'dm', here = store.here(), online = store.online();
+  setTitle('Players'); listSite = site;
+  const card = ch => { const s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">
+      ${ch.look.mini && site.DB.art[ch.look.mini] ? thumb(ch.look.mini) : '<div class="thumb empty">?</div>'}
+      <div><h2><a href="#/players/c/${ch.id}${left && !dm ? `/${s.problems[0].step}` : ''}">${esc(ch.name || 'No name yet')}</a></h2>
+      <p>Level ${ch.level} ${esc([s.sp?.name, s.cls?.name].filter(Boolean).join(' ') || 'character')}${s.sub ? ` · ${esc(s.sub.name)}` : ''}</p>
+      <p class="hint">${left ? `Not finished: ${esc(s.problems[0].msg)}` : `HP ${s.hp} · AC ${s.ac.value}`}</p></div>
+      <div class="pc-act">${me && !me.off && here.some(c => c.id === ch.id) ? `<button class="linklike" data-up="${ch.id}">Save online</button>` : ''}<button class="linklike" data-copy="${ch.id}">Copy</button><button class="linklike" data-save="${ch.id}">Save to a file</button><button class="linklike danger" data-del="${ch.id}">Delete</button></div>
+    </article>`; };
+  const group = (name, list, none = '') => (list.length || none ? `${name ? `<h2 class="pc-group">${name}</h2>` : ''}${list.length ? `<div class="pc-list">${list.map(card).join('')}</div>` : `<p class="note">${none}</p>`}` : '');
+  const ownerOf = ch => cloud.get(ch.id)?.owner || 0;
+  const known = new Set((me?.players || []).map(p => p.id));
+  const who = !me ? '' : me.off ? `<div class="card warn"><p><b>The code for ${esc(me.me.name)} stopped working.</b> Type your new code below. Your characters are still in this browser.</p></div>`
+    : `<div class="card who"><p>${dm ? 'Signed in as the <b>DM</b>. You can see and change everyone’s characters.' : `Signed in as <b>${esc(me.me.name)}</b>. Your characters are saved online, and your DM can see them.`}</p><button class="linklike" data-out>Sign out</button></div>`;
+  const row = p => `<form data-player="${p.id}"><label>Name <input name="name" value="${esc(p.name)}" maxlength="40" required></label><label>Code <input name="code" value="${esc(showCode(p.code))}" maxlength="40" autocomplete="off" placeholder="No code: can’t sign in"></label><button class="btn small">Save</button> <button type="button" class="linklike danger" data-drop="${p.id}">Remove</button></form>`;
+  const codes = !dm || me.off ? '' : `<details class="card codes" ${openCodes || !me.players.length ? 'open' : ''}><summary>Players and their codes (${me.players.length})</summary>
+      <p class="hint">Give each player their own code. They type it on this page. To stop a code working, change it or clear it.</p>
+      ${me.players.map(row).join('')}
+      <form data-player="0"><label>New player <input name="name" maxlength="40" required></label><label>Code <input name="code" value="${randomCode()}" maxlength="40" autocomplete="off" required></label><button class="btn small primary">Add player</button></form>
+      <p><button class="btn small" data-backup>Save a backup of everyone’s characters</button></p></details>`;
   view.innerHTML = `<section class="page players">
     <h1>Players</h1>
     <p class="lede small">Build a character step by step, from level 1 to 5. You don’t need to know the rules: pick what sounds fun and the sheet does the maths.</p>
+    ${who}
     <p><a class="btn primary" href="#/players/new">Make a character</a> <button class="btn" data-open>Open a file</button> <a class="btn" href="#/players/content">My content</a><input type="file" accept=".json,application/json" hidden></p>
-    <form class="card code-in"><label>Got a character code? <textarea name="code" rows="2" placeholder="Paste the code or link here" required></textarea></label><button class="btn">Open the character</button></form>
-    <p class="status" role="status"></p>
-    ${list.length ? `<div class="pc-list">${list.map(ch => { const s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">
-      ${ch.look.mini && site.DB.art[ch.look.mini] ? thumb(ch.look.mini) : '<div class="thumb empty">?</div>'}
-      <div><h2><a href="#/players/c/${ch.id}${left ? `/${s.problems[0].step}` : ''}">${esc(ch.name || 'No name yet')}</a></h2>
-      <p>Level ${ch.level} ${esc([s.sp?.name, s.cls?.name].filter(Boolean).join(' ') || 'character')}${s.sub ? ` · ${esc(s.sub.name)}` : ''}</p>
-      <p class="hint">${left ? `Not finished: ${esc(s.problems[0].msg)}` : `HP ${s.hp} · AC ${s.ac.value}`}</p></div>
-      <div class="pc-act"><button class="linklike" data-copy="${ch.id}">Copy</button><button class="linklike" data-save="${ch.id}">Save to a file</button><button class="linklike danger" data-del="${ch.id}">Delete</button></div>
-    </article>`; }).join('')}</div>` : '<p class="note">No characters in this browser yet.</p>'}
-    <p class="hint">Characters are saved in this browser only. To use one on another device or send it to your DM, copy the code at the bottom of its sheet.</p>
+    <form class="card code-in"><label>${!cloud.available() || (me && !me.off) ? 'Got a character code?' : 'Got a code?'} <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${!cloud.available() || (me && !me.off) ? 'Paste the code or link here' : 'Your player code, or a character code'}" required></label><button class="btn">${!cloud.available() || (me && !me.off) ? 'Open the character' : 'Go'}</button></form>
+    <p class="status" role="status">${esc(said)}</p>
+    ${codes}
+    ${!me ? group('', here, 'No characters in this browser yet.') : dm
+      ? `${me.players.map(p => group(esc(p.name), online.filter(c => ownerOf(c) === p.id), 'No characters yet.')).join('')}${group('Yours', online.filter(c => !known.has(ownerOf(c))))}`
+      : group('', online, 'No characters yet. Make your first one!')}
+    ${me && here.length ? `${group('Only in this browser', here)}<p><button class="btn small" data-allup ${me.off ? 'hidden' : ''}>Save ${here.length === 1 ? 'it' : 'them all'} online</button></p>` : ''}
+    ${me ? '' : `<p class="hint">Characters are saved in this browser only. ${cloud.available() ? 'With a player code from your DM they’re saved online too. ' : ''}To use one on another device or send it to your DM, copy the code at the bottom of its sheet.</p>`}
   </section>`;
   const root = view.firstElementChild, file = root.querySelector('input[type=file]'), status = root.querySelector('.status');
-  root.addEventListener('click', e => {
+  const again = (t, o) => listPage(site, t, o);
+  root.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
-    if ('open' in b.dataset) file.click();
-    if (b.dataset.copy) { const c = store.get(b.dataset.copy); c.id = newId(); c.name = `${c.name || 'No name'} (copy)`; store.put(c); listPage(site); }
-    if (b.dataset.save) exportCharacter(store.get(b.dataset.save));
-    if (b.dataset.del) { const c = store.get(b.dataset.del); if (confirm(`Delete ${c.name || 'this character'}? This can’t be undone.`)) { store.remove(c.id); listPage(site); } }
+    const d = b.dataset;
+    if ('open' in d) file.click();
+    if (d.copy) { const c = store.get(d.copy), o = cloud.get(d.copy)?.owner; c.id = newId(); c.name = `${c.name || 'No name'} (copy)`; if (o === undefined) store.put(c); else store.goOnline(c, o); again(); }
+    if (d.save) exportCharacter(store.get(d.save));
+    if (d.del) { const c = store.get(d.del); if (confirm(`Delete ${c.name || 'this character'}? This can’t be undone.`)) { store.remove(c.id); again(); } }
+    if (d.up) { store.goOnline(store.get(d.up)); again(); }
+    if ('allup' in d) { here.forEach(c => store.goOnline(c)); again(); }
+    if ('out' in d) { b.disabled = true; const left = await cloud.signOut(); store.keepHere(left); makeRules(); again(left.length ? `Signed out. ${count(left.length, 'character')} couldn’t be saved online, so it stays in this browser.` : 'Signed out.'); }
+    if ('backup' in d) {
+      const names = Object.fromEntries(me.players.map(p => [p.id, p.name]));
+      const o = { format: 'world-book-backup', version: 1, date: new Date().toISOString(), characters: cloud.items().map(it => ({ player: names[it.owner] || '', ...it.data })) };
+      download(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }), `world-book-backup-${o.date.slice(0, 10)}.json`);
+    }
+    if (d.drop) {
+      const p = me.players.find(x => x.id === Number(d.drop));
+      if (confirm(`Remove ${p.name}? Their code stops working.`)) { try { await cloud.removePlayer(p.id); again(`Removed ${p.name}.`, true); } catch (x) { status.textContent = x.message; } }
+    }
   });
-  root.querySelector('.code-in').addEventListener('submit', e => { e.preventDefault(); openCode(site, new FormData(e.target).get('code'), status); });
+  root.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), code = String(f.get('code') || '').trim(), btn = e.target.querySelector('button');
+    if (e.target.dataset.player) {
+      const id = Number(e.target.dataset.player), name = String(f.get('name')).trim(); btn.disabled = true;
+      try { await cloud.savePlayer(id, name, code); again(id ? `Saved ${name}.` : `Added ${name}. Their code is ${showCode(code)}.`, true); } catch (x) { status.textContent = x.message; btn.disabled = false; }
+      return;
+    }
+    if (/WB1-/.test(code) || !cloud.available() || (me && !me.off)) return openCode(site, code, status);
+    btn.disabled = true; status.textContent = 'Checking…';
+    try { const left = await cloud.signIn(code); store.keepHere(left); makeRules(); again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
+  });
   file.addEventListener('change', async () => {
-    try { const got = await importFile(file.files[0]); if (got.ch) location.hash = `#/players/c/${got.ch.id}`; else { listPage(site); view.querySelector('.status').textContent = `Added ${got.pack.name}: ${packSize(got.pack)}.`; } } catch (e) { status.textContent = e.message; }
+    try {
+      const got = await importFile(file.files[0]);
+      if (got.ch) location.hash = `#/players/c/${got.ch.id}`; else again('restored' in got ? `Put back ${count(got.restored, 'character')}.` : `Added ${got.pack.name}: ${packSize(got.pack)}.`);
+    } catch (e) { status.textContent = e.message; }
     file.value = '';
   });
 }
@@ -206,7 +316,7 @@ function contentPage(site) {
     if (b.dataset.del && confirm(`Remove ${packs[b.dataset.del].name}? Characters that use it will need another pick.`)) { write(PACKS, packs.filter((_, i) => i !== Number(b.dataset.del))); makeRules(); contentPage(site); }
   });
   file.addEventListener('change', async () => {
-    try { const got = await importFile(file.files[0]); contentPage(site); say(got.pack ? `Added ${got.pack.name}: ${packSize(got.pack)}.` : `Opened ${got.ch.name}. It’s in your characters.`); } catch (e) { say(e.message); }
+    try { const got = await importFile(file.files[0]); contentPage(site); say('restored' in got ? `Put back ${count(got.restored, 'character')}.` : got.pack ? `Added ${got.pack.name}: ${packSize(got.pack)}.` : `Opened ${got.ch.name}. It’s in your characters.`); } catch (e) { say(e.message); }
     file.value = '';
   });
   const names = v => v.split(',').map(x => x.trim()).filter(Boolean).map(x => SPELLS.find(s => s.n.toLowerCase() === x.toLowerCase())?.n || cap(x));

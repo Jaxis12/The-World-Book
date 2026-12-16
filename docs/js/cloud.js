@@ -1,0 +1,141 @@
+// Characters saved online. A player signs in with the code their DM gave them, the DM with the master code.
+// Everything is written to this browser first and sent a moment later, so a bad connection never loses work.
+// The other half is cloud/worker.js.
+const LIVE = ''; // the Worker's address; empty turns all of this off
+const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const KEY = 'worldbook.online.v1';
+const URL_ = (local && localStorage.getItem('worldbook.cloudurl')) || LIVE;
+
+const readAll = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o?.me && o.items ? o : null; } catch { return null; } };
+function writeAll(o) {
+  try { if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); return true; } catch { alert('This browser couldn’t save that. Its storage may be full or turned off.'); return false; }
+}
+const change = f => { const o = readAll(); if (!o) return false; f(o); return writeAll(o); };
+
+class Failed extends Error { constructor(status, o) { super(o?.error || 'No connection'); this.status = status; this.info = o || {}; } }
+async function call(method, path, body, code = readAll()?.code, keepalive = false) {
+  let r;
+  try {
+    r = await fetch(URL_ + path, { method, keepalive, signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${(code || '').replace(/[^a-z0-9]/gi, '')}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  } catch { throw new Failed(0); }
+  const o = await r.json().catch(() => null);
+  if (!r.ok || !o) throw new Failed(r.status || 500, o);
+  return o;
+}
+
+// One thing at a time, so a save and a refresh never cross.
+let line = Promise.resolve();
+const next = f => { const p = line.then(() => f()); line = p.catch(() => {}); return p; };
+
+let state = '', timer = 0, refreshing = null, last = 0;
+const listeners = { state: () => {}, moved: () => {} };
+const say = (s, why = '') => { state = s; listeners.state(s, why); };
+const newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+const ready = it => { const c = it.data.character; return !!(c.name || c.cls); }; // don't send empty starts
+const waiting = o => Object.entries(o?.items || {}).filter(([, it]) => it.dirty && ready(it) && !it.stuck);
+
+function trouble(e) {
+  if (e.status === 401) { change(o => { o.off = true; }); say('off', e.message); } else say(e.status ? 'problem' : 'offline', e.message);
+}
+
+async function send(id, keepalive) {
+  const it = readAll()?.items[id]; if (!it?.dirty) return;
+  const data = JSON.stringify(it.data), edit = it.edit;
+  const saved = r => change(o => { const n = o.items[id]; if (!n) return; n.rev = r.rev; n.changed = r.changed; if (r.owner !== undefined) n.owner = r.owner; if (n.edit === edit) n.dirty = false; });
+  try { saved(await call('PUT', `/c/${id}`, { data, rev: it.rev, owner: it.owner }, undefined, keepalive)); } catch (e) {
+    const there = e.info.there;
+    if (there) {
+      // Changed on another device too: this version stays, and the other one is kept as a copy.
+      if (there.data === data) return saved(there);
+      change(o => {
+        const cid = newId(), other = JSON.parse(there.data); other.character.id = cid; other.character.name = `${other.character.name || 'No name'} (other version)`;
+        o.items[cid] = { rev: 0, data: other, owner: there.owner, changed: there.changed, dirty: true, edit: 1 };
+        o.items[id].rev = there.rev; o.items[id].owner = there.owner;
+      });
+      return 'again';
+    }
+    if (e.info.taken || e.status === 410) {
+      // Someone else has this number, or it was deleted on another device while being changed here: carry on as a new one.
+      const nid = newId();
+      change(o => { const n = o.items[id]; delete o.items[id]; n.data.character.id = nid; n.rev = 0; n.dirty = true; o.items[nid] = n; });
+      listeners.moved(id, nid); return 'again';
+    }
+    if ([400, 403, 413].includes(e.status)) { change(o => { o.items[id].stuck = e.message; }); say('problem', e.message); return; }
+    throw e;
+  }
+}
+async function sendAll(keepalive = false) {
+  const o = readAll(); if (!o || o.off) return;
+  if (!waiting(o).length && !Object.keys(o.gone || {}).length) return;
+  say('saving');
+  try {
+    for (const id of Object.keys(o.gone || {})) { await call('DELETE', `/c/${id}`); change(x => { delete x.gone[id]; }); }
+    for (let round = 0; round < 5; round++) { let again = false; for (const [id] of waiting(readAll())) again = (await send(id, keepalive)) === 'again' || again; if (!again) break; }
+    if (state === 'saving') say(waiting(readAll()).length ? 'saving' : 'saved');
+  } catch (e) { trouble(e); }
+}
+const soon = (ms = 1200) => { clearTimeout(timer); timer = setTimeout(() => next(sendAll), ms); };
+
+/** Take in what the server has. Anything changed here and not sent yet is left alone. */
+function take(got, code) {
+  const old = readAll(), o = { code, me: got.me, players: got.players || [], items: {}, gone: old?.gone || {} };
+  for (const c of got.characters) {
+    if (o.gone[c.id]) continue;
+    const mine = old?.items[c.id];
+    if (mine?.dirty) { o.items[c.id] = { ...mine, owner: c.owner }; continue; }
+    if (mine && mine.rev === c.rev && mine.owner === c.owner) { o.items[c.id] = mine; continue; }
+    try { const data = JSON.parse(c.data); if (data?.character) o.items[c.id] = { rev: c.rev, data, owner: c.owner, changed: c.changed }; } catch { /* not readable: leave it out */ }
+  }
+  for (const [id, it] of Object.entries(old?.items || {})) if (it.dirty && !o.items[id]) o.items[id] = it;
+  const before = JSON.stringify([old?.me, old?.players, old?.items]); writeAll(o);
+  return before !== JSON.stringify([o.me, o.players, o.items]);
+}
+
+export const cloud = {
+  available: () => !!URL_,
+  on: () => !!URL_ && !!readAll(),
+  /** { me: {role, id, name}, players: [{id, name, code}], off: the code stopped working } */
+  who() { const o = URL_ && readAll(); return o ? { me: o.me, players: o.players || [], off: !!o.off } : null; },
+  items() { const o = URL_ && readAll(); return o ? Object.entries(o.items).map(([id, it]) => ({ id, ...it })) : []; },
+  get(id) { return (URL_ && readAll()?.items[id]) || null; },
+  put(id, data, owner) {
+    const ok = change(o => { const it = o.items[id] || { rev: 0, owner: owner ?? o.me.id, edit: 0 }; delete it.stuck; o.items[id] = { ...it, data, dirty: true, edit: (it.edit || 0) + 1, changed: Date.now() }; if (o.gone) delete o.gone[id]; });
+    soon(); return ok;
+  },
+  remove(id) { change(o => { const it = o.items[id]; delete o.items[id]; if (it?.rev) o.gone = { ...o.gone, [id]: 1 }; }); soon(50); },
+  /** Returns the characters that hadn't been sent from an earlier sign-in, so they aren't lost. */
+  async signIn(code) {
+    const got = await next(() => call('GET', '/all', null, code)), old = readAll();
+    let left = [];
+    if (old && old.me.id !== got.me.id) { left = Object.values(old.items).filter(it => it.dirty).map(it => it.data); writeAll(null); }
+    take(got, code); last = Date.now(); say('saved'); soon(50);
+    return left;
+  },
+  async signOut() {
+    clearTimeout(timer); await next(() => sendAll());
+    const left = Object.values(readAll()?.items || {}).filter(it => it.dirty).map(it => it.data);
+    writeAll(null); say(''); return left;
+  },
+  /** Get the latest. Resolves true if something changed. Never waits long, and never throws. */
+  fresh(age = 10000) {
+    const o = URL_ && readAll();
+    if (!o || o.off) return Promise.resolve(false);
+    if (refreshing) return refreshing;
+    if (Date.now() - last < age) return Promise.resolve(false);
+    refreshing = next(async () => {
+      await sendAll();
+      const now = readAll(); if (!now || now.off) return false;
+      try { const got = await call('GET', '/all'); last = Date.now(); const diff = take(got, now.code); if (state !== 'problem') say(waiting(readAll()).length ? 'saving' : 'saved'); return diff; } catch (e) { trouble(e); return false; }
+    }).finally(() => { refreshing = null; });
+    return refreshing;
+  },
+  async savePlayer(id, name, code) { const r = await next(() => call(id ? 'PUT' : 'POST', id ? `/p/${id}` : '/p', { name, code })); await cloud.fresh(0); return r; },
+  async removePlayer(id) { await next(() => call('DELETE', `/p/${id}`)); await cloud.fresh(0); },
+  listen(f) { Object.assign(listeners, f); if (URL_ && readAll()) say(readAll().off ? 'off' : waiting(readAll()).length ? 'saving' : 'saved'); },
+};
+
+if (URL_) {
+  window.addEventListener('online', () => soon(50));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && waiting(readAll()).length) { clearTimeout(timer); next(() => sendAll(true)); } });
+  setInterval(() => { const o = readAll(); if (o && !o.off && (waiting(o).length || Object.keys(o.gone || {}).length)) next(sendAll); }, 20000);
+}
