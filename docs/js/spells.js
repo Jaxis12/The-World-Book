@@ -33,7 +33,7 @@ export async function spellsRoute(parts, params, site) {
   const opts = list => list.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
   view.innerHTML = `<section class="page spell-page">
     <h1>Spells</h1>
-    <p><a href="#/library/conjuration-1">Try a book from the Grand Magic Library</a> <span class="tag">rough idea</span></p>
+    <p><a href="#/library">Visit the Grand Magic Library</a> to read them as books.</p>
     <form class="filters" autocomplete="off">
       <input type="search" name="q" placeholder="Spell name…" aria-label="Search">
       <select name="level" aria-label="Spell level"><option value="">Any level</option>${opts(LEVEL.map((n, i) => [i, n]))}</select>

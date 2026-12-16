@@ -49,8 +49,8 @@ async function route() {
   const [a, b, c] = parts;
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active',
     el.dataset.nav === a || (a === 'm' && el.dataset.nav === (DB.bySlug[b]?.npc ? 'npcs' : 'monsters'))));
-  $('[data-nav=story]').hidden = !isDM();
-  if (a === 'library') $('[data-nav=spells]').classList.add('active');
+  $('[data-nav=story]')?.toggleAttribute('hidden', !isDM()); // ?. because a browser can hold an older index.html for a while
+  if (a === 'library') $('[data-nav=spells]')?.classList.add('active');
   window.scrollTo(0, 0);
   if (!a) return home();
   if (a === 'monsters' || a === 'npcs') return listView(a, params);

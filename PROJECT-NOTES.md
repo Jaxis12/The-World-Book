@@ -116,8 +116,11 @@ code and every mini follows.
   them is freely licensed and can still be fetched, but the owner's book content only leaves the database for a valid code.
 - **Spells**: every spell with its full text, searched and filtered by level, class, school, casting time, Concentration
   and Ritual, and a page for each (`#/spells/<name>`), including the spells the DM shares.
-- **Grand Magic Library** (rough idea, waiting for the owner's verdict): a book per school and level, with a cover, contents and a
-  spell a page. Only the Conjuration shelf exists (`#/library`, `#/library/conjuration-1`).
+- **Grand Magic Library** (the owner loved the first book and asked for more decoration on higher levels and a symbol per shelf):
+  a shelf for each of the eight schools, and a second bookcase for magic that isn't the wizards' (Divine, Primal, Pact, Bardic,
+  Dunamancy), because the owner wanted every kind of magic, not only the classic schools. Those are extra copies, picked by class
+  list, so every spell is still on its school's shelf. Symbols are drawn for this site. Each level's cover, spine and page edges
+  keep the last level's decoration and add to it (level 9 glows).
 - **Story notebook** (rough version, waiting for the owner's verdict): `#/story`, only for the DM. Bubbles inside bubbles, tied with
   strings. Each bubble is for the DM only, everyone, or chosen players, and has text for players, DM notes and a stat block link. A shared
   bubble inside a hidden one shows up further out, without giving the hidden one away. Strings are hidden until shared. It's kept in the DM's browser for now: saving

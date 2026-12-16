@@ -110,7 +110,7 @@ export const isDM = () => signedIn() && (!cloud.available() || cloud.who().me.ro
 export function gate({ view, setTitle }, what, said = '') {
   if (signedIn()) return false;
   const was = cloud.who(), here = store.here();
-  setTitle(what); document.querySelector('[data-nav=story]').hidden = true;
+  setTitle(what); document.querySelector('[data-nav=story]')?.toggleAttribute('hidden', true);
   view.innerHTML = `<section class="page players"><h1>${esc(what)}</h1>
     ${was ? `<div class="card warn"><p><b>The code for ${esc(was.me.name)} stopped working.</b> Ask your DM for a new one. Your characters are safe in this browser.</p></div>` : '<p class="lede small">This part of the book is for players at our table. Type the code your DM gave you. This device remembers it, so you only do this once.</p>'}
     <form class="card code-in"><label>Your code <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button class="btn primary">Sign in</button></form>
