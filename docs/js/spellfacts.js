@@ -30,7 +30,9 @@ function effects(s) {
       if (w === 'damage') for (let j = i - 1; j >= 0 && (DAMAGE.includes(words[j]) || /^(or|and|extra)$/.test(words[j])); j--) if (DAMAGE.includes(words[j])) got.add(words[j]);
     });
   }
-  if (/^(Summon|Conjure|Animate|Giant Insect|Create Undead|Create Homunculus|Danse Macabre|Find (Familiar|Steed|Greater)|Infernal Calling|Planar Ally|Phantom Steed|Faithful Hound|Unseen Servant|Tiny Servant|Simulacrum|Awaken)/.test(s.n) && !/^Conjure (Barrage|Volley|Celestial|Minor Elementals|Woodland Beings)/.test(s.n)) got.add('summon');
+  if (/^(Summon|Conjure|Animate|Giant Insect|Create Undead|Create Homunculus|Danse Macabre|Find (Familiar|Steed|Greater)|Infernal Calling|Planar Ally|Phantom Steed|Faithful Hound|Unseen Servant|Tiny Servant|Simulacrum|Awaken)/.test(s.n) && !/^Conjure (Barrage|Volley|Celestial|Minor Elementals|Woodland Beings|Tools|Vermin)/.test(s.n)) got.add('summon');
+  if (/\bobeys? you\b|follows your orders|on your side that act|ally with its own|familiars? that/i.test(s.desc)) got.add('summon');
+  if (/damage of (one|any) of those types/i.test(s.desc)) DAMAGE.filter(d => new RegExp(`\\b${d}\\b`, 'i').test(s.desc)).forEach(d => got.add(d));
   if (/^(Tree Stride|Transport via Plants|Teleportation Circle|Gate|Arcane Gate|Plane Shift)$/.test(s.n)) got.add('teleport');
   if (s.n === 'Private Sanctum') got.delete('teleport'); // it blocks it
   return [...got];
@@ -49,7 +51,7 @@ const NOT = { charmed: 'Calm Emotions, Dispel Evil and Good, Power Word Heal', f
 const ALSO = { restrained: 'Imprisonment', unconscious: 'Imprisonment', invisible: 'Sequester' }, names = (o, c) => (o[c] || '').split(', ');
 const WORDS = { blinded: 'blind(ed|s)', charmed: 'charm(ed|s)', deafened: 'deafen(ed|s)', frightened: 'frighten(ed|s)', grappled: 'grapple[ds]', incapacitated: 'incapacitate[ds]', invisible: 'invisible', paralyzed: 'paraly[zs]e[ds]', petrified: 'petrifie[ds]', poisoned: 'poisoned', prone: 'prone', restrained: 'restrain(ed|s)?', stunned: 'stun(ned|s)', unconscious: 'unconscious' };
 function conditions(s) {
-  const said = s.desc.split(/[.;\n]/).filter(x => !/immun|advantage (on|against)[^.]*(avoid|against)|can.t (be|give|have)|ends? (the|one|any)|remov|cures?|while (you are|you.re|already)|isn.t|see (creatures|invisible|the invisible)|curing|\b(cancels|no longer|no benefit|can.t benefit) |invisibility/i.test(x)).join('. ');
+  const said = s.desc.split(/[.;\n]/).filter(x => !/immun|advantage (on|against)[^.]*(avoid|against)|can.t (be|give|have)|ends? (the|one|any)|remov|cures?|while (you are|you.re|already)|isn.t|see (creatures|invisible|the invisible)|curing|\b(cancels|no longer|no benefit|can.t benefit) |invisibility|against being|doesn.t help|being invisible|drop prone/i.test(x)).join('. ');
   return CONDITIONS.filter(c => names(ALSO, c).includes(s.n) || (new RegExp(`\\b${WORDS[c]}\\b`, 'i').test(said) && !names(NOT, c).includes(s.n)));
 }
 // Read by hand where the words mislead. Spells from content packs bring their own `aim`.
