@@ -201,8 +201,13 @@ never rename a slug.
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
 - The DM combat tracker is a future idea: don't build it unless asked.
 - Players is the character builder. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
-  and mini page, `players.js` storage and private content packs. `share.js` makes the character codes: codes people already have must keep opening, so add a new version (WB2-) rather than changing what WB1- means.
-  `node tests/test_rules.mjs` and `node tests/test_share.mjs` check it all.
+  and mini page, `players.js` storage, `packs.js` private content packs (it cleans every pack and tries its classes before use). Added classes, subclasses and
+  feats change the sheet through `mech` blocks: see `tidyMech` in `packs.js`, and `apply` in `rules.js`. `share.js` makes the character codes: codes people already have must keep opening, so add a new version (WB2-) rather than changing what WB1- means.
+  `node tests/test_rules.mjs`, `node tests/test_share.mjs` and `node tests/test_packs.mjs` check it all.
+- Content from the owner's books (Artificer, Blood Hunter, more subclasses, feats, spells) is never in the repo or on the public site. It's in the
+  `packs` table of the online database, and only people signed in with a code get it. On the owner's PC its source is `personal/pack/`:
+  `node personal/build_pack.mjs` checks and builds it, `node personal/test_pack.mjs` tries everything in it, and `node personal/load_pack.mjs` puts it online.
+  Keep the notes short and in our own words, never copied from a book, and keep the content out of commits, tests and docs.
 - Characters saved online: `cloud/worker.js` (a Cloudflare Worker with a D1 database) and `docs/js/cloud.js` (the browser side, which
   saves locally first and sends after). `cd cloud && npm install`, then `node cloud/test_cloud.mjs` tests it on this PC with a throwaway
   database; `--keep` leaves it running, and on localhost the site uses it if localStorage `worldbook.cloudurl` is `http://127.0.0.1:8787`.

@@ -48,9 +48,19 @@ try {
     ok((await call('48271936', 'GET', '/all')).s === 401 && (await call('55554444', 'GET', '/all')).o.characters.length === 1, 'a new code works and the old one stops');
     for (let i = 0; i < 59; i++) await call('11112222', 'PUT', `/c/k${i}`, { data: ch(`k${i}`, 'x'), rev: 0 });
     ok((await call('11112222', 'PUT', '/c/k99', { data: ch('k99', 'x'), rev: 0 })).s === 403, 'sixty characters at most');
+    const pack = n => ({ data: JSON.stringify({ format: 'world-book-pack', name: n, x: 'é'.repeat(300000) }) });
+    ok((await call('55554444', 'PUT', '/s/books', pack('Books'))).s === 403, 'players can’t share packs');
+    ok((await call(MASTER, 'PUT', '/s/books', pack('Books'))).s === 200, 'the DM shares a pack');
+    r = await call('55554444', 'GET', '/all'); ok(r.o.shared.length === 1 && r.o.shared[0].name === 'Books' && !r.o.shared[0].data, 'players see it listed');
+    ok(JSON.parse((await call('55554444', 'GET', '/s/books')).o.data).x.length === 300000, 'and can read it');
+    ok((await call('', 'GET', '/s/books')).s === 401, 'nobody without a code can');
+    ok((await call(MASTER, 'PUT', '/s/books', pack('Books 2'))).s === 200 && (await call(MASTER, 'GET', '/all')).o.shared.map(x => x.name).join() === 'Books 2', 'sharing again replaces it');
+    ok((await call(MASTER, 'PUT', '/s/other', { data: '{}' })).s === 400 && (await call(MASTER, 'PUT', '/s/other', { data: 'x'.repeat(910000) })).s === 413, 'odd and huge packs');
+    ok((await call('55554444', 'DELETE', '/s/books')).s === 403, 'players can’t stop sharing'); await call(MASTER, 'DELETE', '/s/books');
+    ok((await call('55554444', 'GET', '/s/books')).s === 404 && (await call(MASTER, 'GET', '/all')).o.shared.length === 0, 'the DM stops sharing');
     let s = 0; for (let i = 0; i < 25 && s !== 429; i++) s = (await call(`0000${1000 + i}`, 'GET', '/all')).s;
     ok(s === 429 && (await call('55554444', 'GET', '/all')).s === 429, 'guessing gets blocked');
-    console.log(fail ? `${fail} failed` : 'ok: codes, saving, players kept apart, and guessing blocked');
+    console.log(fail ? `${fail} failed` : 'ok: codes, saving, players kept apart, shared packs, and guessing blocked');
     if (fail) console.log(log.slice(-1500));
   } else { console.log('running'); await new Promise(r => process.on('SIGINT', r)); }
 } catch (e) { fail++; console.log(e.message, log.slice(-2500)); } finally { stop(); }

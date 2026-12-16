@@ -56,9 +56,11 @@ export class Rules {
   constructor(data, spells, packs = []) {
     const join = k => [...(data[k] || []), ...packs.flatMap(p => (p[k] || []).map(x => ({ ...x, src: 'mine', pack: p.name })))];
     this.data = data;
-    this.classes = data.classes;
-    for (const k of ['subclasses', 'backgrounds', 'species', 'feats']) this[k] = join(k);
+    for (const k of ['classes', 'subclasses', 'backgrounds', 'species', 'feats']) this[k] = join(k);
     this.spells = [...spells, ...packs.flatMap(p => (p.spells || []).map(s => ({ ...s, mine: true })))];
+    // an added class can use spells that are already here
+    const lists = packs.flatMap(p => Object.entries(p.lists || {}).map(([c, names]) => [c, new Set(names)]));
+    if (lists.length) this.spells = this.spells.map(s => { const more = lists.filter(([c, n]) => n.has(s.n) && !s.c.includes(c)).map(([c]) => c); return more.length ? { ...s, c: [...s.c, ...new Set(more)] } : s; });
     const by = (list, key) => new Map(list.map(x => [x[key], x]));
     this.cls = by(this.classes, 'slug'); this.sub = by(this.subclasses, 'slug'); this.bg = by(this.backgrounds, 'slug');
     this.sp = by(this.species, 'slug'); this.feat = by(this.feats, 'slug'); this.spell = by(this.spells, 'n'); this.item = by(data.gear, 'n');
@@ -76,7 +78,7 @@ export class Rules {
     const choices = [], problems = [];
     const need = (step, msg) => problems.push({ step, msg });
     const st = { skills: new Map(), expert: new Set(), tools: new Map(), langs: new Map([['Common', 'Everyone']]), feats: [], spells: [],
-      weapons: new Set(cls?.weapons || []), armor: new Set(cls?.armor || []), features: [], resist: [], after: [] };
+      weapons: new Set(cls?.weapons || []), armor: new Set(cls?.armor || []), features: [], resist: [], saves: new Set(cls?.saves || []), after: [], on: [] };
 
     // One choice. options: {id, name, note, off}. off says why it can't be picked. Returns the valid picks.
     const add = (key, step, label, n, options, extra = {}) => {
@@ -92,7 +94,7 @@ export class Rules {
     const has = name => st.spells.some(s => s.n === name);
     const addSkill = (s, why) => { if (!st.skills.has(s)) st.skills.set(s, why); };
     const skillOpts = list => list.map(s => ({ id: s, name: s, note: ABIL_NAME[R.data.skills[s]], off: st.skills.has(s) ? `You have it from ${st.skills.get(s)}` : '' }));
-    const pickSkills = (key, label, n, list, why, step = 'skills') => add(key, step, label, n, skillOpts(list), { kind: 'skill' }).forEach(s => addSkill(s, why));
+    const pickSkills = (key, label, n, list, why, step = 'skills', exp = false) => add(key, step, label, n, skillOpts(list), { kind: 'skill' }).forEach(s => { addSkill(s, why); if (exp) st.expert.add(s); });
     const toolOpts = kinds => R.tools.filter(t => !kinds || kinds.includes(t.tool)).map(t => ({ id: t.n, name: t.n, off: st.tools.has(t.n) ? `You have it from ${st.tools.get(t.n)}` : '' }));
     const addSpell = (n, why, ab, x = {}) => { if (!has(n)) st.spells.push({ n, l: R.spell.get(n)?.l ?? x.l ?? null, why, ab, ...x }); };
     const spellOpts = list => list.map(s => ({ id: s.n, name: s.n, spell: s, level: s.l, off: has(s.n) ? 'You already have it' : '' }));
@@ -101,8 +103,35 @@ export class Rules {
       got.forEach(s => addSpell(s, why, ab, x));
       return got;
     };
-    const listOf = (c, lo, hi) => R.spells.filter(s => (c === '*' || s.c.includes(c)) && s.l >= lo && s.l <= hi);
+    const listOf = (c, lo, hi) => R.spells.filter(s => (c === '*' || s.c.includes(c) || (c === ch.cls && sub?.lists?.some(x => s.c.includes(x)))) && s.l >= lo && s.l <= hi);
     const choiceAb = (key, step, label) => add(key, step, label, 1, ['INT', 'WIS', 'CHA'].map(a => ({ id: a, name: ABIL_NAME[a], note: cls?.casting === a ? 'Same as your class' : '' })))[0] || cls?.casting || 'INT';
+
+    const langOpts = rare => [...R.data.languages, ...(rare ? R.data.rareLanguages : [])].map(l => ({ id: l, name: l, off: st.langs.has(l) ? 'You already know it' : '' }));
+    let style = '', keyAb = '';
+    const calc = e => sum(e, { L, pb, m: a => mod(scores[a === 'KEY' ? keyAb || 'INT' : a === 'CAST' ? cls?.casting || 'INT' : a]) });
+    const whole = e => { const v = Number(calc(e)); return Number.isFinite(v) ? v : 0; };
+    const fill = t => String(t || '').replace(SUM, (_, e) => calc(e));
+    // ---- what added classes, subclasses and feats do (see tidyMech in packs.js). Numbers and spells come later, from st.on.
+    const apply = (x, why, key, step = 'skills') => (x?.mech || []).forEach((b, i) => {
+      if ((b.l || 1) > L) return;
+      const k = `${key}.${i}`, to = (b.ability || [])[0] && (add(`${key}.ability`, step, `${why}: main ability`, 1, b.ability.map(a => ({ id: a, name: ABIL_NAME[a], note: signed(mod(scores[a])) })))[0] || b.ability[0]);
+      if (to) keyAb = to;
+      st.on.push({ ...b, why, k, step, plus: st.plus });
+      if (b.savePlus && st.plus) st.saves.add(st.plus);
+      (b.have || []).forEach(v => addSkill(v, why)); (b.exp || []).forEach(v => { addSkill(v, why); st.expert.add(v); });
+      if (b.skills?.up) add(`${k}.sk`, step, `${why}: skill`, b.skills.n, b.skills.of.map(v => ({ id: v, name: v, note: st.skills.has(v) ? 'Expertise' : ABIL_NAME[R.data.skills[v]], off: st.expert.has(v) ? 'You already have Expertise' : '' })), { kind: 'skill' })
+        .forEach(v => (st.skills.has(v) ? st.expert.add(v) : addSkill(v, why)));
+      else if (b.skills) pickSkills(`${k}.sk`, `${why}: skill${b.skills.n > 1 ? 's' : ''}`, b.skills.n, b.skills.of.length ? b.skills.of : R.skillNames, why, step, b.skills.exp);
+      (b.tools || []).forEach(t => { if (!st.tools.has(t)) st.tools.set(t, why); });
+      if (b.toolPick) add(`${k}.tool`, step, `${why}: tool`, b.toolPick.n, toolOpts(b.toolPick.kinds.length ? b.toolPick.kinds : null)).forEach(t => st.tools.set(t, why));
+      (b.weapons || []).forEach(w => st.weapons.add(w)); (b.armor || []).forEach(a => st.armor.add(a)); (b.resist || []).forEach(r => st.resist.push(r));
+      (b.know || []).forEach(l => st.langs.set(l, why)); if (b.langs) add(`${k}.langs`, step, `${why}: languages`, b.langs, langOpts(true)).forEach(l => st.langs.set(l, why));
+      (b.saves || []).forEach(a => st.saves.add(a));
+      if (b.savePick) add(`${k}.save`, step, `${why}: saving throw`, 1, b.savePick.map(a => ({ id: a, name: ABIL_NAME[a], off: st.saves.has(a) ? 'You already have it' : '' }))).forEach(a => st.saves.add(a));
+      if (b.style) { const f = add(`${k}.style`, step, 'Fighting Style', 1, R.feats.filter(v => v.type === 'fighting-style' && b.style.includes(v.name)).map(v => ({ id: v.name, name: v.name, note: plainSums(v.d) })))[0]; if (f && !style) style = f; }
+      for (const c of b.pick || []) add(`${k}.${c.key}`, step, c.label, whole(c.n), c.opts.map(o => ({ id: o.n, name: o.n, desc: plainSums(o.d), off: (o.l || 1) > L ? `Needs level ${o.l}` : '' })), { help: c.help })
+        .forEach(n => { if (!c.quiet) st.features.push({ n, d: c.opts.find(o => o.n === n).d, src: c.label }); });
+    });
 
     // ---- the big four
     if (!cls) need('class', 'Pick a class');
@@ -144,7 +173,7 @@ export class Rules {
     }
 
     // ---- feats. Their spells wait until the class spells are picked.
-    const originFeats = () => R.feats.filter(f => f.type === 'origin').map(f => ({ id: f.slug, name: f.name, desc: f.d, off: !['skilled', 'magic-initiate'].includes(f.slug) && st.feats.some(x => x.slug === f.slug) ? 'You already have it' : '' }));
+    const originFeats = () => R.feats.filter(f => f.type === 'origin').map(f => ({ id: f.slug, name: f.name, desc: plainSums(f.d), off: !['skilled', 'magic-initiate'].includes(f.slug) && st.feats.some(x => x.slug === f.slug) ? 'You already have it' : '' }));
     const miLists = new Set();
     const takeFeat = (slug, key, step, why, fixedList) => {
       const f = R.feat.get(slug); if (!f) return;
@@ -164,8 +193,9 @@ export class Rules {
       } else if (slug === 'grappler') {
         add(`${key}.ab`, step, 'Grappler: +1 to', 1, abOpts(['STR', 'DEX'], 1)).forEach(a => { scores[a] += 1; });
       } else if (f.plus?.length) {
-        add(`${key}.ab`, step, `${f.name}: +1 to`, 1, abOpts(f.plus, 1)).forEach(a => { scores[a] += 1; });
+        add(`${key}.ab`, step, `${f.name}: +1 to`, 1, abOpts(f.plus, 1).map(o => (f.mech?.some(b => b.savePlus) && st.saves.has(o.id) ? { ...o, off: 'You already have that save' } : o))).forEach(a => { scores[a] += 1; st.plus = a; });
       }
+      apply(f, f.name, `${key}.${slug}`, step); st.plus = '';
     };
     if (bg?.feat) takeFeat(bg.feat, 'bgFeat', 'background', bg.name, bg.featList);
     else if (bg) { const f = add('bgFeat', 'background', 'Starting feat', 1, originFeats())[0]; if (f) takeFeat(f, 'bgFeat', 'background', bg.name); }
@@ -189,7 +219,7 @@ export class Rules {
     }
 
     // ---- class
-    let mastered = [], invocations = [], style = '', order = '';
+    let mastered = [], invocations = [], order = '';
     if (cls) {
       const c = ch.cls, at = n => L >= n;
       pickSkills('clsSkills', `${cls.name} skills`, cls.skills.n, cls.skills.of, cls.name);
@@ -208,12 +238,13 @@ export class Rules {
         st.langs.set('Druidic', 'Druid'); addSpell('Speak with Animals', 'Druidic', 'WIS', { always: true });
       }
       if (c === 'fighter' || (at(2) && (c === 'paladin' || c === 'ranger'))) {
-        const o = R.feats.filter(f => f.type === 'fighting-style').map(f => ({ id: f.name, name: f.name, note: f.d }));
+        const o = R.feats.filter(f => f.type === 'fighting-style').map(f => ({ id: f.name, name: f.name, note: plainSums(f.d) }));
         if (c === 'paladin') o.push({ id: 'Blessed Warrior', name: 'Blessed Warrior', note: 'Two Cleric cantrips instead' });
         if (c === 'ranger') o.push({ id: 'Druidic Warrior', name: 'Druidic Warrior', note: 'Two Druid cantrips instead' });
         style = add('style', 'skills', 'Fighting Style', 1, o)[0];
       }
       if (c === 'barbarian' && at(3)) pickSkills('primal', 'Primal Knowledge skill', 1, cls.skills.of, 'Primal Knowledge');
+      apply(cls, cls.name, 'clsMech'); if (sub) apply(sub, sub.name, 'subMech');
       if (sub?.slug === 'college-of-lore') pickSkills('lore', 'College of Lore skills', 3, R.skillNames, 'College of Lore');
       const nm = row.weapon_mastery || MASTERY[c];
       if (nm) mastered = add('mastery', 'skills', 'Weapon Mastery', nm, R.data.gear.filter(g => g.w && canUse(st.weapons, g.w) && (c !== 'barbarian' || !g.w.ranged))
@@ -228,9 +259,10 @@ export class Rules {
         if (invocations.includes('Lessons of the First Ones')) { const f = add('lessons', 'skills', 'Lessons of the First Ones: feat', 1, originFeats())[0]; if (f) takeFeat(f, 'lessons', 'skills', 'Lessons of the First Ones'); }
       }
       if (sub?.slug === 'hunter') add('prey', 'skills', 'Hunter’s Prey', 1, [{ id: 'Colossus Slayer', name: 'Colossus Slayer', note: '+1d8 once a turn against a wounded target' }, { id: 'Horde Breaker', name: 'Horde Breaker', note: 'One more attack against a second creature nearby' }]);
+      const needsMore = f => (f.needs && !f.needs.some(a => scores[a] >= 13) ? `Needs ${f.needs.map(a => ABIL_NAME[a]).join(' or ')} 13` : f.needsCast && !cls.casting && !sub?.third ? 'Needs spells' : f.needsArmor && !st.armor.has(f.needsArmor) ? `Needs training with ${f.needsArmor === 'shield' ? 'shields' : `${f.needsArmor} armour`}` : '');
       if (at(4)) {
-        const f = add('feat4', 'skills', 'Level 4 feat', 1, [...R.feats.filter(x => x.type === 'general').map(x => ({ id: x.slug, name: x.name, desc: x.d,
-          off: x.slug === 'grappler' && Math.max(scores.STR, scores.DEX) < 13 ? 'Needs Strength or Dexterity 13' : '' })), ...originFeats()])[0];
+        const f = add('feat4', 'skills', 'Level 4 feat', 1, [...R.feats.filter(x => x.type === 'general').map(x => ({ id: x.slug, name: x.name, desc: plainSums(x.d),
+          off: x.slug === 'grappler' && Math.max(scores.STR, scores.DEX) < 13 ? 'Needs Strength or Dexterity 13' : needsMore(x) })), ...originFeats()])[0];
         if (f === 'ability-score-improvement') {
           const m = add('asiMode', 'skills', 'Ability Score Improvement', 1, [{ id: '2', name: '+2 to one' }, { id: '11', name: '+1 to two' }])[0];
           if (m === '2') add('asi2', 'skills', '+2 to', 1, abOpts(ABIL, 2)).forEach(a => { scores[a] += 2; });
@@ -245,16 +277,19 @@ export class Rules {
         if (o.length) add('expertise', 'skills', c === 'wizard' ? 'Scholar: Expertise' : 'Expertise', nx, o, { kind: 'skill', help: 'Doubles your Proficiency Bonus for that skill.' }).forEach(s => st.expert.add(s));
       }
     }
-    const langOpts = rare => [...R.data.languages, ...(rare ? R.data.rareLanguages : [])].map(l => ({ id: l, name: l, off: st.langs.has(l) ? 'You already know it' : '' }));
+    for (const b of st.on) if (b.expPick) {
+      const o = [...st.skills.keys()].filter(v => !st.expert.has(v)).sort().map(v => ({ id: v, name: v }));
+      if (o.length) add(`${b.k}.exp`, b.step, `${b.why}: Expertise`, b.expPick, o, { kind: 'skill', help: 'Doubles your Proficiency Bonus for that skill.' }).forEach(v => st.expert.add(v));
+    }
     add('langs', 'skills', 'Languages', 2, langOpts(false)).forEach(l => st.langs.set(l, 'Everyone'));
     if (ch.cls === 'rogue') { st.langs.set("Thieves' Cant", 'Rogue'); add('langRogue', 'skills', 'Thieves’ Cant: one more language', 1, langOpts(true)).forEach(l => st.langs.set(l, 'Rogue')); }
     if (ch.cls === 'ranger' && L >= 2) add('langRanger', 'skills', 'Deft Explorer: two more languages', 2, langOpts(true)).forEach(l => st.langs.set(l, 'Ranger'));
 
     // ---- spells
     const m = Object.fromEntries(ABIL.map(a => [a, mod(scores[a])]));
-    const slots = row.slots || (sub?.third ? [sub.third.slots[L - 1], 0, 0] : [0, 0, 0]);
+    const slots = (sub?.third ? [sub.third.slots[L - 1], 0, 0] : row.slots) || [0, 0, 0];
     const top = slots.reduce((t, n, i) => (n ? i + 1 : t), 0);
-    const castAb = cls?.casting || sub?.third?.ability || '';
+    const castAb = cls?.casting || (sub?.third?.ability === 'KEY' ? keyAb || 'INT' : sub?.third?.ability) || '';
     if (cls) {
       const c = ch.cls, always = (n, why) => addSpell(n, why, castAb || 'WIS', { always: true });
       if (c === 'paladin' && L >= 2) st.spells.push({ n: 'Divine Smite', l: 1, why: 'Paladin’s Smite', ab: 'CHA', always: true, free: 'once per Long Rest' });
@@ -279,11 +314,12 @@ export class Rules {
         const room = { 2: Math.max(0, (L - 2) * 2), 3: Math.max(0, (L - 4) * 2) };
         for (const lv of [2, 3]) { const high = book.filter(n => R.spell.get(n)?.l >= lv); if (high.length >= room[lv]) opts.forEach(o => { if (o.level >= lv && !high.slice(0, room[lv]).includes(o.id)) o.off ||= `Your book has room for ${room[lv]} of ${ORD[lv]} level or higher`; }); }
         const inBook = add('book', 'spells', 'Spellbook', 6 + (L - 1) * 2, opts, { kind: 'spell', help: 'The spells written in your book. You prepare some of these each day.' });
-        const free = sub?.slug === 'evoker' ? add('evocation', 'spells', 'Evocation Savant: free spells for your book', L >= 5 ? 3 : 2, spellOpts(listOf('wizard', 1, top).filter(s => s.s === 'Evocation')).map(o => ({ ...o, off: o.off || (inBook.includes(o.id) ? 'Already in your book' : '') })), { kind: 'spell' }) : [];
+        const school = sub?.slug === 'evoker' ? 'Evocation' : sub?.savant;
+        const free = school ? add('evocation', 'spells', `${school} Savant: free spells for your book`, L >= 5 ? 3 : 2, spellOpts(listOf('wizard', 1, top).filter(s => s.s === school)).map(o => ({ ...o, off: o.off || (inBook.includes(o.id) ? 'Already in your book' : '') })), { kind: 'spell' }) : [];
         st.book = [...inBook, ...free];
         pickSpells('prepared', 'Prepared spells', row.prepared, R.spells.filter(s => st.book.includes(s.n)), cls.name, castAb, { help: 'Picked from your spellbook. You can change these after every Long Rest.' });
       } else if (row.prepared) {
-        pickSpells('prepared', 'Prepared spells', row.prepared, withExtra(listOf(c, 1, top)), cls.name, castAb,
+        pickSpells('prepared', 'Prepared spells', Math.max(1, whole(row.prepared)), withExtra(listOf(c, 1, top)), cls.name, castAb,
           { help: ['cleric', 'druid'].includes(c) ? 'You can change these after every Long Rest.' : ['paladin', 'ranger'].includes(c) ? 'You can change one after every Long Rest.' : 'You can swap one each time you gain a level.' });
       }
       if (sub?.third) {
@@ -294,6 +330,15 @@ export class Rules {
       if (invocations.includes('Pact of the Tome')) {
         pickSpells('tomeCantrips', 'Pact of the Tome cantrips', 3, listOf('*', 0, 0), 'Pact of the Tome', 'CHA', { help: 'From any class.' });
         pickSpells('tomeRituals', 'Pact of the Tome rituals', 2, listOf('*', 1, 1).filter(s => s.rit), 'Pact of the Tome', 'CHA', { always: true, help: 'From any class.' });
+      }
+    }
+    for (const b of st.on) {
+      const ab = b.ab === 'KEY' ? keyAb || 'INT' : b.ab || (['INT', 'WIS', 'CHA'].includes(b.plus) ? b.plus : castAb || 'WIS');
+      (b.cantrips || []).forEach(n => addSpell(n, b.why, ab, { l: 0 }));
+      (b.spells || []).forEach(([n, free]) => addSpell(n, b.why, ab, { always: true, ...(free ? { free: fill(free) } : {}) }));
+      for (const q of b.spellPick || []) {
+        const any = !q.lists.length, from = R.spells.filter(v => (any || q.lists.some(c => v.c.includes(c))) && v.l >= q.lo && v.l <= q.hi && (!q.schools.length || q.schools.includes(v.s)) && (!q.ritual || v.rit) && (!q.only.length || q.only.includes(v.n)));
+        pickSpells(`${b.k}.${q.key}`, `${b.why}: ${q.label}`, whole(q.n), from, b.why, ab, { ...(q.always ? { always: true } : {}), ...(q.free ? { free: fill(q.free) } : {}) });
       }
     }
     st.after.forEach(f => f());
@@ -330,13 +375,14 @@ export class Rules {
     if (sp?.slug === 'dwarf') hp += L;
     if (sub?.slug === 'draconic-sorcery') hp += L;
     if (st.feats.some(f => f.name === 'Tough')) hp += L * 2;      // not in the SRD; only from a private pack
-    hp = Math.max(1, hp + (adj.hp || 0));
+    const total = k => st.on.reduce((t, b) => t + (b[k] !== undefined ? whole(b[k]) : 0), 0);
+    hp = Math.max(1, hp + total('hp') + (adj.hp || 0));
 
-    const ac = armourClass({ items, trained: st.armor, m, cls: ch.cls, sub: sub?.slug, style, worn: ch.gear.worn, noShield: ch.gear.noShield });
+    const ac = armourClass({ items, trained: st.armor, m, cls: ch.cls, sub: sub?.slug, style, worn: ch.gear.worn, noShield: ch.gear.noShield, more: st.on.filter(b => b.acBase).map(b => b.acBase) });
     if (ac.armour?.a.str && scores.STR < ac.armour.a.str) ac.slow = true;
-    ac.value += adj.ac || 0;
+    ac.value += total('ac') + (adj.ac || 0);
     if (has('Mage Armor') || invocations.includes('Armor of Shadows')) ac.notes.push(`${13 + m.DEX + (ac.shield ? 2 : 0)} with Mage Armor`);
-    let speed = (lin?.speed || sp?.speed || 30) + (adj.speed || 0);
+    let speed = (lin?.speed || sp?.speed || 30) + total('speed') + (adj.speed || 0);
     if (ac.slow) speed -= 10;
     if (ch.cls === 'monk' && L >= 2 && !ac.armour && !ac.shield) speed += row.unarmored_movement_bonus || 10;
     if (ch.cls === 'barbarian' && L >= 5 && ac.armour?.a.kind !== 'heavy') speed += 10;
@@ -348,9 +394,13 @@ export class Rules {
       if ((order === 'Thaumaturge' && ['Arcana', 'Religion'].includes(n)) || (order === 'Magician' && ['Arcana', 'Nature'].includes(n))) v += Math.max(1, m.WIS);
       return { n, ab, v, prof, exp, why: st.skills.get(n), dis: n === 'Stealth' && ac.armour?.a.noisy };
     });
-    const saves = ABIL.map(a => ({ a, v: m[a] + (cls?.saves.includes(a) ? pb : 0), prof: !!cls?.saves.includes(a) }));
-    const extraAttack = L >= 5 && MARTIAL_5.includes(ch.cls) ? 2 : 1;
-    const attacks = weaponAttacks({ items, st, m, pb, cls: ch.cls, style, mastered, row, invocations, data: R.data, monkFree: !ac.armour && !ac.shield });
+    const saves = ABIL.map(a => ({ a, v: m[a] + (st.saves.has(a) ? pb : 0), prof: st.saves.has(a) }));
+    const extraAttack = (L >= 5 && MARTIAL_5.includes(ch.cls)) || st.on.some(b => b.extraAttack) ? 2 : 1;
+    const attacks = weaponAttacks({ items, st, m, pb, cls: ch.cls, style, mastered, row, invocations, data: R.data, monkFree: !ac.armour && !ac.shield, swaps: st.on.filter(b => b.weaponAb).map(b => ({ ...b.weaponAb, ab: b.weaponAb.ab === 'KEY' ? keyAb || 'INT' : b.weaponAb.ab })) });
+    for (const a of st.on.flatMap(b => b.attacks || [])) {
+      const ab = a.ab.map(x => (x === 'KEY' ? keyAb || 'INT' : x)).sort((x, y) => m[y] - m[x])[0];
+      attacks.unshift({ n: a.n, hit: signed(m[ab] + pb), dmg: `${fill(a.dmg)}${!a.plain && m[ab] ? signed(m[ab]) : ''} ${a.type}`, note: fill(a.note) });
+    }
     const spellNums = ab => ({ atk: m[ab] + pb, dc: 8 + m[ab] + pb });
     for (const s of st.spells) {
       const d = s.l === 0 && R.spell.get(s.n); if (!d || !damaging(d)) continue;
@@ -376,6 +426,10 @@ export class Rules {
       if (c === 'warlock' && L >= 2) r('Magical Cunning', 1, 'per Long Rest');
       if (c === 'wizard') r('Arcane Recovery', 1, `per Long Rest, ${Math.ceil(L / 2)} level${L > 2 ? 's' : ''} of slots`);
     }
+    for (const b of st.on) for (const [n, v, note] of b.res || []) {
+      const x = calc(v), had = typeof x === 'number' && res.find(o => o.n === n && typeof o.v === 'number');
+      if (had) had.v += x; else r(n, typeof x === 'number' ? Math.max(1, x) : x, fill(note));     // the same name twice adds up
+    }
     if (sp?.slug === 'dragonborn') r('Breath Weapon', pb, `${L >= 5 ? 2 : 1}d10 ${(lin?.resist || '').toLowerCase()}, DC ${8 + m.CON + pb}`);
     if (sp?.slug === 'goliath' && lin) r(lin.n, pb, 'per Long Rest');
     if (sp?.slug === 'orc') r('Adrenaline Rush', pb, 'per Short or Long Rest');
@@ -384,13 +438,13 @@ export class Rules {
     if (!ch.name.trim()) need('details', 'Give your character a name');
     const steps = STEPS.filter(([id]) => id !== 'spells' || choices.some(c => c.step === 'spells') || st.spells.length);
     return {
-      choices, problems, steps, cls, sub, bg, sp, lin, size, level: L, pb, scores, mods: m, hp, hd, ac, speed, darkvision: lin?.darkvision || sp?.darkvision || 0,
-      init: m.DEX + (alert ? pb : 0) + (adj.init || 0), passive: 10 + skills.find(s => s.n === 'Perception').v, skills, saves, attacks, extraAttack, resources: res,
-      slots, pact: ch.cls === 'warlock', castAb, casting: castAb ? { ab: castAb, ...spellNums(castAb) } : null, spellNums,
+      choices, problems, steps, cls, sub, bg, sp, lin, size, level: L, pb, scores, mods: m, hp, hd, ac, speed, darkvision: Math.max(lin?.darkvision || sp?.darkvision || 0, ...st.on.map(b => b.dark || 0)),
+      init: m.DEX + (alert ? pb : 0) + total('init') + (adj.init || 0), passive: 10 + skills.find(s => s.n === 'Perception').v, skills, saves, attacks, extraAttack, resources: res,
+      slots, pact: ch.cls === 'warlock' || !!sub?.third?.pact, castAb, keyAb, casting: castAb ? { ab: castAb, ...spellNums(castAb) } : null, spellNums,
       spells: st.spells.sort((a, b) => (a.l ?? 9) - (b.l ?? 9) || a.n.localeCompare(b.n)), book: st.book || null,
-      features: st.features, feats: [...st.feats, ...(style ? [{ name: style, d: R.feats.find(f => f.name === style)?.d || '', why: 'Fighting Style' }] : [])],
+      features: st.features.map(f => ({ ...f, d: fill(f.d) })), feats: [...st.feats.map(f => ({ ...f, d: fill(f.d) })), ...(style ? [{ name: style, d: fill(R.feats.find(f => f.name === style)?.d), why: 'Fighting Style' }] : [])],
       tools: [...st.tools.keys()], langs: [...st.langs.keys()], resist: [...new Set(st.resist)], weapons: [...st.weapons], armor: [...st.armor],
-      items, itemTexts: texts, gp, mastered, order, later: sub?.later || [],
+      items, itemTexts: texts, gp, mastered, order, later: [...(cls?.later || []), ...(sub?.later || [])].sort((a, b) => a[0] - b[0]),
     };
   }
 
@@ -406,7 +460,7 @@ export class Rules {
   /** Fill every open choice with a sensible pick. Never changes what the player already picked. */
   autofill(ch, onlyStep = null) {
     if (!onlyStep || onlyStep === 'abilities') if (!scoresOk(ch.scores) || !ABIL.every(a => ch.scores.base[a])) this.suggestScores(ch);
-    if (ch.cls && ch.level >= 3 && !ch.subclass && (!onlyStep || onlyStep === 'class')) ch.subclass = this.subclassesFor(ch.cls)[0].slug;
+    if (ch.cls && ch.level >= 3 && !ch.subclass && (!onlyStep || onlyStep === 'class')) ch.subclass = this.subclassesFor(ch.cls)[0]?.slug || '';
     if (this.sp.get(ch.species)?.lineage && !ch.lineage && (!onlyStep || onlyStep === 'species')) ch.lineage = this.sp.get(ch.species).lineage.options[0].n;
     for (let i = 0; i < 60; i++) {
       const s = this.resolve(ch), c = s.choices.find(x => x.picked.length < x.n && (!onlyStep || x.step === onlyStep));
@@ -419,6 +473,20 @@ export class Rules {
     }
     return this.resolve(ch);
   }
+}
+
+// Sums in added content: "pb+INT", "L*5", "^CHA" (at least 1), "+INT" (with its sign), or "d4|d4|d4|d4|d6" for one per level.
+const SUM = /\{([^{}]{1,60})\}/g;
+const NAMES = { pb: 'Proficiency Bonus', L: 'level', HL: 'half your level', KEY: 'ability modifier', CAST: 'spellcasting modifier' };
+export const plainSums = t => String(t || '').replace(SUM, (_, e) => (e.includes('|') ? `${e.split('|')[2]} (${e.split('|')[4]} at level 5)` : e.replace(/^[\^+]/, '').replace(/[+*]/g, c => (c === '+' ? ' + ' : ' × ')).replace(/[A-Za-z]+/g, w => NAMES[w] || w)));
+export function sum(e, { L, pb, m }) {
+  if (typeof e === 'number') return e;
+  let t = String(e || '').trim();
+  if (t.includes('|')) t = (t.split('|')[L - 1] ?? '').trim();
+  const least = t[0] === '^', sign = t[0] === '+', body = t.replace(/^[\^+]/, '');
+  const one = w => (/^\d+$/.test(w) ? Number(w) : w === 'pb' ? pb : w === 'L' ? L : w === 'HL' ? Math.floor(L / 2) : ABIL.includes(w) || w === 'KEY' || w === 'CAST' ? m(w) : NaN);
+  const v = body.split('+').reduce((a, part) => a + part.split('*').reduce((b, w) => b * one(w.trim()), 1), 0);
+  return Number.isNaN(v) ? t : least ? Math.max(1, v) : sign ? signed(v) : v;
 }
 
 export const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -450,12 +518,13 @@ function ownedNames(R, ch, cls, bg) {
   return [...(cls?.gear[ch.gear.cls]?.items || []), ...(ch.gear.bg === 'G' ? [] : bg?.gear?.items || []), ...ch.gear.bought, ...ch.gear.found].map(i => i[0]);
 }
 
-function armourClass({ items, trained, m, cls, sub, style, worn, noShield }) {
+function armourClass({ items, trained, m, cls, sub, style, worn, noShield, more = [] }) {
   const shieldItem = items.find(i => i.a?.kind === 'shield' && trained.has('shield'));
   const opts = [{ name: 'No armour', v: 10 + m.DEX, shield: true, how: `10 + ${m.DEX} Dex` }];
   if (cls === 'barbarian') opts.push({ name: 'Unarmored Defense', v: 10 + m.DEX + m.CON, shield: true, how: `10 + ${m.DEX} Dex + ${m.CON} Con` });
   if (cls === 'monk') opts.push({ name: 'Unarmored Defense', v: 10 + m.DEX + m.WIS, shield: false, how: `10 + ${m.DEX} Dex + ${m.WIS} Wis` });
   if (sub === 'draconic-sorcery') opts.push({ name: 'Draconic Resilience', v: 10 + m.DEX + m.CHA, shield: true, how: `10 + ${m.DEX} Dex + ${m.CHA} Cha` });
+  for (const o of more) opts.push({ name: o.n, v: o.add.reduce((t, a) => t + m[a], o.base), shield: o.shield, how: `${o.base}${o.add.map(a => ` + ${m[a]} ${cap(a.toLowerCase())}`).join('')}` });
   for (const i of items) if (i.a && i.a.kind !== 'shield' && trained.has(i.a.kind)) {
     const dex = i.a.dex ? Math.min(m.DEX, i.a.dex) : 0, d = style === 'Defense' ? 1 : 0;
     opts.push({ name: i.n, item: i, v: i.a.base + dex + d, shield: true, how: `${i.a.base}${i.a.dex ? ` + ${dex} Dex` : ''}${d ? ' + 1 Defense' : ''}` });
@@ -466,7 +535,7 @@ function armourClass({ items, trained, m, cls, sub, style, worn, noShield }) {
   return { value: best.total, name: best.name, armour: best.item || null, shield: best.useShield, how: best.how + (best.useShield ? ' + 2 Shield' : ''), options: opts.map(o => o.name), hasShield: !!shieldItem, untrained, notes: [] };
 }
 
-function weaponAttacks({ items, st, m, pb, cls, style, mastered, row, invocations, data, monkFree }) {
+function weaponAttacks({ items, st, m, pb, cls, style, mastered, row, invocations, data, monkFree, swaps = [] }) {
   const out = [], die = d => Number(String(d).split('d')[1] || 1) * Number(String(d).split('d')[0] || 1);
   const bonus = n => (n ? signed(n) : '');
   for (const i of items) {
@@ -476,15 +545,17 @@ function weaponAttacks({ items, st, m, pb, cls, style, mastered, row, invocation
     let ab = w.ranged && !w.props.includes('Finesse') ? 'DEX' : 'STR';
     if ((w.props.includes('Finesse') || monk) && m.DEX > m[ab]) ab = 'DEX';
     if (pact && m.CHA > m[ab]) ab = 'CHA';
+    const swap = swaps.find(x => (!x.melee || !w.ranged) && m[x.ab] > m[ab]); if (swap) ab = swap.ab;
+    const duel = style === 'Dueling' && !w.ranged && !w.props.includes('Two-Handed') ? 2 : 0;
     const md = `1d${row.martial_arts_die}`, dmg = monk && die(md) > die(w.dmg) ? md : w.dmg;
     const isRanged = w.ranged;
     const hit = m[ab] + (prof || pact ? pb : 0) + (style === 'Archery' && isRanged ? 2 : 0);
-    const notes = [];
+    const notes = swap?.note ? [swap.note] : [];
     if (w.vers) notes.push(`${monk && die(md) > die(w.vers) ? md : w.vers}${bonus(m[ab])} two-handed`);
     if (w.range) notes.push(`${w.ranged && !w.props.includes('Thrown') ? 'range' : 'thrown'} ${w.range}`);
     for (const p of ['Finesse', 'Light', 'Heavy', 'Reach', 'Two-Handed', 'Loading']) if (w.props.includes(p)) notes.push(p.toLowerCase());
     if (!prof && !pact) notes.push('not proficient');
-    out.push({ n: i.n, q: i.q, hit: signed(hit), dmg: `${dmg}${bonus(m[ab])} ${w.type.toLowerCase()}`, note: notes.join(', '), mastery: mastered.includes(i.n) ? w.mastery : '', masteryText: mastered.includes(i.n) ? data.mastery[w.mastery] : '' });
+    out.push({ n: i.n, q: i.q, hit: signed(hit), dmg: `${dmg}${bonus(m[ab] + duel)} ${w.type.toLowerCase()}`, note: notes.join(', '), mastery: mastered.includes(i.n) ? w.mastery : '', masteryText: mastered.includes(i.n) ? data.mastery[w.mastery] : '' });
   }
   if (cls === 'monk') { const ab = m.DEX > m.STR ? 'DEX' : 'STR'; out.unshift({ n: 'Unarmed Strike', hit: signed(m[ab] + pb), dmg: `1d${row.martial_arts_die}${bonus(m[ab])} bludgeoning`, note: 'one more as a Bonus Action' }); }
   else out.push({ n: 'Unarmed Strike', hit: signed(m.STR + pb), dmg: `${Math.max(0, 1 + m.STR)} bludgeoning`, note: 'or grapple or shove' });

@@ -1,7 +1,7 @@
 // Shared characters for The World Book: a small Cloudflare Worker in front of a D1 database.
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
-const MAX = { body: 250000, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
+const MAX = { body: 250000, pack: 900000, packs: 20, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const DM = 0; // the owner number of the DM's own characters
 
 /** Codes ignore case, spaces and dashes, so 4827-1936 and 48271936 are the same. */
@@ -38,10 +38,10 @@ async function signIn(req, env) {
   throw new Stop(401, 'That code isn’t right. Check it with your DM.');
 }
 
-async function body(req) {
-  if (Number(req.headers.get('Content-Length')) > MAX.body * 2) throw new Stop(413, 'That character is too big to save online.');
+async function body(req, max = MAX.body, what = 'character') {
+  if (Number(req.headers.get('Content-Length')) > max * 2) throw new Stop(413, `That ${what} is too big to save online.`);
   const t = await req.text();
-  if (t.length > MAX.body) throw new Stop(413, 'That character is too big to save online.');
+  if (t.length > max) throw new Stop(413, `That ${what} is too big to save online.`);
   try { const o = JSON.parse(t); if (o && typeof o === 'object') return o; } catch { /* falls through */ }
   throw new Stop(400, 'That didn’t arrive in one piece. Try again.');
 }
@@ -49,7 +49,7 @@ async function body(req) {
 async function all(me, env) {
   const cols = 'SELECT id, owner, rev, changed, data FROM characters';
   const chars = me.role === 'dm' ? await env.DB.prepare(cols).all() : await env.DB.prepare(`${cols} WHERE owner = ?`).bind(me.id).all();
-  const out = { me, characters: chars.results };
+  const out = { me, characters: chars.results, shared: (await env.DB.prepare('SELECT id, name, changed FROM packs ORDER BY name').all()).results };
   if (me.role === 'dm') out.players = (await env.DB.prepare('SELECT id, name, code FROM players ORDER BY name COLLATE NOCASE').all()).results;
   return out;
 }
@@ -71,6 +71,17 @@ async function saveCharacter(me, id, req, env) {
   if (!there) throw rev ? new Stop(410, 'That character was deleted.') : new Stop(403, `That’s the most characters one player can have (${MAX.perOwner}).`);
   if (!dm && there.owner !== me.id) throw new Stop(409, 'Another character has that number.', { taken: true });
   throw new Stop(409, 'That character was changed somewhere else.', { there });
+}
+
+/** A content pack the DM shares. Only people with a code can read it. */
+async function savePack(id, req, env) {
+  const b = await body(req, MAX.pack, 'pack'), now = Date.now();
+  let p; try { p = JSON.parse(b.data); } catch { p = null; }
+  if (p?.format !== 'world-book-pack') throw new Stop(400, 'That isn’t a World Book content pack.');
+  const done = await env.DB.prepare('INSERT INTO packs (id, name, changed, data) SELECT ?1, ?2, ?3, ?4 WHERE (SELECT COUNT(*) FROM packs WHERE id <> ?1) < ?5 ON CONFLICT (id) DO UPDATE SET name = excluded.name, changed = excluded.changed, data = excluded.data RETURNING id')
+    .bind(id, String(p.name || 'Shared content').slice(0, 60), now, b.data, MAX.packs).first();
+  if (!done) throw new Stop(400, `That’s the most packs you can share (${MAX.packs}).`);
+  return { id, changed: now };
 }
 
 async function savePlayer(id, req, env) {
@@ -97,6 +108,16 @@ async function route(req, env) {
   if (kind === 'c' && /^[a-z0-9]{1,12}$/.test(id || '') && !extra) {
     if (m === 'PUT') return saveCharacter(me, id, req, env);
     if (m === 'DELETE') { await env.DB.prepare('DELETE FROM characters WHERE id = ? AND (owner = ? OR ?)').bind(id, me.id, me.role === 'dm' ? 1 : 0).run(); return {}; }
+  }
+  if (kind === 's' && /^[a-z0-9-]{1,60}$/.test(id || '') && !extra) {
+    if (m === 'GET') {
+      const p = await env.DB.prepare('SELECT id, name, changed, data FROM packs WHERE id = ?').bind(id).first();
+      if (!p) throw new Stop(404, 'That pack isn’t shared any more.');
+      return p;
+    }
+    if (me.role !== 'dm') throw new Stop(403, 'Only the DM can do that.');
+    if (m === 'PUT') return savePack(id, req, env);
+    if (m === 'DELETE') { await env.DB.prepare('DELETE FROM packs WHERE id = ?').bind(id).run(); return {}; }
   }
   if (kind === 'p' && !extra) {
     if (me.role !== 'dm') throw new Stop(403, 'Only the DM can do that.');

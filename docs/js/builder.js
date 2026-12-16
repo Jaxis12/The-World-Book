@@ -1,7 +1,7 @@
 // The guided character builder: one page per step. Every click updates the character, saves it, and redraws
 // the step from Rules.resolve(), so the page only ever shows choices that are really open.
 import { esc } from './statblock.js';
-import { ABIL, ABIL_NAME, MAX_LEVEL, STANDARD, COST, mod, signed, pointsSpent, cap } from './rules.js';
+import { ABIL, ABIL_NAME, MAX_LEVEL, STANDARD, COST, mod, signed, pointsSpent, cap, plainSums } from './rules.js';
 
 // ---------------------------------------------------------------- shared bits
 /** A little markdown: the rules text uses bold, italic, lists, headings and tables. Escaped first. */
@@ -25,7 +25,7 @@ export function md(t) {
 }
 export const shortTime = t => String(t || '').replace(/, which you take.*/, '');
 export const spellLine = s => [shortTime(s.t), s.r, s.conc ? 'Concentration' : '', s.rit ? 'Ritual' : ''].filter(Boolean).join(' · ');
-export const spellText = s => `<p class="hint">${esc([s.l ? `Level ${s.l} ${s.s || ''}` : `${s.s || ''} cantrip`, `Time: ${s.t || '?'}`, `Range: ${s.r || '?'}`, `Components: ${s.comp || '?'}${s.mat ? ` (${s.mat})` : ''}`, `Duration: ${s.d || '?'}`].join(' · '))}</p>${md(s.desc)}${s.up ? md(`**${s.l ? 'With a higher slot' : 'At higher levels'}.** ${s.up.replace(/^\*\*.*?\*\*\s*|^Using a Higher-Level Spell Slot\.\s*|^Cantrip Upgrade\.\s*/i, '')}`) : ''}`;
+export const spellText = s => `<p class="hint">${esc([s.l ? `Level ${s.l} ${s.s || ''}` : `${s.s || ''} cantrip`, `Time: ${s.t || '?'}`, `Range: ${s.r || '?'}`, `Components: ${s.comp || '?'}${s.mat ? ` (${s.mat})` : ''}`, `Duration: ${s.d || '?'}`].join(' · '))}</p>${md(s.desc)}${s.book ? `<p class="hint">${esc(s.book)}</p>` : ''}${s.up ? md(`**${s.l ? 'With a higher slot' : 'At higher levels'}.** ${s.up.replace(/^\*\*.*?\*\*\s*|^Using a Higher-Level Spell Slot\.\s*|^Cantrip Upgrade\.\s*/i, '')}`) : ''}`;
 export const sourceName = (R, x) => (x.src === 'mine' ? x.book || x.pack || 'My content' : R.data.sources[x.src]?.name || '');
 const srcTag = (R, x) => (x.src && x.src !== 'srd' ? ` <span class="tag">${esc(sourceName(R, x))}</span>` : '');
 
@@ -174,12 +174,12 @@ const card = (key, x, on, title, body, search = '') => `<article class="card big
 // ---------------------------------------------------------------- steps
 function classStep({ R, ch }, s) {
   const ease = { 1: 'Easy to play', 2: 'Some choices', 3: 'Lots of choices' };
-  const cls = (c, top) => card('cls', c, top ? 'top' : c.slug === ch.cls, esc(c.name), `<p>${esc(c.good)}</p><p class="hint">${ease[c.hard]} · d${c.hd} Hit Points · ${c.casting ? 'casts spells' : 'no spells of its own'}</p>
-    ${top ? `<details data-more="cls" ${ui.more.has('cls') ? 'open' : ''}><summary>What you get up to level ${ch.level}</summary>${c.features.filter(f => f.l <= ch.level).map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(f.d)}`).join('')}</details>` : ''}`);
+  const cls = (c, top) => card('cls', c, top ? 'top' : c.slug === ch.cls, `${esc(c.name)}${srcTag(R, c)}`, `<p>${esc(c.good)}</p><p class="hint">${ease[c.hard]} · d${c.hd} Hit Points · ${c.casting ? 'casts spells' : 'no spells of its own'}</p>
+    ${top ? `<details data-more="cls" ${ui.more.has('cls') ? 'open' : ''}><summary>What you get up to level ${ch.level}</summary>${c.features.filter(f => f.l <= ch.level).map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}</details>` : ''}`);
   const subs = R.subclassesFor(ch.cls);
   const sub = (x, top) => card('subclass', x, top ? 'top' : x.slug === ch.subclass, `${esc(x.name)}${srcTag(R, x)}`, `${x.blurb ? `<p class="clip">${esc(x.blurb.replace(/[*_#]/g, '').split('\n')[0])}</p>` : ''}
     <p class="hint">${x.features.length ? `Level 3: ${x.features.filter(f => f.l === 3).map(f => esc(f.n)).join(', ')}` : 'No rules text added yet: look it up in your book.'}</p>
-    ${x.features.length ? `<details data-more="sub:${esc(x.slug)}" ${ui.more.has(`sub:${x.slug}`) ? 'open' : ''}><summary>Read it</summary>${x.features.map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(f.d)}`).join('')}${x.later?.length ? `<p class="hint">Later: ${x.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${x.old ? '<p class="hint">From a book for the 2014 rules. Everything it gives before level 3 comes at level 3 here. If it gives proficiencies or a choice of its own, note it in the last step.</p>' : ''}</details>` : ''}`, sourceName(R, x));
+    ${x.features.length ? `<details data-more="sub:${esc(x.slug)}" ${ui.more.has(`sub:${x.slug}`) ? 'open' : ''}><summary>Read it</summary>${x.features.map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}${x.later?.length ? `<p class="hint">Later: ${x.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${x.old ? '<p class="hint">From a book for the 2014 rules. Everything it gives before level 3 comes at level 3 here. If it gives proficiencies or a choice of its own, note it in the last step.</p>' : ''}</details>` : ''}`, sourceName(R, x));
   return `<h1>Class and level</h1>
     <div class="levels" role="group" aria-label="Level"><span>Level</span>${Array.from({ length: MAX_LEVEL }, (_, i) => `<button class="chip${ch.level === i + 1 ? ' on' : ''}" data-do="level" data-v="${i + 1}" data-f="level${i + 1}" aria-pressed="${ch.level === i + 1}">${i + 1}</button>`).join('')}<span class="hint">New players start at 1. You can level up later.</span></div>
     <h2>Class</h2>${picker('cls', ch.cls, 'class', R.classes, cls, `<div class="cards">${R.classes.filter(c => c.slug !== ch.cls).map(c => cls(c)).join('')}</div>`)}

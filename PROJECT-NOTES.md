@@ -102,6 +102,9 @@ code and every mini follows.
     their notices. Text from the official books, or wikis that repeat it, stays off the site.
   - Anything else goes in a **private content pack**: a file loaded on the Players > My content page and kept in
     that browser. The owner's starter pack is in `personal/`, which is never committed.
+    The DM can share packs with their players: anyone signed in with a code gets them, and the public doesn't.
+    Packs can add classes, subclasses, feats and spells that the sheet works out by itself. The owner decided these hold
+    mechanics only (names, numbers, short notes in our own words), and players read the rest in the owner's books.
   - **Player codes**: the owner (the DM) gives each player a code. Typing it on the Players page shows that player's
     characters on any device, and everything they change saves online by itself. The DM's master code shows everyone's
     characters, to open, change or print, and is where players and their codes are managed and backups are saved.

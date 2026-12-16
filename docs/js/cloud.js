@@ -3,13 +3,14 @@
 // The other half is cloud/worker.js.
 const LIVE = 'https://world-book.worldbook-dnd.workers.dev'; // the Worker's address; empty turns all of this off
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
-const KEY = 'worldbook.online.v1';
+const KEY = 'worldbook.online.v1', SHARED = 'worldbook.shared.v1';
 const URL_ = (local && localStorage.getItem('worldbook.cloudurl')) || LIVE;
 
 const readAll = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o?.me && o.items ? o : null; } catch { return null; } };
 function writeAll(o) {
   try { if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); return true; } catch { alert('This browser couldn’t save that. Its storage may be full or turned off.'); return false; }
 }
+const readShared = () => { try { const o = JSON.parse(localStorage.getItem(SHARED)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
 const change = f => { const o = readAll(); if (!o) return false; f(o); return writeAll(o); };
 
 class Failed extends Error { constructor(status, o) { super(o?.error || 'No connection'); this.status = status; this.info = o || {}; } }
@@ -91,12 +92,26 @@ function take(got, code) {
   return before !== JSON.stringify([o.me, o.players, o.items]);
 }
 
+/** Get the content packs the DM shares, only when they've changed. True if anything is different. */
+async function takeShared(list, code) {
+  const had = readShared(), now = {}; let diff = false;
+  for (const { id, name, changed } of list || []) {
+    if (had[id]?.changed === changed) { now[id] = had[id]; continue; }
+    try { const p = await call('GET', `/s/${id}`, null, code); now[id] = { name: p.name, changed: p.changed, pack: JSON.parse(p.data) }; diff = true; } catch { if (had[id]) now[id] = had[id]; else now[id] = { name, changed: 0 }; }
+  }
+  if (!diff && Object.keys(had).length === Object.keys(now).length) return false;
+  try { localStorage.setItem(SHARED, JSON.stringify(now)); } catch { /* no room: carry on without it */ }
+  return true;
+}
+
 export const cloud = {
   available: () => !!URL_,
   on: () => !!URL_ && !!readAll(),
   /** { me: {role, id, name}, players: [{id, name, code}], off: the code stopped working } */
   who() { const o = URL_ && readAll(); return o ? { me: o.me, players: o.players || [], off: !!o.off } : null; },
   items() { const o = URL_ && readAll(); return o ? Object.entries(o.items).map(([id, it]) => ({ id, ...it })) : []; },
+  /** Packs the DM shares with everyone who has a code: [{id, name, pack}] */
+  shared() { return URL_ && readAll() ? Object.entries(readShared()).filter(([, p]) => p?.pack).map(([id, p]) => ({ id, name: p.name, pack: p.pack })) : []; },
   get(id) { return (URL_ && readAll()?.items[id]) || null; },
   put(id, data, owner) {
     const ok = change(o => { const it = o.items[id] || { rev: 0, owner: owner ?? o.me.id, edit: 0 }; delete it.stuck; o.items[id] = { ...it, data, dirty: true, edit: (it.edit || 0) + 1, changed: Date.now() }; if (o.gone) delete o.gone[id]; });
@@ -108,13 +123,13 @@ export const cloud = {
     const got = await next(() => call('GET', '/all', null, code)), old = readAll();
     let left = [];
     if (old && old.me.id !== got.me.id) { left = Object.values(old.items).filter(it => it.dirty).map(it => it.data); writeAll(null); }
-    take(got, code); last = Date.now(); say('saved'); soon(50);
+    take(got, code); await takeShared(got.shared, code); last = Date.now(); say('saved'); soon(50);
     return left;
   },
   async signOut() {
     clearTimeout(timer); await next(() => sendAll());
     const left = Object.values(readAll()?.items || {}).filter(it => it.dirty).map(it => it.data);
-    writeAll(null); say(''); return left;
+    writeAll(null); localStorage.removeItem(SHARED); say(''); return left;
   },
   /** Get the latest. Resolves true if something changed. Never waits long, and never throws. */
   fresh(age = 10000) {
@@ -125,11 +140,13 @@ export const cloud = {
     refreshing = next(async () => {
       await sendAll();
       const now = readAll(); if (!now || now.off) return false;
-      try { const got = await call('GET', '/all'); last = Date.now(); const diff = take(got, now.code); if (state !== 'problem') say(waiting(readAll()).length ? 'saving' : 'saved'); return diff; } catch (e) { trouble(e); return false; }
+      try { const got = await call('GET', '/all'); last = Date.now(); const a = take(got, now.code), b = await takeShared(got.shared), diff = a || b; if (state !== 'problem') say(waiting(readAll()).length ? 'saving' : 'saved'); return diff; } catch (e) { trouble(e); return false; }
     }).finally(() => { refreshing = null; });
     return refreshing;
   },
   async savePlayer(id, name, code) { const r = await next(() => call(id ? 'PUT' : 'POST', id ? `/p/${id}` : '/p', { name, code })); await cloud.fresh(0); return r; },
+  async share(id, pack) { await next(() => call('PUT', `/s/${id}`, { data: JSON.stringify(pack) })); await cloud.fresh(0); },
+  async unshare(id) { await next(() => call('DELETE', `/s/${id}`)); await cloud.fresh(0); },
   async removePlayer(id) { await next(() => call('DELETE', `/p/${id}`)); await cloud.fresh(0); },
   listen(f) { Object.assign(listeners, f); if (URL_ && readAll()) say(readAll().off ? 'off' : waiting(readAll()).length ? 'saving' : 'saved'); },
 };
