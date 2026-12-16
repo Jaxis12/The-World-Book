@@ -125,6 +125,10 @@ code and every mini follows.
   Typing works on names and on what a spell is ("holy fire", "level 3 wizard"), and there are filters for range, who it hits (one,
   several, an area and its shape), attack or save, condition, effect, casting time, length, Concentration and components.
   It's worked out from each spell's text in `docs/js/spellfacts.js`; who a spell hits was read through by hand for all of them.
+- **Old Arcana**: the owner wanted a book of spells as they were before their rules were changed, so both versions are available.
+  The left page is the older version, the right page says what's different and shows today's. The newest official version is always the
+  one in the other books, the search and the character builder; older versions can only be read (a search box, "Older versions too",
+  brings them in). Spells that only had their wording tidied aren't in it.
 - **Story notebook** (rough version, waiting for the owner's verdict): `#/story`, only for the DM. Bubbles inside bubbles, tied with
   strings. Each bubble is for the DM only, everyone, or chosen players, and has text for players, DM notes and a stat block link. A shared
   bubble inside a hidden one shows up further out, without giving the hidden one away. Strings are hidden until shared. It's kept in the DM's browser for now: saving

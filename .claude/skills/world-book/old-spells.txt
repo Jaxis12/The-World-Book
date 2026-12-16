@@ -1,0 +1,248 @@
+Acid Splash|Acid Splash|big|Hits everyone in a 5-foot-radius Sphere, instead of one creature or two standing within 5 feet of each other. The damage is the same. Its school is now Evocation instead of Conjuration.
+Aid|Aid|small|Only the class lists changed: Bards, Druids and Rangers can now learn it, as well as Clerics and Paladins.
+Alter Self|Alter Self|big|Natural Weapons now use your spellcasting ability for attack and damage rolls instead of Strength, but no longer get a +1 bonus or count as magic. The damage type is set by what you grow, for example Slashing for claws.
+Animal Friendship|Animal Friendship|small|The Beast can be of any Intelligence; before, 4 or higher made the spell fail. It no longer has to see and hear you. Only dealing damage to it ends the spell early, not any kind of harm.
+Animal Messenger|Animal Messenger|big|The Beast now gets a Charisma saving throw and only carries the message if it fails. A Beast with a Challenge Rating above 0 succeeds automatically. Before, there was no save.
+Animal Shapes|Animal Shapes|big|No longer needs Concentration. Targets keep their own Hit Points and gain the first Beast form's Hit Points as Temporary Hit Points, instead of swapping to the Beast's Hit Points. Dropping to 0 no longer ends it, but each target can end its own transformation as a Bonus Action.
+Animate Dead|Animate Dead|small|Undead with no orders now take the Dodge action and move only to avoid harm. Before, they defended themselves against hostile creatures.
+Animate Objects|Animate Objects|big|Animates a number of objects equal to your spellcasting ability modifier, instead of up to ten. Large objects count as two and Huge as three. They all share one stat block (AC 15, Force damage, Hit Points by size), and higher slots raise their damage instead of adding objects.
+Antimagic Field|Antimagic Field|small|Nobody inside can take Magic actions at all now, not just cast spells. The rule that summoned creatures vanish while they are inside is no longer spelled out.
+Antipathy/Sympathy|Antipathy/Sympathy|big|Targets only a creature or object now, not an area. It affects creatures that come within 120 feet, instead of within 60 feet or in sight, and Sympathy gives the Charmed condition. The extra save every 24 hours is gone, and Bards can now learn it.
+Arcane Eye|Arcane Eye|big|Moving the eye takes a Bonus Action instead of an action. The eye can't be harmed now.
+Arcane Hand|Arcane Hand|big|Clenched Fist deals 5d8 instead of 4d8, and Grasping Hand's crush deals 4d6 instead of 2d6, plus your modifier. Pushing calls for a Strength save and grappling a Dexterity save, instead of contested checks. Interposing Hand only gives you Half Cover and slows enemies, no longer stopping them, and Sorcerers can now learn the spell.
+Arcane Lock|Arcane Lock|big|The lock can't be opened by any nonmagical means, so it can't be picked. Before, it could be picked or broken, with the DC raised by 10. The text no longer covers breaking the object.
+Arcane Sword|Arcane Sword|big|Deals 4d12 plus your spellcasting ability modifier instead of 3d10. Range is 90 feet instead of 60, and the sword moves 30 feet each turn instead of 20.
+Arcanist's Magic Aura|Arcanist's Magic Aura|small|A creature can only get the Mask effect and an object only the False Aura effect. Before, you could put either or both on any target. Mask no longer fakes an alignment.
+Augury|Augury|small|Casting it again before a Long Rest risks getting no answer, instead of a random one. Druids and Wizards can now learn it, as well as Clerics.
+Awaken|Awaken|small|The Beast or plant can be any size; before, it had to be Huge or smaller. The Charmed condition ends early only if you or your allies deal damage to the target, not for any kind of harm.
+Bane|Bane|small|Only the class lists changed: Warlocks can now learn it, as well as Bards and Clerics.
+Banishment|Banishment|big|Range is 30 feet instead of 60. Who stays away for good now depends on creature type (Aberration, Celestial, Elemental, Fey or Fiend), not on which plane it comes from. Those are sent to a random place on a plane linked to their type, instead of home.
+Barkskin|Barkskin|big|Cast as a Bonus Action instead of an action, and no longer needs Concentration. It raises AC to 17 instead of 16.
+Bestow Curse|Bestow Curse|small|With the third curse, a target that fails its save must take the Dodge action, instead of wasting its action. The option for the GM to allow a custom curse is gone.
+Black Tentacles|Black Tentacles|big|Creatures make a Strength saving throw instead of Dexterity. They save as soon as you cast it, and again on entering or ending a turn there, instead of starting one, at most once per turn. Breaking free needs a Strength (Athletics) check; plain Dexterity no longer works.
+Blade Barrier|Blade Barrier|big|Deals Force damage instead of Slashing. Creatures in the wall save as soon as it appears, and again on entering or ending a turn there, instead of starting one, at most once per turn.
+Bless|Bless|small|The Material component is now a Holy Symbol worth 5+ GP instead of a sprinkling of holy water. The effect is the same.
+Blight|Blight|small|Undead and Constructs are no longer immune. A Plant creature now fails its save automatically but takes normal rolled damage. Before, it saved with Disadvantage and took the maximum damage.
+Blindness/Deafness|Blindness/Deafness|big|Range is 120 feet instead of 30. Its school is now Transmutation instead of Necromancy.
+Blink|Blink|small|Roll 1d6 and vanish on a 4 to 6, instead of a d20 and 11 or higher, so it is still a 50% chance. The option to end the spell early with an action is gone.
+Branding Smite|Shining Smite|big|You cast it right after you hit with a Melee weapon or an Unarmed Strike, instead of before your next hit with any weapon, so it no longer works with ranged attacks. Attack rolls against the target have Advantage while the spell lasts, and it sheds Bright Light instead of Dim. The school is now Transmutation.
+Call Lightning|Call Lightning|small|The cloud appears at a point you can see above you within range, instead of exactly 100 feet up. Each bolt can hit any point you can see under the cloud.
+Calm Emotions|Calm Emotions|small|The calming option now also makes a creature immune to the Charmed and Frightened conditions while it lasts, instead of only suppressing those it already has. Indifference ends if the target takes damage or sees its allies take damage.
+Charm Person|Charm Person|small|Extra targets from a higher slot no longer have to be within 30 feet of each other. Only dealing damage to the target ends the spell early, not any kind of harm.
+Chill Touch|Chill Touch|big|A melee spell attack with a range of Touch, instead of a ranged one out to 120 feet. Deals 1d10 instead of 1d8, and stops healing until the end of your next turn instead of the start. Undead no longer get Disadvantage on attacks against you.
+Circle of Death|Circle of Death|big|Deals 8d8 damage instead of 8d6, and 2d8 more per slot level instead of 2d6.
+Clairvoyance|Clairvoyance|small|Switching between seeing and hearing takes a Bonus Action instead of an action.
+Clone|Clone|small|You can touch the creature itself, or a piece of its flesh; before, the flesh was always needed and was used up. The vessel must be large enough for the creature being cloned, instead of for a Medium creature.
+Cloudkill|Cloudkill|big|Creatures in the fog save as soon as you cast it. They save again when the fog moves onto them, or when they enter it or end a turn there, instead of starting one, at most once per turn. It no longer says the fog spreads around corners or sinks into openings.
+Color Spray|Color Spray|big|Each creature in the Cone makes a Constitution saving throw or is Blinded until the end of your next turn. Before, you rolled 6d10 and blinded that many Hit Points of creatures with no save. Higher slots no longer improve it, and Bards can now learn it.
+Command|Command|big|You must pick one of the five listed commands; before, you could make up your own. It now works on Undead and on creatures that don't understand you. Extra targets from a higher slot no longer have to be within 30 feet of each other, and Bards can now learn it.
+Commune With Nature|Commune with Nature|small|The facts to pick from have changed. You can now find settlements, portals to other planes, and one Celestial, Elemental, Fey, Fiend or Undead of Challenge Rating 10+. General terrain, and buildings as such, are no longer on the list.
+Comprehend Languages|Comprehend Languages|small|One small addition: you also understand signed languages that you see.
+Compulsion|Compulsion|small|Targets that fail now have the Charmed condition, and they no longer need to hear you. They move by the safest route, instead of only avoiding obviously deadly hazards. Nothing says any more that they can act before they move.
+Cone of Cold|Cone of Cold|small|Only the class lists changed: Druids can now learn it, as well as Sorcerers and Wizards.
+Confusion|Confusion|small|Affected creatures lose their Bonus Actions as well as their Reactions; before, only Reactions.
+Conjure Animals|Conjure Animals|big|Creates one Large pack of spirits instead of one to eight real Beasts. Creatures near the pack make a Dexterity saving throw or take 3d10 Slashing damage, and you can move the pack 30 feet when you move. Lasts up to 10 minutes instead of 1 hour.
+Conjure Celestial|Conjure Celestial|big|Creates a movable pillar of light instead of summoning a celestial creature. Each creature in it is healed for 4d12 plus your modifier, or takes 6d12 Radiant damage (half on a successful save), as you choose. Takes an action to cast instead of 1 minute, and lasts up to 10 minutes instead of 1 hour.
+Conjure Elemental|Conjure Elemental|big|Creates a spirit that stays in place, instead of an elemental that fights for you. A creature that comes near it can take 8d8 damage and be Restrained if it fails a Dexterity saving throw. Takes an action instead of 1 minute, range is 60 feet instead of 90, and it lasts up to 10 minutes instead of 1 hour.
+Conjure Fey|Conjure Fey|big|Creates a spirit you attack through, instead of a fey creature with its own turns: each hit deals 3d12 Psychic damage plus your modifier and causes the Frightened condition. Takes an action instead of 1 minute, has a 60-foot range instead of 90, and lasts up to 10 minutes instead of 1 hour. Warlocks no longer get it.
+Conjure Minor Elementals|Conjure Minor Elementals|big|Surrounds you with spirits in a 15-foot Emanation instead of summoning one to eight elementals. Your attacks deal an extra 2d8 damage to creatures inside it, and it is Difficult Terrain for enemies. Takes an action instead of 1 minute, and lasts up to 10 minutes instead of 1 hour.
+Conjure Woodland Beings|Conjure Woodland Beings|big|Surrounds you with spirits in a 10-foot Emanation instead of summoning one to eight fey creatures. Creatures it touches make a Wisdom saving throw against 5d8 Force damage, and you can Disengage as a Bonus Action. Lasts up to 10 minutes instead of 1 hour, and needs no Material component.
+Contact Other Plane|Contact Other Plane|small|If you fail the save, you have the Incapacitated condition until you finish a Long Rest, instead of being insane. You can still read and understand what others say. The 6d6 Psychic damage is the same.
+Contagion|Contagion|big|The target makes a Constitution saving throw instead of you making a melee spell attack. If it fails, it takes 11d8 Necrotic damage, is Poisoned, and has Disadvantage on saves with one ability you choose. The six diseases are gone, and cures may fail: the target must pass a save for the poison to end.
+Contingency|Contingency|small|Only the school changed: it is now Abjuration instead of Evocation.
+Continual Flame|Continual Flame|small|Only the class lists changed: Druids can now learn it, as well as Clerics and Wizards.
+Control Water|Control Water|small|Only the Whirlpool changed: creatures save when they end a turn in it instead of starting one, and it no longer damages objects. Failing no longer leaves them caught with Disadvantage on swimming free, but anyone who wants to swim away must spend an action on the check.
+Counterspell|Counterspell|big|The caster makes a Constitution saving throw, and the spell fails only if they fail it. Before, spells of level 3 or lower were stopped automatically, and higher ones needed an ability check from you. The interrupted caster keeps their spell slot, and a higher slot no longer helps you.
+Create Food and Water|Create Food and Water|small|A small detail: the food looks like any food you choose. The amounts are the same, but the spell no longer says how many people or steeds they feed.
+Create Undead|Create Undead|small|Undead with no orders now take the Dodge action and move only to avoid harm. Before, they defended themselves against hostile creatures. The clay pots of dirt and water are no longer needed, only the onyx.
+Cure Wounds|Cure Wounds|big|Heals 2d8 instead of 1d8, and 2d8 more per slot level instead of 1d8. Works on Undead and Constructs now. Its school is now Abjuration instead of Evocation.
+Dancing Lights|Dancing Lights|small|Only the school changed: it is now Illusion instead of Evocation.
+Darkness|Darkness|small|You can no longer cast it on an object that you are holding. The object must be one that nobody is wearing or carrying. It no longer says the darkness spreads around corners.
+Darkvision|Darkvision|big|Gives Darkvision out to 150 feet instead of 60.
+Daylight|Daylight|big|The light is now sunlight, so it affects creatures that are harmed by the sun. You can no longer cast it on an object that you are holding; nobody may be wearing or carrying the object.
+Death Ward|Death Ward|small|A small detail: it now works whatever makes the target drop to 0 Hit Points, not only damage.
+Delayed Blast Fireball|Delayed Blast Fireball|small|A small detail: it no longer says the explosion spreads around corners, so solid cover can block it. It sets flammable objects on fire, but no longer damages all objects in the area.
+Demiplane|Demiplane|big|When the spell ends, creatures inside can choose to be pushed out through the door, landing Prone. Before, they were trapped there. Sorcerers can now learn it.
+Detect Evil and Good|Detect Evil and Good|small|It finds places only if the Hallow spell is active there, instead of any place or object made holy or unholy by magic. Wood or dirt 1 foot thick is now enough to block it, instead of 3 feet.
+Detect Magic|Detect Magic|small|Wood or dirt 1 foot thick is now enough to block it, instead of 3 feet. Warlocks can now learn it.
+Detect Poison and Disease|Detect Poison and Disease|small|It finds magical contagions instead of all diseases. Wood or dirt 1 foot thick is now enough to block it, instead of 3 feet.
+Detect Thoughts|Detect Thoughts|small|Creatures with an Intelligence of 3 or lower are no longer left out, as long as they know a language or are telepathic. A target fights back with an Intelligence (Arcana) check against your spell save DC, instead of a contest with you. Stone 1 foot thick is now enough to block the search for thoughts, instead of 2 feet.
+Dimension Door|Dimension Door|small|The willing creature you bring can be any size; before, it had to be your size or smaller. It arrives within 5 feet of you.
+Dispel Evil and Good|Dispel Evil and Good|small|Dismissal no longer needs a melee spell attack. You pick a creature you can see within 5 feet, and it goes straight to the Charisma saving throw.
+Dispel Magic|Dispel Magic|small|Only the class lists changed: Rangers can now learn it.
+Divination|Divination|small|Casting it again before a Long Rest risks getting no answer, instead of a random one. Only incense is needed, with no extra offering, at the same 25 GP. Druids and Wizards can now learn it, as well as Clerics.
+Divine Favor|Divine Favor|big|No longer needs Concentration, so you can keep another spell going. Its school is now Transmutation instead of Evocation.
+Divine Word|Divine Word|small|Targets no longer have to hear you, or be seen by you, to be affected.
+Dominate Beast|Dominate Beast|small|You can no longer use an action to take full control of the Beast; you only give it commands through the link. Making it take a Reaction still costs your own Reaction. Rangers can now learn it.
+Dominate Monster|Dominate Monster|small|You can no longer use an action to take full control of the target; you only give it commands through the link. Making it take a Reaction still costs your own Reaction.
+Dominate Person|Dominate Person|small|You can no longer use an action to take full control of the target; you only give it commands through the link. Making it take a Reaction still costs your own Reaction.
+Dream|Dream|small|Having a piece of the target's body no longer gives it Disadvantage on the save. Creatures that don't sleep, such as elves, are no longer ruled out by the text. The messenger has the Incapacitated condition while in the trance.
+Druidcraft|Druidcraft|small|A tiny detail: it lights or snuffs out any campfire, not only a small one.
+Earthquake|Earthquake|big|A creature that fails the Dexterity saving throw falls Prone and also loses Concentration, with no separate Constitution save. Rubble from a collapsing building deals 12d6 damage instead of 5d6. You choose where the fissures open, not the GM, but not under structures, and the school is now Transmutation.
+Eldritch Blast|Eldritch Blast|small|Beams can now hit objects as well as creatures.
+Enhance Ability|Enhance Ability|big|It only gives Advantage on ability checks now. The Constitution option, the 2d6 Temporary Hit Points, the doubled carrying capacity and the safer falling are gone. With a higher slot, each target can get a different ability, and Rangers and Wizards can now learn it.
+Enlarge/Reduce|Enlarge/Reduce|small|The 1d4 damage change now also applies to Unarmed Strikes. A thrown weapon or piece of ammunition goes back to normal size after it hits or misses. Bards and Druids can now learn it.
+Entangle|Entangle|small|You are never caught by your own plants. Breaking free is a Strength (Athletics) check instead of a plain Strength check. Rangers can now learn it.
+Enthrall|Enthrall|big|Now needs Concentration. Affected creatures take a -10 penalty to Wisdom (Perception) checks and Passive Perception, instead of Disadvantage on the checks. Anyone you or your companions are fighting succeeds on the save automatically; before, they had Advantage.
+Etherealness|Etherealness|small|Only the school changed: it is now Conjuration instead of Transmutation.
+Eyebite|Eyebite|small|Sickened now gives the Poisoned condition, so creatures immune to that condition aren't affected. A Sickened target no longer gets a new save at the end of each of its turns.
+Faithful Hound|Faithful Hound|big|The hound's bite calls for a Dexterity saving throw instead of an attack roll, and deals Force damage instead of Piercing. You can move it 30 feet with a Magic action. It lasts until you are more than 300 feet apart, instead of 100.
+False Life|False Life|big|Gives 2d4 + 4 Temporary Hit Points instead of 1d4 + 4. They no longer run out after 1 hour.
+Feeblemind|Befuddlement|big|Deals 10d12 Psychic damage on a failed save and half on a success, instead of 4d6 either way. The target can't cast spells or take the Magic action, but keeps its Intelligence and Charisma and can still speak and understand. It was called Feeblemind in 2014.
+Find Familiar|Find Familiar|big|Seeing and hearing through your familiar takes a Bonus Action instead of an action, and you are no longer Blinded and Deafened to your own surroundings. It can also take the form of any Beast with a Challenge Rating of 0.
+Find Steed|Find Steed|big|Takes an action to cast instead of 10 minutes. The steed uses its own stat block, which gets stronger with higher slots and can fly from level 4, instead of the statistics of a real animal. Spells that target only you no longer also affect it, but it regains Hit Points when a level 1+ spell heals you nearby.
+Find the Path|Find the Path|small|You no longer need an object from the place you want to find. The divination tools still cost 100 GP.
+Fire Shield|Fire Shield|small|Only the class lists changed: Druids and Sorcerers can now learn it, as well as Wizards.
+Fire Storm|Fire Storm|small|You can no longer choose to leave plants in the area unharmed. It sets flammable objects on fire, but no longer damages all objects in the area.
+Fireball|Fireball|small|A small detail: it no longer says the fire spreads around corners, so solid cover can block it.
+Flame Blade|Flame Blade|big|Adds your spellcasting ability modifier to the 3d6 damage. Higher slots add 1d6 for every level above 2, instead of every two levels. Sorcerers can now learn it.
+Flame Strike|Flame Strike|big|Deals 5d6 Fire and 5d6 Radiant damage instead of 4d6 of each. A higher slot now raises both damage types by 1d6 per level, not just one of them.
+Flaming Sphere|Flaming Sphere|small|The sphere must now appear on the ground and rolls along it. Sorcerers can now learn it.
+Flesh to Stone|Flesh to Stone|small|Even if the target succeeds on its first save, its Speed is 0 until the start of your next turn. It now works on any creature, not only those made of flesh, but Constructs always succeed. Druids and Sorcerers can now learn it; Warlocks no longer can.
+Fly|Fly|small|The target can now hover as well.
+Fog Cloud|Fog Cloud|small|It takes a strong wind to blow the fog away, not just a moderate one. It no longer says the fog spreads around corners.
+Forbiddance|Forbiddance|small|Creatures of the chosen types take damage when they end a turn there instead of starting one, as well as on entering. Aberrations can now be chosen too. Only the ruby dust is needed, at the same cost.
+Forcecage|Forcecage|big|Now needs Concentration, and the ruby dust worth 1,500 GP is used up every time you cast it. Before, neither was true.
+Foresight|Foresight|small|The text no longer says the target can't be surprised. The rest is the same.
+Freedom of Movement|Freedom of Movement|big|You can target one more creature for each slot level above 4; before, it was always one. The target also gets a Swim Speed equal to its Speed. The line that removed all penalties to attacks underwater is gone.
+Freezing Sphere|Freezing Sphere|small|Creatures trapped in the ice now have the Restrained condition, and break free with a Strength (Athletics) check instead of a plain Strength check. Sorcerers can now learn it.
+Gaseous Form|Gaseous Form|big|You can target one more creature for each slot level above 3; before, it was always one. The cloud has Resistance to all Bludgeoning, Piercing and Slashing damage, instead of to all nonmagical damage. The target can end it on itself with a Magic action.
+Gate|Gate|small|You can now see the destination through the portal. Warlocks can now learn it.
+Gentle Repose|Gentle Repose|small|The two copper pieces are now used up by the spell, instead of having to stay on the corpse's eyes. Paladins can now learn it.
+Giant Insect|Giant Insect|big|Summons one giant centipede, spider or wasp with its own stat block, which gets stronger with higher slots. Before, you turned up to ten real insects into giant ones. Range is 60 feet instead of 30, and the school is now Conjuration instead of Transmutation.
+Glibness|Glibness|small|Only the school changed: it is now Enchantment instead of Transmutation.
+Globe of Invulnerability|Globe of Invulnerability|small|It no longer says that it also stops a low-level spell cast with a higher slot. A spell cast at a level above the limit now gets through.
+Glyph of Warding|Glyph of Warding|small|Finding the glyph takes a Wisdom (Perception) check instead of Intelligence (Investigation). It can no longer be set to react to height, weight or alignment, only to creature types and conditions such as a password. The explosion no longer says it spreads around corners.
+Goodberry|Goodberry|big|Eating a berry takes a Bonus Action instead of an action. The healing is still 1 Hit Point. Its school is now Conjuration instead of Transmutation.
+Grease|Grease|small|The grease can't be set on fire. Sorcerers can now learn it.
+Greater Restoration|Greater Restoration|small|If you use it on a lowered Hit Point maximum, it now removes every reduction, not just the one from a single effect. Paladins and Rangers can now learn it.
+Guardian of Faith|Guardian of Faith|small|Enemies also have to save when they start their turn within 10 feet of the guardian, not only when they move there. The guardian can't be harmed.
+Guards and Wards|Guards and Wards|small|Takes 1 hour to cast instead of 10 minutes. It ends if all four of its effects are dispelled. The password must be spoken within 5 feet of the warded area.
+Guidance|Guidance|big|You pick one skill when you cast it, and the target adds 1d4 to every check with that skill until the spell ends. Before, it worked on one ability check of any kind and then ended.
+Gust of Wind|Gust of Wind|big|Creatures in the Line save as soon as you cast it, and again when they end a turn there, instead of only when they start one. Rangers can now learn it.
+Hallow|Hallow|big|Creatures no longer get a Charisma saving throw against the extra effect. You choose which creature types are kept out, and Aberrations can be picked; before, all the listed types were kept out unless you excluded some. The school is now Abjuration instead of Evocation.
+Harm|Harm|big|The damage can now bring a target down to 0 Hit Points; before, it always left at least 1. The cut to its Hit Point maximum no longer ends after 1 hour, but can't take the maximum below 1.
+Haste|Haste|small|When it ends, the target is Incapacitated with a Speed of 0 until the end of its next turn. Before, it just couldn't move or take actions, so it now loses Reactions and Concentration too. The extra action allows one attack of any kind, not only a weapon attack.
+Heal|Heal|small|It now ends the Poisoned condition instead of diseases, and works on Undead and Constructs. It still heals 70 Hit Points. Its school is now Abjuration instead of Evocation.
+Healing Word|Healing Word|big|Heals 2d4 instead of 1d4, and 2d4 more per slot level instead of 1d4. Works on Undead and Constructs now. Its school is now Abjuration instead of Evocation.
+Heat Metal|Heat Metal|small|You can only repeat the damage with your Bonus Action if the object is within 60 feet of you.
+Heroes' Feast|Heroes' Feast|big|Gives Resistance to Poison damage instead of complete immunity to poison, and no longer gives Advantage on Wisdom saving throws or cures diseases and poison. It still gives Immunity to the Frightened and Poisoned conditions. It feeds twelve creatures in all, instead of you and twelve others, and Bards can now learn it.
+Heroism|Heroism|small|Temporary Hit Points that are left over no longer vanish when the spell ends.
+Hideous Laughter|Hideous Laughter|big|You can target one more creature for each slot level above 1; before, it was always one. It now works on creatures with an Intelligence of 4 or less too. Warlocks can now learn it.
+Hold Monster|Hold Monster|small|It now works on Undead. Extra targets from a higher slot no longer have to be within 30 feet of each other.
+Hold Person|Hold Person|small|Extra targets from a higher slot no longer have to be within 30 feet of each other.
+Holy Aura|Holy Aura|big|Creatures are protected only while they stay within 30 feet of you; before, anyone chosen at the casting kept it wherever they went. A Fiend or Undead that fails its save is Blinded until the end of its next turn, instead of until the spell ends.
+Hunter's Mark|Hunter's Mark|small|The extra 1d6 is now Force damage, and it applies when you hit with any attack roll, not only a weapon attack.
+Ice Storm|Ice Storm|small|The Bludgeoning damage is 2d10 instead of 2d8, and higher slots add 1d10 per level instead of 1d8. The 4d6 Cold damage is the same.
+Imprisonment|Imprisonment|small|A creature that succeeds on the save is immune to the spell for 24 hours, instead of for good. The component is a statuette worth a flat 5,000 GP, instead of 500 GP per Hit Die of the target plus a special item. The trigger that frees the target must be likely to happen within ten years.
+Incendiary Cloud|Incendiary Cloud|small|Creatures also save when the cloud moves onto them, but never more than once per turn. It takes a strong wind to blow the cloud away, not just a moderate one, and it no longer says it spreads around corners. Druids can now learn it.
+Inflict Wounds|Inflict Wounds|big|The target makes a Constitution saving throw instead of you making a melee spell attack. It deals 2d10 damage instead of 3d10, but still half on a successful save.
+Insect Plague|Insect Plague|small|A creature now makes the save at most once per turn. It no longer says the swarm spreads around corners.
+Instant Summons|Instant Summons|small|If someone else has the object, you learn exactly where they are, instead of only roughly.
+Invisibility|Invisibility|small|It now also ends if the target deals damage in any way, not only when it attacks or casts a spell.
+Irresistible Dance|Irresistible Dance|big|The target now gets a Wisdom saving throw straight away. If it succeeds, it only loses its movement to dancing until the end of its next turn. If it fails, it has the Charmed condition and the full effect; before, the full effect started with no save.
+Jump|Jump|big|Cast as a Bonus Action instead of an action. The target can jump up to 30 feet once on each of its turns by spending 10 feet of movement, instead of tripling its jump distance. It must be willing, and you can target one more creature for each slot level above 1.
+Lesser Restoration|Lesser Restoration|big|Cast as a Bonus Action instead of an action. It no longer cures diseases, only the Blinded, Deafened, Paralyzed or Poisoned condition.
+Levitate|Levitate|small|The 500-pound limit now applies only to objects, so a creature of any weight can be lifted. An object must be loose.
+Light|Light|small|You can no longer cast it on something another creature is wearing or carrying. Before, an enemy could make a Dexterity saving throw to avoid it.
+Lightning Bolt|Lightning Bolt|small|It no longer sets flammable objects on fire.
+Locate Creature|Locate Creature|small|Lead between you and the creature now blocks the spell. Before, it was running water at least 10 feet wide.
+Mage Hand|Mage Hand|small|You can use the hand for a task as part of casting the spell. Before, that took another action.
+Magic Circle|Magic Circle|small|The component is now salt and powdered silver worth 100 GP. Holy water, or silver with iron, no longer works. The effect is the same.
+Magic Jar|Magic Jar|small|In a new body you take on only its Hit Points, Hit Point Dice, Strength, Dexterity, Constitution, Speed and senses, and keep the rest of your own statistics. Before, you took on all its statistics except alignment, Intelligence, Wisdom and Charisma, and kept your class features.
+Magic Weapon|Magic Weapon|big|No longer needs Concentration, but it ends if you cast it again. The bonus rises to +2 with a level 3 slot instead of level 4. Rangers and Sorcerers can now learn it.
+Magnificent Mansion|Magnificent Mansion|small|A small detail: the servants can't be harmed now, and opening or closing the door takes no action.
+Major Image|Major Image|big|It lasts until dispelled without Concentration from a level 4 slot, instead of level 6.
+Mass Cure Wounds|Mass Cure Wounds|big|Heals 5d8 instead of 3d8; higher slots still add 1d8 per level. Works on Undead and Constructs now. Its school is now Abjuration instead of Conjuration.
+Mass Heal|Mass Heal|small|It now ends the Poisoned condition instead of diseases, and works on Undead and Constructs. It still heals 700 Hit Points in total. Its school is now Abjuration instead of Conjuration.
+Mass Healing Word|Mass Healing Word|big|Heals 2d4 instead of 1d4; higher slots still add 1d4 per level. Works on Undead and Constructs now. Its school is now Abjuration instead of Evocation, and Bards can now learn it.
+Mass Suggestion|Mass Suggestion|small|The suggestion can be up to 25 words, must sound achievable instead of reasonable, and can't obviously hurt the targets or their allies. Targets that fail have the Charmed condition. Warlocks no longer get it.
+Maze|Maze|small|Escaping takes a DC 20 Intelligence (Investigation) check, so proficiency can help, instead of a plain Intelligence check. Minotaurs no longer escape automatically.
+Meld Into Stone|Meld into Stone|small|Being forced out of the stone deals Force damage instead of Bludgeoning. Leaving it costs 5 feet of movement. Rangers can now learn it.
+Mending|Mending|small|A small detail: the text no longer says that it can repair a Construct.
+Message|Message|small|It no longer has a Verbal component. Wood 1 foot thick is now enough to block it, instead of 3 feet, but metal must be 1 foot thick instead of 1 inch. Druids can now learn it.
+Meteor Swarm|Meteor Swarm|small|A small detail: it no longer says the blasts spread around corners, so solid cover can block them.
+Mirage Arcane|Mirage Arcane|small|The text no longer says that the general shape of the land stays the same. The rest is the same.
+Mirror Image|Mirror Image|big|When an attack hits you, roll a d6 for each duplicate left, and if any shows 3 or higher, a duplicate is destroyed instead. Before, you rolled a d20 as each attack was made, and the duplicates had their own AC. Bards can now learn it.
+Mislead|Mislead|small|You can see and hear through the double without spending a Bonus Action to switch, and without being Blinded and Deafened to your own surroundings. Your invisibility also ends if you deal damage in any way. Warlocks can now learn it.
+Moonbeam|Moonbeam|big|Creatures save as soon as the beam appears or moves onto them. They also save on entering it or ending a turn there, instead of starting one, at most once per turn. Shape-shifted creatures no longer have Disadvantage on the save.
+Phantasmal Killer|Phantasmal Killer|big|Deals 4d10 Psychic damage straight away, or half on a successful save; before, the first damage came on the target's next turn. The target has Disadvantage on ability checks and attack rolls instead of being Frightened, and saves at the end of its turns instead of the start. Bards can now learn it.
+Phantom Steed|Phantom Steed|small|The steed travels 13 miles in an hour as normal, instead of 10, or 13 at a fast pace.
+Planar Binding|Planar Binding|small|Only the class lists changed: Warlocks can now learn it.
+Plane Shift|Plane Shift|big|You can no longer use it to send an unwilling creature to another plane. It only carries you and willing creatures.
+Plant Growth|Plant Growth|small|Enriched plants can benefit from only one casting per year. The rest is the same.
+Poison Spray|Poison Spray|big|Make a ranged spell attack, instead of the target making a Constitution saving throw. Range is 30 feet instead of 10, and the damage is still 1d12. The school is now Necromancy instead of Conjuration.
+Polymorph|Polymorph|big|The target keeps its own Hit Points and gains the Beast's Hit Points as Temporary Hit Points, instead of swapping to the Beast's Hit Points. The spell ends on it once those Temporary Hit Points are gone. It also keeps its creature type, and shapechangers no longer succeed on the save automatically.
+Power Word Kill|Power Word Kill|big|A target with more than 100 Hit Points now takes 12d12 Psychic damage. Before, nothing happened to it.
+Power Word Stun|Power Word Stun|small|A target with more than 150 Hit Points now has a Speed of 0 until the start of your next turn. Before, nothing happened to it.
+Prayer of Healing|Prayer of Healing|big|Also gives the benefits of a Short Rest, but each creature can gain from it only once per Long Rest. It heals 2d8 without adding your modifier, for up to five creatures instead of six, and they must stay within range for the whole casting. Its school is now Abjuration, and Paladins can now learn it.
+Prestidigitation|Prestidigitation|small|A tiny detail: the text now says that a trinket you make can't deal damage and is worth no money.
+Prismatic Spray|Prismatic Spray|small|The damaging rays deal 12d6 instead of 10d6. Bards can now learn it.
+Prismatic Wall|Prismatic Wall|small|The damaging layers deal 12d6 instead of 10d6. The wall now has an AC of 10. Bards can now learn it.
+Produce Flame|Produce Flame|big|Cast as a Bonus Action instead of an action. Throwing the flame no longer ends the spell, so you can attack every turn for 10 minutes. It reaches 60 feet instead of 30, can hit objects, and sheds light twice as far.
+Project Image|Project Image|small|You can see and hear through the image without spending a Bonus Action to switch, and without being Blinded and Deafened to your own surroundings. You can move it up to 60 feet with each action, instead of up to twice your Speed.
+Protection from Evil and Good|Protection from Evil and Good|small|The component is now a flask of Holy Water worth 25 GP, used up each time. Before, powdered silver and iron also worked, and no price was given. Druids can now learn it.
+Protection from Poison|Protection from Poison|small|It simply ends the Poisoned condition. Before, it neutralised only one poison if the target had several.
+Purify Food and Drink|Purify Food and Drink|small|A small detail: it removes poison and rot; the text no longer mentions disease.
+Raise Dead|Raise Dead|small|A small detail: it neutralises poisons, but the text no longer says that it cures diseases.
+Ray of Enfeeblement|Ray of Enfeeblement|big|The target makes a Constitution saving throw instead of you making a ranged spell attack. If it fails, it has Disadvantage on Strength-based D20 Tests and subtracts 1d8 from all its damage rolls, instead of dealing half damage with Strength weapon attacks. Even if it succeeds, it has Disadvantage on its next attack roll before your next turn.
+Regenerate|Regenerate|small|You can no longer reattach a severed body part instantly by holding it in place. Lost parts still regrow after 2 minutes.
+Reincarnate|Reincarnate|small|The species comes from a new 1d10 table: Goliath and Orc are added, and half-elf and half-orc are gone. The school is now Necromancy instead of Transmutation.
+Resilient Sphere|Resilient Sphere|small|Only the school changed: it is now Abjuration instead of Evocation.
+Resistance|Resistance|big|You pick a damage type, and the target takes 1d4 less damage of that type once per turn until the spell ends. Before, it added 1d4 to one saving throw and then ended. No Material component is needed now.
+Resurrection|Resurrection|small|A small detail: it neutralises poisons, but the text no longer says that it cures diseases.
+Revivify|Revivify|small|Druids and Rangers can now learn it, as well as Clerics and Paladins. The component is one diamond worth 300 GP, not several adding up to that. Its school is now Necromancy instead of Conjuration.
+Rope Trick|Rope Trick|small|A small detail: the rope can be any length; before, it could be up to 60 feet. It stops rising if it reaches a ceiling.
+Sacred Flame|Sacred Flame|small|A small detail: the target still gets no help from Half Cover or Three-Quarters Cover, but the text no longer says that about all cover.
+Sanctuary|Sanctuary|small|It ends if the warded creature casts any spell or deals any damage, not only if it attacks or casts a spell on an enemy. It guards against damaging spells, instead of all harmful ones.
+Scrying|Scrying|small|The target doesn't know what it is saving against, only that it feels uneasy. Before, a target that knew about the spell could choose to fail.
+Secret Chest|Secret Chest|small|If the spell ends while the chest is on the Ethereal Plane, the chest stays there and can be found. Before, it was lost for good.
+Sending|Sending|small|You can also reach a creature that someone who has met it has described to you. You now know if the message fails to arrive, and the target can block your further messages for 8 hours. The school is now Divination instead of Evocation.
+Shapechange|Shapechange|big|You keep your own Hit Points and gain the first form's Hit Points as Temporary Hit Points, instead of swapping to its Hit Points. You no longer change back when you drop to 0. You keep your creature type and Spellcasting, and your equipment can change size to fit the new form.
+Shatter|Shatter|small|Constructs have Disadvantage on the save, instead of any creature made of stone, crystal or metal. Warlocks no longer get it.
+Shillelagh|Shillelagh|big|The damage die now grows with your level: d10 at level 5, d12 at 11 and 2d6 at 17. Before, it stayed a d8. You can choose to deal Force damage instead of the weapon's normal type.
+Shocking Grasp|Shocking Grasp|big|The target can't make Opportunity Attacks until its next turn, instead of losing all Reactions. You no longer get Advantage against a target in metal armour.
+Simulacrum|Simulacrum|small|The copy is now a Construct, can't cast Simulacrum itself, and can't take Short or Long Rests. You repair it during your Long Rest for 100 GP per Hit Point, instead of in a laboratory. You no longer need a piece of the creature's body.
+Sleep|Sleep|big|Creatures you choose in a 5-foot-radius Sphere make a Wisdom saving throw: those that fail are Incapacitated, then fall Unconscious if they fail again at the end of their next turn. Before, you rolled 5d8 for Hit Points put to sleep within 20 feet, with no save. It now needs Concentration, has a range of 60 feet instead of 90, and gains nothing from higher slots.
+Sleet Storm|Sleet Storm|big|The area is half as wide: a 20-foot radius instead of 40, but 40 feet tall instead of 20. A creature that fails its Dexterity saving throw falls Prone and also loses Concentration, with no separate Constitution save.
+Slow|Slow|small|A spell with a Somatic component has a 25 percent chance to fail completely, instead of a 50 percent chance for any one-action spell to be delayed a turn. The one-attack limit now only applies to the Attack action. Bards can now learn it.
+Spare the Dying|Spare the Dying|big|Range is 15 feet instead of Touch, and it doubles at levels 5, 11 and 17, up to 120 feet. It works on Undead and Constructs now. Druids can now learn it.
+Speak with Animals|Speak with Animals|small|You can use any skill option of the Influence action on Beasts. Before, winning one over for a small favour was up to the GM. Warlocks can now learn it.
+Speak with Dead|Speak with Dead|small|Only the class lists changed: Wizards can now learn it, as well as Bards and Clerics.
+Speak with Plants|Speak with Plants|small|The text no longer says that it can make the plants of an Entangle spell let a creature go. The affected area stays where you cast it.
+Spider Climb|Spider Climb|big|You can target one more creature for each slot level above 2; before, it was always one. The effect is the same.
+Spike Growth|Spike Growth|small|Spotting the spikes now takes a Search action, with a Wisdom (Perception or Survival) check. Before, it was a Perception check with no action given.
+Spirit Guardians|Spirit Guardians|big|Creatures also save when you move the spirits onto them. They save on ending a turn there instead of starting one, as well as on entering, at most once per turn.
+Spiritual Weapon|Spiritual Weapon|big|Now needs Concentration. Higher slots add 1d8 damage for every level above 2, instead of every two levels.
+Stinking Cloud|Stinking Cloud|small|Creatures that fail are Poisoned for the turn and lose their Bonus Action as well as their action. Being partly in the cloud is now enough, and creatures that don't breathe no longer succeed automatically. Only a strong wind clears it, and it no longer says it spreads around corners.
+Stoneskin|Stoneskin|big|Gives Resistance to all Bludgeoning, Piercing and Slashing damage, including from magic weapons and spells. Before, only nonmagical damage counted. Its school is now Transmutation instead of Abjuration.
+Storm of Vengeance|Storm of Vengeance|small|The acid rain on turn 2 deals 4d6 damage instead of 1d6. The cloud has a radius of 300 feet instead of 360, and appears within 1 mile instead of anywhere you can see. Deafened creatures stay so until the spell ends, instead of for 5 minutes.
+Suggestion|Suggestion|small|The suggestion can be up to 25 words and must sound achievable, instead of reasonable. It can't obviously hurt the target or its allies. A target that fails has the Charmed condition.
+Sunbeam|Sunbeam|small|Undead and Oozes no longer have Disadvantage on the save. Clerics can now learn it.
+Sunburst|Sunburst|small|Undead and Oozes no longer have Disadvantage on the save. Clerics can now learn it.
+Symbol|Symbol|small|The Hopelessness and Insanity options are gone, and Discord now calls for a Wisdom save instead of Constitution. Finding the glyph takes a Wisdom (Perception) check instead of Intelligence (Investigation). Druids can now learn it.
+Telekinesis|Telekinesis|big|The target makes a Strength saving throw instead of a contest against your ability check, both for moving a creature and for pulling away an object it holds. Objects can be up to Huge, instead of up to 1,000 pounds.
+Telepathic Bond|Telepathic Bond|small|It works on any creature that can communicate in a language, instead of any with an Intelligence above 2. Bards can now learn it.
+Teleport|Teleport|small|If you land off target, you are 2d12 miles away; before, it was a percentage of the distance you travelled. An object must be Large or smaller, instead of fitting in a 10-foot cube.
+Teleportation Circle|Teleportation Circle|small|Only the class lists changed: Warlocks can now learn it, as well as Bards, Sorcerers and Wizards.
+Thaumaturgy|Thaumaturgy|small|The booming voice option now also gives you Advantage on Charisma (Intimidation) checks while it lasts. The other options are the same.
+Tiny Hut|Tiny Hut|big|It only blocks spells of level 3 or lower now; before, it blocked all spells. There is no limit of nine other creatures or of Medium size, as long as everyone fits inside. Casting it again ends the first one.
+Tongues|Tongues|small|It also covers signed languages now, not only spoken ones.
+Transport via Plants|Transport via Plants|big|The link stays open for 1 minute instead of 1 round, so larger groups can get through.
+True Polymorph|True Polymorph|big|The target keeps its own Hit Points and gains the new form's Hit Points as Temporary Hit Points, instead of swapping to them, and it no longer changes back at 0. It can't speak or cast spells, even in a form that could.
+True Resurrection|True Resurrection|small|If the creature was Undead, it comes back as it was before it became Undead. It cures magical contagions instead of all diseases.
+True Seeing|True Seeing|small|A small detail: it simply gives Truesight out to 120 feet. The text no longer says that it finds secret doors hidden by magic.
+True Strike|True Strike|big|You make a weapon attack right away, using your spellcasting ability for attack and damage, with Radiant damage if you like. Before, it only gave Advantage on your first attack next turn and needed Concentration. It adds 1d6 Radiant damage at level 5, 2d6 at 11 and 3d6 at 17.
+Vampiric Touch|Vampiric Touch|small|Only the class lists changed: Sorcerers can now learn it, as well as Warlocks and Wizards.
+Vicious Mockery|Vicious Mockery|big|Deals 1d6 damage instead of 1d4, and grows by 1d6 at levels 5, 11 and 17. The target no longer has to hear you, and you can target a creature that you hear but can't see.
+Wall of Ice|Wall of Ice|small|The wall now has Immunity to Cold, Poison and Psychic damage. The rest is the same.
+Wall of Stone|Wall of Stone|small|The wall now has Immunity to Poison and Psychic damage. The rest is the same.
+Wall of Thorns|Wall of Thorns|small|A creature now makes the save for entering the wall or ending its turn there at most once per turn. The rest is the same.
+Warding Bond|Warding Bond|small|Only the class lists changed: Paladins can now learn it, as well as Clerics.
+Water Walk|Water Walk|small|Targets can now go under the surface, or come back up, with a Bonus Action, and they go under if they fall in. The spell no longer lifts a submerged target up by 60 feet per round.
+Web|Web|small|Creatures save only the first time they enter the webs on a turn, or when they start a turn there. Breaking free is a Strength (Athletics) check instead of a plain Strength check.
+Weird|Weird|big|Deals 10d10 Psychic damage straight away, or half on a successful save. Then Frightened targets take 5d10 each time they fail at the end of their turn; before, it was 4d10 at the start of it and nothing at first. You choose which creatures are affected, and Warlocks can now learn it.
+Wind Walk|Wind Walk|small|Cloud forms have Resistance to all Bludgeoning, Piercing and Slashing damage, instead of to damage from nonmagical weapons, and can hover. A creature changing back is Stunned for the minute it takes, instead of Incapacitated.
+Wind Wall|Wind Wall|small|Deals 4d8 damage instead of 3d8. The rest is the same.
+Wish|Wish|big|There is a new option to swap one of your feats for another. The Resistance option is now clearly permanent, and the healing option covers you and up to twenty others.
+Word of Recall|Word of Recall|small|You can make any place your sanctuary; before, it had to be linked to your deity.

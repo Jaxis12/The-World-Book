@@ -97,8 +97,11 @@ export function tidyPack(p, DATA, SPELLS) {
   out.species = list('species').map(s => ({ slug: slug(s.name), name: s.name.slice(0, 80), book: str(s.book, 80), good: str(s.good, 200), speed: num(s.speed, 10, 60, 30), darkvision: num(s.darkvision, 0, 300, 0),
     sizes: sizes(s).length ? sizes(s) : ['Medium'], traits: features(s.traits).map((t, i) => ({ ...t, l: num(s.traits[i]?.l, 1, 20, 1) })) }));
   out.feats = list('feats').filter(f => ['origin', 'general', 'fighting-style', 'epic-boon'].includes(f.type)).map(f => mech({ slug: slug(f.name), name: f.name.slice(0, 80), type: f.type, book: str(f.book, 80), d: str(f.d), plus: abils(f.plus), ...(abils(f.needs).length ? { needs: abils(f.needs) } : {}), ...(f.needsCast ? { needsCast: true } : {}), ...(['light', 'medium', 'heavy', 'shield'].includes(f.needsArmor) ? { needsArmor: f.needsArmor } : {}) }, f));
+  const spell = s => ({ n: s.n.slice(0, 80), l: Math.round(s.l), c: strs(s.c), s: str(s.s, 30), t: str(s.t, 60), r: str(s.r, 60), comp: str(s.comp, 40), d: str(s.d, 60), conc: !!s.conc, rit: !!s.rit, atk: s.atk ? 1 : 0, desc: str(s.desc), up: str(s.up), ...(strs(s.aim).length ? { aim: strs(s.aim).filter(a => ['self', 'one', 'several', 'area', 'other'].includes(a)) } : {}), ...(s.book ? { book: str(s.book, 80) } : {}) });
   out.spells = (Array.isArray(p.spells) ? p.spells : []).filter(s => s && typeof s.n === 'string' && s.n && s.l >= 0 && s.l <= 9).slice(0, 600).filter(s => !SPELLS.some(x => x.n === s.n))
-    .map(s => ({ n: s.n.slice(0, 80), l: Math.round(s.l), c: strs(s.c), s: str(s.s, 30), t: str(s.t, 60), r: str(s.r, 60), comp: str(s.comp, 40), d: str(s.d, 60), conc: !!s.conc, rit: !!s.rit, atk: s.atk ? 1 : 0, desc: str(s.desc), up: str(s.up), ...(strs(s.aim).length ? { aim: strs(s.aim).filter(a => ['self', 'one', 'several', 'area', 'other'].includes(a)) } : {}), ...(s.book ? { book: str(s.book, 80) } : {}) }));
+    .map(spell);
+  // older versions of spells: the same, with what changed (ch), whether it matters much (big) and today's name if it's new (now)
+  out.old = (Array.isArray(p.old) ? p.old : []).filter(s => s && typeof s.n === 'string' && s.n && s.l >= 0 && s.l <= 9).slice(0, 600).map(s => ({ ...spell(s), ch: str(s.ch, 600), big: !!s.big, ...(s.now ? { now: str(s.now, 80) } : {}) }));
   out.lists = {};
   for (const [c, names] of Object.entries(p.lists && typeof p.lists === 'object' ? p.lists : {}).slice(0, 12)) if (/^[a-z]+$/.test(c)) out.lists[c] = strs(names, 400);
   return out;

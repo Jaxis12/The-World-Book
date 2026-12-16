@@ -202,6 +202,8 @@ never rename a slug.
 - The DM combat tracker is a future idea: don't build it unless asked.
 - Players, Spells, the library and Story need a code: `gate()` in `players.js`. Creatures stay open to everyone.
 - `story.js` (the page) and `storydata.js` (who sees what, tested by `tests/test_story.mjs`) are the rough story notebook; `library.js` is the Grand Magic Library: `SCHOOLS` holds each shelf's symbol, text and (for shelves that aren't schools) the rule for what goes on it; `cover()` and the `lv` classes in `app.css` hold the decoration per level. `spells.js` `finder()` is the search on both pages, and `spellfacts.js` works out what it searches by (tested by `tests/test_spells.mjs`; a pack spell can set `aim` to say who it hits).
+- Old Arcana (`oldArcana()` in `library.js`) reads `docs/data/oldspells.json`: 2014 versions from SRD 5.1, made by `build_oldspells.py <5e-database clone>` from
+  `old-spells.txt` (one line a spell that changed, with what's different in our own words). Don't edit the JSON by hand. Packs can add more in `old`. They're kept apart from `R.spells`, so they can't be picked for a character.
 - Spells (`docs/js/spells.js`) lists every spell the rules know, with filters and a page each (`#/spells/<name>`); signed in, shared pack spells too.
 - Players is the character builder, levels 1 to 20. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
   and mini page, `players.js` storage, `packs.js` private content packs (it cleans every pack and tries its classes before use). Added classes, subclasses and

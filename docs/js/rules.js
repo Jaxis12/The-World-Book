@@ -70,6 +70,7 @@ export class Rules {
     this.data = data;
     for (const k of ['classes', 'subclasses', 'backgrounds', 'species', 'feats']) this[k] = join(k);
     this.spells = [...spells, ...packs.flatMap(p => (p.spells || []).map(s => ({ ...s, mine: true })))];
+    this.old = packs.flatMap(p => p.old || []);      // older versions of spells, only for reading in the library
     // an added class can use spells that are already here
     const lists = packs.flatMap(p => Object.entries(p.lists || {}).map(([c, names]) => [c, new Set(names)]));
     if (lists.length) this.spells = this.spells.map(s => { const more = lists.filter(([c, n]) => n.has(s.n) && !s.c.includes(c)).map(([c]) => c); return more.length ? { ...s, c: [...s.c, ...new Set(more)] } : s; });

@@ -42,6 +42,25 @@ def clean(t):
     return re.sub(r'\n{3,}', '\n\n', t).strip()
 
 
+# These lost table rows, words or whole sentences in the first source, so their text comes from Open5e's copy of the same SRD.
+DAMAGED = ['Augury', 'Confusion', 'Contact Other Plane', 'Control Water', 'Control Weather', 'Creation', 'Dancing Lights', 'Disguise Self', 'Divine Word',
+           'Flame Strike', 'Globe of Invulnerability', 'Grease', 'Magnificent Mansion', 'Prismatic Spray', 'Prismatic Wall', 'Raise Dead', 'Reincarnate',
+           'Reverse Gravity', 'Scrying', 'Telekinesis', 'Teleport', 'Wall of Stone']
+CUT_OFF = {'Telekinesis': (' such as manipulating a simple tool,', ' opening a door or a container, stowing or retrieving an item from an open container, or pouring the contents from a vial.')}
+
+
+def lines(t):
+    """Tables that were squashed onto one line, given their rows back."""
+    out = []
+    for p in t.replace('**_', '***').replace('_**', '***').split('\n'):
+        if '|---' in p.replace(' ', '') and p.count('|') > 8:
+            p = re.sub(r'\s*Table: ([^|]+?)\s*(?=\|)', r'\n\n**\1**\n\n', p)
+            p = re.sub(r'\|\s+\|', '|\n|', p)
+            p = re.sub(r'\|[ ]+(?=[A-Z][^|]*$)', '|\n\n', p, flags=re.M) if not p.rstrip().endswith('|') else p
+        out.append(p)
+    return '\n'.join(out)
+
+
 def norm(s):
     return re.sub(r'[^a-z]', '', s.lower())
 
@@ -58,7 +77,7 @@ class Build:
 
     # ---------------------------------------------------------------- spells
     def spells(self):
-        out = []
+        out, good = [], {norm(x['fields']['name']): x['fields'] for x in load(self.o / SRD / 'Spell.json')}
         for s in self.srd('Spells'):
             # a few entries have their components stuck on the end of the range
             reach, _, parts = s['range'].partition(' Component: ')
@@ -67,6 +86,16 @@ class Build:
                      t=s['casting_time'], r=reach, comp=parts or ', '.join(s['components']), mat=clean(s.get('material')),
                      d=lasts, conc=s.get('concentration') or s['duration'].startswith('Conc') or None, rit=s.get('ritual') or None,
                      atk=1 if s.get('attack_type') else None, desc=clean(s['description']), up=clean(s.get('higher_level')))
+            if d['n'] in DAMAGED:
+                d['desc'] = clean(lines(good[norm(d['n'])]['desc']))
+                if d['n'] in CUT_OFF:
+                    last, rest = CUT_OFF[d['n']]
+                    assert d['desc'].endswith(last), d['n']
+                    d['desc'] += rest
+            d['mat'] = re.sub(r'^\((?=[^)]*$)', '', d['mat']).replace('such as, ', 'such as ')
+            body, higher, rest = d['desc'].partition('Using a Higher-Level Spell Slot.')      # stuck on the end of the text in a few
+            if higher and not d['up']:
+                d['desc'], d['up'] = body.strip(), rest.strip()
             out.append({k: v for k, v in d.items() if v not in (None, '')})
         self.spell_by_norm = {norm(s['n']): s['n'] for s in out}
         return out

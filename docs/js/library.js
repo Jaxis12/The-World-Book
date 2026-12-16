@@ -4,7 +4,7 @@
 import { esc } from './statblock.js';
 import { spellText, shortTime } from './builder.js';
 import { bookRules, gate } from './players.js';
-import { slug, marks, casters, finder } from './spells.js';
+import { slug, marks, casters, finder, oldSpells, spellLink } from './spells.js';
 import { KINDS } from './spellfacts.js';
 
 // Each symbol is drawn for this site, inside a circle of 26 around 50,50.
@@ -40,7 +40,11 @@ const SCHOOLS = {
 };
 const NUM = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth'], ROMAN = ['✦', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 const title = l => (l ? `${NUM[l]} Level` : 'Cantrips');
-const emblem = school => `<svg class="sigil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38.5"/>${SCHOOLS[school].mark}</svg>`;
+// A snake eating its tail around an old rune, for the book of older versions.
+const OLD = '<path d="M57 26.500a24.5 24.5 0 1 1-17 1"/><path d="M57 26.500c-5-5-12-5-16-1 3 5 9 7 16 1z"/><circle class="full" cx="48" cy="24.8" r="1.3"/><path d="M50 38v25M42 44l8 7 8-7M43 63h14"/>';
+const emblem = school => `<svg class="sigil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38.5"/>${school === 'Old' ? OLD : SCHOOLS[school].mark}</svg>`;
+// Worn gold, scratches, a torn corner, a strap and a cobweb, for the cover of Old Arcana.
+const wear = `<svg class="gold" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true"><path stroke-dasharray="60 5 22 9 90 4 12 14" d="M18 18h264v384H18z"/><path stroke-dasharray="34 8 70 6 9 11" d="M26 26h248v368H26z"/><g class="scratch"><path d="M40 300l38-22M52 318l60-41M210 60l34 26M222 52l44 37M60 372l22-9M238 330l26 34M120 392l44-5M34 120l9 46"/></g><g class="web"><path d="M286 14l-70 4M286 14l-58 34M286 14l-32 58M286 14l-4 70M240 16c4 10 4 14-4 22 10 2 14 6 14 16 10-4 16-2 22 6 4-6 8-8 12-7M262 15c2 5 2 8-2 12 6 1 8 4 8 9 6-2 9-1 12 3 2-3 4-4 6-4"/></g><path class="torn" d="M0 420v-44l9 5 4 11 12 3 5 10 13 2 7 13z"/><path class="strap" d="M300 218h-70l-11 13 11 13h70z"/><circle class="full" cx="240" cy="231" r="4.5"/></svg>`;
 const gem = (x, y, r) => `<g class="gem"><polygon points="${x},${y - r} ${x + r * 0.8},${y} ${x},${y + r} ${x - r * 0.8},${y}"/><path d="M${x - r * 0.8} ${y}h${r * 1.6}M${x} ${y - r}l${-r * 0.3} ${r}l${r * 0.3} ${r}"/></g>`;
 
 /** The gold work on a cover. Every level keeps what the one before had and adds something. */
@@ -67,7 +71,9 @@ export async function libraryRoute([book, at], params, site) {
   if (gate(site, 'Grand Magic Library')) return;
   let R;
   try { R = await bookRules(() => { view.innerHTML = '<p class="loading">Lighting the lamps…</p>'; }); } catch (e) { view.innerHTML = `<p class="error">Could not load the spells: ${esc(e.message)}</p>`; return; }
+  const old = await oldSpells(R);
   if (location.hash !== here) return;
+  if (book === 'old-arcana' && old.length) return oldArcana(R, old, at, site);
   const on = (s, l) => R.spells.filter(x => x.l === l && (KINDS[s] ? KINDS[s](x) : x.s === s)).sort((a, b) => a.n.localeCompare(b.n));
   const [, word, digit] = /^([a-z]+)-(\d)$/.exec(book || '') || [], school = Object.keys(SCHOOLS).find(s => s.toLowerCase() === word), level = Number(digit), spells = school ? on(school, level) : [];
   if (!spells.length) {
@@ -77,30 +83,58 @@ export async function libraryRoute([book, at], params, site) {
     view.innerHTML = `<section class="page library"><h1>The Grand Magic Library</h1><p class="lede small">Every spell we have, as books. The stronger the magic, the finer the book.</p><div class="spell-page"></div>
       <div class="stacks"><h2>The eight schools</h2><p class="small">Every spell belongs to one of these, whoever casts it.</p><div class="bookcase">${stand(false)}</div>
       <h2>Magic from elsewhere</h2><p class="small">Gods, the wild, bargains, songs and stranger things. These are extra copies: each spell is also on its school’s shelf above.</p><div class="bookcase">${stand(true)}</div>
+      ${old.length ? `<h2>The dusty case</h2><div class="bookcase old-case sc-old"><a class="old-tome" href="#/library/old-arcana" aria-label="Old Arcana, ${old.length} older spells">${wear}${emblem('Old')}<strong>Old Arcana</strong></a><div class="shelf-note"><p>Magic changes. This book keeps ${old.length} spells the way they used to work, each beside the version we play with now.</p><p><em>Handy if someone learned the old rules, or an old book says something different.</em></p><p><a class="btn" href="#/library/old-arcana">Open Old Arcana</a></p></div></div>` : ''}
       </div></section>`;
     const root = view.firstElementChild, stacks = root.querySelector('.stacks');
-    finder(R, R.spells.slice().sort((a, b) => a.n.localeCompare(b.n)), params, root.querySelector('.spell-page'), '#/library', { idle: on => { stacks.hidden = !on; }, more: s => `<a href="#/library/${s.s.toLowerCase()}-${s.l}/${slug(s.n)}">Read it in its book</a>` });
+    finder(R, R.spells.slice().sort((a, b) => a.n.localeCompare(b.n)), params, root.querySelector('.spell-page'), '#/library', { old, idle: on => { stacks.hidden = !on; }, more: s => `<a href="#/library/${s.s.toLowerCase()}-${s.l}/${slug(s.n)}">Read it in its book</a>` });
     return;
   }
   setTitle(`${school}, ${title(level)}`);
-  const wide = matchMedia('(min-width: 860px)'), PER = 11, lists = Math.ceil(spells.length / PER), first = 1 + lists, pages = [
+  const PER = 11, lists = Math.ceil(spells.length / PER), first = 1 + lists, pages = [
     `<div class="bk-title">${emblem(school)}<h2>${school}</h2><p>${title(level)}</p><p class="hint">${SCHOOLS[school].say}</p></div>`,
     ...Array.from({ length: lists }, (_, c) => `<h2>Contents${c ? ', continued' : ''}</h2><ol class="bk-toc">${spells.slice(c * PER, (c + 1) * PER).map((s, i) => { const to = first + c * PER + i; return `<li><button class="linklike" data-p="${to}"><span>${esc(s.n)}</span><i></i><span>${to + 1}</span></button><small>${esc(shortTime(s.t))} · ${esc(s.r || '')}</small></li>`; }).join('')}</ol>`),
     ...spells.map(s => `<h2>${esc(s.n)}</h2><p>${marks(s)}</p><div class="bk-text">${spellText(s)}</div>${casters(R, s)}`)];
   const found = spells.findIndex(s => slug(s.n) === at);
-  let p = found >= 0 ? found + first : 0, open = found >= 0;
-  view.innerHTML = `<section class="page library sc-${school.toLowerCase()}"><nav class="crumbs"><a href="#/library">Grand Magic Library</a> › ${school}, ${title(level)}</nav><div class="bk-stage"></div>
+  readBook(site, { pages, start: found >= 0 ? found + first : -1, look: `sc-${school.toLowerCase()}`, level, crumb: `${school}, ${title(level)}`, sign: emblem(school),
+    front: `${cover(level)}${emblem(school)}<strong>${school}</strong><em>${title(level)}</em><small>${spells.length} ${spells.length === 1 ? 'spell' : 'spells'} · open the book</small>`,
+    address: (p, two) => { const s = spells[p - first] || (two && spells[p + 1 - first]); return `#/library/${book}${s ? `/${slug(s.n)}` : ''}`; } });
+}
+
+// The old book: each spell's older version on the left page, and what's different now with today's version on the right.
+function oldArcana(R, old, at, site) {
+  site.setTitle('Old Arcana');
+  const lists = []; for (let l = 0; l <= 9; l++) { const of = old.filter(o => o.l === l); for (let i = 0; i < of.length; i += 15) lists.push({ l, more: i > 0, of: of.slice(i, i + 15) }); }
+  const front = 2 + lists.length, first = front + (front % 2), pageOf = o => first + old.indexOf(o) * 2;
+  const pages = [
+    `<div class="bk-title">${emblem('Old')}<h2>Old Arcana</h2><p>Spells as they once were</p><p class="hint">${old.length} spells from older books, before their rules were changed.</p></div>`,
+    `<h2>How to read this book</h2><div class="bk-text"><p></p><p>The left page has a spell the way it used to work. The right page says what’s different now, followed by the spell as we play it today.</p><p>Use today’s version at the table unless your DM says otherwise. The character builder and every other book in the library already do.</p><p>A star in the contents marks a spell that changed enough to play differently.</p></div>`,
+    ...lists.map(x => `<h2>${x.l ? `Level ${x.l}` : 'Cantrips'}${x.more ? ', continued' : ''}</h2><ol class="bk-toc tight">${x.of.map(o => `<li><button class="linklike" data-p="${pageOf(o)}"><span>${o.big ? '<b title="Big change">★</b> ' : ''}${esc(o.n)}</span><i></i><span>${pageOf(o) + 1}</span></button></li>`).join('')}</ol>`),
+    ...(front % 2 ? [`<div class="bk-title">${emblem('Old')}</div>`] : []),
+    ...old.flatMap(o => { const s = R.spell.get(o.now || o.n); return [
+      `<p class="era">Then · ${esc(o.book || 'older rules')}</p><h2>${esc(o.n)}</h2><p>${marks(o)}</p><div class="bk-text">${spellText({ ...o, book: '' })}</div>${casters(R, o)}`,
+      `<p class="era">Now${s.book ? ` · ${esc(s.book)}` : ''}</p><h2>${esc(s.n)}</h2><div class="differs"><b>What’s different</b> ${esc(o.ch)}</div><p>${marks(s)}</p><div class="bk-text">${spellText({ ...s, book: '' })}</div>${casters(R, s)}<p class="no-print"><a href="${spellLink(s.n)}">Open today’s version</a></p>`]; })];
+  const found = old.findIndex(o => slug(o.n) === at || slug(o.now || '') === at);
+  readBook(site, { pages, start: found >= 0 ? first + found * 2 : -1, look: 'sc-old', level: 'old', crumb: 'Old Arcana', sign: emblem('Old'),
+    front: `${wear}${emblem('Old')}<strong>Old Arcana</strong><em>Spells as they once were</em><small>${old.length} spells · open the book</small>`,
+    address: p => { const o = p >= first && old[Math.floor((p - first) / 2)]; return `#/library/old-arcana${o ? `/${slug(o.n)}` : ''}`; } });
+}
+
+/** A book you can page through. start: the page to open at, or -1 for the cover. address(page, two pages showing) is its link. */
+function readBook({ view }, { pages, start, look, level, crumb, sign, front, address }) {
+  const wide = matchMedia('(min-width: 860px)');
+  let p = Math.max(0, start), open = start >= 0;
+  view.innerHTML = `<section class="page library ${look}"><nav class="crumbs"><a href="#/library">Grand Magic Library</a> › ${crumb}</nav><div class="bk-stage"></div>
     <nav class="pager bk-nav"><button class="btn" data-turn="-1">‹ Back a page</button><span role="status"></span><button class="btn" data-turn="1">Turn the page ›</button></nav></section>`;
   const root = view.firstElementChild, stage = root.querySelector('.bk-stage'), nav = root.querySelector('.bk-nav');
   const draw = (dir = 0) => {
     const two = wide.matches, step = two ? 2 : 1; nav.hidden = !open;
-    if (!open) { stage.innerHTML = `<button class="bk-cover lv${level}" data-opens>${cover(level)}${emblem(school)}<strong>${school}</strong><em>${title(level)}</em><small>${spells.length} ${spells.length === 1 ? 'spell' : 'spells'} · open the book</small></button>`; return; }
+    if (!open) { stage.innerHTML = `<button class="bk-cover lv${level}" data-opens>${front}</button>`; return; }
     p = Math.max(0, Math.min(pages.length - 1, p)); if (two) p -= p % 2;
-    stage.innerHTML = `<div class="bk lv${level} ${dir > 0 ? 'fwd' : dir < 0 ? 'rev' : ''}">${[p, p + 1].slice(0, step).map(i => `<article class="bk-page">${pages[i] || `<div class="bk-title">${emblem(school)}</div>`}${pages[i] ? `<footer>${i + 1}</footer>` : ''}</article>`).join('')}</div>`;
+    stage.innerHTML = `<div class="bk lv${level} ${dir > 0 ? 'fwd' : dir < 0 ? 'rev' : ''}">${[p, p + 1].slice(0, step).map(i => `<article class="bk-page">${pages[i] || `<div class="bk-title">${sign}</div>`}${pages[i] ? `<footer>${i + 1}</footer>` : ''}</article>`).join('')}</div>`;
     nav.querySelector('[data-turn="-1"]').textContent = p ? '‹ Back a page' : '‹ Close the book';
     nav.querySelector('[data-turn="1"]').disabled = p + step >= pages.length;
     nav.querySelector('span').textContent = `${two && pages[p + 1] ? `Pages ${p + 1} and ${p + 2}` : `Page ${p + 1}`} of ${pages.length}`;
-    const s = spells[p - first] || (two && spells[p + 1 - first]); history.replaceState(null, '', `#/library/${book}${s ? `/${slug(s.n)}` : ''}`);
+    history.replaceState(null, '', address(p, two));
   };
   const turn = d => { const step = wide.matches ? 2 : 1; if (!open) { if (d > 0) { open = true; draw(1); } return; } if (p + d * step < 0) { open = false; return draw(); } if (p + d * step >= pages.length) return; p += d * step; draw(d); };
   root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('opens' in b.dataset) { open = true; draw(1); } if (b.dataset.turn) turn(Number(b.dataset.turn)); if (b.dataset.p) { const to = Number(b.dataset.p), d = to - p; p = to; draw(d); stage.scrollIntoView({ block: 'start' }); } });
