@@ -1,7 +1,7 @@
 // Characters saved online. A player signs in with the code their DM gave them, the DM with the master code.
 // Everything is written to this browser first and sent a moment later, so a bad connection never loses work.
 // The other half is cloud/worker.js.
-const LIVE = ''; // the Worker's address; empty turns all of this off
+const LIVE = 'https://world-book.worldbook-dnd.workers.dev'; // the Worker's address; empty turns all of this off
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const KEY = 'worldbook.online.v1';
 const URL_ = (local && localStorage.getItem('worldbook.cloudurl')) || LIVE;

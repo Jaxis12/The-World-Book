@@ -102,9 +102,12 @@ code and every mini follows.
     their notices. Text from the official books, or wikis that repeat it, stays off the site.
   - Anything else goes in a **private content pack**: a file loaded on the Players > My content page and kept in
     that browser. The owner's starter pack is in `personal/`, which is never committed.
-  - **Character codes**: the bottom of each sheet has a code (and a QR code on the printout) that holds the whole
-    character, so it opens on any device with no server or accounts. A changed character has a new code. The owner
-    chose this over an online database with player codes and a master code; that stays possible later.
+  - **Player codes**: the owner (the DM) gives each player a code. Typing it on the Players page shows that player's
+    characters on any device, and everything they change saves online by itself. The DM's master code shows everyone's
+    characters, to open, change or print, and is where players and their codes are managed and backups are saved.
+    It runs on the owner's free Cloudflare account (`cloud/`). The master code is kept there and nowhere else.
+  - **Character codes** still work without signing in: the bottom of each sheet has a long code that holds the whole
+    character. Printed sheets have one fixed QR code that opens the Players page.
 - Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.
 - Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and
