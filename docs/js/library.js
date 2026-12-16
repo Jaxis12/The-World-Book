@@ -4,11 +4,11 @@
 import { esc } from './statblock.js';
 import { spellText, shortTime } from './builder.js';
 import { bookRules, gate } from './players.js';
-import { slug, marks, casters } from './spells.js';
+import { slug, marks, casters, finder } from './spells.js';
+import { KINDS } from './spellfacts.js';
 
 // Each symbol is drawn for this site, inside a circle of 26 around 50,50.
 const round = (n, r, skip = 1, turn = -90) => Array.from({ length: n }, (_, i) => { const a = ((i * skip * 360) / n + turn) * (Math.PI / 180); return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`; });
-const of = (s, who) => who.split(' ').some(c => s.c.includes(c));
 const SCHOOLS = {
   Abjuration: { say: 'Magic that protects: wards, barriers, and sending things back where they came from.',
     mark: '<path d="M50 25c7 5 14 7 21 7 0 20-6 35-21 43-15-8-21-23-21-43 7 0 14-2 21-7z"/><path d="M50 34c4 3 9 4.5 13 5-1 13-5 22-13 27-8-5-12-14-13-27 4-.5 9-2 13-5z"/><path d="M50 42v16M43 49h14"/>' },
@@ -28,19 +28,14 @@ const SCHOOLS = {
     mark: '<polygon points="50,22 76,67 24,67"/><rect x="38" y="43.5" width="24" height="23.5"/><circle cx="50" cy="55.2" r="8"/><path d="M50 22v-3M76 67l3 2M24 67l-3 2"/>' },
   // The second bookcase: magic that doesn't come from wizards. These spells sit on their school's shelf too.
   Divine: { say: 'Holy magic, granted by the gods: healing, blessings, smiting, and light that burns.', who: 'Cleric and paladin spells that no wizard, sorcerer or warlock learns, and the radiant ones they share.',
-    has: s => of(s, 'cleric paladin') && (!of(s, 'wizard sorcerer warlock') || /radiant/i.test(s.desc)),
     mark: `<circle cx="50" cy="50" r="11"/><circle class="full" cx="50" cy="50" r="4"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30} 50 50)" d="${i % 2 ? 'M50 35v-6' : 'M46.5 35L50 20l3.5 15'}"/>`).join('')}` },
   Primal: { say: 'The old magic of the wild: beasts, storms, roots and seasons.', who: 'Druid and ranger spells that clerics, paladins, wizards, sorcerers and warlocks don’t learn.',
-    has: s => of(s, 'druid ranger') && !of(s, 'wizard sorcerer warlock cleric paladin'),
     mark: '<path d="M50 76V40"/><path d="M50 52C36 52 29 44 29 31c13 0 21 8 21 21z"/><path d="M50 46c0-13 8-21 21-21 0 13-8 21-21 21z"/><path d="M50 65c-9 0-14-4-16-11 8-1 14 3 16 11zM50 65c9 0 14-4 16-11-8-1-14 3-16 11z"/><path d="M50 76c-4-2-9-1-12 1M50 76c4-2 9-1 12 1"/>' },
   Pact: { say: 'Magic bargained for with something old, strange, or both.', who: 'Warlock spells that few other classes learn.',
-    has: s => of(s, 'warlock') && !of(s, 'sorcerer cleric druid bard'),
     mark: '<path d="M33 45c-9-5-11-14-7-23 2 8 7 12 14 14M67 45c9-5 11-14 7-23-2 8-7 12-14 14"/><path d="M28 55c7-12 14-17 22-17s15 5 22 17c-7 12-14 17-22 17s-15-5-22-17z"/><path class="full" d="M50 42c5 8 5 18 0 26-5-8-5-18 0-26z"/>' },
   Bardic: { say: 'Magic made of words, music and nerve.', who: 'Bard spells that wizards, sorcerers and warlocks don’t learn, and the ones made of talk, song or laughter.',
-    has: s => of(s, 'bard') && (!of(s, 'wizard sorcerer warlock') || /^(Enthrall|Hideous Laughter|Irresistible Dance|Legend Lore|Magic Mouth|Mass Suggestion|Message|Shatter|Suggestion|Thunderclap)$/.test(s.n)),
     mark: '<path d="M38 66C24 54 25 38 33 25c2 6 1 10-1 14M62 66c14-12 13-28 5-41-2 6-1 10 1 14"/><path d="M34 34h32M38 66h24"/><path d="M42 34v32M47.3 34v32M52.7 34v32M58 34v32"/><path d="M42 66c0 5 3 9 8 9s8-4 8-9"/>' },
   Dunamancy: { say: 'Magic of time, gravity, and the things that nearly happened.', who: 'Spells of the Kryn Dynasty, from Wildemount.',
-    has: s => s.book === 'Wildemount',
     mark: '<path d="M38 27h24M38 73h24"/><path d="M41 27c0 12 4 16 9 23-5 7-9 11-9 23M59 27c0 12-4 16-9 23 5 7 9 11 9 23"/><path class="full" d="M44 73c1-6 4-8 6-11 2 3 5 5 6 11z"/><ellipse cx="50" cy="50" rx="27" ry="8" transform="rotate(-24 50 50)"/><circle class="full" cx="74.5" cy="39" r="3"/>' },
 };
 const NUM = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth'], ROMAN = ['✦', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -67,22 +62,25 @@ function cover(l) {
 }
 const spine = (school, l, n) => `<a class="spine lv${l}" href="#/library/${school.toLowerCase()}-${l}" aria-label="${school}, ${title(l)}, ${n} ${n === 1 ? 'spell' : 'spells'}" title="${title(l)}: ${n} ${n === 1 ? 'spell' : 'spells'}"><b>${ROMAN[l]}</b>${l >= 3 ? emblem(school) : ''}<span>${school}</span>${l >= 7 ? `<svg class="jewel" viewBox="0 0 20 20" aria-hidden="true">${gem(10, 10, 8)}</svg>` : ''}</a>`;
 
-export async function libraryRoute([book, at], site) {
+export async function libraryRoute([book, at], params, site) {
   const { view, setTitle } = site, here = location.hash;
   if (gate(site, 'Grand Magic Library')) return;
   let R;
   try { R = await bookRules(() => { view.innerHTML = '<p class="loading">Lighting the lamps…</p>'; }); } catch (e) { view.innerHTML = `<p class="error">Could not load the spells: ${esc(e.message)}</p>`; return; }
   if (location.hash !== here) return;
-  const on = (s, l) => R.spells.filter(x => x.l === l && (SCHOOLS[s].has ? SCHOOLS[s].has(x) : x.s === s)).sort((a, b) => a.n.localeCompare(b.n));
+  const on = (s, l) => R.spells.filter(x => x.l === l && (KINDS[s] ? KINDS[s](x) : x.s === s)).sort((a, b) => a.n.localeCompare(b.n));
   const [, word, digit] = /^([a-z]+)-(\d)$/.exec(book || '') || [], school = Object.keys(SCHOOLS).find(s => s.toLowerCase() === word), level = Number(digit), spells = school ? on(school, level) : [];
   if (!spells.length) {
     setTitle('Grand Magic Library');
-    const shelf = s => { const books = ROMAN.map((r, l) => { const n = on(s, l).length; return n ? spine(s, l, n) : ''; }).join(''), { has, say, who } = SCHOOLS[s]; return books && `<section class="sc-${s.toLowerCase()}"><h3 class="plaque">${emblem(s)}<span>${s}</span></h3><div class="shelf">${books}</div>${has ? `<p class="shelf-note">${say} <em>${who}</em></p>` : ''}</section>`; };
-    const stand = other => Object.keys(SCHOOLS).filter(s => !SCHOOLS[s].has !== other).map(shelf).join('');
-    view.innerHTML = `<section class="page library"><h1>The Grand Magic Library</h1><p class="lede small">Every spell we have, as books. The stronger the magic, the finer the book.</p>
-      <h2>The eight schools</h2><p class="small">Every spell belongs to one of these, whoever casts it.</p><div class="bookcase">${stand(false)}</div>
+    const shelf = s => { const books = ROMAN.map((r, l) => { const n = on(s, l).length; return n ? spine(s, l, n) : ''; }).join(''), { say, who } = SCHOOLS[s]; return books && `<section class="sc-${s.toLowerCase()}"><h3 class="plaque">${emblem(s)}<span>${s}</span></h3><div class="shelf">${books}</div>${who ? `<p class="shelf-note">${say} <em>${who}</em></p>` : ''}</section>`; };
+    const stand = other => Object.keys(SCHOOLS).filter(s => !KINDS[s] !== other).map(shelf).join('');
+    view.innerHTML = `<section class="page library"><h1>The Grand Magic Library</h1><p class="lede small">Every spell we have, as books. The stronger the magic, the finer the book.</p><div class="spell-page"></div>
+      <div class="stacks"><h2>The eight schools</h2><p class="small">Every spell belongs to one of these, whoever casts it.</p><div class="bookcase">${stand(false)}</div>
       <h2>Magic from elsewhere</h2><p class="small">Gods, the wild, bargains, songs and stranger things. These are extra copies: each spell is also on its school’s shelf above.</p><div class="bookcase">${stand(true)}</div>
-      <p><a href="#/spells">Looking for one spell? Search the list</a></p></section>`; return;
+      </div></section>`;
+    const root = view.firstElementChild, stacks = root.querySelector('.stacks');
+    finder(R, R.spells.slice().sort((a, b) => a.n.localeCompare(b.n)), params, root.querySelector('.spell-page'), '#/library', { idle: on => { stacks.hidden = !on; }, more: s => `<a href="#/library/${s.s.toLowerCase()}-${s.l}/${slug(s.n)}">Read it in its book</a>` });
+    return;
   }
   setTitle(`${school}, ${title(level)}`);
   const wide = matchMedia('(min-width: 860px)'), PER = 11, lists = Math.ceil(spells.length / PER), first = 1 + lists, pages = [

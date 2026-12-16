@@ -59,7 +59,7 @@ async function route() {
   if (a === 'settings') return settingsView();
   if (a === 'players') return playersRoute(parts.slice(1), { view, setTitle, thumb, DB });
   if (a === 'spells') return spellsRoute(parts.slice(1), params, { view, setTitle });
-  if (a === 'library') return libraryRoute(parts.slice(1), { view, setTitle });
+  if (a === 'library') return libraryRoute(parts.slice(1), params, { view, setTitle });
   if (a === 'story') return storyRoute({ view, setTitle, DB });
   if (a === 'credits') return creditsView();
   notFound();

@@ -338,6 +338,9 @@ label.tick { display: inline-flex; flex-direction: row; align-items: center; gap
 .codes summary { font-weight: 600; cursor: pointer; } .codes form { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: end; padding: .6rem 0; border-top: 1px solid #d9c49a; } .codes input { width: 11rem; }
 .pc-group { margin: 1.4rem 0 .5rem; }
 
+.finder .more { flex: 1 1 100%; } .finder .more summary { width: fit-content; padding: .35rem 0; cursor: pointer; font-weight: 600; color: var(--accent); } .finder .more summary span { color: var(--ink-2); font-weight: 400; }
+.finder .more > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: .6rem .8rem; padding: .8rem; margin-top: .3rem; background: #fffaf0; border: 1px solid var(--line); border-radius: var(--radius); } .finder .more label span { display: block; margin-bottom: .15rem; font-size: .85rem; color: var(--ink-2); } .finder .more select { width: 100%; }
+@media (max-width: 480px) { .finder .filters > select { flex: 1 1 8.5rem; min-width: 0; } .finder .filters input[type=search] { flex-basis: 100%; } .finder .more > div { grid-template-columns: 1fr 1fr; padding: .6rem; } }
 /* ---------------------------------------------------------------- the Grand Magic Library */
 .nav a[hidden] { display: none; }
 /* a colour for each school: --bk the cloth, --bk2 its light side, --bk3 its dark side */

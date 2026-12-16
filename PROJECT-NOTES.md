@@ -121,6 +121,10 @@ code and every mini follows.
   Dunamancy), because the owner wanted every kind of magic, not only the classic schools. Those are extra copies, picked by class
   list, so every spell is still on its school's shelf. Symbols are drawn for this site. Each level's cover, spine and page edges
   keep the last level's decoration and add to it (level 9 glows).
+- **Spell search**: one search for both the Spells page and the library, because the owner wanted to search "by stuff like normal".
+  Typing works on names and on what a spell is ("holy fire", "level 3 wizard"), and there are filters for range, who it hits (one,
+  several, an area and its shape), attack or save, condition, effect, casting time, length, Concentration and components.
+  It's worked out from each spell's text in `docs/js/spellfacts.js`; who a spell hits was read through by hand for all of them.
 - **Story notebook** (rough version, waiting for the owner's verdict): `#/story`, only for the DM. Bubbles inside bubbles, tied with
   strings. Each bubble is for the DM only, everyone, or chosen players, and has text for players, DM notes and a stat block link. A shared
   bubble inside a hidden one shows up further out, without giving the hidden one away. Strings are hidden until shared. It's kept in the DM's browser for now: saving
