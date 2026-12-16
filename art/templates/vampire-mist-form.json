@@ -1,0 +1,85 @@
+{
+ "slug": "vampire-mist-form",
+ "name": "Vampire, Mist Form",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\vampire-mist-form_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 17,
+ "h": 32,
+ "front": [
+  "......OOO........",
+  ".....OLLLOO......",
+  "....OLLLLLLO.....",
+  "...OLLLLLLLO.....",
+  "...OLLLDDLLO.....",
+  "...OLLLLDLLO.....",
+  "....OLLDDLLO.....",
+  "....OMMLLMO......",
+  "....OMMMMMO......",
+  ".....OLLLMO......",
+  ".....OMMLLO......",
+  ".....OLLLLO......",
+  "......OLLLO......",
+  ".....OLLMO.......",
+  "....OLLLLO.......",
+  "....OLLLLO.......",
+  "....OLLLMO.......",
+  ".....OLLLLO......",
+  ".....OMMLLLO.....",
+  ".....OMMLLLO.....",
+  "......OLLLLO.....",
+  ".....OLLMMO......",
+  "....OLLLMMO......",
+  ".....OLLMMO......",
+  "....OMLLLLMO.....",
+  "...OMMMLLLLOO..O.",
+  "..OMMMLLLLLMLOOMO",
+  ".OMLLLLLLLLLLLMMO",
+  "OLLLLLLLLLLLLLMMO",
+  "OMMLLMLLLLLMLMOO.",
+  ".OOMMMMMMMMMMO...",
+  "...OOOOOOOOOO...."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 4 px of tiny detached specks",
+   "fitted to 17x32 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 78x141)"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 17,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 80,
+   "L": 125,
+   "M": 53,
+   "D": 5
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\vampire-mist-form.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #89066B everywhere; ignored 1438 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 26.556,
+   "phase": [
+    279,
+    142
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    17,
+    30
+   ]
+  }
+ }
+}

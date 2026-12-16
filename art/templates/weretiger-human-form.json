@@ -1,0 +1,87 @@
+{
+ "slug": "weretiger-human-form",
+ "name": "Weretiger, Human Form",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\weretiger-human-form_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 22,
+ "h": 33,
+ "front": [
+  "........OO.O..........",
+  "......OOMMOO..........",
+  "......OMLMLO..........",
+  ".....OMMLLLO..........",
+  "...OODMMLLLMO.........",
+  "..ODDDMMLLLMDO........",
+  "...ODLLMMMMDLO........",
+  "...OMMMLLMDLMMO.......",
+  "..OMMMMMMLLMMMMO......",
+  ".OMMMMMMMMMMMMMMO.....",
+  "OMMMMMMMMMMMMMMMO..O..",
+  "OLLMMMMMMMMMMMMO...O..",
+  "ODLLMMMMMMMMMMLO...O..",
+  "ODDMLLMMMMMMMMDO..OO..",
+  "ODDDDLLMMMMMMLDO..OO..",
+  ".OMODDLLLMMLLMDO...OO.",
+  "OMO.ODDDLLLLLDDMO...O.",
+  "ODO.ODDDDDLLDDDOOO..O.",
+  "ODO.OMMDDDLDDMMDOO..OO",
+  ".OOOMMMMMLDDDMMDDO..O.",
+  ".O.OMMMMDDDDDDDMODOOO.",
+  ".OODMMDDDLLLMMDO.ODDO.",
+  "OMDODDDMMLLLMMO...OO..",
+  "OOO.ODDMMMLLMDOOOODO..",
+  "....ODDDLMLODO...OO...",
+  "....ODDOOOO.ODO.......",
+  "....ODO.....ODO.......",
+  "....ODO.....OO........",
+  ".....O......OO........",
+  ".....O......OOO.......",
+  ".....O........OO......",
+  "....OO................",
+  "....O................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 3 px of tiny detached specks",
+   "bridged 2 corner-only joint(s) with outline",
+   "fitted to 22x33 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 67x99)"
+  ],
+  "outline": "recognised built-in outline (67% of the edge was dark)",
+  "tones": 3,
+  "w": 22,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 128,
+   "L": 53,
+   "M": 134,
+   "D": 79
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\weretiger-human-form.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #BC0166 everywhere; removed a 27216 px cast shadow in darker #BC0166",
+   "cell_px": 23.045,
+   "phase": [
+    291,
+    150
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    22,
+    33
+   ]
+  }
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "slug": "draft-horse",
+ "name": "Draft Horse",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\draft-horse_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 53,
+ "front": [
+  "......O.........................................................",
+  ".....OO.OO......................................................",
+  ".....OMODO......................................................",
+  ".....ODODDOOOOOOOO..............................................",
+  ".....OOOMDMODOOOOOOOO...........................................",
+  "....OOOOMDDDODOOOOOODOO.........................................",
+  "....OOODMMDDOOOOOOOOOOOO........................................",
+  "...OOOOMDMDMDOOOOOOOOOODOO......................................",
+  "...OOMMMMDDMDOOOOOOOOOOOOOO.....................................",
+  "...OOMOOMDDDODOOOOOOOOOOOODO....................................",
+  "...OLMMMMDDMDDOOOOOOOOOOODOO....................................",
+  "...OLMMMDMDMDDDODOOOOOOODODOO...................................",
+  "..OLMMMDMMDMDDDODOOOOOOODOOOO...................................",
+  "..OLMMDDMMDDDDDDDDOOOOODOOOOOO..................................",
+  ".OLMMMDMMMOODDMMDDOOOOOOOOOOODO.................................",
+  ".OLMDDMMOO..OMMMDMODOOODOOOOODDO.......O........................",
+  "OLLDDDOO....ODDMMMDDODODDODOODDDOO...OOO..OOOOOO................",
+  "OLOODO.......OMMMMDMOMODDODOODDDDDOOODDDOOMMMMMMOOO....OOO......",
+  ".OLLO........OMMMMMDOMDDDDDOODDDDDDDDDDDDDMMMMMMMMMOOOOODDOOO...",
+  ".OOO..........OMMMMMMMDMDDMDODDDDDDDDDDDDDMMMMMMMMMMMMDODODODO..",
+  "..............OMMMMMMMMMMOMDDDDDDDDDDDDDDDMMMMMMMMMMMMMOOOODOO..",
+  "..............OMMDMMMMMMMOMDDODDDDDDDDDDDDMMDMMMMMMMMMMDOOOOOOO.",
+  "...............ODDMMMMMMMDDDDDDDDDDDDDDDDDMMDDMMMMMMMMMDOOOOOOO.",
+  "...............ODMMMMMMDDDDDMDDDDDDDDDDDDDMMDMMMMMMMMMMDODOOOODO",
+  "..............ODDMDMMMDDDDMMMMDDDDDDDDDDDDMMDMMMMMMMMMMO.OOOOODO",
+  "..............OMDMMMDDDDMMMMMMDDDDDDDDDDDDMMDMMMMMMMMMMO.OOOOODO",
+  "..............OMMMMDDDMMMMMMMMMDDDDDDDDDDDMMMMMMMMMMMMMO.OOODOOO",
+  ".............ODDDDDDDMMMMMMMMMMMMDDMDDDMMMMMDMMMMMMMMMMO.OOOOOOO",
+  ".............ODDDDDDMMMMMMMMMDMMMDDMMMMMMMMMDMMMMMMMMMO..OOOOOOO",
+  "..............ODMDDMMMMMMMMMMDMMMDMMMMMMMMMDDDMMMMMMMMO..OOOOOOO",
+  "...............ODDDDMMDMDMMMDDMMMDMMMMMMMDDDDMMMMMMMMMO..OOOOOOO",
+  "...............ODDDDDDMMMDDDDDDMMDMMMDDDDDDDDMMMMMMMMO...OOOOOOO",
+  "................ODDDDDMMMMMDDDDDDDDDDDDDDDDDDDMMMMMMDO...OOOOOOO",
+  "................ODDDDDMMMMMDDDDDDDDDDDDDDDDDDDMMMMMMO....OOOOOOO",
+  "................ODDDDDMMMMMDDDDDDDDDDDDOOOODDDMMMMMO.....ODOOODO",
+  "................ODDDDDMMMMMDOOOOOOOOOOO....ODDMMMMMO.....ODDOOOO",
+  "................ODDDDDMMMMMO....O..........ODDDMMMMDO....OODOOOO",
+  "................OMDDDOMMMMO.................ODDMMMMDO....OODOOOO",
+  "................OMDDO.ODDMO..................OODMMMDDO...OODOOOO",
+  ".................OMDO.ODDDO....................OMMMMDDO..OODDOOO",
+  "................ODDDO.ODDDO.....................ODMMDDO..OODDOOO",
+  "................ODDDO.ODDO......................ODMMDDO..OODDDOO",
+  ".................ODO...ODO......................OMMDDO...OOODODO",
+  ".................ODO...ODO......................OMMDDO...OOOOODO",
+  ".................ODO...ODO.....................OMMODDO...OOOOOO.",
+  ".................ODO...ODO.....................OMO.ODO...OOOOODO",
+  ".................OMO...ODLO....................OLLODDDO....OOOO.",
+  "................OLLLO..OLLO....................OLLLLLLO....OO.O.",
+  "................OLLLO.OLLLO...................OLLLLLLLLO...O....",
+  "...............OLLLLLOLLLLO..................OLLLLLLLLLO........",
+  "..............OOOLLLOOOOLLO.................OOLLLLOOLLLO........",
+  ".............OOOOOLLOOOOLO.................OOOOLLLOOOLO.........",
+  ".............OOOOOOOOOOOOO................OOOOOOOOOOOO.........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "294 near-black detail px use the outline colour",
+   "fitted to 64x53 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 90x75)"
+  ],
+  "outline": "recognised built-in outline (91% of the edge was dark)",
+  "tones": 3,
+  "w": 64,
+  "h": 53,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 608,
+   "L": 76,
+   "M": 465,
+   "D": 496
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\draft-horse.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #A20A62 everywhere",
+   "cell_px": 10.797,
+   "phase": [
+    166,
+    224
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    53
+   ]
+  }
+ }
+}

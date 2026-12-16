@@ -1,0 +1,79 @@
+{
+ "slug": "erinyes",
+ "name": "Erinyes",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\erinyes_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 29,
+ "h": 24,
+ "front": [
+  "O............................",
+  "OOO.......................OO.",
+  ".ODOO...................OODDO",
+  ".ODDOOO...............OOOOOOO",
+  ".ODOOOOOO.......O....OOODODOO",
+  "ODDODOOODO...OOOO...OOODOOO..",
+  ".OODOOOOOO...OLO...OOOOOOODO.",
+  "...ODOOOOOO..OMMO.ODOOOOODO..",
+  "....ODDDOOOOOMDMLODOOOOOOOOO.",
+  "....ODOOOOOODMDMDDOOOOODO....",
+  ".....OODDDDOOLOLODOOODDO.....",
+  ".......OODODOOLDMOODDDOO.....",
+  ".......O.OODMODOMLDOOO.......",
+  "...........OMODOOMO..........",
+  "..........ODLLDDLMO..........",
+  "........OOOMDLDDLDO..........",
+  ".........OMMLDDDLMO..........",
+  ".........OMMDMDDDMO..........",
+  "........OMMMDMDMDMO..........",
+  ".......OMMMDOMMMODMO.........",
+  ".......OMMMMDMOMDMMO.........",
+  "......OOOOOMOO.OOOMO.........",
+  ".....OO....O....OOO..........",
+  "...........O....OO..........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 15 px of tiny detached specks",
+   "82 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 29x24 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 158x127)"
+  ],
+  "outline": "recognised built-in outline (90% of the edge was dark)",
+  "tones": 3,
+  "w": 29,
+  "h": 24,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 187,
+   "L": 13,
+   "M": 43,
+   "D": 67
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\erinyes.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B5005C everywhere; removed a 10033 px cast shadow in darker #B5005C; ignored 494 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 25.406,
+   "phase": [
+    111,
+    168
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    25
+   ]
+  }
+ }
+}

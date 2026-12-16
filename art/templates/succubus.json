@@ -1,0 +1,83 @@
+{
+ "slug": "succubus",
+ "name": "Succubus",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\succubus_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 25,
+ "h": 29,
+ "front": [
+  "......OO.........OO......",
+  "...OOODO..O...O..ODOOO...",
+  "..ODDDDO..O...O..ODDDDO..",
+  ".ODDDODO..OOOOO..ODODDDO.",
+  ".ODDDDDO..ODDDO..ODDDDDO.",
+  "ODDDDDDDO..OLO..ODDDDDDDO",
+  "ODDDDDDDDO.OLO.ODDDDDDDDO",
+  "ODDDDDDDDOODLDOODDDDDDDDO",
+  "ODOODDDDDODMLMDODDDDDOODO",
+  "OO..OOOODOOMLMOODOOOO..OO",
+  "O.......OOOMMMOOO.......O",
+  "........O.ODMDO.O........",
+  "..........OMMMO..........",
+  "..........OMMMO..........",
+  "..........OMMMO..........",
+  "..........OMMMO..........",
+  ".........OOMMMOO.........",
+  "...........OMO...........",
+  "...........OMO...........",
+  "...........OMO...........",
+  "........OOOMMO...........",
+  "...........OMO...........",
+  "...........OMO...........",
+  "...........OMO...........",
+  "..........OMMMO..........",
+  "..........OMMMO..........",
+  "..........OMMOO..........",
+  ".........OMOMMMOO........",
+  ".........OO.OOOO........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 11 px of tiny detached specks",
+   "13 near-black detail px use the outline colour",
+   "fitted to 25x29 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 157x200)"
+  ],
+  "outline": "recognised built-in outline (89% of the edge was dark)",
+  "tones": 3,
+  "w": 25,
+  "h": 29,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 136,
+   "L": 5,
+   "M": 43,
+   "D": 97
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\succubus.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C3026A everywhere; removed a 23651 px cast shadow in darker #C3026A",
+   "cell_px": 25.68,
+   "phase": [
+    191,
+    126
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    25,
+    31
+   ]
+  }
+ }
+}

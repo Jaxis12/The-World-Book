@@ -1,0 +1,103 @@
+{
+ "slug": "riding-horse",
+ "name": "Riding Horse",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\riding-horse_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 50,
+ "front": [
+  ".......O........................................................",
+  ".....OOOO.......................................................",
+  ".....OOOLOOOOO..................................................",
+  ".....ODDLLDDDDOO................................................",
+  "....ODDDDLMDDDDDO.O.............................................",
+  "...ODDDDDLMMDDDDDOO.............................................",
+  "..ODDDLLLLLMMDDDDDO..O..........................................",
+  ".ODDDLMOLLMMMLDDDDDOOO..........................................",
+  ".ODDLLLLMMMMMLLDDDDDO...........................................",
+  ".ODMLLLMMLLMMLLDDDDDO...........................................",
+  ".OLMMMMLLLLOLLLLDDDDDOOO........................................",
+  "OLLLMOLLLLOOLLLLLDDDDDDO........................................",
+  "OLLLLOMOOOOLLLLLLDDDDDO.........................................",
+  "OLLLLOO..OMLLLLLLLDDDDO.........................................",
+  ".OOOO....OLLLLLLLLLDDDDOO.......................................",
+  "..OO.....OLLLLLLLLLLDDDDDO......................................",
+  "..........OLLLLLLLLLLDDOO.......................................",
+  "..........OLLLLLLLLLLMMMOOO.....OOOOOOOOOOOOO...................",
+  "..........OLLLLLLLLLMMMMMMMOOOOOMMMLLLLLLLMDDOOOO...............",
+  "...........OLLLLLLLLMMMMMMMMMMMMMMLLLLLLLLLLDDDDDOO.............",
+  "...........OLLLLLLLLMMMMMMMMMMMMMMLLLLLLLLLLLLDDDDDOO...........",
+  "..........OLLLLLLLLLMMMMMMMMMMMMMMLLLLLLLLLLLLLDDDDDDO..........",
+  "..........OLLLLLLLLMMMMMMMMMMMMMMMLLLLLLLLLLLLLMDDDDDO..........",
+  "..........OLLLLLLLLMMMMMMMMMMMMMMMLLLLLLLLLLLLLMDDDDDO..........",
+  ".........OLLLLLLLLLMMMMMMMMMMMMMMMLLLLLLLLLLLLLLODDDDDO.........",
+  ".........OLLLLLLLLLMMMMMMMMMMMMMMLLLLLLLLLLLLLLLODDDDDDO........",
+  ".........OLLLLLLLLLLMMMMMMMMMMMMMLLLLLLLLLLLLLLLODDDDDDO........",
+  ".........OLLLLLLLLLLLMMMMLLLLLLLLLLLLLLLLLLLLLLLODDDDDDDO.......",
+  "..........OLLLLLLLLLLMMMLLLLLLLLLLLLLLLLLLLLLLLLODDDDDDDO.......",
+  "..........OLLLLLLLLLLMMMLLLLLLLLLLLLLLLLLLLLLLLMODDDDDDDDO......",
+  "...........OLLLLLLLLLMMMLLLLLLLLLLLLLLLLLLLLLLLO.ODDDDDDDDO.....",
+  "............OLLLLLLLLLMMLLLLLLLLLLLLMOLLLLLLLLLO.ODDDDDDDDDO....",
+  "............OLLLLLLLLMMMLLLLLLLLLOOOMMMLLLLLLLLO.ODDDDDDDDDDOO..",
+  "............OLLLLLMMMOOOOOOOOOOOO...OMMMOLLLLLLO..ODDDDDDDDDDDO.",
+  "...........OLLLLLOMMO...............OMMMMMLLLLLLO..OODDDDDDDDDDO",
+  "...........OLLLLOMMMO................OMMMMOLLLLLO....OMOODDDODDO",
+  "...........OLLLO.OMMMO................OMMMOOLLLLLO...ODO.ODDDODO",
+  "...........OLLO...OMMO.................OMMO.OOLLLO....OO..ODO.O.",
+  "...........OLLO...OMMO.................OMMO...OLLO...OO....OO.O.",
+  "...........OLLO....OMO.................OMO.....OLO.........OO...",
+  "...........OLLO....OMO................OMMO.....OLLO........O....",
+  "...........OLLO....OMO................OMMO.....OLLO.............",
+  "...........OLLO....OMO................OMMO......OLO.............",
+  "...........OLLO...OMMO................OMO.......OLLO............",
+  "...........OLLO...OMMO...............OMO........OLLO............",
+  "...........OLLO..OMMO...............OMMO........OLLO............",
+  "..........OLLO..OOOO...............OOOOO......OOLLO.............",
+  ".........OMMO...OOOO...............OOOOO......OMMO..............",
+  ".........OOOO.................................OOOO..............",
+  "..........OOO..................................................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "34 near-black detail px use the outline colour",
+   "fitted to 64x50 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 97x76)"
+  ],
+  "outline": "recognised built-in outline (89% of the edge was dark)",
+  "tones": 3,
+  "w": 64,
+  "h": 50,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 318,
+   "L": 564,
+   "M": 239,
+   "D": 211
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\riding-horse.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D20A61 everywhere; removed a 6050 px cast shadow in darker #D20A61; ignored 204 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 7.672,
+   "phase": [
+    268,
+    323
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    50
+   ]
+  }
+ }
+}

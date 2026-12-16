@@ -1,0 +1,109 @@
+{
+ "slug": "giant-goat",
+ "name": "Giant Goat",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\giant-goat_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 56,
+ "front": [
+  "......................................OOO...........OOOO........",
+  "....................................OODDDOO.......OODDDDO.......",
+  "..................................OOODDDDDDO......OODDDDDO......",
+  "................................OOMLOOOODDDDOO...OODDDDDDO......",
+  "...............................OLLLLOODDDDDDDDOOOODDDDDDDO......",
+  ".............................OOLLLLLODODDODDDDLLLLDDDDDODO......",
+  "............................OMLLLLLLMDDDDDODDDLMLMMDDDOODO......",
+  ".........................OOOLLLLLLLMLLDDDDODDLLLLLLLDDOODO......",
+  "......................OOOMLLLLLLLLLLLLDDDDDMLLLLMLLLLOOODO......",
+  "....................OOLLLLLLLLLLLMLLLLOODDDMLLLLLLLLLMOODO......",
+  ".................OOOLLLLLLLLLLLLLLLLLLDDDDDMMLLLLMLLLMOODO......",
+  "................OLLLLLLLLLLLLLLLMLLLLLODDDDDDDMLMMLMDMOODO......",
+  "............OOOOLLLLLLLLLLLLLLLLMLLLLLODDDDMDLDMMMMDDMOODO......",
+  "...........OMMMLLLLLLLLLLLLMLLLLMLLLLLODDDDMMDDMLMLDDMOOOO......",
+  "...........OMLLLLLLLLLLLLLMLLLLLMLLLLLODDDDLMMMMMMMMMLOODO......",
+  "..........OMLLLLLLLLLLLLLMLLLLLLLLLLLLODDDDLLMMMMMMMLLOODO......",
+  ".........OLLLLLLLLLLLLLLLLLLLLLLLLLLLLOODDDMLLMMMMMMMLOOOO....OO",
+  ".........OLLLLLLLLLLLLLLMLLLLLLLMLLLLLODDDDMMLMMMMMMMMOODO.....O",
+  "........OMLLLLLLLLLLLLLLLLLLLLLLMLLLLLODDDDMMLMDDDDDDMOOODO...OO",
+  "........OLLLLLLLLLLLLLLMLLLLLLLLMLLLLDDDDDDMMMDDDDDDDMMOODDO..OO",
+  ".......OMLMLLLLLLLLLLLLMLLLLLLLLLLLLLLLLDDDDMMMDMMMMDLMOOODDOODO",
+  ".......OMMMLLLLLLLLLLLMLLLLLLLLLLMLLLDDDOODDMMMDDDDDDLMMOODOODO.",
+  ".......OMLLLLLLLLLLLLLMLLLLLLLLLLMLLLLDDMMMDMMMDMMMMDLMO.OOOOO..",
+  ".......OMLLLLLLLLLLLLLMLLLLLLLLLLMLLLLLLMMMMDMLMMLLMDMMO........",
+  ".......OMLLLLLLLLLLLLLMMLLLLLLLLLMLLMLLLLLMMMMLMLLLLMMMO........",
+  ".....OOMMLLLLLLLLLLLLLMMLLLLLLLLLMMLMLLLLLMMMDLMLLLLMMMO........",
+  "....OMMMMLLLLLLLLLLLLLMMLLLLLLLLLLMLLLLLLLLMMDLMLLMLMMMO........",
+  "...OMMMMMLLLLLLLLLLLLLMMLLLLLLLLLLMMLMLLLLLMMMMMLLMMDMMO........",
+  ".OOMMMDOMLLLLLLLLMLLLLMMLMLLLLLLLLMMMMLLLLLLMMDDMLMMDMDO........",
+  "OOOOMDO.OLLLLLLLLMLLLMMMLLLLLLLLLLMMMMLLLLLLMMMDMLMDMMDO........",
+  "....OO..OLLLLLLLLMMLMLMMLLMLLLLLLLLMMMLLLLLLLLMMDMDDMDDO........",
+  "........OMLLLLLLLMMMLMMMMLMLLLLLLLLMMMMLLLLLLLMMDDMMMDDO........",
+  "........OMLLLLLLLMMMMMMMMLMLLLLLLLLLMDMMLLLLLLLMMMMMDDO.........",
+  "........OMMLLLLLMMMMMMMMMMMLLLLLLLLLMDMMLLLLLLLLMMMMDDO.........",
+  "........OMMLLLLLLMDDMMMMMMMMLLLLLLLLMMDDMLLLLLLLLMMDDDO.........",
+  ".......OMMMLMLLMLMDDDMMMMMLMLLLLLLLLMMDDMMLLLLLLLLMDDDDO........",
+  ".......OMMMLLMMLMMDOODDDDMLMMLLLLMLLLMDDMMLLLLLLLMMDDDDO........",
+  "......OMMMMMLMLLMMO..ODDDMLMMMLLLMMLLMDDDMMMMMLLLMDDDDO.........",
+  ".......OMMMMMMMMMO..ODDDDDMLMMLLLMMMLMDDDMMMMMLMMDDDDMMO........",
+  ".......OMMDMMMMMDO..ODDDDDMLLLMLMMMMMMDDDDMMMMMMMDDDDMMO........",
+  ".......OMMMMDDDDO...ODDDDDMLLLLMMMMMDDDDDOOMMMMMDDDDMMMO........",
+  ".......ODMMMDDDO.....ODDDDMMLLLLMLMMOOODO..OMMMOODDDMMMMO.......",
+  ".......ODMMMDDO......ODDDDOMLLLLLLMO...O...OMOO..ODDMMMMO.......",
+  "........OMMMMDO.......ODDDDMLLLLLLLO...O...OO....ODDDMMMO.......",
+  "........ODMMMDO.......ODDDDMMLLLLLO........O......ODDMMDO.......",
+  "........ODMDDDO.......ODDDDMMMMMMLO...............ODDMMDO.......",
+  "........ODDDDDO........ODDDMMMMMMLO...............ODDDDDO.......",
+  ".........ODDDDO.........ODDMMMMMMMO...............ODDDDDDO......",
+  ".........ODDDDDO........ODDDMDMDDMO...............ODDDDDDDO.....",
+  ".........ODDDDDDO.......ODDDDDDDDDO...............ODDDDDDDO.....",
+  ".........ODDDDDDO........OODDDDDDDO...............ODDDDDDDO.....",
+  ".........ODDDDDDO..........ODDDDDDDO..............OOOODDDDO.....",
+  ".........OOOOOOOO..........ODDDDDDDO..................OOOO......",
+  "...........................ODDDDDDDDO...........................",
+  "...........................ODDDDDODDO...........................",
+  "...........................OOOOOO.OOO..........................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "68 near-black detail px use the outline colour",
+   "fitted to 64x56 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 193x169)"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 64,
+  "h": 56,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 329,
+   "L": 854,
+   "M": 507,
+   "D": 474
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\giant-goat.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B2015C everywhere; removed a 88271 px cast shadow in darker #B2015C",
+   "cell_px": 12.375,
+   "phase": [
+    116,
+    192
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    56
+   ]
+  }
+ }
+}

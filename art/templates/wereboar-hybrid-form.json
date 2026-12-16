@@ -1,0 +1,85 @@
+{
+ "slug": "wereboar-hybrid-form",
+ "name": "Wereboar, Hybrid Form",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\wereboar-hybrid-form_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 26,
+ "h": 32,
+ "front": [
+  "..O.......................",
+  "..O.......................",
+  ".OO.......................",
+  ".ODO......................",
+  ".ODO......................",
+  ".ODO........O.O...........",
+  ".ODO......OODODO..........",
+  ".ODO...OOODDDDDDO.........",
+  "..O....ODMMDMMDDDO........",
+  "..O...ODMMMMDDDDDDOO......",
+  "..O..ODDMMDMLDDDDMMMO.....",
+  "..O..ODDMMMMLMODMMMMMO....",
+  "..O..ODDDMDLLDDMMMMMMMO...",
+  "..O.ODDMDDMLMMMMMMMMMMMO..",
+  "..O.OMDDMDDDMMMMMDDMMMMO..",
+  "..OOMMDMDDDDMMMMDDDOMMMMO.",
+  ".ODODDDDDDDDDDDDDDO.ODMMO.",
+  "OOMMODDDMMMMMMMDDDO..OMODO",
+  "OODDOOODMMMMMMMMDO..OOOOOO",
+  "ODMMOO.OMMMMMMMMMDO.OOOOOO",
+  "OOMDO..OMMMMMMMMMDO..OOOOO",
+  ".ODO..ODMMMMMMMMOOO..OOOO.",
+  "..O...OOOMMMMMOOOOOOOOOOO.",
+  "..O..ODOOOOOOOOOODDOMDOOO.",
+  "..O..ODOOOOOOOOODMMMMMMO..",
+  "..O..ODDOOOOOOOODMMMOOOO..",
+  "..O..OMDDOOOOOOODMMO......",
+  "..O..ODDDOOOOOO.OMMDO.....",
+  "..O..OOOO..O.O...ODOO.....",
+  "..O..OOOO..O.....OOOO.....",
+  "..O..OOOO........OOOOO....",
+  "....OOOOO........OOOOO...."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "85 near-black detail px use the outline colour",
+   "fitted to 26x32 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 92x115)"
+  ],
+  "outline": "recognised built-in outline (78% of the edge was dark)",
+  "tones": 3,
+  "w": 26,
+  "h": 32,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 223,
+   "L": 5,
+   "M": 136,
+   "D": 110
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\wereboar-hybrid-form.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #CA0175 everywhere; removed a 33073 px cast shadow in darker #CA0175; ignored 324 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 26.885,
+   "phase": [
+    174,
+    60
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    26,
+    32
+   ]
+  }
+ }
+}

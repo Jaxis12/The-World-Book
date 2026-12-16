@@ -1,0 +1,85 @@
+{
+ "slug": "half-dragon",
+ "name": "Half-Dragon",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\half-dragon_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 12,
+ "h": 30,
+ "front": [
+  "......O.....",
+  "....O.O.....",
+  "....O.OO....",
+  "....OOOO....",
+  "...OLO......",
+  "..OLOLOO....",
+  "...O.OLO....",
+  ".....OLO....",
+  ".....OLLOO..",
+  "....OLLLMMO.",
+  "....OLLLOMO.",
+  "...OLLLO.O..",
+  "...OLLLO.OO.",
+  "...OLLLO..O.",
+  "....OLLO..O.",
+  "....OLLMO.O.",
+  "...ODDDDO...",
+  "...ODDDDDOO.",
+  "..OODDDDOOLO",
+  "....ODOO..O.",
+  "....OO....O.",
+  ".....OO.....",
+  ".....OO...O.",
+  "....OOOO.ODO",
+  "..........OO",
+  "..OO.....ODO",
+  "..OO.....OO.",
+  "..OO...OODO.",
+  ".ODOOOOOODO.",
+  "OOO......OO."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "bridged 1 corner-only joint(s) with outline",
+   "art is in 2 separate pieces; floating ones get a black stem down to the bar",
+   "fitted to 12x30 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 81x214)"
+  ],
+  "outline": "recognised built-in outline (62% of the edge was dark)",
+  "tones": 3,
+  "w": 12,
+  "h": 30,
+  "pieces": 2,
+  "too_wide": false,
+  "counts": {
+   "O": 101,
+   "L": 27,
+   "M": 4,
+   "D": 19
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\half-dragon.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B90047 everywhere; removed a 36375 px cast shadow in darker #B90047",
+   "cell_px": 28.083,
+   "phase": [
+    352,
+    78
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    12,
+    30
+   ]
+  }
+ }
+}
