@@ -58,6 +58,33 @@ try {
     ok((await call(MASTER, 'PUT', '/s/other', { data: '{}' })).s === 400 && (await call(MASTER, 'PUT', '/s/other', { data: 'x'.repeat(910000) })).s === 413, 'odd and huge packs');
     ok((await call('55554444', 'DELETE', '/s/books')).s === 403, 'players can’t stop sharing'); await call(MASTER, 'DELETE', '/s/books');
     ok((await call('55554444', 'GET', '/s/books')).s === 404 && (await call(MASTER, 'GET', '/all')).o.shared.length === 0, 'the DM stops sharing');
+    // the story, notes and bookmarks
+    const SAM = '55554444', KIT = '11112222', it = (id, kind, up, see, d, rev = 0, gone = false) => ({ id, kind, up, see, rev, gone, d }), put = (code, ...items) => call(code, 'PUT', '/i', { items });
+    r = await put(MASTER, it('townnn', 'b', '', 'all', { name: 'Town', text: 'hi', secret: 'SECRET' }), it('cellar', 'b', 'townnn', 'none', { name: 'SECRET' }), it('keyyyy', 'b', 'cellar', [sam], { name: 'Key' }), it('noteaa', 'p', 'townnn', 'all', { t: 'note', text: 'see me' }), it('notebb', 'p', 'cellar', 'all', { t: 'note', text: 'SECRET' }), it('namess', 'k', '', 'all', { title: 'Saga', names: { red: 'SECRET' } }));
+    ok(r.s === 200 && r.o.saved.length === 6 && r.o.seq === r.o.before + 1, `the DM saves: ${JSON.stringify(r)}`);
+    const view = async code => Object.fromEntries((await call(code, 'GET', '/i')).o.items.map(x => [x.id, x]));
+    let v = await view(SAM); ok(Object.keys(v).sort().join() === 'keyyyy,namess,noteaa,townnn' && v.keyyyy.up === 'townnn' && !JSON.stringify(v).includes('SECRET') && !('see' in v.townnn), `Sam sees only what's shared: ${JSON.stringify(v)}`);
+    v = await view(KIT); ok(Object.keys(v).sort().join() === 'namess,noteaa,townnn' && !JSON.stringify(v).includes('SECRET'), 'Kit sees less');
+    ok((await call('', 'GET', '/i')).s === 401 && (await call('', 'PUT', '/i', { items: [] })).s === 401, 'nobody without a code');
+    r = await call(SAM, 'GET', '/i'); ok((await call(SAM, 'GET', `/i?since=${r.o.seq}`)).o.same === true, 'nothing new is a short answer');
+    r = await put(SAM, it('townnn', 'b', '', 'all', { name: 'Mine' }, 1)); ok(r.s === 200 && !r.o.saved.length && r.o.clash[0].d.name === 'Town', 'players can’t change the DM’s bubbles');
+    r = await put(SAM, it('cellar', 'b', '', 'all', { name: 'Mine' }, 1)); ok(!r.o.saved.length && r.o.clash[0].gone && !JSON.stringify(r.o).includes('SECRET'), 'nor learn about hidden ones');
+    await put(SAM, it('townnn', 'b', '', 'all', {}, 1, true)); ok((await view(KIT)).townnn, 'nor delete them');
+    await put(SAM, it('samnot', 'p', 'townnn', 'none', { t: 'note', text: 'private' }), it('samdmm', 'p', 'townnn', 'dm', { t: 'note', text: 'psst' }), it('samall', 'b', 'townnn', 'all', { name: 'Sam’s place' }), it('samlst', 'p', 'townnn', [kit], { t: 'note' }));
+    v = await view(MASTER); ok(!v.samnot && v.samdmm && v.samall && !v.samlst && v.cellar.d.secret === '', 'the DM sees what Sam shares, not his private notes'); v = await view(KIT); ok(!v.samnot && !v.samdmm && v.samall, 'Kit sees what’s for everyone');
+    ok((await call(KIT, 'GET', '/i')).o.names[sam] === 'Sam', 'with whose it is');
+    r = await put(MASTER, it('samall', 'b', '', 'all', { name: 'x' }, 1)); ok(!r.o.saved.length, 'the DM can’t rewrite a player’s bubble'); await put(MASTER, it('samnot', 'p', '', 'none', {}, 1, true)); ok((await view(SAM)).samnot, 'or delete a private one it can’t see');
+    r = await put(MASTER, it('samall', 'b', '', 'none', {}, 1, true)); ok(r.o.saved.length === 1 && !(await view(KIT)).samall && !(await view(SAM)).samall, 'but can delete what’s shared');
+    r = await put(MASTER, it('townnn', 'b', '', 'all', { name: 'Old' }, 7)); ok(r.o.clash[0].rev === 1, 'an old version doesn’t win'); r = await put(MASTER, it('townnn', 'b', '', 'none', { name: 'Town 2' }, 1)); ok(r.o.saved[0].rev === 2, 'a new one does');
+    v = await view(SAM); ok(!v.townnn && !v.noteaa && v.samnot.up === '' && v.keyyyy.up === '', 'hiding the town hides its notes, and Sam’s own notes move out');
+    for (const [b, m] of [[{ items: [] }, 'empty'], [{ items: [it('x', 'b', '', 'all', {})] }, 'short id'], [{ items: [it('aaaaaa', 'zz', '', 'all', {})] }, 'odd kind'], [{}, 'nothing'], ['{', 'broken']]) ok((await call(SAM, 'PUT', '/i', b)).s === 400, m);
+    ok((await put(SAM, it('longgg', 'b', '', 'none', { text: 'é'.repeat(20000), secret: '"'.repeat(20000), aka: 'x' }))).s === 200, 'long notes'); ok((await put(SAM, ...Array.from({ length: 301 }, (_, i) => it(`many${String(i).padStart(4, '0')}`, 'p', '~', 'none', {})))).s === 400, 'batches have a limit');
+    ok((await put(MASTER, ...Array.from({ length: 300 }, (_, i) => it(`many${String(i).padStart(4, '0')}`, 'b', i ? `many${String(i - 1).padStart(4, '0')}` : '', 'all', { name: `Deep ${i}` })))).o.saved.length === 300 && (await view(KIT)).many0299.up === 'many0298', 'bubbles 300 deep');
+    // pictures
+    const pic = async (code, m, id, bytes) => { const r = await fetch(`${URL_}/f/${id}`, { method: m, headers: { Origin: SITE, Authorization: `Bearer ${code}` }, body: bytes }); return { s: r.status, type: r.headers.get('content-type'), allow: r.headers.get('access-control-allow-origin'), b: new Uint8Array(await r.arrayBuffer()) }; };
+    const id = 'abcdefghij0123456789ab', png = new Uint8Array(900000).fill(7); png.set([0x89, 0x50, 0x4e, 0x47]);
+    ok((await pic(SAM, 'PUT', id, png)).s === 200, 'a picture is saved'); r = await pic(KIT, 'GET', id); ok(r.s === 200 && r.type === 'image/png' && r.allow === SITE && r.b.length === 900000 && r.b[5] === 7, `and comes back: ${r.s} ${r.type} ${r.b.length}`);
+    ok((await pic('', 'GET', id)).s === 401 && (await pic(SAM, 'GET', `${id}z`)).s === 404, 'not without a code'); ok((await pic(SAM, 'PUT', `${id}b`, new TextEncoder().encode('<svg onload=alert(1)>'))).s === 400 && (await pic(SAM, 'PUT', `${id}c`, new Uint8Array(1600000).fill(0xff))).s === 413, 'only pictures, and not huge ones');
     let s = 0; for (let i = 0; i < 25 && s !== 429; i++) s = (await call(`0000${1000 + i}`, 'GET', '/all')).s;
     ok(s === 429 && (await call('55554444', 'GET', '/all')).s === 429, 'guessing gets blocked');
     console.log(fail ? `${fail} failed` : 'ok: codes, saving, players kept apart, shared packs, and guessing blocked');

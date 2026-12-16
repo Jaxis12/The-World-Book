@@ -15,10 +15,11 @@ const change = f => { const o = readAll(); if (!o) return false; f(o); return wr
 
 class Failed extends Error { constructor(status, o) { super(o?.error || 'No connection'); this.status = status; this.info = o || {}; } }
 async function call(method, path, body, code = readAll()?.code, keepalive = false) {
-  let r;
+  let r; const raw = body instanceof Blob;
   try {
-    r = await fetch(URL_ + path, { method, keepalive, signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${(code || '').replace(/[^a-z0-9]/gi, '')}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    r = await fetch(URL_ + path, { method, keepalive, signal: AbortSignal.timeout(raw || path.startsWith('/f/') ? 60000 : 15000), headers: { Authorization: `Bearer ${(code || '').replace(/[^a-z0-9]/gi, '')}`, ...(body ? { 'Content-Type': raw ? body.type : 'application/json' } : {}) }, body: raw ? body : body ? JSON.stringify(body) : undefined });
   } catch { throw new Failed(0); }
+  if (r.ok && path.startsWith('/f/') && method === 'GET') return r.blob();
   const o = await r.json().catch(() => null);
   if (!r.ok || !o) throw new Failed(r.status || 500, o);
   return o;
@@ -105,6 +106,8 @@ async function takeShared(list, code) {
 }
 
 export const cloud = {
+  /** For items.js: one call to the server, and what to say when it doesn't work. */
+  call, trouble, say: s => { if (s !== 'saved' || !waiting(readAll()).length) say(s); },
   available: () => !!URL_,
   on: () => !!URL_ && !!readAll(),
   /** { me: {role, id, name}, players: [{id, name, code}], off: the code stopped working } */

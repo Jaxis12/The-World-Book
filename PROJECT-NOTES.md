@@ -130,10 +130,21 @@ code and every mini follows.
   one in the other books, the search and the character builder; older versions can only be read (a search box, "Older versions too",
   brings them in). Spells that only had their wording tidied aren't in it.
 - **Readable spells**: the owner asked for every spell to be easy to read. All public spell text now comes from one clean copy of the rules; the four spells that make a creature show a real stat block; casting time, range, duration and components sit in a small panel; long spells break into paragraphs and bullets.
-- **Story notebook** (rough version, waiting for the owner's verdict): `#/story`, only for the DM. Bubbles inside bubbles, tied with
-  strings. Each bubble is for the DM only, everyone, or chosen players, and has text for players, DM notes and a stat block link. A shared
-  bubble inside a hidden one shows up further out, without giving the hidden one away. Strings are hidden until shared. It's kept in the DM's browser for now: saving
-  it online and showing it to players comes after the owner has rated it. The server must then filter it with the same rules (`storydata.js`).
+- **Story** (the owner asked for it finished, 2026-12-15): a campaign scrapbook, `#/story`, saved online under each person's code.
+  - **Map**: bubbles inside bubbles with no limit, tied together with strings. Zooming in shows the smaller ones.
+  - **Boards**: clicking a bubble opens its cork board, for sticky notes, checklists, pictures and maps with marked places, live
+    character sheets, stat blocks, spells, music that plays in place, web links and cards for other bubbles, also tied with strings.
+  - **Links like Wikipedia**: writing a bubble's name (or one of its other names) anywhere links to it, and each bubble lists where it's
+    mentioned. `[[A new name]]` offers to make that bubble.
+  - **Journal**: everything as one list, searched and grouped by place, connection, kind, tag, date, colour or who can see it.
+  - **Who sees what**: everything of the DM's starts hidden, and is then shown to everyone or to chosen players. Players can add their own
+    notes and bubbles, private unless they share them with the DM or the table. A shared bubble inside a hidden one shows further out, and
+    nothing gives the hidden one away. The server does the filtering, so a player's browser never receives what's hidden. "See it as"
+    shows the DM a player's view.
+  - Pictures are shrunk in the browser and kept in the same free database.
+- **My book** (`#/mine`): each person's bookmarks (spells, creatures, NPCs and story bubbles, with folders and notes) and private notes.
+- **Settings follow the code**: character builder hints, themes and the other settings are saved under the person's code. Signing out clears
+  that person's things from the browser. Someone else's settings on a shared computer are never carried over.
 - Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.
 - Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and

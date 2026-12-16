@@ -201,7 +201,12 @@ never rename a slug.
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
 - The DM combat tracker is a future idea: don't build it unless asked.
 - Players, Spells, the library and Story need a code: `gate()` in `players.js`. Creatures stay open to everyone.
-- `story.js` (the page) and `storydata.js` (who sees what, tested by `tests/test_story.mjs`) are the rough story notebook; `library.js` is the Grand Magic Library: `SCHOOLS` holds each shelf's symbol, text and (for shelves that aren't schools) the rule for what goes on it; `cover()` and the `lv` classes in `app.css` hold the decoration per level. `spells.js` `finder()` is the search on both pages, and `spellfacts.js` works out what it searches by (tested by `tests/test_spells.mjs`; a pack spell can set `aim` to say who it hits).
+- Story, My book and settings are all saved as items. `itemrules.js` says what an item is, tidies it and decides who may see it (`viewFor()`); the site and
+  the Worker both use it, so change it there only, and redeploy the Worker when you do. `items.js` keeps items in the browser, in step with the server, with undo.
+  `story.js` is the page, `storycore.js` what the views share, `storymap.js` the map, `storyboard.js` the cork boards, `journal.js` the list, `textlinks.js` the name links,
+  `storyexample.js` the example, `music.js` the players, `ui.js` menus and dialogs. `marks.js` is bookmarks, `mine.js` My book, `prefs.js` the settings that follow a code.
+  Styles are in `css/story.css`. Tests: `tests/test_story.mjs` and `cloud/test_cloud.mjs`. `node --check` misses mistakes in these files; use `node --input-type=module --check < file`.
+- `library.js` is the Grand Magic Library: `SCHOOLS` holds each shelf's symbol, text and (for shelves that aren't schools) the rule for what goes on it; `cover()` and the `lv` classes in `app.css` hold the decoration per level. `spells.js` `finder()` is the search on both pages, and `spellfacts.js` works out what it searches by (tested by `tests/test_spells.mjs`; a pack spell can set `aim` to say who it hits).
 - Every spell is drawn by `spellText(s)` in `builder.js` (facts panel, text, higher slots, then `spellCreature(s.block)` from `spellblock.js`). `build_players.py` takes the words from Open5e's SRD 5.2
   chapter and the `block` of Animate Objects, Find Steed, Giant Insect and Summon Dragon from its stat blocks. `tests/test_spells.mjs` fails on stray marks and walls of text.
 - Old Arcana (`oldArcana()` in `library.js`) reads `docs/data/oldspells.json`: 2014 versions from SRD 5.1, made by `build_oldspells.py <5e-database clone>` from

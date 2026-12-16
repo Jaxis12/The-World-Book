@@ -1,7 +1,8 @@
 // Shared characters for The World Book: a small Cloudflare Worker in front of a D1 database.
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
-const MAX = { body: 250000, pack: 900000, packs: 20, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
+import { viewFor, tidy, tidySee, KINDS } from '../docs/js/itemrules.js';
+const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 20, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const DM = 0; // the owner number of the DM's own characters
 
 /** Codes ignore case, spaces and dashes, so 4827-1936 and 48271936 are the same. */
@@ -101,6 +102,70 @@ async function savePlayer(id, req, env) {
   return { id: p.id };
 }
 
+// ---- the story, notes, bookmarks and settings. Rows are kept in memory between requests, so a look only reads what's new.
+const held = { rows: new Map(), seq: 0 };
+async function catchUp(env) {
+  const { top } = await env.DB.prepare('SELECT COALESCE(MAX(seq), 0) AS top FROM items').first();
+  if (top < held.seq) { held.rows.clear(); held.seq = 0; }
+  if (top > held.seq) {
+    const { results } = await env.DB.prepare('SELECT id, owner, kind, up, see, rev, seq, changed, gone, data FROM items WHERE seq > ? ORDER BY seq').bind(held.seq).all();
+    for (const { data, see, gone, seq, ...r } of results) { try { held.rows.set(r.id, { ...r, gone: !!gone, see: JSON.parse(see), d: JSON.parse(data) }); } catch { /* unreadable: leave it out */ } held.seq = Math.max(held.seq, seq); }
+  }
+  return held.seq;
+}
+async function getItems(me, req, env) {
+  const seq = await catchUp(env), since = Number(new URL(req.url).searchParams.get('since'));
+  if (since === seq) return { seq, same: true };
+  const items = viewFor(held.rows.values(), me.id), whose = new Set(items.map(i => i.owner));
+  const names = Object.fromEntries((await env.DB.prepare('SELECT id, name FROM players').all()).results.filter(p => whose.has(p.id)).map(p => [p.id, p.name]));
+  return { seq, items, names };
+}
+/** Saves a batch in one go. An item is only written by its owner, over the version they last saw. The DM can also delete what players share. */
+async function putItems(me, req, env) {
+  const b = await body(req, MAX.items, 'save'), dm = me.role === 'dm' ? 1 : 0, list = Array.isArray(b.items) ? b.items : [], now = Date.now();
+  if (!list.length || list.length > MAX.batch) throw new Stop(400, 'There’s nothing to save in that.');
+  const rows = list.map(i => {
+    const ok = i && /^[a-z0-9]{6,24}$/.test(i.id) && KINDS.includes(i.kind) && /^(~|[a-z0-9]{0,24})$/.test(i.up) && Number.isInteger(i.rev) && i.rev >= 0;
+    if (!ok) throw new Stop(400, 'Part of that can’t be read.');
+    const data = i.gone ? '{}' : JSON.stringify(tidy(i.kind, i.d));
+    if (data.length > MAX.item) throw new Stop(413, 'One of those notes is too long to save online. Split it in two.');
+    return { id: i.id, kind: i.kind, up: i.up, see: JSON.stringify(tidySee(i.see, !!dm)), rev: i.rev + 1, gone: i.gone ? 1 : 0, data };
+  });
+  const before = await catchUp(env);
+  if (!dm && rows.some(r => !r.gone)) { let n = 0; for (const r of held.rows.values()) if (r.owner === me.id && !r.gone) n++; if (n + rows.filter(r => !held.rows.has(r.id)).length > MAX.perPlayer) throw new Stop(400, 'That’s as much as one player can save. Delete some old notes first.'); }
+  const done = (await env.DB.prepare(`INSERT INTO items (id, owner, kind, up, see, rev, seq, changed, gone, data)
+    SELECT j.value ->> 'id', ?2, j.value ->> 'kind', j.value ->> 'up', j.value ->> 'see', j.value ->> 'rev', (SELECT COALESCE(MAX(seq), 0) + 1 FROM items), ?3, j.value ->> 'gone', j.value ->> 'data' FROM json_each(?1) AS j WHERE true
+    ON CONFLICT (id) DO UPDATE SET up = excluded.up, see = CASE WHEN items.owner = ?2 THEN excluded.see ELSE items.see END, rev = items.rev + 1, seq = excluded.seq, changed = excluded.changed, gone = excluded.gone, data = excluded.data
+    WHERE items.rev + 1 = excluded.rev AND items.kind = excluded.kind AND (items.owner = ?2 OR (?4 = 1 AND excluded.gone = 1 AND items.see <> '"none"'))
+    RETURNING id, rev, seq`).bind(JSON.stringify(rows), me.id, now, dm).all()).results;
+  const ok = new Set(done.map(r => r.id)), out = { before, seq: done[0]?.seq || before, saved: done.map(({ id, rev }) => ({ id, rev })), changed: now };
+  if (ok.size < rows.length) {
+    await catchUp(env); const view = new Map(viewFor(held.rows.values(), me.id).map(i => [i.id, i]));
+    out.clash = rows.filter(r => !ok.has(r.id)).map(({ id }) => view.get(id) || { id, gone: true, rev: held.rows.get(id)?.owner === me.id ? held.rows.get(id).rev : 0 });
+  }
+  return out;
+}
+
+// ---- pictures. Their ids are long and random, and only go to people who may see what they're on.
+const PICTURE = [['image/webp', b => b[0] === 0x52 && b[8] === 0x57 && b[9] === 0x45], ['image/jpeg', b => b[0] === 0xff && b[1] === 0xd8], ['image/png', b => b[0] === 0x89 && b[1] === 0x50], ['image/gif', b => b[0] === 0x47 && b[1] === 0x49]];
+async function savePicture(me, id, req, env) {
+  if (Number(req.headers.get('Content-Length')) > MAX.picture) throw new Stop(413, 'That picture is too big.');
+  const buf = await req.arrayBuffer(), b = new Uint8Array(buf), type = PICTURE.find(([, is]) => is(b))?.[0];
+  if (buf.byteLength > MAX.picture) throw new Stop(413, 'That picture is too big.');
+  if (!type) throw new Stop(400, 'That isn’t a picture this book can keep.');
+  // Pictures nothing has used for a month make room.
+  await env.DB.prepare(`DELETE FROM pictures WHERE changed < ? AND id NOT IN (SELECT data ->> 'pic' FROM items WHERE gone = 0 AND data ->> 'pic' IS NOT NULL) AND id NOT IN (SELECT data ->> 'face' FROM items WHERE gone = 0 AND data ->> 'face' IS NOT NULL)`).bind(Date.now() - 30 * 864e5).run();
+  const { mine, total } = await env.DB.prepare('SELECT COALESCE(SUM(CASE WHEN owner = ? THEN size END), 0) AS mine, COALESCE(SUM(size), 0) AS total FROM pictures').bind(me.id).first();
+  if ((me.role !== 'dm' && mine + b.length > MAX.pictures) || total + b.length > MAX.allPictures) throw new Stop(400, 'There’s no room left for pictures. Delete some first.');
+  await env.DB.prepare('INSERT INTO pictures (id, owner, type, size, changed, data) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING').bind(id, me.id, type, b.length, Date.now(), buf).run();
+  return { id };
+}
+async function getPicture(id, env) {
+  const p = await env.DB.prepare('SELECT type, data FROM pictures WHERE id = ?').bind(id).first();
+  if (!p) throw new Stop(404, 'That picture isn’t there any more.');
+  return new Response(new Uint8Array(p.data), { headers: { 'Content-Type': p.type } });
+}
+
 async function route(req, env) {
   const [kind, id, extra] = new URL(req.url).pathname.split('/').filter(Boolean), m = req.method;
   const me = await signIn(req, env);
@@ -119,6 +184,14 @@ async function route(req, env) {
     if (m === 'PUT') return savePack(id, req, env);
     if (m === 'DELETE') { await env.DB.prepare('DELETE FROM packs WHERE id = ?').bind(id).run(); return {}; }
   }
+  if (kind === 'i' && !id) {
+    if (m === 'GET') return getItems(me, req, env);
+    if (m === 'PUT') return putItems(me, req, env);
+  }
+  if (kind === 'f' && /^[a-z0-9]{20,24}$/.test(id || '') && !extra) {
+    if (m === 'GET') return getPicture(id, env);
+    if (m === 'PUT') return savePicture(me, id, req, env);
+  }
   if (kind === 'p' && !extra) {
     if (me.role !== 'dm') throw new Stop(403, 'Only the DM can do that.');
     if (!id && m === 'POST') return savePlayer(0, req, env);
@@ -127,6 +200,7 @@ async function route(req, env) {
       if (m === 'DELETE') {
         const gone = await env.DB.prepare('DELETE FROM players WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM characters WHERE owner = ?1) RETURNING id').bind(Number(id)).first();
         if (!gone) throw new Stop(400, 'That player still has characters. Delete those first, or clear the code so it stops working.');
+        await env.DB.prepare(`UPDATE items SET gone = 1, data = '{}', rev = rev + 1, changed = ?2, seq = (SELECT MAX(seq) + 1 FROM items) WHERE owner = ?1 AND gone = 0`).bind(Number(id), Date.now()).run();
         return {};
       }
     }
@@ -140,7 +214,7 @@ export default {
     const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin',
       ...(ok ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } : {}) };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    try { return Response.json(await route(req, env), { headers }); } catch (e) {
+    try { const r = await route(req, env); if (r instanceof Response) { for (const [k, v] of Object.entries(headers)) r.headers.set(k, v); return r; } return Response.json(r, { headers }); } catch (e) {
       if (e instanceof Stop) return Response.json({ error: e.message, ...e.more }, { status: e.status, headers });
       console.error(e.message);
       return Response.json({ error: 'The online save is having trouble. Your changes are safe in this browser.' }, { status: 500, headers });

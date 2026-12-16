@@ -14,6 +14,9 @@ export async function loadThemes() {
   return state;
 }
 
+/** The saved themes changed (they follow the person's code): read them again. */
+export async function reread() { state = null; return loadThemes(); }
+
 export async function resetThemes() {
   localStorage.removeItem(KEY);
   state = null;

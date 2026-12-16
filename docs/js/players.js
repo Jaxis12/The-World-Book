@@ -8,6 +8,8 @@ import { cloud } from './cloud.js';
 import { tidyPack as tidy_, checkPack, withoutRepeats, slug, KINDS } from './packs.js';
 import { builderPage } from './builder.js';
 import { sheetPage, miniPage } from './sheet.js';
+import { book } from './items.js';
+import { start } from './prefs.js';
 
 const KEY = 'worldbook.characters.v1', PACKS = 'worldbook.packs.v1';
 let R = null, DATA = null, SPELLS = null;
@@ -108,9 +110,10 @@ export const signedIn = () => !cloud.available() || !!(cloud.who() && !cloud.who
 export const isDM = () => signedIn() && (!cloud.available() || cloud.who().me.role === 'dm');
 /** Shows the sign-in page if it's needed. Returns true if it did. Once signed in, the page they wanted opens. */
 export function gate({ view, setTitle }, what, said = '') {
+  if (cloud.available() && !chip.isConnected) document.body.append(chip);
   if (signedIn()) return false;
   const was = cloud.who(), here = store.here();
-  setTitle(what); document.querySelector('[data-nav=story]')?.toggleAttribute('hidden', true);
+  setTitle(what); for (const n of document.querySelectorAll('[data-nav=story], [data-nav=mine]')) n.hidden = true;
   view.innerHTML = `<section class="page players"><h1>${esc(what)}</h1>
     ${was ? `<div class="card warn"><p><b>The code for ${esc(was.me.name)} stopped working.</b> Ask your DM for a new one. Your characters are safe in this browser.</p></div>` : '<p class="lede small">This part of the book is for players at our table. Type the code your DM gave you. This device remembers it, so you only do this once.</p>'}
     <form class="card code-in"><label>Your code <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button class="btn primary">Sign in</button></form>
@@ -124,7 +127,7 @@ export function gate({ view, setTitle }, what, said = '') {
     const code = String(new FormData(e.target).get('code')).trim(), btn = e.target.querySelector('button');
     if (/WB1-/.test(code)) { status.textContent = 'That’s a character code. Sign in with your player code first, then paste it on the Players page.'; return; }
     btn.disabled = true; status.textContent = 'Checking…';
-    try { store.keepHere(await cloud.signIn(code)); if (R) makeRules(); window.dispatchEvent(new Event('hashchange')); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
+    try { store.keepHere(await cloud.signIn(code)); if (R) makeRules(); start(); window.dispatchEvent(new Event('hashchange')); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
   });
   return true;
 }
@@ -141,7 +144,6 @@ export async function bookRules(wait) {
 }
 export async function playersRoute(parts, site) {
   const { view, setTitle } = site;
-  if (cloud.available() && !chip.isConnected) document.body.append(chip);
   if (gate(site, 'Players')) return;
   if (!R) {
     view.innerHTML = '<p class="loading">Getting the classes and spells…</p>';
@@ -222,7 +224,7 @@ function listPage(site, said = '', openCodes = false) {
   const ownerOf = ch => cloud.get(ch.id)?.owner || 0;
   const known = new Set((me?.players || []).map(p => p.id));
   const who = !me ? '' : me.off ? `<div class="card warn"><p><b>The code for ${esc(me.me.name)} stopped working.</b> Type your new code below. Your characters are still in this browser.</p></div>`
-    : `<div class="card who"><p>${dm ? 'Signed in as the <b>DM</b>. You can see and change everyone’s characters.' : `Signed in as <b>${esc(me.me.name)}</b>. Your characters are saved online, and your DM can see them.`}</p><button class="linklike" data-out>Sign out</button></div>`;
+    : `<div class="card who"><p>${dm ? 'Signed in as the <b>DM</b>. You can see and change everyone’s characters.' : `Signed in as <b>${esc(me.me.name)}</b>. Your characters, bookmarks, notes and settings are saved online. Your DM can see your characters, and only the notes you share.`}</p><button class="linklike" data-out>Sign out</button></div>`;
   const row = p => `<form data-player="${p.id}"><label>Name <input name="name" value="${esc(p.name)}" maxlength="40" required></label><label>Code <input name="code" value="${esc(showCode(p.code))}" maxlength="40" autocomplete="off" placeholder="No code: can’t sign in"></label><button class="btn small">Save</button> <button type="button" class="linklike danger" data-drop="${p.id}">Remove</button></form>`;
   const codes = !dm || me.off ? '' : `<details class="card codes" ${openCodes || !me.players.length ? 'open' : ''}><summary>Players and their codes (${me.players.length})</summary>
       <p class="hint">Give each player their own code. They type it on this page. To stop a code working, change it or clear it.</p>
@@ -254,7 +256,11 @@ function listPage(site, said = '', openCodes = false) {
     if (d.del) { const c = store.get(d.del); if (confirm(`Delete ${c.name || 'this character'}? This can’t be undone.`)) { store.remove(c.id); again(); } }
     if (d.up) { store.goOnline(store.get(d.up)); again(); }
     if ('allup' in d) { here.forEach(c => store.goOnline(c)); again(); }
-    if ('out' in d) { b.disabled = true; const left = await cloud.signOut(); store.keepHere(left); makeRules(); again(left.length ? `Signed out. ${count(left.length, 'character')} couldn’t be saved online, so it stays in this browser.` : 'Signed out.'); }
+    if ('out' in d) {
+      b.disabled = true; const unsent = await book.leave();
+      if (unsent && !confirm(`${count(unsent, 'change')} to your notes or story couldn’t be saved online, and signing out removes them from this browser. Sign out anyway?`)) { b.disabled = false; return; }
+      await book.wipe(); const left = await cloud.signOut(); store.keepHere(left); makeRules(); again(left.length ? `Signed out. ${count(left.length, 'character')} couldn’t be saved online, so it stays in this browser.` : 'Signed out.');
+    }
     if ('backup' in d) {
       const names = Object.fromEntries(me.players.map(p => [p.id, p.name]));
       const o = { format: 'world-book-backup', version: 1, date: new Date().toISOString(), characters: cloud.items().map(it => ({ player: names[it.owner] || '', ...it.data })) };
@@ -262,7 +268,7 @@ function listPage(site, said = '', openCodes = false) {
     }
     if (d.drop) {
       const p = me.players.find(x => x.id === Number(d.drop));
-      if (confirm(`Remove ${p.name}? Their code stops working.`)) { try { await cloud.removePlayer(p.id); again(`Removed ${p.name}.`, true); } catch (x) { status.textContent = x.message; } }
+      if (confirm(`Remove ${p.name}? Their code stops working, and their own notes, bubbles and bookmarks are deleted.`)) { try { await cloud.removePlayer(p.id); again(`Removed ${p.name}.`, true); } catch (x) { status.textContent = x.message; } }
     }
   });
   root.addEventListener('submit', async e => {
@@ -275,7 +281,7 @@ function listPage(site, said = '', openCodes = false) {
     }
     if (/WB1-/.test(code) || !cloud.available() || (me && !me.off)) return openCode(site, code, status);
     btn.disabled = true; status.textContent = 'Checking…';
-    try { const left = await cloud.signIn(code); store.keepHere(left); makeRules(); again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
+    try { const left = await cloud.signIn(code); store.keepHere(left); makeRules(); start(); for (const n of document.querySelectorAll('[data-nav=story], [data-nav=mine]')) n.hidden = false; again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
   });
   file.addEventListener('change', async () => {
     try {

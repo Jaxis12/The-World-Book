@@ -2,10 +2,13 @@
 // #/m/<slug>, which is what goes on its NFC tag.
 import { statBlock, esc, crText } from './statblock.js';
 import * as T from './themes.js';
-import { playersRoute, isDM } from './players.js';
+import { playersRoute, signedIn } from './players.js';
 import { libraryRoute } from './library.js';
 import { storyRoute } from './story.js';
 import { spellsRoute } from './spells.js';
+import { mineRoute } from './mine.js';
+import { ribbon, marked } from './marks.js';
+import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
@@ -49,7 +52,7 @@ async function route() {
   const [a, b, c] = parts;
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active',
     el.dataset.nav === a || (a === 'm' && el.dataset.nav === (DB.bySlug[b]?.npc ? 'npcs' : 'monsters'))));
-  $('[data-nav=story]')?.toggleAttribute('hidden', !isDM()); // ?. because a browser can hold an older index.html for a while
+  for (const n of ['story', 'mine']) $(`[data-nav=${n}]`)?.toggleAttribute('hidden', !signedIn()); // ?. because a browser can hold an older index.html for a while
   if (a === 'library') $('[data-nav=spells]')?.classList.add('active');
   window.scrollTo(0, 0);
   if (!a) return home();
@@ -60,7 +63,8 @@ async function route() {
   if (a === 'players') return playersRoute(parts.slice(1), { view, setTitle, thumb, DB });
   if (a === 'spells') return spellsRoute(parts.slice(1), params, { view, setTitle });
   if (a === 'library') return libraryRoute(parts.slice(1), params, { view, setTitle });
-  if (a === 'story') return storyRoute({ view, setTitle, DB });
+  if (a === 'story') return storyRoute({ view, setTitle, DB, thumb });
+  if (a === 'mine') return mineRoute(parts.slice(1), { view, setTitle, DB, thumb });
   if (a === 'credits') return creditsView();
   notFound();
 }
@@ -90,12 +94,13 @@ function home() {
     <h1 class="cover-title">The World Book</h1>
     <p class="lede">Every creature's stat block, and a two-sided pixel standee you can print for it.</p>
     <form class="search big" id="homeSearch"><input type="search" name="q" placeholder="Search creatures…" aria-label="Search creatures" autofocus><button>Search</button></form>
-    <div class="tiles">
+    <div class="tiles${signedIn() ? ' seven' : ''}">
       <a class="tile" href="#/monsters"><strong>Monsters</strong><span>${monsters.length} creatures</span></a>
       <a class="tile" href="#/npcs"><strong>NPCs</strong><span>${npcs.length} people</span></a>
       <a class="tile" href="#/spells"><strong>Spells</strong><span>by level, class and school</span></a>
       <a class="tile" href="#/themes"><strong>Themes</strong><span>${T.themes().length} colour sets</span></a>
       <a class="tile" href="#/players"><strong>Players</strong><span>make a character</span></a>
+      ${signedIn() ? '<a class="tile" href="#/story"><strong>Story</strong><span>the map, boards and journal</span></a><a class="tile" href="#/mine"><strong>My book</strong><span>bookmarks and notes</span></a>' : ''}
     </div>
     <p class="note">${withArt} of ${DB.list.length} creatures have mini art so far.</p>
     <h2>How the minis print</h2>
@@ -133,6 +138,7 @@ function listView(kind, params) {
         to <select name="crmax" aria-label="Maximum CR"><option value="">max</option>${crs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
       <select name="sort" aria-label="Sort"><option value="name">A–Z</option><option value="cr">By CR</option><option value="size">By size</option></select>
       <label class="check"><input type="checkbox" name="art" value="1"> Has a mini</label>
+      ${signedIn() ? '<label class="check"><input type="checkbox" name="mine" value="1"> My bookmarks</label>' : ''}
       ${all ? '<input type="hidden" name="all" value="1">' : ''}
     </form>
     <nav class="az" id="az"></nav>
@@ -148,7 +154,8 @@ function listView(kind, params) {
     const f = new FormData(form);
     const q = (f.get('q') || '').trim().toLowerCase();
     const crmin = f.get('crmin') === '' ? -1 : +f.get('crmin'), crmax = f.get('crmax') === '' ? 1e9 : +f.get('crmax');
-    let rows = pool.filter(c =>
+    const mine = f.get('mine') && marked('creature');
+    let rows = pool.filter(c => (!mine || mine.has(c.slug)) &&
       (!q || c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || (c.subtype || '').toLowerCase().includes(q)) &&
       (!f.get('type') || c.type === f.get('type')) && (!f.get('size') || c.size === f.get('size')) &&
       crNum(c) >= crmin && crNum(c) <= crmax && (!f.get('art') || DB.art[c.slug]));
@@ -167,7 +174,7 @@ function listView(kind, params) {
       lastLetter = letter;
       return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
         <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.same ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
-    }).join('') || '<li class="none">Nothing matches. Try fewer filters.</li>';
+    }).join('') || `<li class="none">${mine && !marked('creature').size ? 'No creatures are bookmarked yet. Click the ribbon on a stat block to add one.' : 'Nothing matches. Try fewer filters.'}</li>`;
     const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
     $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
       ? `<a href="#" data-l="${L}">${L}</a>` : `<span>${L}</span>`).join('') : '';
@@ -190,7 +197,7 @@ function creatureView(c) {
   const i = sib.indexOf(c), prev = sib[i - 1], next = sib[i + 1];
   const a = DB.art[c.slug];
   view.innerHTML = `<section class="page creature-page">
-    <nav class="crumbs"><a href="#/${book}">${c.npc ? 'NPCs' : 'Monsters'}</a> › ${esc(c.name)}</nav>
+    <nav class="crumbs"><a href="#/${book}">${c.npc ? 'NPCs' : 'Monsters'}</a> › ${esc(c.name)} ${ribbon('creature', c.slug, c.name)}</nav>
     <div class="creature">
       <div class="col-sb">${statBlock(c)}</div>
       <aside class="col-mini">${a ? miniCard(c, a) : noArtCard(c)}</aside>
@@ -489,6 +496,7 @@ function settingsView() {
     <div class="card">
       <h2>Character builder</h2>
       <label class="tick"><input type="checkbox" id="hintsOn" ${hints() ? 'checked' : ''}> Show hints: “good start” tags, tips and explanations</label>
+      ${signedIn() ? '<p class="hint">These settings and your themes follow your code to any device where you sign in.</p>' : ''}
     </div>
     <div class="card">
       <h2>Mini specification</h2>
@@ -544,3 +552,4 @@ document.addEventListener('keydown', e => {
   }
 });
 route();
+start();      // the bookmarks, notes and settings saved under this person's code

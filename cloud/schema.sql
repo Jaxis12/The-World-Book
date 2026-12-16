@@ -4,3 +4,9 @@ CREATE TABLE IF NOT EXISTS characters (id TEXT PRIMARY KEY, owner INTEGER NOT NU
 CREATE INDEX IF NOT EXISTS characters_owner ON characters (owner);
 CREATE TABLE IF NOT EXISTS tries (who TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS packs (id TEXT PRIMARY KEY, name TEXT NOT NULL, changed INTEGER NOT NULL, data TEXT NOT NULL);
+-- The story, notes, bookmarks and settings: docs/js/itemrules.js says what an item is. seq goes up by one with every save, so anyone can ask "anything new since?".
+-- Deleted items stay as empty rows (gone = 1), so other devices hear about it and what was inside them still has a place.
+CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, owner INTEGER NOT NULL, kind TEXT NOT NULL, up TEXT NOT NULL DEFAULT '', see TEXT NOT NULL DEFAULT '"none"', rev INTEGER NOT NULL, seq INTEGER NOT NULL, changed INTEGER NOT NULL, gone INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS items_seq ON items (seq);
+CREATE TABLE IF NOT EXISTS pictures (id TEXT PRIMARY KEY, owner INTEGER NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, changed INTEGER NOT NULL, data BLOB NOT NULL);
+CREATE INDEX IF NOT EXISTS pictures_owner ON pictures (owner, size);

@@ -3,6 +3,7 @@
 import { esc } from './statblock.js';
 import { spellText, shortTime } from './builder.js';
 import { bookRules, gate } from './players.js';
+import { ribbon, marked } from './marks.js';
 import { facts, KINDS, DAMAGE, CONDITIONS, ABILITIES, SHAPES } from './spellfacts.js';
 
 export const slug = n => n.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -74,6 +75,7 @@ export function finder(R, spells, params, root, base, { more, idle, old = [] } =
       <select name="sort" aria-label="Sort"><option value="level">By level</option><option value="school">By school</option><option value="name">A–Z</option></select>
       <label class="check"><input type="checkbox" name="ritual" value="1"> Rituals</label>
       <label class="check"><input type="checkbox" name="text" value="1"> Search the descriptions too</label>
+      <label class="check"><input type="checkbox" name="mine" value="1"> My bookmarks</label>
       ${old.length ? '<label class="check"><input type="checkbox" name="old" value="1"> Older versions too</label>' : ''}
       <details class="more"><summary>More search options <span></span></summary><div>${MORE.map(([k, label, any, list]) => `<label><span>${label}</span><select name="${k}"><option value="">${any}</option>${opts(list)}</select></label>`).join('')}</div></details>
       <button type="button" class="linklike" data-clear hidden>Clear the search</button>
@@ -93,7 +95,8 @@ export function finder(R, spells, params, root, base, { more, idle, old = [] } =
     history.replaceState(null, '', `${base}${qs.toString() ? `?${qs}` : ''}`);
     const n = MORE.filter(([k]) => f[k]).length; $('.more summary span').textContent = n ? `(${n} on)` : ''; $('[data-clear]').hidden = !qs.toString();
     if (idle) { idle(quiet); $('.found').hidden = quiet; if (quiet) return; }
-    const rows = (f.old ? all : spells).filter(s => hit(s, words, f.text) && (f.level === '' || s.l === Number(f.level)) && (!f.class || s.c.includes(f.class)) && (!f.school || (KINDS[f.school] ? KINDS[f.school](s) : s.s === f.school))
+    const mine = f.mine && marked('spell');
+    const rows = (f.old ? all : spells).filter(s => (!mine || mine.has(slug(s.n))) && hit(s, words, f.text) && (f.level === '' || s.l === Number(f.level)) && (!f.class || s.c.includes(f.class)) && (!f.school || (KINDS[f.school] ? KINDS[f.school](s) : s.s === f.school))
       && (!f.does || facts(s).does.includes(f.does)) && MORE.every(([k]) => !f[k] || [facts(s)[k]].flat().includes(f[k])) && (!f.ritual || s.rit));
     const key = f.sort === 'level' ? s => s.l : f.sort === 'school' ? s => s.s || 'Other' : s => s.n[0].toUpperCase();
     const name = k => (f.sort === 'level' ? LEVEL[k] : k), short = k => (f.sort === 'level' ? (k ? String(k) : 'Cantrips') : k);
@@ -102,7 +105,7 @@ export function finder(R, spells, params, root, base, { more, idle, old = [] } =
     const keys = [...groups.keys()].sort((a, b) => (a < b ? -1 : 1));
     $('.count').textContent = `${rows.length} ${rows.length === 1 ? 'spell' : 'spells'}`;
     $('.az').innerHTML = keys.length > 1 ? keys.map(k => `<a href="#" data-to="${esc(k)}">${esc(short(k))}</a>`).join('') : '';
-    $('.results').innerHTML = keys.map(k => `<section data-group="${esc(k)}"><h2>${esc(name(k))} <small>${groups.get(k).length}</small></h2><div class="spell-list">${groups.get(k).map(s => `<details class="srow${s.ch ? ' was' : ''}" data-i="${all.indexOf(s)}"><summary><span class="cname">${esc(s.n)}</span> <span class="slv">${s.l ? `Level ${s.l}` : 'Cantrip'}</span><span class="cmeta">${s.ch ? '<span class="tag">Older version</span> ' : ''}${esc(meta(s))} ${marks(s)}</span></summary></details>`).join('')}</div></section>`).join('') || '<p class="none">Nothing matches. Try fewer filters, or search the descriptions too.</p>';
+    $('.results').innerHTML = keys.map(k => `<section data-group="${esc(k)}"><h2>${esc(name(k))} <small>${groups.get(k).length}</small></h2><div class="spell-list">${groups.get(k).map(s => `<details class="srow${s.ch ? ' was' : ''}" data-i="${all.indexOf(s)}"><summary><span class="cname">${esc(s.n)}</span> <span class="slv">${s.l ? `Level ${s.l}` : 'Cantrip'}</span><span class="cmeta">${s.ch ? '<span class="tag">Older version</span> ' : ''}${esc(meta(s))} ${marks(s)}</span>${s.ch ? '' : ribbon('spell', slug(s.n), s.n, true)}</summary></details>`).join('')}</div></section>`).join('') || `<p class="none">Nothing matches. Try fewer filters, or search the descriptions too.${mine && !mine.size ? ' No spells are bookmarked yet: click the ribbon on a spell to add one.' : ''}</p>`;
     if (rows.length === 1) $('.srow').open = true;
   };
   // The text goes in when a spell is opened, so the list stays quick.
@@ -125,7 +128,7 @@ function onePage(R, spells, old, id, { view, setTitle }) {
   }
   setTitle(s.n);
   const prev = spells[i - 1], next = spells[i + 1];
-  view.innerHTML = `<section class="page spell-page"><nav class="crumbs"><a href="#/spells">Spells</a> › <a href="#/spells?level=${s.l}">${LEVEL[s.l]}</a> › ${esc(s.n)}</nav>
+  view.innerHTML = `<section class="page spell-page"><nav class="crumbs"><a href="#/spells">Spells</a> › <a href="#/spells?level=${s.l}">${LEVEL[s.l]}</a> › ${esc(s.n)} ${ribbon('spell', slug(s.n), s.n)}</nav>
     <article class="card spell-one"><h1>${esc(s.n)}</h1><p>${marks(s)}</p>${wasOnce(old, s)}${spellText(s)}${casters(R, s)}</article>
     <nav class="pager">${prev ? `${link(prev)}‹ ${esc(prev.n)}</a>` : '<span></span>'}${next ? `${link(next)}${esc(next.n)} ›</a>` : '<span></span>'}</nav></section>`;
 }

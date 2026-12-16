@@ -6,6 +6,7 @@ import { spellText, shortTime } from './builder.js';
 import { bookRules, gate } from './players.js';
 import { slug, marks, casters, finder, oldSpells, spellLink } from './spells.js';
 import { KINDS } from './spellfacts.js';
+import { ribbon } from './marks.js';
 
 // Each symbol is drawn for this site, inside a circle of 26 around 50,50.
 const round = (n, r, skip = 1, turn = -90) => Array.from({ length: n }, (_, i) => { const a = ((i * skip * 360) / n + turn) * (Math.PI / 180); return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`; });
@@ -93,7 +94,7 @@ export async function libraryRoute([book, at], params, site) {
   const PER = 11, lists = Math.ceil(spells.length / PER), first = 1 + lists, pages = [
     `<div class="bk-title">${emblem(school)}<h2>${school}</h2><p>${title(level)}</p><p class="hint">${SCHOOLS[school].say}</p></div>`,
     ...Array.from({ length: lists }, (_, c) => `<h2>Contents${c ? ', continued' : ''}</h2><ol class="bk-toc">${spells.slice(c * PER, (c + 1) * PER).map((s, i) => { const to = first + c * PER + i; return `<li><button class="linklike" data-p="${to}"><span>${esc(s.n)}</span><i></i><span>${to + 1}</span></button><small>${esc(shortTime(s.t))} · ${esc(s.r || '')}</small></li>`; }).join('')}</ol>`),
-    ...spells.map(s => `<h2>${esc(s.n)}</h2><p>${marks(s)}</p><div class="bk-text">${spellText(s)}</div>${casters(R, s)}`)];
+    ...spells.map(s => `<h2>${esc(s.n)} ${ribbon('spell', slug(s.n), s.n, true)}</h2><p>${marks(s)}</p><div class="bk-text">${spellText(s)}</div>${casters(R, s)}`)];
   const found = spells.findIndex(s => slug(s.n) === at);
   readBook(site, { pages, start: found >= 0 ? found + first : -1, look: `sc-${school.toLowerCase()}`, level, crumb: `${school}, ${title(level)}`, sign: emblem(school),
     front: `${cover(level)}${emblem(school)}<strong>${school}</strong><em>${title(level)}</em><small>${spells.length} ${spells.length === 1 ? 'spell' : 'spells'} · open the book</small>`,
@@ -121,9 +122,10 @@ function oldArcana(R, old, at, site) {
 
 /** A book you can page through. start: the page to open at, or -1 for the cover. address(page, two pages showing) is its link. */
 function readBook({ view }, { pages, start, look, level, crumb, sign, front, address }) {
+  const id = location.hash.split('/')[2];
   const wide = matchMedia('(min-width: 860px)');
   let p = Math.max(0, start), open = start >= 0;
-  view.innerHTML = `<section class="page library ${look}"><nav class="crumbs"><a href="#/library">Grand Magic Library</a> › ${crumb}</nav><div class="bk-stage"></div>
+  view.innerHTML = `<section class="page library ${look}"><nav class="crumbs"><a href="#/library">Grand Magic Library</a> › ${crumb} ${ribbon('book', id, crumb)}</nav><div class="bk-stage"></div>
     <nav class="pager bk-nav"><button class="btn" data-turn="-1">‹ Back a page</button><span role="status"></span><button class="btn" data-turn="1">Turn the page ›</button></nav></section>`;
   const root = view.firstElementChild, stage = root.querySelector('.bk-stage'), nav = root.querySelector('.bk-nav');
   const draw = (dir = 0) => {
