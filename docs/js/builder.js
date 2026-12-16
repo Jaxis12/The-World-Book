@@ -1,16 +1,17 @@
 // The guided character builder: one page per step. Every click updates the character, saves it, and redraws
 // the step from Rules.resolve(), so the page only ever shows choices that are really open.
 import { esc } from './statblock.js';
+import { spellCreature } from './spellblock.js';
 import { ABIL, ABIL_NAME, MAX_LEVEL, STANDARD, COST, mod, signed, pointsSpent, cap, plainSums } from './rules.js';
 
 // ---------------------------------------------------------------- shared bits
 /** A little markdown: the rules text uses bold, italic, lists, headings and tables. Escaped first. */
 export function md(t) {
-  const inline = s => esc(s).replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])[*_]([^*_]+?)[*_](?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+  const inline = s => esc(s).replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(—])[*_]([^*_]+?)[*_](?=[\s).,;:!?—’']|$)/g, '$1<em>$2</em>');
   const out = []; let list = [], table = [];
   const flush = () => {
     if (list.length) out.push(`<ul>${list.map(l => `<li>${inline(l)}</li>`).join('')}</ul>`);
-    if (table.length) { const rows = table.filter(r => !/^[\s|:—-]+$/.test(r)).map(r => r.replace(/^\s*\||\|\s*$/g, '').split('|').map(c => c.trim())); out.push(`<div class="scroll"><table>${rows.map((r, i) => `<tr>${r.map(c => (i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`)).join('')}</tr>`).join('')}</table></div>`); }
+    if (table.length) { const rows = table.filter(r => !/^[\s|:—-]+$/.test(r)).map(r => r.replace(/^\s*\||\|\s*$/g, '').split('|').map(c => c.trim())); out.push(`<div class="scroll"><table${rows.every(r => r[0].length < 26) ? ' class="key"' : ''}>${rows.map((r, i) => `<tr>${r.map(c => (i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`)).join('')}</tr>`).join('')}</table></div>`); }
     list = []; table = [];
   };
   for (const l of String(t || '').split('\n')) {
@@ -25,7 +26,11 @@ export function md(t) {
 }
 export const shortTime = t => String(t || '').replace(/, which you take.*/, '');
 export const spellLine = s => [shortTime(s.t), s.r, s.conc ? 'Concentration' : '', s.rit ? 'Ritual' : ''].filter(Boolean).join(' · ');
-export const spellText = s => `<p class="hint">${esc([s.l ? `Level ${s.l} ${s.s || ''}` : `${s.s || ''} cantrip`, `Time: ${s.t || '?'}`, `Range: ${s.r || '?'}`, `Components: ${s.comp || '?'}${s.mat ? ` (${s.mat})` : ''}`, `Duration: ${s.d || '?'}`].join(' · '))}</p>${md(s.desc)}${s.book ? `<p class="hint">${esc(s.book)}</p>` : ''}${s.up ? md(`**${s.l ? 'With a higher slot' : 'At higher levels'}.** ${s.up.replace(/^\*\*.*?\*\*\s*|^Using a Higher-Level Spell Slot\.\s*|^Cantrip Upgrade\.\s*/i, '')}`) : ''}`;
+const fact = (k, v) => `<div><dt>${k}</dt><dd>${esc(v || '?')}</dd></div>`;
+/** A spell's facts, text, and what a higher slot does, in that order everywhere. */
+export const spellText = s => `<p class="sp-kind">${esc(s.l ? `Level ${s.l} ${s.s || ''}` : `${s.s || ''} cantrip`)}</p>
+  <dl class="sp-facts">${fact('Casting time', s.t)}${fact('Range', s.r)}${fact('Duration', s.conc && !/concentration/i.test(s.d || '') ? `Concentration, ${String(s.d || '').replace(/^Up/, 'up')}` : s.d)}${fact('Components', `${s.comp || '?'}${s.mat ? ` (${s.mat})` : ''}`)}</dl>
+  <div class="sp-text${/^[A-Z][a-z ]/.test(s.desc) && s.desc.split('\n')[0].length > 150 ? ' cap' : ''}">${md(s.desc)}</div>${s.up ? `<div class="sp-up">${md(`**${s.l ? 'With a higher slot' : 'At higher levels'}.** ${s.up}`)}</div>` : ''}${s.block ? spellCreature(s.block) : ''}${s.book ? `<p class="sp-book">${esc(s.book)}</p>` : ''}`;
 export const sourceName = (R, x) => (x.src === 'mine' ? x.book || x.pack || 'My content' : R.data.sources[x.src]?.name || '');
 const srcTag = (R, x) => (x.src && x.src !== 'srd' ? ` <span class="tag">${esc(sourceName(R, x))}</span>` : '');
 

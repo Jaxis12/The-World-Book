@@ -24,4 +24,14 @@ assert.match(old.find(o => o.n === 'Cure Wounds').desc, /1d8/); assert.match(by.
 for (const [was, now] of [['Branding Smite', 'Shining Smite'], ['Feeblemind', 'Befuddlement']]) assert.equal(old.find(o => o.n === was).now, now);
 const withOld = new Rules({ skills: {}, gear: [] }, spells, [{ name: 'p', old: [{ ...old[0], n: 'Long Gone' }] }]);
 assert.ok(withOld.old.length === 1 && !withOld.spell.has('Long Gone'), 'an older version can never be picked for a character');
+// legible: the creature a spell makes has a real stat block, and no spell shows stray marks, squashed tables or a wall of text
+const { spellText } = await import('../docs/js/builder.js');
+assert.deepEqual(spells.filter(s => s.block).map(s => s.n).sort(), ['Animate Objects', 'Find Steed', 'Giant Insect', 'Summon Dragon']);
+for (const s of spells) if (s.block) { const b = s.block; assert.ok(b.name && b.ac && b.hp && b.speed && b.actions.length && b.abilities.length === 6 && b.abilities.every(Number.isInteger), `${s.n}: stat block`); }
+for (const s of [...spells, ...old]) {
+  const html = spellText(s), seen = html.replace(/<[^>]+>/g, ' ');
+  assert.ok(!/[*|]|undefined|null\b|,,| {2,}\S+ {2,}Mod Save/.test(seen.replace(/\s+/g, ' ')), `${s.n}: stray marks`);
+  for (const p of s.desc.split('\n')) assert.ok(p.length < 900, `${s.n}: a wall of text`);
+}
+assert.ok(!facts(by.get('Confusion')).roll.includes('attack'));
 console.log(`ok: ${spells.length} spells sort into every search option, ${old.length} older versions each match a newer one`);

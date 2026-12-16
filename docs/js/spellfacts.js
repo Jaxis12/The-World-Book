@@ -82,6 +82,6 @@ const parts = s => { const c = (s.comp || '').split(/[^A-Z]+/); return [!c.inclu
 
 const known = new WeakMap();
 export function facts(s) {
-  if (!known.has(s)) { const sv = saves(s), hit = !!s.atk || (/(ranged|melee) spell attack|your spell attack\b|\(spell attack|make one (melee )?attack/i.test(s.desc) && !/^Summon /.test(s.n)), who = [aim(s)].flat(); known.set(s, { does: effects(s), aim: who, shape: who.includes('area') ? shapes(s) : [], saves: sv, roll: [...(hit ? ['attack'] : []), ...(sv.length ? ['save', ...sv] : []), ...(!hit && !sv.length ? ['none'] : [])], cond: conditions(s), reach: reach(s), lasts: lasts(s), time: castTime(s), conc: s.conc ? 'yes' : 'no', parts: parts(s) }); }
+  if (!known.has(s)) { const sv = saves(s), hit = !!s.atk || (/(ranged|melee) spell attack|your spell attack\b|\(spell attack|make one (melee )?attack/i.test(s.desc.replace(/takes the Attack action to make one melee attack/gi, '')) && !/^Summon /.test(s.n)), who = [aim(s)].flat(); known.set(s, { does: effects(s), aim: who, shape: who.includes('area') ? shapes(s) : [], saves: sv, roll: [...(hit ? ['attack'] : []), ...(sv.length ? ['save', ...sv] : []), ...(!hit && !sv.length ? ['none'] : [])], cond: conditions(s), reach: reach(s), lasts: lasts(s), time: castTime(s), conc: s.conc ? 'yes' : 'no', parts: parts(s) }); }
   return known.get(s);
 }

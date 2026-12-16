@@ -107,7 +107,7 @@ function oldArcana(R, old, at, site) {
   const front = 2 + lists.length, first = front + (front % 2), pageOf = o => first + old.indexOf(o) * 2;
   const pages = [
     `<div class="bk-title">${emblem('Old')}<h2>Old Arcana</h2><p>Spells as they once were</p><p class="hint">${old.length} spells from older books, before their rules were changed.</p></div>`,
-    `<h2>How to read this book</h2><div class="bk-text"><p></p><p>The left page has a spell the way it used to work. The right page says what’s different now, followed by the spell as we play it today.</p><p>Use today’s version at the table unless your DM says otherwise. The character builder and every other book in the library already do.</p><p>A star in the contents marks a spell that changed enough to play differently.</p></div>`,
+    `<h2>How to read this book</h2><div class="bk-text intro"><p>The left page has a spell the way it used to work. The right page says what’s different now, followed by the spell as we play it today.</p><p>Use today’s version at the table unless your DM says otherwise. The character builder and every other book in the library already do.</p><p>A star in the contents marks a spell that changed enough to play differently.</p></div>`,
     ...lists.map(x => `<h2>${x.l ? `Level ${x.l}` : 'Cantrips'}${x.more ? ', continued' : ''}</h2><ol class="bk-toc tight">${x.of.map(o => `<li><button class="linklike" data-p="${pageOf(o)}"><span>${o.big ? '<b title="Big change">★</b> ' : ''}${esc(o.n)}</span><i></i><span>${pageOf(o) + 1}</span></button></li>`).join('')}</ol>`),
     ...(front % 2 ? [`<div class="bk-title">${emblem('Old')}</div>`] : []),
     ...old.flatMap(o => { const s = R.spell.get(o.now || o.n); return [

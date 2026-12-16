@@ -42,23 +42,55 @@ def clean(t):
     return re.sub(r'\n{3,}', '\n\n', t).strip()
 
 
-# These lost table rows, words or whole sentences in the first source, so their text comes from Open5e's copy of the same SRD.
-DAMAGED = ['Augury', 'Confusion', 'Contact Other Plane', 'Control Water', 'Control Weather', 'Creation', 'Dancing Lights', 'Disguise Self', 'Divine Word',
-           'Flame Strike', 'Globe of Invulnerability', 'Grease', 'Magnificent Mansion', 'Prismatic Spray', 'Prismatic Wall', 'Raise Dead', 'Reincarnate',
-           'Reverse Gravity', 'Scrying', 'Telekinesis', 'Teleport', 'Wall of Stone']
 CUT_OFF = {'Telekinesis': (' such as manipulating a simple tool,', ' opening a door or a container, stowing or retrieving an item from an open container, or pouring the contents from a vial.')}
 
 
-def lines(t):
-    """Tables that were squashed onto one line, given their rows back."""
-    out = []
-    for p in t.replace('**_', '***').replace('_**', '***').split('\n'):
-        if '|---' in p.replace(' ', '') and p.count('|') > 8:
-            p = re.sub(r'\s*Table: ([^|]+?)\s*(?=\|)', r'\n\n**\1**\n\n', p)
-            p = re.sub(r'\|\s+\|', '|\n|', p)
-            p = re.sub(r'\|[ ]+(?=[A-Z][^|]*$)', '|\n\n', p, flags=re.M) if not p.rstrip().endswith('|') else p
-        out.append(p)
-    return '\n'.join(out)
+def chapter_text(chapter, spell, lasts):
+    """A spell's text and its higher-level part from the SRD chapter, which keeps the paragraphs, headings, lists and tables
+    that the first source lost."""
+    name = r'\W?'.join(re.split(r'\W', re.escape(spell).replace('\\', '')))
+    body = re.search(rf'^#### \**{name}a?\**[ ]*\n(.*?)(?=^####? |\Z)', chapter, re.M | re.S | re.I).group(1)
+    first, rest = re.search(r'\*\*Duration:?\*\*:?[ ]*(.*)\n([\s\S]*)', body).groups()
+    first = re.sub(r'^Concentration, *', '', first.strip())      # in a few, the text starts on the same line as the duration
+    first = first[len(lasts):] if first.lower().startswith(lasts.lower()) else ''
+    t = re.sub(r'^>.*\n?', '', first + '\n\n' + rest, flags=re.M)
+    t = re.sub(r'^Table: *(.+?)[* ]*$', r'**\1**', t, flags=re.M).replace('**_', '***').replace('_**', '***')
+    t = re.sub(r'(?<=[a-z0-9,])[ ]*\n\n(?=[A-Za-z])', ' ', t)             # a paragraph cut in two by the end of a page
+    t = re.sub(r'^\*\*\*?([^*\n]+?)\.?\*\*\*?', lambda m: f'***{m[1]}.***' if t[m.end():m.end() + 1] not in ('', '\n') else m[0], t, flags=re.M)
+    t = re.sub(r'(?<!\n)\n(?=\*\*\*)', '\n\n', t)                    # each heading gets its own paragraph
+    t = re.sub(r'-{4,}', '---', t); t = re.sub(r' {2,}\|', ' |', t)
+    t, *up = re.split(r'\*\*\*(?:Using a Higher-?\s?Level Spell Slot|Cantrip Upgrade)\.\*\*\*', t)
+    t, up = clean(t), clean(' '.join(up))
+    if spell in CUT_OFF:
+        last, more = CUT_OFF[spell]
+        assert t.endswith(last), spell
+        t += more
+    return t, up
+
+
+# Spells that make a creature: its stat block was squashed into one paragraph, so it's read from Open5e's copy of the SRD chapter.
+BLOCKS = {'Animate Objects': 'Animated Object', 'Find Steed': 'Otherworldly Steed', 'Giant Insect': 'Giant Insect', 'Summon Dragon': 'Draconic Spirit'}
+
+
+def block(chapter, name):
+    """One creature from the spells chapter: {name, type, ac, hp, speed, abilities, saves, ..., traits, actions, bonus}."""
+    body = re.search(rf'^> #### \**{name}\**\s*\n((?:>.*\n)+)', chapter, re.M).group(1)
+    out, part = dict(name=name), None
+    for l in re.sub(r'^> ?', '', body, flags=re.M).replace(' **CR** ', '\n**CR** ').split('\n'):
+        l = l.strip()
+        if m := re.match(r'#+ (Traits|Actions|Bonus Actions)$', l):
+            part = out.setdefault({'Traits': 'traits', 'Actions': 'actions', 'Bonus Actions': 'bonus'}[m[1]], [])
+        elif m := re.match(r'\| (Str|Dex|Con|Int|Wis|Cha) +\| (\d+) +\| [+-]\d+ +\| ([+-]\d+)', l):
+            out.setdefault('abilities', []).append(int(m[2])); out.setdefault('saves', {})[m[1].upper()] = int(m[3])
+        elif part is not None and l:
+            n, d = re.match(r'([^(.]+(?:\([^)]*\))?)\.\s*(.+)', re.sub(r'[*_]', '', l).lstrip('.')).groups()
+            part.append(dict(name=n, desc=clean(d)))
+        elif m := re.match(r'\*\*(AC|HP|Speed|Resistances|Immunities|Senses|Languages|CR)\*\* (.+)', l):
+            out[m[1].lower()] = clean(m[2])
+        elif m := re.fullmatch(r'\*([^*]+)\*', l):
+            out['type'] = m[1]
+    assert len(out['abilities']) == 6 and out['ac'] and out['hp'] and out['cr'] and out['actions'], out
+    return out
 
 
 def norm(s):
@@ -77,7 +109,8 @@ class Build:
 
     # ---------------------------------------------------------------- spells
     def spells(self):
-        out, good = [], {norm(x['fields']['name']): x['fields'] for x in load(self.o / SRD / 'Spell.json')}
+        out = []
+        chapter = (self.o.parent / 'raw_sources/srd_5_2/sections/08_b_spellsaz.md').read_text(encoding='utf-8')
         for s in self.srd('Spells'):
             # a few entries have their components stuck on the end of the range
             reach, _, parts = s['range'].partition(' Component: ')
@@ -86,16 +119,16 @@ class Build:
                      t=s['casting_time'], r=reach, comp=parts or ', '.join(s['components']), mat=clean(s.get('material')),
                      d=lasts, conc=s.get('concentration') or s['duration'].startswith('Conc') or None, rit=s.get('ritual') or None,
                      atk=1 if s.get('attack_type') else None, desc=clean(s['description']), up=clean(s.get('higher_level')))
-            if d['n'] in DAMAGED:
-                d['desc'] = clean(lines(good[norm(d['n'])]['desc']))
-                if d['n'] in CUT_OFF:
-                    last, rest = CUT_OFF[d['n']]
-                    assert d['desc'].endswith(last), d['n']
-                    d['desc'] += rest
-            d['mat'] = re.sub(r'^\((?=[^)]*$)', '', d['mat']).replace('such as, ', 'such as ')
-            body, higher, rest = d['desc'].partition('Using a Higher-Level Spell Slot.')      # stuck on the end of the text in a few
-            if higher and not d['up']:
-                d['desc'], d['up'] = body.strip(), rest.strip()
+            words = lambda x: sorted(re.findall('[a-z0-9]', re.sub(r'using a higher-level spell slot|cantrip upgrade', '', x.lower())))
+            before, (d['desc'], d['up']) = d['desc'] + (d['up'] or ''), chapter_text(chapter, d['n'], lasts)
+            if d['n'] in BLOCKS:
+                d['block'] = block(chapter, BLOCKS[d['n']])
+            d['desc'] = d['desc'].replace('or Fiend which', 'or Fiend—which')
+            if words(before) != words(d['desc'] + (d['up'] or '')):
+                self.notes.append(f"{d['n']}: the two sources differ by {len(words(d['desc'] + (d['up'] or ''))) - len(words(before))} letters")
+            d['mat'] = re.sub(r'^\((?=[^)]*$)', '', d['mat']).replace('such as, ', 'such as ').replace(',,', ',')
+            d['mat'] = re.sub(r'(black|worth|which|the|stone|a|\d\+), (?=[a-zG\d])', r'\1 ', d['mat'])      # commas left by line ends
+            d['mat'] = re.sub(r'(tools|runes)-(?=such|worth)', r'\1—', d['mat'])
             out.append({k: v for k, v in d.items() if v not in (None, '')})
         self.spell_by_norm = {norm(s['n']): s['n'] for s in out}
         return out

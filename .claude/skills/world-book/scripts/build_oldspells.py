@@ -18,6 +18,24 @@ DAMAGED = ['Animal Friendship', 'Conjure Animals', 'Dominate Beast', 'Fire Shiel
 CLASSES = {'Arcane Eye': ['wizard'], 'Create Food and Water': ['cleric', 'paladin'], 'Divination': ['cleric'], 'Meld Into Stone': ['cleric', 'druid']}
 TIME = {'Counterspell': 'Reaction, which you take when you see a creature within 60 feet of you casting a spell'}
 
+# Long paragraphs are split before these words, so they're easier to read
+SPLIT = {'Dominate Beast': ['While the beast is charmed', 'You can use your action', 'Each time the target'],
+         'Magnificent Mansion': ['The place is furnished', 'A staff of 100'],
+         'True Polymorph': ['The transformation lasts', 'An unwilling creature', 'The target assumes the hit points', 'The creature is limited', "The target's gear melds", 'The creature is friendly', 'If the spell becomes'],
+         'Animate Objects': ['Each target animates', 'It has blindsight', 'When the animated object']}
+ABILITY = re.compile(r'\b(strength|dexterity|constitution|intelligence|wisdom|charisma)(?= (?:saving throw|check|score|modifier|save|\())')
+
+
+def tidy(name, t):
+    t = re.sub(r'(?<=\w)\s*--\s*(?=\w)', '—', t).replace('##### ', '')
+    t = re.sub(r'^Animated Object Statistics$', '**Animated Object Statistics**', t, flags=re.M)
+    t = re.sub(r'^(Fissures|Structures)\. ', r'***\1.*** ', t, flags=re.M)
+    t = ABILITY.sub(lambda m: m[0].capitalize(), t)
+    for words in SPLIT.get(name, []):
+        assert words in t, (name, words)
+        t = re.sub(r'\s+' + re.escape(words), '\n' + words, t, count=1)
+    return re.sub(r'(?<=\S) {2,}(?=\S)', ' ', re.sub(r'[ ]*\n\s*', '\n', t)).strip()
+
 
 def when(t):
     t = re.sub(r'^1 reaction,? ?', 'Reaction, ', t).rstrip(', ')
@@ -43,7 +61,7 @@ def main():
                  l=s['level'], c=CLASSES.get(name) or sorted(c['index'] for c in s['classes']), s=s['school']['name'], t=TIME.get(name) or when(s['casting_time']), r=s['range'],
                  comp=', '.join(s['components']), mat=(s.get('material') or '').rstrip('.'), d=re.sub(r'^up to', 'Up to', s['duration'], flags=re.I),
                  conc=s['concentration'] or None, rit=s['ritual'] or None, atk=1 if s.get('attack_type') else None,
-                 desc='\n'.join(s['desc']), up=' '.join(s.get('higher_level') or []))
+                 desc=tidy(name, '\n'.join(s['desc'])), up=tidy('', ' '.join(s.get('higher_level') or [])))
         out.append({k: v for k, v in d.items() if v not in (None, '')})
     if bad:
         sys.exit('These lines don’t fit:\n' + '\n'.join(bad))

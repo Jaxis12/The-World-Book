@@ -202,6 +202,8 @@ never rename a slug.
 - The DM combat tracker is a future idea: don't build it unless asked.
 - Players, Spells, the library and Story need a code: `gate()` in `players.js`. Creatures stay open to everyone.
 - `story.js` (the page) and `storydata.js` (who sees what, tested by `tests/test_story.mjs`) are the rough story notebook; `library.js` is the Grand Magic Library: `SCHOOLS` holds each shelf's symbol, text and (for shelves that aren't schools) the rule for what goes on it; `cover()` and the `lv` classes in `app.css` hold the decoration per level. `spells.js` `finder()` is the search on both pages, and `spellfacts.js` works out what it searches by (tested by `tests/test_spells.mjs`; a pack spell can set `aim` to say who it hits).
+- Every spell is drawn by `spellText(s)` in `builder.js` (facts panel, text, higher slots, then `spellCreature(s.block)` from `spellblock.js`). `build_players.py` takes the words from Open5e's SRD 5.2
+  chapter and the `block` of Animate Objects, Find Steed, Giant Insect and Summon Dragon from its stat blocks. `tests/test_spells.mjs` fails on stray marks and walls of text.
 - Old Arcana (`oldArcana()` in `library.js`) reads `docs/data/oldspells.json`: 2014 versions from SRD 5.1, made by `build_oldspells.py <5e-database clone>` from
   `old-spells.txt` (one line a spell that changed, with what's different in our own words). Don't edit the JSON by hand. Packs can add more in `old`. They're kept apart from `R.spells`, so they can't be picked for a character.
 - Spells (`docs/js/spells.js`) lists every spell the rules know, with filters and a page each (`#/spells/<name>`); signed in, shared pack spells too.
