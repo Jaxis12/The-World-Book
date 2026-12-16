@@ -29,6 +29,11 @@ export const spellText = s => `<p class="hint">${esc([s.l ? `Level ${s.l} ${s.s 
 export const sourceName = (R, x) => (x.src === 'mine' ? x.book || x.pack || 'My content' : R.data.sources[x.src]?.name || '');
 const srcTag = (R, x) => (x.src && x.src !== 'srd' ? ` <span class="tag">${esc(sourceName(R, x))}</span>` : '');
 
+// Hints are the advice: what's easy, what's a good start, how a thing works. Off, only the choices and facts stay.
+const HINTS = 'worldbook.hints.v1';
+export const hints = () => { try { return localStorage.getItem(HINTS) !== 'off'; } catch { return true; } };
+export const setHints = on => { try { localStorage.setItem(HINTS, on ? 'on' : 'off'); } catch { /* it just won't be remembered */ } };
+
 const ui = { open: {}, filter: {}, more: new Set() };      // what's unfolded, kept while you click around
 
 // ---------------------------------------------------------------- the page
@@ -44,9 +49,9 @@ export function builderPage(ctx, step) {
     const i = s.steps.findIndex(([id]) => id === step), left = id => s.problems.filter(p => p.step === id).length;
     const next = s.steps[i + 1], prev = s.steps[i - 1], here = s.problems.filter(p => p.step === step);
     const body = { class: classStep, background: backgroundStep, species: speciesStep, abilities: abilityStep, skills: plainStep, spells: spellStep, gear: gearStep, details: detailStep }[step](ctx, s);
-    view.innerHTML = `<section class="page players builder">
+    view.innerHTML = `<section class="page players builder${hints() ? '' : ' no-hints'}">
       <nav class="steps" aria-label="Steps">${s.steps.map(([id, n], k) => `<a href="#/players/c/${ch.id}/${id}" ${id === step ? 'aria-current="step"' : ''} class="${left(id) ? '' : 'done'}"><b>${left(id) ? k + 1 : '✓'}</b> ${n}</a>`).join('')}</nav>
-      <div class="now"><strong>${esc(ch.name || 'New character')}</strong> <span>Level ${ch.level} ${esc([s.sp?.name, s.cls?.name].filter(Boolean).join(' '))}</span>${s.cls && ABIL.every(a => ch.scores.base[a]) ? `<span>HP ${s.hp}</span><span>AC ${s.ac.value}</span>` : ''}<a href="#/players/c/${ch.id}">See sheet</a></div>
+      <div class="now"><strong>${esc(ch.name || 'New character')}</strong> <span>Level ${ch.level} ${esc([s.sp?.name, s.cls?.name].filter(Boolean).join(' '))}</span>${s.cls && ABIL.every(a => ch.scores.base[a]) ? `<span>HP ${s.hp}</span><span>AC ${s.ac.value}</span>` : ''}<a href="#/players/c/${ch.id}">See sheet</a><button class="linklike" data-do="hints" data-f="hints" aria-pressed="${hints()}">Hints: ${hints() ? 'on' : 'off'}</button></div>
       ${body}
       <div class="step-foot">
         ${here.length ? `<p class="todo" role="status">Still to do here: ${here.map(p => esc(p.msg)).join('; ')}.</p>` : '<p class="todo ok" role="status">This step is done.</p>'}
@@ -67,6 +72,7 @@ export function builderPage(ctx, step) {
   function onClick(e) {
     const b = e.target.closest('button[data-do]'); if (!b) return;
     const { do: act, v, key } = b.dataset, f = b.dataset.f;
+    if (act === 'hints') { setHints(!hints()); return draw('hints'); }
     if (act === 'level') { ch.level = Number(v); return save(f); }
     if (act === 'set') {           // class, subclass, background, species, lineage, size
       if (ch[key] !== v) {
@@ -147,7 +153,7 @@ function choice(c) {
     const on = c.picked.includes(o.id), off = o.off && !on;
     return `data-do="pick" data-key="${esc(c.key)}" data-v="${esc(o.id)}" data-f="${esc(`${c.key}:${o.id}`)}" aria-pressed="${on}" ${off ? 'aria-disabled="true"' : ''} class="opt${on ? ' on' : ''}${off || (full && !on) ? ' off' : ''}"`;
   };
-  const inner = o => `<span class="opt-n">${esc(o.name)}${o.own ? ' <span class="tag">you have one</span>' : o.good && !o.off ? ' <span class="tag good">good start</span>' : ''}</span>${o.off ? `<span class="opt-d">${esc(o.off)}</span>` : o.note ? `<span class="opt-d">${esc(o.note)}</span>` : ''}${o.tip ? `<span class="opt-d">${esc(o.tip)}</span>` : ''}`;
+  const inner = o => `<span class="opt-n">${esc(o.name)}${o.own ? ' <span class="tag">you have one</span>' : o.good && !o.off ? ' <span class="tag good tip">good start</span>' : ''}</span>${o.off ? `<span class="opt-d">${esc(o.off)}</span>` : o.note ? `<span class="opt-d">${esc(o.note)}</span>` : ''}${o.tip ? `<span class="opt-d">${esc(o.tip)}</span>` : ''}`;
   const more = (o, html) => { const k = `${c.key}:${o.id}`; return `<details data-more="${esc(k)}" ${ui.more.has(k) ? 'open' : ''}><summary>Read it</summary>${html}</details>`; };
   let body;
   if (c.kind === 'spell') {
@@ -158,7 +164,7 @@ function choice(c) {
   } else {
     body = `<div ${c.options.length > 20 ? 'data-list' : ''}>${c.options.length > 20 ? filterBox(c.key, 'Type to narrow the list') : ''}<div class="opts">${c.options.map(o => `<button ${btn(o)} data-search="${esc(o.name.toLowerCase())}">${inner(o)}</button>`).join('')}</div>${c.options.length > 20 ? '<p class="none" hidden>Nothing matches that.</p>' : ''}</div>`;
   }
-  return `<fieldset class="choice card"><legend>${esc(c.label)}</legend><p class="count" role="status">${c.picked.length} of ${c.n} picked</p>${c.help ? `<p class="hint">${esc(c.help)}</p>` : ''}${body}</fieldset>`;
+  return `<fieldset class="choice card"><legend>${esc(c.label)}</legend><p class="count" role="status">${c.picked.length} of ${c.n} picked</p>${c.help ? `<p class="hint tip">${esc(c.help)}</p>` : ''}${body}</fieldset>`;
 }
 const choicesFor = (s, step) => s.choices.filter(c => c.step === step).map(choice).join('');
 
@@ -174,14 +180,14 @@ const card = (key, x, on, title, body, search = '') => `<article class="card big
 // ---------------------------------------------------------------- steps
 function classStep({ R, ch }, s) {
   const ease = { 1: 'Easy to play', 2: 'Some choices', 3: 'Lots of choices' };
-  const cls = (c, top) => card('cls', c, top ? 'top' : c.slug === ch.cls, `${esc(c.name)}${srcTag(R, c)}`, `<p>${esc(c.good)}</p><p class="hint">${ease[c.hard]} · d${c.hd} Hit Points · ${c.casting ? 'casts spells' : 'no spells of its own'}</p>
+  const cls = (c, top) => card('cls', c, top ? 'top' : c.slug === ch.cls, `${esc(c.name)}${srcTag(R, c)}`, `<p class="tip">${esc(c.good)}</p><p class="hint"><span class="tip">${ease[c.hard]} · </span>d${c.hd} Hit Points · ${c.casting ? 'casts spells' : 'no spells of its own'}</p>
     ${top ? `<details data-more="cls" ${ui.more.has('cls') ? 'open' : ''}><summary>What you get up to level ${ch.level}</summary>${c.features.filter(f => f.l <= ch.level).map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}</details>` : ''}`);
   const subs = R.subclassesFor(ch.cls);
   const sub = (x, top) => card('subclass', x, top ? 'top' : x.slug === ch.subclass, `${esc(x.name)}${srcTag(R, x)}`, `${x.blurb ? `<p class="clip">${esc(x.blurb.replace(/[*_#]/g, '').split('\n')[0])}</p>` : ''}
     <p class="hint">${x.features.length ? `Level 3: ${x.features.filter(f => f.l === 3).map(f => esc(f.n)).join(', ')}` : 'No rules text added yet: look it up in your book.'}</p>
     ${x.features.length ? `<details data-more="sub:${esc(x.slug)}" ${ui.more.has(`sub:${x.slug}`) ? 'open' : ''}><summary>Read it</summary>${x.features.map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}${x.later?.length ? `<p class="hint">Later: ${x.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${x.old ? '<p class="hint">From a book for the 2014 rules. Everything it gives before level 3 comes at level 3 here. If it gives proficiencies or a choice of its own, note it in the last step.</p>' : ''}</details>` : ''}`, sourceName(R, x));
   return `<h1>Class and level</h1>
-    <div class="levels" role="group" aria-label="Level"><span>Level</span>${Array.from({ length: MAX_LEVEL }, (_, i) => `<button class="chip${ch.level === i + 1 ? ' on' : ''}" data-do="level" data-v="${i + 1}" data-f="level${i + 1}" aria-pressed="${ch.level === i + 1}">${i + 1}</button>`).join('')}<span class="hint">New players start at 1. You can level up later.</span></div>
+    <div class="levels" role="group" aria-label="Level"><span>Level</span>${Array.from({ length: MAX_LEVEL }, (_, i) => `<button class="chip${ch.level === i + 1 ? ' on' : ''}" data-do="level" data-v="${i + 1}" data-f="level${i + 1}" aria-pressed="${ch.level === i + 1}">${i + 1}</button>`).join('')}<span class="hint tip">New players start at 1. You can level up later.</span></div>
     <h2>Class</h2>${picker('cls', ch.cls, 'class', R.classes, cls, `<div class="cards">${R.classes.filter(c => c.slug !== ch.cls).map(c => cls(c)).join('')}</div>`)}
     ${s.cls && ch.level >= 3 ? `<h2>Subclass</h2>${picker('subclass', ch.subclass, 'subclass', subs, sub, `<div class="cards">${subs.filter(x => x.slug !== ch.subclass).map(x => sub(x)).join('')}</div>`)}` : s.cls ? '<p class="note">You pick a subclass at level 3.</p>' : ''}`;
 }
@@ -191,13 +197,13 @@ function backgroundStep({ R, ch }, s) {
   const bg = (b, top) => card('background', b, top ? 'top' : b.slug === ch.background, `${esc(b.name)}${srcTag(R, b)}`, `<p class="${top ? '' : 'clip'}">${esc((b.blurb || '').replace(/[*_#]/g, '').split('\n')[0])}</p>
     <p class="hint">Skills: ${esc(skills(b))}${b.tools ? ` · Tools: ${esc(b.tools)}` : ''}${b.feat ? ` · Feat: ${esc(R.feat.get(b.feat)?.name || '')}` : ''}</p>${top && b.feature ? `<details><summary>${esc(b.feature.n)}</summary>${md(b.feature.d)}</details>` : ''}`, `${b.skills.join(' ')} ${sourceName(R, b)}`);
   const list = (title, f, note = '') => { const l = R.backgrounds.filter(b => b.slug !== ch.background && f(b)); return l.length ? `<div data-group><h3>${title}</h3>${note}<div class="cards">${l.map(b => bg(b)).join('')}</div></div>` : ''; };
-  return `<h1>Background</h1><p>What you did before adventuring. It gives two skills, a feat and some gear.</p>
+  return `<h1>Background</h1><p class="tip">What you did before adventuring. It gives two skills, a feat and some gear.</p>
     ${picker('background', ch.background, 'background', R.backgrounds, bg, list('Mine', b => b.src === 'mine') + list('Ready to go', b => b.src === 'srd') + list('More backgrounds', b => b.old, '<p class="hint">These come from older books, so you pick your own feat and ability boost.</p>'))}
     ${choicesFor(s, 'background')}`;
 }
 
 function speciesStep({ R, ch }, s) {
-  const sp = (x, top) => card('species', x, top ? 'top' : x.slug === ch.species, `${esc(x.name)}${srcTag(R, x)}`, `<p>${esc(x.good)}</p><p class="hint">${x.sizes.join(' or ')} · Speed ${x.speed} feet${x.darkvision ? ` · Darkvision ${x.darkvision} feet` : ''}</p>${top ? `<details data-more="sp" ${ui.more.has('sp') ? 'open' : ''}><summary>Traits</summary>${x.traits.map(t => `<h4>${esc(t.n)}${t.l > 1 ? ` (level ${t.l})` : ''}</h4>${md(t.d)}`).join('')}</details>` : ''}`);
+  const sp = (x, top) => card('species', x, top ? 'top' : x.slug === ch.species, `${esc(x.name)}${srcTag(R, x)}`, `<p class="tip">${esc(x.good)}</p><p class="hint">${x.sizes.join(' or ')} · Speed ${x.speed} feet${x.darkvision ? ` · Darkvision ${x.darkvision} feet` : ''}</p>${top ? `<details data-more="sp" ${ui.more.has('sp') ? 'open' : ''}><summary>Traits</summary>${x.traits.map(t => `<h4>${esc(t.n)}${t.l > 1 ? ` (level ${t.l})` : ''}</h4>${md(t.d)}`).join('')}</details>` : ''}`);
   const row = (key, label, opts) => `<fieldset class="choice card"><legend>${esc(label)}</legend><div class="opts">${opts.map(([v, n, note]) => `<button class="opt${(key === 'size' ? s.size : ch[key]) === v ? ' on' : ''}" data-do="set" data-key="${key}" data-v="${esc(v)}" data-f="${esc(`${key}:${v}`)}" aria-pressed="${(key === 'size' ? s.size : ch[key]) === v}"><span class="opt-n">${esc(n)}</span>${note ? `<span class="opt-d">${esc(note)}</span>` : ''}</button>`).join('')}</div></fieldset>`;
   return `<h1>Species</h1>${picker('species', ch.species, 'species', R.species, sp, `<div class="cards">${R.species.filter(x => x.slug !== ch.species).map(x => sp(x)).join('')}</div>`)}
     ${s.sp?.sizes.length > 1 ? row('size', 'Size', s.sp.sizes.map(x => [x, x])) : ''}${s.sp?.lineage ? row('lineage', s.sp.lineage.label, s.sp.lineage.options.map(o => [o.n, o.n, o.note])) : ''}
@@ -210,10 +216,10 @@ function abilityStep({ ch }, s) {
     const ctl = method === 'buy' ? `<button class="btn small" data-do="buy" data-key="${a}" data-v="-1" data-f="${a}-" aria-label="Lower ${ABIL_NAME[a]}">−</button> <b>${base[a]}</b> <button class="btn small" data-do="buy" data-key="${a}" data-v="1" data-f="${a}+" aria-label="Raise ${ABIL_NAME[a]}">+</button>`
       : `<select data-score="${a}" data-f="score${a}" aria-label="${ABIL_NAME[a]}"><option value="">–</option>${[...new Set(pool)].map(n => `<option ${base[a] === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
     const key = s.cls?.primary.includes(a);
-    return `<tr><th scope="row">${ABIL_NAME[a]}${key ? ' <span class="tag good">main</span>' : ''}</th><td>${ctl}</td><td>${base[a] ? `<b>${s.scores[a]}</b>` : '–'}</td><td>${base[a] ? signed(mod(s.scores[a])) : '–'}</td></tr>`;
+    return `<tr><th scope="row">${ABIL_NAME[a]}${key ? ' <span class="tag good tip">main</span>' : ''}</th><td>${ctl}</td><td>${base[a] ? `<b>${s.scores[a]}</b>` : '–'}</td><td>${base[a] ? signed(mod(s.scores[a])) : '–'}</td></tr>`;
   };
   const tab = (v, n) => `<button class="chip${method === v ? ' on' : ''}" data-do="method" data-v="${v}" data-f="m${v}" aria-pressed="${method === v}">${n}</button>`;
-  return `<h1>Ability scores</h1><p>${s.cls ? `A ${s.cls.name.toLowerCase()} leans on ${s.cls.primary.map(a => ABIL_NAME[a]).join(s.cls.either ? ' or ' : ' and ')}. Constitution gives everyone more Hit Points.` : 'Pick a class first and we can suggest a good spread.'}</p>
+  return `<h1>Ability scores</h1><p class="tip">${s.cls ? `A ${s.cls.name.toLowerCase()} leans on ${s.cls.primary.map(a => ABIL_NAME[a]).join(s.cls.either ? ' or ' : ' and ')}. Constitution gives everyone more Hit Points.` : 'Pick a class first and we can suggest a good spread.'}</p>
     <div class="chips">${tab('array', 'Standard set')}${tab('buy', 'Buy with points')}${tab('roll', 'Roll dice')}${s.cls ? '<button class="btn small" data-do="suggest" data-f="suggest">Use the suggested spread</button>' : ''}</div>
     ${method === 'roll' ? `<p><button class="btn" data-do="roll" data-f="roll">${rolled.length ? 'Roll again' : 'Roll 4d6, drop the lowest, six times'}</button> ${rolled.length ? `You rolled ${rolled.join(', ')}.` : ''}</p>` : ''}
     ${method === 'buy' ? `<p>${27 - pointsSpent(base)} of 27 points left. Scores cost more above 13.</p>` : ''}
@@ -224,7 +230,7 @@ function abilityStep({ ch }, s) {
 }
 
 function plainStep(_, s) {
-  return `<h1>Skills and features</h1>${s.cls ? `<p>Everything your class lets you choose at level ${s.level}, apart from spells.</p>${choicesFor(s, 'skills')}` : '<p class="note">Pick a class first.</p>'}`;
+  return `<h1>Skills and features</h1>${s.cls ? `<p class="tip">Everything your class lets you choose at level ${s.level}, apart from spells.</p>${choicesFor(s, 'skills')}` : '<p class="note">Pick a class first.</p>'}`;
 }
 
 function spellStep(_, s) {
@@ -259,7 +265,7 @@ const DETAILS = [['pronouns', 'Pronouns'], ['alignment', 'Alignment'], ['age', '
 const LONG = [['looks', 'What they look like'], ['personality', 'Personality'], ['ideal', 'What they believe in, and who matters to them'], ['flaw', 'What gets them into trouble'], ['story', 'Backstory'], ['notes', 'Notes for the sheet']];
 function detailStep({ ch }) {
   const d = ch.details;
-  return `<h1>Name and details</h1><p>Only the name is needed. Fill in the rest whenever you like.</p>
+  return `<h1>Name and details</h1><p class="tip">Only the name is needed. Fill in the rest whenever you like.</p>
     <div class="card"><label class="wide">Name <input name="charname" maxlength="80" value="${esc(ch.name)}" data-f="name"></label>
       <div class="row">${DETAILS.map(([k, n]) => `<label>${n} <input data-detail="${k}" maxlength="80" value="${esc(d[k] || '')}"></label>`).join('')}</div>
       ${LONG.map(([k, n]) => `<label class="wide">${n}<textarea data-detail="${k}" rows="${k === 'story' ? 5 : 2}">${esc(d[k] || '')}</textarea></label>`).join('')}</div>

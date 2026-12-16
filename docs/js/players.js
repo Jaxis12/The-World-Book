@@ -103,15 +103,22 @@ setInterval(async () => {
   if (open() && await cloud.fresh(30000) && open()) { makeRules(); listPage(listSite, '', !!document.querySelector('.codes[open]')); }
 }, 60000);
 
+async function loadRules() {
+  [DATA, SPELLS] = await Promise.all(['players', 'spells'].map(n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+  makeRules();
+}
+/** The rules for another page (the spell list). wait: called if they have to be fetched first. */
+export async function bookRules(wait) {
+  if (!R) { wait(); await loadRules(); }
+  if (cloud.on() && await Promise.race([cloud.fresh(), new Promise(r => setTimeout(r, 1500, false))])) makeRules();      // a slow connection doesn't hold the page up
+  return R;
+}
 export async function playersRoute(parts, site) {
   const { view, setTitle } = site;
   if (cloud.available() && !chip.isConnected) document.body.append(chip);
   if (!R) {
     view.innerHTML = '<p class="loading">Getting the classes and spells…</p>';
-    try {
-      [DATA, SPELLS] = await Promise.all(['players', 'spells'].map(n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
-      makeRules();
-    } catch (e) { view.innerHTML = `<p class="error">Could not load the character data: ${esc(e.message)}</p>`; return; }
+    try { await loadRules(); } catch (e) { view.innerHTML = `<p class="error">Could not load the character data: ${esc(e.message)}</p>`; return; }
   }
   const [a, id, page] = parts, editing = a === 'c' && page ? id : null;
   // While someone is editing, nothing changes under them. Everywhere else, show what's here and then catch up.
@@ -196,7 +203,7 @@ function listPage(site, said = '', openCodes = false) {
       <p><button class="btn small" data-backup>Save a backup of everyone’s characters</button></p></details>`;
   view.innerHTML = `<section class="page players">
     <h1>Players</h1>
-    <p class="lede small">Build a character step by step, from level 1 to 5. You don’t need to know the rules: pick what sounds fun and the sheet does the maths.</p>
+    <p class="lede small">Build a character step by step, from level 1 to 20. You don’t need to know the rules: pick what sounds fun and the sheet does the maths.</p>
     ${who}
     <p><a class="btn primary" href="#/players/new">Make a character</a> <button class="btn" data-open>Open a file</button> <a class="btn" href="#/players/content">My content</a><input type="file" accept=".json,application/json" hidden></p>
     <form class="card code-in"><label>${!cloud.available() || (me && !me.off) ? 'Got a character code?' : 'Got a code?'} <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${!cloud.available() || (me && !me.off) ? 'Paste the code or link here' : 'Your player code, or a character code'}" required></label><button class="btn">${!cloud.available() || (me && !me.off) ? 'Open the character' : 'Go'}</button></form>
@@ -265,8 +272,8 @@ function contentPage(site) {
     ${packs.length ? `<div class="card"><h2>In this browser</h2><ul class="packs">${packs.map((p, i) => `<li><strong>${esc(p.name)}</strong> <span class="hint">${packSize(p)}</span> ${dm ? `<button class="linklike" data-share="${i}">${shared.some(x => x.id === shareId(p)) ? 'Replace the shared one with this' : 'Share with your players'}</button> ` : ''}<button class="linklike" data-get="${i}">Save to a file</button> <button class="linklike danger" data-del="${i}">Remove</button></li>`).join('')}</ul></div>` : ''}
     <form class="card own" id="ownSub"><h2>Add a subclass</h2>
       <div class="row"><label>Class <select name="cls">${R.classes.map(c => `<option value="${c.slug}">${c.name}</option>`).join('')}</select></label><label>Name <input name="name" required maxlength="80"></label><label>Book and page <input name="book" maxlength="80"></label></div>
-      ${[0, 1, 2, 3].map(featRow).join('')}
-      <div class="row"><label>Always prepared spells at 3 <input name="s3" placeholder="Bless, Aid"></label><label>At 5 <input name="s5"></label></div>
+      ${[0, 1, 2, 3, 4, 5, 6, 7].map(featRow).join('')}
+      <div class="row"><label>Always prepared spells at 3 <input name="s3" placeholder="Bless, Aid"></label>${[5, 7, 9, 13, 17].map(l => `<label>At ${l} <input name="s${l}"></label>`).join('')}</div>
       <button class="btn primary">Add subclass</button></form>
     <form class="card own" id="ownBg"><h2>Add a background</h2>
       <div class="row"><label>Name <input name="name" required maxlength="80"></label><label>Book and page <input name="book" maxlength="80"></label><label>Skills ${skillSel('sk', 0)} ${skillSel('sk', 1)}</label></div>
@@ -300,7 +307,7 @@ function contentPage(site) {
   const names = v => v.split(',').map(x => x.trim()).filter(Boolean).map(x => SPELLS.find(s => s.n.toLowerCase() === x.toLowerCase())?.n || cap(x));
   root.querySelector('#ownSub').addEventListener('submit', e => {
     e.preventDefault(); const f = new FormData(e.target), g = k => String(f.get(k) || '').trim();
-    addTo('subclasses', { name: g('name'), cls: g('cls'), book: g('book'), features: [0, 1, 2, 3].filter(i => g(`fn${i}`)).map(i => ({ n: g(`fn${i}`), l: Number(g(`fl${i}`)) || 3, d: g(`fd${i}`) })), spells: { always: { 3: names(g('s3')), 5: names(g('s5')) } } });
+    addTo('subclasses', { name: g('name'), cls: g('cls'), book: g('book'), features: [0, 1, 2, 3, 4, 5, 6, 7].filter(i => g(`fn${i}`)).map(i => ({ n: g(`fn${i}`), l: Number(g(`fl${i}`)) || 3, d: g(`fd${i}`) })), spells: { always: Object.fromEntries([3, 5, 7, 9, 13, 17].map(l => [l, names(g(`s${l}`))])) } });
   });
   root.querySelector('#ownBg').addEventListener('submit', e => {
     e.preventDefault(); const f = new FormData(e.target), g = k => String(f.get(k) || '').trim(), ab = f.getAll('abil');

@@ -7,7 +7,7 @@ Where the project stands and what happens next. Personal, non-commercial use.
 - **Website** (<https://jaxis12.github.io/The-World-Book/>): 377 creatures (351 monsters, 26 NPCs) with
   full stat blocks, search, filters and an A to Z index; a permanent link per creature for NFC tags
   (`#/m/<slug>`); a print page with themes, a 3D preview and 3MF/STL downloads; a themes editor that saves
-  to a file; an outline colour setting; Players is a character builder for levels 1 to 5.
+  to a file; an outline colour setting; Players is a character builder for levels 1 to 20; Spells is a searchable spell list.
 - **Print rules:** 32 px = 1 inch; layers black 0 to 2 mm, then dark, mid and light at 1 mm each (darkest
   lowest, 3 filament swaps, no overhangs); black can be a 4th colour inside the art; the two halves glue
   back to back, 10 mm thick.

@@ -95,8 +95,8 @@ code and every mini follows.
 - **Themes page**: build named colour sets (light, mid, dark), save them to a themes file and load it
   later (`world-book-themes.json`); the outline colour setting is in the same file. It's for planning:
   colours can still be changed in Bambu Studio.
-- **Players: a guided character builder, levels 1 to 5** (2024 rules), with a printable sheet, level-up and a
-  mini page where the player describes how they look. NPCs work like monsters.
+- **Players: a guided character builder, levels 1 to 20** (2024 rules), with a printable sheet, level-up and a
+  mini page where the player describes how they look. Hints (good-start tags, tips) can be switched off. NPCs work like monsters.
   - The site is public, so it only holds openly licensed content: all of SRD 5.2, plus subclasses and
     backgrounds from Tome of Heroes, Tal'Dorei Campaign Setting, Open5e and Level Up. The Credits page carries
     their notices. Text from the official books, or wikis that repeat it, stays off the site.
@@ -111,6 +111,9 @@ code and every mini follows.
     It runs on the owner's free Cloudflare account (`cloud/`). The master code is kept there and nowhere else.
   - **Character codes** still work without signing in: the bottom of each sheet has a long code that holds the whole
     character. Printed sheets have one fixed QR code that opens the Players page.
+- **Spells**: every spell with its full text, searched and filtered by level, class, school, casting time, Concentration
+  and Ritual, and a page for each (`#/spells/<name>`). Everyone sees the open ones; people signed in with a code also see
+  the spells the DM shares. Idea for later: dress it up as a "Grand Magic Library", a book per level.
 - Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.
 - Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and

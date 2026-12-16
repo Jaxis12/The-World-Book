@@ -19,11 +19,13 @@ from players_tables import (ARMOR_KIND, BACKGROUNDS, CASTING, CLASSES, KITS, LIN
                             SKILLS, SOURCES, SPECIES_GOOD, THIRD)
 from wb_common import DOCS, slugify  # noqa: E402
 
-MAX = 5
+MAX = 20
 SRD = 'wizards-of-the-coast/srd-2024/'
 # Features the source has no level for, or a misspelt name.
 FEATURE_LEVEL = {('monk', 'Deflect Attacks'): 3}
-FEATURE_NAME = {'Magic Cunning': 'Magical Cunning', 'Unarmoed Movement': 'Unarmored Movement'}
+FEATURE_NAME = {'Magic Cunning': 'Magical Cunning', 'Studdied Attacks': 'Studied Attacks', 'Unarmoed Movement': 'Unarmored Movement'}
+SUB_LEVEL = {'Dragon Companion': 18}      # 19 in the source, 18 in the SRD
+BOON_PLUS = {'boon-of-irresistible-offense': ['STR', 'DEX'], 'boon-of-spell-recall': ['INT', 'WIS', 'CHA']}
 SKIP_FEATURE = re.compile(r'Spell List$|Subclass(es)?$|^Core .* Traits$| Options$')
 
 
@@ -70,7 +72,7 @@ class Build:
         return out
 
     def spell_name(self, raw):
-        raw = raw.strip(' *_,.')
+        raw = re.sub(r'\s*\([^)]*\)\s*$', '', raw).strip(' *_,.')      # "(snakes only)" stays in the feature's own table
         return self.spell_by_norm.get(norm(raw), raw[:1].upper() + raw[1:])
 
     def spell_table(self, text):
@@ -84,7 +86,7 @@ class Build:
                 continue
             n = int(m.group(1))
             names = [self.spell_name(x) for x in re.split(r'[,|]', m.group(2)) if x.strip(' *_-')]
-            if expanded and n <= 3:
+            if expanded and n <= 9:
                 extra += [[n, x] for x in names]
             elif not expanded and n <= MAX:
                 always[max(3, n)] += names
@@ -122,7 +124,7 @@ class Build:
                 sp = table[slug][n].get('spellcasting') or {}
                 row = dict(table[slug][n].get('class_specific') or {})
                 if sp:
-                    row['slots'] = [sp.get(f'spell_slots_level_{k}') or 0 for k in (1, 2, 3)]
+                    row['slots'] = [sp.get(f'spell_slots_level_{k}') or 0 for k in range(1, 10)]
                     row['cantrips'] = sp.get('cantrips_known') or 0
                     row['prepared'] = sp.get('prepared_spells') or 0
                 levels.append(row)
@@ -151,7 +153,7 @@ class Build:
             if m:
                 level = re.search(r'Level (\d+)\+', m.group(1))
                 o['l'] = int(level.group(1)) if level else 1
-                pact = re.search(r'(Pact of the \w+) Invocation', m.group(1))
+                pact = re.search(r"([A-Z][\w' ]+?) Invocation", m.group(1))
                 if pact:
                     o['needs'] = pact.group(1)
             if o.get('l', 1) <= MAX:
@@ -165,7 +167,7 @@ class Build:
             fs, later, always = [], [], defaultdict(list)
             key = next(k for k in self.srd_features if slugify(k) in (s['index'], slugify(s['name'])) or s['index'] in slugify(k) or slugify(k).endswith('-' + s['index']))
             for x in self.srd_features[key]:
-                level = min(self.srd_levels[x['pk']] or [3])
+                level = SUB_LEVEL.get(x['fields']['name']) or min(self.srd_levels[x['pk']] or [3])
                 if level <= MAX:
                     fs.append(dict(n=x['fields']['name'], l=level, d=clean(x['fields']['desc'])))
                 else:
@@ -175,7 +177,7 @@ class Build:
                     always.update(self.spell_table(x['fields']['desc'].replace('Shielf', 'Shield')).get('always', {}))
             if not always and any(x['fields']['name'].endswith('Spells') for x in self.srd_features[key]) and 'land' not in s['index']:
                 self.notes.append(f"{s['name']}: no spells found in its table")
-            d = dict(slug=s['index'], name=s['name'], cls=s['class']['index'], src='srd', blurb=clean(s.get('summary')), features=fs, later=sorted(later))
+            d = dict(slug=s['index'], name=s['name'], cls=s['class']['index'], src='srd', blurb=clean(s.get('summary')), features=sorted(fs, key=lambda f: f['l']), later=sorted(later))
             if always:
                 d['spells'] = dict(always=always)
             out.append(d)
@@ -205,6 +207,8 @@ class Build:
                 fs.append(dict(n=fname, l=max(3, level), d=clean(compare.sub('', f['desc']))))
                 if re.search(r'spell|magic', fname, re.I) and '|' in f['desc'] and 'Spells Known' not in f['desc']:
                     sp.update(self.spell_table(f['desc']))
+                    if sp.get('always'):
+                        fs[-1]['l'] = min([fs[-1]['l'], *sp['always']])      # shown from the first level it gives a spell
             blurb = clean(compare.sub('', c['fields'].get('desc') or ''))
             if not fs:
                 fs, later, blurb = self.from_v1(name)
@@ -218,7 +222,7 @@ class Build:
                 d['spells'] = sp
             if slugify(name) in THIRD:
                 lst, ab, cantrips = THIRD[slugify(name)]
-                d['third'] = dict(list=lst, ability=ab, cantrips=cantrips, known=[0, 0, 3, 4, 4], slots=[0, 0, 2, 3, 3])
+                d['third'] = dict(list=lst, ability=ab, cantrips=cantrips)      # slots and spells known: THIRD in rules.js
             out.append(d)
         return out
 
@@ -262,8 +266,20 @@ class Build:
         return out
 
     def feats(self):
-        return [dict(slug=f['index'], name=f['name'], type=f['type'], d=clean(f['description']))
-                for f in self.srd('Feats') if f['type'] in ('origin', 'general', 'fighting-style')]
+        out = []
+        for f in self.srd('Feats'):
+            if f['type'] not in ('origin', 'general', 'fighting-style', 'epic-boon'):
+                continue
+            d = dict(slug=f['index'], name=f['name'], type=f['type'], d=clean(f['description']))
+            if f['type'] == 'epic-boon':
+                names = dict(STR='Strength', DEX='Dexterity', CON='Constitution', INT='Intelligence', WIS='Wisdom', CHA='Charisma')
+                d['plus'] = BOON_PLUS.get(f['index'], list(names))
+                if f['index'] in BOON_PLUS:      # the source says "of your choice" for all of them
+                    d['d'] = d['d'].replace('one ability score of your choice', 'your ' + ', '.join(names[a] for a in d['plus'][:-1]) + ' or ' + names[d['plus'][-1]] + ' score')
+                if f['index'] == 'boon-of-spell-recall':
+                    d['needsCast'] = True
+            out.append(d)
+        return out
 
     def gear(self):
         detail = defaultdict(dict)

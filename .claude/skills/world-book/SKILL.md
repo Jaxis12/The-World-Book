@@ -200,7 +200,8 @@ never rename a slug.
   `Metadata/model_settings.config` (Bambu Studio's format, checked against its loader source).
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
 - The DM combat tracker is a future idea: don't build it unless asked.
-- Players is the character builder. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
+- Spells (`docs/js/spells.js`) lists every spell the rules know, with filters and a page each (`#/spells/<name>`); signed in, shared pack spells too.
+- Players is the character builder, levels 1 to 20. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
   and mini page, `players.js` storage, `packs.js` private content packs (it cleans every pack and tries its classes before use). Added classes, subclasses and
   feats change the sheet through `mech` blocks: see `tidyMech` in `packs.js`, and `apply` in `rules.js`. `share.js` makes the character codes: codes people already have must keep opening, so add a new version (WB2-) rather than changing what WB1- means.
   `node tests/test_rules.mjs`, `node tests/test_share.mjs` and `node tests/test_packs.mjs` check it all.

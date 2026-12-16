@@ -3,6 +3,8 @@
 import { statBlock, esc, crText } from './statblock.js';
 import * as T from './themes.js';
 import { playersRoute } from './players.js';
+import { spellsRoute } from './spells.js';
+import { hints, setHints } from './builder.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -52,6 +54,7 @@ async function route() {
   if (a === 'themes') return themesView();
   if (a === 'settings') return settingsView();
   if (a === 'players') return playersRoute(parts.slice(1), { view, setTitle, thumb, DB });
+  if (a === 'spells') return spellsRoute(parts.slice(1), params, { view, setTitle });
   if (a === 'credits') return creditsView();
   notFound();
 }
@@ -84,6 +87,7 @@ function home() {
     <div class="tiles">
       <a class="tile" href="#/monsters"><strong>Monsters</strong><span>${monsters.length} creatures</span></a>
       <a class="tile" href="#/npcs"><strong>NPCs</strong><span>${npcs.length} people</span></a>
+      <a class="tile" href="#/spells"><strong>Spells</strong><span>by level, class and school</span></a>
       <a class="tile" href="#/themes"><strong>Themes</strong><span>${T.themes().length} colour sets</span></a>
       <a class="tile" href="#/players"><strong>Players</strong><span>make a character</span></a>
     </div>
@@ -477,6 +481,10 @@ function settingsView() {
       <div class="ed-prev"><canvas id="sFlat"></canvas></div>
     </div>
     <div class="card">
+      <h2>Character builder</h2>
+      <label class="tick"><input type="checkbox" id="hintsOn" ${hints() ? 'checked' : ''}> Show hints: “good start” tags, tips and explanations</label>
+    </div>
+    <div class="card">
       <h2>Mini specification</h2>
       <table class="spec">
         <tr><td>Scale</td><td>32 px = 1 inch (${PIXEL_MM.toFixed(4)} mm per pixel)</td></tr>
@@ -494,6 +502,7 @@ function settingsView() {
     T.setOutline(h.toLowerCase()); $('#oc').value = h; $('#ohex').value = h;
     drawFlat($('#sFlat'), a.front, pal(), { scale: flatScale(a, 220) });
   };
+  $('#hintsOn').onchange = e => setHints(e.target.checked);
   $('#presets').onclick = e => { const b = e.target.closest('[data-h]'); if (b) set(b.dataset.h); };
   $('#oc').oninput = e => set(e.target.value);
   $('#ohex').oninput = e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) set(e.target.value); };

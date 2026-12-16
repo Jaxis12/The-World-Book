@@ -10,14 +10,14 @@ export const slug = s => 'mine-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 
 const abils = v => strs(v).filter(a => ABIL.includes(a));
 const ability = v => ([...ABIL, 'KEY'].includes(v) ? v : undefined);
-const count = v => (typeof v === 'number' ? num(v, 0, 999, 0) : str(v, 60));      // a number or a sum like "pb+INT": see calc() in rules.js
+const count = v => (typeof v === 'number' ? num(v, 0, 999, 0) : str(v, 120));      // a number or a sum like "pb+INT": see calc() in rules.js
 const features = fs => (Array.isArray(fs) ? fs : []).filter(f => f && typeof f.n === 'string').slice(0, 40).map(f => ({ n: f.n.slice(0, 120), l: num(f.l, 1, 20, 3), d: str(f.d) }));
 
 /** What a class, subclass or feat does to the numbers and choices. Each block starts at level l. */
 export function tidyMech(list, DATA) {
   const skills = v => strs(v).filter(s => DATA.skills[s]), kinds = v => strs(v).filter(k => ['artisan', 'instrument', 'game', 'kit'].includes(k));
   const some = (o, k, v) => { if (Array.isArray(v) ? v.length : v !== undefined && v !== '' && v !== null) o[k] = v; };
-  return (Array.isArray(list) ? list : []).filter(b => b && typeof b === 'object').slice(0, 20).map(b => {
+  return (Array.isArray(list) ? list : []).filter(b => b && typeof b === 'object').slice(0, 40).map(b => {
     const o = { l: num(b.l, 1, 20, 1) };
     some(o, 'ability', abils(b.ability)); some(o, 'have', skills(b.have)); some(o, 'exp', skills(b.exp));
     if (b.skills) o.skills = { n: num(b.skills.n, 1, 6, 1), of: skills(b.skills.of), exp: !!b.skills.exp, up: !!b.skills.up };
@@ -28,17 +28,18 @@ export function tidyMech(list, DATA) {
     some(o, 'resist', strs(b.resist)); some(o, 'saves', abils(b.saves)); some(o, 'savePick', abils(b.savePick)); some(o, 'style', strs(b.style));
     for (const k of ['hp', 'speed', 'ac', 'init']) if (b[k] !== undefined) some(o, k, count(b[k]));
     if (b.dark) o.dark = num(b.dark, 0, 300, 60);
-    if (b.extraAttack) o.extraAttack = true;
+    if (b.extraAttack) o.extraAttack = num(Number(b.extraAttack), 2, 4, 2);      // attacks with the Attack action
+    if (b.saveAdd) o.saveAdd = { of: abils(b.saveAdd.of).length ? abils(b.saveAdd.of) : ABIL, v: count(b.saveAdd.v) };
     if (b.savePlus) o.savePlus = true;     // proficiency in saves with the ability a feat raised
     some(o, 'ab', ability(b.ab)); some(o, 'cantrips', strs(b.cantrips));
     some(o, 'res', (Array.isArray(b.res) ? b.res : []).filter(Array.isArray).slice(0, 10).map(([n, v, note]) => [str(n, 80), count(v), str(note, 300)]));
     some(o, 'spells', (Array.isArray(b.spells) ? b.spells : []).filter(Array.isArray).slice(0, 12).map(([n, free]) => [str(n, 80), str(free, 80)]));
     if (b.acBase) o.acBase = { n: str(b.acBase.n, 80) || 'Unarmored', base: num(b.acBase.base, 8, 20, 10), add: abils(b.acBase.add), shield: !!b.acBase.shield };
     if (b.weaponAb) o.weaponAb = { ab: ability(b.weaponAb.ab) || 'INT', note: str(b.weaponAb.note, 80), melee: !!b.weaponAb.melee };
-    some(o, 'attacks', (Array.isArray(b.attacks) ? b.attacks : []).filter(a => a && a.n).slice(0, 8).map(a => ({ n: str(a.n, 80), ab: strs(Array.isArray(a.ab) ? a.ab : [a.ab]).filter(ability), dmg: str(a.dmg, 60), type: str(a.type, 40), plain: !!a.plain, note: str(a.note, 200) })).filter(a => a.ab.length));
+    some(o, 'attacks', (Array.isArray(b.attacks) ? b.attacks : []).filter(a => a && a.n).slice(0, 8).map(a => ({ n: str(a.n, 80), ab: strs(Array.isArray(a.ab) ? a.ab : [a.ab]).filter(ability), dmg: str(a.dmg, 120), type: str(a.type, 40), plain: !!a.plain, note: str(a.note, 200) })).filter(a => a.ab.length));
     some(o, 'pick', (Array.isArray(b.pick) ? b.pick : []).filter(p => p && Array.isArray(p.opts)).slice(0, 8).map(p => ({ key: str(p.key, 30), label: str(p.label, 80), n: count(p.n ?? 1), help: str(p.help, 400), quiet: !!p.quiet,
       opts: p.opts.filter(x => x && typeof x.n === 'string').slice(0, 60).map(x => ({ n: x.n.slice(0, 80), d: str(x.d, 1500), l: num(x.l, 1, 20, 1) })) })).filter(p => p.key && p.opts.length));
-    some(o, 'spellPick', (Array.isArray(b.spellPick) ? b.spellPick : []).filter(p => p && p.key).slice(0, 6).map(p => ({ key: str(p.key, 30), label: str(p.label, 80), n: count(p.n ?? 1), lists: strs(p.lists), lo: num(p.lo, 0, 3, 0), hi: num(p.hi, 0, 3, 0), schools: strs(p.schools), only: strs(p.only), ritual: !!p.ritual, always: !!p.always, free: str(p.free, 80) })));
+    some(o, 'spellPick', (Array.isArray(b.spellPick) ? b.spellPick : []).filter(p => p && p.key).slice(0, 6).map(p => ({ key: str(p.key, 30), label: str(p.label, 80), n: count(p.n ?? 1), lists: strs(p.lists), lo: num(p.lo, 0, 9, 0), hi: num(p.hi, 0, 9, 0), schools: strs(p.schools), only: strs(p.only), ritual: !!p.ritual, always: !!p.always, free: str(p.free, 80) })));
     return o;
   }).filter(o => Object.keys(o).length > 1);
 }
@@ -52,8 +53,8 @@ function tidyClass(c, DATA) {
   if (rows.length < 5 || !of.length) return null;
   const out = { slug: s, name: c.name.slice(0, 60), book: str(c.book, 80), good: str(c.good, 300), hard: num(c.hard, 1, 3, 2), hd: [6, 8, 10, 12].includes(c.hd) ? c.hd : 8, primary: primary.length ? primary : ['STR'], either: !!c.either,
     saves, weapons: strs(c.weapons).filter(w => ['simple', 'martial'].includes(w)), armor: strs(c.armor).filter(a => ['light', 'medium', 'heavy', 'shield'].includes(a)), array: arr,
-    skills: { n: num(c.skills?.n, 1, 5, 2), of }, features: features(c.features).filter(f => f.l <= 5),
-    levels: rows.slice(0, 5).map(r => ({ slots: [0, 1, 2].map(i => num(r?.slots?.[i], 0, 4, 0)), cantrips: num(r?.cantrips, 0, 6, 0), ...(r?.prepared ? { prepared: count(r.prepared) } : {}) })),
+    skills: { n: num(c.skills?.n, 1, 5, 2), of }, features: features(c.features),
+    levels: Array.from({ length: 20 }, (_, i) => rows[Math.min(i, rows.length - 1)]).map(r => ({ slots: Array.from({ length: 9 }, (_, i) => i).map(i => num(r?.slots?.[i], 0, 4, 0)), cantrips: num(r?.cantrips, 0, 6, 0), ...(r?.prepared ? { prepared: count(r.prepared) } : {}) })),
     gear: gear.slice(0, 4).map(g => ({ items: (Array.isArray(g?.items) ? g.items : []).filter(i => Array.isArray(i) && typeof i[0] === 'string').slice(0, 20).map(([n, q]) => [n.slice(0, 80), num(q, 1, 999, 1)]), gp: num(g?.gp, 0, 999, 0) })),
     mech: tidyMech(c.mech, DATA) };
   if (!out.gear.length) out.gear = [{ items: [], gp: 100 }];
@@ -72,11 +73,11 @@ export function tidyPack(p, DATA, SPELLS) {
   out.classes = list('classes').slice(0, 12).map(c => tidyClass(c, DATA)).filter(Boolean);
   out.subclasses = list('subclasses').filter(s => /^[a-z]+$/.test(s.cls || '')).map(s => {
     const fs = features(s.features), kept = (Array.isArray(s.later) ? s.later : []).filter(Array.isArray).map(([l, n]) => ({ l: num(l, 6, 20, 6), n: str(n, 120) }));
-    const d = { slug: slug(`${s.cls} ${s.name}`), name: s.name.slice(0, 80), cls: s.cls, book: str(s.book, 80), blurb: str(s.blurb), features: fs.filter(f => f.l <= 5).map(f => ({ ...f, l: Math.max(3, f.l) })), later: [...fs.filter(f => f.l > 5), ...kept].map(f => [f.l, f.n]) };
-    const always = {}; for (const lv of [3, 5]) { const v = strs(s.spells?.always?.[lv]); if (v.length) always[lv] = v; }
+    const d = { slug: slug(`${s.cls} ${s.name}`), name: s.name.slice(0, 80), cls: s.cls, book: str(s.book, 80), blurb: str(s.blurb), features: fs.filter(f => f.d || f.l <= 5).map(f => ({ ...f, l: Math.max(3, f.l) })), later: [...fs.filter(f => !f.d && f.l > 5), ...kept].map(f => [f.l, f.n]) };
+    const always = {}; for (const lv of [3, 5, 7, 9, 11, 13, 15, 17]) { const v = strs(s.spells?.always?.[lv]); if (v.length) always[lv] = v; }
     const extra = (Array.isArray(s.spells?.extra) ? s.spells.extra : []).filter(Array.isArray).map(([l, n]) => [num(l, 0, 9, 1), str(n, 80)]);
     if (Object.keys(always).length || extra.length) d.spells = { ...(Object.keys(always).length ? { always } : {}), ...(extra.length ? { extra } : {}) };
-    if (s.third) d.third = { slots: [0, 1, 2, 3, 4].map(i => num(s.third.slots?.[i], 0, 4, 0)), known: [0, 1, 2, 3, 4].map(i => num(s.third.known?.[i], 0, 9, 0)), cantrips: num(s.third.cantrips, 0, 5, 2), list: str(s.third.list, 30), ability: ability(s.third.ability) || 'INT', pact: !!s.third.pact };
+    if (s.third) d.third = { ...(s.third.slots?.length === 20 ? { slots: s.third.slots.map(r => [0, 1, 2, 3, 4].map(i => num(Array.isArray(r) ? r[i] : i ? 0 : r, 0, 4, 0))) } : {}), ...(s.third.known?.length === 20 ? { known: s.third.known.map(n => num(n, 0, 20, 0)) } : {}), cantrips: num(s.third.cantrips, 0, 5, 2), list: str(s.third.list, 30), ability: ability(s.third.ability) || 'INT', pact: !!s.third.pact };
     if (strs(s.lists).length) d.lists = strs(s.lists);      // spell lists this subclass adds to its class's own
     if (s.savant) d.savant = str(s.savant, 30);             // a school with free spellbook pages
     return mech(d, s);
@@ -94,7 +95,7 @@ export function tidyPack(p, DATA, SPELLS) {
   const sizes = s => strs(s.sizes).filter(x => ['Small', 'Medium'].includes(x));
   out.species = list('species').map(s => ({ slug: slug(s.name), name: s.name.slice(0, 80), book: str(s.book, 80), good: str(s.good, 200), speed: num(s.speed, 10, 60, 30), darkvision: num(s.darkvision, 0, 300, 0),
     sizes: sizes(s).length ? sizes(s) : ['Medium'], traits: features(s.traits).map((t, i) => ({ ...t, l: num(s.traits[i]?.l, 1, 20, 1) })) }));
-  out.feats = list('feats').filter(f => ['origin', 'general', 'fighting-style'].includes(f.type)).map(f => mech({ slug: slug(f.name), name: f.name.slice(0, 80), type: f.type, book: str(f.book, 80), d: str(f.d), plus: abils(f.plus), ...(abils(f.needs).length ? { needs: abils(f.needs) } : {}), ...(f.needsCast ? { needsCast: true } : {}), ...(['light', 'medium', 'heavy', 'shield'].includes(f.needsArmor) ? { needsArmor: f.needsArmor } : {}) }, f));
+  out.feats = list('feats').filter(f => ['origin', 'general', 'fighting-style', 'epic-boon'].includes(f.type)).map(f => mech({ slug: slug(f.name), name: f.name.slice(0, 80), type: f.type, book: str(f.book, 80), d: str(f.d), plus: abils(f.plus), ...(abils(f.needs).length ? { needs: abils(f.needs) } : {}), ...(f.needsCast ? { needsCast: true } : {}), ...(['light', 'medium', 'heavy', 'shield'].includes(f.needsArmor) ? { needsArmor: f.needsArmor } : {}) }, f));
   out.spells = (Array.isArray(p.spells) ? p.spells : []).filter(s => s && typeof s.n === 'string' && s.n && s.l >= 0 && s.l <= 9).slice(0, 600).filter(s => !SPELLS.some(x => x.n === s.n))
     .map(s => ({ n: s.n.slice(0, 80), l: Math.round(s.l), c: strs(s.c), s: str(s.s, 30), t: str(s.t, 60), r: str(s.r, 60), comp: str(s.comp, 40), d: str(s.d, 60), conc: !!s.conc, rit: !!s.rit, atk: s.atk ? 1 : 0, desc: str(s.desc), up: str(s.up), ...(s.book ? { book: str(s.book, 80) } : {}) }));
   out.lists = {};
@@ -105,7 +106,7 @@ export function tidyPack(p, DATA, SPELLS) {
 /** Try every class in a pack, so a broken one is caught here and not while someone is playing. */
 export function checkPack(p, DATA, SPELLS) {
   const R = new Rules(DATA, SPELLS, [p]);
-  for (const c of p.classes) for (const level of [1, 5]) {
+  for (const c of p.classes) for (const level of [1, 5, 20]) {
     const ch = Object.assign(blank('x'), { cls: c.slug, level, background: DATA.backgrounds[0].slug, species: DATA.species[0].slug });
     try { R.autofill(ch); } catch { throw new Error(`Something in ${c.name} doesn’t work.`); }
   }

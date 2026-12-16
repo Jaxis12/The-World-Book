@@ -27,7 +27,7 @@ is(s.resources.filter(r => ['Loaves', 'Oven die'].includes(r.n)).map(r => [r.n, 
 is(s.features.find(f => f.n === 'Rise').d, 'Feed 1 people, 3 loaves.', 'sums in the text'); is(plainSums('{pb+L} {^CHA}'), 'Proficiency Bonus + level CHA', 'and before there are numbers');
 is(s.choices.find(c => c.key === 'prepared').n, s.mods.INT, 'prepared spells at 1');
 s = make(5, { feat4: ['mine-tough-crust'], 'feat4.ab': ['WIS'] });
-is(s.slots, [4, 2, 0], 'slots'); is(s.choices.find(c => c.key === 'prepared').n, s.mods.INT + 2, 'prepared spells at 5'); is(s.extraAttack, 2, 'two attacks');
+is(s.slots.slice(0, 3), [4, 2, 0], 'slots'); is(s.choices.find(c => c.key === 'prepared').n, s.mods.INT + 2, 'prepared spells at 5'); is(s.extraAttack, 2, 'two attacks');
 is(s.resources.filter(r => ['Loaves', 'Oven die'].includes(r.n)).map(r => r.v), [4, 'd6'], 'subclass adds to a resource');
 is(s.attacks.find(a => a.n === 'Rolling pin').hit, `+${s.mods.INT + 3}`, 'attack with Intelligence'); is(s.speed, 35, 'speed'); is(s.resist.includes('Fire'), true, 'resistance'); is(s.armor.includes('heavy'), true, 'armour');
 is(s.saves.filter(x => x.prof).map(x => x.a), ['CON', 'INT', 'WIS'], 'saving throw from a feat'); is(s.spells.some(x => x.n === 'Burning Hands' && x.always), true, 'always prepared');
@@ -42,7 +42,24 @@ is(odd({ classes: [{ ...PACK.classes[0], slug: 'wizard' }] }, 'copy').classes, [
 for (const v of [null, 5, 'x', [], {}, [null], [[]], [{}], { a: 1 }]) for (const k of ['mech', 'levels', 'gear', 'features', 'skills', 'saves', 'primary', 'tools', 'later', 'array', 'casting']) odd({ classes: [{ ...PACK.classes[0], [k]: v }] }, `class ${k} ${JSON.stringify(v)}`);
 for (const v of [null, 5, 'x', {}, [null], [[]], [{}], [5]]) for (const k of ['ability', 'skills', 'toolPick', 'res', 'spells', 'spellPick', 'pick', 'attacks', 'acBase', 'weaponAb', 'hp', 'style', 'savePick', 'cantrips']) odd({ classes: [{ ...PACK.classes[0], mech: [{ l: 1, [k]: v }] }] }, `mech ${k} ${JSON.stringify(v)}`);
 for (const v of [null, 5, 'x', {}, [null]]) for (const k of ['classes', 'subclasses', 'backgrounds', 'species', 'feats', 'spells', 'lists']) odd({ [k]: v }, `${k} ${JSON.stringify(v)}`);
+// past level 5: values that change at set levels, a fight-and-cast subclass, and packs made when the builder stopped at 5
+const FAR = { format: 'world-book-pack', name: 'Far', subclasses: [
+  { cls: 'fighter', name: 'Rune Baker', features: [{ n: 'Warm', l: 3, d: 'Deals {3:1d6|10:2d6} fire.' }, { n: 'Glaze', l: 15, d: 'Shiny.' }], later: [[18, 'Feast']], third: { cantrips: 2, list: 'wizard', ability: 'INT' },
+    mech: [{ l: 3, res: [['Buns', '3:2|7:4|15:6', '{3:d6|11:d8}s']] }, { l: 10, saveAdd: { of: ['STR'], v: 3 } }, { l: 17, speed: 10 }], spells: { always: { 3: ['Light'], 9: ['Fly'], 17: ['Scrying'] } } }],
+  feats: [{ name: 'Boon of Bread', type: 'epic-boon', plus: ['INT'], d: 'Bread.', mech: [{ hp: 40 }] }] };
+const F = new Rules(DATA, SPELLS, [pack, checkPack(tidyPack(FAR, DATA, SPELLS), DATA, SPELLS)]);
+const far = (level, picks = {}, cls = 'fighter', subclass = 'mine-fighter-rune-baker') => { const ch = Object.assign(blank('f'), { name: 'F', cls, subclass, level, background: 'soldier', species: 'human', picks }); return F.autofill(ch); };
+const buns = s => { const x = s.resources.find(y => y.n === 'Buns'); return [x.v, x.note]; };
+is([3, 6, 7, 14, 20].map(l => buns(far(l))), [[2, 'd6s'], [2, 'd6s'], [4, 'd6s'], [4, 'd8s'], [6, 'd8s']], 'values that change at set levels');
+let z = far(20, { feat19: ['mine-boon-of-bread'] });
+is([z.slots.slice(0, 5), z.features.find(x => x.n === 'Warm').d, z.features.some(x => x.n === 'Glaze'), z.later, z.speed, z.problems], [[4, 3, 3, 1, 0], 'Deals 2d6 fire.', true, [[18, 'Feast']], 40, []], 'level 20');
+is(z.saves[0].v, z.mods.STR + 6 + 3, 'a bonus to one save'); is(z.spells.filter(x => x.why === 'Rune Baker' && x.always).map(x => x.n), ['Light', 'Fly', 'Scrying'], 'always prepared to 17');
+is(far(8).spells.some(x => x.n === 'Fly'), false, 'not before its level');
+z = far(20, {}, 'baker', 'mine-baker-iron-oven');
+is([z.problems, z.resources.find(x => x.n === 'Oven die').v, z.slots.slice(0, 3), z.later], [[], 'd6', [4, 2, 0], [[6, 'Crust'], [9, 'Hotter']]], 'an older pack stays at its last row');
+is(plainSums('{3:1d6|10:2d6}'), '1d6, 2d6 at level 10', 'plain text for changing values');
+
 is(odd({ format: 'other' }, 'format'), null, 'another kind of file');
 is(withoutRepeats([pack, pack]).map(p => p.classes.length), [1, 0], 'the same thing twice counts once');
-console.log(fail ? `${fail} failed` : 'ok: a made-up class from 1 to 5, and broken packs do no harm');
+console.log(fail ? `${fail} failed` : 'ok: a made-up class from 1 to 5, a subclass to 20, and broken packs do no harm');
 process.exit(fail ? 1 : 0);

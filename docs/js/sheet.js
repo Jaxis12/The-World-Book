@@ -5,7 +5,7 @@ import { ABIL, ABIL_NAME, MAX_LEVEL, signed, miniText, cap } from './rules.js';
 import { encode } from './share.js';
 import { md, shortTime, spellText, slotText, sourceName } from './builder.js';
 
-const boxes = n => `<span class="boxes" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 12))}</span>`;
+const boxes = n => `<span class="boxes" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 20))}</span>`;
 const PRINT = 'worldbook.sheetprint.v1';
 
 export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb, DB }) {
@@ -17,7 +17,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
   const d = ch.details, who = [`Level ${ch.level} ${s.cls.name}`, s.sub?.name].filter(Boolean).join(', ');
   const stat = (n, v, note = '') => `<div class="stat"><span>${n}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
   const feat = f => `<div class="ft"><h4>${esc(f.n || f.name)} <small>${esc(f.src || f.why || '')}</small></h4><div class="ft-d">${md(f.d)}</div></div>`;
-  const shown = s.features.filter(f => !['Ability Score Improvement', 'Spellcasting', 'Pact Magic', 'Expertise', 'Weapon Mastery', 'Eldritch Invocations', 'Metamagic', 'Fighting Style'].includes(f.n));
+  const shown = s.features.filter(f => !['Ability Score Improvement', 'Epic Boon', 'Additional Fighting Style', 'Spellcasting', 'Pact Magic', 'Expertise', 'Weapon Mastery', 'Eldritch Invocations', 'Metamagic', 'Fighting Style'].includes(f.n));
   const armour = s.armor.length ? cap(['light', 'medium', 'heavy', 'shield'].filter(a => s.armor.includes(a)).map(a => (a === 'shield' ? 'shields' : a)).join(', ')) : 'None';
   const weapons = cap(s.weapons.map(w => ({ 'martial-light': 'light martial', 'martial-finesse-light': 'finesse or light martial' }[w] || w)).join(', '));
   const levels = [...new Set(s.spells.map(x => x.l))];
@@ -47,9 +47,9 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
           ${s.darkvision ? `<p><b>Darkvision:</b> ${s.darkvision} feet</p>` : ''}${s.resist.length ? `<p><b>Resistance:</b> ${esc(s.resist.join(', '))}</p>` : ''}
         </div>
         <div class="sh-right">
-          <h3>Attacks${s.extraAttack > 1 ? ` <small>${s.extraAttack} with the Attack action</small>` : ''}</h3>
+          <h3>Attacks${s.extraAttack > 1 ? ` <small>${s.extraAttack} ${s.attackWith}</small>` : ''}</h3>
           <table class="sh-atk"><thead><tr><th>Name</th><th>To hit</th><th>Damage</th><th>Notes</th></tr></thead><tbody>${s.attacks.map(a => `<tr><td>${esc(a.n)}${a.q > 1 ? ` ×${a.q}` : ''}</td><td>${esc(a.hit)}</td><td>${esc(a.dmg)}</td><td>${a.mastery ? `<b title="${esc(a.masteryText)}">${esc(a.mastery)}</b>${a.note ? ', ' : ''}` : ''}${esc(a.note)}</td></tr>`).join('')}</tbody></table>
-          ${s.resources.length ? `<h3>Things you can use</h3><ul class="sh-res">${s.resources.map(r => `<li><b>${esc(r.n)}</b> ${typeof r.v === 'number' && r.v <= 12 && r.n !== 'Lay On Hands' ? boxes(r.v) : `<em>${esc(r.v)}</em>`} <small>${esc(r.note || '')}</small></li>`).join('')}</ul>` : ''}
+          ${s.resources.length ? `<h3>Things you can use</h3><ul class="sh-res">${s.resources.map(r => `<li><b>${esc(r.n)}</b> ${typeof r.v === 'number' && r.v <= 20 && r.n !== 'Lay On Hands' ? boxes(r.v) : `<em>${esc(r.v)}</em>`} <small>${esc(r.note || '')}</small></li>`).join('')}</ul>` : ''}
           ${s.spells.length ? `<h3>Spellcasting</h3><p>${s.casting ? `<b>${ABIL_NAME[s.castAb]}</b> · attack ${signed(s.casting.atk)} · save DC ${s.casting.dc}` : ''}</p>${s.slots.some(Boolean) ? `<p class="sh-slots">${s.slots.map((n, i) => (n ? `<span>Level ${i + 1} ${boxes(n)}</span>` : '')).join('')}</p><p class="no-print hint">${slotText(s)}</p>` : ''}` : ''}
           <h3>Equipment <small>${s.gp} GP</small></h3><p class="sh-gear">${[...s.items.map(i => `${i.q > 1 ? `${i.q} ` : ''}${esc(i.n)}${packOf(i)}`), ...s.itemTexts.map(esc)].join('; ') || 'Nothing yet'}</p>
           <h3>Features at a glance</h3><p>${[...s.feats, ...shown].map(f => esc(f.n || f.name)).filter((n, i, a) => a.indexOf(n) === i).join(', ') || 'None yet'}</p>
@@ -61,7 +61,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
         ${s.book ? `<p><b>Also in your spellbook:</b> ${esc(s.book.filter(n => !s.spells.some(x => x.n === n)).join(', ') || 'nothing else')}</p>` : ''}</section>` : ''}
 
       <section class="sh-feats"><h2>Features</h2><div class="cols">${s.feats.map(feat).join('')}${shown.map(feat).join('')}${s.bg?.feature ? feat({ ...s.bg.feature, src: s.bg.name }) : ''}</div>
-        ${s.later.length ? `<p class="hint">After level 5: ${s.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${s.sub?.book ? `<p class="hint">${esc(s.sub.name)}: ${esc(s.sub.book)}</p>` : ''}</section>
+        ${s.later.length ? `<p class="hint">Look these up in your book: ${s.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${s.sub?.book ? `<p class="hint">${esc(s.sub.name)}: ${esc(s.sub.book)}</p>` : ''}</section>
       ${['looks', 'personality', 'ideal', 'flaw', 'story', 'notes'].some(k => d[k]) ? `<section class="sh-story"><h2>About ${esc(ch.name || 'them')}</h2>${[['looks', 'Looks'], ['personality', 'Personality'], ['ideal', 'Beliefs and bonds'], ['flaw', 'Trouble'], ['story', 'Backstory'], ['notes', 'Notes']].filter(([k]) => d[k]).map(([k, n]) => `<h4>${n}</h4><p class="pre">${esc(d[k])}</p>`).join('')}</section>` : ''}
       <section class="sh-code"><figure class="print-only"><img class="qr" src="players-qr.svg" alt="QR code for the Players page"><figcaption>Scan to open the Players page</figcaption></figure><div class="no-print"><h3>Character code</h3>
         <p>${ch.level < MAX_LEVEL || s.problems.length ? 'This code opens this exact character on any device. If you change or level up the character, copy the new code.' : 'This code opens this exact character on any device. If you change the character, copy the new code.'}</p>
