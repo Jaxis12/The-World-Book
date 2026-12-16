@@ -103,6 +103,32 @@ setInterval(async () => {
   if (open() && await cloud.fresh(30000) && open()) { makeRules(); listPage(listSite, '', !!document.querySelector('.codes[open]')); }
 }, 60000);
 
+// The creatures are open to everyone. Characters and spells are for people with a code.
+export const signedIn = () => !cloud.available() || !!(cloud.who() && !cloud.who().off);
+export const isDM = () => signedIn() && (!cloud.available() || cloud.who().me.role === 'dm');
+/** Shows the sign-in page if it's needed. Returns true if it did. Once signed in, the page they wanted opens. */
+export function gate({ view, setTitle }, what, said = '') {
+  if (signedIn()) return false;
+  const was = cloud.who(), here = store.here();
+  setTitle(what); document.querySelector('[data-nav=story]').hidden = true;
+  view.innerHTML = `<section class="page players"><h1>${esc(what)}</h1>
+    ${was ? `<div class="card warn"><p><b>The code for ${esc(was.me.name)} stopped working.</b> Ask your DM for a new one. Your characters are safe in this browser.</p></div>` : '<p class="lede small">This part of the book is for players at our table. Type the code your DM gave you. This device remembers it, so you only do this once.</p>'}
+    <form class="card code-in"><label>Your code <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button class="btn primary">Sign in</button></form>
+    <p class="status" role="status">${esc(said)}</p>
+    ${here.length ? `<div class="card"><h2>Saved in this browser</h2><p class="hint">These open once you sign in. You can also keep a copy now.</p><ul class="packs">${here.map(c => `<li><strong>${esc(c.name || 'No name yet')}</strong> <button class="linklike" data-save="${c.id}">Save to a file</button></li>`).join('')}</ul></div>` : ''}
+    <p>No code? <a href="#/monsters">The monsters</a>, <a href="#/npcs">NPCs</a> and minis are open to everyone.</p></section>`;
+  const root = view.firstElementChild, status = root.querySelector('.status');
+  root.addEventListener('click', e => { const id = e.target.dataset?.save; if (id) exportCharacter(store.get(id)); });
+  root.addEventListener('submit', async e => {
+    e.preventDefault();
+    const code = String(new FormData(e.target).get('code')).trim(), btn = e.target.querySelector('button');
+    if (/WB1-/.test(code)) { status.textContent = 'That’s a character code. Sign in with your player code first, then paste it on the Players page.'; return; }
+    btn.disabled = true; status.textContent = 'Checking…';
+    try { store.keepHere(await cloud.signIn(code)); if (R) makeRules(); window.dispatchEvent(new Event('hashchange')); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
+  });
+  return true;
+}
+
 async function loadRules() {
   [DATA, SPELLS] = await Promise.all(['players', 'spells'].map(n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
   makeRules();
@@ -116,6 +142,7 @@ export async function bookRules(wait) {
 export async function playersRoute(parts, site) {
   const { view, setTitle } = site;
   if (cloud.available() && !chip.isConnected) document.body.append(chip);
+  if (gate(site, 'Players')) return;
   if (!R) {
     view.innerHTML = '<p class="loading">Getting the classes and spells…</p>';
     try { await loadRules(); } catch (e) { view.innerHTML = `<p class="error">Could not load the character data: ${esc(e.message)}</p>`; return; }
@@ -181,6 +208,7 @@ function restore(o) {
 }
 
 function listPage(site, said = '', openCodes = false) {
+  if (gate(site, 'Players', said)) return;
   const { view, setTitle, thumb } = site, me = cloud.who(), dm = me?.me.role === 'dm', here = store.here(), online = store.online();
   setTitle('Players'); listSite = site;
   const card = ch => { const s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">

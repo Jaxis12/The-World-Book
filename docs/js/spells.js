@@ -1,20 +1,19 @@
 // The Spells section: every spell in the book, with filters, and a page for each one (#/spells/<name>).
-// The open spells are here for everyone. Signed in with a code, the ones the DM shares are listed too.
+// Only for people signed in with a code, who also see the spells the DM shares.
 import { esc } from './statblock.js';
 import { spellText, shortTime } from './builder.js';
-import { bookRules } from './players.js';
-import { cloud } from './cloud.js';
+import { bookRules, gate } from './players.js';
 
-const slug = n => n.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slug = n => n.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const spellLink = n => `#/spells/${slug(n)}`;
 const LEVEL = ['Cantrips', '1st level', '2nd level', '3rd level', '4th level', '5th level', '6th level', '7th level', '8th level', '9th level'];
 const TIMES = [['action', 'Action'], ['bonus', 'Bonus Action'], ['reaction', 'Reaction'], ['longer', 'Longer']];
 const timeOf = s => { const t = (s.t || '').toLowerCase(); return t.startsWith('bonus') ? 'bonus' : t.startsWith('reaction') ? 'reaction' : t.startsWith('action') ? 'action' : 'longer'; };
 const meta = s => [s.s, shortTime(s.t), s.r].filter(Boolean).join(' · ');
-const marks = s => `${s.conc ? '<span class="tag" title="Needs Concentration">Concentration</span> ' : ''}${s.rit ? '<span class="tag" title="Can be cast as a Ritual">Ritual</span>' : ''}`;
+export const marks = s => `${s.conc ? '<span class="tag" title="Needs Concentration">Concentration</span> ' : ''}${s.rit ? '<span class="tag" title="Can be cast as a Ritual">Ritual</span>' : ''}`;
 
 /** Who can cast it: classes by their spell lists, and the subclasses that always have it. */
-function casters(R, s) {
+export function casters(R, s) {
   const of = s.c.map(c => R.cls.get(c)?.name).filter(Boolean);
   const subs = R.subclasses.filter(x => Object.values(x.spells?.always || {}).flat().includes(s.n) || (x.spells?.extra || []).some(e => e[1] === s.n)).map(x => x.name);
   return `${of.length ? `<p><b>Classes:</b> ${esc(of.join(', '))}</p>` : ''}${subs.length ? `<p><b>Also from:</b> ${esc([...new Set(subs)].join(', '))}</p>` : ''}`;
@@ -22,6 +21,7 @@ function casters(R, s) {
 
 export async function spellsRoute(parts, params, site) {
   const { view, setTitle } = site, at = location.hash;
+  if (gate(site, 'Spells')) return;
   setTitle('Spells');
   let R;
   try { R = await bookRules(() => { view.innerHTML = '<p class="loading">Getting the spells…</p>'; }); } catch (e) { view.innerHTML = `<p class="error">Could not load the spells: ${esc(e.message)}</p>`; return; }
@@ -33,6 +33,7 @@ export async function spellsRoute(parts, params, site) {
   const opts = list => list.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
   view.innerHTML = `<section class="page spell-page">
     <h1>Spells</h1>
+    <p><a href="#/library/conjuration-1">Try a book from the Grand Magic Library</a> <span class="tag">rough idea</span></p>
     <form class="filters" autocomplete="off">
       <input type="search" name="q" placeholder="Spell name…" aria-label="Search">
       <select name="level" aria-label="Spell level"><option value="">Any level</option>${opts(LEVEL.map((n, i) => [i, n]))}</select>
@@ -47,7 +48,6 @@ export async function spellsRoute(parts, params, site) {
     <nav class="az" aria-label="Jump to"></nav>
     <p class="count" role="status"></p>
     <div class="results"></div>
-    ${cloud.on() ? '' : cloud.available() ? '<p class="hint">Playing at our table? Sign in with your code on the <a href="#/players">Players page</a> and the extra spells show up here too.</p>' : ''}
   </section>`;
   const root = view.firstElementChild, form = root.querySelector('form'), $ = s => root.querySelector(s);
   for (const [k, v] of params) { const el = form.elements[k]; if (!el) continue; if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; }
@@ -81,7 +81,7 @@ function onePage(R, spells, id, { view, setTitle }) {
   const i = spells.findIndex(s => slug(s.n) === id), s = spells[i], link = x => `<a href="${spellLink(x.n)}">`;
   if (!s) {
     setTitle('Spell not found');
-    view.innerHTML = `<section class="page"><h1>Spell not found</h1><p>${cloud.on() ? 'That spell isn’t in the book.' : 'It may be one of the spells you see after signing in with your code on the <a href="#/players">Players page</a>.'} <a href="#/spells">See all spells</a>.</p></section>`; return;
+    view.innerHTML = `<section class="page"><h1>Spell not found</h1><p>That spell isn’t in the book. <a href="#/spells">See all spells</a>.</p></section>`; return;
   }
   setTitle(s.n);
   const prev = spells[i - 1], next = spells[i + 1];

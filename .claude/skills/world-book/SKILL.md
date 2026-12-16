@@ -200,6 +200,8 @@ never rename a slug.
   `Metadata/model_settings.config` (Bambu Studio's format, checked against its loader source).
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
 - The DM combat tracker is a future idea: don't build it unless asked.
+- Players, Spells, the library and Story need a code: `gate()` in `players.js`. Creatures stay open to everyone.
+- `story.js` (the page) and `storydata.js` (who sees what, tested by `tests/test_story.mjs`) are the rough story notebook; `library.js` is the rough Grand Magic Library.
 - Spells (`docs/js/spells.js`) lists every spell the rules know, with filters and a page each (`#/spells/<name>`); signed in, shared pack spells too.
 - Players is the character builder, levels 1 to 20. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
   and mini page, `players.js` storage, `packs.js` private content packs (it cleans every pack and tries its classes before use). Added classes, subclasses and

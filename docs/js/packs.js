@@ -22,12 +22,13 @@ export function tidyMech(list, DATA) {
     some(o, 'ability', abils(b.ability)); some(o, 'have', skills(b.have)); some(o, 'exp', skills(b.exp));
     if (b.skills) o.skills = { n: num(b.skills.n, 1, 6, 1), of: skills(b.skills.of), exp: !!b.skills.exp, up: !!b.skills.up };
     if (b.expPick) o.expPick = num(b.expPick, 1, 4, 1);
-    some(o, 'tools', strs(b.tools)); if (b.toolPick) o.toolPick = { n: num(b.toolPick.n, 1, 4, 1), kinds: kinds(b.toolPick.kinds) };
-    some(o, 'weapons', strs(b.weapons).filter(w => ['simple', 'martial'].includes(w))); some(o, 'armor', strs(b.armor).filter(a => ['light', 'medium', 'heavy', 'shield'].includes(a)));
+    some(o, 'tools', strs(b.tools)); if (b.toolPick) o.toolPick = { n: num(b.toolPick.n, 1, 4, 1), kinds: kinds(b.toolPick.kinds), of: strs(b.toolPick.of) };
+    if (b.weaponPick && typeof b.weaponPick === 'object') o.weaponPick = { n: count(b.weaponPick.n ?? 1), label: str(b.weaponPick.label, 80), help: str(b.weaponPick.help, 400), melee: !!b.weaponPick.melee, not: strs(b.weaponPick.not), also: strs(b.weaponPick.also) };
+    some(o, 'weapons', strs(b.weapons).filter(w => ['simple', 'martial'].includes(w) || DATA.gear.some(g => g.w && g.n === w))); some(o, 'armor', strs(b.armor).filter(a => ['light', 'medium', 'heavy', 'shield'].includes(a)));
     some(o, 'know', strs(b.know)); if (b.langs) o.langs = num(b.langs, 1, 6, 1);
     some(o, 'resist', strs(b.resist)); some(o, 'saves', abils(b.saves)); some(o, 'savePick', abils(b.savePick)); some(o, 'style', strs(b.style));
     for (const k of ['hp', 'speed', 'ac', 'init']) if (b[k] !== undefined) some(o, k, count(b[k]));
-    if (b.dark) o.dark = num(b.dark, 0, 300, 60);
+    if (b.dark) { o.dark = num(b.dark, 0, 300, 60); if (b.darkMore) o.darkMore = true; }
     if (b.extraAttack) o.extraAttack = num(Number(b.extraAttack), 2, 4, 2);      // attacks with the Attack action
     if (b.saveAdd) o.saveAdd = { of: abils(b.saveAdd.of).length ? abils(b.saveAdd.of) : ABIL, v: count(b.saveAdd.v) };
     if (b.savePlus) o.savePlus = true;     // proficiency in saves with the ability a feat raised

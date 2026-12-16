@@ -111,9 +111,17 @@ code and every mini follows.
     It runs on the owner's free Cloudflare account (`cloud/`). The master code is kept there and nowhere else.
   - **Character codes** still work without signing in: the bottom of each sheet has a long code that holds the whole
     character. Printed sheets have one fixed QR code that opens the Players page.
+- **What needs signing in** (the owner, 2026-12-15): the monsters, NPCs, minis, themes and settings are open to everyone. Players,
+  Spells, the library and Story need a player code or the master code. The sign-in is a door on the pages: the open rules data behind
+  them is freely licensed and can still be fetched, but the owner's book content only leaves the database for a valid code.
 - **Spells**: every spell with its full text, searched and filtered by level, class, school, casting time, Concentration
-  and Ritual, and a page for each (`#/spells/<name>`). Everyone sees the open ones; people signed in with a code also see
-  the spells the DM shares. Idea for later: dress it up as a "Grand Magic Library", a book per level.
+  and Ritual, and a page for each (`#/spells/<name>`), including the spells the DM shares.
+- **Grand Magic Library** (rough idea, waiting for the owner's verdict): a book per school and level, with a cover, contents and a
+  spell a page. Only the Conjuration shelf exists (`#/library`, `#/library/conjuration-1`).
+- **Story notebook** (rough version, waiting for the owner's verdict): `#/story`, only for the DM. Bubbles inside bubbles, tied with
+  strings. Each bubble is for the DM only, everyone, or chosen players, and has text for players, DM notes and a stat block link. A shared
+  bubble inside a hidden one shows up further out, without giving the hidden one away. Strings are hidden until shared. It's kept in the DM's browser for now: saving
+  it online and showing it to players comes after the owner has rated it. The server must then filter it with the same rules (`storydata.js`).
 - Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.
 - Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and

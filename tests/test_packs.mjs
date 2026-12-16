@@ -45,7 +45,7 @@ for (const v of [null, 5, 'x', {}, [null]]) for (const k of ['classes', 'subclas
 // past level 5: values that change at set levels, a fight-and-cast subclass, and packs made when the builder stopped at 5
 const FAR = { format: 'world-book-pack', name: 'Far', subclasses: [
   { cls: 'fighter', name: 'Rune Baker', features: [{ n: 'Warm', l: 3, d: 'Deals {3:1d6|10:2d6} fire.' }, { n: 'Glaze', l: 15, d: 'Shiny.' }], later: [[18, 'Feast']], third: { cantrips: 2, list: 'wizard', ability: 'INT' },
-    mech: [{ l: 3, res: [['Buns', '3:2|7:4|15:6', '{3:d6|11:d8}s']] }, { l: 10, saveAdd: { of: ['STR'], v: 3 } }, { l: 17, speed: 10 }], spells: { always: { 3: ['Light'], 9: ['Fly'], 17: ['Scrying'] } } }],
+    mech: [{ l: 3, res: [['Buns', '3:2|7:4|15:6', '{3:d6|11:d8}s']] }, { l: 10, saveAdd: { of: ['STR'], v: 3 } }, { l: 17, speed: 10 }, { l: 3, dark: 60, darkMore: true, weapons: ['Whip', 'Spoon'], toolPick: { n: 1, of: ["Cook's Utensils"] }, weaponPick: { label: 'Bread weapon', n: '3:1|7:2', melee: true, not: ['Two-Handed'], also: ['Longbow'] } }], spells: { always: { 3: ['Light'], 9: ['Fly'], 17: ['Scrying'] } } }],
   feats: [{ name: 'Boon of Bread', type: 'epic-boon', plus: ['INT'], d: 'Bread.', mech: [{ hp: 40 }] }] };
 const F = new Rules(DATA, SPELLS, [pack, checkPack(tidyPack(FAR, DATA, SPELLS), DATA, SPELLS)]);
 const far = (level, picks = {}, cls = 'fighter', subclass = 'mine-fighter-rune-baker') => { const ch = Object.assign(blank('f'), { name: 'F', cls, subclass, level, background: 'soldier', species: 'human', picks }); return F.autofill(ch); };
@@ -54,6 +54,9 @@ is([3, 6, 7, 14, 20].map(l => buns(far(l))), [[2, 'd6s'], [2, 'd6s'], [4, 'd6s']
 let z = far(20, { feat19: ['mine-boon-of-bread'] });
 is([z.slots.slice(0, 5), z.features.find(x => x.n === 'Warm').d, z.features.some(x => x.n === 'Glaze'), z.later, z.speed, z.problems], [[4, 3, 3, 1, 0], 'Deals 2d6 fire.', true, [[18, 'Feast']], 40, []], 'level 20');
 is(z.saves[0].v, z.mods.STR + 6 + 3, 'a bonus to one save'); is(z.spells.filter(x => x.why === 'Rune Baker' && x.always).map(x => x.n), ['Light', 'Fly', 'Scrying'], 'always prepared to 17');
+const w = far(7).choices.find(c => c.label === 'Bread weapon'); is([w.n, w.options.some(o => o.id === 'Longbow'), w.options.some(o => o.id === 'Maul' || o.id === 'Shortbow')], [2, true, false], 'picking a few weapons');
+is([far(3).darkvision, far(3).weapons.includes('Whip'), far(3).weapons.includes('Spoon'), far(3).tools.includes("Cook's Utensils")], [60, true, false, true], 'named weapons and tools');
+is([0, 1].map(i => { const ch = Object.assign(blank('d'), { name: 'D', cls: 'fighter', subclass: 'mine-fighter-rune-baker', level: 3, background: 'soldier', species: ['human', 'dwarf'][i] }); return F.autofill(ch).darkvision; }), [60, 180], 'Darkvision that adds up');
 is(far(8).spells.some(x => x.n === 'Fly'), false, 'not before its level');
 z = far(20, {}, 'baker', 'mine-baker-iron-oven');
 is([z.problems, z.resources.find(x => x.n === 'Oven die').v, z.slots.slice(0, 3), z.later], [[], 'd6', [4, 2, 0], [[6, 'Crust'], [9, 'Hotter']]], 'an older pack stays at its last row');

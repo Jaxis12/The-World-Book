@@ -107,7 +107,7 @@ export class Rules {
     const addSkill = (s, why) => { if (!st.skills.has(s)) st.skills.set(s, why); };
     const skillOpts = list => list.map(s => ({ id: s, name: s, note: ABIL_NAME[R.data.skills[s]], off: st.skills.has(s) ? `You have it from ${st.skills.get(s)}` : '' }));
     const pickSkills = (key, label, n, list, why, step = 'skills', exp = false) => add(key, step, label, n, skillOpts(list), { kind: 'skill' }).forEach(s => { addSkill(s, why); if (exp) st.expert.add(s); });
-    const toolOpts = kinds => R.tools.filter(t => !kinds || kinds.includes(t.tool)).map(t => ({ id: t.n, name: t.n, off: st.tools.has(t.n) ? `You have it from ${st.tools.get(t.n)}` : '' }));
+    const toolOpts = (kinds, of = []) => R.tools.filter(t => (of.length ? of.includes(t.n) : !kinds || kinds.includes(t.tool))).map(t => ({ id: t.n, name: t.n, off: st.tools.has(t.n) ? `You have it from ${st.tools.get(t.n)}` : '' }));
     const addSpell = (n, why, ab, x = {}) => { if (!has(n)) st.spells.push({ n, l: R.spell.get(n)?.l ?? x.l ?? null, why, ab, ...x }); };
     const spellOpts = list => list.map(s => ({ id: s.n, name: s.n, spell: s, level: s.l, off: has(s.n) ? 'You already have it' : '' }));
     const pickSpells = (key, label, n, list, why, ab, x = {}) => {
@@ -136,7 +136,11 @@ export class Rules {
         .forEach(v => (st.skills.has(v) ? st.expert.add(v) : addSkill(v, why)));
       else if (b.skills) pickSkills(`${k}.sk`, `${why}: skill${b.skills.n > 1 ? 's' : ''}`, b.skills.n, b.skills.of.length ? b.skills.of : R.skillNames, why, step, b.skills.exp);
       (b.tools || []).forEach(t => { if (!st.tools.has(t)) st.tools.set(t, why); });
-      if (b.toolPick) add(`${k}.tool`, step, `${why}: tool`, b.toolPick.n, toolOpts(b.toolPick.kinds.length ? b.toolPick.kinds : null)).forEach(t => st.tools.set(t, why));
+      if (b.toolPick) add(`${k}.tool`, step, `${why}: tool`, b.toolPick.n, toolOpts(b.toolPick.kinds.length ? b.toolPick.kinds : null, b.toolPick.of)).forEach(t => st.tools.set(t, why));
+      if (b.weaponPick) {      // training with a few weapons, not a whole group
+        const q = b.weaponPick; add(`${k}.weapon`, step, q.label || `${why}: weapon`, whole(q.n), R.data.gear.filter(g => g.w && (q.also.includes(g.n) || (!(q.melee && g.w.ranged) && !q.not.some(p => g.w.props.includes(p)))))
+          .map(g => ({ id: g.n, name: g.n, note: `${g.w.ranged ? 'ranged' : 'melee'} · ${g.w.dmg} ${g.w.type.toLowerCase()}` })), { help: q.help }).forEach(n => st.weapons.add(n));
+      }
       (b.weapons || []).forEach(w => st.weapons.add(w)); (b.armor || []).forEach(a => st.armor.add(a)); (b.resist || []).forEach(r => st.resist.push(r));
       (b.know || []).forEach(l => st.langs.set(l, why)); if (b.langs) add(`${k}.langs`, step, `${why}: languages`, b.langs, langOpts(true)).forEach(l => st.langs.set(l, why));
       (b.saves || []).forEach(a => st.saves.add(a));
@@ -268,7 +272,7 @@ export class Rules {
       apply(cls, cls.name, 'clsMech'); if (sub) apply(sub, sub.name, 'subMech');
       if (sub?.slug === 'college-of-lore') pickSkills('lore', 'College of Lore skills', 3, R.skillNames, 'College of Lore');
       const nm = row.weapon_mastery || MASTERY[c];
-      if (nm) mastered = add('mastery', 'skills', 'Weapon Mastery', nm, R.data.gear.filter(g => g.w && canUse(st.weapons, g.w) && (c !== 'barbarian' || !g.w.ranged))
+      if (nm) mastered = add('mastery', 'skills', 'Weapon Mastery', nm, R.data.gear.filter(g => g.w && canUse(st.weapons, g.w, g.n) && (c !== 'barbarian' || !g.w.ranged))
         .map(g => ({ id: g.n, name: g.n, note: `${g.w.mastery} · ${g.w.dmg} ${g.w.type.toLowerCase()}`, tip: R.data.mastery[g.w.mastery], own: ownedNames(R, ch, cls, bg).includes(g.n) })), { help: 'Mastery gives a weapon an extra effect. Pick ones you plan to carry; you can change them after a Long Rest.' });
       if (c === 'sorcerer' && at(2)) add('metamagic', 'skills', 'Metamagic', at(17) ? 6 : at(10) ? 4 : 2, R.data.metamagic.map(o => ({ id: o.n, name: o.n, desc: o.d })))
         .forEach(n => st.features.push({ n, d: R.data.metamagic.find(o => o.n === n).d, src: 'Metamagic' }));
@@ -484,7 +488,7 @@ export class Rules {
     if (!ch.name.trim()) need('details', 'Give your character a name');
     const steps = STEPS.filter(([id]) => id !== 'spells' || choices.some(c => c.step === 'spells') || st.spells.length);
     return {
-      choices, problems, steps, cls, sub, bg, sp, lin, size, level: L, pb, scores, mods: m, hp, hd, ac, speed, darkvision: Math.max(lin?.darkvision || sp?.darkvision || 0, ...st.on.map(b => b.dark || 0)),
+      choices, problems, steps, cls, sub, bg, sp, lin, size, level: L, pb, scores, mods: m, hp, hd, ac, speed, darkvision: darkOf(lin?.darkvision || sp?.darkvision || 0, st.on),
       init: m.DEX + (alert ? pb : 0) + total('init') + (adj.init || 0), passive: 10 + skills.find(s => s.n === 'Perception').v, skills, saves, attacks, extraAttack, attackWith: pactAttacks > usual ? 'with your pact weapon' : 'with the Attack action', resources: res,
       slots, pact: ch.cls === 'warlock' || !!sub?.third?.pact, castAb, keyAb, casting: castAb ? { ab: castAb, ...spellNums(castAb) } : null, spellNums,
       spells: st.spells.sort((a, b) => (a.l ?? 9) - (b.l ?? 9) || a.n.localeCompare(b.n)), book: st.book || null,
@@ -550,8 +554,10 @@ export function scoresOk({ method, base }) {
 }
 export function pointsSpent(base) { return ABIL.reduce((t, a) => t + (COST[base[a] || 8] ?? 0), 0); }
 
-function canUse(weapons, w) {
-  if (weapons.has(w.cat)) return true;
+/** Some features set a distance, others (darkMore) add it to the Darkvision a species has. */
+function darkOf(own, on) { const more = on.filter(b => b.dark && b.darkMore).reduce((t, b) => t + b.dark, 0); return Math.max(own + more, ...on.filter(b => !b.darkMore).map(b => b.dark || 0)); }
+function canUse(weapons, w, name) {
+  if (weapons.has(w.cat) || weapons.has(name)) return true;
   if (w.cat !== 'martial') return false;
   const light = w.props.includes('Light'), finesse = w.props.includes('Finesse');
   return (weapons.has('martial-light') && light && !w.ranged) || (weapons.has('martial-finesse-light') && (light || finesse));
@@ -589,8 +595,8 @@ function weaponAttacks({ items, st, m, pb, cls, styles, mastered, row, invocatio
   const bonus = n => (n ? signed(n) : '');
   for (const i of items) {
     const w = i.w; if (!w) continue;
-    const prof = canUse(st.weapons, w), pact = !w.ranged && invocations.includes('Pact of the Blade');
-    const monk = cls === 'monk' && monkFree && !w.ranged && (w.cat === 'simple' || w.props.includes('Light'));
+    const prof = canUse(st.weapons, w, i.n), pact = !w.ranged && invocations.includes('Pact of the Blade');
+    const monk = cls === 'monk' && monkFree && (st.weapons.has(i.n) || (!w.ranged && (w.cat === 'simple' || w.props.includes('Light'))));      // a weapon picked by name counts as a Monk weapon
     let ab = w.ranged && !w.props.includes('Finesse') ? 'DEX' : 'STR';
     if ((w.props.includes('Finesse') || monk) && m.DEX > m[ab]) ab = 'DEX';
     if (pact && m.CHA > m[ab]) ab = 'CHA';

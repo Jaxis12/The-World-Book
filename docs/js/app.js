@@ -2,7 +2,9 @@
 // #/m/<slug>, which is what goes on its NFC tag.
 import { statBlock, esc, crText } from './statblock.js';
 import * as T from './themes.js';
-import { playersRoute } from './players.js';
+import { playersRoute, isDM } from './players.js';
+import { libraryRoute } from './library.js';
+import { storyRoute } from './story.js';
 import { spellsRoute } from './spells.js';
 import { hints, setHints } from './builder.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
@@ -47,6 +49,8 @@ async function route() {
   const [a, b, c] = parts;
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active',
     el.dataset.nav === a || (a === 'm' && el.dataset.nav === (DB.bySlug[b]?.npc ? 'npcs' : 'monsters'))));
+  $('[data-nav=story]').hidden = !isDM();
+  if (a === 'library') $('[data-nav=spells]').classList.add('active');
   window.scrollTo(0, 0);
   if (!a) return home();
   if (a === 'monsters' || a === 'npcs') return listView(a, params);
@@ -55,6 +59,8 @@ async function route() {
   if (a === 'settings') return settingsView();
   if (a === 'players') return playersRoute(parts.slice(1), { view, setTitle, thumb, DB });
   if (a === 'spells') return spellsRoute(parts.slice(1), params, { view, setTitle });
+  if (a === 'library') return libraryRoute(parts.slice(1), { view, setTitle });
+  if (a === 'story') return storyRoute({ view, setTitle, DB });
   if (a === 'credits') return creditsView();
   notFound();
 }
