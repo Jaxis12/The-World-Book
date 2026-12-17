@@ -33,7 +33,7 @@ def foreground_mask(a: np.ndarray, tol: float = 20.0, mode: str = "auto"):
     bg_lab = srgb_to_lab(bg)
     lab = srgb_to_lab(rgb)
     similar = np.linalg.norm(lab - bg_lab, axis=-1) < tol
-    if mode == "global" or (mode in ("auto", "all-shadow") and np.hypot(bg_lab[1], bg_lab[2]) > 60):
+    if mode == "global" or (mode in ("auto", "all-shadow") and np.hypot(bg_lab[1], bg_lab[2]) > 50):
         shadow = key_shadow(lab, bg_lab, similar, everything=mode == "all-shadow")
         note = f"keyed out {hexcol(bg)} everywhere"
         if shadow.any():

@@ -1,16 +1,1 @@
-[
- {
-  "slug": "night-hag",
-  "name": "Night Hag",
-  "kind": "new",
-  "size": "Medium",
-  "width_px": 32,
-  "height_px": 32,
-  "max_px": 32,
-  "cr": "5",
-  "type": "fiend",
-  "save_as": "art/inbox/night-hag.png",
-  "description": "A tall, gaunt hag with a pair of small curved horns, wild stringy hair, a long hooked nose, a wide fanged grin and long clawed fingers, in a tattered dark robe. Blue-violet skin, white-grey hair and claws, and a dark purple robe.",
-  "prompt": "Pixel art sprite of a night hag (medium fiend) from classic fantasy tabletop RPGs, for a tabletop miniature standee.\n- What it looks like: A tall, gaunt hag with a pair of small curved horns, wild stringy hair, a long hooked nose, a wide fanged grin and long clawed fingers, in a tattered dark robe. Blue-violet skin, white-grey hair and claws, and a dark purple robe.\n- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette and simple shading lit from the top left. Make an original design in that style; don't copy an existing tile.\n- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.\n- At most 32 pixels wide and 32 pixels tall, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). Bright, clearly lit colours: the light and mid tones cover most of the body so its face and features read at a glance (a creature that is black in the stories gets dark grey, not black). A 1-pixel black outline goes around the whole silhouette; inside, black is only for small details like eyes, mouths and inner lines, never for large areas.\n- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n- Background: solid flat pure magenta (#FF00FF), with no magenta tint on the creature. No drop shadow, ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.\n- Earlier attempts were rejected. Fix this: make her look like an old woman"
- }
-]
+[]

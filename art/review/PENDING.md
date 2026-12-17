@@ -1,6 +1,6 @@
 # Minis waiting for review
 
-206 waiting. Approve or reject them by telling Claude or Codex ("approve all except troll and mimic; mimic needs a visible lid"), or run:
+208 waiting. Approve or reject them by telling Claude or Codex ("approve all except troll and mimic; mimic needs a visible lid"), or run:
 
 ```
 python3 .claude/skills/world-book/scripts/wb.py approve --all [--except slug ...]
@@ -765,6 +765,12 @@ Other tries are numbered under the picture: `wb.py pick minotaur-skeleton <n>` u
 
 Other tries are numbered under the picture: `wb.py pick nalfeshnee <n>` uses another one.
 
+## Night Hag (`night-hag`, new)
+
+![Night Hag](../pending/night-hag.png)
+
+Other tries are numbered under the picture: `wb.py pick night-hag <n>` uses another one.
+
 ## Nightmare (`nightmare`, new)
 
 ![Nightmare](../pending/nightmare.png)
@@ -1130,6 +1136,12 @@ Other tries are numbered under the picture: `wb.py pick wereboar-boar-form <n>` 
 ![Wererat, Hybrid Form](../pending/wererat-hybrid-form.png)
 
 Other tries are numbered under the picture: `wb.py pick wererat-hybrid-form <n>` uses another one.
+
+## Weretiger, Human Form (`weretiger-human-form`, replace)
+
+![Weretiger, Human Form](../pending/weretiger-human-form.png)
+
+Other tries are numbered under the picture: `wb.py pick weretiger-human-form <n>` uses another one.
 
 ## Weretiger, Hybrid Form (`weretiger-hybrid-form`, new)
 
