@@ -33,8 +33,8 @@ def foreground_mask(a: np.ndarray, tol: float = 20.0, mode: str = "auto"):
     bg_lab = srgb_to_lab(bg)
     lab = srgb_to_lab(rgb)
     similar = np.linalg.norm(lab - bg_lab, axis=-1) < tol
-    if mode == "global" or (mode == "auto" and np.hypot(bg_lab[1], bg_lab[2]) > 60):
-        shadow = key_shadow(lab, bg_lab, similar)
+    if mode == "global" or (mode in ("auto", "all-shadow") and np.hypot(bg_lab[1], bg_lab[2]) > 60):
+        shadow = key_shadow(lab, bg_lab, similar, everything=mode == "all-shadow")
         note = f"keyed out {hexcol(bg)} everywhere"
         if shadow.any():
             note += f"; removed a {int(shadow.sum())} px cast shadow in darker {hexcol(bg)}"
@@ -49,7 +49,8 @@ def foreground_mask(a: np.ndarray, tol: float = 20.0, mode: str = "auto"):
     return np.array(im) != 128, f"flood-filled background {hexcol(bg)} from the border"
 
 
-def key_shadow(lab: np.ndarray, bg_lab: np.ndarray, bg: np.ndarray, max_steps: int = 2000) -> np.ndarray:
+def key_shadow(lab: np.ndarray, bg_lab: np.ndarray, bg: np.ndarray, max_steps: int = 2000,
+               everything: bool = False) -> np.ndarray:
     """Image models paint a cast shadow under the creature in a darker shade of the key colour, even when
     asked not to; left in, it becomes a ground slab in the mini. Shadow = darker than the key, same hue
     (within 25 degrees), still clearly coloured, and connected to the background (so a pink face or a
@@ -80,7 +81,67 @@ def key_shadow(lab: np.ndarray, bg_lab: np.ndarray, bg: np.ndarray, max_steps: i
         g = core.copy()
         g[1:] |= core[:-1]; g[:-1] |= core[1:]; g[:, 1:] |= core[:, :-1]; g[:, :-1] |= core[:, 1:]
         core = g & shadow
-    return core
+    return core if everything else ground_only(core, bg, lab)
+
+
+def _blobs(m: np.ndarray, k: int = 4):
+    """Connected patches of a mask, found on k-px blocks: (label image at block size, [None, (y0, y1, x0, x1), ...])."""
+    h, w = m.shape
+    hb, wb = -(-h // k), -(-w // k)
+    pad = np.zeros((hb * k, wb * k), bool); pad[:h, :w] = m
+    occ = pad.reshape(hb, k, wb, k).any(axis=(1, 3))
+    label, boxes = np.zeros((hb, wb), int), [None]
+    for y0, x0 in zip(*np.nonzero(occ)):
+        if label[y0, x0]:
+            continue
+        n = len(boxes); label[y0, x0] = n; stack = [(y0, x0)]; b = [y0, y0, x0, x0]
+        while stack:
+            y, x = stack.pop()
+            b = [min(b[0], y), max(b[1], y), min(b[2], x), max(b[3], x)]
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < hb and 0 <= xx < wb and occ[yy, xx] and not label[yy, xx]:
+                    label[yy, xx] = n; stack.append((yy, xx))
+        boxes.append(b)
+    return label, boxes
+
+
+def ground_only(shadow: np.ndarray, bg: np.ndarray, lab: np.ndarray, k: int = 4) -> np.ndarray:
+    """Keep only the patches that look like a cast shadow: wide, flat and at the creature's feet, or background
+    that gets darker towards the edge of the picture. Dark red or purple legs, wings and cloaks are nearly the
+    key colour too, and used to be wiped out with the shadow. A shadow that touches something like that is told
+    apart by being one flat shade."""
+    if not shadow.any():
+        return shadow
+    h, w = shadow.shape
+    big = lambda m: np.repeat(np.repeat(m, k, 0), k, 1)[:h, :w]
+    label, boxes = _blobs(shadow, k)
+    hb, wb = label.shape
+    edge = np.array([False] + [b[0] == 0 or b[2] == 0 or b[1] == hb - 1 or b[3] == wb - 1 for b in boxes[1:]])
+    rest = ~bg & ~(shadow & big(edge[label]))
+    rows, cols = np.nonzero(rest.sum(1) > 3)[0], np.nonzero(rest.sum(0) > 3)[0]
+    if not len(rows) or not len(cols):
+        return shadow & False
+    top, tall, wide = rows.min(), rows.max() - rows.min() + 1, cols.max() - cols.min() + 1
+
+    def lies_flat(b, start, ratio, least=0.0):
+        bw, bh = b[3] - b[2] + 1, b[1] - b[0] + 1
+        return (b[0] * k - top) / tall > start and bw >= ratio * bh and bw * k >= least * wide
+
+    flat = np.array([False] + [lies_flat(b, 0.6, 1.4) for b in boxes[1:]])
+    out = shadow & big((edge | flat)[label])
+    left = shadow & ~out
+    for _ in range(4):                                 # the biggest one-shade areas still in doubt
+        if left.sum() < 400:
+            break
+        q = np.round(lab[left] / 5).astype(int)
+        vals, counts = np.unique(q, axis=0, return_counts=True)
+        shade = lab[left][(q == vals[np.argmax(counts)]).all(1)].mean(0)
+        one = left & (np.linalg.norm(lab - shade, axis=-1) < 6)
+        lb, bx = _blobs(one, k)
+        low = np.array([False] + [lies_flat(b, 0.4, 1.8, 0.4) for b in bx[1:]])
+        out |= one & big(low[lb])
+        left &= ~one
+    return out
 
 
 # ------------------------------------------------------------ grid detection

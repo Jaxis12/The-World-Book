@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from wb_common import (ART, BLACK_FLAG, DOCS, GEN_HEIGHT, GEN_WIDTH, PIXEL_MM, SIZES, TEMPLATES, TILE_SCALE,
+from wb_common import (doubles, ART, BLACK_FLAG, DOCS, GEN_HEIGHT, GEN_WIDTH, PIXEL_MM, SIZES, TEMPLATES, TILE_SCALE,
                        black_share, creatures, gen_box_width, norm_size, slugify)
 from pixelate import pixelate
 from template import make_template, grid_to_rows, render
@@ -90,8 +90,9 @@ def work_items():
             tiles.setdefault(t["source"].get("file"), []).append(s)
     shared = {s for g in tiles.values() if len(g) > 1 for s in g}   # several creatures on one tile
     items = []
+    hidden = doubles()
     for c in creatures():
-        if c["slug"] in pending or c["slug"] in TWINS:
+        if c["slug"] in pending or c["slug"] in TWINS or c["slug"] in hidden:
             continue
         size = norm_size(c["size"])
         t = have.get(c["slug"])
@@ -153,12 +154,12 @@ def cmd_queue(a):
 
 
 # ------------------------------------------------------------------ inbox -> pending
-def _convert(c, front, back):
+def _convert(c, front, back, bg_mode="auto"):
     """Image -> template. AI images often ignore the asked-for size or have uneven fake pixels; when the
     detected grid gives art that's too wide, too tall for its size, much too small or uncertain, read the
     image again so it fills the creature's target box (GEN_WIDTH wide at most, about GEN_HEIGHT tall)."""
     size = norm_size(c["size"])
-    rgb, op, info = pixelate(front)
+    rgb, op, info = pixelate(front, bg_mode=bg_mode)
     grid, rep = make_template(rgb, op, size, 1)
     tw, th = GEN_WIDTH[size], GEN_HEIGHT[size]
     h0, w0 = grid.shape
@@ -166,7 +167,7 @@ def _convert(c, front, back):
     if (w0 > SIZES[size]["max_px"] or h0 > 1.2 * th or max(w0 / tw, h0 / th) < 0.6
             or (conf is not None and conf < 0.5)):
         cells = gen_box_width(size, w0 / h0)
-        rgb, op, info = pixelate(front, cells_wide=cells)
+        rgb, op, info = pixelate(front, cells_wide=cells, bg_mode=bg_mode)
         grid, rep = make_template(rgb, op, size, 1)
         rep["notes"].append(f"fitted to {grid.shape[1]}x{grid.shape[0]} px (aim for {size}: up to {tw} wide, "
                             f"~{th} tall; the image's own pixel grid gave {w0}x{h0})")
@@ -204,16 +205,16 @@ def cmd_inbox(a):
             errors += 1
             continue
         back = next((p for p in files if key(p) == (slug, True)), None)
+        meta_p = INBOX / f"{slug}.meta.json"           # written by `wb.py generate` (local images)
+        meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
         try:
-            grid, bgrid, rep = _convert(c, f, back)
+            grid, bgrid, rep = _convert(c, f, back, meta.get("bg_mode", "auto"))
         except (Exception, SystemExit) as e:  # unreadable image, no foreground, ...
             print(f"  ! {c['name']}: could not convert ({e}); left in the inbox")
             errors += 1
             continue
         cur = have.get(slug)
         kind = "redraw" if cur and cur["source"]["kind"] == "dcss" else ("replace" if cur else "new")
-        meta_p = INBOX / f"{slug}.meta.json"           # written by `wb.py generate` (local images)
-        meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
         src_kind = meta.get("kind", "gpt")
         src_dir = ART / "sources" / src_kind
         src_dir.mkdir(parents=True, exist_ok=True)

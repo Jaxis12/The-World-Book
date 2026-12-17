@@ -95,6 +95,13 @@ def creatures() -> list[dict]:
     return json.loads(p.read_text())["creatures"] if p.exists() else []
 
 
+def doubles() -> dict[str, str]:
+    """Older (2014) entries of creatures the book has twice: {old slug: the one to use}. They're left out of the
+    lists on the site and never drawn; their pages still open, because NFC tags and links point at them."""
+    p = DOCS / "data" / "doubles.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
 def find_creature(name: str) -> dict | None:
     n, s = name.strip().lower(), slugify(name)
     for c in creatures():

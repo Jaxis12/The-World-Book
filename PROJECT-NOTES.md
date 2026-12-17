@@ -145,6 +145,9 @@ code and every mini follows.
 - **My book** (`#/mine`): each person's bookmarks (spells, creatures, NPCs and story bubbles, with folders and notes) and private notes.
 - **Settings follow the code**: character builder hints, themes and the other settings are saved under the person's code. Signing out clears
   that person's things from the browser. Someone else's settings on a shared computer are never carried over.
+- **No doubles** (the owner, 2026-12-16): 26 creatures were in the book twice, from the 2014 rules and the newer ones under another name
+  (Quipper and Piranha, Goblin and Goblin Warrior). Only the newer one is listed and drawn. Searching the old name finds it, and the old
+  page still opens for printed tags and links. The list is `docs/data/doubles.json`.
 - Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.
 - Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and

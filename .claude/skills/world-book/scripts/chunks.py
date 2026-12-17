@@ -128,7 +128,9 @@ def chunk_slugs(ch) -> list[str]:
 def rated_slugs(ch) -> list[str]:
     """The creatures the owner rates: every drawn one. Failed ones (no image came back) aren't rated;
     they go back in the queue and are tried again in a later chunk."""
-    return [s for s in chunk_slugs(ch) if s in ch["done"]]
+    from wb_common import doubles
+    hidden = doubles() if ch["status"] != "published" else {}
+    return [s for s in chunk_slugs(ch) if s in ch["done"] and s not in hidden]
 
 
 def pending_redraws() -> list[str]:

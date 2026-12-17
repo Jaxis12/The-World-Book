@@ -465,7 +465,7 @@ def stage_inbox(slug, n=None):
     (INBOX / f"{slug}.meta.json").write_text(json.dumps(
         {"kind": "local", "credit": prof.get("credit", "Generated locally")
          + (" (redrawn from the Dungeon Crawl Stone Soup tile, CC0)" if meta.get("redraw_from_tile") else ""),
-         "candidate": n}))
+         "candidate": n, **({"bg_mode": meta["bg_modes"][str(n)]} if str(n) in meta.get("bg_modes", {}) else {})}))
 
 
 def cmd_genconfig(a):

@@ -24,15 +24,19 @@ const GEN_HEIGHT = { Tiny: 20, Small: 26, Medium: 32, Large: 64, Huge: 96, Garga
 const SITE = 'The World Book';
 
 async function load() {
-  const [cr, art, desc] = await Promise.all([
+  const [cr, art, desc, doubles] = await Promise.all([
     fetch('data/creatures.json').then(r => r.json()),
     fetch('data/art.json').then(r => r.json()),
     fetch('data/descriptions.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    fetch('data/doubles.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
     T.loadThemes(),
   ]);
-  const list = cr.creatures;
-  const bySlug = Object.fromEntries(list.map(c => [c.slug, c]));
-  DB = { list, bySlug, art, desc };
+  // Some creatures are in both versions of the rules under two names. Only the newer one is listed; the older page still opens.
+  const bySlug = Object.fromEntries(cr.creatures.map(c => [c.slug, c])), was = {};
+  for (const [old, now] of Object.entries(doubles)) if (bySlug[old] && bySlug[now]) { (was[now] ||= []).push(bySlug[old].name); if (art[old]) art[now] ||= art[old]; }
+  const list = cr.creatures.filter(c => !bySlug[doubles[c.slug]]);
+  for (const a of Object.values(art)) if (a.same) { a.same = a.same.filter(s => !doubles[s]); if (!a.same.length) delete a.same; }
+  DB = { list, bySlug, art, desc, doubles, was };
 }
 
 // ---------------------------------------------------------------- routing
@@ -156,7 +160,7 @@ function listView(kind, params) {
     const crmin = f.get('crmin') === '' ? -1 : +f.get('crmin'), crmax = f.get('crmax') === '' ? 1e9 : +f.get('crmax');
     const mine = f.get('mine') && marked('creature');
     let rows = pool.filter(c => (!mine || mine.has(c.slug)) &&
-      (!q || c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || (c.subtype || '').toLowerCase().includes(q)) &&
+      (!q || c.name.toLowerCase().includes(q) || DB.was[c.slug]?.some(n => n.toLowerCase().includes(q)) || c.type.toLowerCase().includes(q) || (c.subtype || '').toLowerCase().includes(q)) &&
       (!f.get('type') || c.type === f.get('type')) && (!f.get('size') || c.size === f.get('size')) &&
       crNum(c) >= crmin && crNum(c) <= crmax && (!f.get('art') || DB.art[c.slug]));
     const sort = f.get('sort');
@@ -194,10 +198,11 @@ function creatureView(c) {
   setTitle(c.name);
   const book = c.npc ? 'npcs' : 'monsters';
   const sib = DB.list.filter(x => x.npc === c.npc).sort((x, y) => x.name.localeCompare(y.name));
-  const i = sib.indexOf(c), prev = sib[i - 1], next = sib[i + 1];
+  const i = sib.indexOf(c), prev = sib[i - 1], next = i < 0 ? null : sib[i + 1];
   const a = DB.art[c.slug];
   view.innerHTML = `<section class="page creature-page">
     <nav class="crumbs"><a href="#/${book}">${c.npc ? 'NPCs' : 'Monsters'}</a> › ${esc(c.name)} ${ribbon('creature', c.slug, c.name)}</nav>
+    ${DB.bySlug[DB.doubles[c.slug]] ? `<p class="note">This is the 2014 version. The book now uses <a href="#/m/${DB.doubles[c.slug]}">${esc(DB.bySlug[DB.doubles[c.slug]].name)}</a>.</p>` : ''}
     <div class="creature">
       <div class="col-sb">${statBlock(c)}</div>
       <aside class="col-mini">${a ? miniCard(c, a) : noArtCard(c)}</aside>

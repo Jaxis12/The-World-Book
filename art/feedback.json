@@ -15,9 +15,6 @@
  "troll-limb": [
   "Should look like a arm crawling on the floor not a full creature"
  ],
- "bugbear": [
-  "no weapon"
- ],
  "bugbear-warrior": [
   "no weapons"
  ],
@@ -41,9 +38,6 @@
  ],
  "incubus": [
   "no items held"
- ],
- "succubus-incubus": [
-  "incorrect"
  ],
  "night-hag": [
   "make her look like an old woman"
