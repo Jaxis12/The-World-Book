@@ -93,6 +93,21 @@ Shop: Odds & Oddments
 - Potion of Healing | 50 gp | 5
 Note: Buys sound equipment at half price.
 
+### The Pie Boy (person)
+Also called: Wat Pasco
+Players: A boy of twelve with a tray, a cap that's too big and a voice that gets through any crowd.
+
+DM:
+**Who:** he owns eleven trays, and pays ten other children properly. **Wants:** a shop, with a door. **Fears:** adults who'd like to help him with his money.
+**How to play:** always selling. "News is free with two pies. *One* pie, I tell you half."
+**Knows:** who goes through the gate, at what time, and whether they came back. **Stats:** Commoner.
+
+### The Goose Fair (event)
+Players: Once a year there are nine thousand geese in Gatemarket, for three days, and everybody's lost their temper by noon.
+
+DM:
+**Do here:** catch the Mayor's Goose (it's got a ribbon): three rolls, DC 13, whoever explains theirs best goes first. Prize 25 gp, and being cheered through the town. **Twist:** under the ribbon somebody's tied a message, and it's not meant for the party. It's got the date of the Duke's death on it. That's next Tuesday.
+
 ### Constable Ruth Penhallow (person)
 Players: The constable on the market: grey hair, sore feet, and she knows every child by name.
 
@@ -130,6 +145,14 @@ DM:
 **How to play:** tired, exact, kind. Can't bear being thanked. "Don't. *Please* don't."
 **Brother:** Leopold, charming, broke, wouldn't hurt a fly, and would sell the bridges in a week. **Stats:** Noble, both.
 
+### Leopold (person)
+Also called: the Duke's son
+Players: The Duke's younger child, silk waistcoat, a charming smile, and it's the third time today that he's forgotten his purse.
+
+DM:
+**Wants:** to be liked. **Fears:** being alone in a room with a decision. **How to play:** agrees with whoever spoke last. "Quite right! Quite... oh. Well, *also* quite right."
+**Debts:** 9,000 gp, to the Purses. **What nobody expects:** he knows what his sister's doing, and has been keeping quiet to protect her. If somebody trusts him with something, he keeps it. **Stats:** Noble.
+
 ## The Cathedral Close (district)
 Players: The cathedral's got one tower and the beginning of a second. It's been under construction for a hundred and forty years, and there's always a collection.
 
@@ -148,6 +171,12 @@ Players: A side chapel for people who've lost somebody without a grave. Each has
 
 DM:
 **Sister Odile,** Priest Acolyte. **Wants:** names. She's written down 4,000. **Use her:** if someone's missing, she's heard of it first. **Clue:** in the last month eleven lamps have been lit by the same man. He paid in advance.
+
+### The Second Tower (place)
+Players: Eighty feet of tower, and then nothing but scaffolding and sky. From up here you can see both halves of the city at once, and that they don't look at each other.
+
+DM:
+**Use it:** to spy out a route (Advantage on the next check to find your way about in the city), or for a meeting that nobody can overhear. **Danger:** DC 12 Acrobatics in the wind. **Clue:** seen from above the old streets show through under the new ones, like bones. They all lead to one point, and there's nothing there but a coal merchant's.
 
 ## The Bridges (district)
 Players: Three bridges with houses on them, five storeys high, leaning over the river. Whoever lives here's from neither side, and proud of it.
@@ -174,6 +203,14 @@ Fight: Somebody threw the first stone
 - 5 x Guard
 - 2 x Tough
 Note: Level 4. The toughs aren't from here: they've been paid to throw it. If they're stopped, and shown to everybody, the guards lower their weapons. Whoever falls into the river, DC 12, gets pulled out by *both* sides. Easier, level 3: no knight. Harder, level 6: 2 more knights.
+
+### Bridgewarden Hob Tully (person)
+Players: The warden of the middle bridge, as wide as his gate. He takes the toll, and hates doing it.
+
+DM:
+**Wants:** his daughter, who lives on the other bank, to be able to visit him without paying. **Fears:** the day when he's ordered to raise the bridge with people on it.
+**How to play:** counts out change aloud, and gives poor people too much back. "Two for you, and one because you *dropped* it."
+**Knows:** where the chains are, and how to break them so that it can't be mended for a week. **Stats:** Guard.
 
 ## The Tangle (district)
 Players: Alleys so narrow that the sky's only a crack. Here's where you go when you've got nothing left, or something you'd like to get rid of.
@@ -211,6 +248,13 @@ Fight: The night with the white hand
 - 3 x Bandit
 Note: Level 3 or 4. In a stairwell, five storeys, in the dark. They've got sacks and a lantern with a shutter. If they're followed instead they lead you to the Undercroft. Easier: one captain. Harder, level 6: a Mage who makes everybody in the house go to sleep.
 
+### Doctor Quince (person)
+Players: The Tangle's doctor, struck off, with a spotless coat over dreadful shoes. He pulls teeth for a penny and asks no questions.
+
+DM:
+**Wants:** his licence back. **Fears:** Annelise. He sold her the powder. He thought it was for rats. **How to play:** washes his hands while you're talking to him, for a very long time.
+**Knows:** exactly what the Duke's got, and how to get it out again: eleven days of milk and chalk. **Stats:** Commoner.
+
 ## The Docks (district)
 Players: Warehouses, cranes, tar. River barges from inland lie next to ships from the sea, and nobody understands anybody, and it works.
 
@@ -229,6 +273,13 @@ Fight: The crate that knocked
 - 1 x Pirate Captain (HP 70)
 - 5 x Bandit
 Note: Level 5. On a ship that's casting off: three rounds till there's 10 feet of water in between. There are nine people in the hold. The bandits jump overboard when the captain falls. For level 3 use a Bandit Captain with 4 Bandits.
+
+### The Diver's Door (lore)
+Players: A diver's found something down in the riverbed: a door, lying flat, like a cellar hatch, with a ring in it.
+
+DM:
+**What it is:** the back door of [[The Undercroft]], from the days when there wasn't a river here. 20 feet down, in the dark, DC 13 Athletics. **It means:** somebody led the river across on purpose, to cover something up.
+**Use it:** as a third way to [[The Door]], or as a reason for the city to fill up slowly.
 
 ## Scholars' Hill (district)
 Players: A university, a great many bookshops, and more opinions than chimneys. The students wear yellow scarves, and owe money to everyone.

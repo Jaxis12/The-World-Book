@@ -163,6 +163,12 @@ DM:
 **Trades:** any lift, any hour, for people who'll look inside the third one.
 **Stats:** Warrior Veteran.
 
+### Marten's Sixtieth (event)
+Players: The whole Foot's in the street. There are paper lanterns, a cake as big as a cartwheel, and an old man in the middle who can't stop shaking his head.
+
+DM:
+**When:** Sunday. **The first sixtieth birthday in the Foot in living memory.** Everybody wants to touch him, for luck. **At nine o'clock** two men from the Counting House turn up with a bill: he's lived for longer than he was entitled to. What the party does now, the whole Foot will tell its children about.
+
 ## The Middle (district)
 Tags: steps 21 to 30
 Players: Quiet squares, schools and clean windows. Above the last lift station there's not a single clock.
@@ -211,6 +217,12 @@ DM:
 **Use it:** one of them, Ignatius, has drawn a map of the whole Heights, with all the secret passages, and will swap it for a frog.
 **Danger:** none. Miss Pettibone's a Gladiator, retired.
 
+### The Flat of Two Clocks (inn)
+Players: A boarding house that lies exactly on the edge between two steps. In the front rooms it's always a little earlier than at the back.
+
+DM:
+**Things to do:** bed 1 gp in front, 6 sp at the back. Whoever sleeps in front gets a long rest in six hours. At the back it takes ten. **Landlady:** Mrs. Dorothea Plim, whose twin sister lives in the back, and looks like her mother. Stats: Commoner. **Clue:** they've both kept a diary for forty years. Put side by side, that's the proof.
+
 ### Halloran Vesper (person)
 Also called: the watchmaker
 Players: A watchmaker with an empty shop window, on the only step in the city where clocks are half allowed.
@@ -247,6 +259,12 @@ DM:
 **Next move:** to shut the gates and let the Foot pay with two years instead of one.
 **Face:** [[Lady Isolde Marchbank]]. **Base:** the house with the table, on step 40.
 **Weak spot:** three of the nine would vote to stop if somebody showed them a face. Take one of them down to the Foot for one evening.
+
+### The Dinner for Next Spring (event)
+Players: You've been invited to dinner. The card says *next spring*, and the footman says that people are already sitting down.
+
+DM:
+**What happens:** nine courses, one a week. After each the guests outside are a week older. **Whoever leaves before the cheese** has insulted the house. **Do here:** find out who of the nine doesn't eat: Lord Percival Aske, who's stopped taking anybody else's time, and is ageing, on purpose. He'd vote against. DC 13 to get him to say it aloud.
 
 ### Lady Isolde Marchbank (person)
 Players: She heads the Table: warm, elegant and twenty-nine, and she's been twenty-nine since your great-grandmother was born.
@@ -320,6 +338,12 @@ Players: Pressed into the stone at the edge of the last step there's a footprint
 DM:
 **What it means:** whoever the stair was built for came down it once, looked, and went back up again. The apprentice says they liked the music.
 **Use it:** if your campaign needs a way to somewhere higher, it begins here.
+
+### The Keyhole on Every Step (lore)
+Players: On each of the great steps, somewhere low down, there's a small round hole in the stone. Children put sweet wrappers in them.
+
+DM:
+**What it is:** the keyholes of the stair. To the right, and the step goes. To the left, and it comes back. The key's in [[Archivist Sable Wren]]'s sleeve. **Any keyhole will do** for turning round the arrows, for one step alone. Anybody could've done it, for two hundred years, for their own street. Nobody ever told them.
 
 ## The Ninth Bell (group)
 Players: You hear a bell at night that isn't on any tower. The next day there's a number chalked on a wall.

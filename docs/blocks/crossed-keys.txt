@@ -1,0 +1,104 @@
+# The Cellar Under the Crossed Keys (inn)
+Also called: the Crossed Keys
+Tags: first adventure, inn, dungeon, levels 1 to 2
+Colour: green
+
+Players: A village inn with a big fire, a small dog and the best cider for miles. There's a wall in the cellar that's a different colour from the others. The landlord says that it's nothing.
+
+Read aloud:
+Rain at the windows, sausages in the pan, a dog asleep on somebody else's feet. It's one of those evenings when nobody wants to go home. Then, in the middle of a song, the floor thumps. Once. All the mugs jump. The singing stops. The landlord looks at the cellar door, and wipes a glass that's been dry for quite a while. "That's nothing," he says. It thumps again.
+
+DM:
+**Idea:** a first adventure that begins with sitting comfortably, and everything's under one roof. For new players, one evening.
+**Fits:** any village. **Again:** it's *their* inn from now on: the first cider's free for life, and there's a peg with their name on it. In another campaign their picture's hanging over the bar, and the landlord's grandson tells the story, and it's got a dragon in it now.
+**Truth:** the inn stands on an old watch cellar. Two keys were hung over the door, for the two locks down there, and people forgot why. Goblins have dug their way in from the other side. They aren't looking for the inn. They've run away from something, and are trying to shut a door behind them that needs *two keys*.
+**Where the keys are:** over the front door, painted gold. Everybody's walked under them for a hundred years. (Let the players find that out by themselves. It's the best moment.)
+**The five rooms:** [[The cellar]], [[The guardroom]], [[The two locks]], [[The long dark]], [[The last cell]].
+**Reward:** 30 gp each that the landlord's saved for the roof, and what's down there.
+**Things to do in the inn:** bed 5 sp, supper 1 sp, cider 3 cp. **Game:** *shove the penny*, along the bar, DC 12 Sleight of Hand, to stop on the crossed keys.
+**Hear:** *My gran said there were two keys because it's twice as bad. / Goblins don't dig for fun. / The dog won't go into the cellar since Tuesday.*
+**If ignored:** in the night the wall falls down, and there are nine goblins in the taproom, and they're crying.
+
+Map: Under the Crossed Keys | 32 x 20 | 5 feet | dungeon
+- 1 The cellar | 1,7 7x6
+- 2 The guardroom | 10,7 6x6
+- 3 The two locks | 18,8 5x4
+- 4 The long dark | 18,2 11x4
+- 5 The last cell | 25,9 6x7
+- 1 > 2 secret
+- 2 > 3 door
+- 3 > 4 door
+- 3 > 5 locked
+- 4 > 5 secret
+- table 12,9 2x2
+- trap 21,3 2x2
+- pillar 26,10 1x1
+- pillar 29,10 1x1
+Note: The first door's the odd-coloured wall: two pickaxe blows. The long dark's the way that the goblins dug.
+
+Checklist: Before you play this
+- Let everybody say what they're eating, and who they're sitting next to
+- Mention the sign over the door as they come in. Once, in passing
+- Thump the table. Once. Then wait
+
+Ties:
+- runs the inn > Tam Ostler
+
+## Tam Ostler (person)
+Players: The landlord: round, red cheeks, a bad liar. The dog's called Button.
+
+DM:
+**Wants:** not to be the Ostler who lost the inn. **Fears:** the wall. His father made him swear that he'd never touch it, and died before he'd said why. **How to play:** says "It's nothing" three times, and then everything at once.
+**Stats:** Commoner.
+
+## The cellar (room)
+Players: Barrels, hams, cobwebs. On the back wall the bricks are redder than the rest, and there's dust trickling out of the joints.
+
+DM:
+**What's behind it** can be heard: small voices, and digging. DC 11 Perception: they're saying "Faster!", in Goblin. **If somebody knocks,** it goes very quiet, and then somebody knocks back.
+
+## The guardroom (room)
+Players: Behind the wall there's a small room with old bunks, a rusty rack, and quite a few goblins, who are every bit as surprised as you.
+
+DM:
+**They want to get out,** through the inn, and away. Their leader, Pock, holds a spade, not a sword. DC 11, or a sausage: they tell you about "the Cold Man" and the door that won't shut.
+
+Fight: Everybody's had a fright
+- 3 x Goblin Minion
+- 1 x Goblin Warrior
+Note: Level 1. Only if somebody hits out. Two of them hide under the bunks. They surrender as soon as one falls, and afterwards they'll still tell you what it's all about, but nobody's happy. Easier: 3 minions. Harder, level 2: a Goblin Boss.
+
+## The two locks (room)
+Players: An iron door with two keyholes, side by side. It's standing open by a finger, and frost is growing out of the crack.
+
+DM:
+**What it needs:** two keys, two people, at the same time. The painted ones, from over the front door. **What's written on it:** *BOTH, YOU FOOLS.*
+**Before that,** though, he's got to go back in.
+
+## The long dark (room)
+Players: A low, crooked tunnel that somebody dug in a great hurry. It smells of earth and fear, and halfway along there's a small shoe.
+
+DM:
+**The trap:** loose props. DC 12 Perception, otherwise DC 12 Dexterity save, 1d6 damage, and an hour's digging. **The shoe's** Pock's little sister's. She's in the last cell, behind the pillar, and she's holding her breath.
+
+Fight: Those who came along with him
+- 2 x Skeleton
+Note: Level 1. They walk slowly, one behind the other, so only one can hit at a time. Whoever pulls out a prop brings the tunnel down on them, DC 12. Harder, level 2: 4 skeletons.
+
+## The last cell (room)
+Players: A round cold room. Chains hang from the wall, and they've been bitten through. In the middle someone's standing with his back to you, and frost comes off him like smoke.
+
+Read aloud:
+He's tall, and thin, and in his grey hand he's got a small shoe. He's turning it round and round, as if it was something that he'd once known how to use. "Cold," he says, without looking at you. Somewhere behind a pillar somebody very small breathes in, much too loudly. His head comes round.
+
+DM:
+**Who:** a robber knight, locked in here alive 200 years ago. He's cold. That's all he is, by now. **The girl:** gets out if somebody distracts him for a round. **He needn't be killed:** push him in, shut the door, two keys.
+
+Fight: The Cold Man
+- 1 x The Cold Man (use Ghoul, HP 35)
+Note: Level 1 or 2. In the cold: whoever ends their turn next to him loses 5 feet of Speed until they're by a fire. Fire does him double damage, and Tam's got a pan of hot fat. For level 2 give him 2 Skeletons as well.
+
+Items:
+- Longsword | on the wall | Good steel, with a crest that somebody in the county would pay 50 gp for.
+- Potion of Healing | in the guard's locker | Two, and a note: *For whoever's stupid enough.*
+- 90 gp | in his boot | He'd hidden it so well that nobody's found it in 200 years.

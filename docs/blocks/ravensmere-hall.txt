@@ -1,0 +1,106 @@
+# Ravensmere Hall (dungeon)
+Tags: vampire, manor, horror, serious, levels 4 to 8
+Colour: red
+
+Players: A country house by a dark lake. The invitation came with a black seal. Everybody in the village has got an excuse for not going along.
+
+Read aloud:
+The drive's been swept. Behind every window there's a candle, and there's not one shadow moving. The door opens before you've touched it. "Welcome," says the lady of the house, and stays standing in the hall, a hand's breadth behind the threshold. She's perhaps thirty. She's wearing mourning. "I'm afraid that I must ask you to come in *of your own accord*," she says. "It's a rule of the house."
+
+DM:
+**Idea:** a vampire who keeps to rules, and players who can use them. First it's a dinner, then it's a night, and then it's a hunt.
+**Fits:** any lonely country. **Again:** she isn't dead for good unless you've done it properly. A black seal in another country says, "I've so enjoyed our evening." In another campaign the house has got a new owner, and it's one of the old party.
+**The rules (she tells them at dinner. She's proud of them)**
+1. A guest who's eaten bread and salt is safe until midnight. 2. Nobody opens a locked door. 3. No names of the dead at table. 4. Whoever wants to leave must say thank you.
+**And they bind her as well.** Whoever's *still eating* at midnight is still a guest. Whoever says thank you may go. She can't lie about a direct question at table.
+**Truth:** [[Countess Ileana Ravensmere]] lost her husband in a war, and asked something in the lake for help. He came back. He's in the cellar, and he isn't him. She feeds him. The village sends somebody every year, by lot, and calls it "going into service".
+**Now:** the lot's fallen to Mirela, sixteen. She came yesterday. She's upstairs, unhurt, and she's asked for a book.
+**Three clues:** there are two places laid at the head of the table, and one plate's never touched; the portrait of the count has been cut up and sewn together again; the maids wear high collars, and count aloud, softly.
+**After midnight:** three hours. Each half hour at the table something happens: the lights go out from the east wing on; the wolves; the piano; *he's* on the stairs.
+**Her weak spots:** sunlight, running water, and an invitation. And a coffin with earth from home, which stands in the boathouse. She's hidden it from *him*.
+**If ignored:** next year two are drawn.
+
+Map: Ravensmere Hall | 36 x 26 | 5 feet | building
+- 1 The entrance hall | 14,19 8x6
+- 2 The dining hall | 3,17 10x8
+- 3 The library | 23,17 8x7
+- 4 The long gallery | 9,12 19x4
+- 5 The music room | 2,7 8x4
+- 6 Mirela's room | 23,5 6x6
+- 7 The chapel | 12,3 8x7
+- 8 The cellar | 30,8 6x8
+- 1 > 2 door
+- 1 > 3 door
+- 1 > 4 stairs
+- 4 > 5 door
+- 4 > 6 locked
+- 4 > 7 locked
+- 4 > 8 stairs
+- 3 > 8 secret
+- table 5,20 6x2
+- fire 3,18 1x1
+- altar 15,4 2x1
+- bed 25,6 2x1
+- bookcase 24,17 6x1
+Note: Upstairs: 4 to 7. Locks DC 15. The boathouse is 200 feet from the house, over the lawn, and at night there are wolves on it.
+
+Checklist: Before you play this
+- Lay the table with real bread and real salt
+- Set a clock for midnight and stand it where all can see it
+- Let everybody ask one direct question at dinner. She answers all of them
+
+Ties:
+- mistress of the house > Countess Ileana Ravensmere
+
+## The dining hall (room)
+Players: A long table for twenty, laid for you and for two more. The bread's fresh, and nobody but you is eating.
+
+DM:
+**Here it's all said** that they need, if they ask. *"Are you alive?"* No. *"Do you mean us harm?"* After midnight. *"Who's the plate for?"* She doesn't answer. That breaks rule 3, and she'd have to say his name.
+**The trick:** keep on eating. As long as somebody chews she waits. She smiles. She's impressed.
+
+## Mirela's room (room)
+Players: A pretty room with a bolt on the outside. A girl's sitting on the bed with a book and a poker.
+
+DM:
+**Mirela:** Commoner. **Wants:** home. And to hit somebody with this. **How to play:** brave, breathless. "I've read *four chapters* on it. It has to be ash."
+**Knows:** the maids go to the boathouse at dawn, with lamps, and come back without them.
+
+## The chapel (room)
+Players: Dust, turned-round pictures, a font that's dry. On the altar lies a sword, and nobody's dared to move it.
+
+DM:
+**What's here:** holy ground. She can't come in here. He can. **The sword's** the count's own. If he sees it, he stops for one round.
+
+Items:
+- Holy Water | in the sacristy cupboard | Four flasks.
+- The Count's sword | on the altar | A longsword with a name on it: *Mihai*. Say it aloud, with the sword in your hand, and he remembers.
+
+Fight: The maids won't let you by
+- 3 x Vampire Familiar
+Note: Level 5 or 6. In the gallery. They count aloud. They're villagers from earlier years, and stop if somebody says their name: Mirela knows two of them. For level 4 only one, and 2 Bandits. Harder, level 8: 5 of them.
+
+## The cellar (room)
+Players: Steps going down, wet stone, and at the bottom a door with nine bolts. All of them have been shut from *this* side.
+
+DM:
+**What he is:** a body that remembers how to be hungry, and nothing else. **What's in his pocket:** her letters. All read to pieces.
+
+Fight: The Count
+- 1 x The Count (use Vampire Spawn, HP 130)
+- 2 x Ghoul
+Note: Level 5 or 6. In water up to the ankles, among barrels. His name stops him for one round, the sword does double damage. If he falls, everybody hears her scream, upstairs. Then she stops keeping to the rules. For level 4: without ghouls, and with 80 Hit Points. Harder, level 8: 2 more Vampire Spawn.
+
+## Countess Ileana Ravensmere (person)
+Players: The lady of the house, in black silk and pearls. She holds herself as if somebody had once told her not to cry, and she'd never stopped obeying.
+
+DM:
+**Wants:** him, the way he was. **Fears:** that it was a mistake, two hundred years ago, and everything since. **How to play:** perfectly polite. Listens with her head on one side, to the cellar. "He liked *pears*. I always have them brought. He used to like pears."
+**Without a fight:** if he's really laid to rest (with his name, by somebody who's kind to him), she goes out onto the lawn at dawn, by herself, in her best shoes. It takes DC 14 only to tell her that he's not in there any longer. She does know it.
+**Stats:** Vampire Spawn, with 140 Hit Points, until level 8. After that, Vampire, Vampire Form.
+
+Fight: When she's forgotten her manners
+- 1 x Countess Ileana Ravensmere (use Vampire Spawn, HP 160)
+- 2 x Vampire Spawn
+- 1 x Dire Wolf
+Note: Level 7 or 8. In the entrance hall, in candlelight. The dawn's coming: from round 6 on there's light in the east window, on a strip of floor 10 feet wide. Whoever says "Thank you for dinner" can go, and she has to let them, gritting her teeth. For level 5 or 6 leave out the two spawn.

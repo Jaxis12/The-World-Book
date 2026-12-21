@@ -1,0 +1,58 @@
+# The Marigold Caravan (group)
+Tags: caravan, travel, traders, recurring, levels 1 to 8
+Colour: orange
+
+Players: Twelve painted wagons, forty people and a very old camel. Wherever it stops there's a market, and by the next morning there's only flattened grass.
+
+Read aloud:
+Bells, first. Then colours, coming over the hill: yellow, red, blue, each wagon painted like a biscuit tin. Somebody's singing the first line of a song, and it's passed down the line until it arrives at the back, as another song. A woman on the first box pulls up beside you. "Walking?" she says. "In *those* boots? Get on. You can pay by listening to him." She points at the camel.
+
+DM:
+**Idea:** friends on the road. A moving base with a shop, a kitchen, gossip and work.
+**Fits:** any road. Escort (5 gp a day), a lift, shelter from a storm. **Again:** they turn up where they're needed, and always bring something that's happened somewhere else. In another campaign it's the granddaughter on the box.
+**On the road, each day:** a job for everybody. Cook, scout, mend a wheel, tell stories. DC 11. Whoever succeeds gets one of the wagon folk as a friend.
+**Now:** there's a thirteenth wagon. It's been following them for eleven days, black, no horses, always just behind the last bend. Each morning it's a bit closer. They count the wagons in the evening and say, "Twelve." Very firmly.
+**Truth:** it's Death's wagon, or one of his clerks'. In it there's a bed, made up, with a name on it: Old Zev, the first of the caravan people, 91, who's hiding under the potatoes. He's not frightened for himself. He's just not told anybody where the money is, and who'll get the camel.
+**What can be done:** talk to the coachman (he's shy, and always comes too early); help Zev put his things in order (three errands along the way); give him an evening. Then he gets in by himself, wearing his good hat. **Nobody can fight it.** Whoever tries wakes up in the potatoes.
+**If ignored:** it draws level. It's still polite. But he hasn't said goodbye.
+
+Shop: The Marigold wagons
+- Rope | 1 gp
+- Rations | 5 sp
+- Clothes, Traveler's | 2 gp | 6
+- Blanket | 5 sp | 8
+- Perfume | 5 gp | 3
+- Lute | 35 gp | 1
+- Shortbow | 25 gp | 2
+- Arrows | 1 gp | 10
+- Healer's Kit | 5 gp | 3
+- Potion of Healing | 50 gp | 5
+- Potion of Animal Friendship | 200 gp | 1
+- Boots of the Winterlands | 480 gp | 1
+Note: Each wagon has its owner, and they all undercut one another. Buys anything that comes from far away, at half price.
+
+Ties:
+- leads it > Samira Marigold
+- drives the thirteenth > The Coachman
+
+Fight: Robbers in the pass
+- 1 x Bandit Captain
+- 5 x Bandit
+Note: Level 3. They roll stones down. The wagons make a ring if somebody gives the order: cover for everyone. The cook throws pans (1 damage, and the noise is dreadful). They flee when the camel spits. Easier, level 1 or 2: no captain, 4 bandits. Harder, level 6: 2 Ogres and 2 Captains.
+
+## Samira Marigold (person)
+Players: The caravan leader: gold tooth, big laugh, a whip that she's never used on an animal.
+
+DM:
+**Wants:** all twelve to arrive. **Fears:** thirteen. **How to play:** haggles about everything, even about the time. "Noon? I'll give you *eleven*, and you'll throw in breakfast."
+**Knows:** every road, every price, and who's raised their tolls, and why. **Secret:** Zev's her grandfather. She's seen the name on the bed. She's been driving faster since then.
+**Stats:** Scout.
+
+## The Coachman (person)
+Players: Someone tall in a dusty coat on the box of the last wagon. He takes off his hat to you, and seems a bit embarrassed.
+
+DM:
+**Wants:** for it not to be sad, for once. **Fears:** small talk. **How to play:** long pauses, looks at a list. "I'm early. I'm always... it's considered *rude* to be late."
+**Knows:** everybody's date. If someone asks for theirs he looks at them for a long time, and says, "You don't want the soup to get cold."
+**Stats:** none. He isn't here for you.
+**Reward, for a nice evening:** once, for one of them, he'll be late.

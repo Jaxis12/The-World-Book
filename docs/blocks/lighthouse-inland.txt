@@ -1,0 +1,77 @@
+# The Lighthouse at Dry Point (place)
+Tags: lighthouse, mystery, exploration, levels 1 to 7
+Colour: blue
+
+Players: In the middle of the plain, two hundred miles from any coast, there's a lighthouse. It's painted red and white, and it's lit every night. The farmers set their clocks by it.
+
+Read aloud:
+Grass up to the horizon. And there, all by itself, a lighthouse, freshly painted. There's a boat lying in front of the door, upside down, with hens living under it. As the sun goes down the lamp comes on above you, and the beam goes out over the grass, slowly, once round. You've almost stopped looking. Then, far out in the dark, where there's nothing but wheat, somebody flashes back. Short. Short. Long.
+
+DM:
+**Idea:** something quite absurd that turns out to be right. The sea was here once, and it's coming back for one night.
+**Fits:** any plain, steppe or desert. **Again:** every time the moon's right. It's also a harbour: from here a ship goes to places that don't exist any longer. In another campaign the sea's stayed.
+**Truth:** three hundred years ago, a wizard moved the sea away, for a king who wanted fields. A ship was still out there. Its light's been seen every nineteen years since. The keepers have handed down one single sentence, from one to the next: *Somebody's still out there.*
+**Now:** it's tonight. The tide's coming in. On the plain, over the wheat, over three farms, for six hours. [[Isbell Crake]] knows how to read the signal: *TAKING WATER. 40 SOULS. WHERE ARE YOU.*
+**Three clues to the tide:** the hens have moved into the tree; the well tastes of salt; the wheat's leaning in waves, though there isn't any wind.
+**What there is to do, in one night (6 hours, each a scene)**
+1. Warn the three farms (DC 12 each: "The *sea?*"). 2. Keep the lamp going: the oil will only last till two. 3. The boat with the hens under it: patch it up, DC 13. 4. Out there. 5. Someone doesn't want them to arrive. 6. The tide goes out: whoever's on the water then goes with it.
+**If ignored:** short, short, long. Then only short. Then nothing, for nineteen years.
+
+Map: Dry Point at high tide | 34 x 26 | 20 feet | wild
+- 1 The lighthouse | 14,11 4x4 round
+- 2 The jetty | 19,12 4x2
+- 3 North Farm | 13,2 5x4
+- 4 West Farm | 3,12 5x4
+- 5 South Farm | 13,20 5x4
+- 6 The ship | 28,10 5x3
+- 1 > 2 trail
+- 1 > 3 trail
+- 1 > 4 trail
+- 1 > 5 trail
+- water 24,1 10x7
+- water 24,15 10x10
+- boat 22,15 2x1
+Note: At ten o'clock it's grass. At midnight it's 3 feet deep, at two it's 20. The lighthouse stands on a rock. Nobody'd ever wondered about that.
+
+Checklist: Before you play this
+- Learn the signal: short, short, long. Flash it with a real light
+- Six hours, six scenes. Cross them out
+- Decide what the forty have got with them that your campaign needs
+
+Ties:
+- keeps the lamp > Isbell Crake
+
+## Isbell Crake (person)
+Players: The keeper: oilskins, sea boots, a pipe, and she's never seen the sea. She can tell you what the tide's doing, to the minute.
+
+DM:
+**Wants:** to have been right. For her mother's sake as well, whom they laughed at. **Fears:** that she'll do it wrong. There's only one night. **How to play:** talks like an old sailor out of a book. "She's making water, and there's a *cross sea* running. That's... I think that's bad."
+**Stats:** Commoner.
+**Afterwards:** she goes on board, for one trip. Somebody's got to look after the lamp till then.
+
+## The ship (dungeon)
+Players: Out of the dark, over drowned wheat, comes a ship under rags of sails. Her name's still legible: the *Constance*. On deck people are bailing, with hats.
+
+Read aloud:
+A rope comes flying. A man's hanging on to the other end, with salt in his beard and the eyes of somebody who hasn't slept for a night that's lasted three hundred years. "Is that the Dry Point light?" he shouts. "We'd nearly given up! We've been looking for it since *supper!*"
+
+DM:
+**For them it's the same evening.** Captain Marten Voll, 40 people, a hole below the waterline, and something that's come up through it.
+**To get them to the light** (three checks, DC 13, each a different one: row, steer, bail, sing, pray). Every failure costs them an hour. **Tell them, afterwards,** gently, what year it is.
+
+Fight: It's come up with the water
+- 3 x Sahuagin Warrior
+- 1 x Merrow
+Note: Level 3 or 4. In the hold, waist-deep. They don't want anyone to arrive: whoever drowns belongs to them. If the light falls on them (somebody signals to Isbell, an action) they're Blinded for a round. For level 1 or 2 use 2 Merfolk Skirmishers with bad intentions. Harder, level 6 or 7: 3 merrow and a Hunter Shark.
+
+## North Farm (place)
+Players: A farmhouse with a light on. A big man opens the door in his socks and listens to you. Then he looks past you, at his boots, that are just floating by.
+
+DM:
+**The Hollins,** seven of them and a cow. They'll believe it when they get wet. **The cow** doesn't want to go up any stairs. DC 12 Animal Handling. She's worth it: she's called Admiral.
+**West Farm** laughs at you (DC 14). **South Farm** has had its things packed for three days. Granny's been dreaming of it.
+
+Fight: What the tide brings to the door
+- 2 x Giant Crab
+- 1 x Swarm of Quippers
+Note: Level 1 or 2. In the kitchen, on the table, on the dresser. The crabs are after the cow. Whoever stands higher than the water has got Advantage. Easier: one crab. Harder, level 4: a Giant Octopus in the hallway.
