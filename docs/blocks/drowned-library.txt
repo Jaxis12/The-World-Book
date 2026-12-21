@@ -1,0 +1,92 @@
+# The Drowned Library (dungeon)
+Tags: dungeon, underwater, library, levels 3 to 5
+Colour: blue
+
+Players: When they dammed the river the valley was flooded, and the old library with it. On still evenings you can see its windows, down there. They're lit.
+
+Read aloud:
+The boat rocks. You look over the side and there's the lake bed, green, and far away, with walls and a road and the stump of a church. In the middle stands a tall house with columns. In all of its windows there's lamplight, and in one, on the second floor, someone's just drawn the curtains. Beside you the ferryman ships his oars. "They're open till ten," he says. "Bring it back dry."
+
+DM:
+**Idea:** a dungeon under water that's dry inside, with a set of house rules that are more dangerous than its monsters.
+**Fits:** any lake, reservoir or flooded coast. **Again:** they've got a library card now. The library has everything that was ever lost to water: ships' logs, drowned towns, a certain letter in a bottle.
+**Goal:** a book. Any book your campaign needs: a name, a map, the weak spot of an enemy.
+**Getting down:** the bell on the jetty. Ring it, and there's a stair, for as long as the ringing can be heard: six rounds. Otherwise: 80 feet, DC 13 Constitution save.
+**The rules,** on a sign by the door: *1 Quiet. 2 Dry hands. 3 No fire. 4 One book each. 5 Everything has to be returned.* Whoever breaks one hears a drip. At three drips a window opens.
+**Truth:** the librarian, [[Hester Quillon]], stayed when the water came. She holds it off, by reading aloud. If she stops it comes in. She's on the last book, and there are forty pages left.
+**What the players work out:** they need to bring new books. Or let her stop, and save what they can, in twenty minutes. Or take turns.
+**Three clues:** the voice you hear in every room never pauses for longer than a breath; the returned books are all worn thin; the water stands at the windows like a crowd, listening.
+**If ignored:** in three evenings the lake's a foot lower, and it's dark down there.
+
+Map: The Drowned Library | 32 x 24 | 5 feet | building
+- 1 The porch | 13,20 6x3
+- 2 The lending hall | 10,11 12x8
+- 3 The reading room | 23,11 8x8
+- 4 The stacks | 1,10 8x9
+- 5 The locked floor | 9,2 7x7
+- 6 The bindery | 18,3 7x6
+- 1 > 2 door
+- 2 > 3 door
+- 2 > 4 open
+- 2 > 5 locked
+- 2 > 6 stairs
+- table 14,14 4x2
+- table 25,13 3x2
+- pillar 11,12 1x1
+- pillar 20,12 1x1
+- pillar 11,17 1x1
+- pillar 20,17 1x1
+Note: Behind each window there's the lake. Broken glass: the room's full in four rounds. Hester can push it back, if she's asked nicely, but it costs her five pages.
+
+Ties:
+- holds off the lake > Hester Quillon
+
+## The lending hall (room)
+Players: A high hall with green lamps and a counter. Behind it there's a stack of cards, and a bell with a note on it: *Please don't.*
+
+DM:
+**Membership:** a name, a signature and a true secret, whispered to the card. Whoever's got a card isn't attacked by anything here for as long as they keep the rules.
+**The overdue list:** one of the characters is on it. Their great-great-grandmother borrowed *Knots for Beginners*. Fine: 312 gp, or a good excuse (DC 13 Performance, and she's heard them all).
+
+## The stacks (room)
+Players: Rows and rows of shelves, and between them it's darker than it ought to be. Something's dripping, somewhere at the back.
+
+DM:
+**The leak:** in the last row a pane's cracked. DC 13 to seal it, with wax or a spell. **What's got in** has been eating the poets.
+
+Fight: What came in through the crack
+- 1 x Water Elemental (HP 70)
+- 1 x Swarm of Quippers
+Note: Level 4. Between the shelves, up to the ankles in water, which rises. Every loud round makes a drip. The swarm can only move where it's wet: throw down a rug. When the pane's sealed the elemental's just a puddle. For level 3 leave out the elemental, and use 2 swarms and a Giant Octopus.
+
+## The locked floor (room)
+Players: A gallery behind a grille. The books here are chained, and one or two of them are pulling at it.
+
+DM:
+**The lock:** DC 15, or Hester's key, on a ribbon round her neck, and she'd have to stop reading to give it to you. **What's here:** books on what shouldn't have been written. The one you want's among them.
+**The guard:** it's been told to check cards.
+
+Fight: May I see your card?
+- 1 x Shield Guardian (HP 90)
+- 2 x Animated Armor
+Note: Level 5. With a card: no fight, it bows. Without: it seizes people and carries them to the door, rather than kill them. For level 3 or 4 leave out the guardian. Whoever's thrown out is wet.
+
+Items:
+- Spell Scroll, Level 1 | in a glass case | Two. Loan period: till used.
+- Wand of Secrets | used as a bookmark | On page 211. She'd like to have that kept.
+
+## The bindery (room)
+Players: A workshop with a press, needles, thread and glue. A half-finished book lies on the table, and all of its pages are empty.
+
+DM:
+**What it's for:** she's bound it herself, in the evenings, with her free hand. It's a big one. A thousand pages. If somebody would write in it she could go on for years. **The players may fill it:** everybody tells one thing that's happened to their character. That's a page each, and it counts double if it made somebody at the table laugh.
+
+## Hester Quillon (person)
+Players: A woman with wet hair and a dry dress sits by the lamp in the reading room and reads aloud. She turns over with one hand and waves to you with the other.
+
+DM:
+**Wants:** to know how her favourite novel would've ended. The last volume was out on loan when the water came. **Fears:** the end of a chapter. There's always a little gap.
+**How to play:** speaks to you *in between*, without changing her voice. "...and the captain turned to face the storm, *third shelf on the left, dear*, and cried..."
+**Knows:** what's in every single book. She can only tell it by reading.
+**Stats:** Ghost.
+**The ferryman's got the last volume.** It's three hundred years overdue. He's ashamed. It was his great-great-grandfather, and nobody's ever dared to ring the bell.

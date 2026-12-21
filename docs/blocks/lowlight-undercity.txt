@@ -1,0 +1,193 @@
+# Lowlight (city)
+Tags: city, underground, intrigue, levels 3 to 9
+Colour: teal
+
+Players: A city in a cavern deep beneath the hills, with no lamp or fire in it. All the light comes from a star that fell through the roof long ago, and lies at the bottom, in the middle, behind railings.
+
+Read aloud:
+After three days in the dark it hurts. You come round a bend, and there's evening down there. A whole city lies in the bowl of a cavern, terraces, bridges, roofs of black slate, and everything's lit from below, from one place, softly, like faces round a fire. The nearer the houses are to it the whiter they are. Right at the edge, where you're standing, somebody's holding a hand out to you. "Got any *light?*" says a child's voice.
+
+DM:
+**Idea:** a city in which light's the currency. The rich live close to the star, and the poor in the dark, and you can see it from everywhere.
+**Fits:** under any country. The way there is any cave that goes on for longer than it should. **Again:** the trade routes from here lead everywhere. In another campaign there's either a second star, or none, depending on what the party did.
+**Money:** glims, little glass beads with some of the starlight in them. 1 glim is 1 gp and gives a candle's light for an hour. Whoever pays gets a bit darker, really: look at people's purses.
+**Now:** the star's got smaller. The Wardens have been cutting slices off it, to pay for the war against what lives in the dark. There isn't any war. There never was.
+**Ratings:** friendly 1, safe 1 at the rim and 3 in the middle, comfortable 1 to 3.
+**Who rules:** [[Wardens of the Light]]. **Law:** stealing light costs you your eyes. (They only use a blindfold. For a year.)
+**On arrival:** all fires have to be put out at the gate, "because of the war". Any lamp's confiscated, against a receipt. DC 13 to smuggle one in. It's worth 200 gp in here.
+**Truth:** the star's alive, and it's hatching. The slices hurt it. What people call *the enemy* are [[The Dimfolk]], who came with it, and only want to sit with it.
+**Three clues each**
+- *There's no war:* the front has no wounded; the same helmet's been brought back as a trophy four times; the sentries face inwards.
+- *The star's alive:* it gets dimmer when somebody shouts; blind people say it hums; the slices are warm, and they're warmest at night.
+- *Who's selling it:* crates marked *glass* leave with the salt caravans; there's a noble house up above with a dining room that never needs candles; Warden Prime Quill has bought a castle with windows.
+**If ignored**
+- Week 1: the outermost terrace goes dark. 400 people move inwards. Week 2: the price of light doubles. Week 3: there's a real war. Week 5: it hatches, or dies. Either way, it's suddenly dark.
+**Show first:** [[The Rim]] and [[The Glimmer Market]].
+
+Map: Lowlight | 40 x 32 | 60 feet | town
+- 1 The Star | 17,13 6x6 round
+- 2 The White Ring | 14,20 12x3
+- 3 The Glimmer Market | 25,11 8x8
+- 4 The Rim | 2,4 9x10
+- 5 The Night Gardens | 27,22 9x7
+- 6 The Front | 28,1 10x6
+- 7 The Slate Steps | 3,18 9x9
+- 1 > 2 door
+- 2 > 3 road
+- 2 > 7 road
+- 3 > 5 road
+- 3 > 6 road
+- 4 > 7 stairs
+- 4 > 3 road
+- water 12,27 12x4
+Note: Bright within 300 feet of the star, dim up to the Market, dark at the Rim and at the Front. Tell every player, every time, how well they can see.
+
+Checklist: Before the first evening here
+- Give every player ten glass beads. That's their money and their light
+- Dim the room a little each time somebody pays
+- Decide who's bought the castle, and whether they know that person
+
+Note: Rumours
+- The star's going out. (False. It's being sold.)
+- The Dimfolk eat eyes. (False. They haven't got any, and that's how it began.)
+- If you sit with it for a night, it tells you your real name. (Nearly true.)
+- There's a tunnel right underneath it. (True, from the Night Gardens.)
+
+Ties:
+- rule here > Wardens of the Light
+- came with the star > The Dimfolk
+
+## The Rim (district)
+Tags: poor quarter
+Players: The outermost terrace, where the light only reaches the upper windows. People here know each other by their footsteps.
+
+DM:
+**Feel:** bells on doors, ropes along the walls, very good listeners. Children sell guided walks: 1 glim, and they're worth it.
+**Trouble here:** a grandmother's been arrested for a stolen glim. She hadn't got it in her pocket: it was in her eyes. She'd sat by the railings for too long.
+**What people want:** one hour of light, for a wedding on Sunday.
+
+### The Blind Pig (inn)
+Players: A cellar inn where nobody's lit anything for a hundred years. You find your table by the smell.
+
+DM:
+**Things to do:** bed 2 sp, mushroom beer 2 cp. **Game:** cards with raised dots, played by touch. DC 13 Sleight of Hand or Insight, stakes 1 gp. Whoever strikes a light has lost.
+**Landlady:** Hester Moll, blind, who recognises a liar by their breathing. Stats: Spy. **She knows:** the Dimfolk. They come in on Mondays, by the back door, and pay in honey.
+
+### Pip Lanternless (person)
+Players: A child of ten with huge eyes who has offered you a guided tour, and has already got hold of your sleeve.
+
+DM:
+**Wants:** to see something blue. **Fears:** the lamp patrol. **How to play:** describes everything by its sound. "That's the baker's. He *creaks*."
+**Knows:** every way in the city that doesn't need any light, and what's in the crates marked *glass*: they've been sitting on them, for the warmth.
+**Stats:** Commoner.
+
+## The Glimmer Market (district)
+Tags: market
+Players: Hundreds of stalls in half light, and thousands of glass beads glowing in bowls, purses and hair. It looks as if somebody had spilled a sky.
+
+DM:
+**Feel:** whispering, weighing, haggling with shaded purses. **Danger:** glim cutters. They don't take your purse, they swap the full beads for empty ones.
+**Look for:** [[Vesper & Daughter]], the money changers, and a stall that sells darkness, in black bottles, for people who can't sleep.
+
+Fight: Glim cutters
+- 1 x Bandit Captain
+- 2 x Spy
+Note: Level 3. In the crowd, in dim light. They've got smoke, and know the roofs. They surrender as soon as somebody threatens to call the lamp patrol. Harder, level 5: 2 captains and 3 spies.
+
+### Vesper & Daughter (shop)
+Players: A shop with black curtains in front of it. Inside it's as bright as day, and it costs a glim just to come in.
+
+DM:
+**Keeper:** Lazar Vesper, who's never seen the sun, and paints it. His daughter Noor thinks it's green. Stats: Commoner, both. **House rule:** you tell them one thing about the surface. It counts as a tenth off.
+**Errand:** a real sunflower. He'd give the goggles for it.
+
+Shop: Vesper & Daughter
+- Lantern, Hooded | 100 gp | 2
+- Candle | 2 gp | 10
+- Mirror | 10 gp | 6
+- Magnifying Glass | 100 gp | 1
+- Goggles of Night | 500 gp | 1
+- Gem of Brightness | 1,500 gp | 1
+- Lantern of Revealing | 1,500 gp | 1
+- Potion of Healing | 50 gp | 4
+Note: Everything that gives light costs many times more down here, and it's hidden under the counter. He buys lamps at any price, and says nothing.
+
+## The White Ring (district)
+Tags: rich quarter
+Players: White houses in a circle round the star, with thick curtains. The people who live here wear dark glasses, and complain about the glare.
+
+DM:
+**Feel:** silence, marble, parasols. **Trouble here:** a dinner party for thirty. There's a slice of star on the table as a centrepiece, and it's crying. Only the servants can hear it.
+**Getting in:** as musicians, with a pass, or as someone who can tell them about the sun.
+
+### Wardens of the Light (group)
+Players: Guards in polished masks who watch over the star. People step aside for them, and lower their eyes.
+
+DM:
+**Want:** that nobody asks about the war. **Means:** 200 guards, the only bright lamps, and the fear of the dark. **Next move:** to bring in a "prisoner", and hold a parade.
+**Face:** [[Warden Prime Quill]]. **Weak spot:** the lower ranks believe in it. Take one of them to the Front, and he'll see that there isn't one.
+
+### Warden Prime Quill (person)
+Players: The head of the Wardens takes off her mask when she's talking to you. She looks tired, honest and terribly sensible.
+
+DM:
+**Wants:** a room with a window. **Fears:** the dark. Really. She's never put out her lamp. **How to play:** closes every curtain, and then stands beside the only gap. "Do you know what people do, when it's *dark?* They do what they like."
+**Truth:** the first slice was for medicine. Then it was so easy.
+**Without a fight:** she'll sign everything in return for the way up, tonight. DC 14.
+**Stats:** Knight.
+
+## The Star (dungeon)
+Players: It lies in a hollow behind three rows of railings. It's as big as a house, white, and where the slices have been cut off, you can see that it's gold inside.
+
+Read aloud:
+Close to, it isn't bright. It's soft, like light through eyelids. On one side the surface has been cut, cleanly, in steps, as if off a cheese. Below the lowest cut somebody's put up a ladder and a bucket. A drop falls into the bucket. It's light. It goes on falling, all night, and with each one the thing in there breathes in a little.
+
+DM:
+**What it is:** an egg. **What's needed:** to put the slices back (seven of them are in the city, five are up above), or to sing it warm, or to give it back to the Dimfolk, who know how.
+**When it hatches:** what comes out is a creature of light with too many wings, very young, and it's hungry for stories. It stays if somebody's been good to it. Otherwise it goes up through the roof, and leaves a hole, and then the sun shines into Lowlight for an hour each day.
+
+Fight: The night shift
+- 2 x Knight
+- 2 x Animated Armor
+- 1 x Mage (HP 45)
+Note: Level 5 or 6. Between the railings, in glaring light: whoever looks at the star has Disadvantage till the end of their turn. If somebody knocks the bucket over the light runs down over the floor, and for a round nobody can see anything. For level 3 or 4 leave out the mage and one knight. The knights stop when they hear it.
+
+## The Slate Steps (district)
+Tags: crafts
+Players: Workshops on a hundred steps, one above the other. Glassblowers, slaters, and bell founders who work by ear.
+
+DM:
+**Feel:** clinking, dust, whistled conversations over three streets. **Trouble here:** the glassblowers have been told to make twelve thousand empty beads. Why empty?
+**Who's here:** Master Oona Brack, who's made the crates. **Stats:** Commoner. **She'd talk** if she knew that her son's still alive at the Front. He is. He's bored.
+
+## The Front (place)
+Players: A wall with towers at the edge of the dark. From out there, they say, the enemy comes. You can hear drums.
+
+DM:
+**What's really here:** forty soldiers, two of whom are drumming. A shed full of props. **They've orders** not to let anyone go back who's seen it. Most of them have been here for years.
+**Do here:** talk to the soldiers (they want post), or go out into the dark. [[The Dimfolk]] have been sitting there for eleven years, quite near, waiting politely.
+
+Fight: Nobody goes back
+- 1 x Warrior Veteran
+- 6 x Guard
+Note: Level 4. On the wall. The captain, Brack's son's superior, is frightened of a court martial. The guards stop once somebody says they'll carry their letters. Easier, level 3: 3 guards. Harder, level 7: 3 veterans, and a Bulette that the noise has woken.
+
+### The Dimfolk (group)
+Players: Pale, tall people without eyes, wrapped in moth silk. They hold out their hands in front of them, palms up, and hum.
+
+DM:
+**Want:** to be with it when it hatches. They've come a very long way behind it. **Means:** 60 people, who can't be seen in the dark, and patience.
+**Face:** Ooma, very old, who sings instead of talking. Players understand her if they hum along. **Stats:** Druid. **They've never hurt anyone.** Eleven of them are in the cells in the White Ring, though.
+**What they can do:** put the slices back. They only have to be let near it.
+
+## The Night Gardens (place)
+Players: A park of mushrooms and pale flowers that need no light. Lovers and conspirators meet here, and at a distance you can't tell which is which.
+
+DM:
+**What's here:** the entrance to the tunnel, behind a statue of a woman with a lamp. The lamp's a lever. **Harvest:** a herbalist can find something here for 50 gp each week.
+
+Fight: What the gardener didn't plant
+- 1 x Shambling Mound
+- 3 x Violet Fungus
+- 2 x Darkmantle
+Note: Level 5 or 6. In the tunnel, in the dark, where the ceiling's low. They're feeding on what drips through from above, and they glow a bit. Light makes them slow: a creature in bright light has half its Speed. For level 3 or 4 leave out the mound.

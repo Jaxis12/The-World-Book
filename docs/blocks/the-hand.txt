@@ -1,0 +1,142 @@
+# The Hand (dungeon)
+Tags: mega structure, desert, dungeon, levels 4 to 7
+Colour: orange
+
+Players: In the desert there's a hand of black stone rising out of the sand, a mile across, palm up. In its hollow there's an oasis. People say that the fingers have moved since last year.
+
+Read aloud:
+You'd taken them for towers. Five of them, black against the evening, one a little to the side. It's only when you're standing in the shadow of the first that you see the lines on it: the creases of a knuckle, each as deep as a gorge. Between the fingers lies green, palms, tents, a pool. It looks very peaceful, down there in the palm. The tips of the fingers are leaning over it.
+
+DM:
+**Idea:** five small dungeons round one safe camp, in any order, and time's running.
+**Fits:** any desert, steppe, or salt flat. **Again:** under the sand there's got to be the rest. In another campaign it's holding something, or giving someone a sign.
+**Goal:** in each finger there's a ring, as big as a cartwheel, sunk into the bone. If all five are turned, the hand opens. If not, it shuts, in nine days.
+**Truth:** somebody was buried here who wasn't dead. The hand's reaching up for air, and it's been doing that for three thousand years. The five rings are the shackles. Whoever turns them doesn't open the hand: they *let go of it*. That needn't be bad. It would like to turn over.
+**Clue to that:** in each finger there's a picture of the same scene, from another angle. Side by side they show six people chaining up a seventh, who's holding a child.
+**What the camp wants:** 80 nomads, led by [[Sabeth of the Palm]], have lived here for eleven generations. They know that it's closing. They won't leave while their dead are lying here.
+**If ignored:** on day nine it closes, in one night, and there's a black fist in the desert, and the water runs out between the fingers.
+
+Map: The Hand | 36 x 34 | 150 feet | dungeon
+- 1 The Palm | 11,15 14x11
+- 2 The Thumb | 2,18 6x6
+- 3 The Forefinger | 8,4 4x9
+- 4 The Middle Finger | 14,1 4x12
+- 5 The Ring Finger | 20,3 4x10
+- 6 The Little Finger | 27,8 4x7
+- 7 The Wrist | 14,28 8x5
+- 1 > 2 trail
+- 1 > 3 trail
+- 1 > 4 trail
+- 1 > 5 trail
+- 1 > 6 trail
+- 1 > 7 secret
+- water 15,19 6x3
+- trees 12,17 3x3
+- trees 22,20 3x3
+Note: The fingers stand 600 feet high. Inside a stair winds up round the bone. Every day, their tips are 40 feet nearer to each other.
+
+Checklist: Before you play this
+- Hold your own hand up over the table, and close it a bit each evening
+- Let them choose the order. Tell them which finger looks worst
+- Draw the five pictures as five words: chain, child, six, plea, sleep
+
+Ties:
+- leads the camp > Sabeth of the Palm
+
+## The Palm (place)
+Players: An oasis in the hollow of the hand: palms, goats, tents, and lines in the ground that children play hopscotch on.
+
+DM:
+**It's safe here.** Water, shade, dates, 1 sp a night. **Things to do:** have your palm read, by somebody who's sitting in one (5 cp, always right about the past). **Trade:** Yusra's cart, below.
+**The burial place** is on the lifeline. The nomads won't leave it.
+
+Shop: Yusra's cart
+- Waterskin | 2 sp
+- Rations | 6 sp
+- Rope | 1 gp
+- Climber's Kit | 25 gp | 2
+- Scimitar | 25 gp | 3
+- Potion of Healing | 50 gp | 5
+- Potion of Climbing | 60 gp | 3
+- Decanter of Endless Water | 2,000 gp | 1
+Note: She'd give the decanter away to the camp if they had to leave. She just hasn't said so to anybody.
+
+## Sabeth of the Palm (person)
+Players: The nomads' leader, sixty, with a goat's bell round her neck. She puts her hand flat on the ground before she answers.
+
+DM:
+**Wants:** her people alive, and her dead beside them. **Fears:** that what they've been praying to is only a person in pain. She's guessed for a long time.
+**How to play:** short sentences, long looks. "It *twitches*. When it rains. Stones don't."
+**Knows:** which finger moved first (the little one), and where the wrist is.
+**Stats:** Scout.
+**If she's told the truth:** she lies down on the ground, with her ear on it, and says something very old. The hand gets a bit warmer.
+
+## The Thumb (dungeon)
+Players: The thumb lies on its side, half buried. There's a hole in it, and in front of the hole there are a great many bones.
+
+DM:
+**Within:** a sloping passage, two chambers. **The picture:** *six people, one chain.* **The ring:** rusted, DC 15 Athletics.
+
+Fight: Something's moved in
+- 1 x Giant Scorpion
+- 3 x Giant Venomous Snake
+Note: Level 4. In the first chamber, on sand that slips. They come from below. With fire you can keep them away from the bend. Easier: no snakes. Harder, level 6: 2 scorpions.
+
+## The Forefinger (dungeon)
+Players: The forefinger points at the sky, straight up. The stair in it is worn, as if thousands had gone up here.
+
+DM:
+**Within:** a pilgrims' stair, and a chapel at each knuckle. **The trap:** the third step from the top gives way: DC 14 Perception, otherwise DC 14 Dexterity save, or 60 feet down onto the landing (6d6). **The picture:** *a plea.* **The ring** turns only if somebody asks it to. Out loud, and nicely.
+
+Fight: The last pilgrims
+- 2 x Mummy
+Note: Level 4 or 5. They guard the chapel and let nobody by without an offering: water, a cupful. If it's given to them, they drink, and sit down. Harder, level 7: 4 mummies.
+
+Items:
+- Ring of Warmth | on an outstretched hand of stone | It's 20 degrees below zero here at night. Someone was kind.
+
+## The Middle Finger (dungeon)
+Players: The longest. Wind whistles through it, on one note, and at the very top something big has built its nest.
+
+DM:
+**Within:** hardly any stair, it's nearly all climbing (DC 13 Athletics, three times, 30 feet each). **The picture:** *a child.* **The ring's** in the nest.
+
+Fight: The nest on the fingertip
+- 1 x Wyvern
+- 1 x Manticore
+Note: Level 5 or 6. At 600 feet, in the wind: ranged attacks have Disadvantage. They're a pair, oddly enough, and it's their first egg. The manticore can talk, and bargains when it's hurt: the ring for a goat a week. For level 4 only the manticore. Nobody who falls has to die: the wyvern catches anything that falls.
+
+## The Ring Finger (dungeon)
+Players: There's a band of gold round this finger, as wide as a road. It's been scratched all over by people who tried to take some of it with them.
+
+DM:
+**Within:** a robbers' den, with a view. **The band:** 3,000 gp worth of it could be got loose, in a week, with ten people. While you do that the hand clenches. **The picture:** *sleep.* **The ring** has been sold. It's leaning against the bar.
+
+Fight: The gold robbers
+- 1 x Bandit Captain (HP 70)
+- 2 x Berserker
+- 4 x Bandit
+Note: Level 5. In a hall with scaffolding: knock out one beam (DC 14) and a quarter of it comes down, 3d6 damage. The captain, Roland Thisk, will sell the ring for 300 gp, or for knowing how many days there are left. He can count. For level 4 no berserkers.
+
+## The Little Finger (dungeon)
+Players: The smallest finger's cracked, and through the crack you can hear someone crying, very quietly.
+
+DM:
+**Within:** one single room. The picture: *the chain, and who it's for.* A woman, with a baby on her arm, and the hand's hers. **In the middle** lies a cradle of stone, and it's empty. The crying comes from the hand.
+**No fight.** The ring's loose. She's been working at it for three thousand years, with one finger.
+
+## The Wrist (dungeon)
+Players: Under the oasis, below the well, there's a door the height of a tower, and it's got a pulse.
+
+Read aloud:
+It isn't stone here any more. It's skin, grey as ash, and there's a cuff round it as wide as a road, with writing on it. *For the good of all.* Six signatures. The sixth is only a cross, very shaky. When you put your light down on the ground, everything holds its breath. Far below you, in the dark, very slowly, somebody opens an eye.
+
+DM:
+**With five rings turned:** the cuff has a crack. A blow, or a word, and it's off. **What she does:** she turns the hand over, carefully, sets the camp down on the sand, with the graves and the goats, and gets up. It takes all day. Then she goes looking for her child. (Where? That's your next adventure.)
+**With fewer than five:** she can't. She'll close her hand, so as not to have to see it any longer.
+**The warden:** the sixth who signed is still here. He's regretted it since the first evening, and he's guarded it all the same.
+
+Fight: The sixth signature
+- 1 x Mummy Lord (HP 90, AC 15)
+- 2 x Mummy
+Note: Level 7, and with care: it's far stronger than its Hit Points suggest, so let him spend his turns warning rather than casting. He stops as soon as somebody shows him the picture from the little finger. For level 4 to 6 use a Wight with 90 Hit Points and 2 Skeletons. He may also simply be asked: DC 15, and he hands over the hammer.
