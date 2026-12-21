@@ -1,0 +1,151 @@
+# Spotless (dungeon)
+Tags: dungeon, levels 3 to 5
+Colour: teal
+
+Players: An old vault under a hill, sealed for three hundred years. The people who opened it came straight out again. They said it was *clean*.
+
+Read aloud:
+You expected dust. The corridor beyond the broken door shines. The flagstones are polished like a dance floor, and there isn't a cobweb, a bone or a single dead leaf. Your boots have already left a line of mud. Somewhere far down the corridor, something wet begins to move.
+
+DM:
+**Idea:** a dungeon where the cleaner is still at work. The danger comes round on a timetable, and it can be used.
+**Fits:** under any hill, castle, temple, bank or cellar. Whatever your party is looking for can be in [[The Strongroom]].
+**Again:** the cleaner can't be bored or bribed. Next campaign the vault has a new owner and new mud, and Mister Clear is a little bigger.
+**Now:** three bandits broke in yesterday. One got out. The vault's steward has begun to tidy *people*.
+**Ways in:** the broken front door to [[The Polished Corridor]]; a drain into [[The Laundry]] (Small creatures, or DC 15 Acrobatics).
+**Mister Clear:** a gelatinous cube, ten feet of perfectly clean floor polish. It fills the corridor exactly and goes round the loop, rooms 1, 2, 3 and 4, once every 10 minutes. It doesn't hunt. It cleans. It can't enter a room whose door is shut, and it always turns aside for a wet floor sign.
+**Using it**
+- DC 12 Perception hears it 60 feet away: a long, slow squeak.
+- Mud, blood or crumbs draw it. So do bodies, and thrown lunch.
+- Things float inside it. Today: a bandit's boot, 40 gp, and the key to the strongroom (DC 15 Sleight of Hand to snatch it as it goes by; on a failure, treat it as touching the cube).
+**Secret:** the builders weren't hiding treasure from thieves. They were keeping one stain in. The spot in the strongroom is a piece of living rot, and three centuries of scrubbing are the only thing that has kept it small. (The steward's log says so. The spot moves. Nothing green grows on the hill above it.)
+**If ignored:** in a week the steward decides that the village is dirty.
+
+Map: Spotless | 30 x 20 | 5 feet | dungeon
+- 1 The Polished Corridor | 1,8 11x2
+- 2 The Laundry | 12,2 7x8
+- 3 The Steward's Office | 21,2 7x6
+- 4 The Trophy Hall | 12,12 9x6
+- 5 The Strongroom | 23,11 6x7
+- 1 > 2 open
+- 2 > 3 door
+- 3 > 5 locked
+- 1 > 4 open
+- 4 > 5 secret
+- 2 > 4 open
+- water 13,3 3x3
+- fire 17,3 1x1
+- table 23,3 3x1
+- chest 26,6 1x1
+- statue 13,13 1x1
+- statue 16,13 1x1
+- statue 19,13 1x1
+- altar 25,14 2x2
+Note: The cube's round: 1, 2, 4 and back to 1. Move it one room every 2 or 3 minutes, and say when they can hear it. The strongroom's lock is DC 18 to pick, or the key in the cube. The secret door is behind the third statue (DC 14 Investigation: it's the only one with a worn floor).
+
+Checklist: Before you play this
+- Decide what your party wants from the strongroom
+- Mark on the map where the cube starts (room 4)
+- Have something muddy happen first
+
+Ties:
+- kept clean by > The Steward
+- sealed in by > The Strongroom
+
+## The Polished Corridor (room)
+Players: Fifty feet of gleaming stone. Every few steps there's a brass hook with a pair of felt slippers on it.
+
+Read aloud:
+A row of brass hooks runs along the wall. From each hangs a pair of grey felt slippers, all sizes, all empty. On the last hook hang two leather boots, and they're smoking a little.
+
+DM:
+**What's here:** slippers. Whoever wears them leaves no dirt, and the steward's servants ignore them as long as they stay quiet and touch nothing. Boots draw the cube.
+**The floor:** running on it takes a DC 12 Dexterity save, or you slide 20 feet and fall. The cube doesn't slide.
+**Clue:** the bandit's boots. The mud on them stops in the middle of the corridor, as if cut with a knife.
+
+Fight: Mister Clear comes round
+- 1 x Gelatinous Cube
+Note: One cube is a fair fight for four characters of level 3, but it's better as a moving wall. It gives up when there's nothing dirty in reach. Easier: they hear it a whole minute before. Harder: they're in the middle of the corridor when it turns the corner. If they kill it, the whole vault begins to get dusty, and [[The Strongroom]] gets worse by the hour.
+
+## The Laundry (room)
+Players: A steaming room with a stone basin and lines of white sheets. Some of the sheets are folding themselves.
+
+Read aloud:
+Steam, soap, and rows of white sheets moving in a wind you can't feel. Two of them fold themselves, corner to corner, neat as you like. A third stops in the middle of it and turns towards you.
+
+DM:
+**What's here:** hot water, soap, and the drain to the outside. Among the washing hangs the second bandit, Corin, pegged to the line by his collar, clean, and too scared to speak. He knows the key is inside the cube and will say so for a hand down.
+**Useful:** lye soap (3 jars). A jar thrown at the stain in the strongroom does 2d6 damage to it. A wet floor sign stands by the basin. It's the most powerful object in the dungeon.
+
+Fight: Delicate wash
+- 2 x Animated Rug of Smothering (HP 22)
+- 1 x Steam Mephit
+Note: Level 3. The sheets want to wash people, not kill them: whoever drops to 0 Hit Points wakes up on the line, clean and embarrassed. Slippers and good manners avoid the fight. Harder: three mephits.
+
+## The Steward's Office (room)
+Players: A small, exact office. A desk, a ledger, a hundred sharpened pencils in a row.
+
+Read aloud:
+Everything on this desk lies at right angles. A hundred pencils, sharpened to the same length. Behind them a suit of armour in an apron is writing. It doesn't look up. "Appointments," it says, "are on *Thursdays*."
+
+DM:
+**What's here:** [[The Steward]], and the log. The last line repeats for three hundred years: *Spot has not grown. Spot has not grown.* Yesterday's reads: *Spot has grown. Strangers have been walking.*
+
+Items:
+- The Steward's Log | on the desk | 300 volumes in one, very small. Reading it for ten minutes gives away the secret of the vault. A collector pays 150 gp.
+- Apron of the Upper Staff (uncommon) | on a hook behind the door | Dirt, mud and blood never stick to you, and you have Advantage on checks to look as if you belong somewhere.
+
+### The Steward (person)
+Players: A suit of armour in a starched apron. It's in charge here, and it has been waiting for someone to notice how nice everything looks.
+
+DM:
+**Who:** a servant made of steel and good manners, who has had one order for three centuries: keep it clean.
+**Wants:** to finish. Just once, for a single hour, to be finished.
+**Fears:** the spot. It has never admitted that to anyone.
+**How to play:** straightens whatever the party touches, while they're touching it. Counts footprints aloud. "Forty-one. Forty-two. Do *stand* on the mat."
+**Trades:** it opens the strongroom for anyone who helps with the spot, or who mops the whole corridor (an hour, and the cube helps).
+**Never:** throws anything away without writing it down.
+**Stats:** Animated Armor. It has 60 Hit Points and can speak.
+**If helped:** it takes off the apron, sits down, and asks what people do on a free day. It makes a wonderful butler for a party with a house.
+
+Fight: No appointment
+- 1 x The Steward (use Animated Armor, HP 60, AC 18)
+- 2 x Animated Flying Sword
+Note: Level 4. Only if they break something, or call it "just a servant". It stops when someone picks up a broom. Harder: it blows a whistle, and the cube arrives in 3 rounds.
+
+## The Trophy Hall (room)
+Players: A long hall with marble statues, each on a spotless plinth. One plinth is empty, and has a fresh label.
+
+Read aloud:
+Marble figures stand along the walls, dusted to a shine: a knight, a thief with a sack, a woman looking over her shoulder. The last plinth is empty. The card in front of it says *Adventurer, mixed media*, and today's date.
+
+DM:
+**What's here:** earlier visitors, set in polish. They can be saved: warm water and an hour's scrubbing frees one, and there are three. The thief, Odalys Reed (Spy), has been here for 40 years, and makes a fine new friend or a character for a player who needs one.
+**Secret door:** behind the third statue, to the strongroom.
+
+Fight: The hall's own duster
+- 1 x Gargoyle
+- 2 x Violet Fungus
+Note: Level 4. The gargoyle sits on the knight's shoulders and is proud of its work. The fungi grew where the spot has seeped through the wall, the first dirt in here for centuries, and it's ashamed of them. Point them out politely and it fights on the party's side. Easier: no fungi. Harder: two gargoyles.
+
+## The Strongroom (room)
+Players: A round steel door, as thick as your arm is long, polished until you can see your face in it.
+
+Read aloud:
+The door swings without a sound. Shelves, boxes, neat labels. In the middle of the white marble floor there's a stain the size of a dinner plate, and around it a ring of worn-out brushes, hundreds of them. While you watch, the stain moves over a little, to be nearer to you.
+
+DM:
+**What's here:** what your party came for, and the spot. Everything is labelled, in alphabetical order, which saves an hour of searching.
+**The spot** is what the vault was built for. It wakes when somebody bleeds, spills something, or takes the last box off the shelf.
+**Ways to end it:** kill it; wash it (four jars of lye soap, or the cube led in here: it eats the spot in 3 rounds and becomes a very contented, slightly pink cube); or shut the door and let the steward go on for another three hundred years.
+
+Fight: The Spot
+- 1 x The Spot (use Black Pudding)
+- 1 x Gray Ooze
+Note: For four characters of level 5. For level 3 or 4 use an Ochre Jelly and give them the soap. It wants to reach the corridor and get out. It takes damage from soap as from acid it isn't used to. Mister Clear is the best weapon here, if they've treated it well.
+
+Items:
+- Potion of Healing | on the shelf under P | Three of them.
+- 600 gp in new coins | in a box under G | Scrubbed so clean that the king's nose is gone. Shops take them at nine tenths of their worth.
+- Decanter of Endless Water (uncommon) | under W | The steward's own.
+- Wet Floor Sign (uncommon) | in [[The Laundry]] | Put it down and no ooze, slime or construct will cross within 5 feet of it, for an hour a day.

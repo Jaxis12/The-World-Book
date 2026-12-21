@@ -128,7 +128,7 @@ Shop: Tarrow's Chandlery
 - Healer's Kit | 5 gp | 3
 - Potion of Healing | 50 gp | 4
 - Antitoxin | 50 gp | 2
-- Rowboat | 50 gp | 1
+- Rowboat | 50 gp | 1 | Seats four. There is no water anywhere near, and he knows.
 Note: Buys at half price. Gustav the pike sees to thieves.
 
 Fight: Somebody touched the third shelf

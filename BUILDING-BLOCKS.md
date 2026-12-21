@@ -35,6 +35,34 @@ Other words alone don't make somebody else's story ours. That's why companions s
    `node .claude/skills/world-book/scripts/blocks_index.mjs`, then `node tests/test_templates.mjs`. A campaign: `node personal/build_dm.mjs`, then upload the packs (see `PROJECT-NOTES.md`).
    A campaign that's already set up offers the corrections by itself, and keeps what the DM changed.
 
+## The template library: what's in it, and what makes one good
+
+Ready-made pieces for any campaign, in `docs/blocks/`, on their way to 100. The Templates box sorts and filters them.
+
+| Size | Bubbles | What it is | Good for |
+|---|---|---|---|
+| One person or thing | 1 | A pedlar, a running joke, a scene on the road, a list to roll on | Two minutes of reading, tonight |
+| Small | 2 to 5 | A shop or inn with its people, a haunted cellar, a short quest | One scene to one evening |
+| Medium | 6 to 12 | A village, a dungeon with a bubble for each room, a festival | One or two evenings |
+| Large | 13 to 30 | A town with districts and sides, a dungeon in several levels | A stretch of a campaign |
+| Huge | 31 and up | A city, a mega structure, a dungeon to come back to for years | A whole campaign's home |
+
+**What people love most**, from favourite-character threads, shop lists and dungeon contests. We take the pattern, never the piece itself:
+- **It comes back.** The best-loved characters turn up again and again, a little changed. Every template says how, under "Again".
+- **One trait you can act out in a second.** A sound, a habit, one line. Not a backstory.
+- **A stereotype with one thing turned round.** The quiet villain, the shy dungeon, the honest thief.
+- **A shop with a rule.** One each, no coins, only at night. Working around the rule is the fun.
+- **Something just out of reach** in the window, and something valuable that its owner doesn't understand.
+- **A dungeon in one sentence,** with a question in it: who's still cleaning this place?
+- **It answers to the players.** It remembers what they did, wears what they paid with, keeps a parcel with their name on it.
+
+**Rules for a template**
+1. One top bubble with everything inside. Nothing in it needs a certain campaign, god, country or villain.
+2. **Fits** says where it can go. **Again** says how it comes back, later on or in another campaign.
+3. Fights stand in the room where they happen, with their level, a way out without fighting, and an easier and a harder version.
+4. Everybody has stats, something they want, and a way to play them. Only monsters and items that are in this book.
+5. Leave one thing open for the DM to fill in: a parcel, a buyer, a name on a list. That's the string to their own campaign.
+
 ## Why the good ones work
 
 What well-loved adventures, places and characters have in common, as something to build rather than something to copy.

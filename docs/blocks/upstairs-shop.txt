@@ -1,0 +1,92 @@
+# The Upstairs Shop (shop)
+Tags: magic shop, recurring, any level
+Colour: purple
+
+Players: A narrow staircase that wasn't there yesterday, with a brass sign: SHOP, UPSTAIRS. Below it, smaller: One each. No running.
+
+Read aloud:
+Between the cellar door and the coat hooks there's a staircase you're sure you'd have noticed. Warm light falls down it, and the smell of beeswax and rain. Thirteen steps. At the top, a bell rings although nobody has touched the door, and a dry voice says, "Mind the ninth. It's shy."
+
+DM:
+**Idea:** one small magic shop that can be reached from any building in the world, by a staircase that turns up when somebody needs it.
+**Fits:** any house, inn, castle, tomb, tower or ship with a second floor, and best of all one without.
+**Again:** this is a shop to keep for years. The stairs find the party in every town, in every campaign. What they broke last time is still broken, and what they sold is in the window with a price on it.
+**Now:** [[Osric Venn]] is ill in bed, his apprentice [[Tibb]] is minding the shop for the first time, and has already sold something he shouldn't have.
+**Features**
+- The ninth step. It isn't always there. DC 10 Dexterity save or fall down eight stairs (2 damage, and everyone hears it). Say good evening to it and it stays.
+- The window. It looks out on wherever the last customer came from. Good for spying, and for seeing old friends.
+- The shelf marked NOT YET. Three wrapped parcels with the characters' names on them. They can't be opened, bought or stolen. Fill them whenever you like, months from now.
+**House rule:** *One each.* Each person may buy one thing per visit. Whoever takes a second finds that something else of theirs has stayed on the counter, and it's always the thing they'd rather have kept.
+**Secret:** the shop goes to people who are about to make a mistake, and what they need most is always in the window. (Osric says so if he trusts them. The order book lists tomorrow's customers. The window shows a thing before anyone asks for it.)
+**If ignored:** the stairs are gone by morning. The next town has a staircase in a haystack. It doesn't give up easily.
+
+Shop: The Upstairs Shop
+- Potion of Healing | 50 gp | 6
+- Potion of Invisibility | 1,000 gp | 1
+- Cloak of Elvenkind | 500 gp | 1
+- Immovable Rod | 450 gp | 1
+- Hat of Disguise | 450 gp | 1
+- Eversmoking Bottle | 300 gp | 1
+- Rope of Climbing | 450 gp | 1
+- Boots of Elvenkind | 450 gp | 1
+- Flame Tongue | 4,500 gp | 1
+- A bell that rings when somebody lies about money | 120 gp | 1 | Works within 10 feet, and it's loud.
+- A lantern that shows how a room looked yesterday | 200 gp | 1 | For one minute a day.
+Note: The Flame Tongue is there to be longed for. Osric buys magic at half its value, or takes a promise in place of up to 200 gp. Promises go in the book, and the book collects.
+
+Map: The Upstairs Shop | 18 x 12 | 5 feet | building
+- 1 Stairs | 1,5 4x3
+- 2 Shop floor | 5,2 8x8
+- 3 Osric's bedroom | 13,2 4x4
+- 4 Returns | 13,6 4x4
+- 1 > 2 door
+- 2 > 3 door
+- 2 > 4 locked
+- stairs 1,5 3x3
+- table 8,4 3x1
+- chest 6,8 1x1
+- bed 14,3 2x1
+Note: Returns (4) is where things go that were brought back. DC 15 to pick the lock. That's where the fight is, if there is one.
+
+Fight: What's in Returns
+- 1 x Animated Armor
+- 2 x Animated Flying Sword
+- 1 x Animated Rug of Smothering
+Note: For four characters of level 3. They were all brought back with complaints, and they're hurt about it. They stop at once if someone reads out a kind review. Easier: leave out the armour. Harder: the shelf by the door is a Mimic, and has been for years.
+
+Ties:
+- belongs to > Osric Venn
+- in the care of > Tibb
+
+## Osric Venn (person)
+Tags: shopkeeper
+
+Players: The owner of the Upstairs Shop. A thin old man in bed with a cold and a ledger, who can tell what you had for breakfast and disapproves.
+
+DM:
+**Who:** a wizard who wanted to know what people really need, and after two hundred years still finds it interesting.
+**Wants:** someone to take over who'll be kinder at it than he was. He hopes it's Tibb, and won't say so.
+**Fears:** stairs. He hasn't been down in sixty years, because he doesn't know which door he'd come out of.
+**Knows:** what each character is about to do wrong. He'll hint, for tea with honey and a visit that isn't about shopping. DC 15 Insight to see the hint for what it is.
+**How to play:** sneezes, and something in the room changes colour. Answers the question you should have asked. "No, no. That's what you *want*. Put it down."
+**Trades:** never sells anything he thinks will hurt the buyer, and never explains why not.
+**Stats:** Mage. In his own shop he can put anybody at the bottom of the stairs with a word.
+**If helped:** he stamps the party's palms. From then on they may each buy two.
+
+## Tibb (person)
+Also called: the apprentice
+Tags: shopkeeper, ally
+
+Players: A kobold in a starched collar, standing on a box behind the counter. He's reading out the greeting from a card.
+
+Read aloud:
+A kobold rises behind the counter, or rather climbs onto something. He holds a card at arm's length. "Good, evening, valued, customer. Nothing, here, is, cursed." He turns the card over. "Oh. *Pause for them to laugh.*"
+
+DM:
+**Who:** he came up the stairs to rob the place and was hired on the spot.
+**Wants:** for one single day to go well. **Fears:** that Osric will die and the stairs will stop.
+**Secret:** this morning he sold a thing from the NOT YET shelf to a stranger with very cold hands. He'll confess to anyone who's nice to him (DC 10 Insight, or notice the empty space on the shelf). Getting it back is a fine errand: the stranger is the next villain you need.
+**How to play:** very formal until he's startled, then hides in a drawer. Describes everything by its worst feature: "This one bites, but only on Tuesdays."
+**Trades:** he'll break the rule of One Each for anybody who calls him Mister Tibb.
+**Stats:** Kobold Warrior.
+**When they come back:** each visit he's a bit better at it. The box gets lower. One day he's simply behind the counter, and Osric's bed is empty and neatly made.

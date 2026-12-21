@@ -31,6 +31,7 @@ Items:
 
 Shop: Name of the shop
 - Rope | 1 gp | 4                   (price, then how many are left; leave that out for plenty)
+- Sad spoon | 5 gp | 1 | Sighs when the soup is bad.          (for something of your own, what it does; only you see this)
 Note: What it buys, and what guards it.
 
 Ties:
@@ -47,6 +48,7 @@ Pin: link | Title | https://...                              (also: music | Titl
 
 Map: Title | 24 x 16 | 5 feet | building          (width x height in squares, what one square is; dungeon, building, cave, town or wild)
 - 1 Taproom | 1,1 8x6                              (number, name | left,top width x height; add round, cave or point if it isn't square)
+                                                 (a room with the name of a bubble opens that bubble; for another one add | Name of the bubble)
 - 1 > 2 door                                       (open, door, locked, secret, stairs, road, trail, river or bridge)
 - table 3,3 2x1                                    (water, pit, trees, rocks, pillar, table, bed, altar, statue, chest, fire, trap, stairs, wall, boat, ...)
 

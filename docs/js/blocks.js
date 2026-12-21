@@ -54,13 +54,13 @@ export function parse(text) {
     if (l && (MINE.test(key) || (!mode || !['text', 'read', 'secret', 'note'].includes(mode)))) { mode = 'secret'; at = null; add('secret', `**${l[1].trim()}:**${rest ? ` ${rest}` : ''}`); continue; }
     if (li !== undefined && mode === 'fight') { at.foes.push(foeOf(li)); continue; }
     if (li !== undefined && mode === 'items') { const [name, how = '', d = ''] = li.split('|').map(t => t.trim()), m = /^(.*?)\s*\(([^()]*)\)$/.exec(name); if (name) out.items.push({ name: (m?.[1] || name).slice(0, 120), kind: '', rarity: m?.[2] || '', d, how, where: [b.id] }); continue; }
-    if (li !== undefined && mode === 'shop') { const [name, gp = '', left = ''] = li.split('|').map(t => t.trim()); if (name) b.shop.stock.push({ name: name.slice(0, 120), kind: '', rarity: '', gp: price(gp), n: Number(/\d+/.exec(left)?.[0]) || 0 }); continue; }
+    if (li !== undefined && mode === 'shop') { const [name, gp = '', left = '', what = ''] = li.split('|').map(t => t.trim()); if (name) b.shop.stock.push({ name: name.slice(0, 120), kind: '', rarity: '', gp: price(gp), n: Number(/\d+/.exec(left)?.[0]) || 0, ...(what ? { d: what } : {}) }); continue; }
     if (li !== undefined && mode === 'ties') { const m = /^(.*?)\s*(?:>|→|->)\s*(.+)$/.exec(li), c = /^(.+?):\s*(.*)$/.exec(li); if (m || c) out.strings.push({ a: b.id, to: (m ? m[2] : c[1]).replace(/^\[\[|\]\]$/g, '').trim(), label: (m ? m[1] : c[2]).replace(/-$/, '').trim().slice(0, 60) }); else out.strings.push({ a: b.id, to: li.replace(/^\[\[|\]\]$/g, '').trim(), label: '' }); continue; }
     if (li !== undefined && mode === 'pin' && at.marks) { const [where, name = '', to = '', hid = ''] = li.split('|').map(t => t.trim()), m = /^([\d.]+)%\s*,\s*([\d.]+)%$/.exec(where); if (m) at.marks.push({ x: m[1] / 100, y: m[2] / 100, label: name, find: to, hid: /hidden/i.test(hid) }); continue; }
     if (li !== undefined && mode === 'list') { at.items.push(li.replace(/^\[[ x]?\]\s*/i, '').slice(0, 300)); continue; }
     if (li !== undefined && mode === 'map') {
       const way = /^(\w{1,6})\s*(?:>|→|->)\s*(\w{1,6})(?:\s+([a-z]+))?$/i.exec(li), [first, place, more = ''] = li.split('|').map(t => t.trim()), area = place && /^(\w{1,6})\s+(.*)$/.exec(first), z = box(place || first);
-      if (way) at.paths.push({ a: way[1], b: way[2], kind: way[3]?.toLowerCase() || 'open' }); else if (area && z) at.areas.push({ n: area[1], name: area[2], ...z, shape: /round|cave|point/i.exec(`${place} ${more}`)?.[0].toLowerCase() || 'rect' }); else if (z) at.things.push({ kind: /^[a-z]+/i.exec(li)?.[0].toLowerCase() || 'table', ...z }); else out.notes.push(`Map of ${at.title}: couldn’t read “${li}”.`); continue;
+      if (way) at.paths.push({ a: way[1], b: way[2], kind: way[3]?.toLowerCase() || 'open' }); else if (area && z) at.areas.push({ n: area[1], name: area[2], ...z, shape: /round|cave|point/i.exec(place)?.[0].toLowerCase() || /^(round|cave|point)$/i.exec(more)?.[0].toLowerCase() || 'rect', ...(more && !/^(round|cave|point)$/i.test(more) ? { go: more } : {}) }); else if (z) at.things.push({ kind: /^[a-z]+/i.exec(li)?.[0].toLowerCase() || 'table', ...z }); else out.notes.push(`Map of ${at.title}: couldn’t read “${li}”.`); continue;
     }
     if (mode === 'note') { at.text += `${at.text ? '\n' : ''}${line}`; continue; } if (!line.trim() && !['text', 'read', 'secret'].includes(mode)) continue;
     if ((mode === 'fight' || mode === 'map') && at) { at.note += (at.note ? '\n' : '') + line.trim(); continue; } if (mode === 'shop') { b.shop.note += (b.shop.note ? '\n' : '') + line.trim(); continue; }
@@ -91,7 +91,8 @@ export function fit(P, DB, known = new Map()) {
     if (p.t === 'bubble') { const o = find(n); if (o) pins.push({ ...p, ...o }); else notes.push(`${n}, pinned on ${by}, isn’t here. That pin is left out.`); continue; }
     pins.push(marks ? { ...p, marks: marks.map(({ find: t, ...m }) => ({ ...m, ...(t ? find(t) : {}) })) } : p);
   }
-  return { ...P, bubbles, strings, out, pins, notes, gaps: [] };
+  const maps = P.maps.map(m => ({ ...m, areas: m.areas.map(({ go, ...a }) => { const to = at.get(plain(go || a.name)); return to && to !== m.up ? { ...a, to } : a; }) }));      // a room opens the bubble of the same name
+  return { ...P, bubbles, strings, out, pins, maps, notes, gaps: [] };
 }
 /** Things that are in the item library get their kind, rarity and price from it. L: the library. */
 export function stocked(F, L) {
@@ -115,7 +116,7 @@ export function write(S, id, { alone = false } = {}) {      // alone: without th
     for (const [k, t] of [['Players', d.text], ['Read aloud', d.read], ['DM', d.secret]]) if (t) out.push(`${k}:`, safe(t), '');
     for (const f of d.fights || []) out.push(`Fight: ${f.name || 'A fight'}`, ...f.foes.map(x => { const c = S.DB.bySlug[x.ref], own = x.name && c && plain(x.name) !== plain(c.name), more = [own && `use ${c.name}`, x.hp && `HP ${x.hp}`, x.ac && `AC ${x.ac}`, x.cr && `CR ${x.cr}`].filter(Boolean).join(', '); return `- ${x.n} x ${x.name || c?.name || 'Something'}${more ? ` (${more})` : ''}`; }), ...(f.note ? [`Note: ${inline(f.note)}`] : []), '');
     if (d.loot?.length) out.push('Items:', ...d.loot.map(x => `- ${x.name}${x.rarity ? ` (${x.rarity})` : ''}${x.how || x.d ? ` | ${inline(x.how)}` : ''}${x.d ? ` | ${inline(x.d)}` : ''}`), '');
-    if (d.shop) out.push(`Shop: ${d.shop.name || d.name}`, ...d.shop.stock.map(x => `- ${x.name} | ${coin(x.gp)}${x.n ? ` | ${x.n}` : ''}`), ...(d.shop.note ? [`Note: ${inline(d.shop.note)}`] : []), '');
+    if (d.shop) out.push(`Shop: ${d.shop.name || d.name}`, ...d.shop.stock.map(x => `- ${x.name} | ${coin(x.gp)}${x.n || x.d ? ` | ${x.n || ''}` : ''}${x.d ? ` | ${br(x.d)}` : ''}`), ...(d.shop.note ? [`Note: ${inline(d.shop.note)}`] : []), '');
     const ties = S.strings.filter(t => t.d.a === b.id && name(t.d.b) && (!alone || in_.has(t.d.b))); if (ties.length) out.push('Ties:', ...ties.map(t => `- ${t.d.label ? `${t.d.label} ` : ''}> ${name(t.d.b)}`), '');
     for (const p of S.pins.get(b.id) || []) {
       if (p.d.t === 'list') out.push(`Checklist: ${p.d.title}`, ...p.d.items.map(i => `- ${i.t}`), ''); if (p.d.t === 'note' && p.d.text) out.push(`Note: ${p.d.title}`, safe(p.d.text), '');
@@ -123,7 +124,7 @@ export function write(S, id, { alone = false } = {}) {      // alone: without th
         const d = p.d, c = S.DB.bySlug[d.ref], row = { creature: c && [c.name, br(d.text)], spell: [d.ref, br(d.text)], sheet: [d.char, br(d.title), br(d.text)], bubble: name(d.to) && (!alone || in_.has(d.to)) && [br(name(d.to)), br(d.text)], music: [br(d.title) || 'Music', d.url, br(d.text)], link: [br(d.title) || 'Link', d.url, br(d.text)], picture: d.pic && [br(d.title) || 'Picture', d.pic, `${d.pw} x ${d.ph}`, br(d.text)] }[d.t];
         if (row) { while (!row.at(-1)) row.pop(); out.push(`Pin: ${as} | ${row.join(' | ')}`, ...(d.marks || []).map(m => `- ${+(m.x * 100).toFixed(2)}%,${+(m.y * 100).toFixed(2)}% | ${br(m.label)} | ${m.to && name(m.to) ? br(name(m.to)) : ''}${m.hid ? ' | hidden' : ''}`), ...(d.dm ? [`Note: ${inline(d.dm)}`] : []), ''); }
       }
-      if (p.d.plan) { const m = p.d.plan; out.push(`Map: ${inline(p.d.title)} | ${m.w} x ${m.h} | ${m.scale} | ${m.look}`, ...m.areas.map(a => `- ${a.n} ${inline(a.name)} | ${a.x},${a.y} ${a.w}x${a.h}${a.shape === 'rect' ? '' : ` ${a.shape}`}`), ...m.paths.map(w => `- ${w.a} > ${w.b} ${w.kind}`), ...m.things.map(t => `- ${t.kind} ${t.x},${t.y} ${t.w}x${t.h}`), ...(p.d.dm ? [`Note: ${inline(p.d.dm)}`] : []), ''); }
+      if (p.d.plan) { const m = p.d.plan; out.push(`Map: ${inline(p.d.title)} | ${m.w} x ${m.h} | ${m.scale} | ${m.look}`, ...m.areas.map(a => `- ${a.n} ${inline(a.name)} | ${a.x},${a.y} ${a.w}x${a.h}${a.shape === 'rect' ? '' : ` ${a.shape}`}${a.to && name(a.to) && plain(name(a.to)) !== plain(a.name) ? ` | ${br(name(a.to))}` : ''}`), ...m.paths.map(w => `- ${w.a} > ${w.b} ${w.kind}`), ...m.things.map(t => `- ${t.kind} ${t.x},${t.y} ${t.w}x${t.h}`), ...(p.d.dm ? [`Note: ${inline(p.d.dm)}`] : []), ''); }
     }
     for (const k of S.kids.get(b.id) || []) if (in_.has(k.id)) one(k, level + 1);
   };
