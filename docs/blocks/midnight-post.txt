@@ -1,0 +1,32 @@
+# The Midnight Post (event)
+Tags: recurring, mystery, any level
+Colour: purple
+
+Players: At the stroke of midnight, wherever you happen to be, somebody knocks.
+
+Read aloud:
+Three knocks. That would be ordinary if there were a door. It comes from the tent flap, the cave wall, the side of the boat. Outside stands a thin man in a blue cap, soaked through, though it isn't raining here. He looks at a list, looks at you, and holds out one letter. "Sign, please. I've eleven more tonight and one of them's on fire."
+
+DM:
+**Idea:** a letter to one character, dated some weeks from now, in a handwriting they know.
+**Fits:** any night, anywhere, best where no postman could possibly come. **Again:** he comes back about once in five sessions. When somebody writes an answer, he takes it. In another campaign he delivers one of *those* answers.
+**What's in the letter:** choose one, and write it out on real paper.
+1. *From themselves:* "Don't open the green door. I know you will. Bring rope."
+2. *From a friend who's still alive and well:* thanking them for coming to the funeral.
+3. *From the villain:* an apology.
+4. *A bill:* for damage to a bridge the party hasn't seen yet.
+5. *From a child:* "Thank you for my name."
+6. *Empty,* except for a pressed flower that grows in one place only.
+**How to keep the promise:** put the letter's date in your notes and make it come true sideways. The green door is a painting. The funeral is a fake. Never make a letter force the players: it says what happened, not why.
+**The postman:** his name is Albin. He's a Commoner in his forties who took the night round for a week, a long time ago.
+- **Wants:** a dry pair of socks and somebody to take the round. **Fears:** the last letter in the bag, which is addressed to him.
+- **How to play:** in a hurry, sniffs, never surprised. "It's not for me to say, sir. I only do the *steps*."
+- He'll wait one minute for an answer. He delivers it to anybody at all, at any time, for the price of a hot drink.
+- **Stats:** Commoner. He can't be followed, held or robbed: the bag's empty for anybody else.
+**If they refuse to sign:** he sighs, and puts it through the letterbox. There wasn't a letterbox.
+**Secret:** letters only come to people whose story could still go either way. (He has never had one for a king. When a character dies or is beyond saving, he takes off his cap.)
+
+Checklist: Before the knock
+- Pick a character, and write the letter by hand
+- Write its date down where you'll see it
+- Decide what the postman is wet from this time

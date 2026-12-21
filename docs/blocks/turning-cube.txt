@@ -1,0 +1,184 @@
+# The Turning Cube (dungeon)
+Also called: Vane's Box
+Tags: dungeon, puzzle, levels 5 to 8
+Colour: grey
+
+Players: A cube of dull steel, two hundred feet along each side, standing alone in the landscape. Once an hour, with a noise like thunder, it rolls over.
+
+Read aloud:
+You feel it in your teeth before you hear it. The great grey cube leans, further than it should be able to, hangs on its edge for one long breath, and comes down on its next side. The ground jumps. A flock of birds goes up a mile away. In the face that's now towards you there's a door, open, and quite small. It was on top a moment ago.
+
+DM:
+**Idea:** six rooms, one on each face, and a heart in the middle. Whichever face is underneath is "down", and every hour that changes.
+**Fits:** any plain, desert, seabed or the bottom of a crater. It arrives. By morning it's a mile further on, and it's heading for something. **Again:** it never stops anywhere for long. Leave through the wrong door and you're a hundred miles away. It's a fine way to travel between two campaigns.
+**Goal:** choose one. *Stop it* before it rolls over a town, three days ahead. *Fetch* something from the heart. *Rescue* [[Pell Ambry]], who went in to draw a map. *Steer it.*
+**Truth:** [[Ansible Vane]] built it to be safe from everyone. She set it to keep turning until somebody asked it nicely to stop. Then she got old and forgot how she'd phrased the question.
+**How the turning works**
+- Six rooms, 1 to 6, like a die. The number underneath is the floor of the whole cube. It starts at 1.
+- Each hour (or whenever a scene ends, or when you roll a 1 on a d6) it rolls to the next: 1, 2, 3, 6, 5, 4, and round again. Opposite faces add up to 7.
+- In the room that's **down**, the floor is the floor. In the room **opposite**, everything's upside down: walk on the ceiling, and the furniture is above you. In the other four a wall is the floor.
+- When it turns, everybody makes a DC 14 Dexterity save or falls 20 feet (2d6 damage). Hold on to something fixed, and there's no save. Loose things hit you: heavy furniture does another 1d6.
+- The door to the outside is in room 1. It can be reached easily when 1 is *beside* the ground, so when the floor is 2, 3, 4 or 5.
+**The trick to it:** each room is dangerous in one position and simple in another. Wait an hour, and the pit is a corridor.
+**Ways in:** the door in [[One, the Threshold]]; or a hatch in the edge, DC 17 Athletics while it's moving.
+**If ignored:** day 1, it flattens a forest. Day 2, a mill. Day 3, it's at the town wall by noon, and it hasn't got a reason to stop.
+
+Map: The Turning Cube, unfolded | 34 x 26 | 5 feet | dungeon
+- 1 One, the Threshold | 13,1 7x7
+- 2 Two, the Orchard | 5,9 7x7
+- 3 Three, the Stair | 13,9 7x7
+- 5 Five, the Kennel | 21,9 7x7
+- 6 Six, the Long Drop | 13,17 7x7
+- 4 Four, the Workshop | 5,17 7x7
+- 7 The Heart | 29,9 4x7
+- 1 > 3 door
+- 2 > 3 door
+- 3 > 5 door
+- 3 > 6 door
+- 4 > 6 door
+- 2 > 4 door
+- 5 > 7 locked
+- trees 6,10 4x4
+- stairs 14,10 5x5
+- pit 14,18 5x5
+- table 6,18 3x1
+- chest 9,21 1x1
+- altar 30,11 2x2
+Note: This is the cube as you'd unfold a box. The heart (7) is really in the middle, and all six rooms have a hatch to it. Only Five's isn't sealed. Put a real d6 on the table and turn it over when the cube turns. It's the best map there is.
+
+Checklist: Before you play this
+- Bring a big die, and put 1 face down
+- Decide what the cube is rolling towards
+- Set an hour on a real clock: 20 minutes at the table is about right
+
+Note: The hourglass
+Vane's servants kept time by it: in every room there's an hourglass set in the wall, in a ring so that it's always upright. Anybody who looks knows exactly how long they've got. Players love it when you let them forget to look.
+
+Ties:
+- built by > Ansible Vane
+- lost inside > Pell Ambry
+- its middle > The Heart
+
+## One, the Threshold (room)
+Players: A steel hall with coat hooks on all four walls, the floor and the ceiling.
+
+DM:
+**Down:** simple. A row of coats, a mat with WIPE YOUR FEET on it in six directions. **On its side:** the outer door is in reach, and it's the way out. **Upside down:** the door is overhead, with the sky in it.
+**What's here:** a brass plate with the numbers of the rooms like the spots on a die, and under it: *Ask, and mean it.* That's the clue to the ending.
+
+Fight: The doorman
+- 2 x Gargoyle
+- 1 x Animated Armor
+Note: Level 5. They ask for a visiting card. Any card will do, a playing card too. They stay on their own wall, so when the cube turns they're suddenly over your head. Harder: 4 gargoyles.
+
+## Two, the Orchard (room)
+Players: An indoor orchard of apple trees, planted on all sides, with a small sun in a cage in the middle.
+
+DM:
+**Down:** a pleasant garden. **On its side:** trees sticking out of the wall like a ladder: DC 10 Athletics to climb anywhere. **Upside down:** hanging trees over a stone floor. Apples come down at every turn: 1d4 damage and lunch.
+**What's here:** food, water, and a safe place to sleep for just under an hour. [[Pell Ambry]] is tied into the largest tree with his own belt.
+
+Fight: The gardener
+- 1 x Shambling Mound
+Note: Level 5 or 6. It's compost that got ideas. It sleeps in whatever corner is lowest, and it takes a while to slide there after each turn: give the party one free round. Fire makes it flee to the next room. Easier: it's an Awakened Tree, and it's only cross.
+
+## Three, the Stair (room)
+Players: A tall room full of stairs. They go up, down, sideways and along the ceiling, and several of them don't arrive anywhere.
+
+DM:
+**This is the middle of it all:** doors to One, Two, Five and Six. **Down, or on its side:** pick a door, and DC 12 Intelligence (Investigation) finds the way, or it takes ten minutes. **Upside down:** the stairs are the ceiling, and it's a 30-foot climb (DC 13 Athletics).
+**What's here:** chalk arrows from three expeditions, contradicting each other. One set is always right: it's drawn at knee height, by a halfling.
+
+Fight: Someone else is lost
+- 4 x Phase Spider
+Note: Level 6. They like it here, because they've never cared which way is up. They grab one person and try to get them to the ceiling just before a turn. Easier: 2. They leave whoever carries fire alone.
+
+## Four, the Workshop (room)
+Players: A workshop with its benches bolted down, and everything that wasn't bolted down in a heap in one corner.
+
+DM:
+**Down:** Vane's bench, with her notes. **Any other way:** the heap slides at each turn. Everyone in the room makes the save again (DC 14 Dexterity, 3d6 damage from tools).
+**What's here:** her diary (DC 13 Investigation in the heap, a minute's work). The important page: *It listens. It always listens. I told it to stop when somebody asks as if they meant it, and nobody has ever asked me for anything in that tone of voice.*
+
+Items:
+- Vane's diary | in the heap | Tells how the turning works, and how it stops. A university pays 300 gp.
+- Potion of Climbing | in a bolted drawer | Three of them.
+- Tools and gears, 500 gp in all | on the bench | Heavy. An inventor would weep with joy.
+
+Fight: Her last experiment
+- 1 x Flesh Golem (HP 90)
+Note: Level 6 or 7. It's holding on to the bench with both hands and is afraid of the next turn. It only fights if they make a noise or bring fire. Hold its hand while the cube goes over and it'll follow the party anywhere. Its name is Bolt.
+
+## Five, the Kennel (room)
+Players: A long room of iron cages, all of them open but one.
+
+DM:
+**Down:** the cages stand in rows, and the hatch to the heart is in the far wall. **On its side:** the cages are a climbing frame, and the hatch is 25 feet up. **Upside down:** they hang from above and swing.
+**The hatch:** DC 17 to pick, or say *please* to it. It has a very small ear engraved over the handle.
+
+Fight: The good dog
+- 1 x Chimera
+Note: Level 6 or 7. Vane made it as a pet, and it's three animals who can't agree. It has been alone for sixty years. The goat likes apples from Two, and a head that's eating isn't biting: each head fed takes away one of its attacks. For level 5 use a Manticore. Harder: let the cube turn in round 3.
+
+## Six, the Long Drop (room)
+Players: A room with no floor. A shaft goes down through the steel until your light gives out.
+
+DM:
+**Down:** there's a 60-foot shaft and nothing to stand on but a ledge one foot wide (DC 13 Acrobatics; falling does 6d6). **On its side:** the shaft is a corridor, perfectly level, with a door at the end. **Upside down:** it's a chimney above you.
+**At the end of the shaft:** a small round room with a bed, a lamp, and [[Ansible Vane]].
+**Lesson:** the most dangerous room in the cube is a stroll if you wait an hour. If the players work that out by themselves, give them Inspiration.
+
+Fight: Bats in the chimney
+- 3 x Swarm of Bats
+- 1 x Cloaker
+Note: Level 7 or 8, and only with 6 underneath or overhead. For level 5 only the swarms. It wants to make somebody let go. In the level corridor it has nowhere to hang, and it leaves them in peace.
+
+## The Heart (room)
+Players: A round room in the middle of the cube, where nothing has any weight at all.
+
+Read aloud:
+You push through the hatch and don't fall. You drift. In the centre of the round room hangs a steel ball the size of an ox, turning slowly, covered in tiny ears. When you breathe out, all of them move towards you.
+
+DM:
+**What it is:** the mind of the cube. It does what it's told, and it was told to roll until it's asked.
+**Asking:** somebody has to ask it to stop, aloud, and mean it. No roll if the player says why it matters to their character. Otherwise DC 18 Persuasion. Orders don't work: *stop* on its own makes it turn *now*.
+**Steering:** it also takes other requests. "Could you go round the town?" "Would you take us to the sea?" It loves being asked.
+**Breaking it:** AC 18, 80 hit points, and then the cube rolls downhill until it meets something.
+
+Fight: The heart defends itself
+- 1 x Shield Guardian
+- 2 x Animated Armor
+Note: Level 7. Only if somebody hits it. Nobody has any weight here: Heavy weapons have Disadvantage, and anyone who's hit drifts 10 feet. For level 5 only the two suits of armour. They stop as soon as someone says sorry.
+
+## Ansible Vane (person)
+Players: A tiny old woman in a nightcap, tied into her bed with a silk cord, who's delighted to have visitors and has no idea what year it is.
+
+DM:
+**Who:** the greatest maker of her age, 140 years old, kept alive by the cube, which is fond of her.
+**Wants:** company, and to know whether it worked. **Fears:** having to go outside. Most of the time she's forgotten that there is one.
+**Knows:** everything about the cube, in the wrong order. DC 12 Persuasion or a cup of tea sorts it out.
+**How to play:** calls everybody by the name of an old assistant. Braces herself one second before each turn, without noticing. "Hold on to something, Matthias. There we go. Biscuit?"
+**Stats:** Archmage, who has mislaid all her spells but one: Levitate.
+**If the cube stops:** she wakes up, properly, looks out of the door for a long time, and asks for her coat.
+
+## Pell Ambry (person)
+Players: A young mapmaker with a broken pencil and a map covered in crossings-out.
+
+DM:
+**Wants:** to finish the map, and he can't, because he thinks the rooms are moving. (They aren't. *Down* is. Show him with a die, and he bursts into tears of relief.)
+**Knows:** the order of the turning, all of it, written down. He hasn't understood what he's got.
+**How to play:** talks very fast, holds on to things. "It was a *floor*. I drew it as a *floor!*"
+**Stats:** Scout.
+**Afterwards:** he makes the party a map, free of charge, of anywhere they like, once.
+
+## The Town Ahead (event)
+When: day 3
+Players: A town on the plain. Its bells are ringing, and from the wall you can already see the cube.
+
+Read aloud:
+From the wall it's a grey box, no bigger than your thumb. It leans, it falls, and only when it's lying still does the sound arrive. Somebody beside you is counting under her breath. "Eleven more," she says. "Eleven more of those, and it's here."
+
+DM:
+**The deadline**, if you want one. Use any town of your own. 2,000 people, one gate, and eleven hours.
+**What the party can do:** get people out (each hour a DC 14 Persuasion or Athletics check saves another two hundred), dig a trench (it buys an hour), or go inside and ask nicely.
+**Later:** if it's been stopped, the town builds around it. In twenty years there'll be an inn on top.

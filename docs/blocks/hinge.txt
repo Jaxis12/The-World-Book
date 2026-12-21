@@ -1,0 +1,97 @@
+# Hinge (town)
+Tags: village, mystery, levels 2 to 5
+Colour: teal
+
+Players: A village of a hundred and fifty, built on what everybody took for a flat rock. The streets are oddly straight, and the hill to the north has two great rusty rings on it.
+
+Read aloud:
+The ground changes under your feet. It isn't earth any more but wood, black with age, each plank as wide as a street. Houses stand in rows along the grain. Between two of them children are playing marbles, and all the marbles roll the same way and drop, one after another, into a keyhole as large as a well.
+
+DM:
+**Idea:** the whole village stands on a door. Nobody knows which side is the inside.
+**Fits:** any plain, valley or plateau. **Again:** the door is one of several. Another campaign can find the next one, with the key in it. And whatever the players let out or lock in stays that way.
+**Now:** four nights ago somebody knocked, from below. Twice. Since then nobody has slept, and the village has split into those who want to nail it shut and those who want to answer.
+**Ratings:** friendly 2, safe 2, comfortable 2.
+**Who rules:** a council of three: [[Marta Threshold]], [[Brother Emmerich]] and the oldest child in the school, by tradition. **Law:** no digging, no iron nails longer than a finger, no fires on the planks.
+**On arrival:** the village is holding its breath. It's one minute to midnight, or the hour you arrive, and everybody's lying with an ear to the ground.
+**Truth:** it's a cellar door. Under it is a stair, and a long time ago a whole town went down there to hide from a war. They're knocking to ask whether it's over. They've been down there three hundred years, and they aren't quite what they were.
+**Clues, three for each**
+- *It's the lid of a shelter:* the bolts are on the *underside* (through the keyhole, with a lamp on a string); an old song about counting the days in the dark; the oldest house here is a sentry's hut.
+- *They're people:* the knocks count, and someone who knows army signals hears *Is it safe?* (DC 12 History); a child's drawing pushed up through a crack; they knock *politely* at breakfast time.
+- *Something's wrong with them:* the drawing has eyes twice too large; the crumbs around the crack vanish; the rats have all left.
+**What happens next, if nobody acts**
+- Night 1: three knocks. Night 2: Emmerich's people pour lead into the keyhole. Night 3: the bolts are drawn back, one after another. Everybody hears it. Night 4: the door lifts by the width of a hand, and a street of houses slides.
+**Endings**
+- *Opened:* 200 pale, half-blind people come up, singing. The village is suddenly twice as big, and one of them is really the king.
+- *Kept shut:* the knocking stops after nine days. Nobody here ever speaks of it, and the marbles roll the other way.
+- *Tricked:* someone goes down and tells them the war is still on. They thank you. They cry a little.
+
+Map: Hinge | 40 x 26 | 20 feet | town
+- 1 The Latch | 9,9 5x4
+- 2 The Keyhole | 19,12 3x3 round
+- 3 Council house | 25,8 5x4
+- 4 Chapel of the Closed Hand | 30,15 5x4
+- 5 The Rings | 15,1 10x3
+- 6 The Crack | 4,17 6x2
+- 7 School | 13,17 5x3
+- 1 > 2 road
+- 2 > 3 road
+- 3 > 4 road
+- 2 > 7 road
+- 7 > 6 trail
+- 2 > 5 road
+- trees 34,2 5x4
+- trees 1,2 5x4
+Note: Everything slopes towards the keyhole by about a finger per house. Below is one room for play: see The Stair Below.
+
+Checklist: Before you play this
+- Knock on the table, twice, whenever it gets quiet
+- Decide who won the war, and whether it's really over
+- Choose which of those below is important to your campaign
+
+Ties:
+- wants it opened > Marta Threshold
+- wants it nailed shut > Brother Emmerich
+- leads to > The Stair Below
+
+## The Latch (inn)
+Players: The inn. All its floors slope the same way, and every bottle stands on a small wedge.
+
+DM:
+**Things to do:** bed 5 sp, stew 2 sp, and a game: roll a marble from the door and bet on who hears it drop. It takes nine seconds. **Rumours:** the rings on the hill used to have a chain. (True, and it's in the smith's barn.) The door leads to hell. (False, that's in the opposite direction.) You can hear singing on Sundays. (True.)
+**Essentials:** this is also the shop, and the innkeeper's wife sets bones.
+
+## Marta Threshold (person)
+Players: The miller and head of the council. Loud, floury, unafraid.
+
+DM:
+**Wants:** to open it. If someone knocks, you go to the door: that's how she was raised. **Fears:** that she only wants to because nothing has ever happened here.
+**How to play:** talks with her sleeves rolled up. "It's a *door*, Emmerich. It's in the name."
+**Stats:** Tough.
+**Secret:** she knocked back. That was the first night. (Skinned knuckles. She goes quiet when anybody says "whoever started it".)
+
+## Brother Emmerich (person)
+Players: The priest of a small stern chapel whose sign is a closed hand.
+
+DM:
+**Wants:** it shut, for good, whatever it costs. **Knows:** he has the sentry's diary. It says who's down there. He's told nobody, because the last page says why the sentry didn't call them back up. (Read it: *They stopped asking for food in the second year.*)
+**How to play:** soft voice, clean hands, always standing on the only bit of real ground in the village.
+**Stats:** Priest. **If shamed:** he hands over the diary and goes down himself, first.
+
+## The Stair Below (dungeon)
+Tags: levels 3 to 5
+Players: A stair under the village, wide enough for a cart, going down into warm dark air that smells of mushrooms and soap.
+
+Read aloud:
+Every step is worn hollow in the middle, by people walking up. It's warm, and somebody has swept. Your light runs down and down and stops at a row of small white faces, washed and combed. They've put on their best clothes. The one in front tries a word, tries again, and says, "Is it... is it *over?*"
+
+DM:
+**Who they are:** two hundred people who lived on mushrooms and stubbornness. Most are gentle Grimlocks with manners. They have the old kingdom's flag, a school, and a very long list of questions.
+**The trouble:** thirty of them don't want to go up. They've found something else to pray to, down where the mushrooms glow. Its voice is why they stopped being hungry.
+**Without a fight:** their speaker, Odo, only needs to hear two true things about the sun. If they get that, the thirty are alone.
+
+Fight: The ones who stopped being hungry
+- 5 x Grimlock
+- 1 x Cultist Fanatic
+- 1 x Violet Fungus
+Note: For four characters of level 3. They try to put out the lights first. They give up when the fungus is dead. Harder, level 5: add a Gibbering Mouther behind them, singing with the voices of everybody who went before.

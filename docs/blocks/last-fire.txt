@@ -1,0 +1,88 @@
+# The Last Fire (inn)
+Tags: inn, siege, levels 1 to 5
+Colour: orange
+
+Players: The last inn before the pass: thick walls, one long table, and a fire that, they say, has never once gone out.
+
+Read aloud:
+Snow blows in with you and a dozen faces turn to the door, then back to the fire. It's a small fire for such a big hearth. A woman with grey plaits feeds it a chair leg. Next to her the woodpile is a few splinters and a broom. "Shut that," she says. "And if you've anything that burns, I'll trade you for it."
+
+DM:
+**Idea:** one night in an inn that mustn't let its fire go out. Everything wooden in the house, and every guest, has a price.
+**Fits:** any mountain, moor or winter road. For a desert, make it the last well, and the bucket has a hole in it. **Again:** a safe house on a road the party uses often. Once they've saved it they never pay here again, and the next heroes find a chair with their names cut into it.
+**Now:** the woodcutter's sledge was due three days ago. It's lying half a mile off, and he's under it.
+**The rule:** as long as the fire burns, what lives in the pass stays outside. Everyone here knows that. Only [[Greta Holm]] knows it's a contract, and that it's written on the back of the hearthstone.
+**Tonight:** the fire needs feeding six times before dawn. Tick them off aloud.
+- What burns once: a chair, a door, a wagon wheel, a crate of a guest's goods, a shield, a book of spells.
+- What burns twice: the long table, the bar, the inn sign.
+- What burns until morning: something you love and won't get back. It has to hurt.
+**Three ways through the night:** feed it, and argue over what; fetch the sledge (an hour there and back, with what's out there); or let it go out and hold the doors.
+**Ways in:** the front door, the stable, the cellar hatch under the snow.
+**If ignored:** at the third hour the fire's down to embers and the knocking begins. It knocks politely.
+
+Map: The Last Fire | 26 x 18 | 5 feet | building
+- 1 The long room | 7,4 11x8
+- 2 Kitchen | 18,4 5x4
+- 3 Cellar | 18,8 5x4
+- 4 Stable | 1,6 6x5
+- 5 Bunks | 7,12 11x4
+- 1 > 2 door
+- 1 > 4 door
+- 1 > 5 door
+- 2 > 3 stairs
+- table 9,8 6x1
+- fire 12,4 2x1
+- bed 8,14 1x2
+- bed 11,14 1x2
+- bed 14,14 1x2
+- chest 20,10 1x1
+Note: The front door is on the south side of the long room. The stable's roof is weak: something heavy could come through it.
+
+Fight: What knocks
+- 3 x Wolf
+- 1 x Ice Mephit
+Note: For four characters of level 1 or 2, at any point after the third hour. They go for whoever is furthest from the fire, and nothing cold will step into its light. They leave at dawn. Harder, level 3 to 5: 2 Winter Wolves and 3 Ice Mephits, and they've learned to put out candles.
+
+Fight: At the sledge
+- 2 x Zombie
+- 2 x Wolf
+Note: Level 1 or 2. In a blizzard: nobody sees further than 30 feet. The woodcutter, Nils, is alive under the sledge (DC 13 Athletics). The zombies are last winter's travellers and stop if somebody covers their faces. Harder: 2 Ghouls instead.
+
+Checklist: Before you play this
+- Give each guest one wooden thing they'd hate to lose
+- Ask the players what their characters own that burns
+- Draw six little flames to tick off
+
+Ties:
+- kept by > Greta Holm
+- won't give up his crate > Severin Toll
+
+## Greta Holm (person)
+Players: The innkeeper. Grey plaits, burnt fingertips, and not one unnecessary word.
+
+DM:
+**Wants:** to hand the fire over to someone, one day, still burning. **Fears:** she fell asleep once, for a minute, and something came in. It hasn't left. She counts the guests every night, and she's always one too many.
+**Knows:** the words on the back of the hearthstone: *They may have the pass and we may have the fire, for as long as one of us would rather burn a thing than lose a guest.*
+**How to play:** pokes the fire whenever she doesn't want to answer. "That's a good chair. That was a good chair."
+**Stats:** Warrior Veteran.
+
+## Severin Toll (person)
+Players: A merchant in a fine fur collar, sitting on his crate.
+
+DM:
+**Wants:** to get over the pass with the crate unopened. **Fears:** being asked what's in it.
+**Truth:** forty wooden toys, for a daughter he hasn't seen in six years. It would burn beautifully. (DC 13 Insight, or a loose board and a painted eye.)
+**How to play:** offers money for everything. It's the only language he trusts. Softens like butter if somebody asks how old she is.
+**Stats:** Noble.
+
+## The guest too many (person)
+Also called: Old Per
+Players: A quiet old man at the end of the table who never comes nearer to the fire. Nobody remembers when he arrived.
+
+DM:
+**Who:** what came in during Greta's one minute. It has been here nine winters, and it has started to like it.
+**Wants:** to stay. It's lonely in the pass. **Fears:** what the others outside will do to it when the fire's out.
+**How to play:** his breath doesn't show. His soup freezes over. Always the first to offer his chair.
+**Clues:** frost under his seat; the dog won't lie near him; Greta's count.
+**If they let him be:** at the worst moment he gets up, goes out and closes the door behind him, and the knocking stops. **If they attack:** he fights only until he can reach the door.
+**Stats:** Ghast. He harms no one who has ever passed him the bread.
