@@ -230,8 +230,29 @@ def ship(b, log=say):
     log(f'{b["name"]}: online. {out.splitlines()[-1][:200] if out else ""}'); return True
 
 
+def alive(pid):
+    if os.name != 'nt':
+        try: os.kill(pid, 0); return True
+        except OSError: return False
+    k = ctypes.windll.kernel32; h = k.OpenProcess(0x1000, False, pid); code = ctypes.c_ulong()
+    if not h: return False
+    k.GetExitCodeProcess(h, ctypes.byref(code)); k.CloseHandle(h); return code.value == 259
+
+
+def one_at_a_time(log=say, sleep=time.sleep):
+    """A second press waits for the run that's already going, then goes on itself."""
+    lock = HERE / 'running.lock'; HERE.mkdir(parents=True, exist_ok=True); told = False
+    while lock.exists():
+        try: pid = int(lock.read_text().strip())
+        except ValueError: pid = 0
+        if not pid or pid == os.getpid() or not alive(pid): break
+        if not told: log(f'Another run is still working (process {pid}). This one waits for it and then goes on by itself.'); told = True
+        sleep(30)
+    lock.write_text(str(os.getpid()))
+
+
 def go(src, write_too=True, log=say, sleep=time.sleep, show=True):
-    S = load(STATE, {'books': {}}); S.setdefault('books', {}); awake(); t0 = time.time(); P = Progress(S); P.write()
+    one_at_a_time(log, sleep); S = load(STATE, {'books': {}}); S.setdefault('books', {}); awake(); t0 = time.time(); P = Progress(S); P.write()
     if show and os.name == 'nt': os.startfile(HERE / 'progress.html')
     try:
         if src:
@@ -253,7 +274,10 @@ def go(src, write_too=True, log=say, sleep=time.sleep, show=True):
             P.keep()
             save(STATE, S); report(S)
         log(f'All done in {(time.time() - t0) / 3600:.1f} hours. What happened: {REPORT}' + (f'. Questions for you: {QUESTIONS}' if QUESTIONS.exists() else ''))
-    finally: awake(False); P.keep(); P.now = ''; P.write(); save(STATE, S)
+    finally:
+        lock = HERE / 'running.lock'
+        if lock.exists() and lock.read_text().strip() == str(os.getpid()): lock.unlink()
+        awake(False); P.keep(); P.now = ''; P.write(); save(STATE, S)
 
 
 def sub(cmd):
