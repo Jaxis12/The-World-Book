@@ -37,7 +37,7 @@ Other words alone don't make somebody else's story ours. That's why companions s
 
 ## The template library: what's in it, and what makes one good
 
-Ready-made pieces for any campaign, in `docs/blocks/` (88 of them; 16 more, from published adventures, are only in the DM's own pack). The Templates box sorts and filters them.
+Ready-made pieces for any campaign, in `docs/blocks/` (16 more, from published adventures, are only in the DM’s own pack). The Templates box sorts and filters them.
 
 | Size | Bubbles | What it is | Good for |
 |---|---|---|---|
