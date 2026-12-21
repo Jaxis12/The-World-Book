@@ -254,13 +254,13 @@ def draft(bk, F, memory=None, skip=lambda b: (), pdf=None):
         elif best[0] >= need and rows.get(-best[1]): ab = rows[-best[1]].pop(best[2])
         elif ab and rows: look.append('abilities: the order')
         pas = re.search(r'passive ?Perception ?(\d+)', smooth(f.get('senses', ''))) or re.search(r'passive\s*Perception\s*(\d+)', smooth(t[:1500])); sen = split(re.sub(r',? ?passive Perception.*', '', f.get('senses', ''))); lang = re.split(r' (?:DEX|STR|CON|Languages|[A-Z][a-z]+ [A-Z][a-z]+(?: \([^)]*\))?\. )', ' ' + re.sub(r'\bOre\b', 'Orc', f.get('languages', '')))[0].strip()
-        c = {'slug': '', 'name': name, 'page': b['page'], 'npc': False, 'size': m[1].capitalize() if m else '', 'type': type_, 'subtype': m[3] if m else None, 'alignment': smooth(m[4]).lower() if m else '', 'cr': eval_cr(cr, True) if cr else None, 'crLabel': cr or '?', 'xp': int(b['xp'] or 0), 'pb': pb, 'ac': [b['ac']], 'hp': int(b['hp'] or 0), 'hpRoll': b['roll'],
+        c = {'slug': '', 'name': name, 'page': b['page'], 'at': b['at'], 'npc': False, 'size': m[1].capitalize() if m else '', 'type': type_, 'subtype': m[3] if m else None, 'alignment': smooth(m[4]).lower() if m else '', 'cr': eval_cr(cr, True) if cr else None, 'crLabel': cr or '?', 'xp': int(b['xp'] or 0), 'pb': pb, 'ac': [b['ac']], 'hp': int(b['hp'] or 0), 'hpRoll': b['roll'],
              'speed': {(q[1] or 'walk').lower(): f'{q[2]} ft.' + (f' {q[3]}' if q[3] and 'hover' not in q[3] else '') for q in re.finditer(r'(?:\b(walk|fly|swim|climb|burrow)\W+)?(\d+) ?ft\b\.?(?: ?(\([^)]*\)))?', f.get('speed', ''))}, 'abilities': ab, 'saves': saves, 'skills': skills,
              'vulnerable': damages(f.get('vulnerable')), 'resist': damages(f.get('resist')), 'immune': damages(f.get('immune')), 'condImmune': [x.lower() for x in re.findall(rf'\b(?:{COND}|exhaustion)\b', f.get('condImmune', ''), re.I)], 'senses': sen, 'passive': int(pas[1]) if pas else None, 'languages': lang or '—', 'gear': [], **{x: [] for x in KINDS}, 'open': [], 'left': []}
         if 'hover' in f.get('speed', ''): c['speed']['hover'] = True
         if not m: look.append('size and type')
         if not ab: look.append('abilities')
-        if not c['speed'] or not re.match(r'\d+ ft', next(iter(c['speed'].values()))): look.append('speed')
+        if not c['speed'] or not re.match(r'\d+ ft', next((v for v in c['speed'].values() if isinstance(v, str)), '')): look.append('speed')
         if ab and pb:      # everything that follows from the abilities has to
             look += [f'{a} save {v:+d}' for a, v in c['saves'].items() if a not in AB or v - mod(ab[AB.index(a)]) != pb]
             look += [f'{s} {v:+d}' for s, v in c['skills'].items() if s.lower() not in SKILL or v - mod(ab[AB.index(SKILL[s.lower()])]) not in (pb, 2 * pb)]

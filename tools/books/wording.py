@@ -91,7 +91,12 @@ class Memory:
     def index(s):
         s.by, s.of, s.near = {}, {}, {}
         for r in s.rows: s.by.setdefault(' '.join(r['raw']), []).append(r); s.of.setdefault(r['name'], []).append(r)
-    def save(s): save(FILE, s.rows, None)
+    def save(s):
+        """Several sessions may learn at the same time: what the others saved meanwhile is kept."""
+        from common import held
+        with held(FILE):
+            key = lambda r: __import__('json').dumps([r.get('name'), r.get('raw'), r.get('ours'), r.get('src')], ensure_ascii=False)
+            have = {key(r) for r in s.rows}; s.rows += [r for r in load(FILE, []) if key(r) not in have]; save(FILE, s.rows, None)
 
     def learn(s, name, raw, ours, names, src='', free=False):
         """raw: what the page says. ours: our words for it. free: the wording is from the open rules, so it may be the same as the page."""

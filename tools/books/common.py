@@ -1,5 +1,5 @@
 # What the book tools share: where things are, the shelf of known books, and the names the World Book already has.
-import json, os, re, sys
+import json, os, re, sys, threading, time
 from functools import lru_cache
 from pathlib import Path
 
@@ -30,8 +30,28 @@ def load(path, other=None):
 
 def save(path, data, indent=1):
     p = Path(path); p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes((data if isinstance(data, str) else json.dumps(data, ensure_ascii=False, indent=indent) + '\n').encode('utf8'))
-    return p
+    tmp = p.with_name(f'{p.name}.{os.getpid()}.{threading.get_ident()}.tmp')      # whole or not at all: another program may be reading it
+    tmp.write_bytes((data if isinstance(data, str) else json.dumps(data, ensure_ascii=False, indent=indent) + '\n').encode('utf8'))
+    for i in range(50):
+        try: os.replace(tmp, p); return p
+        except PermissionError: time.sleep(.1)
+    os.replace(tmp, p); return p
+
+
+class held:
+    """One program at a time: `with held(path):`. Waits for the others (a lock older than 10 minutes was left behind and is taken over)."""
+    def __init__(s, path): s.f = Path(str(path) + '.lock')
+    def __enter__(s):
+        while True:
+            try: os.close(os.open(s.f, os.O_CREAT | os.O_EXCL | os.O_WRONLY)); return s
+            except FileExistsError:
+                try:
+                    if time.time() - s.f.stat().st_mtime > 600: s.f.unlink()
+                except OSError: pass
+                time.sleep(.2)
+    def __exit__(s, *a):
+        try: s.f.unlink()
+        except OSError: pass
 
 
 @lru_cache(None)

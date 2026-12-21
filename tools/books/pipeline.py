@@ -24,20 +24,24 @@ STAGES = [('waiting', 'Waiting its turn', 0), ('copied', 'Copied', 5), ('read', 
 
 class Progress:
     """What the progress page shows: personal/books/pipeline/progress.html, which reloads itself every few seconds."""
-    def __init__(s, S): s.S = S; s.P = S.setdefault('progress', {}); s.now, s.wait, s.t0, s.ways = '', '', time.time(), S.setdefault('worked', 0.0)
+    def __init__(s, S): s.lock = __import__('threading').RLock(); s.S = S; s.P = S.setdefault('progress', {}); s.now, s.wait, s.t0, s.ways = '', '', time.time(), S.setdefault('worked', 0.0)
     def book(s, b, stage, part=0.0, detail=''):
-        o = s.P.setdefault(b['id'], {}); o.update(name=b['name'], kind=b.get('kind', ''), stage=stage, part=round(part, 3), detail=detail); s.now = b['id']; s.write()
+        o = s.P.setdefault(b['id'], {}); s.now = b['id'] if stage != 'writing' or s.now not in s.P or s.P[s.now]['stage'] != 'writing' else s.now; o.update(name=b['name'], kind=b.get('kind', ''), stage=stage, part=round(part, 3), detail=detail); s.write()
     def pct(s, o):
         st = {k: v for k, _, v in STAGES}; a = st.get(o['stage'], 0); z = 95 if o['stage'] == 'writing' else a
         return round(a + (z - a) * o.get('part', 0))
     def write(s):
+        with s.lock: s.write_()
+    def write_(s):
         HERE.mkdir(parents=True, exist_ok=True); rows = sorted(s.P.items(), key=lambda kv: (kv[1]['stage'] in ('online', 'held'), ORDER.get(kv[1].get('kind'), 9), kv[1]['name']))
         all_ = [s.pct(o) for _, o in rows]; total = round(sum(all_) / len(all_)) if all_ else 0; done = sum(o['stage'] in ('online', 'held') for _, o in rows); cur = s.P.get(s.now)
         worked = s.ways + (time.time() - s.t0); eta = '' if total < 5 or total == 100 or s.wait else f' · about {fmt(worked / total * (100 - total))} left'
         save(HERE / 'progress.json', {'total': total, 'books': len(rows), 'done': done, 'now': s.now, 'wait': s.wait, 'rows': dict(rows)})
         name = {k: n for k, n, _ in STAGES}; esc = lambda x: str(x).replace('&', '&amp;').replace('<', '&lt;')
-        body = ''.join(f'<tr class="{"now" if k == s.now and o["stage"] not in ("online", "held") else o["stage"]}"><td>{esc(o["name"])}</td><td class="k">{esc(o.get("kind", ""))}</td><td><div class="bar"><i style="width:{s.pct(o)}%"></i></div></td><td class="n">{s.pct(o)}%</td><td class="st">{name.get(o["stage"], o["stage"])}{" · " + esc(o["detail"]) if o.get("detail") else ""}</td></tr>' for k, o in rows)
-        head = f'<b>{esc(cur["name"])}</b>: {name.get(cur["stage"], "")}{" · " + esc(cur["detail"]) if cur.get("detail") else ""}' if cur and cur['stage'] not in ('online', 'held') else ('All done.' if rows and done == len(rows) else 'Starting…')
+        body = ''.join(f'<tr class="{"now" if o["stage"] == "writing" or (k == s.now and o["stage"] not in ("online", "held")) else o["stage"]}"><td>{esc(o["name"])}</td><td class="k">{esc(o.get("kind", ""))}</td><td><div class="bar"><i style="width:{s.pct(o)}%"></i></div></td><td class="n">{s.pct(o)}%</td><td class="st">{name.get(o["stage"], o["stage"])}{" · " + esc(o["detail"]) if o.get("detail") else ""}</td></tr>' for k, o in rows)
+        busy = [o for _, o in rows if o['stage'] == 'writing']
+        if len(busy) > 1: cur = None
+        head = f'Claude is writing {len(busy)} books at the same time: ' + ', '.join(f'<b>{esc(o["name"])}</b>' for o in busy) if len(busy) > 1 else f'<b>{esc(cur["name"])}</b>: {name.get(cur["stage"], "")}{" · " + esc(cur["detail"]) if cur.get("detail") else ""}' if cur and cur['stage'] not in ('online', 'held') else ('All done.' if rows and done == len(rows) else 'Starting…')
         html = f"""<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="4"><title>{total}% · The World Book: books</title>
 <style>body{{background:#17130f;color:#eadcc3;font:15px/1.4 Georgia,serif;margin:0;padding:28px 34px}}h1{{font-size:22px;margin:0 0 4px;letter-spacing:.5px}}.sub{{color:#b9a888;margin-bottom:18px}}
 .big{{height:22px;background:#2b241c;border:1px solid #5a4a35;border-radius:11px;overflow:hidden;margin:10px 0 6px}}.big i,.bar i{{display:block;height:100%;background:linear-gradient(90deg,#9c6b2f,#e0a84f);transition:width 1s}}
@@ -59,7 +63,10 @@ def fmt(sec): return f'{sec / 3600:.1f} hours' if sec > 5400 else f'{max(1, roun
 def left_now(b):
     """How much is still to do on a book, counted from what its sessions have written so far. Only reads."""
     d = READ / b['id']; C, T, W = load(d / 'creatures.json', {}), load(d / 'things.json', {}), load(d / 'words.json', {})
-    n = len(C.get('words', [])) + sum(bool(c.get('look')) for c in C.get('creatures', [])) + sum(1 for k in T for o in T[k] if o.get('id') and o['id'] not in W)
+    import sheet, reader
+    try: gone = len(sheet.missed(reader.Book(b), C.get('creatures', []))) if C else 0
+    except (OSError, KeyError, ValueError): gone = 0
+    n = gone + len(C.get('words', [])) + sum(bool(c.get('look')) for c in C.get('creatures', [])) + sum(1 for k in T for o in T[k] if o.get('id') and o['id'] not in W)
     camp = ROOT / 'personal' / 'campaigns' / (b.get('campaign') or '-')
     if b['kind'] in ('adventures', 'campaign') and camp.exists(): n += sum(f.read_text(encoding='utf8').count('TO WRITE') for f in camp.glob('*.json'))
     return n
@@ -145,6 +152,11 @@ def fix_kind(b, log=say):
 
 
 def ask(t):
+    from common import held
+    with held(QUESTIONS): ask_(t)
+
+
+def ask_(t):
     q = QUESTIONS.read_text(encoding='utf8') if QUESTIONS.exists() else '# For the owner\n\nThings the books asked that only you can decide. Nothing waits for them.\n\n'
     if t not in q: save(QUESTIONS, q + f'- {t}\n')
 
@@ -192,14 +204,15 @@ def prompt(b, k):
 
 def sheet_state(b):
     import sheet
-    r = sheet.draft(b, None); return f'{r["wordings to write"]} wordings, {r["of these to write"]} items/spells/feats, {r["creatures to look at"]} creatures to look at'
+    r = sheet.draft(b, None); return f'{r["wordings to write"]} wordings, {r["of these to write"]} items/spells/feats, {r["creatures to look at"]} creatures to look at, {r.get("pages to look at", 0)} pages with stat blocks the script missed'
 
 
 def finished(b):
     f = HERE / f'{b["id"]}.status'; return f.read_text(encoding='utf8').strip().split('\n')[-1] if f.exists() else ''
 
 
-def write(b, S, log=say, sleep=time.sleep, P=None):
+def write(b, S, log=say, sleep=time.sleep, P=None, keep=None):
+    keep = keep or __import__('threading').Lock()
     """One session after the other on this book, until it says BOOK DONE. Waits out usage limits. Gives True when done."""
     st = S['books'].setdefault(b['id'], {'sessions': 0, 'fails': 0}); st.setdefault('total', max(1, left_now(b)))
     show = lambda: P and P.book(b, 'writing', 1 - min(left_now(b), st['total']) / st['total'], f'session {st["sessions"] + 1}, {left_now(b)} of {st["total"]} things left')
@@ -251,7 +264,7 @@ def one_at_a_time(log=say, sleep=time.sleep):
     lock.write_text(str(os.getpid()))
 
 
-def go(src, write_too=True, log=say, sleep=time.sleep, show=True):
+def go(src, write_too=True, log=say, sleep=time.sleep, show=True, parallel=1):
     one_at_a_time(log, sleep); S = load(STATE, {'books': {}}); S.setdefault('books', {}); awake(); t0 = time.time(); P = Progress(S); P.write()
     if show and os.name == 'nt': os.startfile(HERE / 'progress.html')
     try:
@@ -263,16 +276,25 @@ def go(src, write_too=True, log=say, sleep=time.sleep, show=True):
         todo.sort(key=lambda b: (ORDER.get(b['kind'], 9), b['name']))
         log(f'   {len(todo)} books to finish: ' + ', '.join(b['name'] for b in todo) + f'. The plan: {PDFS / "NEW-BOOKS.md"}')
         if not write_too: return todo
-        for i, b in enumerate(todo):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        shipping = threading.Lock(); keep = threading.Lock()
+        if parallel > 1: sub(['python', 'tools/work/log.py', 'start', f'Books: {len(todo)} at {parallel} at a time', '--kind', 'book'])
+        def one(i, b):
             st = S['books'].setdefault(b['id'], {'sessions': 0, 'fails': 0})
-            if st.get('online'): continue
-            log(f'4. Book {i + 1} of {len(todo)}: {b["name"]} ({b["kind"]})'); sub(['python', 'tools/work/log.py', 'start', f'Book: {b["name"]}', '--kind', 'campaign' if b['kind'] in ('adventures', 'campaign') else 'book'])
-            ok = write(b, S, log, sleep, P); sub(['python', 'tools/work/log.py', 'done', '--made', '1' if ok else '0'])
+            if st.get('online'): return
+            log(f'4. Book {i + 1} of {len(todo)}: {b["name"]} ({b["kind"]})')
+            if parallel == 1: sub(['python', 'tools/work/log.py', 'start', f'Book: {b["name"]}', '--kind', 'campaign' if b['kind'] in ('adventures', 'campaign') else 'book'])
+            ok = write(b, S, log, sleep, P, keep)
+            if parallel == 1: sub(['python', 'tools/work/log.py', 'done', '--made', '1' if ok else '0'])
+            with shipping: shipped(b, st, ok)
+        def shipped(b, st, ok):
             if ok: P.book(b, 'finished', 1, 'checks, backup, sending')
             if ok and ship(b, log): st['online'] = time.strftime('%Y-%m-%d %H:%M'); P.book(b, 'online')
             if not st.get('online'): P.book(b, 'held')
-            P.keep()
-            save(STATE, S); report(S)
+            P.keep(); save(STATE, S); report(S)
+        with ThreadPoolExecutor(parallel) as ex: list(ex.map(lambda a: one(*a), enumerate(todo)))
+        if parallel > 1: sub(['python', 'tools/work/log.py', 'done', '--made', str(sum(bool(S['books'].get(b['id'], {}).get('online')) for b in todo))])
         log(f'All done in {(time.time() - t0) / 3600:.1f} hours. What happened: {REPORT}' + (f'. Questions for you: {QUESTIONS}' if QUESTIONS.exists() else ''))
     finally:
         lock = HERE / 'running.lock'
@@ -343,7 +365,7 @@ def login():
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf8'); a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'): print(__doc__)
-    elif a[0] == 'go': go(a[a.index('--from') + 1] if '--from' in a else None, '--no-write' not in a)
+    elif a[0] == 'go': go(a[a.index('--from') + 1] if '--from' in a else None, '--no-write' not in a, parallel=int(a[a.index('--parallel') + 1]) if '--parallel' in a else 1)
     elif a[0] == 'status': status()
     elif a[0] == 'show': os.startfile(HERE / 'progress.html')
     elif a[0] == 'login': login()

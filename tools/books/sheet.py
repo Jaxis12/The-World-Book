@@ -2,7 +2,7 @@
 # written part back, checks it, remembers the wording and drafts again; done() hands it over once nothing is open. Everything stays private (personal/books).
 import hashlib, re
 from collections import Counter
-from common import DM, PDFS, READ, WORLD, load, pdf_of, save, shelf
+from common import DM, PDFS, READ, WORLD, load, pdf_of, plain, save, shelf
 from facts import gather as facts_of
 import reader, stats, things
 from wording import Memory, alike, copied, numbers, plain_name, shape, shorts
@@ -14,6 +14,32 @@ To put a creature right: `slug: hp 33; roll 6d8+6; ac 15; speed 30 ft., fly 60 f
 
 
 def book_of(b): bk = reader.Book(b); return bk, load(bk.dir / 'facts.json', False) or facts_of(bk)
+
+
+def missed(bk, C):
+    """Pages with an Armor Class line that no stat block the script took starts at: a block it couldn't take out. Pages in added.json's "pages" are done."""
+    got = {c.get('at') for c in C}; done_ = set(load(bk.dir / 'added.json', {}).get('pages', []))
+    at = [m.start() for m in re.finditer(r'(?im)(?:^|\*\*|\s)(?:[AÂ]rmou?r\s*C[l1I]ass|\bAC)(?:\*\*)?\W{0,3}[\dlIO](?: ?[\dlIO])?\b', bk.text)]
+    return sorted({bk.page_at(a)['printed'] for a in at if not any(g is not None and abs(a - g) < 40 for g in got)} - done_ - {None})
+
+
+def unnamed(bk, C, T):
+    """Headings in the book with the name of a creature, spell or magic item we know, where the script took nothing out: [(kind, name, page)].
+    A name in added.json ("names") is done, also when it turned out to be only a mention."""
+    from common import creatures
+    I, S, F = things.have(); K = {plain(c['name']): c for c in creatures().values()}; done_ = {plain(x) for x in load(bk.dir / 'added.json', {}).get('names', [])}
+    got = {plain(c['name']) for c in C} | {plain(o['name']) for k in T for o in T[k]} | {plain(o.get('have') or '') for k in T for o in T[k]} | {plain(n) for c in C for n in [c.get('ours') or '']}
+    text = things.unglue(bk.text.replace('’', "'")); out, seen = [], set()
+    for m in re.finditer(r"(?m)^(?:#+ )?([A-Z0-9][A-Z0-9',:+ .()/-]{3,48})$", text):
+        n = things.clean(m[1])
+        if len(re.sub(r'[^A-Za-z]', '', n)) < 4: continue
+        for kind, D in (('creature', K), ('spell', S), ('magic item', I)):
+            o = D.get(plain(n)) or (things.match(n, D) if kind != 'creature' else None)
+            if not o: continue
+            name = o.get('name') or o.get('n'); p = plain(name)
+            if p not in got and p not in done_ and p not in seen and plain(n) not in got: seen.add(p); out.append((kind, name, bk.page_at(m.start())['printed']))
+            break
+    return out
 
 
 def draft(b, log=print):
@@ -31,6 +57,9 @@ def draft(b, log=print):
     for k, o in new: o['id'] = k[0] + key(o['name']); o['words'] = words.get(o['id'])
     save(bk.dir / 'creatures.json', {'id': b['id'], 'creatures': C, 'words': todo}); save(bk.dir / 'things.json', T); look, wait = [c for c in C if c['look']], [(k, o) for k, o in new if not o['words']]
     bad = [o for k in T for o in T[k] if o.get('look') or o.get('differs')]; L = [f'# {b["name"]}: what is left', '', HOW.replace('{id}', b['id']), '']
+    gone, names = missed(bk, C), unnamed(bk, C, T)
+    if names: L += [f'## Named in the book but not taken out ({len(names)})', '', 'Each is a heading with the name of something we know, but the script found no entry under it. Look at the page. If the thing itself is there: a creature goes into added.json like the pages above; a spell, item or feat into added.json too, under "spells", "items" or "feats" in the form of one in things.json (with its page; "words": {"d": your own wording}); if it is the same as ours, only its page under "pages_of" ({"spells": {"Fireball": 241}}). Then put its name in "names", also when it was only a mention.'.replace('{id}', b['id']), ''] + [f'- {k} **{n}**, page {p}' for k, n, p in names] + ['']
+    if gone: L += [f'## Not found by the script ({len(gone)} pages)', '', 'These pages have an Armor Class line that no creature above starts at: a stat block the scan jumbled, or only a rule about armor. Look at each picture (`book.py picture {id} <page>`). Write every stat block there into personal/books/read/{id}/added.json, {"creatures": [...], "pages": [...]}: one entry per creature in the form of one in creatures.json (the fields slug x-{id}-<name>, name, page, size, type, alignment, ac, hp, hpRoll, speed, abilities, saves, skills, senses, passive, languages, cr, xp, and the lists traits, actions, bonus, reactions, legendary of {"name", "desc"}, all numbers as printed, every wording your own), and put the page in "pages" when it is done, also when there was nothing to add.'.replace('{id}', b['id']), '', ', '.join(map(str, gone)), '']
     if look: L += [f'## Look at these ({len(look)})', ''] + [f'- `{c["slug"]}` {c["name"]}, page {c["page"]}: {"; ".join(c["look"])}' for c in look] + ['']
     if bad: L += [f'## Items, spells and feats to look at ({len(bad)})', ''] + [f'- {o["name"]}, page {o["page"]}: {"; ".join(o.get("look", []) + o.get("differs", []))}' for o in bad] + ['']
     if todo: L += [f'## Words for creatures ({len(todo)})', '']
@@ -43,7 +72,7 @@ def draft(b, log=print):
     story = [f'{c["name"]}: {", ".join(c["left"])}' for c in C if c['left']]
     if story: L += ['## Left out, as it seems to be story and not a rule', '', *story, '']
     save(bk.dir / 'to-write.md', '\n'.join(L)); total = sum(n.values())
-    r = {'creatures': len(C), 'creatures we don’t have': sum(not c['ours'] for c in C), 'traits and attacks': total, 'of them written by script': total - n['open'], 'wordings to write': len(todo), 'creatures to look at': len(look), **{PLURAL[k]: len(T[k]) for k in T}, **{f'new {PLURAL[k]}': sum(q == k for q, _ in new) for k in T}, 'of these to write': len(wait), 'letters to read': sum(len(g['text']) for g in todo) + sum(len(o['raw']) for _, o in wait)}
+    r = {'creatures': len(C), 'creatures we don’t have': sum(not c['ours'] for c in C), 'traits and attacks': total, 'of them written by script': total - n['open'], 'wordings to write': len(todo), 'creatures to look at': len(look), 'pages to look at': len(gone), 'names to look at': len(names), **{PLURAL[k]: len(T[k]) for k in T}, **{f'new {PLURAL[k]}': sum(q == k for q, _ in new) for k in T}, 'of these to write': len(wait), 'letters to read': sum(len(g['text']) for g in todo) + sum(len(o['raw']) for _, o in wait)}
     if log: [log(f'{v:7}  {k}') for k, v in r.items() if v]; log(f'The sheet: {bk.dir / "to-write.md"}')
     return r
 
@@ -119,14 +148,16 @@ def learn(b=None, log=print):
 BODY = ['slug', 'name', 'npc', 'size', 'type', 'subtype', 'alignment', 'cr', 'crLabel', 'xp', 'pb', 'ac', 'hp', 'hpRoll', 'speed', 'abilities', 'saves', 'skills', 'vulnerable', 'resist', 'immune', 'condImmune', 'senses', 'passive', 'languages', 'gear']
 def done(b, log=print):
     """Nothing open any more: the finished things of the book (personal/books/made/<id>.json); personal/build_dm.mjs puts them in the DM's packs."""
-    r = draft(b, None); left = [f'{r[k]} {k}' for k in ('creatures to look at', 'wordings to write') if r[k]] + ([f'{r["of these to write"]} items, spells or feats to write'] if r['of these to write'] else [])
+    r = draft(b, None); left = [f'{r[k]} {k}' for k in ('creatures to look at', 'pages to look at', 'names to look at', 'wordings to write') if r.get(k)] + ([f'{r["of these to write"]} items, spells or feats to write'] if r['of these to write'] else [])
     if left: raise SystemExit(f'{b["name"]} isn’t finished: {", ".join(left)}. See {READ / b["id"] / "to-write.md"}')
     C, T = load(READ / b['id'] / 'creatures.json')['creatures'], load(READ / b['id'] / 'things.json'); pages = {c['ours']: c['page'] for c in C if c['ours'] and not c['differs']}
     mons = [{**{k: c[k] for k in BODY}, **{k: [{'name': e['name'], 'desc': e['desc']} for e in c[k]] for k in stats.KINDS}, 'how': '', 'from': b['name'], 'book': b['name'], 'sure': True, 'page': c['page'], **({'ours': c['ours']} if c['ours'] else {})} for c in C if c['ours'] not in pages]
+    A = load(READ / b['id'] / 'added.json', {}); [T[k].extend({**o, 'have': ''} for o in A.get(k, [])) for k in ('items', 'spells', 'feats')]
+    mons += [{**{k: c.get(k) for k in BODY if k in c}, **{k: [{'name': e['name'], 'desc': e['desc']} for e in c.get(k, [])] for k in stats.KINDS}, 'how': '', 'from': b['name'], 'book': b['name'], 'sure': True, 'page': c.get('page')} for c in load(READ / b['id'] / 'added.json', {}).get('creatures', [])]
     clean = lambda o, *k: {**{q: o[q] for q in ('name', 'page', *k) if q in o}, 'book': b['name'], 'd': o['words']['d']}; new = {k: [o for o in T[k] if not o['have']] for k in T}
     made = {'items': [{**clean(o, 'kind', 'rarity', 'attune'), 'sure': True} for o in new['items']], 'feats': [clean(o, 'type', 'need') for o in new['feats']],
             'spells': [{'n': o['name'], **{k: o.get(k) for k in ('l', 'c', 's', 't', 'r', 'comp', 'mat', 'd', 'conc', 'rit', 'page')}, 'desc': o['words']['d'], 'up': o['words']['up'], 'book': b['name']} for o in new['spells']]}
-    f = save(MADE / f'{b["id"]}.json', {'id': b['id'], 'name': b['name'], 'kind': b['kind'], 'monsters': mons, 'pages': pages, **made, 'thingPages': {k: {o['have']: o['page'] for o in T[k] if o['have']} for k in T}})
+    f = save(MADE / f'{b["id"]}.json', {'id': b['id'], 'name': b['name'], 'kind': b['kind'], 'monsters': mons, 'pages': pages, **made, 'thingPages': {k: {**{o['have']: o['page'] for o in T[k] if o['have']}, **A.get('pages_of', {}).get(k, {})} for k in T}})
     log(f'{len(mons)} creatures to add, {len(pages)} known ones with their page, ' + ', '.join(f'{len(v)} new {k}' for k, v in made.items()) + f'\n{f}'); return f
 
 

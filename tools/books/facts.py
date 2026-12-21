@@ -17,15 +17,25 @@ COMMON = set('guard scout spy noble commoner knight priest mage thug hawk cat ra
 def blocks(bk):
     """Every stat block, of 2014 (Armor Class, Hit Points) and 2024 (AC, HP). `odd` names what doesn't add up, so only those need a look."""
     T, out = bk.text, []
-    starts = [m.start() for m in re.finditer(r'^(?:\*\*)?\W{0,3}(?:[AÂ]rmou?r\s*C[l1I]ass|AC)(?:\*\*)?\W*[\dlIO]{1,2}\b', T, re.M | re.I)]
+    # a scan often puts Armor Class on the size line ("Large monstrosity, neutral evil **Armor Class** 14"): it gets a line of its own. A space becomes a line break, so places stay put.
+    T = re.sub(r'(?im)^((?:\W{0,4})(?:Tiny|Small|Medium|Large|Huge|Gargantuan)\b[^\n]{3,80}?) (?=(?:\*\*)?[AÂ]rmou?r\s*C[l1I]ass\b)', lambda m: m[1] + '\n', T)
+    starts = [m.start() for m in re.finditer(r'^(?:\*\*)?\W{0,3}(?:[AÂ]rmou?r\s*C[l1I]ass|AC)(?:\*\*)?\W*[\dlIO](?: ?[\dlIO])?\b', T, re.M | re.I)]
     for k, s in enumerate(starts):
-        e = min(starts[k + 1] if k + 1 < len(starts) else len(T), s + 9000); w = T[s:e].replace('**', ''); before = [l.strip().replace('**', '') for l in T[max(0, s - 400):s].split('\n') if l.strip()][-5:]
+        e = min(starts[k + 1] if k + 1 < len(starts) else len(T), s + 9000); w = T[s:e].replace('**', '').replace('}', ')'); before = [l.strip().replace('**', '') for l in T[max(0, s - 500):s].split('\n') if l.strip() and not re.fullmatch(r'(?:\W*(?:STR|DEX|CON|INT|WIS|CHA)\W*)+', l.strip())][-5:]
         m = re.search(r'(?:H[il]t\s*Points|\bHP)\W*([\dlIOS ,]+?)\s*\(([^)]*)\)', w[:600]) or re.search(r'(?:H[il]t\s*Points|\bHP)\W*(\d+)()', w[:600])
-        if not m: continue      # a rule about armor, not a creature
+        back = False
+        if not m:       # a scan that reads the block from the bottom up: Hit Points before, the size and name after
+            pre = T[max(0, s - 260):s].replace('**', '').replace('}', ')'); hp = list(re.finditer(r'(?:H[il]t\s*Points|\bHP)\W*([\dlIOS ,]+?)\s*\(([^)]*)\)', pre))
+            nxt = [l.strip().replace('**', '') for l in T[s:s + 260].split('\n')[1:] if l.strip()]
+            head = next((l for l in nxt[:4] if l.startswith('#') and not re.search(r'(?i)chapter|variant|actions|reactions|bestiary', l)), '')
+            if not hp or not head: continue      # a rule about armor, not a creature
+            m = hp[-1]; back = True; w = T[s:e].replace('**', '').replace('}', ')'); before = [head]
+            size = next((l for l in [T[s:s + 200].split('\n')[0].split(')')[-1]] + nxt[:3] if SIZE.search(l)), '')
         r = {'page': bk.page_at(s)['printed'], 'pdf': bk.page_at(s)['pdf'], 'at': s}; r['hp'] = re.sub(r'\D', '', num(m[1])); r['roll'] = num(m[2]).replace(' ', '')
-        size = next((l for l in reversed(before) if SIZE.match(l)), ''); above = before[:before.index(size)] if size else before
+        if not back: size = next((l for l in reversed(before) if SIZE.match(l)), '')
+        above = before[:before.index(size)] if size in before and size else before
         name = next((l for l in reversed(above) if l.startswith('#')), above[-1] if above and len(above[-1]) < 45 else ''); r['name'] = re.sub(r'^#+\s*', '', name).strip(' .:'); r['size'] = size.strip('# ')
-        m = re.search(r'(?:Class|AC)\W*([\dlIO]{1,2})\s*(\([^)]*\))?', w); r['ac'] = num(m[1]) if m else ''
+        m = re.search(r'(?:Class|AC)\W*([\dlIO](?: ?[\dlIO](?=\W))?)\s*(\([^)]*\))?', w); r['ac'] = num(m[1].replace(' ', '')) if m else ''
         ab = re.findall(r'\b([\dlIOS]{1,2})\s{0,2}\(\s?([+\-−–—\u00ad\u2011]?\s?[\dlIOS]{1,2})\)', w[:1600]); r['abil'] = [int(num(a)) for a, b in ab if num(a).isdigit() and int(num(a)) <= 30 and re.fullmatch(r'[+-]?\d+', num(b).replace(' ', '')) and (int(num(a)) - 10) // 2 == int(num(b).replace(' ', ''))]; r['read'] = r['abil']; r['abil'] = r['abil'][:6]
         if len(r['abil']) < 6:      # the 2024 form: STR 16 +3 +5
             new = re.findall(r'\b(?:Str|Dex|Con|Int|Wis|Cha)\W{0,3}(\d{1,2})\s+[+−-]\d', w[:1600], re.I)
@@ -36,6 +46,7 @@ def blocks(bk):
         if len(r['abil']) != 6: odd.append('abilities')
         if r['cr'] not in XP or int(r['xp'] or -1) not in XP[r['cr']]: odd.append('challenge')
         if not r['ac'].isdigit() or not 5 <= int(r['ac']) <= 27: odd.append('armor class')
+        if back: odd.append('read from the bottom up')
         r['odd'] = odd; r['ours'] = match_block(r); c = next((c for c in creatures().values() if c['slug'] == r['ours']), None); r['differs'] = compare(r, c) if c else {}
         if c and not r['differs'] and not {'hit points', 'armor class'} & set(odd): r['odd'] = []      # the same as ours in all that could be read
         out.append(r)

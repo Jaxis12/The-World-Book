@@ -4,7 +4,7 @@ import re
 from difflib import SequenceMatcher
 from common import PRIVATE, WORLD, items, load, plain
 from stats import title
-from wording import mend, smooth, tail
+from wording import known, mend, smooth, tail
 
 SCHOOL = 'abjuration|conjuration|divination|enchantment|evocation|illusion|necromancy|transmutation'
 RARE = 'common|uncommon|rare|very rare|legendary|artifact|unique|rarity varies|rarity by [a-z ]+|unknown rarity'
@@ -15,6 +15,53 @@ VALUE = {'comp': r'[VSM](?:, ?[VSM])*(?:\s*\([^)]*\))?', 'd': r'(?:Concentration
 LINES = {'t': 'Casting Time', 'r': 'Range', 'comp': 'Components?', 'd': 'Duration'}
 
 
+KINDS = r'(?:Wondrous item|Weapon|Armor|Potion|Ring|Rod|Staff|Wand|Scroll)\b[^.\n]{0,60}?\b(?:very rare|common|uncommon|rare|legendary|artifact|rarity varies)|(?:\d|l)(?:st|nd|rd|th)[ -]level (?:%s)|(?:%s) cantrip' % (SCHOOL, SCHOOL)
+
+
+def unglue(T):
+    """Scans put a heading at the end of the paragraph before it ("... 2 hours. CLOAK OF PROTECTION"), or its rarity or level line on the same line
+    ("CLOAK OF THE MANTA RAY Wondrous item, uncommon"). Each gets its own line. Only spaces become line breaks, so every place in the text stays where it was."""
+    T = re.sub(r"(?<=\d(?:st|nd|rd|th))[ .\-/][/lI1|\\]{1,2}[eE][vV][eE][lI1i/|]", lambda m: ('-level' if len(m[0]) == 6 else '-l' + 'level'[1:] + ' ')[:len(m[0])] if len(m[0]) in (6, 7) else m[0], T)   # "5th-leveI", "4th.level", "2nd./evel": same length
+    def school(m):
+        w = m[0].lower(); s = max(SCHOOL.split('|'), key=lambda s: SequenceMatcher(None, s, w).ratio())
+        return s if len(s) == len(w) and w != s and SequenceMatcher(None, s, w).ratio() >= .8 else m[0]
+    T = re.sub(r"(?<=level )[A-Za-z]{10,13}\b|\b[A-Za-z]{10,13}(?= cantrip)", school, T)
+    T = re.sub(r"([.!?)]) ([A-Z0-9][A-Z0-9',+ -]{3,60})$", lambda m: f'{m[1]}\n{m[2]}' if re.search('[A-Z]{2}', m[2]) else m[0], T, flags=re.M)
+    return re.sub(r"^([A-Z0-9][A-Z0-9',+ -]{3,60}) (?=%s)" % KINDS, lambda m: m[1] + '\n' if re.search('[A-Z]{3}', m[1]) else m[0], T, flags=re.M | re.I)
+
+
+def joined_name(n):
+    """A heading the scan split up: "C Loak of the Bat", "M Ac E of Terror", "Summon I N G". Pieces are joined only into a known word."""
+    w = re.sub(r"\b0(?=[A-Za-z])", 'O', n).split(); out = []; i = 0
+    while i < len(w):
+        for j in range(min(len(w), i + 5), i + 1, -1):
+            bits = w[i:j]; word = ''.join(bits)
+            if re.fullmatch(r"[A-Za-z']+", word) and known(word.lower()) and any(len(b) == 1 or not known(b.lower()) for b in bits): out.append(word.lower().capitalize() if bits[0][:1].isupper() else word.lower()); i = j; break
+        else: out.append(w[i]); i += 1
+    return ' '.join(out)
+
+
+CONNECT = {'of', 'into', 'the', 'and', 'to', 'from', 'with', 'for', 'on', 'in', 'a', 'an'}
+
+
+def clean(l):
+    n = re.sub(r'\*+|^#+ ', '', l).strip(' .')
+    n = title(n.lower()) if sum(c.isupper() for c in n) > len(n.replace(' ', '')) / 2 else n
+    n = joined_name(n); n = re.sub(r'^(.{4,}?) \1$', r'\1', n, flags=re.I); return title(n.lower()) if n != n.lower() and n == n.upper() else n
+
+
+def names_over(T, at, D):
+    """A heading the scan broke over lines ("MELD / INTO / STONE"): the one of 1, 2 or 3 lines that we know, else lines joined where a small word joins them."""
+    lines = [x.strip() for x in T[max(0, at - 160):at].rstrip('\n').split('\n')][::-1]; lines = [x for x in lines if x][:3]
+    caps = [x for x in lines if re.fullmatch(r"[#* ]*[A-Z0-9][A-Z0-9',+ -]{0,40}", x)]
+    tries = [clean(' '.join(lines[:k][::-1])) for k in range(1, len(caps) + 1) if all(x in caps for x in lines[:k])]
+    for n in tries:
+        if match(n, D): return n
+    n = tries[0] if tries else ''; k = 1
+    while k < len(tries) and (lines[k - 1].split()[0].lower() in CONNECT or lines[k].split()[-1].lower() in CONNECT): n = tries[k]; k += 1
+    return n
+
+
 def name_over(T, at):
     """The heading above a line."""
     before = T[max(0, at - 200):at].rstrip('\n').split('\n'); before = [x for x in before if x.strip()] or ['']; l = before[-1].strip() if before else ''
@@ -22,7 +69,8 @@ def name_over(T, at):
     if l.startswith('#') and len(before) > 1 and before[-2].startswith('#'): l = f'{before[-2]} {l.lstrip("# ")}'      # a name over two lines
     n = re.sub(r'\*+|^#+ ', '', l).strip(' .')
     if not 2 < len(n) < 70 or re.search(r'[.!?:]$', l): return ''
-    return title(n.lower()) if sum(c.isupper() for c in n) > len(n.replace(' ', '')) / 2 else n
+    n = title(n.lower()) if sum(c.isupper() for c in n) > len(n.replace(' ', '')) / 2 else n
+    n = joined_name(n); n = re.sub(r'^(.{4,}?) \1$', r'\1', n, flags=re.I); return title(n.lower()) if n != n.lower() and n == n.upper() else n
 
 
 def until(T, a, starts, most=6000):
@@ -49,11 +97,18 @@ def have():
     return I, S, F
 
 
+RENAMED = {'dancing sword': 'dancing weapon', 'sword of sharpness': 'weapon of sharpness', 'vorpal sword': 'vorpal weapon', 'sword of life stealing': 'weapon of life stealing', "heward's handy haversack": 'handy haversack', "keoghtom's ointment": "restorative ointment (keoghtom's ointment)", 'instrument of the bards': 'instrument of the bards'}     # 2014 names of items the site has under their 2024 name
+
+
 def match(n, D):
-    p = plain(n)
+    p = plain(n); p = plain(RENAMED.get(p, p)) if plain(RENAMED.get(p, p)) in D else p
     if p in D or not p: return D.get(p)
     k = max((k for k in D if k[:1] == p[:1] and abs(len(k) - len(p)) < 3), key=lambda k: SequenceMatcher(None, k, p).ratio(), default='')
-    return D[k] if k and SequenceMatcher(None, k, p).ratio() > .92 and re.findall(r'\d+', k) == re.findall(r'\d+', p) else None
+    if k and SequenceMatcher(None, k, p).ratio() > .92 and re.findall(r'\d+', k) == re.findall(r'\d+', p): return D[k]
+    sq = lambda s: re.sub(r'[^a-z0-9]', '', s.replace('rn', 'm')); q = sq(p)      # a misread letter or lost spaces: "dispel magie", "gustofwind", "spider cumb"
+    if len(q) < 7: return None
+    k = max((k for k in D if k[:1] == p[:1] and abs(len(sq(k)) - len(q)) <= 2), key=lambda k: SequenceMatcher(None, sq(k), q).ratio(), default='')
+    return D[k] if k and SequenceMatcher(None, sq(k), q).ratio() >= .88 and re.findall(r'\d+', k) == re.findall(r'\d+', p) else None
 
 
 def item(m, n, I):
@@ -86,16 +141,20 @@ def spell(m, n, S, raw):
 
 def gather(bk):
     """{items, spells, feats}: each with name, page, the fixed fields, raw, have (our name for it) and differs."""
-    T = bk.text.replace('’', "'"); I, S, F = have(); out = {'items': [], 'spells': [], 'feats': []}
+    T = unglue(bk.text.replace('’', "'")); I, S, F = have(); out = {'items': [], 'spells': [], 'feats': []}
     found = [(k, m, name_over(T, m.start())) for k, R in (('items', ITEM), ('spells', SPELL), ('feats', FEAT)) for m in R.finditer(T)]; starts = sorted({max(0, m.start() - len(n) - 6) for _, m, n in found if n})
     for k, m, n in found:
+        better = names_over(T, m.start(), {'items': I, 'spells': S, 'feats': F}[k])
+        if better and (not n or match(better, {'items': I, 'spells': S, 'feats': F}[k]) or len(better) > len(n)): n = better
         if not n: continue
+        if not re.search(r'[A-Za-z]{3}', n) or re.fullmatch(rf'(?i)(?:{RARE}|effect|cold|fire|thunder|whip|\W|\d|[a-z]{{1,3}}\b)+.*\d.*|(?:{RARE})', n): continue
         raw = until(T, m.end(), starts); o = {'name': n, 'page': bk.page_at(m.start())['printed']}
         if k == 'items': more, ours = item(m, n, I)
         elif k == 'spells': more, ours, raw = spell(m, n, S, raw)
         else:
             ours = match(n, F); more = {'type': (m[1] or '').lower(), 'need': smooth(m[4] or re.sub(r'^\(Prerequisite: ?|\)$', '', m[2] or ''))}
             if not ours and not re.search(r'\byou\b', raw[:1500], re.I): continue
+        if ours: o['name'] = ours.get('name') or ours.get('n') or n
         o.update(more); o['raw'] = tail(mend(smooth(raw))); o['have'] = (ours or {}).get('name') or (ours or {}).get('n') or ''
         if o['raw'] and not any(plain(x['name']) == plain(n) for x in out[k]): out[k].append(o)
     return out
