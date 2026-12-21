@@ -165,7 +165,10 @@ code and every mini follows.
     waits as a parcel until that player's browser puts it in the character, so the DM and a player never change a character at the same moment.
   - **Inventories** (`#/players/c/<id>/bag`): search, kinds, sorting, gold, notes, how many, attuned (of 3), and wearing or holding. Weapons in hand and
     armour being worn count on the sheet, with a +1 to +3 bonus. Other magic bonuses aren't added by themselves: use the sheet's own changes.
-  - Where a ready-made campaign hides its items is for the DM alone, so those items are only in the DM's library.
+  - **The item library** (the Items page) has the rules' items for everyone. Signed in, it adds items from the owner's books and well-liked fan-made
+    ones from D&D Beyond, in our own words, each marked with where it's from and whether anything isn't confirmed. Fan-made ones say so, link to their page and
+    never go into a shop by themselves. No art, as the owner asked.
+  - Items that only a ready-made campaign has, and where any item is hidden, are for the DM alone.
   - **Ready-made campaigns** are for the DM alone. The server gives them to nobody else and players don't hear about them. They're in our own
     words, with our own maps and read-aloud text, because the books' can't be copied; each lists what to check in the DM's own copy.
     None of it is in this repo.

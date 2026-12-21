@@ -58,7 +58,7 @@ const FILL = {
   magic: ['Small magic shop: common and uncommon', r => r.f.magic && ['Common', 'Uncommon'].includes(r.f.rarity[0]) && r.f.rarity.length === 1 && !r.f.cursed, 12, true], rare: ['Big magic shop: up to rare', r => r.f.magic && ['Uncommon', 'Rare'].includes(r.f.rarity[0]) && r.f.rarity.length === 1 && !r.f.cursed, 16, true], black: ['Black market: poisons and odd things', r => r.f.group === 'poison' || (r.f.magic && r.f.cursed && !['Legendary', 'Artifact'].includes(r.f.rarity[0])), 12, true],
 };
 function fillFrom(L, k) {
-  const [, fits, most, some, always = []] = FILL[k], all = L.rows.filter(r => fits(r) && !r.e.o.dm); if (some) for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  const [, fits, most, some, always = []] = FILL[k], all = L.rows.filter(r => fits(r) && !r.e.o.dm && !r.e.o.fan); if (some) for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
   return [...always.map(L.find).filter(Boolean), ...all].slice(0, most + always.length).map(r => ({ ...take(r), n: r.f.magic && !r.f.once ? 1 : 0 }));
 }
 

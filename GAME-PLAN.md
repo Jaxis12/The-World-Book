@@ -56,7 +56,7 @@ Where the project stands and what happens next. Personal, non-commercial use.
 | 5 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
 | 6 | Repeat 2 and 3 | Owner | Until the queue is empty |
 
-The site, in this order (the owner, 2026-12-20): a searchable item library; shops in story bubbles that send items to players' inventories.
+The item library, shops and inventories the owner asked for on 2026-12-20 are done. Later, if wanted: magic bonuses other than weapons and armour counting on the sheet.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).
