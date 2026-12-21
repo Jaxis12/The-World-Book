@@ -121,6 +121,7 @@ def new_campaign(slug, b, title=None, levels=None):
         if len(x['abil']) == 6: q['abil'] = x['abil']
         mon.append(q)
     save(d / 'monsters.json', {'monsters': mon})
+    if mon: import sheet; sheet.fill(d, b, TODO, None)
     K = known_items(); ends = [(c['from'], c['to'], f[1][0]['id']) for c, f in zip(chs, files)]; goods = []
     for i in F['items']:
         if not i['pages']: continue
@@ -281,6 +282,7 @@ def packs():
     """Every private pack that goes online: {id: file}."""
     out = {}
     for f in sorted(DM.glob('*.json')): out['dm-' + f.stem] = f
+    if (PRIVATE / 'books.pack.json').exists(): out['books-private'] = PRIVATE / 'books.pack.json'      # spells, feats and items of rule books, for everyone who is signed in
     return out
 
 
@@ -304,5 +306,5 @@ def ship(slugs=(), online=False):
     if not f.exists() or f.stat().st_size < 1_000_000: raise SystemExit(f'The backup {f} looks too small. Nothing was sent.')
     print(f'backup: {f.name}, {f.stat().st_size // 1024} KB')
     for k in new:
-        run('node', 'personal/load_pack.mjs', f'dm/{packs()[k].name}', k, quiet=True); sent[k] = now[k]; save(DM / '.online' / 'sent.json', sent); print('sent', k)
+        run('node', 'personal/load_pack.mjs', packs()[k].relative_to(PRIVATE).as_posix(), k, quiet=True); sent[k] = now[k]; save(DM / '.online' / 'sent.json', sent); print('sent', k)
     return new

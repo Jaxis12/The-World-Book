@@ -63,7 +63,7 @@ try:
                 change(x)
             for q in j['pins']: q['text'] = 'Our own words.' if q.get('text') == make.TODO else q.get('text', '')
             common.save(g, j)
-    fill(); m = json.loads((d / 'monsters.json').read_text(encoding='utf8')); m['monsters'][0]['note'] = ''; common.save(d / 'monsters.json', m)
+    fill(); m = json.loads((d / 'monsters.json').read_text(encoding='utf8')); q = m['monsters'][0]; ok('its creature comes from the book’s draft', (q['speed'], [x['n'] for x in q['traits'] + q['actions']] != []), ('30 ft.', True)); q['note'] = ''; [x.__setitem__('d', 'Done.') for k in ('traits', 'actions') for x in q[k] if 'TO WRITE' in x['d']]; common.save(d / 'monsters.json', m)
     it = json.loads((d / 'items.json').read_text(encoding='utf8')); [i.update(kind='wondrous item', d='Known.') for i in it['items']]; common.save(d / 'items.json', it); meta = json.loads((d / 'meta.json').read_text(encoding='utf8')); meta['blurb'] = 'A light went out.'; common.save(d / 'meta.json', meta)
     n, f = make.compare('lantern', b); ok('a finished campaign has nothing left', {k: v for k, v in n.items() if v}, {})
     def spoil(x):      # the mistakes that happen: a wrong number, a wrong DC, a copied sentence, somebody the book doesn't have

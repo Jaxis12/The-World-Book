@@ -7,6 +7,11 @@
   find <book> <words>                where it says that
   picture <book> <page>              the page as a picture, to look at what the text got wrong
   correct <book> <page> <file.txt>   use this text for the page from now on
+  new                                reads every new PDF in personal/books, takes out all it can, and says what each book still asks for
+  draft <book>                       its creatures, magic items, spells and feats as far as a script gets, and to-write.md: only what's left
+  words <book> <file.txt>            takes the written part back: checks it, remembers the wording for every book after this, drafts again
+  done <book>                        nothing left: the finished book, ready for the DM's packs
+  learn [book]                       takes the wording of a book that is finished already, and of the free rules, into the memory
   lists                              the checklist of every book, written new
   compare <campaign> [--pages]       our campaign beside its book: only the differences. --pages also writes page numbers into the bubbles
   briefs <campaign>                  a short sheet per chapter with all that's needed to correct or write it
@@ -14,6 +19,7 @@
   campaign <slug> <book> [--name "..."] [--levels 1-10]          a new campaign from a read book, laid out: only the words are left
   template <book> <from>-<to> --name "..." [--group dungeon] [--levels "3 to 5"]     a new template from some of its pages
   template-done <slug>               checks a finished template and puts it with the others
+  fill <campaign>                    puts the creatures worded since (words) into the campaign
   ship [campaign ...] [--online]     check, build and test; --online also backs up and sends only what changed
 """
 import re, sys
@@ -30,10 +36,17 @@ def main(argv):
         elif x.startswith('--'): opt[x[2:]] = next(it, '')
         else: a.append(x)
     cmd = argv[0]; span = lambda t: tuple(map(int, re.findall(r'\d+', t)[:2]))
-    if cmd in ('page', 'find', 'picture', 'correct', 'facts', 'read', 'template', 'contents'):
+    if cmd in ('page', 'find', 'picture', 'correct', 'facts', 'read', 'template', 'contents', 'draft', 'words', 'done'):
         if not a: raise SystemExit(__doc__)
         b = book(a[0])
-    if cmd == 'shelf':
+    if cmd in ('new', 'draft', 'words', 'done', 'learn'):
+        import sheet
+        if cmd == 'new': sheet.intake()
+        elif cmd == 'draft': sheet.draft(b)
+        elif cmd == 'words': sheet.answers(b, Path(a[1]).read_text(encoding='utf8'))
+        elif cmd == 'done': sheet.done(b)
+        else: sheet.learn(book(a[0]) if a else None)
+    elif cmd == 'shelf':
         import checklist
         for n, p, b, pdf, was, tm in checklist.write():
             if n or pdf or was: print(f'{b["id"]:14} {n:4} open  {"PDF here" if pdf else "no PDF  "}  {"read" if was else "    "}  {b["name"]}')
@@ -77,6 +90,9 @@ def main(argv):
         C = campaign(a[0]); b = book(C['meta'].get('book') or next((x['id'] for x in shelf() if x.get('campaign') == a[0]), a[0]))
         if cmd == 'briefs': print(make.briefs(a[0], b), 'briefs in', C['dir'] / 'briefs'); return
         n, f = make.compare(a[0], b, opt.get('pages')); print(f); [print(f'{v:5}  {k}') for k, v in n.items()]
+    elif cmd == 'fill':
+        import make, sheet
+        C = campaign(a[0]); sheet.fill(C['dir'], book(C['meta']['book']), make.TODO)
     elif cmd == 'campaign':
         import make
         make.new_campaign(a[0], book(a[1]), opt.get('name'), list(span(opt['levels'])) if opt.get('levels') else None)

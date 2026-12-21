@@ -20,8 +20,24 @@ The script reads, matches and counts. Whoever writes only reads what needs judge
 
 Nothing goes online with a "TO WRITE", a copied sentence or a failing test in it.
 
+## Creatures, items, spells and feats
+
+For every kind of book, monster books most of all. `book.py new` does steps 1 and 2 for every PDF that was added, and says what each one still needs, quickest first.
+
+1. `read <book>`.
+2. `draft <book>`: every stat block as a finished creature, as far as that goes by script. Numbers are taken over and checked against each other (hit points and dice, challenge and XP, saves, skills, passive Perception, average damage). Attacks, multiattacks and spell lists are written from the numbers. A trait we once worded is worded the same way again, with the new numbers. Magic items, spells and feats get their fixed fields and are compared with what we have.
+3. `personal/books/read/<book>/to-write.md` has only what's left: what doesn't add up, and each new wording **once**, however many creatures have it. Read that sheet, not the book. Look at `picture <book> <page>` for the ones that don't add up.
+4. Write the answers in one file and give it to `words <book> <file>`. A wrong or missing number, or a sentence too close to the book, comes back with the reason. What's taken is remembered for all later books.
+5. `done <book>` when nothing is left. The next `ship` puts it in the packs: creatures for the DM, the items of adventures and monster books for the DM, spells, feats and items of rule books for everyone signed in.
+
+In a campaign, `campaign` fills in its own new creatures from the same draft; after `words`, `fill <campaign>` puts the rest in.
+
+**How far it gets,** measured on the Monster Manual (2014) with every creature's own wording hidden: 64% of 1,984 traits and attacks by itself. 7 of 10 creatures had nothing that had to be looked at. 587 free spells and items, set as a book: 585 found, level, school and rarity right in all of them. Books that don't use the usual layout ("Wondrous item, rare", "2nd-level evocation", "Prerequisite: ...") need their own small reader.
+
+The memory of wording is `personal/books/wording.json`. It's private, because it holds the books' own sentences. `learn <book>` fills it from a book that was finished another way.
+
 ## Files
 
-`shelf.json` the known books · `common.py` places and names · `reader.py` PDF to text (`winocr.ps1` for photos) · `facts.py` rooms, stat blocks, foes, DCs, items · `layout.py` sorts them into places and people · `checklist.py` open questions per book · `make.py` campaigns, templates, comparing, shipping · tests: `tests/test_books.py` and `tests/test_layout_of_books.py`, with made-up books. The whole job step by step is the skill `book-campaign`.
+`shelf.json` the known books · `common.py` places and names · `reader.py` PDF to text (`winocr.ps1` for photos) · `facts.py` rooms, stat blocks, foes, DCs, items · `layout.py` sorts them into places and people · `checklist.py` open questions per book · `make.py` campaigns, templates, comparing, shipping · `stats.py` stat blocks as creatures · `wording.py` the memory of wording · `things.py` items, spells, feats · `sheet.py` the sheet, the answers, the finished book, new books · tests: `tests/test_books.py`, `tests/test_layout_of_books.py` and `tests/test_book_sheets.py`, with made-up books. The whole job step by step is the skill `book-campaign`.
 
 A page that was read wrong: write the right text in a file, then `book.py correct <book> <page> <file>` and `book.py facts <book>`. Chapters not found: write `chapters.json` in the book's folder in `personal/books/read/`.

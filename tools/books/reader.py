@@ -262,16 +262,21 @@ def report(I):
     return '\n'.join(L) + '\n'
 
 
+def joined(t):
+    """Letters a font joins into one sign (ﬁ, ﬂ, ﬀ, ﬃ, ﬄ) as the letters they are."""
+    return re.sub('[\ufb00-\ufb06]', lambda m: ('ff', 'fi', 'fl', 'ffi', 'ffl', 'st', 'st')[ord(m[0]) - 0xfb00], t)
+
+
 class Book:
     """A book that has been read: pages by printed number, and its whole text with the page of every spot."""
     def __init__(s, b):
         s.b = b; s.dir = READ / b['id']; s.info = load(s.dir / 'book.json'); s.pages = s.info['pages']; s.text = ''; s.at = []
-        for p in s.pages: p['at'] = len(s.text); s.at.append(p['at']); s.text += (s.dir / 'pages' / f'{p["name"]}.txt').read_text(encoding='utf8') + '\n'
+        for p in s.pages: p['at'] = len(s.text); s.at.append(p['at']); s.text += s.page_text(p) + '\n'
     def page_at(s, pos):
         import bisect
         return s.pages[bisect.bisect_right(s.at, pos) - 1]
     def printed(s, n): return next((p for p in s.pages if p['printed'] == int(n)), None)
-    def page_text(s, p): return (s.dir / 'pages' / f'{p["name"]}.txt').read_text(encoding='utf8')
+    def page_text(s, p): return joined((s.dir / 'pages' / f'{p["name"]}.txt').read_text(encoding='utf8'))
     def label(s, p): return str(p['printed']) if p['printed'] else f'PDF {p["pdf"]}'
 
 

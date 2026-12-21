@@ -75,8 +75,8 @@ def creatures():
         out[plain(re.sub(r' \(2014\)$', '', c['name']))] = {'slug': c['slug'], 'name': c['name'], 'ac': int(m[0]) if m else None, 'hp': hp, 'cr': str(c.get('crLabel') or c.get('cr') or ''), 'abilities': c.get('abilities'), 'book': c.get('book') or src, 'page': c.get('page')}
     site = load(WORLD / 'monsters' / 'creatures.json')['creatures']
     for c in sorted(site, key=lambda c: c.get('srd') == '5.1'): put(c, 'SRD ' + str(c.get('srd')))
-    for f in ('book-mm2014.json', 'monsters.json'):
-        for c in load(DM / f, {}).get('monsters', []): put(c, '')
+    for f in [*sorted(DM.glob('book-*.json')), DM / 'monsters.json']:
+        for c in load(f, {}).get('monsters', []): put(c, '')
     return out
 
 

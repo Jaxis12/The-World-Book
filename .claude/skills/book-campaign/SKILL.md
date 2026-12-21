@@ -5,6 +5,8 @@ description: Turns one of the owner's own D&D books (a PDF in personal/books) in
 
 # A campaign from a book
 
+A book of creatures, items, spells or feats, or several new books at once: `book.py new`, then the section "Creatures, items, spells and feats" in `tools/books/README.md`. The steps below are for adventures.
+
 A script lays out everything that is a fact. You write only what needs words or judgement. Never do by hand what the script does, and never write from memory what the book can tell.
 
 ## Before you start
@@ -24,7 +26,7 @@ A script lays out everything that is a fact. You write only what needs words or 
    - `text` (safe for players), `read` (40 to 110 words to say aloud), the story in `secret`; what people want and know.
    - **Judge what the script can't:** is a creature named in a room really a foe there, or a friend, a picture, a rumour? Do its numbers depend on something? Which "maybe people" matter? Is a name or `text` a spoiler?
    - Maps are laid out by us in `maps.json`, from which rooms join. Never the book's shapes.
-   - New creatures and items: the numbers are there, what they do is written short in our words.
+   - New creatures: never by hand. The campaign has them from the draft already; what's missing stands once in `personal/books/read/<book>/to-write.md`. Answer with `words <book> <file>`, then `fill <campaign>`. New items: the numbers are there, what they do is written short in our words.
    Change the JSON with small scripts. Don't open other chapters again.
 5. `compare <slug>`: go on until nothing is left that isn't a false alarm you looked at.
 6. A second reading by somebody who didn't write it (a helper with the same briefs). What it corrected goes in `checked.md` in the campaign's folder. Without that file the campaign can't go online.

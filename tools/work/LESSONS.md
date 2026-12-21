@@ -18,6 +18,9 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 | The server's test failed because a test server was still running from earlier. | Stop `test_cloud.mjs --keep` before `tests/run.mjs`. The test now says so itself. |
 | Sorting rules guessed from memory misfile things. | Print the whole real list sorted by the rules first, fix what's wrong, and only then draw or build on it. |
 | A command with a big file in it is too long for the shell on Windows. | Files over about 25,000 characters: use the Write tool. |
+| For the Monster Manual 15 scripts were written that only worked for that one book, and every trait was worded by hand, also where another creature had the same one. | `book.py draft` works for any book, and remembers wording (`tools/books/wording.py`). No scripts for a single book: make the tool better, and add the case to `tests/test_book_sheets.py`. |
+| A measurement looked far too good, because the answers were in what it was measured with. | Hide the thing's own answer first, and look at a few results by eye before believing a number. |
+| A tool that was only tried on a scan failed on a clean PDF: joined letters, lines run together. | `tests/test_book_sheets.py` uses a clean PDF, `tests/test_books.py` also photos. |
 | Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
 
 ## What a job took before the tools

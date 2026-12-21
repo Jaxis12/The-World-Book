@@ -371,6 +371,13 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 
 - From a book that has been read, `book.py contents` lists every place, person, creature and item, and `book.py campaign` lays out the whole campaign in our format: rooms with their foes, checks and treasure, people where they're met, items, what leads where, and checklists. What stays for the writer: the words, what people want, maps, and whether a creature in a room is a foe at all. The skill `book-campaign` holds the steps from PDF to online.
 
+### Creature and rule books by script (the owner, 2026-12-21)
+
+- The owner asked what else could be set up to break books down faster. The Monster Manual was the example: all of its traits were worded by hand, with scripts made for that one book.
+- Now `book.py new` reads every new PDF and says what each needs. `book.py draft` makes the creatures, items, spells and feats as far as that goes without judgement, checks the sums, and asks for each new wording once. The answers are checked for numbers and copying, and remembered for the next book.
+- Measured on the Monster Manual with each creature's own wording hidden: 64% of the traits and attacks are written by themselves. It gets better with each book. The Monster Manual itself stays as it was made.
+- New creatures of campaigns come from the same draft.
+
 ## 9. Open decisions
 
 - The final stand design, including pinch-to-release: settle once all the art is in.
