@@ -2,6 +2,7 @@
 
   python tools/books/pipeline.py go --from "D:\\World Book Books"     copy every new PDF from there, read and draft all of them, then let Claude
                                                                        finish one book after the other, and send each one online when it's done
+  python tools/books/pipeline.py show                                 the progress page (it opens by itself on SEND IT)
   python tools/books/pipeline.py status                               where every book stands
   python tools/books/pipeline.py login                                sign Claude Code in once, for the sessions that run without a window
   python tools/books/pipeline.py button "D:\\World Book Books"         puts the SEND IT button and a short note in that folder
@@ -18,6 +19,50 @@ from common import PDFS, READ, ROOT, load, pdf_of, plain, save, shelf
 HERE = PDFS / 'pipeline'; STATE = HERE / 'state.json'; QUESTIONS = HERE / 'QUESTIONS.md'; REPORT = HERE / 'REPORT.md'
 ORDER = {'monsters': 0, 'options': 1, 'core': 2, 'adventures': 3, 'campaign': 4}      # monster books first: their wording makes every later book cheaper
 TRIES = 3
+STAGES = [('waiting', 'Waiting its turn', 0), ('copied', 'Copied', 5), ('read', 'Read', 20), ('drafted', 'Drafted by script', 25), ('writing', 'Claude is finishing it', 25), ('finished', 'Finished, sending', 95), ('online', 'Online', 100), ('held', 'Held back: see the questions', 100)]
+
+
+class Progress:
+    """What the progress page shows: personal/books/pipeline/progress.html, which reloads itself every few seconds."""
+    def __init__(s, S): s.S = S; s.P = S.setdefault('progress', {}); s.now, s.wait, s.t0, s.ways = '', '', time.time(), S.setdefault('worked', 0.0)
+    def book(s, b, stage, part=0.0, detail=''):
+        o = s.P.setdefault(b['id'], {}); o.update(name=b['name'], kind=b.get('kind', ''), stage=stage, part=round(part, 3), detail=detail); s.now = b['id']; s.write()
+    def pct(s, o):
+        st = {k: v for k, _, v in STAGES}; a = st.get(o['stage'], 0); z = 95 if o['stage'] == 'writing' else a
+        return round(a + (z - a) * o.get('part', 0))
+    def write(s):
+        HERE.mkdir(parents=True, exist_ok=True); rows = sorted(s.P.items(), key=lambda kv: (kv[1]['stage'] in ('online', 'held'), ORDER.get(kv[1].get('kind'), 9), kv[1]['name']))
+        all_ = [s.pct(o) for _, o in rows]; total = round(sum(all_) / len(all_)) if all_ else 0; done = sum(o['stage'] in ('online', 'held') for _, o in rows); cur = s.P.get(s.now)
+        worked = s.ways + (time.time() - s.t0); eta = '' if total < 5 or total == 100 or s.wait else f' · about {fmt(worked / total * (100 - total))} left'
+        save(HERE / 'progress.json', {'total': total, 'books': len(rows), 'done': done, 'now': s.now, 'wait': s.wait, 'rows': dict(rows)})
+        name = {k: n for k, n, _ in STAGES}; esc = lambda x: str(x).replace('&', '&amp;').replace('<', '&lt;')
+        body = ''.join(f'<tr class="{"now" if k == s.now and o["stage"] not in ("online", "held") else o["stage"]}"><td>{esc(o["name"])}</td><td class="k">{esc(o.get("kind", ""))}</td><td><div class="bar"><i style="width:{s.pct(o)}%"></i></div></td><td class="n">{s.pct(o)}%</td><td class="st">{name.get(o["stage"], o["stage"])}{" · " + esc(o["detail"]) if o.get("detail") else ""}</td></tr>' for k, o in rows)
+        head = f'<b>{esc(cur["name"])}</b>: {name.get(cur["stage"], "")}{" · " + esc(cur["detail"]) if cur.get("detail") else ""}' if cur and cur['stage'] not in ('online', 'held') else ('All done.' if rows and done == len(rows) else 'Starting…')
+        html = f"""<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="4"><title>{total}% · The World Book: books</title>
+<style>body{{background:#17130f;color:#eadcc3;font:15px/1.4 Georgia,serif;margin:0;padding:28px 34px}}h1{{font-size:22px;margin:0 0 4px;letter-spacing:.5px}}.sub{{color:#b9a888;margin-bottom:18px}}
+.big{{height:22px;background:#2b241c;border:1px solid #5a4a35;border-radius:11px;overflow:hidden;margin:10px 0 6px}}.big i,.bar i{{display:block;height:100%;background:linear-gradient(90deg,#9c6b2f,#e0a84f);transition:width 1s}}
+.wait{{background:#3a2a14;border:1px solid #8a6a2a;padding:8px 12px;border-radius:6px;margin:10px 0}}table{{border-collapse:collapse;width:100%;margin-top:14px}}td{{padding:7px 8px;border-bottom:1px solid #2e261d}}
+.bar{{height:10px;width:160px;background:#2b241c;border-radius:5px;overflow:hidden}}.n{{width:46px;text-align:right;font-variant-numeric:tabular-nums}}.k{{color:#9d8c70;font-size:13px}}.st{{color:#c9b897;font-size:14px}}
+tr.now td{{background:#2a2117}}tr.now td:first-child:before{{content:"▶ ";color:#e0a84f}}tr.online td{{color:#8fae7d}}tr.online .bar i{{background:#6f9a5a}}tr.held td{{color:#d58a6a}}tr.waiting td{{color:#8a7c66}}</style>
+<h1>Sending the books to the World Book</h1><div class="sub">{done} of {len(rows)} books finished · {total}%{eta}</div><div class="big"><i style="width:{total}%"></i></div>
+<div>{head}</div>{f'<div class="wait">{esc(s.wait)}</div>' if s.wait else ''}<table>{body}</table>
+<p class="sub" style="margin-top:22px">This page updates itself. Closing it changes nothing. Questions for you: personal/books/pipeline/QUESTIONS.md</p>"""
+        tmp = HERE / 'progress.tmp'; tmp.write_text(html, encoding='utf8'); os.replace(tmp, HERE / 'progress.html')
+    def pause(s, until): s.ways += time.time() - s.t0; s.wait = f'Claude’s usage limit is reached. It goes on by itself at {until:%H:%M}.'; s.write()
+    def resume(s): s.t0 = time.time(); s.wait = ''; s.write()
+    def keep(s): s.S['worked'] = s.ways + (time.time() - s.t0)
+
+
+def fmt(sec): return f'{sec / 3600:.1f} hours' if sec > 5400 else f'{max(1, round(sec / 60))} minutes'
+
+
+def left_now(b):
+    """How much is still to do on a book, counted from what its sessions have written so far. Only reads."""
+    d = READ / b['id']; C, T, W = load(d / 'creatures.json', {}), load(d / 'things.json', {}), load(d / 'words.json', {})
+    n = len(C.get('words', [])) + sum(bool(c.get('look')) for c in C.get('creatures', [])) + sum(1 for k in T for o in T[k] if o.get('id') and o['id'] not in W)
+    camp = ROOT / 'personal' / 'campaigns' / (b.get('campaign') or '-')
+    if b['kind'] in ('adventures', 'campaign') and camp.exists(): n += sum(f.read_text(encoding='utf8').count('TO WRITE') for f in camp.glob('*.json'))
+    return n
 
 
 def say(*a):
@@ -105,11 +150,16 @@ def ask(t):
 
 
 # ------------------------------------------------------------------ 3. read and draft by script
-def prepare(log=say):
-    import sheet
-    rows = sheet.intake(lambda *a: None)
-    for r, b, I, F in rows: fix_kind(b, log)
-    return [b for b in shelf() if pdf_of(b) and not b.get('done')]
+def prepare(P, log=say):
+    import facts, reader, sheet
+    todo = [b for b in shelf() if pdf_of(b) and not b.get('done') and not P.S['books'].get(b['id'], {}).get('online')]
+    for b in todo:
+        if b['id'] not in P.P: P.book(b, 'copied')
+    for b in todo:
+        at = READ / b['id'] / 'book.json'; pdf = pdf_of(b)
+        if not at.exists() or at.stat().st_mtime < pdf.stat().st_mtime: P.book(b, 'copied', detail='reading the pages'); reader.read(b, pdf, None, log=lambda *a: None); facts.gather(reader.Book(b))
+        if P.P[b['id']]['stage'] in ('copied', 'read', 'waiting'): P.book(b, 'read', detail='drafting'); fix_kind(b, log); shelf.cache_clear(); b = next(x for x in shelf() if x['id'] == b['id']); sheet.draft(b, None); P.book(b, 'drafted', detail=f'{left_now(b)} things left for Claude')
+    sheet.intake(lambda *a: None); return [next(x for x in shelf() if x['id'] == b['id']) for b in todo]
 
 
 # ------------------------------------------------------------------ 4. Claude finishes each book
@@ -149,18 +199,22 @@ def finished(b):
     f = HERE / f'{b["id"]}.status'; return f.read_text(encoding='utf8').strip().split('\n')[-1] if f.exists() else ''
 
 
-def write(b, S, log=say, sleep=time.sleep):
+def write(b, S, log=say, sleep=time.sleep, P=None):
     """One session after the other on this book, until it says BOOK DONE. Waits out usage limits. Gives True when done."""
-    st = S['books'].setdefault(b['id'], {'sessions': 0, 'fails': 0})
+    st = S['books'].setdefault(b['id'], {'sessions': 0, 'fails': 0}); st.setdefault('total', max(1, left_now(b)))
+    show = lambda: P and P.book(b, 'writing', 1 - min(left_now(b), st['total']) / st['total'], f'session {st["sessions"] + 1}, {left_now(b)} of {st["total"]} things left')
     while st['fails'] < TRIES:
         if finished(b) == 'BOOK DONE': return True
         k = st['sessions']; log(f'{b["name"]}: Claude session {k + 1} ({sheet_state(b)} left)'); run_log = HERE / f'{b["id"]}-{k + 1}.txt'
         cmd = claude() + ['-p', prompt(b, k), '--permission-mode', 'auto', '--name', f'Book: {b["name"]} ({k + 1})']
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='utf8', errors='replace'); out = (r.stdout or '') + (r.stderr or ''); save(run_log, out)
+        show(); r = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf8', errors='replace'); got = []
+        import threading; th = threading.Thread(target=lambda: got.append(r.stdout.read()), daemon=True); th.start()
+        while r.poll() is None: th.join(20); show()
+        th.join(); out = ''.join(got); save(run_log, out); show()
         wait = until_reset(out) if r.returncode or len(out) < 2000 else None
         if re.search(r'not logged in|please run /login', out, re.I): raise SystemExit('Claude Code isn’t signed in for this. Run "SET UP ONCE" (or: python tools/books/pipeline.py login), then press SEND IT again.')
         if wait:
-            back = dt.datetime.now() + dt.timedelta(seconds=wait); log(f'usage limit reached: waiting until {back:%H:%M}, then going on'); save(STATE, S); sleep(wait); continue
+            back = dt.datetime.now() + dt.timedelta(seconds=wait); log(f'usage limit reached: waiting until {back:%H:%M}, then going on'); save(STATE, S); P and P.pause(back); sleep(wait); P and P.resume(); continue
         st['sessions'] += 1; save(STATE, S); s = finished(b)
         if s == 'BOOK DONE': return True
         if s == 'MORE NEXT TIME': st['fails'] = 0; continue
@@ -176,14 +230,15 @@ def ship(b, log=say):
     log(f'{b["name"]}: online. {out.splitlines()[-1][:200] if out else ""}'); return True
 
 
-def go(src, write_too=True, log=say, sleep=time.sleep):
-    S = load(STATE, {'books': {}}); S.setdefault('books', {}); awake(); t0 = time.time()
+def go(src, write_too=True, log=say, sleep=time.sleep, show=True):
+    S = load(STATE, {'books': {}}); S.setdefault('books', {}); awake(); t0 = time.time(); P = Progress(S); P.write()
+    if show and os.name == 'nt': os.startfile(HERE / 'progress.html')
     try:
         if src:
             if not Path(src).exists(): raise SystemExit(f'There is no folder {src}. Is the drive plugged in?')
-            log(f'1. Copying new books from {src}'); new = copy_in(src, S, log); log(f'   {len(new)} new'); save(STATE, S)
+            log(f'1. Copying new books from {src}'); P.now = ''; P.wait = 'Copying the new books from the drive…'; P.write(); new = copy_in(src, S, log); P.wait = ''; log(f'   {len(new)} new'); save(STATE, S)
         log('2. Which books they are'); name_books(S, log)
-        log('3. Reading and drafting every book by script (a few minutes per book)'); todo = prepare(log); save(STATE, S)
+        log('3. Reading and drafting every book by script (a few minutes per book)'); todo = prepare(P, log); save(STATE, S)
         todo.sort(key=lambda b: (ORDER.get(b['kind'], 9), b['name']))
         log(f'   {len(todo)} books to finish: ' + ', '.join(b['name'] for b in todo) + f'. The plan: {PDFS / "NEW-BOOKS.md"}')
         if not write_too: return todo
@@ -191,11 +246,14 @@ def go(src, write_too=True, log=say, sleep=time.sleep):
             st = S['books'].setdefault(b['id'], {'sessions': 0, 'fails': 0})
             if st.get('online'): continue
             log(f'4. Book {i + 1} of {len(todo)}: {b["name"]} ({b["kind"]})'); sub(['python', 'tools/work/log.py', 'start', f'Book: {b["name"]}', '--kind', 'campaign' if b['kind'] in ('adventures', 'campaign') else 'book'])
-            ok = write(b, S, log, sleep); sub(['python', 'tools/work/log.py', 'done', '--made', '1' if ok else '0'])
-            if ok and ship(b, log): st['online'] = time.strftime('%Y-%m-%d %H:%M')
+            ok = write(b, S, log, sleep, P); sub(['python', 'tools/work/log.py', 'done', '--made', '1' if ok else '0'])
+            if ok: P.book(b, 'finished', 1, 'checks, backup, sending')
+            if ok and ship(b, log): st['online'] = time.strftime('%Y-%m-%d %H:%M'); P.book(b, 'online')
+            if not st.get('online'): P.book(b, 'held')
+            P.keep()
             save(STATE, S); report(S)
         log(f'All done in {(time.time() - t0) / 3600:.1f} hours. What happened: {REPORT}' + (f'. Questions for you: {QUESTIONS}' if QUESTIONS.exists() else ''))
-    finally: awake(False); save(STATE, S)
+    finally: awake(False); P.keep(); P.now = ''; P.write(); save(STATE, S)
 
 
 def sub(cmd):
@@ -263,6 +321,7 @@ if __name__ == '__main__':
     if not a or a[0] in ('-h', '--help'): print(__doc__)
     elif a[0] == 'go': go(a[a.index('--from') + 1] if '--from' in a else None, '--no-write' not in a)
     elif a[0] == 'status': status()
+    elif a[0] == 'show': os.startfile(HERE / 'progress.html')
     elif a[0] == 'login': login()
     elif a[0] == 'button': button(a[1])
     else: print(__doc__)
