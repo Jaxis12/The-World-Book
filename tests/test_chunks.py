@@ -1,5 +1,5 @@
 """Test of chunked generation (`wb.py generate --chunk N`) and publishing from the review page, against
-the fake ComfyUI in test_generate.py. Nothing is pushed. Every art file it touches is put back afterwards.
+the fake ComfyUI in test_generate.py. Nothing is pushed. It runs in a throwaway copy (sandbox.py), so the real art is never touched.
 """
 import json
 import shutil
@@ -124,4 +124,5 @@ def main():
 
 
 if __name__ == "__main__":
+    tg.sandbox.rerun(__file__)
     main()

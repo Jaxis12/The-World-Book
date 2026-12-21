@@ -3,7 +3,7 @@
 The fake speaks the same HTTP API ComfyUI does (/system_stats, /object_info, /upload/image, /prompt,
 /history, /view). For each job it renders an existing mini as an AI-looking image (big uneven pixels,
 blur, noise, magenta background); every third seed returns an empty canvas to check that bad
-candidates lose. The repo's art folders are restored afterwards.
+candidates lose. It runs in a throwaway copy (sandbox.py), so the real art folders are never touched.
 """
 import io
 import json
@@ -17,6 +17,9 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sandbox                                      # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 WB = REPO / ".claude/skills/world-book/scripts/wb.py"
@@ -171,4 +174,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sandbox.rerun(__file__)
     main()
