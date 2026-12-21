@@ -270,6 +270,8 @@ https://jaxis12.github.io/The-World-Book/
 - `blocks.js` turns text into bubbles and back (`docs/blocks/format.txt`, samples in `docs/blocks/`, listed in `index.json`). Read `BUILDING-BLOCKS.md` before
   you write content: original things go on the site, notes on a published book only in `personal/`. Labels that only the DM may see are in `MINE`; add new
   ones there and to the format. Test: `test_blocks`, which also checks every sample.
+- `folk.js` is the row of people above a bubble's board, with stats (`folkOf`, `statOf`; the DM only gets the stats), and reads labels such as **Stats:**.
+  The DM's tags on bubbles and pins stay with the DM (`viewFor`). `personal/check_people.mjs`, `test_folk.mjs` and `renamed.mjs` look over the ready-made campaigns.
 - `people.js` is the campaign tabs on the NPCs page (`#/npcs/in/<campaign>`, DM only), from the bubbles of kind `person` and the pack `dm-people`.
   `corrections()` in `dm.js` compares a campaign that's set up with the ready-made one. Bubbles carry `src` (their id there, and a mark of the text they
   came with) to know what the DM changed. Players never get `src`.

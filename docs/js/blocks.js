@@ -14,6 +14,8 @@ const PART = { players: 'text', 'players see': 'text', about: 'text', descriptio
 const FACT = { kind: 'kind', type: 'kind', tags: 'tags', 'also called': 'aka', aka: 'aka', when: 'when', colour: 'color', color: 'color' };
 /** Fields only the DM should see. Anything else that isn't known also goes to the DM, unless it stands under Players or Read aloud. */
 const MINE = /^(at a glance|idea|now|features?|people|things to do|secrets?|truth|the truth|ways? in(?: and out)?|if .+|when they .+|ratings?|who|who rules|law|on arrival|problems?|rumou?rs?|factions?|calendar|highest price|look|wants?|needs?|fears?|knows|hooks?|how to play|voice|trades?|stats|goals?|means|next move|face|base|trust|keeper|guard|errand|buys|house rule|giver(?: and reward)?|rewards?|strong start|stakes|twists?|clues?|obstacles?|endings?|short on time|origin|timeline|clock|checks?|traps?|treasure|rooms?|dangers?|prep|leads to|easier|harder)$/i;
+/** Other things on a board: "Pin: monster | Owlbear | what you wrote under it". */
+const PIN = { monster: 'creature', npc: 'creature', creature: 'creature', spell: 'spell', character: 'sheet', music: 'music', link: 'link', picture: 'picture', bubble: 'bubble' }, PIN_AS = { creature: 'monster', spell: 'spell', sheet: 'character', music: 'music', link: 'link', picture: 'picture', bubble: 'bubble' }, br = t => String(t || '').replace(/\|/g, '/').trim().replace(/\n/g, ' // ');
 const HEAD = /^(#{1,6})\s+(.*?)\s*#*$/, LINE = /^([A-Za-z][A-Za-z’' /-]{0,38}?):(?:\s+(.*)|)$/, BULLET = /^\s*[-*•]\s+(.*)$/;
 const GP = { cp: 0.01, sp: 0.1, ep: 0.5, gp: 1, pp: 10 }, price = t => { const m = /([\d.,]+)\s*(cp|sp|ep|gp|pp)?/i.exec(t || ''); return m ? Math.round(Number(m[1].replace(/,/g, '')) * GP[(m[2] || 'gp').toLowerCase()] * 100) / 100 || 0 : 0; };
 const box = t => { const m = /(\d+)\s*,\s*(\d+)(?:\s+(\d+)\s*[x×]\s*(\d+))?/.exec(t); return m && { x: Number(m[1]), y: Number(m[2]), w: Number(m[3]) || 1, h: Number(m[4]) || 1 }; };
@@ -42,12 +44,18 @@ export function parse(text) {
     if (l && (key === 'items' || key === 'item')) { mode = 'items'; continue; } if (l && key === 'shop') { mode = 'shop'; b.shop = { name: rest, note: '', open: false, stock: [] }; continue; } if (l && (key === 'ties' || key === 'strings')) { mode = 'ties'; continue; }
     if (l && key === 'checklist') { mode = 'list'; at = { up: b.id, t: 'list', title: rest || 'Checklist', items: [] }; out.pins.push(at); continue; }
     if (l && key === 'map') { const [title, size = '', scale = '5 feet', look = 'dungeon'] = rest.split('|').map(t => t.trim()), z = /(\d+)\s*[x×]\s*(\d+)/.exec(size); mode = 'map'; at = { up: b.id, title: title || b.name, w: Number(z?.[1]) || 30, h: Number(z?.[2]) || 20, scale, look: Object.hasOwn(LOOKS, look.toLowerCase()) ? look.toLowerCase() : 'dungeon', areas: [], paths: [], things: [], note: '' }; out.maps.push(at); continue; }
-    if (l && key === 'note') { if ((mode === 'fight' || mode === 'map') && at) { at.note += (at.note ? '\n' : '') + rest; continue; } if (mode === 'shop') { b.shop.note += (b.shop.note ? '\n' : '') + rest; continue; } mode = 'note'; at = { up: b.id, t: 'note', title: rest, text: '' }; out.pins.push(at); continue; }
+    if (l && key === 'pin') {
+      const [kind = '', a = '', c = '', e = '', g = ''] = rest.split('|').map(t => t.trim()), t = PIN[kind.toLowerCase()], text = x => x.replace(/ ?\/\/ ?/g, '\n'); if (!t || !a) { out.notes.push(`${b.name}: “${rest}” isn’t something that can be pinned.`); continue; }
+      const z = t === 'picture' && /^(\d+)\s*[x×]\s*(\d+)$/.exec(e), d = { creature: { find: a, text: text(c) }, spell: { ref: a, text: text(c) }, sheet: { char: a, title: c, text: text(e) }, bubble: { find: a, text: text(c) }, music: { title: a, url: c, text: text(e) }, link: { title: a, url: c, text: text(e) }, picture: { title: a, pic: c, pw: Number(z?.[1]) || 4, ph: Number(z?.[2]) || 3, text: text(g), marks: [] } }[t];
+      mode = 'pin'; at = { up: b.id, t, ...d }; out.pins.push(at); continue;
+    }
+    if (l && key === 'note') { if (mode === 'pin' && at.t === 'picture') { at.dm = (at.dm ? `${at.dm}\n` : '') + rest; continue; } if ((mode === 'fight' || mode === 'map') && at) { at.note += (at.note ? '\n' : '') + rest; continue; } if (mode === 'shop') { b.shop.note += (b.shop.note ? '\n' : '') + rest; continue; } mode = 'note'; at = { up: b.id, t: 'note', title: rest, text: '' }; out.pins.push(at); continue; }
     if (l && (MINE.test(key) || (!mode || !['text', 'read', 'secret', 'note'].includes(mode)))) { mode = 'secret'; at = null; add('secret', `**${l[1].trim()}:**${rest ? ` ${rest}` : ''}`); continue; }
     if (li !== undefined && mode === 'fight') { at.foes.push(foeOf(li)); continue; }
     if (li !== undefined && mode === 'items') { const [name, how = '', d = ''] = li.split('|').map(t => t.trim()), m = /^(.*?)\s*\(([^()]*)\)$/.exec(name); if (name) out.items.push({ name: (m?.[1] || name).slice(0, 120), kind: '', rarity: m?.[2] || '', d, how, where: [b.id] }); continue; }
     if (li !== undefined && mode === 'shop') { const [name, gp = '', left = ''] = li.split('|').map(t => t.trim()); if (name) b.shop.stock.push({ name: name.slice(0, 120), kind: '', rarity: '', gp: price(gp), n: Number(/\d+/.exec(left)?.[0]) || 0 }); continue; }
     if (li !== undefined && mode === 'ties') { const m = /^(.*?)\s*(?:>|→|->)\s*(.+)$/.exec(li), c = /^(.+?):\s*(.*)$/.exec(li); if (m || c) out.strings.push({ a: b.id, to: (m ? m[2] : c[1]).replace(/^\[\[|\]\]$/g, '').trim(), label: (m ? m[1] : c[2]).replace(/-$/, '').trim().slice(0, 60) }); else out.strings.push({ a: b.id, to: li.replace(/^\[\[|\]\]$/g, '').trim(), label: '' }); continue; }
+    if (li !== undefined && mode === 'pin' && at.marks) { const [where, name = '', to = '', hid = ''] = li.split('|').map(t => t.trim()), m = /^([\d.]+)%\s*,\s*([\d.]+)%$/.exec(where); if (m) at.marks.push({ x: m[1] / 100, y: m[2] / 100, label: name, find: to, hid: /hidden/i.test(hid) }); continue; }
     if (li !== undefined && mode === 'list') { at.items.push(li.replace(/^\[[ x]?\]\s*/i, '').slice(0, 300)); continue; }
     if (li !== undefined && mode === 'map') {
       const way = /^(\w{1,6})\s*(?:>|→|->)\s*(\w{1,6})(?:\s+([a-z]+))?$/i.exec(li), [first, place, more = ''] = li.split('|').map(t => t.trim()), area = place && /^(\w{1,6})\s+(.*)$/.exec(first), z = box(place || first);
@@ -59,7 +67,7 @@ export function parse(text) {
     add(mode, line);
   }
   for (const x of out.bubbles) { for (const k of ['text', 'read', 'secret']) x[k] = trim(x[k]).replace(/\n{3,}/g, '\n\n'); if (x.loose && x.up === '' && out.bubbles.length === 1 && x.fights.length === 0 && /\bquest\b/i.test(x.name)) x.type = 'quest'; delete x.loose; }
-  for (const p of out.pins) if (p.t === 'note') p.text = trim(p.text); out.pins = out.pins.filter(p => p.text || p.items?.length);
+  for (const p of out.pins) if (p.t === 'note') p.text = trim(p.text); out.pins = out.pins.filter(p => PIN_AS[p.t] || p.text || p.items?.length);
   // nothing may get lost when it's saved
   for (const x of out.bubbles) { const d = tidy('b', x); for (const [k, what] of [['text', 'the text for players'], ['read', 'the read-aloud text'], ['secret', 'the text for the DM']]) if ((d[k] || '').length < x[k].length) out.notes.push(`${x.name}: ${what} is too long, so the end is cut off.`); }
   return out;
@@ -76,7 +84,13 @@ export function fit(P, DB, known = new Map()) {
   const bubbles = P.bubbles.map(b => ({ ...b, fights: b.fights.map(f => ({ ...f, foes: f.foes.map(({ as, ...x }) => { const c = creature(DB, as || x.name), same = c && !as; if (!c && !x.hp) lost.add(x.name); return { ref: c?.slug || '', name: same ? '' : x.name, n: x.n, hp: x.hp, ac: x.ac, cr: x.cr }; }) })) }));
   if (lost.size) notes.push(`Not in the book, so without Hit Points: ${[...lost].join(', ')}. You can change them in the fight afterwards.`);
   const strings = [], out = []; for (const s of P.strings) { const to = at.get(plain(s.to)); if (to) { if (to !== s.a) strings.push({ a: s.a, b: to, label: s.label }); } else if (known.has(plain(s.to))) out.push({ a: s.a, b: known.get(plain(s.to)), label: s.label }); else notes.push(`${P.bubbles.find(b => b.id === s.a).name} is tied to “${s.to}”, which isn’t here. That string is left out.`); }
-  return { ...P, bubbles, strings, out, notes, gaps: [] };
+  const find = n => (at.has(plain(n)) ? { to: at.get(plain(n)) } : known.has(plain(n)) ? { out: known.get(plain(n)) } : null), pins = [];
+  for (const { find: n, marks, ...p } of P.pins) {
+    const by = P.bubbles.find(b => b.id === p.up).name; if (p.t === 'creature') { const c = creature(DB, n); if (c) pins.push({ ...p, ref: c.slug }); else notes.push(`${n}, pinned on ${by}, isn’t in the book. That pin is left out.`); continue; }
+    if (p.t === 'bubble') { const o = find(n); if (o) pins.push({ ...p, ...o }); else notes.push(`${n}, pinned on ${by}, isn’t here. That pin is left out.`); continue; }
+    pins.push(marks ? { ...p, marks: marks.map(({ find: t, ...m }) => ({ ...m, ...(t ? find(t) : {}) })) } : p);
+  }
+  return { ...P, bubbles, strings, out, pins, notes, gaps: [] };
 }
 /** Things that are in the item library get their kind, rarity and price from it. L: the library. */
 export function stocked(F, L) {
@@ -91,7 +105,7 @@ export function build(F, camp, up, sibs = []) {
 // ---------------------------------------------------------------- the other way round
 const coin = gp => (gp >= 1 || !gp ? `${gp} gp` : gp >= 0.1 ? `${Math.round(gp * 10)} sp` : `${Math.round(gp * 100)} cp`), inline = t => String(t || '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '/');
 /** Lines that would be read as something else get a mark that hides nothing: headings become bold. */
-const safe = t => String(t || '').split('\n').map(l => l.replace(/^#{1,6}\s+(.*)$/, '**$1**').replace(LINE, (m, k, r) => (FACT[k.toLowerCase()] || PART[k.toLowerCase()] || MINE.test(k) || /^(fight|items?|shop|ties|strings|checklist|map|note)$/i.test(k) ? `**${k}:**${r ? ` ${r}` : ''}` : m))).join('\n');
+const safe = t => String(t || '').split('\n').map(l => l.replace(/^#{1,6}\s+(.*)$/, '**$1**').replace(LINE, (m, k, r) => (FACT[k.toLowerCase()] || PART[k.toLowerCase()] || MINE.test(k) || /^(fight|items?|shop|ties|strings|checklist|map|note|pin)$/i.test(k) ? `**${k}:**${r ? ` ${r}` : ''}` : m))).join('\n');
 /** A bubble, and what's inside it, as text. For a player only what they can see comes along, because that's all they have. */
 export function write(S, id) {
   const out = [], in_ = new Set([id, ...S.below(id).map(b => b.id)]), name = x => S.by.get(x)?.d.name;
@@ -104,6 +118,10 @@ export function write(S, id) {
     const ties = S.strings.filter(t => t.d.a === b.id && name(t.d.b)); if (ties.length) out.push('Ties:', ...ties.map(t => `- ${t.d.label ? `${t.d.label} ` : ''}> ${name(t.d.b)}`), '');
     for (const p of S.pins.get(b.id) || []) {
       if (p.d.t === 'list') out.push(`Checklist: ${p.d.title}`, ...p.d.items.map(i => `- ${i.t}`), ''); if (p.d.t === 'note' && p.d.text) out.push(`Note: ${p.d.title}`, safe(p.d.text), '');
+      const as = !p.d.plan && PIN_AS[p.d.t]; if (as) {
+        const d = p.d, c = S.DB.bySlug[d.ref], row = { creature: c && [c.name, br(d.text)], spell: [d.ref, br(d.text)], sheet: [d.char, br(d.title), br(d.text)], bubble: name(d.to) && [br(name(d.to)), br(d.text)], music: [br(d.title) || 'Music', d.url, br(d.text)], link: [br(d.title) || 'Link', d.url, br(d.text)], picture: d.pic && [br(d.title) || 'Picture', d.pic, `${d.pw} x ${d.ph}`, br(d.text)] }[d.t];
+        if (row) { while (!row.at(-1)) row.pop(); out.push(`Pin: ${as} | ${row.join(' | ')}`, ...(d.marks || []).map(m => `- ${+(m.x * 100).toFixed(2)}%,${+(m.y * 100).toFixed(2)}% | ${br(m.label)} | ${m.to && name(m.to) ? br(name(m.to)) : ''}${m.hid ? ' | hidden' : ''}`), ...(d.dm ? [`Note: ${inline(d.dm)}`] : []), ''); }
+      }
       if (p.d.plan) { const m = p.d.plan; out.push(`Map: ${inline(p.d.title)} | ${m.w} x ${m.h} | ${m.scale} | ${m.look}`, ...m.areas.map(a => `- ${a.n} ${inline(a.name)} | ${a.x},${a.y} ${a.w}x${a.h}${a.shape === 'rect' ? '' : ` ${a.shape}`}`), ...m.paths.map(w => `- ${w.a} > ${w.b} ${w.kind}`), ...m.things.map(t => `- ${t.kind} ${t.x},${t.y} ${t.w}x${t.h}`), ...(p.d.dm ? [`Note: ${inline(p.d.dm)}`] : []), ''); }
     }
     for (const k of S.kids.get(b.id) || []) if (in_.has(k.id)) one(k, level + 1);

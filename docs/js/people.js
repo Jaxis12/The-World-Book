@@ -13,20 +13,16 @@ import { linkIndex, linkUp } from './textlinks.js';
 import { dmPack, corrections } from './dm.js';
 import { isDM } from './players.js';
 import { planUrl } from './planmap.js';
-import { creature } from './blocks.js';
+import { label, cut, statOf } from './folk.js';
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`, plain = t => String(t || '').toLowerCase().replace(/[’']/g, '');
-/** What stands after a bold label like **Wants:** in the DM's text, up to the next label. */
-const label = (t, k) => { const s = (String(t || '').match(new RegExp(`\\*\\*${k}:?\\*\\*:?[ \\t]*(.*?)(?=\\s*\\*\\*[^*]{2,40}:\\*\\*|\\n|$)`, 'i'))?.[1] || '').replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/\*/g, '').trim(); return s && s[0].toUpperCase() + s.slice(1); };
-const cut = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t);
-
 /** Every campaign with characters: the DM's own first, then the ready-made ones that aren't set up. Null for anybody but the DM. */
 async function casts(site) {
   if (!isDM()) return null; await book.ready(); if (book.seq < 0 && cloud.available()) await Promise.race([book.fresh(0), new Promise(r => setTimeout(r, 6000))]); const S = storyOf(site), out = []; let made = []; if (cloud.on()) { const get = cloud.fresh(60000); if (!cloud.mine().some(p => p.id === 'dm-people')) await Promise.race([get, new Promise(r => setTimeout(r, 5000))]); }
   try { made = (await dmPack('dm-people'))?.campaigns || []; } catch { /* offline: only their own */ }
   for (const c of S.camps) {
     const all = [...S.where].filter(([, w]) => w === c.id).map(([k]) => S.all.get(k)).filter(x => x?.kind === 'b'), path = b => { const p = []; for (let u = S.all.get(b.up); u?.kind === 'b' && p.length < 20; u = S.all.get(u.up)) p.unshift(u.d.name); return p; }, from = made.find(m => m.slug === c.from), known = new Map(from?.people.map(p => [plain(p.n), p]) || []);
-    const people = all.filter(b => b.d.type === 'person').map(b => ({ id: b.id, href: `#/story/b/${b.id}`, n: b.d.name, aka: b.d.aka, at: path(b), l: cut(label(b.d.secret, 'Who') || b.d.text.split('\n')[0], 220), w: cut(label(b.d.secret, 'Wants'), 160), ref: known.get(plain(b.d.name))?.ref || creature(site.DB, b.d.name)?.slug || creature(site.DB, label(b.d.secret, 'Stats').replace(/[.,;(].*$/, ''))?.slug || '', color: colorOf(b.d), see: b.see !== 'none' })), here = new Set(people.map(p => plain(p.n)));
+    const people = all.filter(b => b.d.type === 'person').map(b => ({ id: b.id, href: `#/story/b/${b.id}`, n: b.d.name, aka: b.d.aka, at: path(b), l: cut(label(b.d.secret, 'Who') || b.d.text.split('\n')[0], 220), w: cut(label(b.d.secret, 'Wants'), 160), ref: known.get(plain(b.d.name))?.ref || statOf(S, b), color: colorOf(b.d), see: b.see !== 'none' })), here = new Set(people.map(p => plain(p.n)));
     if (all.length || c.id) out.push({ key: c.id || 'first', name: c.name || 'The first campaign', own: c, people, from, lacks: from ? from.people.filter(p => !here.has(plain(p.n))).length : 0 });
   }
   for (const m of made) if (!out.some(c => c.from === m)) out.push({ key: m.slug, name: m.name, levels: m.levels, ready: true, people: m.people.map(p => ({ ...p, href: `#/npcs/in/${m.slug}/${p.id}`, color: colorOf({ type: 'person', color: p.c }) })) }); return { S, list: out };

@@ -105,6 +105,7 @@ export function spot(sibs, inside = true, want = 0) {
  *  - A bubble in one they can't see moves out to the nearest one they can, and nothing says it did.
  *  - What's pinned in a hidden bubble stays hidden. Their own pins move out instead, so nobody loses their notes.
  *  - A string needs both its ends. A marker on a map and a card for a bubble need that bubble.
+ *  - The DM's tags stay with the DM: “villain” or “weretiger” on a friendly face would give it away.
  *  - The owner's private notes, the words to read out, fights, items to find, colour names, bookmarks and settings go to nobody else.
  *  - What a character has left goes to its player and the DM. A running fight shows players who's there and how they look, never a number.
  *  - Something sent unidentified only says what it looks like, until the DM says what it is.
@@ -129,7 +130,7 @@ export function viewFor(items, who, { lite = false } = {}) {
   const give = (it, up, d) => { const mine = it.owner === who; out.push({ id: it.id, owner: it.owner, kind: it.kind, up, ...(mine || who === 0 ? { see: it.see } : {}), rev: it.rev, changed: it.changed, d }); return out[out.length - 1]; };
   const shown = new Set(bubble.keys()), whole = (it, up) => lite && it.owner === who && up === it.up;      // lite: your own things that need no change are named, and the Worker sends them as they were saved
   for (const it of bubble.values()) {
-    const up = loose.has(it.id) ? lost : home(it.up), d = whole(it, up) ? null : tidy('b', it.d); if (it.owner !== who) { for (const k of PRIVATE) delete d[k]; if (d.shop) { if (d.shop.open) d.shop = { name: d.shop.name, open: true, stock: d.shop.stock.filter(x => !x.hid).map(({ d: text, ...x }) => x) }; else delete d.shop; } }
+    const up = loose.has(it.id) ? lost : home(it.up), d = whole(it, up) ? null : tidy('b', it.d); if (it.owner !== who) { for (const k of PRIVATE) delete d[k]; if (it.owner === 0) d.tags = []; if (d.shop) { if (d.shop.open) d.shop = { name: d.shop.name, open: true, stock: d.shop.stock.filter(x => !x.hid).map(({ d: text, ...x }) => x) }; else delete d.shop; } }
     const got = give(it, up, d); if (up !== it.up) moved.push(got);
   }
   const kids = {}, went = new Set(moved); if (moved.length) for (const b of out) if (!went.has(b)) (kids[b.up] ||= []).push(b.d || by.get(b.id).d);
@@ -141,7 +142,7 @@ export function viewFor(items, who, { lite = false } = {}) {
     const d = tidy('p', it.d);
     if (d.t === 'bubble' && !bubble.has(d.to) && !mine) continue;
     if (d.marks) d.marks = d.marks.filter(m => mine || (!m.hid && (!m.to || bubble.has(m.to)))).map(m => (mine ? m : { x: m.x, y: m.y, to: m.to, label: m.label }));
-    if (!mine) { delete d.dm; if (d.plan) d.plan = openPlan(d.plan, bubble); }
+    if (!mine) { delete d.dm; if (it.owner === 0) d.tags = []; if (d.plan) d.plan = openPlan(d.plan, bubble); }
     give(it, up, d); shown.add(it.id);
   }
   for (const it of by.values()) {

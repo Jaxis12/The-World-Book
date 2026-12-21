@@ -7,7 +7,7 @@ const { viewFor, merge, spot, tidy, tidySee, webLink, COLORS } = await import('.
 let fail = 0;
 const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };
 const item = (kind, id, owner, up, see, d = {}) => ({ id, owner, kind, up, see, rev: 1, changed: 1, d: tidy(kind, d) });
-const b = (id, up, see, d) => item('b', id, 0, up, see, { name: id, secret: 'SECRET', x: 0, y: 0, r: 0.2, ...d }), p = (id, up, see, d) => item('p', id, 0, up, see, { t: 'note', text: id, ...d });
+const b = (id, up, see, d) => item('b', id, 0, up, see, { name: id, secret: 'SECRET', tags: ['SECRET'], x: 0, y: 0, r: 0.2, ...d }), p = (id, up, see, d) => item('p', id, 0, up, see, { t: 'note', text: id, tags: ['SECRET'], ...d });
 
 // ---- who sees what
 const all = [b('town', '', 'all'), b('inn', 'town', 'all'), b('cellar', 'inn', 'none'), b('key', 'cellar', [7]), b('peak', '', 'none'), b('home', 'peak', [7, 8]), b('dragon', 'peak', 'none'),

@@ -8,6 +8,7 @@ import { startFight, trackerView, runningIn } from './tracker.js';
 import { fightsBox, fightsReady, editFight, over, showStats } from './fights.js';
 import { itemsBox, itemsClick } from './shops.js';
 import { pasteBlock, copyBlock } from './blocks.js';
+import { folkRow } from './folk.js';
 
 export const WIDE = { note: 220, list: 240, picture: 340, sheet: 260, creature: 250, spell: 240, music: 260, link: 250, bubble: 220 };
 const ICON = { note: 'edit', list: 'list', picture: 'map', sheet: 'copy', creature: 'eye', spell: 'mark', music: 'play', link: 'out', bubble: 'pin' };
@@ -22,7 +23,7 @@ export function boardView(S, host, id) {
   let sel = '', tie = null, editing = '', col = S.col ?? innerWidth < 760, dead = false, late = false, moved = null;
   host.innerHTML = `<nav class="st-crumbs" aria-label="Where you are"></nav><div class="bd-head"></div>
     <div class="bd${fighting ? ' fighting' : ''}"><div class="bd-main">${fighting ? '<div class="bd-fight"></div>' : ''}<div class="bd-wall">
-      <div class="bd-bar">${edit ? `<button type="button" data-do="note" class="main">${icon('plus')} Sticky note</button><button type="button" data-do="add" aria-haspopup="menu">${icon('pin')} Pin something else</button><button type="button" data-do="tie" aria-pressed="false">${icon('string')} Tie a string</button>` : ''}<button type="button" data-do="tidy" aria-haspopup="menu">${icon('tidy')} Sort</button><button type="button" data-do="col">${icon('list')} <span></span></button></div>
+      <div class="bd-bar">${edit ? `<button type="button" data-do="note" class="main">${icon('plus')} Sticky note</button><button type="button" data-do="add" aria-haspopup="menu">${icon('pin')} Pin something else</button><button type="button" data-do="tie" aria-pressed="false">${icon('string')} Tie a string</button>` : ''}<button type="button" data-do="tidy" aria-haspopup="menu">${icon('tidy')} Sort</button><button type="button" data-do="col">${icon('list')} <span></span></button></div><div class="bd-folk" hidden></div>
       <div class="cork" tabindex="-1" role="region" aria-label="Cork board"><div class="plane"><svg class="yarn"></svg><div class="pins"></div></div><p class="st-tip" hidden></p><div class="cork-empty" hidden></div>
         <div class="st-zoom">${btn('in', 'plus', 'Zoom in')}${btn('out', 'minus', 'Zoom out')}${btn('fit', 'fit', 'See everything')}</div></div></div></div>
       <div class="bd-right">${fighting ? '<aside class="tr-side card" aria-label="The one you chose"></aside>' : ''}<aside class="bd-side" aria-label="About this bubble"></aside></div></div><input type="file" accept="image/*" multiple hidden>`;
@@ -41,6 +42,9 @@ export function boardView(S, host, id) {
       <div class="bd-do">${edit && S.can(b) ? `<button type="button" class="btn small see${b.see === 'none' ? ' shut' : ''}" data-do="see" title="Who can see it">${icon(b.see === 'none' ? 'shut' : 'eye')} ${esc(S.who(b))}</button><button type="button" class="btn small" data-do="details">${icon('edit')} Details</button>${S.dm ? `<button type="button" class="btn small" data-do="copy" title="This bubble and what’s inside it as text, to paste into another campaign or send to someone">${icon('copy')} Copy as a block</button>` : ''}` : ''}<a class="btn small" href="${S.href('', id)}">${icon('map')} Show on the map</a>${S.ribbon('bubble', id, b.d.name)}</div>`;
     pictures($('.bd-head'));
   }
+
+  // ---- the people in it, with their stats. In a fight the tracker shows them
+  function people() { const el = $('.bd-folk'), at = el.scrollLeft, t = id && !fighting ? folkRow(S, id, colorOf) : ''; el.innerHTML = t; el.hidden = !t; el.scrollLeft = at; }
 
   // ---- the page beside the board
   function aside() {
@@ -89,7 +93,7 @@ export function boardView(S, host, id) {
     for (const r of pinsEl.querySelectorAll('.rich[data-t]')) S.rich(r, pin(r.dataset.t).d.text, id); for (const r of pinsEl.querySelectorAll('[data-dm]')) S.rich(r, pin(r.dataset.dm).d.dm, id);
     for (const s of pinsEl.querySelectorAll('[data-item]')) { s.textContent = pin(s.closest('[data-p]').dataset.p).d.items[s.dataset.item].t; S.linked(s, id); }
     pictures(pinsEl); if (was) el(was)?.focus({ preventScroll: true });
-    const e = $('.cork-empty'); e.hidden = list.length > 0; e.innerHTML = edit ? `<p><b>${root ? 'The front board' : esc(get()?.d.name || 'This board')} is empty.</b></p><p>${col ? 'Add a sticky note, a picture, a character sheet or a song with the buttons above.' : 'Double-click anywhere for a sticky note. You can also drop in a picture or a town map, or paste a link to a song.'}</p>` : '<p>Nothing is pinned here yet.</p>';
+    const e = $('.cork-empty'); e.hidden = list.length > 0; e.innerHTML = edit ? `<p><b>${root ? 'The front board is empty' : `Nothing is pinned to ${esc(get()?.d.name || 'this board')} yet`}.</b></p><p>${col ? 'Add a sticky note, a picture, a character sheet or a song with the buttons above.' : 'Double-click anywhere for a sticky note. You can also drop in a picture or a town map, or paste a link to a song.'}</p>` : '<p>Nothing is pinned here yet.</p>';
     const b = get(), shut = edit && S.dm && b && S.hiddenBy(b); $('.bd-note')?.remove();
     if (shut && list.some(p => p.owner === S.me && p.see !== 'none')) $('.bd-wall').insertAdjacentHTML('afterbegin', `<p class="bd-note">${icon('shut')} <span>Players can’t see what’s pinned here until you show them ${esc(shut.d.name)}.</span> <button type="button" class="linklike" data-share="${shut.id}">Show it to everyone</button></p>`);
     strings();
@@ -247,9 +251,9 @@ export function boardView(S, host, id) {
   side.addEventListener('change', e => { const d = e.target.dataset; if (d.over) over(S, id, Number(d.over), e.target.checked); if (d.got) { const loot = structuredClone(get().d.loot); loot[d.got].got = e.target.checked; S.put({ id, d: { loot } }); } });
   function layout() { cork.classList.toggle('col', col); $('[data-do=col] span').textContent = col ? 'Show as a board' : 'Show as a column'; draw(); if (!col && !cam.k) fit(); apply(); strings(); }
   /** Something changed, here or from another person. While someone is typing, wait. */
-  function refresh() { if (dead) return; fight?.refresh(); if (editing) { late = true; return; } head(); aside(); draw(); }
+  function refresh() { if (dead) return; fight?.refresh(); if (editing) { late = true; return; } head(); people(); aside(); draw(); }
   const ro = new ResizeObserver(() => { if (!col && cam.k) strings(); }); ro.observe(pinsEl);
   const fight = fighting ? trackerView(S, $('.bd-fight'), $('.tr-side')) : null;
-  head(); aside(); layout(); if (fight && innerWidth >= 1000) requestAnimationFrame(() => $('.bd').scrollIntoView({ block: 'start' })); if (S.jump) { sel = S.jump; S.jump = ''; el(sel)?.classList.add('on'); centre(sel); }
+  head(); people(); aside(); layout(); if (fight && innerWidth >= 1000) requestAnimationFrame(() => $('.bd').scrollIntoView({ block: 'start' })); if (S.jump) { sel = S.jump; S.jump = ''; el(sel)?.classList.add('on'); centre(sel); }
   return { refresh, busy: () => cork.classList.contains('dragging'), end() { dead = true; fight?.end(); ro.disconnect(); document.removeEventListener('paste', paste); document.removeEventListener('keydown', key); } };
 }

@@ -19,7 +19,7 @@ Anything without a label belongs to the DM. So does every label from part 2, whe
 
 These become real things on the page:
 
-Tags: inn, level 3               Also called: the Kettle          Colour: red, green, purple, ...          When: day 3
+Tags: inn, level 3 (yours only)  Also called: the Kettle          Colour: red, green, purple, ...          When: day 3
 
 Fight: Name of the fight
 - 3 x Wolf
@@ -41,6 +41,9 @@ Checklist: What to prepare
 
 Note: Title of a note on the bubble's board
 The text of the note.
+
+Pin: monster | Owlbear | what you want written under it     (something else on the bubble's board, one line each; // starts a new line in the text)
+Pin: link | Title | https://...                              (also: music | Title | https://...  and  bubble | Name of another bubble)
 
 Map: Title | 24 x 16 | 5 feet | building          (width x height in squares, what one square is; dungeon, building, cave, town or wild)
 - 1 Taproom | 1,1 8x6                              (number, name | left,top width x height; add round, cave or point if it isn't square)

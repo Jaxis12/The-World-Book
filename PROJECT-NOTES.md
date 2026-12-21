@@ -198,6 +198,9 @@ code and every mini follows.
   stay behind the DM's sign-in and are never committed, because rewording alone doesn't make somebody else's story ours.
 - **Campaign tabs on the NPCs page** (2026-12-20): the DM sees a tab for each of their campaigns and each ready-made one, with every character, what they
   want, where they are, their stat block, and a link to their bubble. Players and visitors don't see the tabs or hear about them.
+- **People on the board** (2026-12-20): the owner wanted a shop's keeper on the shop's own board. Each board shows who's there with AC, HP, CR and a
+  stat block to open, and who else its notes name. Players only get the names of those they've been shown. Tags on the DM's things are for the DM
+  only, because "villain" or "weretiger" would give it away. A copied block takes everything along: bubbles at every level and everything pinned.
 - **Checked campaigns** (2026-12-20): every ready-made campaign was checked against several public sources, and its characters completed. A campaign that was
   set up earlier offers the corrections itself (Campaigns page, or its NPC tab). What the DM changed stays as it is.
 - Not built, on the possible expansion list in `GAME-PLAN.md`: a session page, and tapping a mini's NFC tag in a fight. Links are stable, so
