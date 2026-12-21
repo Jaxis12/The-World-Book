@@ -10,7 +10,8 @@
   lists                              the checklist of every book, written new
   compare <campaign> [--pages]       our campaign beside its book: only the differences. --pages also writes page numbers into the bubbles
   briefs <campaign>                  a short sheet per chapter with all that's needed to correct or write it
-  campaign <slug> <book> [--name "..."] [--levels 1-10]          a new campaign from a read book, prepared
+  contents <book>                    everything in it on one sheet: places with who and what is there, people, creatures, items
+  campaign <slug> <book> [--name "..."] [--levels 1-10]          a new campaign from a read book, laid out: only the words are left
   template <book> <from>-<to> --name "..." [--group dungeon] [--levels "3 to 5"]     a new template from some of its pages
   template-done <slug>               checks a finished template and puts it with the others
   ship [campaign ...] [--online]     check, build and test; --online also backs up and sends only what changed
@@ -29,7 +30,7 @@ def main(argv):
         elif x.startswith('--'): opt[x[2:]] = next(it, '')
         else: a.append(x)
     cmd = argv[0]; span = lambda t: tuple(map(int, re.findall(r'\d+', t)[:2]))
-    if cmd in ('page', 'find', 'picture', 'correct', 'facts', 'read', 'template'):
+    if cmd in ('page', 'find', 'picture', 'correct', 'facts', 'read', 'template', 'contents'):
         if not a: raise SystemExit(__doc__)
         b = book(a[0])
     if cmd == 'shelf':
@@ -45,6 +46,11 @@ def main(argv):
     elif cmd == 'facts':
         import facts, reader
         facts.gather(reader.Book(b)); print((READ / b['id'] / 'facts.md').read_text(encoding='utf8').split('\n')[2])
+    elif cmd == 'contents':
+        import layout, reader
+        bk = reader.Book(b); F = load(bk.dir / 'facts.json')
+        if 'places' not in F: import facts; F = facts.gather(bk)
+        f, n = layout.contents(bk, F); print(f); [print(f'{v:5}  {k}') for k, v in n.items()]
     elif cmd == 'page':
         import reader
         bk = reader.Book(b); p = bk.printed(a[1]) if a[1].isdigit() else next((x for x in bk.pages if x['name'] == a[1]), None); print(bk.page_text(p) if p else 'no such page')

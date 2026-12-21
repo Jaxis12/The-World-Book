@@ -61,6 +61,7 @@ try:
                 for k in ('text', 'read', 'secret'): x[k] = f'Our own few words about {x["name"]}.' if make.TODO in x[k] else x[k]
                 for q in x['fights']: q['note'] = 'They wake up.'
                 change(x)
+            for q in j['pins']: q['text'] = 'Our own words.' if q.get('text') == make.TODO else q.get('text', '')
             common.save(g, j)
     fill(); m = json.loads((d / 'monsters.json').read_text(encoding='utf8')); m['monsters'][0]['note'] = ''; common.save(d / 'monsters.json', m)
     it = json.loads((d / 'items.json').read_text(encoding='utf8')); [i.update(kind='wondrous item', d='Known.') for i in it['items']]; common.save(d / 'items.json', it); meta = json.loads((d / 'meta.json').read_text(encoding='utf8')); meta['blurb'] = 'A light went out.'; common.save(d / 'meta.json', meta)

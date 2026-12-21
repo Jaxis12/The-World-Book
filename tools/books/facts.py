@@ -124,20 +124,20 @@ def meets(bk, chs, found=()):
         if not bold and (bold_book or n is None or (n == 1 and name in COMMON) or (n > 1 and not plural)): continue
         p = bk.page_at(m.start())['printed']
         if p is None or p < lo: continue
-        k = (p, name); o = out.setdefault(k, {'page': p, 'name': name, 'n': None, 'bold': bold}); o['n'] = max(o['n'] or 0, n or 0) or None; o['bold'] |= bold
+        k = (p, name); o = out.setdefault(k, {'page': p, 'name': name, 'n': None, 'bold': bold, 'hits': []}); o['hits'].append([m.start(), n]); o['n'] = max(o['n'] or 0, n or 0) or None; o['bold'] |= bold
     return list(out.values())
 
 
-def checks(bk): return [{'dc': int(m[1]), 'what': re.sub(r'\s+', ' ', m[2] or '').strip(), 'page': bk.page_at(m.start())['printed']} for m in re.finditer(r'\bDC (\d{1,2})\s+((?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)(?:\s*\([^)]{3,30}\))?(?: saving throw| check)?)?', bk.text)]
+def checks(bk): return [{'dc': int(m[1]), 'what': re.sub(r'\s+', ' ', m[2] or '').strip(), 'page': bk.page_at(m.start())['printed'], 'at': m.start()} for m in re.finditer(r'\bDC (\d{1,2})\s+((?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)(?:\s*\([^)]{3,30}\))?(?: saving throw| check)?)?', bk.text)]
 
 
 def things(bk):
     """Magic items the text names (those we know), and money."""
     T = bk.text.replace('’', "'"); P = {k: v for k, v in items().items() if len(k) > 6 and (' ' in k or '+' in v[0])}; P |= {re.sub('^potions ', 'potion ', k): (v[0].replace('Potions', 'Potion'), v[1]) for k, v in P.items() if k.startswith('potions ')}; out = {}
     R = re.compile(r'\b(' + '|'.join(re.escape(v[0].replace('’', "'")) for v in sorted(P.values(), key=lambda v: -len(v[0]))) + r')s?\b', re.I)
-    for m in R.finditer(T) if P else (): out.setdefault(P[plain(m[1])][0], set()).add(bk.page_at(m.start())['printed'])
-    gold = [{'n': int(m[1].replace(',', '')), 'coin': m[2], 'page': bk.page_at(m.start())['printed']} for m in re.finditer(r'\b(\d[\d,]{0,7}) (cp|sp|ep|gp|pp)\b', T)]
-    return [{'name': n, 'pages': sorted(x for x in p if x)} for n, p in out.items()], gold
+    for m in R.finditer(T) if P else (): out.setdefault(P[plain(m[1])][0], []).append(m.start())
+    gold = [{'n': int(m[1].replace(',', '')), 'coin': m[2], 'page': bk.page_at(m.start())['printed'], 'at': m.start()} for m in re.finditer(r'\b(\d[\d,]{0,7}) (cp|sp|ep|gp|pp)\b', T)]
+    return [{'name': n, 'pages': sorted({q for q in (bk.page_at(i)['printed'] for i in p) if q}), 'at': p} for n, p in out.items()], gold
 
 
 def index(bk):
@@ -153,7 +153,8 @@ def index(bk):
 def gather(bk):
     B = blocks(bk); ch = chapters(bk); things_, gold = things(bk)
     F = {'id': bk.b['id'], 'chapters': ch, 'areas': areas(bk), 'blocks': B, 'meets': meets(bk, ch, B), 'checks': checks(bk), 'items': things_, 'gold': gold, 'index': index(bk)}
-    save(bk.dir / 'facts.json', F); save(bk.dir / 'facts.md', words(bk, F)); return F
+    from layout import contents, lay
+    lay(bk, F); contents(bk, F); save(bk.dir / 'facts.json', F); save(bk.dir / 'facts.md', words(bk, F)); return F
 
 
 def inside(rows, a, z, key='page'): return [r for r in rows if r[key] and a <= r[key] <= z]

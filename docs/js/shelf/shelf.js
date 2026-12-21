@@ -6,7 +6,7 @@ import { BOOKS } from './books.js';
 import { access } from './access.js';
 
 let cur = 0, open = -1, camps = null, touch = false, drawn = 0;
-const world = () => BOOKS[0].world(), who = () => cloud.who(), inside = () => !!who() && !who().off, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const world = () => BOOKS[0].world(), who = () => cloud.who(), inside = () => !!who() && !who().off;
 
 export function shelfPage(said = '') {
   setTitle(''); open = -1; const now = ++drawn, me = who();
@@ -28,7 +28,7 @@ export function shelfPage(said = '') {
 
 function cell(b, i) {
   if (b.dark) return `<div class="sh-cell sh-dark" data-b="${i}"><button class="sh-book" type="button" aria-label="A book that isn’t ready yet"><span class="sh-b"><i class="sh-back"></i><i class="sh-lid t"></i><i class="sh-lid u"></i><i class="sh-pages"></i><i class="sh-spine"></i><i class="sh-cov"><i class="sh-front"></i></i></span></button></div>`;
-  return `<div class="sh-cell" data-b="${i}" style="--c:${b.cover};--k:${b.trim}"><button class="sh-book" type="button" aria-label="${esc(b.name)}"><span class="sh-b"><i class="sh-back"><em>${esc(b.back)}</em></i><i class="sh-lid t"></i><i class="sh-lid u"></i><i class="sh-pages"></i><i class="sh-spine"><s>${esc(b.name)}</s></i><i class="sh-leaf">${leaf()}</i><i class="sh-cov"><i class="sh-front">${b.art}<b>${esc(b.name)}</b></i><i class="sh-inner"></i></i></span></button></div>`;
+  return `<div class="sh-cell" data-b="${i}" style="--c:${b.cover};--k:${b.trim}"><button class="sh-book" type="button" aria-label="${esc(b.name)}: see the campaigns"><span class="sh-b"><i class="sh-back"><em>${esc(b.back)}</em></i><i class="sh-lid t"></i><i class="sh-lid u"></i><i class="sh-pages"></i><i class="sh-spine"><s>${esc(b.name)}</s></i><i class="sh-leaf">${leaf()}</i><i class="sh-cov"><i class="sh-front">${b.art}<b>${esc(b.name)}</b></i><i class="sh-inner"></i></i></span></button></div>`;
 }
 /** The first page of an open book: the campaigns, and who's in them. */
 function leaf() {
@@ -39,7 +39,7 @@ function leaf() {
 function mark() {
   const b = BOOKS[cur]; for (const c of view.querySelectorAll('.sh-cell')) { c.classList.toggle('sh-on', +c.dataset.b === cur && !b.dark); c.classList.toggle('sh-open', +c.dataset.b === open); }
   const f = $('.sh-foot', view); if (!f) return; const dark = b.dark; f.style.setProperty('--k', dark ? '#59425f' : b.trim); $('h2', f).textContent = dark ? 'Not ready yet' : b.name; $('p', f).textContent = dark ? 'This book hasn’t been written.' : b.about;
-  $('.sh-acts', f).innerHTML = dark ? '' : `${(camps || []).slice(0, 5).map((c, i) => `<button type="button" class="sh-btn" data-camp="${i}">${esc(c.name)}</button>`).join('')}<button type="button" class="sh-btn go" data-do="enter">Open the book</button>`;
+  $('.sh-acts', f).innerHTML = dark ? '' : `${(camps || []).slice(0, 5).map((c, i) => `<button type="button" class="sh-btn" data-camp="${i}">${esc(c.name)}</button>`).join('')}<button type="button" class="sh-btn go" data-do="enter">Go into the World Book</button>`;
 }
 function pick(i) { if (i === cur) return; cur = i; open = -1; mark(); }
 const say = t => { $('.sh-said', view).textContent = t; };
@@ -50,15 +50,13 @@ async function press(e) {
     const i = +c.parentNode.dataset.b, was = cur; pick(i);
     if (BOOKS[i].dark) { const x = c.parentNode; x.classList.remove('sh-no'); void x.offsetWidth; x.classList.add('sh-no'); say('That book isn’t ready yet.'); return; }
     say(''); if (touch && was !== i) return;
-    if (open === i) return enter(); open = i; mark();      // it opens and shows the campaigns; with none to choose from it goes straight in
-    if (still() || !camps?.length) setTimeout(() => { if (open === i && view.contains(c)) enter(); }, still() ? 0 : 900); return;
+    open = open === i ? -1 : i; mark(); return;      // only to look at the campaigns in it. The button goes in
   }
   if (d.camp !== undefined) { (await world()).choose(camps[+d.camp].id); location.hash = '#/story'; }
-  if (d.do === 'enter') enter();
+  if (d.do === 'enter') location.hash = '#/cover';
   if (d.do === 'access') { b.closest('details').open = false; await access(await world()); if (view.querySelector('.sh-page')) shelfPage(); }
   if (d.do === 'out') { b.disabled = true; const left = await (await world()).signOut(); if (left === null) b.disabled = false; else shelfPage(left ? 'Signed out. Some characters couldn’t be saved online, so they stay in this browser.' : 'Signed out.'); }
 }
-const enter = () => { location.hash = '#/cover'; };
 
 async function signIn(e) {
   e.preventDefault(); const b = $('button', e.target), code = String(new FormData(e.target).get('code')).trim(); b.disabled = true; say('Checking…');

@@ -348,13 +348,17 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 
 ### The shelf (the owner, 2026-12-21)
 
-- The site opens on the bookshelf. The D&D book turns slowly, shows the person's active campaigns when it opens, and leads to the cover. The other books are black and say nothing, until the owner wants to make one. Pressed, they flash red and shake.
+- The site opens on the bookshelf. The D&D book turns slowly, shows the person's active campaigns when it's pressed, and closes when pressed again. Only the button "Go into the World Book" goes in (the owner's wish). The other books are black and say nothing, until the owner wants to make one. Pressed, they flash red and shake.
 - People sign in on the shelf with their code. The DM's drop-down there has "Players and access": players, codes, an invitation to copy, and which campaigns each can play in. Which books somebody can open is added when there's a second book.
 - `#/` is the shelf now, and `#/cover` the old front page. All other addresses are the same, so the tags on printed minis open their creature directly.
 
 ### Knowing what work takes (the owner, 2026-12-21)
 
 - `tools/work/log.py` measures each job from Claude Code's own records (kept private), `tools/work/LESSONS.md` lists earlier mistakes with the check that catches each one now, and `tools/site/pages.mjs` opens every page of the site and reports what's wrong. The first 14 campaigns took about 370,000 tokens of writing each, a quarter of that to put fights back to the book. The next campaign is compared with that.
+
+### Campaigns laid out by themselves (the owner, 2026-12-21)
+
+- From a book that has been read, `book.py contents` lists every place, person, creature and item, and `book.py campaign` lays out the whole campaign in our format: rooms with their foes, checks and treasure, people where they're met, items, what leads where, and checklists. What stays for the writer: the words, what people want, maps, and whether a creature in a room is a foe at all. The skill `book-campaign` holds the steps from PDF to online.
 
 ## 9. Open decisions
 
