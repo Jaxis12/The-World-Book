@@ -118,6 +118,15 @@ def convert(m, srd, npc):
     }
 
 
+def fixed(c):
+    """Slips in the open data, put right after the official SRD 5.1 text."""
+    if c["condImmune"].count("Blinded") > 1:  # the second one is Deafened
+        c["condImmune"] = sorted({*c["condImmune"], "Deafened"})
+    if c["slug"] == "giant-rat-diseased":  # 1d4 + 2 is 4 on average
+        c["actions"][0]["desc"] = c["actions"][0]["desc"].replace("3 (1d4 + 2)", "4 (1d4 + 2)")
+    return c
+
+
 def main():
     root = Path(sys.argv[1])
     m52 = json.loads((root / "src/2024/en/5e-SRD-Monsters.json").read_text())
@@ -127,7 +136,7 @@ def main():
     for m in m51:
         if m["name"] in have or m.get("subtype") == "any race":
             continue  # 5.2 has a newer version / its own NPC stat blocks
-        rows.append(convert(m, "5.1", False))
+        rows.append(fixed(convert(m, "5.1", False)))
     seen = set()
     for r in rows:  # slugs must be unique: they are permanent links (NFC tags)
         base, n = r["slug"], 2

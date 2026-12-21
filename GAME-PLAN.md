@@ -89,6 +89,9 @@ The owner puts their own PDFs in `personal/books/`, each named after its book. T
 4. **Record the book and page** on everything, for the DM's link that opens the PDF there.
 5. **Check it a second time** separately from the first read: numbers by script where possible, the rest by a fresh look. Save a list of what was read, changed and unclear.
 
+**Done so far:** Monster Manual (2014), 2026-12-21. Printed page = PDF page - 1. Each book gets its own private pack (`dm-book-<name>`), which only the DM's sign-in loads. Creatures that also have a
+2024 version are marked "(2014)" and sit in their own group in the book filter. The other books follow as their scans arrive.
+
 After the last book, make the **"no page yet" list**: everything without a book page, sorted into our own creations and fan books (fine as they are), books the owner doesn't have, open rules (SRD), and
 things that should have a page but don't. Only the last group is suspect. Then recount the creatures for the art.
 

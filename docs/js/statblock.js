@@ -54,7 +54,7 @@ export function statBlock(c) {
   const skills = Object.entries(c.skills || {}).map(([k, v]) => `${esc(k)} ${sign(v)}`).join(', ');
   const immune = [c.immune?.join(', '), c.condImmune?.join(', ')].filter(Boolean).join('; ');
   const senses = [...(c.senses || []), c.passive ? `Passive Perception ${c.passive}` : ''].filter(Boolean).map(esc).join(', '), unknown = '<i>not known</i>';
-  const legendIntro = c.legendary?.length ? `Immediately after another creature's turn, the ${c.name.toLowerCase()} can spend a Legendary Action Use to take one of these actions (the SRD gives its number of uses). Uses come back at the start of its turn.` : '';
+  const legendIntro = c.legendary?.length ? `Immediately after another creature's turn, the ${c.name.toLowerCase()} can spend a Legendary Action Use to take one of these actions (the SRD gives its number of uses). Uses come back at the start of its turn.` : '', legend = c.own && c.page ? 'At the end of another creature’s turn it can take one of these actions. It has 3 to spend, and gets them back at the start of its turn.' : legendIntro;
   return `<article class="statblock">
   <h1 class="sb-name">${esc(c.name)}</h1>
   <div class="sb-type">${sizeType}</div>
@@ -78,7 +78,9 @@ export function statBlock(c) {
   ${section('Actions', c.actions)}
   ${section('Bonus Actions', c.bonus)}
   ${section('Reactions', c.reactions)}
-  ${section('Legendary Actions', c.legendary, legendIntro)}
-  <div class="sb-src">${c.shared ? `From ${esc(c.boss)}. Your DM has Spoilers on` : c.own ? `Only you see this one${c.boss ? ', unless Spoilers is on' : ''}. From ${esc(c.book || c.from)}${c.sure ? '' : '. Some numbers aren’t confirmed: check them in your own copy'}` : `Source: SRD ${esc(c.srd)} (CC-BY-4.0)`}</div>
+  ${section('Legendary Actions', c.legendary, legend)}
+  ${section('Lair Actions', c.lair, c.lair?.length ? 'In its lair, on initiative count 20 (it loses ties), it uses one of these. It can’t use the same one two rounds in a row.' : '')}
+  ${section('Around the Lair', c.region)}
+  <div class="sb-src">${c.shared ? `From ${esc(c.boss)}. Your DM has Spoilers on` : c.own ? `Only you see this one${c.boss ? ', unless Spoilers is on' : ''}. From ${esc(c.book || c.from)}${c.page ? `, page ${c.page}` : ''}${c.sure ? '' : '. Some numbers aren’t confirmed: check them in your own copy'}` : `Source: SRD ${esc(c.srd)} (CC-BY-4.0)${c.at ? `. In your ${esc(c.at[0])}: page ${c.at[1]}` : ''}`}</div>
 </article>`;
 }

@@ -2,7 +2,7 @@
 const KEY = 'worldbook.books.v1', esc = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
 export const FREE = { 5.1: 'Free rules, 2014 only', 5.2: 'Free rules, 2024' };
 /** The book a creature's stat block is from. */
-export const bookOf = c => (c.own ? c.book || c.from || 'Campaigns' : FREE[c.srd] || 'Free rules');
+export const bookOf = c => (c.own ? (c.twin ? `${c.book}: older versions` : c.book || c.from || 'Campaigns') : FREE[c.srd] || 'Free rules');
 /** The names of the books that are off. */
 export function off() { try { const l = JSON.parse(localStorage.getItem(KEY)); return new Set(Array.isArray(l) ? l.filter(x => typeof x === 'string') : []); } catch { return new Set(); } }
 export function setOff(names) { try { const l = [...names].sort(); if (l.length) localStorage.setItem(KEY, JSON.stringify(l)); else localStorage.removeItem(KEY); } catch { /* it just won't be remembered */ } }

@@ -319,6 +319,14 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 - Commit messages describe the change; push to `main`. The site updates a minute or two after a push.
 - Keep `GAME-PLAN.md` current, and add new decisions to this file (then rebuild the web version, below).
 
+### The owner's books: how they're used (2026-12-21)
+
+- The first one, the Monster Manual (2014), is worked in from the owner's own scan. Nothing from it is in this repo: it's a private pack only the DM's sign-in loads.
+- The book's word is law, plus the publisher's official corrections. What an adventure changes on purpose about a creature stays.
+- 2014 versions stand next to the 2024 ones, marked "(2014)", and never replace them. The two link to each other.
+- Every creature from the book shows its page number. Opening the PDF at that page is a later step (DM only, on a computer).
+- Four slips in the open 5.1 data (three immunities, one average) are put right in `build_data.py`.
+
 ## 9. Open decisions
 
 - The final stand design, including pinch-to-release: settle once all the art is in.

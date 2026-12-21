@@ -203,7 +203,7 @@ function listView(kind, params) {
       const anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : '';
       lastLetter = letter;
       return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
-        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.big ? ' · <span class="shared" title="A smaller creature’s body made bigger, until this one has its own art">stand-in mini</span>' : DB.art[c.slug]?.same || DB.art[c.slug]?.lent ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.big ? ' · <span class="shared" title="A smaller creature’s body made bigger, until this one has its own art">stand-in mini</span>' : DB.art[c.slug]?.same || DB.art[c.slug]?.lent ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}${c.page ? `, p. ${c.page}` : ''}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
     }).join('') || `<li class="none">${mine && !marked('creature').size ? 'No creatures are bookmarked yet. Click the ribbon on a stat block to add one.' : 'Nothing matches. Try fewer filters.'}</li>`;
     const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
     $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
@@ -238,6 +238,7 @@ function creatureView(c) {
   view.innerHTML = `<section class="page creature-page">
     <nav class="crumbs"><a href="#/${book}">${c.npc ? 'NPCs' : 'Monsters'}</a> › ${esc(c.name)} ${ribbon('creature', c.slug, c.name)}</nav>
     ${DB.bySlug[DB.doubles[c.slug]] ? `<p class="note">This is the 2014 version. The book now uses <a href="#/m/${DB.doubles[c.slug]}">${esc(DB.bySlug[DB.doubles[c.slug]].name)}</a>.</p>` : ''}
+    ${DB.bySlug[c.twin] ? `<p class="note">This is the version of 2014. There’s a <a href="#/m/${c.twin}">newer one from 2024</a>.</p>` : DB.bySlug[c.old] ? `<p class="note">Your book has the <a href="#/m/${c.old}">version of 2014</a> of this one.</p>` : ''}
     <div class="creature">
       <div class="col-sb">${statBlock(c)}</div>
       <aside class="col-mini">${a ? miniCard(c, a) : noArtCard(c)}</aside>

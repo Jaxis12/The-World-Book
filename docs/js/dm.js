@@ -16,7 +16,7 @@ export async function dmPack(id) {
 
 /** The bosses players can look at while the DM has Spoilers on. Only those with a real stat block, and without what's written for the DM. */
 export const bosses = list => list.filter(c => c.boss && c.hp && c.actions?.length);
-export const spoilerPack = list => { const l = bosses(list).map(({ how, sure, from, own, boss, ...c }) => ({ ...c, boss, shared: true })); return { format: 'world-book-pack', kind: 'spoilers', name: 'Spoilers', monsters: l, uses: Object.fromEntries(l.map(c => [c.slug, [c.boss]])) }; };
+export const spoilerPack = list => { const l = bosses(list).map(({ how, sure, from, own, boss, page, twin, ...c }) => ({ ...c, boss, shared: true })); return { format: 'world-book-pack', kind: 'spoilers', name: 'Spoilers', monsters: l, uses: Object.fromEntries(l.map(c => [c.slug, [c.boss]])) }; };
 const given = () => cloud.shared().find(p => p.id === 'spoilers'), isDm = () => cloud.who()?.me.role === 'dm';
 export const spoilersOn = () => !!given();
 /** Off takes the bosses off the server, so a player's page drops them the next time it looks. */
@@ -27,11 +27,14 @@ let shown = '', mine = [];
 export const dmItems = () => mine;
 /** Puts the DM's own monsters in the list of creatures, or a player's spoilers, or takes them out after signing out. True if the list is different now. */
 export async function dmMonsters(DB) {
-  const key = ['dm-monsters', 'dm-items'].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(), see = isDm() ? '' : given()?.changed || ''; if (key + see === shown) return false;
-  let list = [], items = [], uses = {}; if (key !== ',') { try { [[list, uses], items] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || [])]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return false; } }      // no connection yet: try again on the next page
+  const books = cloud.mine().filter(p => p.id.startsWith('dm-book-')).map(p => p.id).sort(), key = ['dm-monsters', 'dm-items', ...books].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(), see = isDm() ? '' : given()?.changed || ''; if (key + see === shown) return false;
+  let list = [], items = [], uses = {}, more = []; if (key !== ',') { try { [[list, uses], items, more] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || []), Promise.all(books.map(dmPack))]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return false; } }      // no connection yet: try again on the next page
   if (see) { const p = given().pack; list = Array.isArray(p.monsters) ? p.monsters : []; uses = p.uses || {}; }
-  shown = key + see; mine = items; DB.uses = uses; for (const c of DB.list) if (c.own) { delete DB.bySlug[c.slug]; if (DB.art?.[c.slug]?.lent) delete DB.art[c.slug]; } DB.list = DB.list.filter(c => !c.own);
-  for (const c of list) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
+  shown = key + see; mine = items; DB.uses = uses; for (const c of DB.list) if (c.own) { delete DB.bySlug[c.slug]; if (DB.art?.[c.slug]?.lent) delete DB.art[c.slug]; } DB.list = DB.list.filter(c => !c.own); for (const c of DB.list) { delete c.at; delete c.old; delete c.lair; }
+  for (const c of [...list, ...more.flatMap(p => p?.monsters || [])]) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
+  for (const c of DB.list) if (c.twin && DB.bySlug[c.twin]) DB.bySlug[c.twin].old = c.slug;
+  for (const p of more) for (const [s, page] of Object.entries(p?.pages || {})) if (DB.bySlug[s]) DB.bySlug[s].at = [p.name, page];      // where the DM's own copy has a creature of the free rules
+  for (const p of more) for (const [s, lair] of Object.entries(p?.lairs || {})) if (DB.bySlug[s]) DB.bySlug[s].lair = lair;
   lend(DB, DB.list.filter(c => c.own));
   if (isDm() && list.length && given()) { const p = spoilerPack(DB.list); if (JSON.stringify(p) !== JSON.stringify(given().pack)) cloud.share('spoilers', p).catch(() => { /* the next time */ }); }      // the bosses were corrected since
   return true;
