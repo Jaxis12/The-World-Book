@@ -1,0 +1,207 @@
+# Raftholm (town)
+Tags: town, sea, intrigue, levels 1 to 7
+Colour: blue
+
+Players: A town made of boats. Six hundred of them, roped side by side, with gardens on the decks, bridges between the masts, and a church on three barges. It has no address.
+
+Read aloud:
+At first it's a forest on the horizon, bare trees, swaying. Then the trees are masts and the birds are washing. A town lies on the water, all decks and ladders, and the whole of it breathes, up and down, half a street at a time. A girl in a bucket on a rope swings out to meet you. "Name, business," she calls, "and can you *tie a knot?*"
+
+DM:
+**Idea:** a town that can leave. Everybody's tied to their neighbours, really tied, with rope.
+**Fits:** any sea, great lake or wide river mouth. It comes to the party, not the other way round. **Again:** it can lie off any coast in any campaign. Whoever has a mooring here has a home that turns up when it's needed.
+**Now:** every ten years Raftholm votes on where to drift next. The vote's on Friday, today's Tuesday, and someone has begun cutting ropes.
+**Ratings:** friendly 2, safe 2, comfortable 2.
+**Who rules:** the Moorings, a council of seven, led by [[Harbourmistress Quay]]. **Law:** a thief is set adrift for a night, alone, with a lamp. Whoever cuts a rope is set adrift without one.
+**On arrival:** everyone has to tie a knot at the gate: DC 10 Sleight of Hand or Survival. It holds the party's own plank to the town for as long as they stay. If it's a bad knot, their room is a bit further out every morning.
+**Problem:** the town's too heavy. It's sinking by a finger a year. Some would cut off the outer ring, where the poor live, and nobody says it aloud.
+**Two sides**
+- **The Southers** want warm water and trade. They have money, a map with a reef missing on it, and [[Cassius Brill]].
+- **The Stayers** want to anchor for good. They have the shipwrights, a prophecy, and [[Old Nan Tarpaulin]].
+**Truth:** both sides are being paid by the same man. If the town breaks up on the reef, the salvage is worth a kingdom.
+**Three clues each**
+- *Someone's cutting ropes:* clean cuts, always from below; a barnacled knife in the net; a diver who buys his beer with new silver.
+- *Who pays:* the same wax on two different letters; a ledger with SALVAGE written beside street names; the girl in the bucket saw a ship without lights.
+- *What's under the town:* fish that won't go beneath it; a slow knock on the hulls at three in the morning; Old Nan's prophecy, which is really a diver's report.
+**If ignored**
+- Wednesday: a street of eleven boats drifts off in the night. They're found, minus one.
+- Thursday: the Southers' map wins everybody over.
+- Friday: the vote. Saturday: the reef.
+**Show first:** the gate, [[The Upside-Down Boat]], [[Knot Street Market]].
+
+Map: Raftholm | 44 x 30 | 20 feet | town
+- 1 The Bucket Gate | 20,25 5x3
+- 2 The Upside-Down Boat | 13,18 5x4
+- 3 Knot Street Market | 21,16 8x5
+- 4 The Moorings | 22,8 6x5
+- 5 The Three-Barge Church | 32,11 6x4
+- 6 The Outer Ring | 3,6 7x14
+- 7 The Shipwrights' Yard | 32,19 7x5
+- 8 Below the Town | 13,7 6x4
+- 1 > 3 bridge
+- 1 > 2 bridge
+- 2 > 3 bridge
+- 3 > 4 bridge
+- 4 > 5 bridge
+- 3 > 7 bridge
+- 2 > 6 bridge
+- 6 > 8 secret
+- 4 > 8 secret
+- water 0,0 44x4
+- boat 12,24 3x1
+- boat 28,26 3x1
+Note: Every bridge can be pulled in within a minute. In a storm the distances change: move any two places one step further apart.
+
+Checklist: Before the first evening here
+- Put the days up to Friday where everybody can see them
+- Let the party tie its knot, and remember how good it was
+- Decide who in the party can't swim
+
+Note: Rumours
+- The town once left a whole street behind on purpose. (True. Old Nan was born in it.)
+- There's a sea serpent asleep underneath. (Half true. See below.)
+- The harbourmistress has already voted. (False. She doesn't know what to do.)
+- The Southers' map comes from a dead man. (True, and he drew it after he died, someone says. That part's false.)
+- You can hear bells down there. (True.)
+
+Ties:
+- ruled by > Harbourmistress Quay
+- wants to go south > Cassius Brill
+- wants to stay > Old Nan Tarpaulin
+- something's down there > Below the Town
+
+## The Upside-Down Boat (inn)
+Players: The inn is a boat lying keel up on two others. Beds hang from the ceiling, which used to be the floor.
+
+DM:
+**Things to do:** hammock 3 sp, fish stew 1 sp, a dry blanket 2 sp more and worth it. **Game:** walk the keel from end to end with a full mug, DC 13 Acrobatics, 1 gp. Regulars bet on newcomers.
+**Who's here:** [[Dobbin Rusk]], with new silver.
+**Hear:** any two rumours. The landlady, Gudrun, only believes in what she can tie up.
+
+## Dobbin Rusk (person)
+Players: A diver with a broken nose and wet hair at any time of day, buying drinks for people he doesn't know.
+
+DM:
+**Who:** he cuts the ropes. **Wants:** to pay off his brother's debt. **Fears:** what brushed against him down there on Monday.
+**Knows:** who pays him (a man with a grey glove, on the ship without lights), and where he's to cut on Thursday.
+**How to play:** starts at every knock on wood. "It's only rope. It's only *rope*, isn't it?"
+**If helped:** he shows the party [[Below the Town]]. **Stats:** Bandit, with a swimming speed of 30 feet in his gear.
+
+## Knot Street Market (place)
+Players: Forty boats in two rows, each of them a shop. You pay, and they swing the goods across on a hook.
+
+DM:
+**Things to do:** shop at [[Wick's Floating Chandlery]]; have a knot read by the knot reader for 5 sp (she's right about people, not about the future); eat seaweed fried in dough.
+**Trouble:** a shopping bridge gives way. DC 12 Dexterity save or a bath, and a child goes under between the hulls. DC 13 Athletics. The rope's cut clean, from below.
+
+## Wick's Floating Chandlery (shop)
+Players: The best-stocked boat on the row, run by a man who's never set foot on land and finds the idea ridiculous.
+
+DM:
+**Keeper:** Barnaby Wick, who weighs things by rocking them. **Known for:** rope. He can tell from a cut end who made the knife. That's a clue, and it's free if you ask what he thinks about land.
+**House rule:** what falls between the boats belongs to the sea.
+
+Shop: Wick's Floating Chandlery
+- Rope | 1 gp
+- Net | 1 gp | 8
+- Grappling Hook | 2 gp | 6
+- Lantern, Hooded | 5 gp | 5
+- Oil | 1 sp
+- Tent | 2 gp | 1
+- Spyglass | 1,000 gp | 1
+- Potion of Healing | 50 gp | 3
+- Potion of Water Breathing | 180 gp | 2
+- Ring of Swimming | 400 gp | 1
+Note: Buys at half price, two thirds for anything that floats.
+
+## The Moorings (place)
+Players: A big black three-master in the middle of town. All the ropes lead here, in the end.
+
+DM:
+**What's here:** the council's room, the great knot (every household has a strand in it), and the logbook of a hundred and forty years.
+**Clue:** the ledger marked SALVAGE is in the clerk's drawer (DC 14). The clerk's in it for the money and is ashamed.
+**The vote:** on Friday each household brings a pebble: black for south, white for stay. DC 15 Persuasion moves a street, and the party can speak for three minutes. A third way counts as well, if they've found one.
+
+## Harbourmistress Quay (person)
+Players: A tall woman with a shaved head and a hundred small knots tattooed round her arms, one for each funeral.
+
+DM:
+**Wants:** a town that's still one town on Saturday. **Fears:** her own arithmetic: without the outer ring, they float for another fifty years.
+**How to play:** ties and unties a cord while you talk, and hands you the knot at the end. "I don't have an opinion. I have *six hundred*."
+**Trades:** a mooring for life, to anybody who brings her the rope cutter alive.
+**Stats:** Guard Captain.
+
+## Cassius Brill (person)
+Players: A merchant captain in a white coat who has promised everybody a lemon tree.
+
+DM:
+**Wants:** to be mayor of somewhere warm. **Fears:** being poor again. He was born in the outer ring, and nobody knows.
+**Truth:** he believes in his map. He bought it in good faith. Show him the missing reef (DC 13 with any old chart, or the diver's word) and he goes white and tears it up himself, in public.
+**How to play:** sells you things while you're thanking him. "Close your eyes. *Lemons.*"
+**Stats:** Noble. His first mate is a Pirate.
+
+## Old Nan Tarpaulin (person)
+Players: The oldest person in Raftholm, on a chair at the edge of the shipwrights' yard, talking to the water.
+
+DM:
+**Wants:** to stay where the fish knows them. **Fears:** being thought mad. She was a diver once, the best.
+**Knows:** what holds the town up, and that it's old and tired. She's said so for thirty years, in verse, because that way people wrote it down.
+**How to play:** raps on the deck three times and waits for an answer. "Shh. She's thinking."
+**Stats:** Druid.
+
+## The Outer Ring (place)
+Players: The oldest boats, patched with doors and tabletops. This is where people are tied who've nothing to trade but their hands.
+
+DM:
+**What people want here:** to be told the truth. They've counted the ropes: there are fewer than last year.
+**Do here:** help caulk a hull for an afternoon (DC 11 with any tool), and every door is open. The girl in the bucket, Wren, lives here. She saw the ship without lights.
+
+Fight: They're cutting the whole street
+- 3 x Sahuagin Warrior
+- 1 x Dobbin Rusk (use Bandit)
+Note: Level 2 or 3, on Wednesday or Thursday night, in the water and on tilting decks. The sahuagin are hired. Three ropes hold the street, and each takes them two rounds. Easier: two of them, and Dobbin changes sides. Harder, level 5: 5, and a Hunter Shark.
+
+## The Three-Barge Church (place)
+Players: A church on three barges that never quite move together. In the aisle you get a little seasick, and people say that's the point.
+
+DM:
+**What's here:** Father Bilge, who marries people with a real knot and will hide anybody, once. The bell rope goes *down* through the floor, into the sea.
+**Clue:** ring it, and a bell answers from below.
+**Healing:** free, for a splice in the bell rope. Stats: Priest.
+
+## The Shipwrights' Yard (place)
+Players: Hammering, tar, and forty people who're all sure they know best.
+
+DM:
+**What's here:** the third way. Forewoman Ada Strake has drawn hollow barrels under every street, and it would work. It costs 4,000 gp and a hundred days, and both sides have laughed at it.
+**If the party gets it built:** the town floats, all of it, and it can still go where it likes. The money's in [[The Ship Without Lights]].
+
+## Below the Town (dungeon)
+Players: Under the town it's green and dim. Six hundred hulls hang overhead like clouds.
+
+Read aloud:
+The light goes green, then grey. Above you hang the hulls, hundreds of them, slowly nudging one another. Below you there's another floor of mist and weed, and then it blinks. An eye, as wide as a cartwheel. It looks at you, tired and kind, and closes again.
+
+DM:
+**What it is:** a turtle, older than the town, asleep under it for a hundred and forty years and holding it up. The first Raftholmers knew. The bell was how they said good morning.
+**What it wants:** to surface, once, for air. That needs three streets to move aside for an hour, and everyone to agree to it.
+**If it dies or leaves:** the town's a finger lower every day.
+**If they ring its bell and ask:** it'll carry them anywhere at all, slowly.
+
+Fight: What lives on her shell
+- 4 x Reef Shark
+- 1 x Giant Octopus
+Note: Level 3, under water: Disadvantage with most weapons, so give them tridents. The turtle doesn't fight. She's worth more than anything the party has. Harder, level 5 to 7: 2 Merrow and a Giant Shark, sent by the man in the grey glove to finish her.
+
+## The Ship Without Lights (place)
+Players: Out beyond the last lantern lies a black ship at anchor. It hasn't signalled, and it isn't on any list.
+
+DM:
+**Who:** Marius Vell, a salvager with a grey glove and nothing in it. He pays both sides, and he's got sixty empty barges waiting behind the horizon.
+**Wants:** the wreck of Raftholm. **Fears:** the thing that took his hand here, as a boy, when he cut his first rope.
+**What's here:** both letters, the missing reef on a proper chart, and 4,500 gp for wages.
+
+Fight: Boarding Vell
+- 1 x Marius Vell (use Pirate Captain, HP 70)
+- 6 x Pirate
+Note: Level 6 or 7. For level 3 to 5 use a Bandit Captain and 5 Bandits. He cuts his own anchor as soon as he's losing. The turtle's rising just then, if you'd like an ending nobody forgets.

@@ -1,0 +1,52 @@
+# The Candle Library (place)
+Tags: library, knowledge, levels 1 to 6
+Colour: yellow
+
+Players: A round library without a single window. Every book has a candle standing beside it, and you pay by the inch.
+
+Read aloud:
+It's dark, and it smells of honey. Round the walls, up and up, small flames burn at long intervals, and under each of them sits somebody reading very fast. A woman in black takes your lantern out of your hand, kindly, as you'd take scissors from a child. "By its own light, or not at all," she whispers. "What would you like to use up?"
+
+DM:
+**Idea:** knowledge you can only use once. Each candle is the last copy of what's in the book.
+**Fits:** any city, monastery or crossroads. **Again:** the place to come whenever the party has a question. What they burned is gone for the next party as well, and there's a stub with their name on it.
+**How it works:** the pages are blank without their own candle. An inch is about an hour's reading.
+- A common question: half an inch, 5 gp. You simply learn it.
+- A rare one: two inches, 50 gp. DC 13 Investigation to find the right page in time. On a failure you learn something else that's true.
+- A lost one: a whole candle, 500 gp or a book nobody else has. Then nobody can ever look it up again.
+**Now:** a reader has stolen a candle. It belongs to the only book on how something in your campaign can be stopped, and she's burning it a little each night. There's an inch left.
+**House rule:** *no copying.* Ink won't stay on paper in here. Remembering is allowed. (Let the players take notes only from memory, after you've finished reading aloud.)
+**Secret:** the candles are made of beeswax and a year of somebody's life, and it's the keeper's own. (There are tallies on her arm. She's thirty-one, and looks seventy. The oldest candles have a different maker's mark, and hers begins twelve years ago.)
+**If ignored:** in four nights the thief has read the last page, and can do what it says.
+
+Map: The Candle Library | 22 x 18 | 5 feet | building
+- 1 Entrance | 9,14 4x3
+- 2 Reading room | 5,4 12x10 round
+- 3 The locked shelves | 17,6 4x5
+- 4 Wax kitchen | 1,6 4x5
+- 1 > 2 open
+- 2 > 3 locked
+- 2 > 4 door
+- table 8,8 2x1
+- table 12,8 2x1
+- fire 2,8 1x1
+Note: Any flame from outside goes out at the threshold. The lock is DC 16.
+
+Fight: The thief comes for another
+- 1 x Mage (HP 45)
+- 2 x Shadow
+Note: Level 4 or 5. In the dark. She puts the candles out to get away, and each one that goes out is a book lost: 2 on every round of fighting. Water, wind and fire magic cost more. She'll surrender for the end of the book she's reading. For level 1 to 3 use a Cultist Fanatic and one Shadow.
+
+Ties:
+- kept by > Sister Ambrosine
+
+## Sister Ambrosine (person)
+Players: The keeper. A woman in black with burned fingertips who talks in whispers, even in the street.
+
+DM:
+**Wants:** one night's sleep, and for somebody to write a second copy of the world. **Fears:** wind. Also, that all this is only vanity.
+**Knows:** the first line of every book, and never how it ends. She's not allowed.
+**How to play:** shields every flame with her hand as she passes, without noticing. "Quickly, please. It's *listening* to you, and it's burning."
+**Trades:** a true story nobody has written down is worth two inches.
+**Stats:** Priest.
+**If helped:** she gives them a candle with no book. It lights whatever they've forgotten.

@@ -1,0 +1,77 @@
+# The Honeycomb Vault (dungeon)
+Tags: dungeon, bank, levels 2 to 4
+Colour: yellow
+
+Players: The safest bank in the country is a hill full of bees. For two hundred years nobody has stolen so much as a copper. Since last week nobody's been able to take out their own money either.
+
+Read aloud:
+You hear it from the road: one deep note, like an organ with a finger left on a key. The hill's covered in clover, and there's a door in it, with a brass plate and a bootscraper. A clerk in a veil sits outside at a small desk. He has a sign: CLOSED DUE TO FEELINGS.
+
+DM:
+**Idea:** giant bees keep the gold in wax cells and know every customer by scent. Now their queen's dying, and the bank with her.
+**Fits:** any town with money in it, or a lonely valley. **Again:** a customer in good standing can use any hive in the world, in any campaign, and the bees never forget a smell.
+**Goal:** cure the queen; or get one particular box out; or both.
+**Truth:** one of the bank's two partners, [[Lionel Sweetapple]], poisoned her with smoke-flower honey, slowly, so the bees would sleep long enough for him to empty the cells that belong to the dead.
+**Clues:** the clerk's veil smells of bitter smoke; twelve cells have fresh wax, and they're all of customers who've died; Sweetapple's the only man here who's never been stung.
+**How to move through it:** the bees know by scent who's a customer. A dab of wax from the front desk (DC 12 Persuasion or Sleight of Hand) and they ignore you as long as you don't run, shout or bleed. Smoke makes them drowsy for ten minutes, and it makes the queen worse.
+**The cure:** royal jelly from [[The Nursery]], with a drop of what poisoned her, from Sweetapple's desk. DC 13 Medicine or Nature to mix it.
+**If ignored:** in three days the note stops. In a week people are digging in the hill with shovels.
+
+Map: The Honeycomb Vault | 28 x 20 | 5 feet | cave
+- 1 The Front Office | 1,8 6x5
+- 2 The Cells | 9,6 9x9 cave
+- 3 The Nursery | 19,2 7x6 cave
+- 4 The Queen's Chamber | 19,11 8x7 cave
+- 5 The partners' office | 9,16 7x3
+- 1 > 2 door
+- 2 > 3 open
+- 2 > 4 open
+- 2 > 5 locked
+- table 2,10 2x1
+- pillar 11,9 1x1
+- pillar 15,9 1x1
+- pillar 13,12 1x1
+- table 11,17 2x1
+- altar 22,14 2x2
+Note: The walls of the cells go up 40 feet. The wax bears one person's weight, not two (DC 12 Athletics).
+
+Fight: Somebody ran
+- 3 x Giant Wasp
+- 1 x Swarm of Wasps
+Note: Level 2. Use the wasps for the bees. In the cells, when the party runs, shouts or breaks the wax. They stop at once if everybody stands still for a whole round. That's the hardest thing you can ask a player to do. Harder: a second swarm.
+
+Items:
+- 300 gp in the cells of the dead | behind fresh wax | It isn't the party's, and it isn't Sweetapple's either.
+
+Ties:
+- poisoned the queen > Lionel Sweetapple
+
+## The Nursery (room)
+Players: Warm, golden and humming. Hundreds of small wax doors, and behind each of them something's turning over in its sleep.
+
+DM:
+**What's here:** royal jelly in the last cell. The nurses are blind, and gentle. Move to their rhythm (DC 12 Performance or Stealth).
+
+Fight: Something's eating the children
+- 1 x Ankheg
+Note: Level 3. It came in through the floor because the guards are asleep. Kill it or drive it off with fire, and the bees will carry the party wherever they want to go. For level 2 use 2 Giant Centipedes.
+
+## The Queen's Chamber (room)
+Players: A great dim hall. On a bed of wax lies something as big as a horse, breathing very slowly.
+
+Read aloud:
+All the noise in the hill comes from here. It's her breath. A bee the size of a horse lies on her side with one wing folded the wrong way, and all around her the others stand with their heads down. When you come in they part, just wide enough, as if somebody had told them to expect a doctor.
+
+DM:
+**The cure:** ten minutes, and somebody has to hold her foot. When she wakes the note drops by a third, and every flower on the hill opens.
+**What she gives:** she knows who the honest customers are. She'll show the party one cell, the one that belongs to somebody who died without heirs. It's 200 gp and a potion of healing.
+**If they came to steal:** she looks at them, and it's worse than a fight.
+
+## Lionel Sweetapple (person)
+Players: The younger partner: warm, plump, and full of sorrow about the bees.
+
+DM:
+**Wants:** to leave tonight with four sacks. **Fears:** silence. When the humming stops he sweats.
+**How to play:** calls everyone "my honey", doesn't offer them any. Never stands near a flower. "Poor old girl. I do blame the *weather*."
+**Without a fight:** put wax on his collar in front of the bees. They know him, really, for the first time. He confesses very fast.
+**Stats:** Noble, with two Toughs who load the cart.
