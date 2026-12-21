@@ -30,6 +30,14 @@
   <a href="#/credits">Credits &amp; licences</a> · Rules text from the SRD (CC-BY-4.0) · Unofficial fan project
 </footer>
 <noscript><p class="error">The World Book needs JavaScript to open.</p></noscript>
-<script type="module" src="js/app.js"></script>
+<script>
+// One file that doesn't arrive (a bad connection, or the site is just being updated) would leave the page blank: say so and try again, up to three times.
+function again() {
+  const n = Number(sessionStorage.getItem('wb.again') || 0), v = document.getElementById('view');
+  v.innerHTML = '<p class="error">A part of the book didn’t arrive. ' + (n < 3 ? 'Trying again…' : '<button type="button" class="btn" onclick="sessionStorage.removeItem(\'wb.again\'); location.reload()">Try again</button>') + '</p>';
+  if (n < 3) { sessionStorage.setItem('wb.again', n + 1); setTimeout(() => location.reload(), 2000 + 2000 * n); }
+}
+</script>
+<script type="module" src="js/app.js" onerror="again()" onload="sessionStorage.removeItem('wb.again')"></script>
 </body>
 </html>
