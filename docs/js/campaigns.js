@@ -46,7 +46,8 @@ export function campsView(S, host, go) {
       ${S.dm ? `<p><button type="button" class="btn primary" data-do="new">${icon('plus')} New campaign</button></p><h2>Ready-made campaigns</h2>${all ? (all.length ? `<div class="cp-list">${all.map(t => `<article class="card cp ready"><h3>${esc(t.name)}</h3><p class="hint">Levels ${t.levels.join(' to ')} · ${many(t.bubbles, 'bubble')} · ${many(t.fights, 'fight')} · ${many(t.maps, 'map')}</p><p>${esc(t.blurb)}</p><p><button type="button" class="btn" data-ready="${esc(t.slug)}">Look and set up</button></p></article>`).join('')}</div>` : '<p class="hint">There are none yet.</p>') : `<p class="hint">${failed ? 'Couldn’t get the list. Check your connection.' : 'Getting the list…'}</p>`}` : ''}</div>`;
   }
   const plainDraw = draw; draw = () => { plainDraw(); if (S.dm) for (const el of host.querySelectorAll('[data-new]')) { const c = S.camps.find(x => x.id === el.dataset.new); if (c) news(S, c, el, draw); } };
-  draw(); if (S.dm) templates().then(l => { all = l; }, () => { failed = true; }).then(() => host.isConnected && draw());
+  const ready = () => templates().then(l => { all = l; failed = false; }, () => { failed = !all; }).then(() => host.isConnected && draw());
+  draw(); if (S.dm) { ready(); cloud.fresh(3000).then(news_ => news_ && host.isConnected && ready()); }      // first what this browser knows, then what's new
   host.onclick = async e => {
     const b = e.target.closest('button'); if (!b || !host.querySelector('.cps')) return; const d = b.dataset, c = S.camps.find(x => x.id === b.closest('[data-c]')?.dataset.c);
     if (d.ready) { if (await readyMade(S, d.ready, all)) go(''); return; } if (d.do === 'new') { if (await newCampaign(S)) go(''); return; } if (!c) return;

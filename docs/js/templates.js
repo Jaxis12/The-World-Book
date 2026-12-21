@@ -72,7 +72,7 @@ export function listView(host, pick) {
   const draw = () => {
     const l = found(list, at); host.querySelector('[data-clear]').hidden = !['q', 'kind', 'size', 'whose', 'has', 'level'].some(k => at[k]); host.querySelector('[data-n]').textContent = l.length === list.length ? `${l.length} templates` : `${l.length} of ${list.length}`; host.querySelector('.tl-list').innerHTML = l.map(x => `<li><button type="button" data-pick="${list.indexOf(x)}"${x === on ? ' class="on"' : ''}><b>${esc(x.name)}</b>${x.mine ? ' <i class="tag">My own</i>' : x.book ? ` <i class="tag" title="From ${esc(x.book)}. Only you can see this one.">${esc(x.book)}</i>` : ''}${unseen(x) ? ' <i class="tag tl-new">To review</i>' : x.said?.note ? ` <i class="tag tl-new" title="${esc(x.said.note)}">Needs work</i>` : ''} <small>${esc([KINDS[x.group], many(x.n, 'bubble'), x.fights && many(x.fights, 'fight'), x.shops && many(x.shops, 'shop'), x.maps && many(x.maps, 'map'), /^\d/.test(x.levels) ? `${/\D/.test(x.levels) ? 'levels' : 'level'} ${x.levels}` : 'any level'].filter(Boolean).join(' · '))}</small><span>${esc(x.blurb)}</span><small><span class="tl-hard" title="${HOWMUCH[x.hard]}">${'●'.repeat(x.hard)}${'○'.repeat(5 - x.hard)}</span> ${HOWMUCH[x.hard]}${day(x.made) ? ` · made ${day(x.made)}` : ''}</small></button>${x.mine ? `<button type="button" class="tl-bin" data-bin="${list.indexOf(x)}" title="Take it out of my list" aria-label="Take ${esc(x.name)} out of my list">${icon('bin')}</button>` : ''}</li>`).join('') || '<li class="hint">Nothing fits. Try fewer words, or another size.</li>';
   };
-  const load = () => all().then(l => { list = l; if (host.isConnected) draw(); });
+  const load = () => all().then(l => { list = l; if (on) on = l.find(x => keyOf(x) === keyOf(on)) || null; if (host.isConnected) draw(); });
   host.addEventListener('input', e => { const k = e.target.dataset.tl; if (!k) return; e.stopPropagation(); at[k] = e.target.value; draw(); });
   host.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.tl === 'q') e.preventDefault(); });
   host.addEventListener('click', async e => {
@@ -81,7 +81,7 @@ export function listView(host, pick) {
     if (d.pick) { const x = list[d.pick]; try { pick(await textOf(x), x); on = x; for (const b of host.querySelectorAll('[data-pick]')) b.classList.toggle('on', b.dataset.pick === d.pick); } catch { say('Couldn’t get that one. Check your connection.'); } }
     if (d.bin) { const x = list[d.bin]; try { const was = await save(l => l.filter(o => o.id !== x.id)); await load(); pick('', null); say(`${x.name} is out of your list. Bubbles made from it stay.`, 'Undo', () => undo(was).then(() => host.isConnected && load())); } catch (err) { say(err.message); } }
   });
-  load(); return { draw };
+  load(); cloud.fresh(3000).then(more => more && host.isConnected && load()); return { draw };
 }
 
 /** Everything in one bubble, to read before it's added. */
