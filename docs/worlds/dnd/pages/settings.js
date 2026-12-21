@@ -1,6 +1,8 @@
 // The settings page. The themes have a tab in it (themes.js).
 import * as T from '../../../js/minis/themes.js';
-import { signedIn } from '../characters/players.js';
+import { signedIn, isDM } from '../characters/players.js';
+import { cloud } from '../../../js/shared/cloud.js';
+import { esc } from '../../../js/shared/text.js';
 import { hints, setHints } from '../characters/builder.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, drawFlat, OUTLINE_PRESETS } from '../../../js/minis/mini.js';
 import { view, setTitle, $ } from '../../../js/shared/page.js';
@@ -9,12 +11,18 @@ import { SIZES, BASE_IN } from '../monsters/sizes.js';
 
 let DB, thumb;
 export const settingsTabs = on => `<h1>Settings</h1><nav class="subtabs" aria-label="Settings">${[['', 'General'], ['themes', 'Themes']].map(([k, n]) => `<a href="#/settings${k && `/${k}`}"${k === on ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+/** Only for the DM: the switch for the player view (view.js). */
+const viewCard = () => { const on = cloud.viewing(), l = cloud.who().players; return `<div class="card" id="asPlayer"><h2>Player view</h2>
+      <label class="tick"><input type="checkbox" role="switch" ${on ? 'checked' : ''}> ${on ? `On: you see what ${esc(on.name)} sees` : 'Show me the site the way my players see it'}</label>
+      ${on ? '' : `<label class="colrow">As <select><option value="new">A new player</option>${l.map((p, i) => `<option value="${p.id}" ${i ? '' : 'selected'}>${esc(p.name)}</option>`).join('')}</select></label>`}
+      <p class="hint">It only changes this browser tab, so you can keep your own view open in another. Try anything you like: nothing you change in the player view is saved.</p><p class="status" role="status"></p></div>`; };
 export function settingsView(site) {
   ({ DB, thumb } = site);
   setTitle('Settings');
   const sample = DB.art.orc ? 'orc' : Object.keys(DB.art)[0];
   view.innerHTML = `<section class="page">
     ${settingsTabs('')}
+    ${cloud.viewing() || (cloud.available() && isDM()) ? viewCard() : ''}
     <div class="card">
       <h2>Outline colour</h2>
       <p class="hint">The outline filament also fills every black pixel and the pole. This is for planning what a mini will look like: you can still pick any filament in the slicer. It's saved with your themes (and in your themes file).</p>
@@ -44,6 +52,10 @@ export function settingsView(site) {
   const set = h => {
     T.setOutline(h.toLowerCase()); $('#oc').value = h; $('#ohex').value = h;
     drawFlat($('#sFlat'), a.front, pal(), { scale: flatScale(a, 220) });
+  };
+  const as = $('#asPlayer'); if (as) $('[role=switch]', as).onchange = async e => {
+    if (cloud.viewing()) return cloud.leaveView(); const say = $('.status', as); e.target.disabled = true; say.textContent = 'Changing places…';
+    try { await cloud.viewAs($('select', as).value); } catch (x) { say.textContent = x.message; e.target.disabled = false; e.target.checked = false; }
   };
   $('#hintsOn').onchange = e => setHints(e.target.checked);
   $('#presets').onclick = e => { const b = e.target.closest('[data-h]'); if (b) set(b.dataset.h); };

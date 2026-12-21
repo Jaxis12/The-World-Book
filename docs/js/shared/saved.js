@@ -1,6 +1,7 @@
 // The story, notes, bookmarks and settings on this device, kept in step with the server. savedrules.js says what an item is.
 // A change shows at once, is written to this browser, and is sent a moment later, so a bad connection never loses anything.
 import { cloud } from './cloud.js';
+import { viewing } from './view.js';
 import { tidy, merge, KINDS } from './savedrules.js';
 
 const copy = x => (x === undefined ? undefined : structuredClone(x));
@@ -59,6 +60,7 @@ export class Book {
 // ---- this browser's own storage. If it's turned off, everything still works until the page is closed.
 let db = null;
 const open = () => new Promise(done => {
+  if (viewing) return done();      // the player view is only kept while the tab is open
   try {
     const q = indexedDB.open('worldbook', 1);
     q.onupgradeneeded = () => { for (const s of ['items', 'pictures', 'about']) q.result.createObjectStore(s); };
@@ -70,7 +72,7 @@ const write = (store, k, v) => disk(store, 'readwrite', s => s.put(v, k));
 /** Bigger things worth keeping in this browser until someone signs out. */
 export const shelf = { async get(k) { if (!db) await open(); return disk('about', 'readonly', s => s.get(k)); }, async put(k, v) { if (!db) await open(); return write('about', k, v); } };
 
-const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('worldbook') : null;
+const tabs = typeof BroadcastChannel === 'function' && !viewing ? new BroadcastChannel('worldbook') : null;
 let line = Promise.resolve(); const next = f => { const p = line.then(f); line = p.catch(() => {}); return p; };
 
 class OnlineBook extends Book {
@@ -100,10 +102,10 @@ class OnlineBook extends Book {
   async wipe(all = true) { this.map = new Map(); this.past = []; this.future = []; this.seq = -1; for (const u of this.pics.values()) URL.revokeObjectURL(u); this.pics.clear(); for (const s of ['items', 'about', 'pictures']) await disk(s, 'readwrite', x => x.clear()); if (all) { this.loading = null; this.owner = null; } tabs?.postMessage('all'); }
   kept(it) { write('items', it.id, copy(it)).then(() => tabs?.postMessage([it.id])); this.soon(); }
   waiting() { return [...this.map.values()].filter(it => it.dirty && !it.stuck); }
-  soon(ms = 900) { if (!cloud.available()) return; clearTimeout(this.timer); cloud.say('saving'); this.timer = setTimeout(() => next(() => this.sendAll()), ms); }
+  soon(ms = 900) { if (!cloud.available() || viewing) return; clearTimeout(this.timer); cloud.say('saving'); this.timer = setTimeout(() => next(() => this.sendAll()), ms); }
 
   async sendAll(keepalive = false) {
-    if (!cloud.available() || !this.signedIn() || this.owner !== me()) return;
+    if (!cloud.available() || viewing || !this.signedIn() || this.owner !== me()) return;
     try {
       for (let round = 0; round < 60; round++) {
         const list = []; let size = 0;

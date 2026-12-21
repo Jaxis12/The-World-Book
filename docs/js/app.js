@@ -1,4 +1,5 @@
 // The World Book: a static, hash-routed site. This file shows the shelf, or opens a book and turns its pages. Which books there are: shelf/books.js. The pages of a book are in its world (docs/worlds/<id>/pages.js).
+import './shared/view.js';      // first: in the player view it puts the browser's storage aside
 import { esc } from './shared/text.js';
 import { cloud } from './shared/cloud.js';
 import { start } from './shared/prefs.js';

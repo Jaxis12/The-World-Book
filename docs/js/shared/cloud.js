@@ -1,6 +1,7 @@
 // Characters saved online. A player signs in with the code their DM gave them, the DM with the master code.
 // Everything is written to this browser first and sent a moment later, so a bad connection never loses work.
 // The other half is cloud/worker.js.
+import { viewing, enter, leave } from './view.js';
 const LIVE = 'https://world-book.worldbook-dnd.workers.dev'; // the Worker's address; empty turns all of this off
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const KEY = 'worldbook.online.v1', SHARED = 'worldbook.shared.v1';
@@ -14,7 +15,8 @@ const readShared = () => { try { const o = JSON.parse(localStorage.getItem(SHARE
 const change = f => { const o = readAll(); if (!o) return false; f(o); return writeAll(o); };
 
 class Failed extends Error { constructor(status, o) { super(o?.error || 'No connection'); this.status = status; this.info = o || {}; } }
-async function call(method, path, body, code = readAll()?.code, keepalive = false) {
+async function call(method, path, body, code = viewing?.code || readAll()?.code, keepalive = false) {
+  if (viewing) { if (method !== 'GET') throw new Failed(403, { error: 'This is the player view: nothing is saved.' }); path += `${path.includes('?') ? '&' : '?'}as=${viewing.id}`; }
   let r; const raw = body instanceof Blob;
   try {
     r = await fetch(URL_ + path, { method, keepalive, signal: AbortSignal.timeout(raw || path.startsWith('/f/') ? 60000 : 15000), headers: { Authorization: `Bearer ${(code || '').replace(/[^a-z0-9]/gi, '')}`, ...(body ? { 'Content-Type': raw ? body.type : 'application/json' } : {}) }, body: raw ? body : body ? JSON.stringify(body) : undefined });
@@ -31,7 +33,7 @@ const next = f => { const p = line.then(() => f()); line = p.catch(() => {}); re
 
 let state = '', timer = 0, refreshing = null, last = 0;
 const listeners = { state: () => {}, moved: () => {} };
-const say = (s, why = '') => { state = s; listeners.state(s, why); };
+const say = (s, why = '') => { if (viewing && s !== 'off' && s !== 'offline') s = ''; state = s; listeners.state(s, why); };
 const newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
 const ready = it => { const c = it.data.character; return !!(c.name || c.cls); }; // don't send empty starts
 const waiting = o => Object.entries(o?.items || {}).filter(([, it]) => it.dirty && ready(it) && !it.stuck);
@@ -67,7 +69,7 @@ async function send(id, keepalive) {
   }
 }
 async function sendAll(keepalive = false) {
-  const o = readAll(); if (!o || o.off) return;
+  const o = readAll(); if (!o || o.off || viewing) return;
   if (!waiting(o).length && !Object.keys(o.gone || {}).length) return;
   say('saving');
   try {
@@ -78,15 +80,17 @@ async function sendAll(keepalive = false) {
 }
 const soon = (ms = 1200) => { clearTimeout(timer); timer = setTimeout(() => next(sendAll), ms); };
 
+const account = (got, code) => ({ code, me: got.me, players: got.players || [], mine: got.mine || [], party: got.party || [], legends: got.legends || [], items: {}, gone: {} });
+const keep = (o, c) => { try { const data = JSON.parse(c.data); if (data?.character) o.items[c.id] = { rev: c.rev, data, owner: c.owner, changed: c.changed }; } catch { /* not readable: leave it out */ } };
 /** Take in what the server has. Anything changed here and not sent yet is left alone. */
 function take(got, code) {
-  const old = readAll(), o = { code, me: got.me, players: got.players || [], mine: got.mine || [], party: got.party || [], legends: got.legends || [], items: {}, gone: old?.gone || {} };
+  const old = readAll(), o = { ...account(got, viewing ? '' : code), gone: old?.gone || {} };
   for (const c of got.characters) {
     if (o.gone[c.id]) continue;
     const mine = old?.items[c.id];
     if (mine?.dirty) { o.items[c.id] = { ...mine, owner: c.owner }; continue; }
     if (mine && mine.rev === c.rev && mine.owner === c.owner) { o.items[c.id] = mine; continue; }
-    try { const data = JSON.parse(c.data); if (data?.character) o.items[c.id] = { rev: c.rev, data, owner: c.owner, changed: c.changed }; } catch { /* not readable: leave it out */ }
+    keep(o, c);
   }
   for (const [id, it] of Object.entries(old?.items || {})) if (it.dirty && !o.items[id]) o.items[id] = it;
   const before = JSON.stringify([old?.me, old?.players, old?.items, old?.mine || [], old?.party || [], old?.legends || []]); writeAll(o);
@@ -135,6 +139,9 @@ export const cloud = {
     take(got, code); await takeShared(got.shared, code); last = Date.now(); say('saved'); soon(50);
     return left;
   },
+  /** The DM sees the site as a player: their number, or 'new' for somebody without anything yet (view.js). The page opens again. */
+  async viewAs(id) { const got = await next(() => call('GET', `/all?as=${id}`)); if (got.me.role !== 'player') throw new Error('The online save doesn’t know the player view yet.'); const o = account(got, ''); for (const c of got.characters) keep(o, c); enter(id, o, { [SHARED]: localStorage.getItem(SHARED), 'worldbook.cloudurl': localStorage.getItem('worldbook.cloudurl') }); },
+  viewing: () => viewing, leaveView: leave,
   async signOut() {
     clearTimeout(timer); await next(() => sendAll());
     const left = Object.values(readAll()?.items || {}).filter(it => it.dirty).map(it => it.data);

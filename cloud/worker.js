@@ -5,6 +5,7 @@ import { levelOf, atLevel, viewFor, tidy, tidySee, KINDS, partiesOf, crewOf, ope
 const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 45, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters
+const NOBODY = -1; // no player has this number
 
 /** Codes ignore case, spaces and dashes, so 4827-1936 and 48271936 are the same. */
 const plain = c => (typeof c === 'string' ? c.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 100) : '');
@@ -21,6 +22,14 @@ async function caller(req, env) {
   return hex(await hash(`${net}|${env.MASTER_CODE}`)).slice(0, 32);
 }
 
+/** ?as=3: the DM looks at everything as player 3 would (docs/js/shared/view.js). as=new is somebody who has a code and nothing else. Only to look: nothing can be saved this way. */
+function playerView(req, env) {
+  const as = new URL(req.url).searchParams.get('as'); if (as === null) return null;
+  if (req.method !== 'GET') throw new Stop(403, 'This is the player view: nothing is saved.');
+  if (as === 'new') return { role: 'player', id: NOBODY, name: 'a new player' };
+  return env.DB.prepare('SELECT id, name FROM players WHERE id = ?').bind(Number(as) || NOBODY).first().then(p => { if (!p) throw new Stop(404, 'That player isn’t there any more.'); return { role: 'player', id: p.id, name: p.name }; });
+}
+
 async function signIn(req, env) {
   const master = plain(env.MASTER_CODE);
   if (master.length < MAX.master) throw new Error('MASTER_CODE is missing or too short');
@@ -29,7 +38,7 @@ async function signIn(req, env) {
   const who = await caller(req, env), now = Date.now();
   const t = await env.DB.prepare('SELECT n FROM tries WHERE who = ? AND until > ?').bind(who, now).first();
   if (t && t.n >= MAX.wrong) throw new Stop(429, `Too many wrong codes. Wait ${MAX.minutes} minutes and try again.`);
-  if (await sameText(code, master)) return { role: 'dm', id: DM, name: 'DM' };
+  if (await sameText(code, master)) return playerView(req, env) || { role: 'dm', id: DM, name: 'DM' };
   const p = code.length >= MAX.code ? await env.DB.prepare('SELECT id, name FROM players WHERE code = ?').bind(code).first() : null;
   if (p) return { role: 'player', id: p.id, name: p.name };
   const until = now + MAX.minutes * 60000;

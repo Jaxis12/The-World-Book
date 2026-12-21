@@ -134,6 +134,7 @@ export async function signIn(code) {
 }
 /** Signs out. Resolves with how many characters stay behind in this browser because they couldn't be sent, or null if they changed their mind. */
 export async function signOut() {
+  if (cloud.viewing()) { cloud.leaveView(); return null; }      // in the player view this ends the view, not the DM's sign-in
   await book.ready(); const unsent = await book.leave();
   if (unsent && !confirm(`${count(unsent, 'change')} to your notes or story couldn’t be saved online, and signing out removes them from this browser. Sign out anyway?`)) return null;
   await book.wipe(); const left = await cloud.signOut(); store.keepHere(left); if (R) makeRules(); return left.length;
@@ -272,7 +273,7 @@ function listPage(site, said = '', openCodes = false) {
   const known = new Set((me?.players || []).map(p => p.id));
   const who = !me ? '' : me.off ? `<div class="card warn"><p><b>The code for ${esc(me.me.name)} stopped working.</b> Type your new code below. Your characters are still in this browser.</p></div>`
     : `<div class="card who"><p>${dm ? 'Signed in as the <b>DM</b>. You can see and change everyone’s characters. <a href="#/story/party">The party page</a> shows them all at once, with what they have left.' : `Signed in as <b>${esc(me.me.name)}</b>. Your characters, bookmarks, notes and settings are saved online. Your DM can see your characters, and only the notes you share.`}</p><button class="linklike" data-out>Sign out</button></div>`;
-  const row = p => `<form data-player="${p.id}"><label>Name <input name="name" value="${esc(p.name)}" maxlength="40" required></label><label>Code <input name="code" value="${esc(showCode(p.code))}" maxlength="40" autocomplete="off" placeholder="No code: can’t sign in"></label><button class="btn small">Save</button> <button type="button" class="linklike danger" data-drop="${p.id}">Remove</button></form>`;
+  const row = p => `<form data-player="${p.id}"><label>Name <input name="name" value="${esc(p.name)}" maxlength="40" required></label><label>Code <input name="code" value="${esc(showCode(p.code))}" maxlength="40" autocomplete="off" placeholder="No code: can’t sign in"></label><button class="btn small">Save</button> <button type="button" class="linklike" data-see="${p.id}">See what they see</button> <button type="button" class="linklike danger" data-drop="${p.id}">Remove</button></form>`;
   const codes = !dm || me.off ? '' : `<details class="card codes" ${openCodes || !me.players.length ? 'open' : ''}><summary>Players and their codes (${me.players.length})</summary>
       <p class="hint">Give each player their own code. They type it on this page. To stop a code working, change it or clear it.</p>
       ${me.players.map(row).join('')}
@@ -312,6 +313,7 @@ function listPage(site, said = '', openCodes = false) {
       const o = { format: 'world-book-backup', version: 1, date: new Date().toISOString(), characters: cloud.items().map(it => ({ player: names[it.owner] || '', ...it.data })) };
       download(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }), `world-book-backup-${o.date.slice(0, 10)}.json`);
     }
+    if (d.see) { b.disabled = true; try { await cloud.viewAs(d.see); } catch (x) { status.textContent = x.message; b.disabled = false; } }
     if (d.drop) {
       const p = me.players.find(x => x.id === Number(d.drop));
       if (confirm(`Remove ${p.name}? Their code stops working, and their own notes, bubbles and bookmarks are deleted.`)) { try { await cloud.removePlayer(p.id); again(`Removed ${p.name}.`, true); } catch (x) { status.textContent = x.message; } }
