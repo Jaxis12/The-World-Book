@@ -1,8 +1,12 @@
 // Content packs: classes, subclasses, spells and so on that aren't part of the public site. No page code, so Node can test it.
 // Anything from a file or another player passes through tidyPack() before the builder sees it.
-import { Rules, blank, ABIL } from './rules.js';
+import { Rules, blank, ABIL, FEAT_TYPES } from './rules.js';
 
-export const KINDS = ['classes', 'subclasses', 'backgrounds', 'species', 'feats', 'spells'];
+export const KINDS = ['classes', 'subclasses', 'backgrounds', 'species', 'feats', 'spells', 'gear', 'items', 'rules'];
+/** Kinds of reference entry in a pack's `rules`, with what they're called. */
+export const RULES = { condition: 'Condition', variant: 'Condition, changed', counter: 'Counter', companion: 'Companion', 'class-rule': 'Class rule', 'house-rule': 'House rule', skill: 'Skill use', rule: 'Rule' };
+const RARITY = ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact', 'varies'];
+const KITS = ['artisan', 'instrument', 'game', 'kit'];
 const str = (v, n = 8000) => (typeof v === 'string' ? v.slice(0, n) : '');
 const strs = (v, n = 40) => (Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, 80)) : []);
 const num = (v, lo, hi, d) => { const n = Math.round(Number(v)); return n >= lo && n <= hi ? n : d; };
@@ -15,11 +19,11 @@ const features = fs => (Array.isArray(fs) ? fs : []).filter(f => f && typeof f.n
 
 /** What a class, subclass or feat does to the numbers and choices. Each block starts at level l. */
 export function tidyMech(list, DATA) {
-  const skills = v => strs(v).filter(s => DATA.skills[s]), kinds = v => strs(v).filter(k => ['artisan', 'instrument', 'game', 'kit'].includes(k));
+  const skills = v => strs(v).filter(s => DATA.skills[s]), kinds = v => strs(v).filter(k => KITS.includes(k));
   const some = (o, k, v) => { if (Array.isArray(v) ? v.length : v !== undefined && v !== '' && v !== null) o[k] = v; };
   return (Array.isArray(list) ? list : []).filter(b => b && typeof b === 'object').slice(0, 40).map(b => {
     const o = { l: num(b.l, 1, 20, 1) };
-    some(o, 'ability', abils(b.ability)); some(o, 'have', skills(b.have)); some(o, 'exp', skills(b.exp));
+    some(o, 'ability', abils(b.ability)); some(o, 'have', skills(b.have)); some(o, 'grow', skills(b.grow)); some(o, 'exp', skills(b.exp));
     if (b.skills) o.skills = { n: num(b.skills.n, 1, 6, 1), of: skills(b.skills.of), exp: !!b.skills.exp, up: !!b.skills.up };
     if (b.expPick) o.expPick = num(b.expPick, 1, 4, 1);
     some(o, 'tools', strs(b.tools)); if (b.toolPick) o.toolPick = { n: num(b.toolPick.n, 1, 4, 1), kinds: kinds(b.toolPick.kinds), of: strs(b.toolPick.of) };
@@ -45,6 +49,41 @@ export function tidyMech(list, DATA) {
   }).filter(o => Object.keys(o).length > 1);
 }
 
+// Ability boosts: one of these goes up by this much, to this at most.
+const bumps = v => (Array.isArray(v) ? v : []).filter(b => b && abils(b.of).length).slice(0, 4).map(b => ({ of: abils(b.of), by: num(b.by, 1, 4, 1), top: num(b.top, 20, 30, 20) }));
+/** One level of an evolution feat, or one choice in a tree: text, boosts and mechanics. */
+const part = (x, DATA) => { const m = tidyMech(x.mech, DATA), b = bumps(x.bump); return { d: str(x.d), ...(b.length ? { bump: b } : {}), ...(m.length ? { mech: m } : {}) }; };
+
+function tidyFeat(f, DATA) {
+  const d = { slug: slug(f.name), name: f.name.slice(0, 80), type: f.type, book: str(f.book, 80), d: str(f.d), plus: abils(f.plus) };
+  if (abils(f.needs).length) d.needs = abils(f.needs);
+  if (f.needsCast) d.needsCast = true;
+  if (['light', 'medium', 'heavy', 'shield'].includes(f.needsArmor)) d.needsArmor = f.needsArmor;
+  const cls = v => strs(v).filter(c => /^[a-z]+$/.test(c)), c = f.cls || f.clsNeed;
+  if (cls(f.first).length) d.first = cls(f.first);
+  if (c && cls(c.list).length) d.clsNeed = { list: cls(c.list), lv: num(c.lv, 1, 20, 1), ...(c.all ? { all: true } : {}) };
+  if (f.min) d.min = num(f.min, 1, 20, 1); if (f.caster) d.caster = num(f.caster, 1, 20, 1);
+  if (strs(f.feats).length) d.feats = strs(f.feats); if (f.also) d.also = str(f.also, 300);
+  if (f.by) d.by = str(f.by, 80); if (f.p) d.p = num(f.p, 1, 2000, 1); if (f.swap && f.type === 'origin') d.swap = true;      // p: its page in the book's PDF. swap: can stand in for a background's feat
+  if (bumps(f.bump).length) d.bump = bumps(f.bump);
+  if (f.type === 'evolution') { d.stages = (Array.isArray(f.stages) ? f.stages : []).filter(x => x && typeof x === 'object').slice(0, 8).map(x => part(x, DATA)); if (!d.stages.length) return null; }
+  if (/-tree$/.test(f.type)) {
+    const t = (Array.isArray(f.tree) ? f.tree : []).filter(x => x && typeof x.n === 'string' && x.n).slice(0, 40).filter((x, i, a) => a.findIndex(y => y.n === x.n) === i);
+    d.tree = t.map(x => ({ n: x.n.slice(0, 80), ...(x.start ? { start: true } : {}), from: strs(x.from).filter(n => t.some(y => y.n === n)), ...part(x, DATA) })); if (!d.tree.some(x => x.start)) return null;
+  }
+  const m = tidyMech(f.mech, DATA); if (m.length) d.mech = m;
+  return d;
+}
+
+function tidyGear(g, DATA) {
+  const o = { n: g.n.slice(0, 80), gp: Math.max(0, Math.min(1e6, Number(g.gp) || 0)) }, w = g.w;
+  if (w && /^\d/.test(w.dmg || '')) o.w = { dmg: str(w.dmg, 20), type: str(w.type, 40), props: strs(w.props), ...(DATA.mastery[w.mastery] ? { mastery: w.mastery } : {}), cat: w.cat === 'simple' ? 'simple' : 'martial', ...(w.vers ? { vers: str(w.vers, 20) } : {}), ...(w.ranged ? { ranged: true } : {}), ...(w.range ? { range: str(w.range, 20) } : {}) };
+  if (g.a && ['light', 'medium', 'heavy', 'shield'].includes(g.a.kind)) o.a = { kind: g.a.kind, base: num(g.a.base, 1, 20, 11), ...(g.a.dex !== undefined ? { dex: num(g.a.dex, 0, 10, 0) } : {}), ...(g.a.str ? { str: num(g.a.str, 1, 20, 13) } : {}) };
+  if (KITS.includes(g.tool)) o.tool = g.tool;
+  if (g.d) o.d = str(g.d, 2000); if (g.book) o.book = str(g.book, 80);
+  return o;
+}
+
 function tidyClass(c, DATA) {
   const s = str(c.slug, 30);
   if (!/^[a-z]+$/.test(s) || DATA.classes.some(x => x.slug === s)) return null;
@@ -59,8 +98,13 @@ function tidyClass(c, DATA) {
     gear: gear.slice(0, 4).map(g => ({ items: (Array.isArray(g?.items) ? g.items : []).filter(i => Array.isArray(i) && typeof i[0] === 'string').slice(0, 20).map(([n, q]) => [n.slice(0, 80), num(q, 1, 999, 1)]), gp: num(g?.gp, 0, 999, 0) })),
     mech: tidyMech(c.mech, DATA) };
   if (!out.gear.length) out.gear = [{ items: [], gp: 100 }];
-  if (c.tools) out.tools = { fixed: strs(c.tools.fixed), ...(c.tools.n ? { n: num(c.tools.n, 1, 3, 1), kind: strs(c.tools.kind).filter(k => ['artisan', 'instrument', 'game', 'kit'].includes(k)) } : {}) };
+  if (c.tools) out.tools = { fixed: strs(c.tools.fixed), ...(c.tools.n ? { n: num(c.tools.n, 1, 3, 1), kind: strs(c.tools.kind).filter(k => KITS.includes(k)) } : {}) };
   if (ABIL.includes(c.casting)) out.casting = c.casting;
+  if (['full', 'half', 'third', 'pact'].includes(c.caster)) out.caster = c.caster;      // how its levels count towards spell slots with another class
+  if (c.multi && typeof c.multi === 'object') out.multi = { armor: strs(c.multi.armor).filter(a => ['light', 'medium', 'heavy', 'shield'].includes(a)), weapons: strs(c.multi.weapons).filter(w => ['simple', 'martial'].includes(w)), tools: strs(c.multi.tools), ...(c.multi.skills ? { skills: num(c.multi.skills, 1, 4, 1) } : {}) };
+  const groups = (Array.isArray(c.multi?.needs) ? c.multi.needs : []).map(abils).filter(g => g.length).slice(0, 6); if (groups.length) out.multi.needs = groups;      // 13 in one ability of each group
+  const more = (Array.isArray(c.moreFeats) ? c.moreFeats : []).filter(n => Number.isInteger(n) && n > 1 && n < 20).slice(0, 4); if (more.length) out.moreFeats = more;      // levels with a feat besides 4, 8, 12, 16 and 19
+  if (c.mastery?.n) out.mastery = { n: count(c.mastery.n), ranged: !!c.mastery.ranged, ...(c.mastery.all ? { all: slug(`${s} ${c.mastery.all}`) } : {}) };      // Weapon Mastery: how many, only ranged weapons, and the subclass that may pick any
   const later = (Array.isArray(c.later) ? c.later : []).filter(x => Array.isArray(x)).map(([l, n]) => [num(l, 6, 20, 6), str(n, 80)]); if (later.length) out.later = later;
   return out;
 }
@@ -68,9 +112,13 @@ function tidyClass(c, DATA) {
 /** Check a pack from a file, the form or online, and keep only what the builder understands. */
 export function tidyPack(p, DATA, SPELLS) {
   if (!p || p.format !== 'world-book-pack') throw new Error('That isn’t a World Book content pack.');
-  const list = k => (Array.isArray(p[k]) ? p[k] : []).filter(x => x && typeof x.name === 'string' && x.name.trim()).slice(0, 500);
+  const list = k => (Array.isArray(p[k]) ? p[k] : []).filter(x => x && typeof x.name === 'string' && x.name.trim()).slice(0, 1500);
   const mech = (d, x) => { const m = tidyMech(x.mech, DATA); if (m.length) d.mech = m; return d; };
   const out = { format: 'world-book-pack', version: 1, name: str(p.name, 60) || 'My content' };
+  out.masteries = Object.fromEntries(Object.entries(p.masteries && typeof p.masteries === 'object' ? p.masteries : {}).slice(0, 20).map(([n, d]) => [n.slice(0, 30), str(d, 500)]).filter(([, d]) => d));
+  DATA = { ...DATA, mastery: { ...DATA.mastery, ...out.masteries } };
+  out.gear = (Array.isArray(p.gear) ? p.gear : []).filter(g => g && typeof g.n === 'string' && g.n.trim()).slice(0, 300).map(g => tidyGear(g, DATA));
+  DATA = { ...DATA, gear: [...DATA.gear, ...out.gear] };      // the pack's own weapons and tools can be used by the rest of it
   out.classes = list('classes').slice(0, 12).map(c => tidyClass(c, DATA)).filter(Boolean);
   out.subclasses = list('subclasses').filter(s => /^[a-z]+$/.test(s.cls || '')).map(s => {
     const fs = features(s.features), kept = (Array.isArray(s.later) ? s.later : []).filter(Array.isArray).map(([l, n]) => ({ l: num(l, 6, 20, 6), n: str(n, 120) }));
@@ -96,7 +144,10 @@ export function tidyPack(p, DATA, SPELLS) {
   const sizes = s => strs(s.sizes).filter(x => ['Small', 'Medium'].includes(x));
   out.species = list('species').map(s => ({ slug: slug(s.name), name: s.name.slice(0, 80), book: str(s.book, 80), good: str(s.good, 200), speed: num(s.speed, 10, 60, 30), darkvision: num(s.darkvision, 0, 300, 0),
     sizes: sizes(s).length ? sizes(s) : ['Medium'], traits: features(s.traits).map((t, i) => ({ ...t, l: num(s.traits[i]?.l, 1, 20, 1) })) }));
-  out.feats = list('feats').filter(f => ['origin', 'general', 'fighting-style', 'epic-boon'].includes(f.type)).map(f => mech({ slug: slug(f.name), name: f.name.slice(0, 80), type: f.type, book: str(f.book, 80), d: str(f.d), plus: abils(f.plus), ...(abils(f.needs).length ? { needs: abils(f.needs) } : {}), ...(f.needsCast ? { needsCast: true } : {}), ...(['light', 'medium', 'heavy', 'shield'].includes(f.needsArmor) ? { needsArmor: f.needsArmor } : {}) }, f));
+  out.feats = list('feats').filter(f => FEAT_TYPES[f.type]).map(f => tidyFeat(f, DATA)).filter(Boolean);
+  out.items = list('items').map(x => ({ slug: slug(x.name), name: x.name.slice(0, 80), rarity: RARITY.includes(String(x.rarity).toLowerCase()) ? x.rarity.toLowerCase() : '', ...(x.attune ? { attune: typeof x.attune === 'string' ? x.attune.slice(0, 120) : true } : {}), ...(x.kind ? { kind: str(x.kind, 80) } : {}), book: str(x.book, 80), d: str(x.d) }));
+  out.rules = list('rules').map(x => ({ slug: slug(`${x.name} ${x.kind || ''}`), name: x.name.slice(0, 80), kind: RULES[x.kind] ? x.kind : 'rule', d: str(x.d), ...(strs(x.alt).length ? { alt: strs(x.alt) } : {}), ...(x.p ? { p: num(x.p, 1, 2000, 1) } : {}), ...(x.cls ? { cls: str(x.cls, 40) } : {}), ...(x.tag ? { tag: str(x.tag, 60) } : {}), ...(x.book ? { book: str(x.book, 80) } : {}) }));
+  if (p.pdf && typeof p.pdf === 'object' && str(p.pdf.name, 120)) out.pdf = { name: str(p.pdf.name, 120), pages: num(p.pdf.pages, 1, 5000, 1) };      // the book its page numbers belong to, for people who have their own copy
   const spell = s => ({ n: s.n.slice(0, 80), l: Math.round(s.l), c: strs(s.c), s: str(s.s, 30), t: str(s.t, 60), r: str(s.r, 60), comp: str(s.comp, 40), d: str(s.d, 60), conc: !!s.conc, rit: !!s.rit, atk: s.atk ? 1 : 0, desc: str(s.desc), up: str(s.up), ...(strs(s.aim).length ? { aim: strs(s.aim).filter(a => ['self', 'one', 'several', 'area', 'other'].includes(a)) } : {}), ...(s.book ? { book: str(s.book, 80) } : {}) });
   out.spells = (Array.isArray(p.spells) ? p.spells : []).filter(s => s && typeof s.n === 'string' && s.n && s.l >= 0 && s.l <= 9).slice(0, 600).filter(s => !SPELLS.some(x => x.n === s.n))
     .map(spell);

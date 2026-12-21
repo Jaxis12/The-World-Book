@@ -82,7 +82,7 @@ export class Story {
   spell(ref, f) { return this.rules(f)?.spells.find(s => slug(s.n) === ref) || null; }
   sheet(id, f) {
     const ch = store.get(id); if (!ch || (!this.edit && cloud.get(id)?.owner !== this.as)) return null; const R = this.rules(f), art = ch.look?.mini && this.DB.art[ch.look.mini] ? this.thumb(ch.look.mini) : ''; if (!R) return { name: ch.name || 'No name yet', line: `Level ${ch.level}`, scores: '', thumb: art };
-    const s = R.resolve(ch); return { name: ch.name || 'No name yet', thumb: art, line: `Level ${ch.level} ${[s.sp?.name, s.cls?.name].filter(Boolean).join(' ')}`.trim(), scores: s.cls && Object.keys(ch.scores?.base || {}).length ? `<ul class="scores"><li><b>${s.hp}</b>HP</li><li><b>${s.ac.value}</b>AC</li>${Object.entries(s.scores || {}).map(([k, v]) => `<li><b>${v}</b>${k}</li>`).join('')}</ul>` : '' };
+    const s = R.resolve(ch); return { name: ch.name || 'No name yet', thumb: art, line: `Level ${ch.level} ${[s.sp?.name, s.classLine].filter(Boolean).join(' ')}`.trim(), scores: s.cls && Object.keys(ch.scores?.base || {}).length ? `<ul class="scores"><li><b>${s.hp}</b>HP</li><li><b>${s.ac.value}</b>AC</li>${Object.entries(s.scores || {}).map(([k, v]) => `<li><b>${v}</b>${k}</li>`).join('')}</ul>` : '' };
   }
   characters() { return store.all().map(c => ({ id: c.id, name: c.name || 'No name yet', line: `Level ${c.level}` })); }
 

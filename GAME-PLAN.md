@@ -9,6 +9,8 @@ Where the project stands and what happens next. Personal, non-commercial use.
   (`#/m/<slug>`); a print page with themes, a 3D preview and 3MF/STL downloads; a themes editor that saves
   to a file; an outline colour setting; Players is a character builder for levels 1 to 20; Spells is a searchable spell list; Story is an online campaign
   scrapbook the DM shares with players; My book holds each person's bookmarks and notes.
+- **A compendium** (2026-12-20): Look up searches everything in the book at once; characters can mix classes; feats can have limits,
+  levels and trees; packs can add classes, gear, magic items, rules and companions.
 - **Print rules:** 32 px = 1 inch; layers black 0 to 2 mm, then dark, mid and light at 1 mm each (darkest
   lowest, 3 filament swaps, no overhangs); black can be a 4th colour inside the art; the two halves glue
   back to back, 10 mm thick.
@@ -46,6 +48,9 @@ Where the project stands and what happens next. Personal, non-commercial use.
 | 4 | Test print and glue-up | Owner | Colour changes, 0.8 mm pixels, halves lining up, bar and pole strength |
 | 5 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
 | 6 | Repeat 2 and 3 | Owner | Until the queue is empty |
+
+The site, in this order (the owner, 2026-12-20): fights in story bubbles with total health and round time; separate campaigns with their
+own players; ready-made campaigns, private to the DM; a searchable item library, later with inventories for players.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).

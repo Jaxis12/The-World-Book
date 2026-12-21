@@ -114,6 +114,16 @@ code and every mini follows.
 - **What needs signing in** (the owner, 2026-12-15): the monsters, NPCs, minis, themes and settings are open to everyone. Players,
   Spells, the library and Story need a player code or the master code. The sign-in is a door on the pages: the open rules data behind
   them is freely licensed and can still be fetched, but the owner's book content only leaves the database for a valid code.
+- **Look up** (`#/look`, 2026-12-20): the owner wants the book to be a compendium, a fast tool for making characters, for playing and
+  for knowing what something is. One search finds creatures, conditions, rules, gear, poisons, magic items, classes, features and feats.
+  Everyone finds the open rules (SRD 5.2). Spells and whatever the DM shares need a code. Condition names in other text link to what they do.
+- **Several classes** (2026-12-20): a character can mix classes, with the 2024 rules for requirements, spell slots, hit dice and what a second class
+  gives. The first class has the levels the others leave over, so old characters and codes stay the same.
+- **Feats with limits, levels and trees** (2026-12-20): packs can add feats that need a class, a level or another feat, feats that grow each
+  time, and skill trees, which are drawn as a chart. Every later feat is then the next step in the tree. The feat list has a search and shows
+  what the character can take. A pack can name a PDF: people with their own copy choose it once, it stays on their device, and each feat opens its page.
+- **Added classes and a fan-made feat book** are private packs: own words, signed-in people only. Where the public sources didn't settle
+  a number, the pack says so in a look-up entry called "what we couldn't confirm".
 - **Spells**: every spell with its full text, searched and filtered by level, class, school, casting time, Concentration
   and Ritual, and a page for each (`#/spells/<name>`), including the spells the DM shares.
 - **Grand Magic Library** (the owner loved the first book and asked for more decoration on higher levels and a symbol per shelf):

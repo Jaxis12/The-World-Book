@@ -7,6 +7,7 @@ import { libraryRoute } from './library.js';
 import { storyRoute } from './story.js';
 import { spellsRoute } from './spells.js';
 import { mineRoute } from './mine.js';
+import { lookRoute } from './look.js';
 import { ribbon, marked } from './marks.js';
 import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
@@ -69,6 +70,7 @@ async function route() {
   if (a === 'library') return libraryRoute(parts.slice(1), params, { view, setTitle });
   if (a === 'story') return storyRoute({ view, setTitle, DB, thumb });
   if (a === 'mine') return mineRoute(parts.slice(1), { view, setTitle, DB, thumb });
+  if (a === 'look') return lookRoute(params, { view, setTitle, DB });
   if (a === 'credits') return creditsView();
   notFound();
 }
@@ -97,8 +99,9 @@ function home() {
   view.innerHTML = `<section class="page cover">
     <h1 class="cover-title">The World Book</h1>
     <p class="lede">Every creature's stat block, and a two-sided pixel standee you can print for it.</p>
-    <form class="search big" id="homeSearch"><input type="search" name="q" placeholder="Search creatures…" aria-label="Search creatures" autofocus><button>Search</button></form>
-    <div class="tiles${signedIn() ? ' seven' : ''}">
+    <form class="search big" id="homeSearch"><input type="search" name="q" placeholder="Look up a monster, a rule, a condition…" aria-label="Look up" autofocus><button>Look up</button></form>
+    <div class="tiles${signedIn() ? ' eight' : ''}">
+      <a class="tile" href="#/look"><strong>Look up</strong><span>rules, conditions, gear and more</span></a>
       <a class="tile" href="#/monsters"><strong>Monsters</strong><span>${monsters.length} creatures</span></a>
       <a class="tile" href="#/npcs"><strong>NPCs</strong><span>${npcs.length} people</span></a>
       <a class="tile" href="#/spells"><strong>Spells</strong><span>by level, class and school</span></a>
@@ -120,7 +123,7 @@ function home() {
   </section>`;
   $('#homeSearch').addEventListener('submit', e => {
     e.preventDefault();
-    location.hash = `#/monsters?q=${encodeURIComponent(new FormData(e.target).get('q'))}&all=1`;
+    location.hash = `#/look?q=${encodeURIComponent(new FormData(e.target).get('q'))}`;
   });
 }
 
@@ -543,6 +546,8 @@ function creditsView() {
     <p>Backgrounds marked Level Up: this work includes material taken from the A5E System Reference Document (A5ESRD) by EN Publishing and available at <a href="https://a5esrd.com" target="_blank" rel="noopener">A5ESRD.com</a>, based on Level Up: Advanced 5th Edition, available at <a href="https://www.levelup5e.com" target="_blank" rel="noopener">www.levelup5e.com</a>. The A5ESRD is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
     <p>Subclasses and backgrounds marked Tome of Heroes, Tal'Dorei Campaign Setting or Open5e are Open Game Content, used under the Open Game License 1.0a. This site isn't affiliated with or endorsed by their publishers.</p>
     <details><summary>Open Game License 1.0a and copyright notices</summary><div class="ogl" id="ogl">Loading…</div></details>
+    <h2>Look up</h2>
+    <p>Conditions, magic items, poisons, weapon properties and what gear does are from SRD 5.2, credited above. The data was taken from the 5e-database and from Open5e. The short rules entries were written for this book from SRD 5.2.</p>
     <h2>Mini art</h2>
     <p>Most mini art is adapted from the <a href="https://github.com/crawl/tiles" target="_blank" rel="noopener">Dungeon Crawl Stone Soup tiles</a>, from the CC0 (public domain) release, recoloured and reduced to an outline plus three tones. Thank you to the Crawl tile artists. Other art is original to this book; each creature's page says where its art came from.</p>
     <p class="hint">The World Book is an unofficial fan project and is not affiliated with or endorsed by Wizards of the Coast.</p>

@@ -3,7 +3,7 @@
 import { esc } from './statblock.js';
 import { download } from './themes.js';
 import { Rules, blank, tidy, ABIL, ABIL_NAME, cap } from './rules.js';
-import { decode } from './share.js';
+import { decode, isCode } from './share.js';
 import { cloud } from './cloud.js';
 import { tidyPack as tidy_, checkPack, withoutRepeats, slug, KINDS } from './packs.js';
 import { builderPage } from './builder.js';
@@ -43,7 +43,8 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 // ---------------------------------------------------------------- content packs
 const tidyPack = p => checkPack(tidy_(p, DATA, SPELLS), DATA, SPELLS);
-const packSize = p => KINDS.filter(k => p[k]?.length).map(k => `${p[k].length} ${p[k].length === 1 ? { classes: 'class', subclasses: 'subclass', backgrounds: 'background', species: 'species', feats: 'feat', spells: 'spell' }[k] : k}`).join(', ') || 'empty';
+const WORDS = { classes: ['class', 'classes'], subclasses: ['subclass', 'subclasses'], backgrounds: ['background', 'backgrounds'], species: ['species', 'species'], feats: ['feat', 'feats'], spells: ['spell', 'spells'], gear: ['thing to buy', 'things to buy'], items: ['magic item', 'magic items'], rules: ['rule to look up', 'rules to look up'] };
+const packSize = p => KINDS.filter(k => p[k]?.length).map(k => `${p[k].length} ${WORDS[k][p[k].length === 1 ? 0 : 1]}`).join(', ') || 'empty';
 const shareId = p => slug(p.name).slice(5, 60) || 'pack';
 function savePack(p) {
   const packs = store.packs().filter(x => x.name !== p.name); packs.push(p);
@@ -63,16 +64,18 @@ function makeRules() {
     everything: also what the DM shares, for a file that may go to someone without a code. */
 function ownPieces(ch, everything = false) {
   const own = { format: 'world-book-pack', version: 1, name: `With ${ch.name || 'character'}` };
-  const mine = k => R[k].filter(x => (x.src === 'mine' || x.mine) && (everything || !sharedIds.has(`${k} ${x.slug || x.n}`)));
-  own.classes = mine('classes').filter(x => x.slug === ch.cls);
-  own.subclasses = mine('subclasses').filter(x => x.slug === ch.subclass);
+  const all = { gear: R.gear.filter(g => g.mine), items: [], rules: [] }, cs = R.tracks(ch), has = x => cs.some(t => t.cls?.slug === x.slug), hasSub = x => cs.some(t => t.sub?.slug === x.slug) || x.slug === ch.subclass;      // magic items and rules are only for looking up
+  const mine = k => (all[k] || R[k]).filter(x => (x.src === 'mine' || x.mine) && (everything || !sharedIds.has(`${k} ${x.slug || x.n}`)));
+  own.classes = mine('classes').filter(has);
+  own.subclasses = mine('subclasses').filter(hasSub);
   own.backgrounds = mine('backgrounds').filter(x => x.slug === ch.background);
   own.species = mine('species').filter(x => x.slug === ch.species);
   const picked = new Set([...Object.values(ch.picks).flat(), ...own.subclasses.flatMap(x => Object.values(x.spells?.always || {}).flat()), ...[...own.classes, ...own.subclasses].flatMap(x => (x.mech || []).flatMap(b => [...(b.cantrips || []), ...(b.spells || []).map(v => v[0])]))]);
   own.feats = mine('feats').filter(x => picked.has(x.slug) || picked.has(x.name) || own.backgrounds.some(b => b.feat === x.slug));
   own.spells = mine('spells').filter(x => picked.has(x.n));
+  own.gear = mine('gear').filter(x => picked.has(x.n) || [...ch.gear.bought, ...ch.gear.found].some(g => g[0] === x.n) || own.classes.some(c => c.gear.some(g => g.items.some(i => i[0] === x.n))) || own.classes.some(c => c.tools?.fixed?.includes(x.n))).map(({ src, mine, pack, ...x }) => x);
   own.lists = Object.fromEntries(own.classes.filter(c => c.casting).map(c => [c.slug, R.spells.filter(x => x.c.includes(c.slug)).map(x => x.n)]));
-  return KINDS.some(k => own[k].length) ? own : null;
+  return KINDS.some(k => own[k]?.length) ? own : null;
 }
 export function exportCharacter(ch) {
   const pack = ownPieces(ch, true), file = { format: 'world-book-character', version: 1, character: ch, ...(pack ? { pack } : {}) };
@@ -125,7 +128,7 @@ export function gate({ view, setTitle }, what, said = '') {
   root.addEventListener('submit', async e => {
     e.preventDefault();
     const code = String(new FormData(e.target).get('code')).trim(), btn = e.target.querySelector('button');
-    if (/WB1-/.test(code)) { status.textContent = 'That’s a character code. Sign in with your player code first, then paste it on the Players page.'; return; }
+    if (isCode(code)) { status.textContent = 'That’s a character code. Sign in with your player code first, then paste it on the Players page.'; return; }
     btn.disabled = true; status.textContent = 'Checking…';
     try { store.keepHere(await cloud.signIn(code)); if (R) makeRules(); start(); window.dispatchEvent(new Event('hashchange')); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
   });
@@ -179,7 +182,7 @@ async function openCode(site, text, status = null) {
     setTitle('Character code'); view.innerHTML = `<section class="page"><h1>That code didn’t work</h1><p>${esc(e.message)}</p><p><a class="btn" href="#/players">Go to Players</a></p></section>`; return;
   }
   const go = c => { if (store.put(c)) location.replace(`#/players/c/${c.id}`); };
-  const had = store.get(ch.id), plain = c => { const s = R.resolve(c); return `Level ${c.level} ${[s.sp?.name, s.cls?.name].filter(Boolean).join(' ')}, HP ${s.hp}, AC ${s.ac.value}`; };
+  const had = store.get(ch.id), plain = c => { const s = R.resolve(c); return `Level ${c.level} ${[s.sp?.name, s.classLine].filter(Boolean).join(' ')}, HP ${s.hp}, AC ${s.ac.value}`; };
   if (!had || JSON.stringify(had) === JSON.stringify(ch)) return go(ch);
   setTitle('Character code');
   view.innerHTML = `<section class="page players"><h1>You already have ${esc(had.name || 'this character')}</h1>
@@ -216,7 +219,7 @@ function listPage(site, said = '', openCodes = false) {
   const card = ch => { const s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">
       ${ch.look.mini && site.DB.art[ch.look.mini] ? thumb(ch.look.mini) : '<div class="thumb empty">?</div>'}
       <div><h2><a href="#/players/c/${ch.id}${left && !dm ? `/${s.problems[0].step}` : ''}">${esc(ch.name || 'No name yet')}</a></h2>
-      <p>Level ${ch.level} ${esc([s.sp?.name, s.cls?.name].filter(Boolean).join(' ') || 'character')}${s.sub ? ` · ${esc(s.sub.name)}` : ''}</p>
+      <p>Level ${ch.level} ${esc([s.sp?.name, s.classLine].filter(Boolean).join(' ') || 'character')}${s.tracks.filter(t => t.sub).map(t => ` · ${esc(t.sub.name)}`).join('')}</p>
       <p class="hint">${left ? `Not finished: ${esc(s.problems[0].msg)}` : `HP ${s.hp} · AC ${s.ac.value}`}</p></div>
       <div class="pc-act">${me && !me.off && here.some(c => c.id === ch.id) ? `<button class="linklike" data-up="${ch.id}">Save online</button>` : ''}<button class="linklike" data-copy="${ch.id}">Copy</button><button class="linklike" data-save="${ch.id}">Save to a file</button><button class="linklike danger" data-del="${ch.id}">Delete</button></div>
     </article>`; };
@@ -279,7 +282,7 @@ function listPage(site, said = '', openCodes = false) {
       try { await cloud.savePlayer(id, name, code); again(id ? `Saved ${name}.` : `Added ${name}. Their code is ${showCode(code)}.`, true); } catch (x) { status.textContent = x.message; btn.disabled = false; }
       return;
     }
-    if (/WB1-/.test(code) || !cloud.available() || (me && !me.off)) return openCode(site, code, status);
+    if (isCode(code) || !cloud.available() || (me && !me.off)) return openCode(site, code, status);
     btn.disabled = true; status.textContent = 'Checking…';
     try { const left = await cloud.signIn(code); store.keepHere(left); makeRules(); start(); for (const n of document.querySelectorAll('[data-nav=story], [data-nav=mine]')) n.hidden = false; again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
   });

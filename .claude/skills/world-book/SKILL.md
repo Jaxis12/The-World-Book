@@ -215,7 +215,7 @@ never rename a slug.
   `old-spells.txt` (one line a spell that changed, with what's different in our own words). Don't edit the JSON by hand. Packs can add more in `old`. They're kept apart from `R.spells`, so they can't be picked for a character.
 - Spells (`docs/js/spells.js`) lists every spell the rules know, with filters and a page each (`#/spells/<name>`); signed in, shared pack spells too.
 - Players is the character builder, levels 1 to 20. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
-  and mini page, `players.js` storage, `packs.js` private content packs (it cleans every pack and tries its classes before use). Added classes, subclasses and
+  and mini page, `look.js` the Look up page, `trees.js` skill trees and the button that opens a person's own PDF at a page, `players.js` storage, `packs.js` private content packs (it cleans every pack and tries its classes before use). Added classes, subclasses and
   feats change the sheet through `mech` blocks: see `tidyMech` in `packs.js`, and `apply` in `rules.js`. `share.js` makes the character codes: codes people already have must keep opening, so add a new version (WB2-) rather than changing what WB1- means.
   `node tests/test_rules.mjs`, `node tests/test_share.mjs` and `node tests/test_packs.mjs` check it all.
 - Content from the owner's books (Artificer, Blood Hunter, more subclasses, feats, spells) is never in the repo or on the public site. It's in the
@@ -244,3 +244,10 @@ page (download the 3MF), Themes, Settings, and one creature page at phone size.
 
 Commit to `main` and push; GitHub Pages redeploys in a minute or two at
 https://jaxis12.github.io/The-World-Book/
+
+### Look up, several classes and feats
+
+- `docs/data/lookup.json` (conditions, rules, magic items, poisons, what gear does) is made by `scripts/lookup_data.mjs <folder>` from the 5e-database
+  and Open5e files. Don't edit it by hand. `look.js` adds everything else from `Rules` and the creature list.
+- `ch.multi` holds the extra classes. Their choices are saved as `<class>:<key>`; the first class keeps the old keys, so old characters stay the same.
+- Tests, best run side by side: `node tests/test_multi.mjs <part> <parts>`, plus `test_rules`, `test_packs`, `test_share`, `test_story`, `test_spells`.

@@ -4,6 +4,8 @@ import { download } from './themes.js';
 import { ABIL, ABIL_NAME, MAX_LEVEL, signed, miniText, cap } from './rules.js';
 import { encode } from './share.js';
 import { md, shortTime, spellText, slotText, sourceName } from './builder.js';
+import { treeChart, pageButton } from './trees.js';
+import { linkTermsIn } from './look.js';
 
 const boxes = n => `<span class="boxes" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 20))}</span>`;
 const PRINT = 'worldbook.sheetprint.v1';
@@ -14,9 +16,11 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
   if (!s.cls) { location.replace(`#/players/c/${ch.id}/class`); return; }
   let opt = { features: true, spells: false };
   try { opt = { ...opt, ...JSON.parse(localStorage.getItem(PRINT) || '{}') }; } catch { /* defaults */ }
-  const d = ch.details, who = [`Level ${ch.level} ${s.cls.name}`, s.sub?.name].filter(Boolean).join(', ');
+  const d = ch.details, many = s.tracks.length > 1, subs = s.tracks.map(t => t.sub).filter(Boolean), who = [many ? `Level ${ch.level}: ${s.classLine}` : `Level ${ch.level} ${s.cls.name}`, ...subs.map(x => x.name)].join(', ');
   const stat = (n, v, note = '') => `<div class="stat"><span>${n}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
-  const feat = f => `<div class="ft"><h4>${esc(f.n || f.name)} <small>${esc(f.src || f.why || '')}</small></h4><div class="ft-d">${md(f.d)}</div></div>`;
+  const feat = f => `<div class="ft"><h4>${esc(f.n || f.name)} <small>${esc(f.src || f.why || '')}</small></h4><div class="ft-d">${md(f.d)}${f.slug ? pageButton(R, R.feat.get(f.slug)) : ''}</div></div>`;
+  const climbed = [...new Set(s.feats.filter(f => f.node).map(f => f.slug))].map(k => R.feat.get(k)), trees = climbed.map(f => `<h3>${esc(f.name)}</h3>${treeChart(f, { got: s.feats.filter(x => x.slug === f.slug).map(x => x.node) })}`).join('');
+  const dice = s.tracks.map(t => `${t.level}d${t.hd}`).join(' + ');
   const shown = s.features.filter(f => !['Ability Score Improvement', 'Epic Boon', 'Additional Fighting Style', 'Spellcasting', 'Pact Magic', 'Expertise', 'Weapon Mastery', 'Eldritch Invocations', 'Metamagic', 'Fighting Style'].includes(f.n));
   const armour = s.armor.length ? cap(['light', 'medium', 'heavy', 'shield'].filter(a => s.armor.includes(a)).map(a => (a === 'shield' ? 'shields' : a)).join(', ')) : 'None';
   const weapons = cap(s.weapons.map(w => ({ 'martial-light': 'light martial', 'martial-finesse-light': 'finesse or light martial' }[w] || w)).join(', '));
@@ -28,7 +32,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
       ${s.problems.length ? `<div class="card warn"><b>Not finished yet.</b><ul>${s.problems.slice(0, 6).map(p => `<li><a href="#/players/c/${ch.id}/${p.step}">${esc(p.msg)}</a></li>`).join('')}</ul></div>` : ''}
       <p><button class="btn primary" data-act="print">Print the sheet</button>
         <a class="btn" href="#/players/c/${ch.id}/mini">Make the mini</a>
-        ${ch.level < MAX_LEVEL ? `<button class="btn" data-act="up">Level up to ${ch.level + 1}</button>` : ''}
+        ${ch.level < MAX_LEVEL ? s.tracks.map(t => `<button class="btn" data-act="up" data-cls="${t.pre ? t.cls.slug : ''}">Level up to ${many ? `${esc(t.cls.name)} ${t.level + 1}` : ch.level + 1}</button>`).join(' ') : ''}
         <a class="btn" href="#/players/c/${ch.id}/class">Edit</a> <button class="btn" data-act="save">Save to a file</button></p>
       <p class="chips"><label class="tick"><input type="checkbox" data-opt="features" ${opt.features ? 'checked' : ''}> Print what each feature does</label>${s.spells.length ? `<label class="tick"><input type="checkbox" data-opt="spells" ${opt.spells ? 'checked' : ''}> Print the full spell text</label>` : ''}</p>
     </div>
@@ -36,7 +40,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
       <header class="sh-head">${ch.look.mini && DB.art[ch.look.mini] ? thumb(ch.look.mini, 96) : ''}<div><h1>${esc(ch.name || 'No name yet')}</h1><p>${esc(who)}</p></div>
         <dl>${[['Species', [s.lin && ['elf', 'gnome'].includes(s.sp.slug) ? s.lin.n : [s.sp?.name, s.lin?.n].filter(Boolean).join(', '), s.size].filter(Boolean).join(' · ')], ['Background', s.bg?.name], ['Alignment', d.alignment], ['Player', d.player], ['Pronouns', d.pronouns], ['Age', d.age]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></header>
 
-      <div class="sh-top">${stat('Armour Class', s.ac.value, esc(s.ac.name + (s.ac.shield ? ' and Shield' : '')))}${stat('Hit Points', s.hp, 'now ______')}${stat('Initiative', signed(s.init))}${stat('Speed', s.speed, 'feet')}${stat('Proficiency', signed(s.pb))}${stat('Hit Dice', `${ch.level}d${s.hd}`, boxes(ch.level))}${stat('Passive Perception', s.passive)}${stat('Death saves', '', `✓ ${boxes(3)}<br>✗ ${boxes(3)}`)}</div>
+      <div class="sh-top">${stat('Armour Class', s.ac.value, esc(s.ac.name + (s.ac.shield ? ' and Shield' : '')))}${stat('Hit Points', s.hp, 'now ______')}${stat('Initiative', signed(s.init))}${stat('Speed', s.speed, 'feet')}${stat('Proficiency', signed(s.pb))}${stat('Hit Dice', dice, boxes(ch.level))}${stat('Passive Perception', s.passive)}${stat('Death saves', '', `✓ ${boxes(3)}<br>✗ ${boxes(3)}`)}</div>
 
       <div class="sh-body">
         <div class="sh-left">
@@ -50,7 +54,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
           <h3>Attacks${s.extraAttack > 1 ? ` <small>${s.extraAttack} ${s.attackWith}</small>` : ''}</h3>
           <table class="sh-atk"><thead><tr><th>Name</th><th>To hit</th><th>Damage</th><th>Notes</th></tr></thead><tbody>${s.attacks.map(a => `<tr><td>${esc(a.n)}${a.q > 1 ? ` ×${a.q}` : ''}</td><td>${esc(a.hit)}</td><td>${esc(a.dmg)}</td><td>${a.mastery ? `<b title="${esc(a.masteryText)}">${esc(a.mastery)}</b>${a.note ? ', ' : ''}` : ''}${esc(a.note)}</td></tr>`).join('')}</tbody></table>
           ${s.resources.length ? `<h3>Things you can use</h3><ul class="sh-res">${s.resources.map(r => `<li><b>${esc(r.n)}</b> ${typeof r.v === 'number' && r.v <= 20 && r.n !== 'Lay On Hands' ? boxes(r.v) : `<em>${esc(r.v)}</em>`} <small>${esc(r.note || '')}</small></li>`).join('')}</ul>` : ''}
-          ${s.spells.length ? `<h3>Spellcasting</h3><p>${s.casting ? `<b>${ABIL_NAME[s.castAb]}</b> · attack ${signed(s.casting.atk)} · save DC ${s.casting.dc}` : ''}</p>${s.slots.some(Boolean) ? `<p class="sh-slots">${s.slots.map((n, i) => (n ? `<span>Level ${i + 1} ${boxes(n)}</span>` : '')).join('')}</p><p class="no-print hint">${slotText(s)}</p>` : ''}` : ''}
+          ${s.spells.length ? `<h3>Spellcasting</h3><p>${s.castings.map(c => `${s.castings.length > 1 ? `${esc(c.n)}: ` : ''}<b>${ABIL_NAME[c.ab]}</b> · attack ${signed(c.atk)} · save DC ${c.dc}`).join('<br>')}</p>${s.slots.some(Boolean) ? `<p class="sh-slots">${s.slots.map((n, i) => (n ? `<span>Level ${i + 1} ${boxes(n)}</span>` : '')).join('')}${s.pactSlots ? s.pactSlots.map((n, i) => (n ? `<span>Pact, level ${i + 1} ${boxes(n)}</span>` : '')).join('') : ''}</p><p class="no-print hint">${slotText(s)}</p>` : ''}` : ''}
           <h3>Equipment <small>${s.gp} GP</small></h3><p class="sh-gear">${[...s.items.map(i => `${i.q > 1 ? `${i.q} ` : ''}${esc(i.n)}${packOf(i)}`), ...s.itemTexts.map(esc)].join('; ') || 'Nothing yet'}</p>
           <h3>Features at a glance</h3><p>${[...s.feats, ...shown].map(f => esc(f.n || f.name)).filter((n, i, a) => a.indexOf(n) === i).join(', ') || 'None yet'}</p>
           <div class="print-only notes"><h3>Notes</h3></div>
@@ -60,17 +64,19 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
       ${s.spells.length ? `<section class="sh-spells"><h2>Spells</h2>${levels.map(l => `<h3>${l === 0 ? 'Cantrips' : l === null ? 'Other' : `Level ${l}`}</h3>${s.spells.filter(x => x.l === l).map(x => { const sp = R.spell.get(x.n), ab = x.ab && x.ab !== s.castAb ? `, ${x.ab} (${signed(s.spellNums(x.ab).atk)}, DC ${s.spellNums(x.ab).dc})` : ''; return `<details class="sp"><summary><b>${esc(x.n)}</b> <small>${sp ? esc([shortTime(sp.t), sp.r, sp.d, sp.comp, sp.conc ? 'Concentration' : '', sp.rit ? 'Ritual' : ''].filter(Boolean).join(' · ')) : 'from your subclass’s book'}</small> <small class="why">${esc(x.why)}${x.free ? `, free ${esc(x.free)}` : x.always && x.l ? ', always prepared' : ''}${ab}</small></summary>${sp ? spellText(sp) : '<p>This spell isn’t in the open spell list. Ask your DM for its text.</p>'}</details>`; }).join('')}`).join('')}
         ${s.book ? `<p><b>Also in your spellbook:</b> ${esc(s.book.filter(n => !s.spells.some(x => x.n === n)).join(', ') || 'nothing else')}</p>` : ''}</section>` : ''}
 
+      ${trees ? `<section class="sh-trees"><h2>${climbed.length > 1 ? 'Trees' : 'Tree'}</h2>${trees}</section>` : ''}
       <section class="sh-feats"><h2>Features</h2><div class="cols">${s.feats.map(feat).join('')}${shown.map(feat).join('')}${s.bg?.feature ? feat({ ...s.bg.feature, src: s.bg.name }) : ''}</div>
-        ${s.later.length ? `<p class="hint">Look these up in your book: ${s.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${s.sub?.book ? `<p class="hint">${esc(s.sub.name)}: ${esc(s.sub.book)}</p>` : ''}</section>
+        ${s.later.length ? `<p class="hint">Look these up in your book: ${s.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${subs.filter(x => x.book).map(x => `<p class="hint">${esc(x.name)}: ${esc(x.book)}</p>`).join('')}</section>
       ${['looks', 'personality', 'ideal', 'flaw', 'story', 'notes'].some(k => d[k]) ? `<section class="sh-story"><h2>About ${esc(ch.name || 'them')}</h2>${[['looks', 'Looks'], ['personality', 'Personality'], ['ideal', 'Beliefs and bonds'], ['flaw', 'Trouble'], ['story', 'Backstory'], ['notes', 'Notes']].filter(([k]) => d[k]).map(([k, n]) => `<h4>${n}</h4><p class="pre">${esc(d[k])}</p>`).join('')}</section>` : ''}
       <section class="sh-code"><figure class="print-only"><img class="qr" src="players-qr.svg" alt="QR code for the Players page"><figcaption>Scan to open the Players page</figcaption></figure><div class="no-print"><h3>Character code</h3>
         <p>${ch.level < MAX_LEVEL || s.problems.length ? 'This code opens this exact character on any device. If you change or level up the character, copy the new code.' : 'This code opens this exact character on any device. If you change the character, copy the new code.'}</p>
         <textarea class="code-text" readonly rows="4" aria-label="Character code">Making the code…</textarea>
         <p><button class="btn small" data-act="code">Copy the code</button> <button class="btn small" data-act="link">Copy as a link</button> <span class="status" role="status"></span></p></div></section>
-      <p class="sh-src">Made with The World Book. Rules text: SRD 5.2 (CC-BY-4.0)${[s.sub, s.bg].filter(x => x && x.src !== 'srd').map(x => `, ${esc(sourceName(R, x))}`).filter((x, i, a) => a.indexOf(x) === i).join('')}. Full credits are on the site.</p>
+      <p class="sh-src">Made with The World Book. Rules text: SRD 5.2 (CC-BY-4.0)${[...subs, s.bg].filter(x => x && x.src !== 'srd').map(x => `, ${esc(sourceName(R, x))}`).filter((x, i, a) => a.indexOf(x) === i).join('')}. Full credits are on the site.</p>
     </div></section>`;
 
   const root = view.firstElementChild;
+  linkTermsIn([...root.querySelectorAll('.ft-d, .sp-text')], R);
   const base = `${location.origin}${location.pathname}#/players/open/`;
   const codeBox = root.querySelector('.code-text'), said = root.querySelector('.sh-code .status');
   let code = '';
@@ -83,7 +89,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
     }
     if (a === 'print') window.print();
     if (a === 'save') exportCharacter(ch);
-    if (a === 'up') { ch.level += 1; store.put(ch); const p = R.resolve(ch).problems; location.hash = `#/players/c/${ch.id}/${p[0]?.step || 'class'}`; }
+    if (a === 'up') { const c = e.target.closest('[data-act]').dataset.cls, m = c && ch.multi.find(x => x.cls === c); ch.level += 1; if (m) m.level += 1; store.put(ch); const p = R.resolve(ch).problems; location.hash = `#/players/c/${ch.id}/${p[0]?.step || 'class'}`; }
   });
   root.addEventListener('change', e => {
     const k = e.target.dataset.opt; if (!k) return;
