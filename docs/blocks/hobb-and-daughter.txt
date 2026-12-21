@@ -1,0 +1,69 @@
+# Hobb & Daughter, Used Swords (shop)
+Tags: weapons, armour, levels 1 to 8
+Colour: red
+
+Players: A second-hand weapon shop. Every blade, bow and helmet has a paper tag tied to it, and on the tag it says why the last owner sold it.
+
+Read aloud:
+The shop smells of oil and old leather. Weapons hang in rows to the ceiling, and from every one of them dangles a paper tag, all turning a little in the draught. The nearest says *Got married.* The next says *Got married again.* Behind the counter a big man puts down his whetstone. "Don't touch the ones that say *sorry*," he says.
+
+DM:
+**Idea:** a shop where every weapon is somebody's story, and some of the stories aren't over.
+**Fits:** any town or city, near the gate or the barracks. **Again:** what the party sells here goes on the wall with a tag. Next campaign, the new party finds the old party's sword.
+**Now:** a plain shortsword with the tag *I don't need it where I'm going* was sold yesterday by a boy of sixteen. [[Wren Hobb]] read it again this morning and has been worried ever since.
+**Features**
+- The tags. Any weapon has one. Make it up, or roll below.
+- The wall of nails. Empty hooks with tags, for weapons that somebody came back for. There are fifty-one, and Hobb dusts them on Sundays.
+- The back room: a chalk circle, a straw man and a rack of blunt blades. Try before you buy.
+**Things to do**
+- Sell: half price, two thirds with a story that makes Wren write it all down.
+- Sharpen and mend: 1 gp. Ready tomorrow.
+- A lesson in the circle with Hobb: 5 gp. If you beat him to three touches (Athletics or Acrobatics against his +5), it's free, and he laughs for a week.
+**House rule:** *no blood on the blade.* He won't buy a weapon that's still in a quarrel, and he can always tell.
+**Secret:** one weapon here killed someone who's still missed. The longsword with an empty tag belonged to the captain of the town watch, who "fell from his horse". (DC 14 Investigation: the notch in the blade fits a watchman's badge. Hobb knows who sold it. The seller comes by every month to see if it's still there.)
+**If ignored:** in two days the boy's name is on a list of the missing. In a week the captain's murderer buys the sword back.
+
+Shop: Hobb & Daughter
+- Dagger | 1 gp | 9
+- Handaxe | 3 gp | 6
+- Shortsword | 7 gp | 5
+- Longsword | 10 gp | 4
+- Battleaxe | 7 gp | 3
+- Warhammer | 10 gp | 2
+- Greatsword | 35 gp | 1
+- Longbow | 35 gp | 2
+- Light Crossbow | 18 gp | 2
+- Shield | 6 gp | 5
+- Chain Shirt | 35 gp | 2
+- Breastplate | 280 gp | 1
+Note: Used, so about a third below the usual price. The longsword with the empty tag isn't for sale until he has heard a good reason. Hobb pays honestly and only in silver. A thief finds that the blade is gone from the sheath and there's a tag in it: *Try again.*
+
+Note: What the tags say
+1. *Got married.* 2. *Too heavy for my daughter. Too sad for my son.* 3. *Lost a bet. Won it back. Lost it again.* 4. *It hums when it rains.* (It does.) 5. *He won't be needing it.* 6. *I taught school instead.* 7. *Sorry.* 8. *Never drawn. Not once. I'm proud of that.* 9. *Found in a fish.* 10. *Ask me again in spring.*
+
+Fight: The buyer who won't wait
+- 1 x Bandit Captain
+- 3 x Bandit
+Note: Level 2 or 3. The captain's murderer wants the longsword tonight. They'd rather frighten than kill, and run if the watch bell rings. Hobb fights with whatever hangs nearest. Easier: two bandits. Harder: it's two Guards in uniform and a Knight, and they say it's evidence.
+
+Ties:
+- run by > Garrick Hobb
+- run by > Wren Hobb
+
+## Garrick Hobb (person)
+Players: A wide, quiet man with a soldier's back and a grandmother's spectacles.
+
+DM:
+**Wants:** for his weapons to end up hanging over a fireplace. **Fears:** the day Wren asks for the one in the locked chest, with his own tag on it.
+**Knows:** who's arming, who's leaving town, and which adventurers didn't come back. He only tells it to people who read the tags before they ask the price.
+**How to play:** weighs things in his hand while he thinks, spoons as well. Never says "kill". "That one's been used in earnest, yes."
+**Stats:** Warrior Veteran.
+
+## Wren Hobb (person)
+Players: The daughter, fourteen or so, with a pencil behind each ear. She writes the tags.
+
+DM:
+**Wants:** to know how all the stories end. She writes letters to former owners, and some of them write back.
+**Fears:** that the boy with the shortsword wrote his own ending. His name is Jory Vane, and he's gone to the old mill, to challenge the man who ruined his father. She'll pay the party everything she has, 11 sp and a very good dagger.
+**How to play:** asks "and then?" after everything. Reads the ending first.
+**Stats:** Commoner. Give her one good throw with a hammer.

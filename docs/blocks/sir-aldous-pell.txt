@@ -1,0 +1,27 @@
+# Sir Aldous Pell (person)
+Also called: the knight in the barley
+Tags: ally, recurring, any level
+Colour: yellow
+
+Players: An old knight in battered armour who stands guard over a barley field, day and night, in all weathers.
+
+Read aloud:
+A knight stands in the barley, quite alone, one gauntlet on his sword. Rust has run down his breastplate like tears. A crow sits on his helmet. As you come nearer his head turns, with a dry little creak. "Halt, friends. Pass if you're honest. If you aren't, I must ask you to be quick about it. I'm on duty."
+
+DM:
+**Idea:** a scarecrow who believes he's a knight, and is a better one than most.
+**Fits:** any farmland, at the edge of any village. **Again:** he can walk, it just hasn't occurred to him. The first time somebody truly needs him, he comes. After that he may turn up anywhere there's a field.
+**Who:** straw, sticks, and the armour of a real Sir Aldous who died in this field ninety years ago with his oath unfinished. The oath got up again in the only body there was.
+**Wants:** to be relieved. A knight may only leave his post when another takes it.
+**Fears:** fire, and the word *straw*. He changes the subject.
+**Knows:** everything that has crossed this land by night for ninety years: smugglers, wolves, the lord's son on a stolen horse, and whatever your party is following.
+**How to play:** speaks slowly and with great courtesy. Never sits, never eats, always has an excuse ("I dined earlier"). When he's moved, he rustles. "I am not as young as I was. My knees have gone quite... dry."
+**Secret:** the villagers all know. They mend him in winter and salute when they pass. (A child will tell the party for a sweet. DC 12 Perception: there's no breath in the cold air. A mouse lives in his sleeve.)
+**If somebody tells him the truth:** he's silent for a whole minute. Then: "Does the field need guarding, all the same?" And he goes on.
+**If relieved properly:** someone takes the oath for one night and keeps the watch until dawn (DC 13 Constitution save at midnight; something does come). In the morning there's a suit of armour in the barley, a smile painted on a sack, and the oath is over.
+**Stats:** Knight. He's vulnerable to fire damage, doesn't need air, food or sleep, and gets up again at dawn unless he's burned.
+
+Fight: The watch at midnight
+- 2 x Ghoul
+- 4 x Skeleton
+Note: Level 3. They're the ones he was killed by, and they try every year on the same night. He fights with the party. They sink back into the ground at first light, or if somebody says the last line of the oath. Easier: only the skeletons. Harder: add a Wight, who was their captain.

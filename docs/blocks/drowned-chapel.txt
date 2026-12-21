@@ -1,0 +1,129 @@
+# The Drowned Chapel (dungeon)
+Tags: dungeon, water, levels 3 to 5
+Colour: blue
+
+Players: A chapel stands at the bottom of the lake. Once a day the water sinks away and the tower comes up, dripping, for about six hours.
+
+Read aloud:
+First comes a cross of green bronze, then a roof, then a whole tower, streaming with water. The lake pulls back from it with a long sigh. Fish flap in the porch. The doors hang open, weed trailing from the hinges, and from somewhere inside a bell gives one slow stroke, though the tower has no bell in it.
+
+DM:
+**Idea:** a dungeon with a tide. Every hour in there matters, and it's worse on the way out.
+**Fits:** any lake, reservoir, slow river or sheltered bay. **Again:** ring the bell the wrong way and the chapel sinks for a year. It comes up again elsewhere, in another lake, with whatever the last party left in it.
+**What's going on:** a hundred years ago the priest, [[Father Osmund]], drowned his own parish to keep a plague from leaving the valley. Every one of them was already sick. He has been holding the last service ever since, because once it ends he'll have to know what he did.
+**Goal:** pick one for your campaign. *Fetch* the silver bell. *Rescue* a child who rowed in this morning. *Stop* the water rising in the village by ending the service. *Find* the name in the parish book.
+**The clock:** six hours from the moment the tower comes up. Say it aloud at each hour. At hour 5 the water is back in [[The Crypt]], at hour 6 in the nave, and 20 minutes later the doors are under water. Wading is difficult terrain; the last way out is the tower window in [[The Bell Tower]].
+**Ways in:** the front doors; the tower window (DC 13 Athletics); a cracked wall in the crypt, under water, before the tide falls.
+**If ignored:** the lake sinks a little less each day and rises a little more each night. In two weeks the village has wet floors.
+
+Map: The Drowned Chapel | 28 x 22 | 5 feet | dungeon
+- 1 The Porch | 1,8 4x5
+- 2 The Nave | 5,6 12x9
+- 3 The Vestry | 17,3 6x5
+- 4 The Bell Tower | 17,10 5x5
+- 5 The Crypt | 7,16 11x5
+- 1 > 2 open
+- 2 > 3 door
+- 2 > 4 door
+- 2 > 5 stairs
+- 3 > 4 secret
+- pillar 7,7 1x1
+- pillar 10,7 1x1
+- pillar 13,7 1x1
+- pillar 7,13 1x1
+- pillar 10,13 1x1
+- pillar 13,13 1x1
+- altar 15,9 1x3
+- chest 21,4 1x1
+- water 7,18 11x3
+- stairs 18,11 2x2
+Note: At hour 5 the crypt (5) is full. At hour 6 the nave (2) is waist deep. The secret door is a cupboard with no back.
+
+Checklist: Before you play this
+- Choose the goal, and who asks for it
+- Draw six boxes for the hours and tick them in front of the players
+- Decide what name is in the parish book
+
+## The Porch (room)
+Players: A stone porch, ankle-deep in fish and weed. Forty pairs of shoes stand in rows along the wall.
+
+Read aloud:
+Shoes. Forty pairs, side by side along the wall, from boots down to a pair no longer than your finger. They're full of silt, and they've been here a very long time, and all of them point towards the door to the church.
+
+DM:
+**Clue:** people who meant to go home again leave their shoes by the way *out*. They didn't know. (DC 11 Insight, or just let them think about it.)
+**Danger:** the floor is slick (DC 10 Dexterity save when running).
+
+Fight: Something followed the fish in
+- 2 x Giant Crab
+- 1 x Giant Octopus
+Note: Level 3. They're hungry, not evil, and leave for a thrown fish. Harder: a second octopus on the ceiling.
+
+## The Nave (room)
+Players: Rows of pews under a green roof. The candles are lit, and the pews are full.
+
+Read aloud:
+Candles burn under the water still dripping from the roof. In every pew they sit with their backs to you, heads bowed, hair moving gently as if there were a current. At the altar a thin man in a wet robe lifts his hands. All the heads lift too. "Sit," he says, without turning round. "You're late."
+
+DM:
+**The service:** [[Father Osmund]] is reading. As long as the party sits and joins in, nobody hurts them. Every ten minutes ask for one thing: a hymn (DC 12 Performance), a prayer (DC 12 Religion), or silence (DC 10 Stealth). Three failures in all and the pews stand up.
+**A way through without a fight:** sit down, wait for the hymn, and slip out to the vestry or the tower while everyone's standing. Or speak up when he asks, "Has anyone something to confess?" He never gets an answer to that. It stops him cold.
+
+Fight: The congregation stands up
+- 6 x Zombie
+- 2 x Specter
+Note: For four characters of level 4. They're slow and there are doors on three sides. They sit down again if somebody finishes the hymn (DC 15 Performance, as an action). Easier: four zombies, no specters. Harder: the shoes in the porch fill up as well, with 4 Ghouls.
+
+## Father Osmund (person)
+Also called: the priest
+Players: A thin priest in a robe that never stops dripping. He reads beautifully, and always the same page.
+
+DM:
+**Wants:** for the service never to end. **Fears:** the parish book, which has the date in it.
+**Truth:** he was right about the plague, and he never told them. That's what holds him. (His letter in [[The Vestry]]. The medicine bottles, all empty. The locked crypt door, bolted from the *outside*.)
+**How to play:** gentle, tired, turns pages that are stuck together. When he's cornered he reads louder. "We shall now rise. We shall now rise. We shall now..."
+**Stats:** Ghost. He can't leave the chapel.
+**Ways to end it:** read him the names of the dead from the book and let him answer *I did* to each (ten minutes, DC 14 Religion or Persuasion); ring the silver bell for the end of the service; or destroy him, and he's back tomorrow.
+
+## The Vestry (room)
+Players: A small room with a cupboard, a table and a chest, all furred with weed.
+
+DM:
+**What's here:** the parish book, in a wax-sealed box and perfectly dry; his letter to the bishop, never sent; forty empty medicine bottles in neat rows. The back of the cupboard opens to [[The Bell Tower]].
+**The chest:** DC 13 to pick, or the key on Osmund's belt.
+**Trap:** the box is balanced on the shelf over a rusted hook. Take it carelessly and the shelf falls: DC 13 Dexterity save or 2d6 damage, and a noise that turns every head in the nave.
+
+Items:
+- Parish book | in the sealed box | Names, dates and causes of death. The last page says the same thing forty times.
+- 180 gp in church silver | in the chest | Candlesticks and a plate. A temple would like them back, and pays with goodwill.
+- Potion of Water Breathing | in the chest | Two of them. He had them all along, and couldn't choose who.
+
+## The Bell Tower (room)
+Players: A square tower with a rotten stair. High up, where the bell should be, something large is asleep.
+
+DM:
+**What's here:** the stair (DC 12 Acrobatics, or a step gives way: 10 feet, 1d6 damage). The bell isn't up there. The rope goes *down*, through a hole in the floor, to [[The Crypt]].
+**The window:** the last way out when the water comes. From the sill it's a 15-foot jump into the lake.
+
+Fight: What's nesting in the belfry
+- 1 x Chuul
+Note: Level 5. It collects shiny things and it's asleep (DC 14 Stealth to pass). For level 3 use 3 Darkmantles. It won't follow into the open air. In its nest: a brooch worth 50 gp, and a small shoe.
+
+## The Crypt (room)
+Players: Stone steps going down into black water. A rope hangs through the ceiling, straight down, pulled tight.
+
+Read aloud:
+The steps go under water halfway down. In the light of your lamp a rope comes through the ceiling and disappears into the black, drawn tight as a bowstring. Something down there is pulling on it, gently, once every breath.
+
+DM:
+**What's here:** the silver bell, hung mouth upward, and full of the parish's last breath. The water is 5 feet deep until hour 5, then it fills up.
+**The bell:** turned the right way up and rung, it ends the service everywhere at once (DC 15 Athletics, or two people). Rung as it is, it calls the water: skip one hour on the clock.
+**The door:** bolted from the outside. Scratches on the inside.
+
+Fight: The ones who tried to get out
+- 3 x Ghoul
+- 1 x Wight (HP 60)
+Note: Level 5, in water up to the chest. The wight was the miller, who worked it out and nearly had the door open. Show him the parish book or say his name, Aldric Fenn, and he holds the others back. Easier: two ghouls, no wight. Harder: it's hour 5.
+
+Items:
+- The silver bell | hanging in the crypt | 400 gp, and it weighs 60 pounds. It never rings by itself again.

@@ -1,0 +1,152 @@
+# The Lantern House Job (quest)
+Tags: heist, intrigue, levels 5 to 7
+Colour: orange
+
+Players: A rich man's house on the hill, lit day and night by three hundred lanterns. Somebody would like one sheet of paper out of it, and tomorrow evening there's a party.
+
+DM:
+**At a glance:** goal: steal. Structure: a heist, with a day to prepare. Level 5 to 7, four players, 3 to 5 hours. Mood: clever, elegant, one step from disaster.
+**Fits:** any city or large town with money in it. **Again:** whoever gets away with it is on the list. The client has other papers in other houses, and [[Lucan Averil]] never forgets a guest.
+**Hooks**
+- *Paid:* [[Isaura Venn-Marsh]] offers 600 gp for the paper, unread. 200 now.
+- *Personal:* the forged will took a house, a title or a home away from someone a character loves.
+- *Stumbled upon:* an invitation, delivered to the party's inn by mistake.
+**Truth:** Averil forged old Lord Marsh's will and got everything. He keeps the *real* one too. He's proud of the forgery, and there's no pleasure in it without the original to compare it with.
+**The house rule:** the lanterns. Whatever burns in this house, Averil can look out of, from the mirror in his study. He can only look through one at a time, and he's vain, so during the party he looks through the ones near himself.
+**Strong start:** the client's carriage stops by the party. She talks for as long as it takes to go round the block. Then a lamplighter knocks on the window, looks straight at the party, and lights a lamp that was already burning.
+**Preparation:** each character gets two of these before the evening.
+- Watch the house: guards change at nine and at eleven. DC 13 Investigation.
+- Talk to a servant: the study has no lantern in it. Nobody is allowed to wonder why. DC 13 Persuasion.
+- Get in as somebody: a musician, a waiter, a guest. DC 14 Deception or a disguise.
+- Buy the floor plan from the builder's widow: 40 gp or an evening of cards.
+- Lamp oil: put water in the third barrel, and the east wing goes dark at ten.
+**The evening, by the clock**
+- Eight: guests arrive in [[The Hall of Lamps]]. Nine: speeches. Ten: the auction. Eleven: fireworks, everyone in [[The Garden]]. Midnight: Averil goes to his study, alone, as he does every night.
+**Trouble:** keep a score, starting at 0. Add 1 whenever something's seen, broken or bloody. At 2 a guard follows them. At 4 the doors are shut "for a small game". At 6 Averil knows who they are.
+**Endings**
+- *Clean:* out by midnight with the paper, trouble below 4. He notices in three days. The bonus is 200 gp.
+- *Half:* the paper, but he knows their faces. That's a new enemy with money.
+- *Caught:* he doesn't call the watch. He makes an offer. See his bubble.
+- *Turned:* they read it. Both wills name somebody quite different from their client.
+**Short on time:** drop the auction and [[The Garden]], and start at ten.
+
+Map: Lantern House | 34 x 24 | 5 feet | building
+- 1 The Hall of Lamps | 2,9 13x9
+- 2 The Kitchens | 2,19 10x4
+- 3 The Gallery | 15,9 9x5
+- 4 The Study | 25,8 7x6
+- 5 Guard room | 15,15 6x5
+- 6 The Garden | 2,1 22x7
+- 7 Servants' stair | 12,19 3x3
+- 1 > 6 door
+- 1 > 2 door
+- 1 > 3 door
+- 3 > 4 locked
+- 3 > 5 door
+- 2 > 7 open
+- 7 > 4 secret
+- table 5,12 3x1
+- table 5,15 3x1
+- fire 2,12 1x2
+- statue 17,10 1x1
+- statue 21,10 1x1
+- table 28,10 2x1
+- chest 30,12 1x1
+- trees 3,2 4x3
+- water 11,3 5x3
+Note: The secret way is a dumb waiter, from the servants' stair to the study. Small characters fit. Medium ones need DC 14 Acrobatics.
+
+Checklist: Before you play this
+- Decide who the wills really name (a character is a fine answer)
+- Prepare six guests with one sentence each
+- Put a trouble counter on the table where everybody sees it
+
+Ties:
+- wants the paper > Isaura Venn-Marsh
+- owns the house > Lucan Averil
+
+## Isaura Venn-Marsh (person)
+Also called: the client
+Players: A widow in grey silk who pays in advance and never says a name aloud.
+
+DM:
+**Who:** old Lord Marsh's daughter-in-law. **Wants:** *both* wills, because neither of them leaves her anything.
+**Fears:** that the party can read. She asks, lightly, twice.
+**How to play:** always looks at the lamp, never at you. Finishes other people's sentences with the wrong ending, to see whether they correct her.
+**Trades:** she pays exactly what she promised. If they ask the right question, she pays double and hates them a little.
+**Stats:** Noble. Her coachman is a Warrior Veteran.
+
+## Lucan Averil (person)
+Also called: the host
+Players: The master of Lantern House. Charming, well fed, and always standing where the light is best.
+
+DM:
+**Who:** a forger who was so good at it that he became rich, and so vain that he can't bear nobody knowing.
+**Wants:** to be admired by somebody who understands. **Fears:** the dark. Really. He sleeps with nine candles.
+**How to play:** compliments everyone's handwriting. Touches each lamp as he passes it. "Do stand a little closer to the light."
+**If he catches them:** he offers a job instead of the gallows: steal something of his back from the client. He means it.
+**Stats:** Mage. In a room without a flame in it he's only a Noble.
+
+## The Hall of Lamps (room)
+Players: A great hall with a hundred lanterns, a string quartet and forty people pretending not to look at each other's jewels.
+
+Read aloud:
+A hundred lanterns hang at a hundred heights, and the whole room moves in gold. Somebody laughs too loudly. A waiter offers you something small on a stick. Behind him, on the wall, one of the flames leans over to one side, against the draught, as if to see past his shoulder.
+
+DM:
+**Do here:** listen (DC 12 Perception for a rumour), dance (DC 13 Performance, and your partner tells you one true thing), or start a small scandal (DC 14 Deception, every guard looks that way for five minutes).
+**Guests:** a judge who owes Averil money; a duellist with a broken heart; two sisters bidding against each other; a very drunk poet; a bishop who cheats at cards; the real heir, who doesn't know it, handing out drinks.
+**Clue:** flames lean towards whatever Averil's looking at.
+
+## The Gallery (room)
+Players: A long room of portraits, with a lantern beneath every one of them.
+
+DM:
+**What's here:** paintings, all forged by Averil, all better than the originals. The door to the study at the far end: DC 16 to pick. The guards pass every ten minutes.
+**The lamps:** put one out and he may notice (he does on 1 or 2 on a d6). Put a hat over it and he won't.
+
+Fight: Nobody was meant to be in here
+- 2 x Animated Armor
+- 1 x Guard Captain
+Note: Level 5. It's a quiet fight if they want it to be: each round of noise is 1 trouble. The captain takes a bribe of 100 gp before the first blow, and not after. Harder: the portraits' frames are 2 Mimics.
+
+## The Study (room)
+Players: A dark, tidy room with a large mirror. It's the only room in the house without a single lantern.
+
+Read aloud:
+After all that gold the dark in here feels like a hand on your eyes. There's a desk, a chair, and a mirror as tall as a door. The mirror isn't dark. It shows the hall, from somewhere near the ceiling, and all the people in it are very small.
+
+DM:
+**What's here:** the mirror (whoever sits in the chair can use it: say a room, and see it); the desk with both wills in a frame, side by side, under glass; the dumb waiter.
+**The frame:** DC 15 Investigation finds a thread to a bell. DC 15 Sleight of Hand to cut it. On a failure, 2 trouble.
+**Which is which:** DC 14 with forger's tools or Investigation. Averil's own is the more beautiful.
+
+Fight: Midnight
+- 1 x Lucan Averil (use Mage)
+- 1 x Shield Guardian (HP 90)
+Note: Level 7, and only if they're still here at midnight. Put out the candle he carries and he's a frightened man with a paperweight. For level 5 leave out the guardian and use 2 Animated Armor. He'd always rather talk.
+
+Items:
+- The real will | in the frame, left | One page. It decides who owns the house.
+- The forged will | in the frame, right | Worth 600 gp to the client, and more to a collector.
+- Potion of Invisibility | in the desk | For leaving his own parties.
+- 350 gp and a book of names | in the chest | Everybody he has ever forged for. That's six more adventures.
+
+## The Kitchens (room)
+Players: Heat, shouting and forty plates in the air at once.
+
+DM:
+**Do here:** nobody looks at anyone who's carrying something. The servants' stair is behind the bread oven. The cook, Mother Bray, knows everybody's place by heart, and hates Averil for never once eating with the staff. DC 12 Persuasion and she has seen nothing at all.
+**Trouble:** a footman who knows every waiter by name. Give him a tray and a problem.
+
+## The Garden (place)
+Players: A clipped garden with a round pond and lanterns in the trees. At eleven there are fireworks.
+
+DM:
+**Do here:** the quickest way out: over the wall by the pond (DC 12 Athletics), during the fireworks nobody hears a thing. The dogs are Averil's one honest love, and are called Ink and Quill.
+
+Fight: Over the wall
+- 2 x Mastiff
+- 4 x Guard
+- 1 x Knight
+Note: Level 5. At trouble 4 or more. They want the thieves alive, and stop at the edge of the property. The dogs can be won over with anything from the kitchens. Harder: two Knights on horses in the lane.
