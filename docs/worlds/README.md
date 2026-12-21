@@ -23,10 +23,11 @@ The site has two halves. A **world** is one game with its rules and data. Everyt
 | Folder | What's in it |
 |---|---|
 | `shared/` | signing in and saving (`cloud`, `saved`, `savedrules`), menus (`ui`), bookmarks, music, links in text |
+| `shelf/` | the first page: the books (`books.js`, the one list of games), signing in, and the DM's screen for players and access |
 | `story/` | campaigns, bubbles, cork boards, the map, the journal, the party, templates |
 | `minis/` | drawing and printing minis, and the colour themes |
 
-`docs/js/app.js` only opens the world and turns pages.
+`docs/js/app.js` only shows the shelf, or opens a book and turns its pages. `#/` is the shelf, `#/cover` the D&D book's cover.
 
 ## Three rules
 
@@ -41,7 +42,7 @@ The site has two halves. A **world** is one game with its rules and data. Everyt
 1. Copy `_template/` to `docs/worlds/<id>/` and fill in `world.js`.
 2. Make only the folders the game needs, with the names above, so everybody knows where to look. A game without spells has no `spells/`.
 3. Add its pages in `pages.js`.
-4. `docs/js/shared/world.js` and `docs/js/app.js` are the two places that choose the world. The bookshelf will do that once there's a second one.
+4. Give it a place in `docs/js/shelf/books.js`: turn one of the dark books into a real one, and let `bookOf` tell which addresses are its own. `docs/js/shared/world.js` still always picks D&D; that has to follow the open book. `pages.js` must also give the shelf `signIn`, `signOut`, `campaigns`, `choose` and `putIn`, as D&D's does.
 5. The links in `tests/layout-known.txt` show which shared parts still expect D&D. Move those into the world as the new game needs them.
 
 ## Not here

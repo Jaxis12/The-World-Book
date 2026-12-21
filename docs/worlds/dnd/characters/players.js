@@ -126,6 +126,18 @@ setInterval(async () => {
 
 // The creatures are open to everyone. Characters and spells are for people with a code.
 export const signedIn = () => !cloud.available() || !!(cloud.who() && !cloud.who().off);
+/** Signs somebody in, on whichever page they do it. Throws what went wrong, in words for them. */
+export async function signIn(code) {
+  if (isCode(code)) throw new Error('That’s a character code. Sign in with your player code first, then paste it on the Players page.');
+  try { store.keepHere(await cloud.signIn(code)); } catch (x) { throw new Error(x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'); }
+  if (R) makeRules(); start();
+}
+/** Signs out. Resolves with how many characters stay behind in this browser because they couldn't be sent, or null if they changed their mind. */
+export async function signOut() {
+  await book.ready(); const unsent = await book.leave();
+  if (unsent && !confirm(`${count(unsent, 'change')} to your notes or story couldn’t be saved online, and signing out removes them from this browser. Sign out anyway?`)) return null;
+  await book.wipe(); const left = await cloud.signOut(); store.keepHere(left); if (R) makeRules(); return left.length;
+}
 export const isDM = () => signedIn() && (!cloud.available() || cloud.who().me.role === 'dm');
 /** Shows the sign-in page if it's needed. Returns true if it did. Once signed in, the page they wanted opens. */
 export function gate({ view, setTitle }, what, said = '') {
@@ -144,9 +156,8 @@ export function gate({ view, setTitle }, what, said = '') {
   root.addEventListener('submit', async e => {
     e.preventDefault();
     const code = String(new FormData(e.target).get('code')).trim(), btn = e.target.querySelector('button');
-    if (isCode(code)) { status.textContent = 'That’s a character code. Sign in with your player code first, then paste it on the Players page.'; return; }
     btn.disabled = true; status.textContent = 'Checking…';
-    try { store.keepHere(await cloud.signIn(code)); if (R) makeRules(); start(); window.dispatchEvent(new Event('hashchange')); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
+    try { await signIn(code); window.dispatchEvent(new Event('hashchange')); } catch (x) { status.textContent = x.message; btn.disabled = false; }
   });
   return true;
 }
@@ -293,9 +304,8 @@ function listPage(site, said = '', openCodes = false) {
     if (d.up) { store.goOnline(store.get(d.up)); again(); }
     if ('allup' in d) { here.forEach(c => store.goOnline(c)); again(); }
     if ('out' in d) {
-      b.disabled = true; const unsent = await book.leave();
-      if (unsent && !confirm(`${count(unsent, 'change')} to your notes or story couldn’t be saved online, and signing out removes them from this browser. Sign out anyway?`)) { b.disabled = false; return; }
-      await book.wipe(); const left = await cloud.signOut(); store.keepHere(left); makeRules(); again(left.length ? `Signed out. ${count(left.length, 'character')} couldn’t be saved online, so it stays in this browser.` : 'Signed out.');
+      b.disabled = true; const left = await signOut(); if (left === null) { b.disabled = false; return; }
+      again(left ? `Signed out. ${count(left, 'character')} couldn’t be saved online, so it stays in this browser.` : 'Signed out.');
     }
     if ('backup' in d) {
       const names = Object.fromEntries(me.players.map(p => [p.id, p.name]));
@@ -317,7 +327,7 @@ function listPage(site, said = '', openCodes = false) {
     }
     if (isCode(code) || !cloud.available() || (me && !me.off)) return openCode(site, code, status);
     btn.disabled = true; status.textContent = 'Checking…';
-    try { const left = await cloud.signIn(code); store.keepHere(left); makeRules(); start(); for (const n of document.querySelectorAll('[data-nav=story], [data-nav=mine]')) n.hidden = false; again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'; btn.disabled = false; }
+    try { await signIn(code); for (const n of document.querySelectorAll('[data-nav=story], [data-nav=mine]')) n.hidden = false; again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.message; btn.disabled = false; }
   });
   file.addEventListener('change', async () => {
     try {

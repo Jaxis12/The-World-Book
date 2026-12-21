@@ -239,7 +239,7 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .spec td { padding: .4rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .spec td:first-child { font-weight: 600; color: var(--accent); white-space: nowrap; padding-right: 1rem; }
 .page > .card + .card { margin-top: 1rem; }
-.credits p { max-width: 50rem; }
+.credits p { max-width: 50rem; overflow-wrap: anywhere; }
 
 @media (max-width: 520px) {
   main { padding: .75rem; }

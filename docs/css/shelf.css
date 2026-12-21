@@ -1,0 +1,105 @@
+/* The shelf: the first page. A dark library with one small turning book per game. */
+.to-shelf { display: grid; place-content: center; width: 34px; height: 34px; margin-right: -.8rem; border-radius: 6px; color: #f6e7d6; }
+.to-shelf:hover { background: rgba(255,255,255,.12); color: #fff; }
+.to-shelf svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+
+body.at-shelf { --wall: #241a2b; --wall2: #34243d; --wood: #7a4a2c; --wood2: #4c2c1a; --lit: #f3eaf2; --soft: #c9b6c9; --lamp: #ffd9a0; --panel: #1a1220; --edge: #59425f;
+  background: radial-gradient(120% 70% at 50% 0, #5b3d55 0, var(--wall2) 38%, var(--wall) 75%) fixed; color: var(--lit); overflow-x: clip; }
+.at-shelf .top, .at-shelf .foot { display: none; }
+.at-shelf .cloud-state { top: .5rem; bottom: auto; }
+.at-shelf main { max-width: none; padding: 0; display: flex; flex-direction: column; }
+.sh-page { --w: clamp(104px, 13.4vw, 172px); --h: calc(var(--w) * 1.4); --d: calc(var(--w) * .2); flex: 1; display: flex; flex-direction: column; font-size: 17px; }
+.sh-page :focus-visible { outline-color: var(--lamp); outline-offset: 3px; }
+.sh-top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 18px max(4vw, 16px) 0; }
+.sh-top h1 { margin: 0; color: var(--lit); font-size: clamp(30px, 4.6vw, 46px); line-height: 1.05; }
+.sh-said { margin: 6px 0 0; padding: 0 max(4vw, 16px); min-height: 1.5em; color: var(--lamp); }
+.sh-in { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sh-in label { color: var(--soft); }
+.sh-in input { width: 11.5em; min-height: 44px; padding: 6px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); color: var(--lit); font: inherit; }
+.sh-btn { min-height: 44px; padding: 8px 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); color: var(--lit); font: inherit; cursor: pointer; }
+.sh-btn:hover { border-color: var(--lamp); }
+.sh-btn.go { background: var(--lamp); border-color: var(--lamp); color: #2a1a10; font-weight: 700; }
+.sh-me { position: relative; z-index: 6; }
+.sh-me summary { color: var(--lit); min-height: 44px; padding: 9px 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); cursor: pointer; }
+.sh-me > div { position: absolute; right: 0; top: calc(100% + 6px); min-width: 100%; width: max-content; padding: 6px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); box-shadow: 0 12px 30px #000a; }
+.sh-me button, .sh-me a { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 6px; background: none; color: var(--lit); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.sh-me :is(button, a):hover { background: #ffffff18; }
+
+.sh-books { flex: 1; align-content: center; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--w) * 1.24), 1fr)); row-gap: 38px; padding: clamp(48px, 7vh, 80px) max(3vw, 8px) 28px; }
+.sh-cell { position: relative; display: flex; flex-direction: column; align-items: center; padding-bottom: 30px; min-width: 0; }
+.sh-cell::after { content: ""; position: absolute; inset: auto 0 0; height: 30px; background: linear-gradient(#a0673f 0 5px, var(--wood) 5px 60%, var(--wood2)); box-shadow: 0 16px 22px -8px #0009; }
+.sh-book { all: unset; box-sizing: border-box; cursor: pointer; width: var(--w); height: var(--h); perspective: 1100px; transition: transform .35s; transform-origin: 50% 100%; position: relative; z-index: 1; }
+.sh-page .sh-book:focus-visible { outline: 3px solid var(--lamp); outline-offset: 10px; border-radius: 4px; }
+.sh-book::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -7px; height: 14px; border-radius: 50%; background: #0007; z-index: -1; }
+.sh-cell.sh-on .sh-book { transform: scale(1.13); }
+.sh-b { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-24deg); animation: sh-spin 17s linear infinite; }
+@keyframes sh-spin { from { transform: rotateY(-24deg); } to { transform: rotateY(336deg); } }
+.sh-b > i { position: absolute; display: block; background: var(--c); }
+.sh-cov { inset: 0; background: none !important; transform-style: preserve-3d; transform: translateZ(calc(var(--d) / 2)); transform-origin: 0 50%; transition: transform 1s; }
+.sh-front, .sh-inner { position: absolute; inset: 0; display: block; background: var(--c); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sh-front, .sh-back { overflow: hidden; border-radius: 2px 5px 5px 2px; font-style: normal; }
+.sh-inner { transform: rotateY(180deg); border-radius: 5px 2px 2px 5px; }
+.sh-inner::before { content: ""; position: absolute; inset: 4%; background: #f6eddb; border-radius: 3px; }
+.sh-front svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sh-front::after, .sh-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0007 0, #fff3 4%, #0003 7%, transparent 12%, transparent 70%, #0003); }
+.sh-front b { position: absolute; left: 12%; right: 7%; bottom: 6%; color: #fff; font: 700 calc(var(--w) * .125)/1.08 var(--serif); text-align: center; text-shadow: 0 2px 0 #0009, 0 0 12px #000c; }
+.sh-back { inset: 0; transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); border-radius: 5px 2px 2px 5px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sh-back::before { content: ""; position: absolute; inset: 9% 11%; border: 2px solid var(--k); border-radius: 4px; opacity: .75; }
+.sh-back em { position: absolute; inset: 0; display: grid; place-content: center; width: 64%; margin: auto; text-align: center; font: 500 calc(var(--w) * .085)/1.35 var(--sans); color: #fff; }
+.sh-spine { left: calc(50% - var(--d) / 2); width: var(--d); top: 0; bottom: 0; transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, #0005, #fff2 45%, #0005), var(--c) !important; }
+.sh-spine::before, .sh-spine::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--k); top: 9%; }
+.sh-spine::after { top: auto; bottom: 9%; }
+.sh-spine s { position: absolute; inset: 14% 0; writing-mode: vertical-rl; display: grid; place-content: center; text-decoration: none; color: #fff; font: 700 calc(var(--d) * .42)/1 var(--serif); white-space: nowrap; }
+.sh-pages { left: calc(50% - var(--d) / 2); width: var(--d); top: 2%; bottom: 2%; transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 5px)); background: repeating-linear-gradient(90deg, #f2e8d4 0 2px, #cfc0a4 2px 3px) !important; }
+.sh-lid { left: 0; right: 4px; height: var(--d); top: calc(var(--d) / -2); background: repeating-linear-gradient(0deg, #f2e8d4 0 2px, #cfc0a4 2px 3px) !important; }
+.sh-lid.t { transform: rotateX(90deg) translateZ(calc(var(--h) * -.02)); }
+.sh-lid.u { transform: rotateX(-90deg) translateZ(calc(var(--h) * .98)); }
+.sh-leaf { inset: 2% 5px 2% 0; overflow: hidden; transform: translateZ(calc(var(--d) / 2 - 2px)); background: #f6eddb !important; color: #2d2119; padding: 10% 9%; font: 500 calc(var(--w) * .078)/1.35 var(--sans); text-align: left; }
+.sh-leaf strong { display: block; font-size: 1.2em; line-height: 1.2; margin-bottom: .5em; }
+.sh-leaf span { display: block; margin-bottom: .55em; color: #6b5746; }
+.sh-leaf u { display: block; text-decoration: none; font-weight: 700; color: #2d2119; line-height: 1.15; }
+.sh-cell.sh-open { z-index: 3; }
+.sh-open .sh-b { animation: none; transform: rotateY(16deg); transition: transform .8s; }
+.sh-open .sh-cov { transform: translateZ(calc(var(--d) / 2)) rotateY(-128deg); }
+.sh-cell.sh-open .sh-book { z-index: 3; transform: scale(1.13) translateX(22%); }
+
+/* a game that isn't made yet: a black book, still, that says nothing */
+.sh-cell.sh-dark { --c: #0c0810; --k: #1c1422; }
+.sh-dark .sh-b { animation: none; }
+.sh-dark :is(.sh-pages, .sh-lid) { background: #17101c !important; }
+.sh-dark .sh-front::after, .sh-dark .sh-back::after { background: linear-gradient(90deg, #000 0, #ffffff14 4%, #0003 7%, transparent 12%); }
+.sh-dark.sh-no .sh-book { animation: sh-no .5s; }
+@keyframes sh-no { 0%, 100% { transform: none; } 15% { transform: translateX(-6px); } 30% { transform: translateX(6px); } 45% { transform: translateX(-5px); } 60% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+.sh-dark.sh-no .sh-b > i, .sh-dark.sh-no .sh-front { animation: sh-red .5s; }
+@keyframes sh-red { 10%, 65% { background: #b01c1c; } }
+
+.sh-foot { position: sticky; bottom: 0; z-index: 5; min-height: 104px; background: var(--panel); border-top: 3px solid var(--k, #d79a55); padding: 14px max(4vw, 16px) 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; }
+.sh-foot h2 { margin: 0; color: var(--lit); font-size: 24px; line-height: 1.1; }
+.sh-foot p { margin: 4px 0 0; max-width: 68ch; color: var(--soft); }
+.sh-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* the DM's list of players */
+.ac-said { position: sticky; top: 0; z-index: 1; margin: 0; background: var(--paper); color: var(--accent); font-weight: 600; }
+.ac-said:empty { display: none; }
+.ac-pl { border-top: 1px solid var(--line); padding: 12px 0; }
+.ac-who { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: end; }
+.ac-who label { display: grid; font-size: .85rem; }
+.pop-body .ac-who input { width: 9.5em; margin: 0; }
+.ac-who .btn, .ac-who .linklike { margin: 0; min-height: 40px; }
+.pop-body .ac-pl fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 16px; margin: 8px 0 0; padding: 0; border: 0; background: none; }
+.pop-body .ac-pl legend { padding: 0; font-size: .85rem; font-weight: 400; color: var(--ink-2); }
+
+@media (max-width: 640px) {
+  .sh-page { --w: clamp(104px, 33vw, 150px); }
+  .sh-books { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 40px; }
+  .sh-foot { grid-template-columns: minmax(0, 1fr); }
+  .sh-acts { justify-content: flex-start; }
+  .sh-in { flex: 1 1 100%; flex-wrap: nowrap; } .sh-in label { flex: none; } .sh-in input { flex: 1; min-width: 0; width: auto; } .sh-in button { flex: none; }
+  .sh-me > div { right: auto; left: 0; }
+  .ac-who label { flex: 1 1 130px; } .pop-body .ac-who input { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-b { animation: none; }
+  .sh-book, .sh-cov, .sh-open .sh-b { transition: none; }
+  .sh-dark.sh-no .sh-book { animation: none; }
+}

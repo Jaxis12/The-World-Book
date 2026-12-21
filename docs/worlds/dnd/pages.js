@@ -1,5 +1,7 @@
 // The pages of the D&D book, and what opens each address. A new section: add a line to PAGES, and a link in docs/index.html.
-import { playersRoute } from './characters/players.js';
+import { playersRoute, signedIn } from './characters/players.js';
+import { book } from '../../js/shared/saved.js';
+import { Story, pickCampaign } from '../../js/story/storycore.js';
 import { libraryRoute } from './spells/library.js';
 import { storyRoute } from '../../js/story/story.js';
 import { spellsRoute } from './spells/spells.js';
@@ -33,8 +35,24 @@ const PAGES = {
   story: (p, q, site) => storyRoute(site),
   mine: (p, q, site) => mineRoute(p.slice(1), site),
   settings: (p, q, site) => settingsView(site),
+  cover: (p, q, site) => home(site),
   credits: (p, q, site) => creditsView(site),
 };
+/** What the shelf needs from this book. */
+export { signIn, signOut, signedIn, randomCode, showCode } from './characters/players.js';
+/** The campaigns of whoever is signed in: [{ id, name, lv, over, who (null: everyone), chars: [name] }] */
+export async function campaigns() {
+  if (!signedIn()) return []; await book.ready(); if (cloud.available()) await Promise.race([book.fresh(book.seq < 0 ? 0 : 10000), new Promise(r => setTimeout(r, book.seq < 0 ? 6000 : 1500))]);
+  const S = new Story(book, { DB: { bySlug: {} }, thumb }, cloud.who()?.players || []), real = c => c.id || c.name || [...S.where.values()].includes('');
+  return S.camps.filter(real).map(c => ({ ...c, name: c.name || 'The first campaign', chars: S.party(c.id).map(x => x.ch.name || 'No name yet') }));
+}
+/** Which campaign the story opens with. */
+export const choose = id => pickCampaign(id);
+/** Puts a player in a campaign, or takes them out. */
+export function putIn(camp, player, on, everyone) {
+  const who = (camp.who || everyone).filter(id => id !== player).concat(on ? [player] : []), k = camp.id ? null : book.all('k').find(x => x.owner === 0);
+  book.put(camp.id ? { id: camp.id, d: { who } } : { id: k?.id || 'colours0', kind: 'k', see: 'all', d: { who } }, { undo: false }); return who;
+}
 /** Everything the pages of this world need, read once. */
 export async function open() { DB = await load(); useArt(DB); return DB; }
 /** Which section a page belongs to, for the menu. */
@@ -48,7 +66,6 @@ export async function prepare(again) {
 /** Opens a page. False if this world has no such page. */
 export function show(parts, params) {
   const [a, b, c] = parts, site = { view, setTitle, DB, thumb };
-  if (!a) return home(site), true;
   if (a === 'npcs' && b === 'in' && c) return peopleRoute(parts.slice(2), params, site), true;
   if (a === 'm' && DB.bySlug[b]) return (c === 'print' ? printView : creatureView)(DB.bySlug[b], site), true;
   if (a === 'themes' || (a === 'settings' && b === 'themes')) return themesView(site), true;      // #/themes is the older address

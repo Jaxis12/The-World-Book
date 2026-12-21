@@ -16,6 +16,9 @@ const lost = new Map(), cmp = new Intl.Collator(undefined, { numeric: true, sens
 const CAMP = 'worldbook.campaign.v1', mind = { get: () => { try { return localStorage.getItem(CAMP); } catch { return null; } }, set: v => { try { localStorage.setItem(CAMP, v); } catch { /* it just won't be remembered */ } } };      // the campaign that was open last
 const opt = (v, n, on) => `<option value="${esc(v)}" ${v === on ? 'selected' : ''}>${esc(n)}</option>`;
 
+/** Which campaign opens next time. */
+export const pickCampaign = id => mind.set(id);
+
 export class Story {
   /** book: where the items are. players: [{id, name}]. as: whose eyes to see it through. */
   constructor(book, site, players, as) {

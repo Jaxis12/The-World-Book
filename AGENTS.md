@@ -103,6 +103,7 @@ chunks or approve minis for the owner.
 ## Where things are
 
 `docs/worlds/README.md` says what goes in which folder. All tests: `node tests/run.mjs`. Working with the owner's books: `tools/books/README.md`.
+Every page of the site at once: `node tools/site/pages.mjs` (after a push: `--live`). Before a bigger job, read `tools/work/LESSONS.md` and start the log: `python tools/work/log.py start "<job>" --kind <kind>`; afterwards `done`.
 
 ## Don'ts
 

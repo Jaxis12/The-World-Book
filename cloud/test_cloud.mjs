@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), keep = process.argv.includes('--keep'), dir = mkdtempSync(join(tmpdir(), 'worldbook-'));
 const wr = [join(here, 'node_modules/wrangler/bin/wrangler.js')], SITE = 'http://127.0.0.1:8123', URL_ = 'http://127.0.0.1:8787', MASTER = 'testmaster99';
+if (await fetch(URL_).then(() => true, () => false)) { console.log('FAIL Another test server is still running on port 8787. Stop that one first.'); process.exit(1); }
 execFileSync(process.execPath, [...wr, 'd1', 'execute', 'world-book', '--local', '--persist-to', dir, '--file', 'schema.sql', '--yes'], { cwd: here, stdio: 'pipe' });
 const dev = spawn(process.execPath, [...wr, 'dev', '--port', '8787', '--ip', '127.0.0.1', '--persist-to', dir, '--var', `MASTER_CODE:${MASTER}`, '--var', `SITES:${SITE},http://localhost:8123`, '--show-interactive-dev-session=false'], { cwd: here, stdio: 'pipe' });
 let log = ''; dev.stdout.on('data', d => { log += d; }); dev.stderr.on('data', d => { log += d; });

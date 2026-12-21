@@ -1,0 +1,23 @@
+# Mistakes made here before, and what catches them now
+
+Read this before starting on a book, a campaign, templates or the site. A mistake that turns up later goes in as one line, with the check that would have caught it. If there's no check yet, write one, then add the line. No names or text from books in here: this file is public.
+
+| What went wrong | What catches it now |
+|---|---|
+| Fights and bosses in campaigns were changed from the published ones, and all of them had to be put back. That was a quarter of all the writing. | `book.py compare` shows every difference from the book before anything is shipped. Nothing is "balanced" or added unless the owner asks. |
+| Content was written from memory before there was a book to check it with, then checked and corrected twice. | Read the book first (`book.py read`, `facts`), then write. No book means: leave it, and say so. |
+| Shop goods and places were made up that didn't make sense. | Templates come from published pieces (`book.py briefs`). Shops only sell what fits them. |
+| A creature or item was named that the site doesn't have. | `book.py ship` builds first, and the build stops at a name that isn't found. |
+| Page numbers were off because a scan had pages missing. | `book.py page` works out the printed number, and gives none where it can't tell. |
+| "All tests passed" was said before the last one had finished. | `node tests/run.mjs` prints ALL GOOD only when every test has finished. Quote that line. |
+| Moving code left a name behind that no longer existed, on a page nobody opened. | `node tools/site/pages.mjs` opens every page and reports errors. |
+| The site was blank right after a push, because GitHub was still replacing the files. | `index.html` tries again by itself. `pages.mjs --live` waits until every file has arrived, then opens every page. |
+| A new page used style names that another page's styles also use. It looked fine until both were loaded. | A new part of the site gets its own prefix for its style names (`sh-`, `ac-`). `tests/test_shelf.mjs` checks the shelf with the story's styles loaded. |
+| A page was wider than a phone, and nobody saw it. | `pages.mjs` looks at every section at 375 wide. |
+| Checking old against new by hand, page by page, cost a lot of reading. | `pages.mjs --save before`, change, `pages.mjs --against before`: only the differences are shown. |
+| The server's test failed because a test server was still running from earlier. | Stop `test_cloud.mjs --keep` before `tests/run.mjs`. The test now says so itself. |
+| Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
+
+## What a job took before the tools
+
+Measured with `log.py`, the first 14 campaigns: about 370,000 tokens written for each one (writing, checking, and putting back). A quarter was putting back. The 100 templates took about 4,000 each. The first campaign made with `tools/books` is the one to compare with that.

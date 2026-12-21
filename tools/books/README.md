@@ -6,6 +6,8 @@ They turn the owner's own PDFs into corrections, campaigns and templates. There 
 
 ## The way to work (cheap and exact)
 
+Before you start: read `tools/work/LESSONS.md`, and `python tools/work/log.py start "<name>" --kind book` (or `campaign`, `template`). Afterwards: `log.py done --made N --found N`. That's how we know whether it really gets cheaper.
+
 The script reads, matches and counts. Whoever writes only reads what needs judgement.
 
 1. **Read.** `book.py read <book>`: the text per printed page, the facts of the book, and which pages came out badly. Look at the picture only for those.

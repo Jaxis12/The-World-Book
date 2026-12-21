@@ -9,7 +9,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isD
 const leans = new Set(); let links = 0;
 for (const f of code) for (const [, to] of fs.readFileSync(f, 'utf8').matchAll(/(?:\bfrom|\bimport\(|new URL\()\s*'(\.{1,2}\/[^']+)'/g)) {
   const p = path.join(path.dirname(f), to); links++; if (!fs.existsSync(p)) bad(`${at(f)} asks for ${to}, which isn't there`);
-  const world = /^worlds\/([^/]+)\//, a = world.exec(at(f))?.[1], b = world.exec(at(p))?.[1]; if (a && b && a !== b) bad(`${at(f)} (world ${a}) uses ${at(p)} (world ${b}). Put what both need in js/`); if (!a && b && at(f) !== 'js/app.js' && at(f) !== 'js/shared/world.js') leans.add(`${at(f)} > ${at(p)}`);
+  const world = /^worlds\/([^/]+)\//, a = world.exec(at(f))?.[1], b = world.exec(at(p))?.[1]; if (a && b && a !== b) bad(`${at(f)} (world ${a}) uses ${at(p)} (world ${b}). Put what both need in js/`); if (!a && b && at(f) !== 'js/shelf/books.js' && at(f) !== 'js/shared/world.js') leans.add(`${at(f)} > ${at(p)}`);
 }
 // 2. every world: its data is there, and nothing lies around that no one points at
 const worlds = fs.readdirSync(path.join(DOCS, 'worlds'), { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith('_')).map(e => e.name);
