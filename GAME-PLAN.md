@@ -59,7 +59,7 @@ Where the project stands and what happens next. Personal, non-commercial use.
 The item library, shops and inventories the owner asked for on 2026-12-20 are done. So are the three that followed: live character sheets with a
 party page, magic items that change the sheet by themselves, and the combat tracker in a bubble's board, where the DM says yes or no to what
 players want to do. And the content work after that: a standard for pasteable building blocks with four samples, all ready-made campaigns checked and their
-characters completed, and a tab for each campaign on the NPCs page. Now under way: the Templates box, on its way to 100 ready-made templates.
+characters completed, and a tab for each campaign on the NPCs page. The Templates box has 100 new ready-made templates (2026-12-21: 84 on the site, 16 that only the DM gets), all marked for the owner to review. The table screen is on hold until the owner asks for it.
 
 ## Possible expansion list (the owner's, 2026-12-20: not now, maybe later)
 

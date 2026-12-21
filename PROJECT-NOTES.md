@@ -198,6 +198,10 @@ code and every mini follows.
   on a bubble's board puts it and everything inside in the box (Story, Templates), without its strings to things outside it. The box sorts by date made,
   complexity, size, level and name, and filters by kind, size, level, what's in it and whose it is. The DM's own templates are kept online in a DM-only pack
   (`dm-my-templates`); the ready-made ones are in `docs/blocks/`. Every template is one bubble that needs nothing from a certain campaign.
+  A template can be read in full in the box before it's added, and the search also looks at what's inside (names, tags, monsters, goods, items).
+  New ones carry "To review"; the owner presses "Looks good" or "Needs work" (with a note), and can filter by either. The verdicts are kept in `dm-my-templates`.
+  Pieces from published adventures are DM-only (pack `dm-templates`, made from the git-ignored `personal/templates/`), in our own words, and say what's from the book.
+  Owner's rules: leave the maps as they are, and shops sell only things from the item library that make sense there.
 - **Two lanes for content** (2026-12-20): what's on the public site is original, with its own names, plot, map and words. Notes for running a published book
   stay behind the DM's sign-in and are never committed, because rewording alone doesn't make somebody else's story ours.
 - **Campaign tabs on the NPCs page** (2026-12-20): the DM sees a tab for each of their campaigns and each ready-made one, with every character, what they

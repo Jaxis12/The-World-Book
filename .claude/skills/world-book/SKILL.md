@@ -269,6 +269,8 @@ https://jaxis12.github.io/The-World-Book/
   Tests: `test_live`, `test_itemfx`, `test_tracker`.
 - `templates.js` is the Templates box (`#/story/templates`), "Make it a template", and the list in "Add a template". The DM's own are in the pack `dm-my-templates`,
   saved with a fresh read first. `docs/blocks/index.json` is made by `scripts/blocks_index.mjs`: don't count by hand. Test: `test_templates`, which checks every template.
+  `review: true` in the index shows "To review" until the DM gives a verdict (kept in `dm-my-templates` as `said`; never set one for the owner). `about` holds the words the search looks at besides the name and blurb.
+  Pieces from published books go only in the pack `dm-templates` (`personal/build_templates.mjs`, then `personal/load_pack.mjs`), never in `docs/`.
 - `blocks.js` turns text into bubbles and back (`docs/blocks/format.txt`, samples in `docs/blocks/`, listed in `index.json`). Read `BUILDING-BLOCKS.md` before
   you write content: original things go on the site, notes on a published book only in `personal/`. Labels that only the DM may see are in `MINE`; add new
   ones there and to the format. Test: `test_blocks`, which also checks every sample.

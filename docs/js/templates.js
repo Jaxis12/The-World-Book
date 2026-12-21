@@ -12,10 +12,12 @@ import { planSvg } from './planmap.js';
 export const PACK = 'dm-my-templates', BOOKS = 'dm-templates', SIZES = { one: 'One person or thing', small: 'Small', medium: 'Medium', large: 'Large', huge: 'Huge' };
 export const KINDS = { person: 'People', shop: 'Shops', inn: 'Inns and taverns', place: 'Places', town: 'Towns', city: 'Cities', dungeon: 'Dungeons', quest: 'Quests', event: 'Scenes and events', group: 'Groups', extra: 'Flavour and lists' };
 export const HOWMUCH = ['', 'Ready in a minute', 'Simple', 'Some reading', 'Detailed', 'A whole evening of reading'], SORTS = { new: 'Newest first', old: 'Oldest first', easy: 'Simplest first', hard: 'Most complex first', small: 'Smallest first', big: 'Biggest first', level: 'Lowest level first', name: 'By name' }, HAS = { fights: 'Combat', shops: 'A shop', maps: 'A map', items: 'Items to find', people: 'People' };
+/** Words to find a piece by: the tags and names of its bubbles, the monsters in its fights, what its shops sell and what lies about. */
+const about = P => [...new Set(plain([P.bubbles.flatMap(b => [b.name, b.aka, b.tags, b.fights.flatMap(f => [f.name, ...f.foes.map(m => `${m.name || ''} ${m.of || m.use || m.ref || ''}`)]), (b.shop?.stock || []).map(g => g.name)]), P.items.map(i => i.name)].flat(4).join(' ')).split(/[^a-zà-ÿ0-9]+/).filter(w => w.length > 2))].join(' ');
 /** What's in a piece, counted from what parse() makes of it. hard: 1 (a glance) to 5, from how much there is to read and to run. */
 export function facts(P) {
   const n = P.bubbles.length, fights = P.bubbles.reduce((t, b) => t + b.fights.length, 0), shops = P.bubbles.filter(b => b.shop).length, people = P.bubbles.filter(b => b.type === 'person').length, words = P.bubbles.reduce((t, b) => t + `${b.text} ${b.read} ${b.secret}`.split(/\s+/).length, 0), score = n + fights * 1.5 + P.maps.length * 2 + shops * 2 + P.strings.length * 0.3 + words / 250;
-  return { n, size: sizeOf(n), fights, shops, maps: P.maps.length, items: P.items.length, people, words, hard: score <= 3 ? 1 : score <= 10 ? 2 : score <= 26 ? 3 : score <= 60 ? 4 : 5 };
+  return { n, size: sizeOf(n), fights, shops, maps: P.maps.length, items: P.items.length, people, words, hard: score <= 3 ? 1 : score <= 10 ? 2 : score <= 26 ? 3 : score <= 60 ? 4 : 5, about: about(P) };
 }
 const MOST = 850000, cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, plain = t => String(t || '').toLowerCase().replace(/[’']/g, ''), many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`, id_ = () => Math.random().toString(36).slice(2, 12), sizes = Object.keys(SIZES);
 /** How big a piece is, by the number of bubbles in it. */
@@ -27,8 +29,8 @@ const lowest = t => Number(/\d+/.exec(t || '')?.[0]) || 0, ORDER = { new: (a, b)
 export const fitsLevel = (t, n) => { const [lo, hi = lo] = (String(t || '').match(/\d+/g) || []).map(Number); return !lo || (n >= lo && n <= hi) || (/\+|up/.test(t) && n >= lo); };
 /** Those that fit what's being looked for. Every word has to be somewhere in it. at: { q, kind, size, whose, has, level, sort } */
 export function found(list, at) {
-  const words = plain(at.q).split(/\s+/).filter(Boolean), hay = x => plain(`${x.name} ${x.blurb} ${KINDS[x.group] || ''} ${SIZES[x.size] || ''} ${x.book || ''} ${x.levels || ''}`);
-  return list.filter(x => (!at.kind || x.group === at.kind) && (!at.size || x.size === at.size) && (!at.whose || (at.whose === 'review' ? unseen(x) : at.whose === 'work' ? !!x.said?.note : at.whose === (x.mine ? 'mine' : x.book ? 'book' : 'site'))) && (!at.has || x[at.has] > 0) && (!at.level || fitsLevel(x.levels, Number(at.level))) && words.every(w => hay(x).includes(w))).sort((a, b) => ORDER[at.sort || 'new'](a, b) || cmp(a.name, b.name));
+  const words = plain(at.q).split(/\s+/).filter(Boolean), hay = x => plain(`${x.name} ${x.blurb} ${KINDS[x.group] || ''} ${SIZES[x.size] || ''} ${x.book || ''} ${x.levels || ''} ${x.about || ''}`), first = x => (words.length && words.every(w => plain(x.name).includes(w)) ? 0 : 1);
+  return list.filter(x => (!at.kind || x.group === at.kind) && (!at.size || x.size === at.size) && (!at.whose || (at.whose === 'review' ? unseen(x) : at.whose === 'work' ? !!x.said?.note : at.whose === (x.mine ? 'mine' : x.book ? 'book' : 'site'))) && (!at.has || x[at.has] > 0) && (!at.level || fitsLevel(x.levels, Number(at.level))) && words.every(w => hay(x).includes(w))).sort((a, b) => first(a) - first(b) || ORDER[at.sort || 'new'](a, b) || cmp(a.name, b.name));
 }
 /** What the DM's list becomes with one more in it. One with the same name is replaced, and keeps its place. */
 export function withOne(list, t) { const i = list.findIndex(x => plain(x.name) === plain(t.name)); return i < 0 ? [...list, { ...t, id: id_() }] : list.map((x, n) => (n === i ? { ...t, id: x.id } : x)); }
