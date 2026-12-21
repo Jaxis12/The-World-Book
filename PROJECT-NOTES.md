@@ -330,8 +330,10 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 
 ### Finding creatures (the owner, 2026-12-21)
 
-- The Monsters tab has one entry per creature. Clicking it opens a drop-down under it, in the list, with every version: 2014 and 2024, and the kinds that share its mini. `docs/js/kinds.js` decides what belongs together. A creature that only borrows another one's mini, but isn't that kind, keeps its own entry.
-- "Any group" in the filters picks one of those groups, or only the groups with several kinds.
+- Two different things: **versions** of one creature (2014 and 2024, or a werewolf's forms), and **categories**, which are several kinds of one thing (all black dragons by age, all goblins, all golems). `docs/js/kinds.js` decides both; the table of categories is at its top.
+- The Monsters tab has one entry per creature or category. Clicking it opens a drop-down under it, in the list. In a category every kind has a button for each year; a creature on its own just offers its versions.
+- Only categories are in the category filter. A creature that has two years but only one kind isn't a category. One that only borrows another's mini keeps its own entry.
+- The search for monsters in a fight lists both years.
 - Creatures from a campaign with a name of their own are on the NPCs tab, each as an entry of its own, so they don't get lost among the ordinary ones. They can still be put in a fight. The list of names is private.
 
 ## 9. Open decisions

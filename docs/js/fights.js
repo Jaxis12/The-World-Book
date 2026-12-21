@@ -2,6 +2,7 @@
 import { options, fits, off } from './books.js';
 import { esc, statBlock } from './statblock.js';
 import { ask, icon } from './ui.js';
+import { everyone, once, yearOf } from './kinds.js';
 
 /** Minutes one turn takes at the table. */
 export const TURN = { foe: 2, player: 4 };
@@ -82,8 +83,8 @@ export async function editFight(S, id, i = -1) {
       };
       const hits = () => {
         const words = E.q.value.toLowerCase().split(/\s+/).filter(Boolean), t = E.type.value, lo = E.lo.value ? crAt(E.lo.value) : 0, hi = E.hi.value ? crAt(E.hi.value) : 99, by = { name: (x, y) => cmp(x.name, y.name), up: (x, y) => x.cr - y.cr || cmp(x.name, y.name), down: (x, y) => y.cr - x.cr || cmp(x.name, y.name), hp: (x, y) => hpOf(y) - hpOf(x) }[E.sort.value];
-        const all = DB.list.filter(c => { const hay = `${c.name} ${c.size} ${c.type} ${c.subtype || ''} ${c.alignment} ${(DB.was?.[c.slug] || []).join(' ')}`.toLowerCase(), k = crAt(c.crLabel); return words.every(w => hay.includes(w)) && fits(c, E.book?.value || '', DB.uses, gone) && (!t || (t === 'npc' ? c.npc : t === 'mini' ? DB.art[c.slug] : c.type.toLowerCase() === t)) && k >= lo && k <= hi; }).sort(by);
-        $('.fg-hits').innerHTML = all.slice(0, 60).map(c => `<li><button type="button" data-add="${c.slug}">${icon('plus')} <b>${esc(c.name)}</b> <span>${esc(`${c.size} ${c.type}`)} · CR ${esc(c.crLabel)} · AC ${acOf(c)} · ${hpOf(c)} HP</span></button><button type="button" class="linklike" data-stat="${c.slug}" aria-label="Look at ${esc(c.name)}">${icon('eye')}</button></li>`).join('') + (all.length > 60 ? `<li class="hint">And ${all.length - 60} more. Search or filter to see them.</li>` : all.length ? '' : '<li class="hint">Nothing matches.</li>');
+        const all = once(everyone(DB).filter(c => { const hay = `${c.name} ${c.size} ${c.type} ${c.subtype || ''} ${c.alignment} ${(DB.was?.[c.slug] || []).join(' ')}`.toLowerCase(), k = crAt(c.crLabel); return words.every(w => hay.includes(w)) && fits(c, E.book?.value || '', DB.uses, gone) && (!t || (t === 'npc' ? c.npc : t === 'mini' ? DB.art[c.slug] : c.type.toLowerCase() === t)) && k >= lo && k <= hi; })).sort(by);
+        $('.fg-hits').innerHTML = all.slice(0, 60).map(c => `<li><button type="button" data-add="${c.slug}">${icon('plus')} <b>${esc(called(c))}</b> <span>${yearOf(c) ? `${yearOf(c)} · ` : ''}${esc(`${c.size} ${c.type}`)} · CR ${esc(c.crLabel)} · AC ${acOf(c)} · ${hpOf(c)} HP</span></button><button type="button" class="linklike" data-stat="${c.slug}" aria-label="Look at ${esc(c.name)}">${icon('eye')}</button></li>`).join('') + (all.length > 60 ? `<li class="hint">And ${all.length - 60} more. Search or filter to see them.</li>` : all.length ? '' : '<li class="hint">Nothing matches.</li>');
       };
       list(); hits();
       form.addEventListener('input', e => {
