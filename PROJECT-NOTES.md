@@ -217,6 +217,9 @@ code and every mini follows.
   templates. Each is written by one helper and checked by a second. `personal/build_dm.mjs` only takes a campaign that has a `checked.md`, so a half-finished one can't go online.
   New ones say "New, to review" in the picker. What isn't confirmed is on the pink note on each front board. A website that refuses automated reading is left alone:
   no API, mirror or cache round it.
+- **By the book** (2026-12-21, owner's decision): the ready-made campaigns hold only what's in the published adventures. Nothing invented,
+  fights and bosses as published even when they're hard, no easier/harder advice, special rules on the front board. What no public source
+  settles says so and waits for the owner's own books. Campaigns set up in the account are test copies until the owner says a game has begun.
 ## 5. Art
 
 - **Dungeon Crawl Stone Soup tiles** (public domain, CC0, credited) give 201 of 377 creatures a mini,
