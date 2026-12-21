@@ -3,12 +3,12 @@
 //
 // Everything is an item: { id, owner, kind, up, see, rev, changed, d }
 //   owner  0 is the DM, otherwise a player's number. Only the owner can change an item.
-//   kind   b bubble   p something pinned to a board   s a string   m bookmark   k colour names and the story's title   c settings   g a campaign (the DM's)
+//   kind   b bubble   p something pinned to a board   s a string   m bookmark   k colour names and the story's title   c settings   g a campaign (the DM's)   i something sent to a character
 //   up     the bubble it's in: '' is the front of the first campaign, a campaign's id the front of that one, '~' a loose note that isn't pinned anywhere
 //   see    'none' the owner only, 'all' everyone in that campaign, 'dm' the owner and the DM, or a list of player numbers
 //   d      the rest, cleaned by tidy()
 // Places: x, y and r of a bubble are fractions of the bubble it's in. x, y, w and h of a pin are in pixels on its board.
-export const KINDS = ['b', 'p', 's', 'm', 'k', 'c', 'g'];
+export const KINDS = ['b', 'p', 's', 'm', 'k', 'c', 'g', 'i'];
 export const TYPES = { place: 'Place', person: 'Person', group: 'Group', event: 'Event', item: 'Item', quest: 'Quest', lore: 'Lore' };
 export const COLORS = { parchment: '#f0dfb8', yellow: '#f7dc6f', orange: '#f3b36b', red: '#e8938a', pink: '#f0b3cf', purple: '#cdb4ea', blue: '#a9c8ef', teal: '#9fd8d0', green: '#b5d99c', grey: '#cfcac0' };
 export const PINS = { note: 'Sticky note', list: 'Checklist', picture: 'Picture or map', sheet: 'Character sheet', creature: 'Monster or NPC', spell: 'Spell', music: 'Music', link: 'Web link', bubble: 'Another bubble' };
@@ -29,8 +29,12 @@ const refOk = v => str(v, 90).toLowerCase().replace(/[^a-z0-9-]/g, '');
 /** A fight that can happen in a bubble. hp, ac and cr are only kept when they differ from the creature's own, or it has no page. */
 const fight = f => f && typeof f === 'object' && { name: str(f.name, 80), note: str(f.note, 4000), party: num(f.party, 0, 30, 0), done: f.done === true,
   foes: list(f.foes, 40, x => x && typeof x === 'object' && (x.ref || x.name) && { ref: refOk(x.ref), name: str(x.name, 80), n: Math.round(num(x.n, 1, 500, 1)), hp: Math.round(num(x.hp, 0, 99999, 0)), ac: Math.round(num(x.ac, 0, 99, 0)), cr: str(x.cr, 5) }) };
+/** Something from the item library, or like it. */
+const thing = i => ({ name: str(i.name, 120), kind: str(i.kind, 80), rarity: str(i.rarity, 40), ...(num(i.gp, 0, 1e8, 0) ? { gp: num(i.gp, 0, 1e8, 0) } : {}), ...(i.attune ? { attune: typeof i.attune === 'string' ? i.attune.slice(0, 120) : true } : {}), ...(i.d ? { d: str(i.d, 3000) } : {}) });
 /** Something to be found in a bubble. ref is its place in the item library. */
-const found = i => i && typeof i === 'object' && i.name && { name: str(i.name, 120), kind: str(i.kind, 80), rarity: str(i.rarity, 40), how: str(i.how, 1000), ref: refOk(i.ref), n: Math.round(num(i.n, 1, 9999, 1)), got: i.got === true };
+const found = i => i && typeof i === 'object' && i.name && { ...thing(i), how: str(i.how, 1000), ref: refOk(i.ref), n: Math.round(num(i.n, 1, 9999, 1)), got: i.got === true };
+/** A shop in a bubble. n: how many are left, 0 for plenty. open: players who see the bubble see what's for sale. */
+const shop = s => ({ name: str(s.name, 80), note: str(s.note, 2000), open: s.open === true, stock: list(s.stock, 200, i => i && typeof i === 'object' && i.name && { ...thing(i), n: Math.round(num(i.n, 0, 9999, 0)), ...(i.hid ? { hid: true } : {}), ...(i.out ? { out: true } : {}) }) });
 /** A map the site draws itself, from rooms, ways between them and things, all measured in squares. */
 export const LOOKS = { dungeon: 'Dungeon', building: 'Building', cave: 'Cave', town: 'Town', wild: 'Land' };
 const box = (o, w, h) => ({ x: num(o.x, 0, w, 0), y: num(o.y, 0, h, 0), w: num(o.w, 0.2, w, 1), h: num(o.h, 0.2, h, 1) });
@@ -42,7 +46,7 @@ const plan = p => { const w = num(p.w, 6, 120, 30), h = num(p.h, 6, 120, 20);
 
 const SHAPE = {
   b: d => ({ type: one(d.type, TYPES, 'place'), name: str(d.name, 80), aka: str(d.aka, 200), text: str(d.text, LONG), secret: str(d.secret, LONG), color: one(d.color, COLORS, ''), tags: tagList(d.tags), when: str(d.when, 40), face: idOk(d.face) ? d.face : '',
-    ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}),
+    ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}), ...(d.shop && typeof d.shop === 'object' ? { shop: shop(d.shop) } : {}),
     x: num(d.x, -60, 60, 0), y: num(d.y, -60, 60, 0), r: num(d.r, 0.03, 0.9, 0.22) }),
   p: d => {
     const t = one(d.t, PINS, 'note');
@@ -57,6 +61,7 @@ const SHAPE = {
   },
   s: d => ({ a: idOk(d.a) ? d.a : '', b: idOk(d.b) ? d.b : '', label: str(d.label, 60), color: one(d.color, COLORS, '') }),
   m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
+  i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300) }),
   g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true }),
   k: d => ({ title: str(d.title, 60), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
   c: d => Object.fromEntries(Object.entries(d).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && (v === null || typeof v === 'string')).map(([k, v]) => [k, v === null ? null : v.slice(0, 30000)])),
@@ -108,7 +113,7 @@ export function viewFor(items, who, { lite = false } = {}) {
   const give = (it, up, d) => { const mine = it.owner === who; out.push({ id: it.id, owner: it.owner, kind: it.kind, up, ...(mine || who === 0 ? { see: it.see } : {}), rev: it.rev, changed: it.changed, d }); return out[out.length - 1]; };
   const shown = new Set(bubble.keys()), whole = (it, up) => lite && it.owner === who && up === it.up;      // lite: your own things that need no change are named, and the Worker sends them as they were saved
   for (const it of bubble.values()) {
-    const up = loose.has(it.id) ? lost : home(it.up), d = whole(it, up) ? null : tidy('b', it.d); if (it.owner !== who) for (const k of PRIVATE) delete d[k];
+    const up = loose.has(it.id) ? lost : home(it.up), d = whole(it, up) ? null : tidy('b', it.d); if (it.owner !== who) { for (const k of PRIVATE) delete d[k]; if (d.shop) { if (d.shop.open) d.shop = { name: d.shop.name, open: true, stock: d.shop.stock.filter(x => !x.hid).map(({ d: text, ...x }) => x) }; else delete d.shop; } }
     const got = give(it, up, d); if (up !== it.up) moved.push(got);
   }
   const kids = {}, went = new Set(moved); if (moved.length) for (const b of out) if (!went.has(b)) (kids[b.up] ||= []).push(b.d || by.get(b.id).d);
@@ -126,6 +131,7 @@ export function viewFor(items, who, { lite = false } = {}) {
   for (const it of by.values()) {
     if (it.gone) continue;
     if (it.kind === 's' && sees(it, who)) { if (shown.has(it.d.a) && shown.has(it.d.b) && it.d.a !== it.d.b) give(it, it.up, whole(it, it.up) ? null : tidy('s', it.d)); }
+    if (it.kind === 'i' && sees(it, who)) give(it, '~', whole(it, '~') ? null : tidy('i', it.d));
     if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', whole(it, '') ? null : tidy(it.kind, it.d)); }
     if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? {} : { who: [] }) }); }
     if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who] }); }

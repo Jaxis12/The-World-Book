@@ -8,6 +8,7 @@ import { cloud } from './cloud.js';
 import { tidyPack as tidy_, checkPack, withoutRepeats, slug, KINDS } from './packs.js';
 import { builderPage } from './builder.js';
 import { sheetPage, miniPage } from './sheet.js';
+import { bagPage } from './bag.js';
 import { book } from './items.js';
 import { start } from './prefs.js';
 
@@ -28,7 +29,9 @@ export const store = {
   },
   get(id) { const it = cloud.get(id), c = it ? it.data.character : read(KEY, {})[id]; return c ? tidy(c, id) : null; },
   put(ch) {
-    const o = read(KEY, {});
+    const o = read(KEY, {}), was = cloud.get(ch.id)?.data.character;
+    // something the DM sent that arrived while this character was open on a page: keep it
+    for (const g of was?.got || []) if (!ch.got?.some(x => x[0] === g[0])) { ch.got = [...(ch.got || []), g]; const x = was.bag?.find(b => b.id === g[0]); if (x) ch.bag = [...(ch.bag || []), x]; }
     if (cloud.get(ch.id) || (cloud.on() && !o[ch.id])) { const pack = R ? ownPieces(ch) : cloud.get(ch.id)?.data.pack; return cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }); }
     o[ch.id] = { ...ch, saved: Date.now() }; return write(KEY, o);
   },
@@ -168,6 +171,7 @@ export async function playersRoute(parts, site) {
     const ctx = { ...site, R, ch, store, exportCharacter };
     if (!page) return sheetPage(ctx);
     if (page === 'mini') return miniPage(ctx);
+    if (page === 'bag') return bagPage(ctx);
     return builderPage(ctx, page);
   }
   listPage(site);
@@ -183,6 +187,7 @@ async function openCode(site, text, status = null) {
   }
   const go = c => { if (store.put(c)) location.replace(`#/players/c/${c.id}`); };
   const had = store.get(ch.id), plain = c => { const s = R.resolve(c); return `Level ${c.level} ${[s.sp?.name, s.classLine].filter(Boolean).join(' ')}, HP ${s.hp}, AC ${s.ac.value}`; };
+  if (had) for (const k of ['bag', 'got', 'coins', 'camp']) if (had[k] !== undefined && ch[k] === undefined) ch[k] = had[k];      // a code doesn't carry these
   if (!had || JSON.stringify(had) === JSON.stringify(ch)) return go(ch);
   setTitle('Character code');
   view.innerHTML = `<section class="page players"><h1>You already have ${esc(had.name || 'this character')}</h1>
@@ -221,7 +226,7 @@ function listPage(site, said = '', openCodes = false) {
       <div><h2><a href="#/players/c/${ch.id}${left && !dm ? `/${s.problems[0].step}` : ''}">${esc(ch.name || 'No name yet')}</a></h2>
       <p>Level ${ch.level} ${esc([s.sp?.name, s.classLine].filter(Boolean).join(' ') || 'character')}${s.tracks.filter(t => t.sub).map(t => ` · ${esc(t.sub.name)}`).join('')}</p>
       <p class="hint">${left ? `Not finished: ${esc(s.problems[0].msg)}` : `HP ${s.hp} · AC ${s.ac.value}`}</p></div>
-      <div class="pc-act">${me && !me.off && here.some(c => c.id === ch.id) ? `<button class="linklike" data-up="${ch.id}">Save online</button>` : ''}<button class="linklike" data-copy="${ch.id}">Copy</button><button class="linklike" data-save="${ch.id}">Save to a file</button><button class="linklike danger" data-del="${ch.id}">Delete</button></div>
+      <div class="pc-act"><a href="#/players/c/${ch.id}/bag">Inventory</a>${me && !me.off && here.some(c => c.id === ch.id) ? `<button class="linklike" data-up="${ch.id}">Save online</button>` : ''}<button class="linklike" data-copy="${ch.id}">Copy</button><button class="linklike" data-save="${ch.id}">Save to a file</button><button class="linklike danger" data-del="${ch.id}">Delete</button></div>
     </article>`; };
   const group = (name, list, none = '') => (list.length || none ? `${name ? `<h2 class="pc-group">${name}</h2>` : ''}${list.length ? `<div class="pc-list">${list.map(card).join('')}</div>` : `<p class="note">${none}</p>`}` : '');
   const ownerOf = ch => cloud.get(ch.id)?.owner || 0;

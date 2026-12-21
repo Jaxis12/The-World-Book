@@ -16,6 +16,8 @@ Where the project stands and what happens next. Personal, non-commercial use.
 - **Fights and campaigns** (2026-12-20): a story bubble can hold fights (monsters from the book, total Hit Points, 2 minutes a monster and
   4 a player for each round), words to read aloud and items. Each campaign has its own bubble map, boards, journal, players and characters.
   Ready-made campaigns, with drawn maps and their own monsters, are private to the DM.
+- **Shops and inventories** (2026-12-20): a story bubble can hold a shop, filled from the item library by hand or with one press. The DM sends
+  anything for sale, or found, to a player's character with a button. Every character has an inventory with gold, attuning, wearing and notes.
 - **Print rules:** 32 px = 1 inch; layers black 0 to 2 mm, then dark, mid and light at 1 mm each (darkest
   lowest, 3 filament swaps, no overhangs); black can be a 4th colour inside the art; the two halves glue
   back to back, 10 mm thick.

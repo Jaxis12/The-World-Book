@@ -31,6 +31,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
     <div class="sheet-tools">
       ${s.problems.length ? `<div class="card warn"><b>Not finished yet.</b><ul>${s.problems.slice(0, 6).map(p => `<li><a href="#/players/c/${ch.id}/${p.step}">${esc(p.msg)}</a></li>`).join('')}</ul></div>` : ''}
       <p><button class="btn primary" data-act="print">Print the sheet</button>
+        <a class="btn" href="#/players/c/${ch.id}/bag">Inventory${s.bag.length ? ` (${s.bag.length})` : ''}</a>
         <a class="btn" href="#/players/c/${ch.id}/mini">Make the mini</a>
         ${ch.level < MAX_LEVEL ? s.tracks.map(t => `<button class="btn" data-act="up" data-cls="${t.pre ? t.cls.slug : ''}">Level up to ${many ? `${esc(t.cls.name)} ${t.level + 1}` : ch.level + 1}</button>`).join(' ') : ''}
         <a class="btn" href="#/players/c/${ch.id}/class">Edit</a> <button class="btn" data-act="save">Save to a file</button></p>
@@ -55,7 +56,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
           <table class="sh-atk"><thead><tr><th>Name</th><th>To hit</th><th>Damage</th><th>Notes</th></tr></thead><tbody>${s.attacks.map(a => `<tr><td>${esc(a.n)}${a.q > 1 ? ` ×${a.q}` : ''}</td><td>${esc(a.hit)}</td><td>${esc(a.dmg)}</td><td>${a.mastery ? `<b title="${esc(a.masteryText)}">${esc(a.mastery)}</b>${a.note ? ', ' : ''}` : ''}${esc(a.note)}</td></tr>`).join('')}</tbody></table>
           ${s.resources.length ? `<h3>Things you can use</h3><ul class="sh-res">${s.resources.map(r => `<li><b>${esc(r.n)}</b> ${typeof r.v === 'number' && r.v <= 20 && r.n !== 'Lay On Hands' ? boxes(r.v) : `<em>${esc(r.v)}</em>`} <small>${esc(r.note || '')}</small></li>`).join('')}</ul>` : ''}
           ${s.spells.length ? `<h3>Spellcasting</h3><p>${s.castings.map(c => `${s.castings.length > 1 ? `${esc(c.n)}: ` : ''}<b>${ABIL_NAME[c.ab]}</b> · attack ${signed(c.atk)} · save DC ${c.dc}`).join('<br>')}</p>${s.slots.some(Boolean) ? `<p class="sh-slots">${s.slots.map((n, i) => (n ? `<span>Level ${i + 1} ${boxes(n)}</span>` : '')).join('')}${s.pactSlots ? s.pactSlots.map((n, i) => (n ? `<span>Pact, level ${i + 1} ${boxes(n)}</span>` : '')).join('') : ''}</p><p class="no-print hint">${slotText(s)}</p>` : ''}` : ''}
-          <h3>Equipment <small>${s.gp} GP</small></h3><p class="sh-gear">${[...s.items.map(i => `${i.q > 1 ? `${i.q} ` : ''}${esc(i.n)}${packOf(i)}`), ...s.itemTexts.map(esc)].join('; ') || 'Nothing yet'}</p>
+          <h3>Equipment <small>${s.gp} GP</small></h3><p class="sh-gear">${[...s.items.map(i => `${i.q > 1 ? `${i.q} ` : ''}${esc(i.n)}${packOf(i)}`), ...s.bag.map(x => `${x.q > 1 ? `${x.q} ` : ''}${esc(x.n)}${x.on ? ' <small>(attuned)</small>' : ''}`), ...s.itemTexts.map(esc)].join('; ') || 'Nothing yet'}</p>
           <h3>Features at a glance</h3><p>${[...s.feats, ...shown].map(f => esc(f.n || f.name)).filter((n, i, a) => a.indexOf(n) === i).join(', ') || 'None yet'}</p>
           <div class="print-only notes"><h3>Notes</h3></div>
         </div>

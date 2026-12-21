@@ -68,6 +68,10 @@ export function tidy(raw, id) {
   if (!raw || typeof raw !== 'object') return out;
   for (const k of ['name', 'cls', 'subclass', 'background', 'species', 'lineage', 'size']) if (typeof raw[k] === 'string') out[k] = raw[k].slice(0, 120);
   if (typeof raw.camp === 'string' && /^[a-z0-9]{1,24}$/.test(raw.camp)) out.camp = raw.camp;      // the campaign it plays in
+  // the inventory: things given and found, which gifts have arrived with what was paid for them, and gold added or spent
+  if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}) }));
+  if (Array.isArray(raw.got) && raw.got.length) out.got = raw.got.filter(g => Array.isArray(g) && /^[a-z0-9]{1,24}$/.test(g[0])).slice(-1000).map(([id, paid]) => [id, Math.max(0, Number(paid) || 0)]);
+  if (Number.isFinite(raw.coins) && raw.coins) out.coins = Math.max(-1e9, Math.min(1e9, raw.coins));
   const n = Math.round(Number(raw.level)); out.level = n >= 1 && n <= MAX_LEVEL ? n : 1;
   for (const k of ['scores', 'hp', 'gear', 'adj', 'details', 'look']) if (raw[k] && typeof raw[k] === 'object' && !Array.isArray(raw[k])) out[k] = { ...b[k], ...raw[k] };
   out.multi = fitMulti(out.level, out.cls, raw.multi);
@@ -496,9 +500,12 @@ export class Rules {
     }
     for (const [n, q] of ch.gear.bought) { put(n, q); gp -= (R.item.get(n)?.gp || 0) * q; }
     for (const [n, q] of ch.gear.found) put(n, q);
+    gp += (ch.coins || 0) - (ch.got || []).reduce((t, g) => t + g[1], 0);
     gp = Math.round(gp * 100) / 100;
     if (gp < 0) need('gear', `You’ve spent ${-gp} GP more than you have`);
     const items = [...inv].map(([n, q]) => ({ n, q, ...(R.item.get(n) || {}) }));
+    // from the inventory: weapons count unless they're put away, armour once it's worn
+    const bag = ch.bag || [], held = bag.map(x => ({ x, p: bagPiece(R, x) })).filter(({ x, p }) => p && (x.use ?? !!p.w)).map(({ x, p }) => ({ n: x.n, q: x.q, base: p.base, plus: p.plus, w: p.w, a: p.a })), used = [...items, ...held];
 
     // ---- numbers
     const adj = ch.adj || {}, hd = cls?.hd || 8;
@@ -514,7 +521,7 @@ export class Rules {
     const total = k => st.on.reduce((t, b) => t + (b[k] !== undefined ? whole(b[k], b.t) : 0), 0);
     hp = Math.max(1, hp + total('hp') + (adj.hp || 0));
 
-    const ac = armourClass({ items, trained: st.armor, m, is: lv, subLv, styles, worn: ch.gear.worn, noShield: ch.gear.noShield, more: st.on.filter(b => b.acBase).map(b => b.acBase) });
+    const ac = armourClass({ items: used, trained: st.armor, m, is: lv, subLv, styles, worn: ch.gear.worn, noShield: ch.gear.noShield, more: st.on.filter(b => b.acBase).map(b => b.acBase) });
     if (ac.armour?.a.str && scores.STR < ac.armour.a.str) ac.slow = true;
     ac.value += total('ac') + (adj.ac || 0);
     if (has('Mage Armor') || invocations.includes('Armor of Shadows')) ac.notes.push(`${13 + m.DEX + (ac.shield ? 2 : 0)} with Mage Armor`);
@@ -534,7 +541,7 @@ export class Rules {
     const saves = ABIL.map(a => ({ a, v: m[a] + (st.saves.has(a) ? pb : 0) + aura + st.on.reduce((t, b) => t + (b.saveAdd?.of.includes(a) ? whole(b.saveAdd.v, b.t) : 0), 0), prof: st.saves.has(a) }));
     const usual = Math.max(lv('fighter') >= 20 ? 4 : lv('fighter') >= 11 ? 3 : 1, MARTIAL_5.some(c => lv(c) >= 5) ? 2 : 1, ...st.on.map(b => b.extraAttack || 1));
     const pactAttacks = invocations.includes('Devouring Blade') ? 3 : invocations.includes('Thirsting Blade') ? 2 : 1, extraAttack = Math.max(usual, pactAttacks);
-    const attacks = weaponAttacks({ items, guns: lv('gunslinger') >= 11, st, m, pb, monkRow: lv('monk') ? rowOf('monk') : null, styles, mastered, invocations, data: R.data, monkFree: !ac.armour && !ac.shield, swaps: st.on.filter(b => b.weaponAb).map(b => ({ ...b.weaponAb, ab: b.weaponAb.ab === 'KEY' ? keyOf(b.t) : b.weaponAb.ab })) });
+    const attacks = weaponAttacks({ items: used, guns: lv('gunslinger') >= 11, st, m, pb, monkRow: lv('monk') ? rowOf('monk') : null, styles, mastered, invocations, data: R.data, monkFree: !ac.armour && !ac.shield, swaps: st.on.filter(b => b.weaponAb).map(b => ({ ...b.weaponAb, ab: b.weaponAb.ab === 'KEY' ? keyOf(b.t) : b.weaponAb.ab })) });
     for (const [a, t] of st.on.flatMap(b => (b.attacks || []).map(x => [x, b.t]))) {
       const ab = a.ab.map(x => (x === 'KEY' ? keyOf(t) : x)).sort((x, y) => m[y] - m[x])[0];
       attacks.unshift({ n: a.n, hit: signed(m[ab] + pb), dmg: `${fill(a.dmg, t)}${!a.plain && m[ab] ? signed(m[ab]) : ''} ${a.type}`, note: fill(a.note, t) });
@@ -593,7 +600,7 @@ export class Rules {
       spells: st.spells.sort((a, b) => (a.l ?? 9) - (b.l ?? 9) || a.n.localeCompare(b.n)), book: st.book || null,
       features: st.features.map(({ t, ...f }) => ({ ...f, d: fill(f.d, t) })), feats: [...st.feats.map(({ base, stage, ...f }) => ({ ...f, d: fill(f.d) })), ...styles.map(n => ({ name: n, d: fill(R.feats.find(f => f.name === n)?.d), why: 'Fighting Style' }))],
       featCan, tools: [...st.tools.keys()], langs: [...st.langs.keys()], resist: [...new Set(st.resist)], weapons: [...st.weapons], armor: [...st.armor],
-      items, itemTexts: texts, gp, mastered, order: orders.find(Boolean) || '', later: tracks.flatMap(t => [...(t.cls?.later || []), ...(t.sub?.later || [])]).sort((a, b) => a[0] - b[0]),
+      items, bag, itemTexts: texts, gp, mastered, order: orders.find(Boolean) || '', later: tracks.flatMap(t => [...(t.cls?.later || []), ...(t.sub?.later || [])]).sort((a, b) => a[0] - b[0]),
     };
   }
 
@@ -677,7 +684,7 @@ function ownedNames(R, ch, cls, bg) {
 }
 
 function armourClass({ items, trained, m, is, subLv, styles, worn, noShield, more = [] }) {
-  const shieldItem = items.find(i => i.a?.kind === 'shield' && trained.has('shield'));
+  const shieldItem = items.filter(i => i.a?.kind === 'shield' && trained.has('shield')).sort((a, b) => (b.plus || 0) - (a.plus || 0))[0], sh = 2 + (shieldItem?.plus || 0);
   const opts = [{ name: 'No armour', v: 10 + m.DEX, shield: true, how: `10 + ${m.DEX} Dex` }];
   if (is('barbarian')) opts.push({ name: 'Unarmored Defense', v: 10 + m.DEX + m.CON, shield: true, how: `10 + ${m.DEX} Dex + ${m.CON} Con` });
   if (is('monk')) opts.push({ name: 'Unarmored Defense', v: 10 + m.DEX + m.WIS, shield: false, how: `10 + ${m.DEX} Dex + ${m.WIS} Wis` });
@@ -685,12 +692,18 @@ function armourClass({ items, trained, m, is, subLv, styles, worn, noShield, mor
   for (const o of more) opts.push({ name: o.n, v: o.add.reduce((t, a) => t + m[a], o.base), shield: o.shield, how: `${o.base}${o.add.map(a => ` + ${m[a]} ${cap(a.toLowerCase())}`).join('')}` });
   for (const i of items) if (i.a && i.a.kind !== 'shield' && trained.has(i.a.kind)) {
     const dex = i.a.dex ? Math.min(m.DEX, i.a.dex) : 0, d = styles.includes('Defense') ? 1 : 0;
-    opts.push({ name: i.n, item: i, v: i.a.base + dex + d, shield: true, how: `${i.a.base}${i.a.dex ? ` + ${dex} Dex` : ''}${d ? ' + 1 Defense' : ''}` });
+    opts.push({ name: i.n, item: i, v: i.a.base + (i.plus || 0) + dex + d, shield: true, how: `${i.a.base + (i.plus || 0)}${i.a.dex ? ` + ${dex} Dex` : ''}${d ? ' + 1 Defense' : ''}` });
   }
-  for (const o of opts) { o.useShield = !!(shieldItem && o.shield && !noShield); o.total = o.v + (o.useShield ? 2 : 0); }
+  for (const o of opts) { o.useShield = !!(shieldItem && o.shield && !noShield); o.total = o.v + (o.useShield ? sh : 0); }
   const best = (worn && opts.find(o => o.name === worn)) || opts.slice().sort((a, b) => b.total - a.total)[0];
   const untrained = items.filter(i => i.a && !trained.has(i.a.kind)).map(i => i.n);
-  return { value: best.total, name: best.name, armour: best.item || null, shield: best.useShield, how: best.how + (best.useShield ? ' + 2 Shield' : ''), options: opts.map(o => o.name), hasShield: !!shieldItem, untrained, notes: [] };
+  return { value: best.total, name: best.name, armour: best.item || null, shield: best.useShield, how: best.how + (best.useShield ? ` + ${sh} Shield` : ''), options: opts.map(o => o.name), hasShield: !!shieldItem, untrained, notes: [] };
+}
+
+/** The weapon or armour something in the inventory is, with its bonus: { n, w, a, plus }. Null for anything else. */
+export function bagPiece(R, x) {
+  const t = `${x.k || ''} ${x.n}`.toLowerCase().replace(/\bcrossbow, (hand|heavy|light)\b/, '$1 crossbow'), it = R.item.get(x.n), g = it?.w || it?.a ? it : /potion|scroll|^ring|wand|ammunition|wondrous|poison|book/.test((x.k || '').toLowerCase()) ? null : R.gear.filter(i => (i.w || i.a) && new RegExp(`\\b${i.n.toLowerCase().replace(/ armor$/, '')}\\b`).test(t)).sort((a, b) => b.n.length - a.n.length)[0];
+  return g ? { base: g.n, w: g.w, a: g.a, plus: x.at && !x.on ? 0 : Number((/\+([1-3])\b/.exec(x.n) || [])[1]) || 0 } : null;
 }
 
 /** What a class needs to be mixed with another: 13 in one ability of each group. */
@@ -702,8 +715,8 @@ function weaponAttacks({ items, st, m, pb, monkRow, styles, mastered, invocation
   const bonus = n => (n ? signed(n) : '');
   for (const i of items) {
     const w = i.w; if (!w) continue;
-    const prof = canUse(st.weapons, w, i.n), pact = !w.ranged && invocations.includes('Pact of the Blade');
-    const monk = monkRow && monkFree && (st.weapons.has(i.n) || (!w.ranged && (w.cat === 'simple' || w.props.includes('Light'))));      // a weapon picked by name counts as a Monk weapon
+    const name = i.base || i.n, plus = i.plus || 0, prof = canUse(st.weapons, w, name), pact = !w.ranged && invocations.includes('Pact of the Blade');
+    const monk = monkRow && monkFree && (st.weapons.has(name) || (!w.ranged && (w.cat === 'simple' || w.props.includes('Light'))));      // a weapon picked by name counts as a Monk weapon
     let ab = w.ranged && !w.props.includes('Finesse') ? 'DEX' : 'STR';
     if ((w.props.includes('Finesse') || monk) && m.DEX > m[ab]) ab = 'DEX';
     if (pact && m.CHA > m[ab]) ab = 'CHA';
@@ -711,13 +724,13 @@ function weaponAttacks({ items, st, m, pb, monkRow, styles, mastered, invocation
     const duel = styles.includes('Dueling') && !w.ranged && !w.props.includes('Two-Handed') ? 2 : 0;
     const md = `1d${monkRow?.martial_arts_die}`, dmg = monk && die(md) > die(w.dmg) ? md : w.dmg;
     const isRanged = w.ranged;
-    const hit = m[ab] + (prof || pact ? pb : 0) + (styles.includes('Archery') && isRanged ? 2 : 0);
+    const hit = m[ab] + (prof || pact ? pb : 0) + (styles.includes('Archery') && isRanged ? 2 : 0) + plus;
     const notes = swap?.note ? [swap.note] : [];
-    if (w.vers) notes.push(`${monk && die(md) > die(w.vers) ? md : w.vers}${bonus(m[ab])} two-handed`);
+    if (w.vers) notes.push(`${monk && die(md) > die(w.vers) ? md : w.vers}${bonus(m[ab] + plus)} two-handed`);
     if (w.range) notes.push(`${w.ranged && !w.props.includes('Thrown') ? 'range' : 'thrown'} ${w.range}`);
     for (const p of ['Finesse', 'Light', 'Heavy', 'Reach', 'Two-Handed', 'Loading']) if (w.props.includes(p)) notes.push(p.toLowerCase());
     if (!prof && !pact) notes.push('not proficient');
-    out.push({ n: i.n, q: i.q, hit: signed(hit), dmg: `${dmg}${bonus((w.props.includes('Firearm') && !guns ? 0 : m[ab]) + duel)} ${w.type.toLowerCase()}`, note: notes.join(', '), mastery: mastered.includes(i.n) ? w.mastery : '', masteryText: mastered.includes(i.n) ? data.mastery[w.mastery] : '' });
+    out.push({ n: i.n, q: i.q, hit: signed(hit), dmg: `${dmg}${bonus((w.props.includes('Firearm') && !guns ? 0 : m[ab]) + duel + plus)} ${w.type.toLowerCase()}`, note: notes.join(', '), mastery: mastered.includes(name) ? w.mastery : '', masteryText: mastered.includes(name) ? data.mastery[w.mastery] : '' });
   }
   if (monkRow) { const ab = m.DEX > m.STR ? 'DEX' : 'STR'; out.unshift({ n: 'Unarmed Strike', hit: signed(m[ab] + pb), dmg: `1d${monkRow.martial_arts_die}${bonus(m[ab])} bludgeoning`, note: 'one more as a Bonus Action' }); }
   else out.push({ n: 'Unarmed Strike', hit: signed(m.STR + pb), dmg: `${Math.max(0, 1 + m.STR)} bludgeoning`, note: 'or grapple or shove' });

@@ -13,12 +13,14 @@ export async function dmPack(id) {
   ram.set(id, got); return got.pack;
 }
 
-let shown = '';
+let shown = '', mine = [];
+/** Items from the ready-made campaigns, which would give things away to players. */
+export const dmItems = () => mine;
 /** Puts the DM's own monsters in the list of creatures, or takes them out after signing out. */
 export async function dmMonsters(DB) {
-  const key = String(cloud.mine().find(p => p.id === 'dm-monsters')?.changed || ''); if (key === shown) return;
-  let list = []; if (key) { try { list = (await Promise.race([dmPack('dm-monsters'), new Promise((_, no) => setTimeout(no, 6000))]))?.monsters || []; } catch { return; } }      // no connection yet: try again on the next page
-  shown = key; for (const c of DB.list) if (c.own) delete DB.bySlug[c.slug]; DB.list = DB.list.filter(c => !c.own);
+  const key = ['dm-monsters', 'dm-items'].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(); if (key === shown) return;
+  let list = [], items = []; if (key !== ',') { try { [list, items] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => p?.monsters || []), dmPack('dm-items').then(p => p?.items || [])]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return; } }      // no connection yet: try again on the next page
+  shown = key; mine = items; for (const c of DB.list) if (c.own) delete DB.bySlug[c.slug]; DB.list = DB.list.filter(c => !c.own);
   for (const c of list) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
 }
 
@@ -41,7 +43,7 @@ function board(pins) {
 export function fromTemplate(C, { name, who }) {
   const g = newId(), ids = new Map(C.bubbles.map(b => [b.id, newId()])), to = id => (id ? ids.get(id) || '' : ''), up = id => to(id) || g, out = [{ id: g, kind: 'g', up: '', see: 'none', d: { name, who, from: C.slug, made: Date.now() } }], kids = new Map(), pins = new Map(), loot = new Map(), many = [];
   for (const b of C.bubbles) { if (!kids.has(b.up || '')) kids.set(b.up || '', []); kids.get(b.up || '').push(b); }
-  for (const i of C.items) { const where = [...new Set(i.where || [])].filter(w => ids.has(w)); if (where.length > 6 || !where.length) { many.push(i); continue; } for (const w of where) { if (!loot.has(w)) loot.set(w, []); loot.get(w).push({ name: i.name, kind: i.kind, rarity: i.rarity, ref: i.ref, how: [i.how, where.length > 1 && 'It’s in one of several places.'].filter(Boolean).join(' ') }); } }
+  for (const i of C.items) { const where = [...new Set(i.where || [])].filter(w => ids.has(w)); if (where.length > 6 || !where.length) { many.push(i); continue; } for (const w of where) { if (!loot.has(w)) loot.set(w, []); loot.get(w).push({ name: i.name, kind: i.kind, rarity: i.rarity, ref: i.ref, ...(i.d ? { d: i.d } : {}), how: [i.how, where.length > 1 && 'It’s in one of several places.'].filter(Boolean).join(' ') }); } }
   for (const [at, list] of kids) { const spots = places(list.length, !!at); list.forEach((b, i) => out.push({ id: ids.get(b.id), kind: 'b', up: up(b.up), see: 'none', d: { type: b.type, name: b.name, aka: b.aka, when: b.when, tags: b.tags, color: b.color, text: b.text, secret: b.secret, read: b.read, fights: b.fights, loot: loot.get(b.id), ...spots[i] } })); }
   const pin = (at, d) => { const p = { id: newId(), kind: 'p', up: up(at), see: 'none', d }; if (!pins.has(p.up)) pins.set(p.up, []); pins.get(p.up).push(p); out.push(p); };
   for (const m of C.maps) pin(m.up, { t: 'picture', title: m.title, dm: m.note, ...planSize(m), plan: { w: m.w, h: m.h, scale: m.scale, look: m.look, areas: m.areas.map(a => ({ ...a, to: to(a.to) })), paths: m.paths, things: m.things } });

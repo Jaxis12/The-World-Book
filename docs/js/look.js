@@ -7,6 +7,7 @@ import { md, spellText, featText } from './builder.js';
 import { bookRules, signedIn } from './players.js';
 import { slug } from './spells.js';
 import { pageButton } from './trees.js';
+import { dmItems } from './dm.js';
 
 /** The kinds, in the order they're offered. */
 const KIND = { creature: 'Creatures', spell: 'Spells', condition: 'Conditions', counter: 'Counters', rule: 'Rules', feat: 'Feats', class: 'Classes', subclass: 'Subclasses', feature: 'Class features', option: 'Class options', species: 'Species', background: 'Backgrounds', gear: 'Gear', item: 'Magic items', companion: 'Companions', house: 'House rules' };
@@ -49,9 +50,9 @@ export function entries(R, O, creatures, all = true) {
     add('gear', g.n, `${g.gp} GP${w ? ' · weapon' : a ? ' · armour' : g.tool ? ' · tool' : ''}`, d, () => `<p><b>Costs</b> ${g.gp} GP</p>${md(d)}${src(g)}`, { o: g });
   }
   for (const p of O.poisons) add('gear', p.n, `${p.gp} GP · poison`, p.d, () => `<p><b>Costs</b> ${p.gp} GP · ${esc(p.t)}</p>${md(p.d)}`, { o: { ...p, poison: true } });
-  const item = (n, r, at, k, d, x) => add('item', n, [r, k].filter(Boolean).join(' · '), d, () => `<p class="hint">${esc([k, r, at ? `needs attunement${typeof at === 'string' ? ` ${at}` : ''}` : ''].filter(Boolean).join(', '))}</p>${md(d)}${src(x)}`, { o: { n, rarity: r, attune: at, kind: k, d, magic: true, book: x.book || '' } });
+  const item = (n, r, at, k, d, x) => add('item', n, [r, k].filter(Boolean).join(' · '), x.where ? `${d} ${x.where}` : d, () => `<p class="hint">${esc([k, r, at ? `needs attunement${typeof at === 'string' ? ` ${at}` : ''}` : ''].filter(Boolean).join(', '))}</p>${md(d)}${x.where ? `<div class="dm-note"><small>Only you see this</small>${md(x.where)}</div>` : ''}${src(x)}`, { o: { n, rarity: r, attune: at, kind: k, d, magic: !!r || !x.plain, book: x.book || '', ...(x.gp ? { gp: x.gp } : {}), ...(x.dm ? { dm: true } : {}) } });
   for (const x of O.items) item(x.n, x.r, x.at, x.k, x.d, {}); const have = new Set(O.items.map(x => plain(x.n)));
-  for (const x of all ? R.items : []) if (!have.has(plain(x.name))) item(x.name, x.rarity ? x.rarity[0].toUpperCase() + x.rarity.slice(1) : '', x.attune, x.kind || '', x.d, x);
+  for (const x of all ? [...R.items, ...dmItems().map(i => ({ ...i, dm: true, src: 'mine' }))] : []) if (!have.has(plain(x.name)) && have.add(plain(x.name))) item(x.name, x.rarity ? x.rarity[0].toUpperCase() + x.rarity.slice(1) : '', x.attune, x.kind || '', x.d, x);
   for (const e of out) { e.p = plain(e.n); e.a = (e.alt || []).map(plain).join(' | '); e.w = plain(`${e.s} ${e.t}`); }
   return out;
 }

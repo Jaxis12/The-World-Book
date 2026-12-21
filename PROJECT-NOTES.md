@@ -159,6 +159,13 @@ code and every mini follows.
     XP and the time a round takes (2 minutes a monster, 4 a player). Read-aloud words and items sit next to them. Players never receive any of it.
   - **Campaigns**: each has its own bubble map, boards, journal and players (only people with a code). Only players in more than one get to
     choose. A character plays in one campaign, and notes can be listed by campaign. What was there before is the first campaign.
+  - **Shops**: a bubble can hold one, filled from the item library (search, kind, rarity, what it does, price) or with "Fill it for me". Prices are the
+    item's own, or what the rules say its rarity is worth. Players see what's for sale only if the DM opens the shop, never notes or hidden things.
+  - **Sending**: a button on everything for sale or to be found sends it to one or more characters, with a price if there is one. What's sent
+    waits as a parcel until that player's browser puts it in the character, so the DM and a player never change a character at the same moment.
+  - **Inventories** (`#/players/c/<id>/bag`): search, kinds, sorting, gold, notes, how many, attuned (of 3), and wearing or holding. Weapons in hand and
+    armour being worn count on the sheet, with a +1 to +3 bonus. Other magic bonuses aren't added by themselves: use the sheet's own changes.
+  - Where a ready-made campaign hides its items is for the DM alone, so those items are only in the DM's library.
   - **Ready-made campaigns** are for the DM alone. The server gives them to nobody else and players don't hear about them. They're in our own
     words, with our own maps and read-aloud text, because the books' can't be copied; each lists what to check in the DM's own copy.
     None of it is in this repo.
