@@ -1,0 +1,308 @@
+# Kingsferry (city)
+Tags: city, home base, intrigue, levels 1 to 12
+Colour: teal
+
+Players: Thirty thousand people on both sides of a brown river. Three bridges, a castle, a cathedral that's never been finished, and a market six days a week. If it exists, somebody's selling it here, and if it doesn't, somebody's taking orders.
+
+Read aloud:
+You smell the city before you see it: smoke, bread, river. Then the road goes over the last hill and there it lies, red roofs on both banks, bridges with houses on them, a cathedral with scaffolding round its one tower. The bells ring noon, one after the other, and none of them agree. In front of the gate there's a queue. A boy's going along it with a tray. "Pie?" he says. "It's an hour to the gate. It's an hour and a half without a pie."
+
+DM:
+**Idea:** the city you can always use. Ordinary at first glance, and in every district there's one person, one place and one trouble that work straight away.
+**Fits:** any country with a river. Change the name, the banner and the gods. **Again:** it's made for coming back to. Whatever the party do here, someone's going to be talking about it on the next visit. In another campaign there's the second tower on the cathedral, and it's named after them, or it's burned down, and that is, too.
+**Now:** Duke Reinhold's dying. He's got two children, no will, and a guild that's paying for the doctors.
+**Ratings:** friendly 2, safe 2 by day and 1 by night, comfortable 3.
+**Who rules:** the Duke, on paper. In fact [[The Three Purses]]. **Law:** weapons are peace-bonded in Highbank. Magic needs a licence: 5 gp, a form, a stamp.
+**On arrival:** the queue, the pie, and somebody at the front who's being turned away with a sick child, for 2 sp.
+**The big story, if you want one:** the Duke isn't ill, he's being poisoned, very slowly, by somebody who loves him. [[Lady Annelise]] wants him to live until he's signed that the river tolls go. The poison only makes him too weak to sign something else.
+**Three clues:** the doctors change every month, the cook doesn't; the Duke's better on Thursdays, when she's in the poor quarter; the empty phials have got the cathedral's seal.
+**If ignored**
+- Month 1: he dies. Month 2: two dukes. Month 3: the bridges are closed, and each bank has its own.
+**Show first:** the gate, [[The Three Bridges Inn]], one shop. Everything else when it's wanted.
+
+Map: Kingsferry | 46 x 34 | 200 feet | town
+- 1 Gatemarket | 17,24 13x7
+- 2 Highbank | 4,3 13x9
+- 3 The Cathedral Close | 19,3 10x8
+- 4 The Bridges | 19,13 9x8
+- 5 The Tangle | 31,4 12x9
+- 6 The Docks | 31,16 12x7
+- 7 Scholars' Hill | 4,15 11x8
+- 1 > 4 road
+- 2 > 3 road
+- 2 > 7 road
+- 3 > 4 road
+- 3 > 5 road
+- 4 > 6 road
+- 4 > 7 road
+- 5 > 6 road
+- 1 > 6 road
+- water 16,16 2x3
+- water 29,16 1x3
+- boat 44,17 2x1
+- boat 44,20 2x1
+Note: The river runs from left to right through the Bridges. The Undercroft lies under all of it. Ways in: a cellar in the Tangle, the cathedral's crypt, and a drain at the Docks.
+
+Checklist: Before the first evening here
+- Choose two districts. The rest's only bells, smoke and names today
+- Give the party one friend here, from before
+- Which bridge does somebody want closed?
+
+Note: Rumours
+- The Duke's been dead for a week, and they're only moving his hand. (False. For now.)
+- The second tower's cursed: whoever finishes it dies. (False. The money keeps vanishing.)
+- There's a door in the Undercroft that nobody's got a key for. (True.)
+- The pie boy's rich. (True. He owns eleven trays.)
+- The guild of thieves has got a waiting list. (True.)
+
+Ties:
+- really run by > The Three Purses
+- holds up the succession > Lady Annelise
+- underneath it > The Undercroft
+
+## Gatemarket (district)
+Players: Behind the main gate there's the big market: stalls, carts, geese, and at least one argument at any time.
+
+DM:
+**Feel:** loud, cheerful, elbows. **Trouble here:** a cart's lost its brake, on the slope, in the crowd: DC 13, and everybody's got one idea. **Danger:** pickpockets. They're children, and there's somebody waiting for them who counts.
+**Notice board:** three jobs a week, 10 to 50 gp.
+
+Fight: The one who counts
+- 1 x Tough
+- 2 x Bandit
+Note: Level 1. In a yard behind the poultry stalls, with twelve children watching. If he goes down, somebody's got to look after them. Mother Quill at the inn has been waiting for that for years. Harder, level 2 or 3: a Spy and 2 Toughs.
+
+### Odds & Oddments (shop)
+Players: A shop for travellers. The owner's packed your bag before you've finished saying where you're going.
+
+DM:
+**Keeper:** Bram Tolliver, who once turned back after a day because he'd forgotten rope. It's haunted him ever since. Stats: Commoner. **House rule:** nobody leaves without rope.
+
+Shop: Odds & Oddments
+- Rope | 1 gp
+- Backpack | 2 gp
+- Bedroll | 1 gp
+- Rations | 5 sp
+- Torch | 1 cp
+- Lantern, Hooded | 5 gp | 6
+- Oil | 1 sp
+- Crowbar | 2 gp | 5
+- Grappling Hook | 2 gp | 4
+- Healer's Kit | 5 gp | 5
+- Tent | 2 gp | 4
+- Potion of Healing | 50 gp | 5
+Note: Buys sound equipment at half price.
+
+### Constable Ruth Penhallow (person)
+Players: The constable on the market: grey hair, sore feet, and she knows every child by name.
+
+DM:
+**Wants:** to retire in spring without anything happening. **Fears:** that it'll happen in the winter. **How to play:** sits down whenever she can. "I saw nothing. I saw nothing *very clearly*."
+**Knows:** who's been bribed in the watch, and by how much. **Trades:** a new pair of boots, and she's yours. **Stats:** Guard Captain.
+
+## Highbank (district)
+Players: On the high bank live the people who own the low one. White stone, clipped hedges, and somebody who sweeps up behind the horses.
+
+DM:
+**Feel:** quiet, scented, every curtain moves a bit. **Trouble here:** a ball. Everybody's got to be there. Somebody's going to announce something that isn't true.
+**Getting in:** an invitation (forged: 15 gp, in the Tangle), or as musicians.
+
+### The Three Purses (group)
+Players: The heads of the three great guilds: river, cloth and gold. They have lunch together, every day, and nobody else ever hears what about.
+
+DM:
+**Want:** a weak duke. **Means:** half the city's in debt to them. **The three:** Odo Marsh (river, laughs, never forgets), Beatrix Loom (cloth, speaks quietly, owns the watch's uniforms, and so the watch), old Silas Orr (gold, deaf when he wants to be).
+**Next move:** a loan for the younger child. **Weak spot:** each of them has a file on the other two. Whoever's got all three has the city.
+**Stats:** Noble.
+
+### Duke Reinhold (person)
+Players: The old Duke's lying by an open window, so that he can hear the bridges. He's got a good handshake, for a dying man.
+
+DM:
+**Wants:** to know which of his two children loves the *city*. **Fears:** that neither does. **How to play:** clear for ten minutes, and then he's thirty again, and wants his horse.
+**What he'd sign:** whatever the party puts before him, on a Thursday, if they've told him the truth. **Stats:** Noble.
+
+### Lady Annelise (person)
+Players: The Duke's daughter, plain clothes, ink on her cuffs. In the poor quarter they stand up when she comes in, and not because they have to.
+
+DM:
+**Who:** she's the one who's poisoning him, and she reads to him every evening. **Wants:** the tolls gone: last winter eighty people starved, on the wrong side of a bridge. **Fears:** that he knows. He does.
+**How to play:** tired, exact, kind. Can't bear being thanked. "Don't. *Please* don't."
+**Brother:** Leopold, charming, broke, wouldn't hurt a fly, and would sell the bridges in a week. **Stats:** Noble, both.
+
+## The Cathedral Close (district)
+Players: The cathedral's got one tower and the beginning of a second. It's been under construction for a hundred and forty years, and there's always a collection.
+
+DM:
+**Feel:** chanting, hammering, pigeons. **Trouble here:** another scaffold's fallen down. Somebody sawed through it. **Healing:** Canon Ysmay, Priest, for a donation or a morning of carrying stones.
+
+### Master Builder Ivo Stern (person)
+Players: The master builder stands on the unfinished tower in all weathers, and shouts at the sky as if it owed him something.
+
+DM:
+**Wants:** to see it finished. **Fears:** he's worked out that it'll fall if it is. The ground's hollow. Something's been dug out down there, and it isn't on his plans.
+**How to play:** draws in the air. **Knows:** the way through the crypt to [[The Undercroft]]. **He sawed through the scaffold himself:** it was the only way to make them stop. **Stats:** Commoner.
+
+### The Lamplit Chapel (place)
+Players: A side chapel for people who've lost somebody without a grave. Each has a small lamp, and there's a woman who lights them again when they go out.
+
+DM:
+**Sister Odile,** Priest Acolyte. **Wants:** names. She's written down 4,000. **Use her:** if someone's missing, she's heard of it first. **Clue:** in the last month eleven lamps have been lit by the same man. He paid in advance.
+
+## The Bridges (district)
+Players: Three bridges with houses on them, five storeys high, leaning over the river. Whoever lives here's from neither side, and proud of it.
+
+DM:
+**Feel:** wind, laundry over the water, neighbours who reach across to shake hands. **Trouble here:** the toll's gone up again. By evening there'll be a barricade. **Bridge folk's rule:** whoever falls in gets pulled out, whoever it is.
+
+### The Three Bridges Inn (inn)
+Players: An inn in the middle of the middle bridge. There's a hatch in the floor of the taproom, and the fish comes straight up.
+
+DM:
+**Things to do:** bed 8 sp, the catch of the day 5 cp, beer 3 cp. **Game:** what'll come up? Everybody bets, and the bucket goes down. (Roll 1d6: 1 boot, 2 to 4 fish, 5 a letter, 6 a hand, waving.)
+**Landlady:** Mother Quill, who takes in anybody under fourteen. Stats: Commoner.
+**Who's here:** a clerk of the Purses' who's drinking too much, and Leopold, under a false name that everybody knows.
+
+### The Night of the Barricade (event)
+Players: Carts, barrels, somebody's piano. Across the middle bridge there's a wall that wasn't there at lunchtime, and people on both sides of it, with torches.
+
+DM:
+**Both sides know each other.** That's the worst of it. **What helps:** a song they both know; the names of last winter's dead; or Annelise, in person. DC 14, and 10 if the party's already helped somebody here.
+
+Fight: Somebody threw the first stone
+- 1 x Knight
+- 5 x Guard
+- 2 x Tough
+Note: Level 4. The toughs aren't from here: they've been paid to throw it. If they're stopped, and shown to everybody, the guards lower their weapons. Whoever falls into the river, DC 12, gets pulled out by *both* sides. Easier, level 3: no knight. Harder, level 6: 2 more knights.
+
+## The Tangle (district)
+Players: Alleys so narrow that the sky's only a crack. Here's where you go when you've got nothing left, or something you'd like to get rid of.
+
+DM:
+**Feel:** whistles from roof to roof, soup, dice. **Trouble here:** somebody's painting a white hand on doors. In the night after that the family's gone. **Danger:** whoever asks aloud.
+**To get in with people:** pay for a round, don't write anything down.
+
+### The Honest Hand (group)
+Players: The thieves' guild. They've got a waiting list, an entrance exam and a fund for widows.
+
+DM:
+**Want:** that stealing's done *properly*. **Means:** 80 members, every key in Highbank. **Face:** Nana Threepenny, seventy, knits. Stats: Spy. **How to play her:** never drops a stitch. "Sit, love. You've got my nephew's purse there, and you'll want to put it back."
+**The white hands aren't theirs.** It's *their* sign, though, and it's making them furious. **They'd offer:** any lock, once, for whoever finds out who's doing it. (Slavers, who go through [[The Undercroft]] to the Docks.)
+
+### Old Coat Lane (shop)
+Players: A row of cellars where things are sold that belonged to someone else this morning.
+
+DM:
+**Keeper:** Fingal, who's never seen you, whoever you are. Stats: Bandit. **House rule:** no names, no returns. **Extra:** a forged invitation 15 gp, a licence for magic 20 gp, both very good.
+
+Shop: Old Coat Lane
+- Thieves' Tools | 25 gp | 4
+- Disguise Kit | 25 gp | 2
+- Forgery Kit | 15 gp | 2
+- Crowbar | 1 gp | 6
+- Poison, Basic | 100 gp | 2
+- Dagger | 1 gp | 8
+- Cloak of Elvenkind | 500 gp | 1
+- Potion of Invisibility | 1,200 gp | 1
+Note: Buys everything at a third. On Tuesdays there's a raid. It's announced.
+
+Fight: The night with the white hand
+- 2 x Bandit Captain
+- 3 x Bandit
+Note: Level 3 or 4. In a stairwell, five storeys, in the dark. They've got sacks and a lantern with a shutter. If they're followed instead they lead you to the Undercroft. Easier: one captain. Harder, level 6: a Mage who makes everybody in the house go to sleep.
+
+## The Docks (district)
+Players: Warehouses, cranes, tar. River barges from inland lie next to ships from the sea, and nobody understands anybody, and it works.
+
+DM:
+**Feel:** heavy, wet, honest. **Trouble here:** crates that aren't on any list are being loaded at night, and there's knocking from inside one of them.
+**Work:** 2 sp a day, carrying, and you hear everything.
+
+### The Drowned Anchor (inn)
+Players: A sailors' bar with a ship's bell over the counter. If it rings, somebody's paying for everybody.
+
+DM:
+**Things to do:** hammock 1 sp, gin 2 cp. **Game:** arm wrestling with Big Sal (Athletics against +5), 1 gp. She used to be a bosun.
+**Who's here:** a captain who'd take anybody anywhere, if it's tonight; a diver who's found a door in the riverbed.
+
+Fight: The crate that knocked
+- 1 x Pirate Captain (HP 70)
+- 5 x Bandit
+Note: Level 5. On a ship that's casting off: three rounds till there's 10 feet of water in between. There are nine people in the hold. The bandits jump overboard when the captain falls. For level 3 use a Bandit Captain with 4 Bandits.
+
+## Scholars' Hill (district)
+Players: A university, a great many bookshops, and more opinions than chimneys. The students wear yellow scarves, and owe money to everyone.
+
+DM:
+**Feel:** debates in the street, ink, cheap wine. **Trouble here:** a duel between two professors, about a comma. With magic. In ten minutes. **Use it:** any question can be answered here, for 10 gp, or by evening for a dinner.
+
+### Professor Millicent Oake (person)
+Players: A professor of forgotten things, with three pairs of spectacles on her head, who's looking for a fourth.
+
+DM:
+**Wants:** to get into the door in the Undercroft before she dies. She's spent forty years on it. **Fears:** that there's nothing behind it. **How to play:** starts in the middle. "...which is why it *can't* be a cellar. Hello. Who are you?"
+**Knows:** the city's older than the river. **Stats:** Mage.
+
+### The Arcanist's Shelf (shop)
+Players: A shop for magic, licensed, in alphabetical order. The owner asks for your form before he says good morning.
+
+DM:
+**Keeper:** Mr. Pettigrew Lund, who's never cast a spell, and dreams of it. Stats: Commoner. **House rule:** form first. **To soften him:** show him some magic. Anything at all. He claps.
+
+Shop: The Arcanist's Shelf
+- Component Pouch | 25 gp | 5
+- Spellbook | 50 gp | 3
+- Spell Scroll, Level 1 | 75 gp | 6
+- Potion of Healing | 50 gp | 6
+- Potion of Climbing | 50 gp | 3
+- Wand of Magic Detection | 400 gp | 1
+- Pearl of Power | 500 gp | 1
+- Bag of Holding | 500 gp | 1
+Note: Buys magic items at half price, with a form, in triplicate.
+
+## The Undercroft (dungeon)
+Players: Under the city lies the older one. Streets, doorsteps, even a fountain, all roofed over and built on top of, long ago.
+
+Read aloud:
+Your lamp falls on a street. There's a signboard, a doorstep worn hollow, a window with a flowerpot in it. Overhead, where the sky ought to be, there are arches, and through them comes the rumble of a cart, very faint. Somebody up there's buying bread. And from round the corner, where nobody's lived for six hundred years, comes a smell of onions, frying.
+
+DM:
+**Who lives here:** about fifty people who don't want to be found, a few things that don't want to find *you*, and since last month the slavers.
+**The onions:** Tobit, who guides people for 5 sp. He's been down here for so long that he's painted himself a sky. Stats: Scout.
+
+Map: The Undercroft | 34 x 24 | 10 feet | dungeon
+- 1 The crypt stair | 2,2 5x4
+- 2 Onion Street | 9,5 13x4
+- 3 The dry fountain | 23,3 7x7
+- 4 The slavers' store | 3,13 9x7
+- 5 The drain | 14,14 8x5
+- 6 The door | 25,14 6x6
+- 1 > 2 stairs
+- 2 > 3 open
+- 2 > 4 secret
+- 4 > 5 door
+- 3 > 6 open
+- 5 > 6 secret
+- water 15,16 6x2
+- statue 26,6 1x1
+- boat 16,17 2x1
+Note: The drain (5) leads to the Docks. Tapping on the pipes is how people talk to each other down here.
+
+Fight: At the dry fountain
+- 1 x Otyugh
+- 1 x Gray Ooze
+Note: Level 5. In the basin. It's the otyugh's, and it's got a bell on a string for visitors. If you ring, and bring something, you may pass. For level 2 or 3, use 2 Swarms of Rats and the ooze.
+
+Fight: The slavers' store
+- 1 x Bandit Captain
+- 1 x Mage (HP 45)
+- 4 x Bandit
+Note: Level 5. Behind bars: 14 people, and two of them are strong enough to help if they're let out (DC 13). The list of customers lies on the table. The second name on it is Odo Marsh's. For level 3 or 4 leave out the mage.
+
+### The Door (room)
+Players: At the end of the oldest street there's a door of black stone, without a handle, without a lock. It's warm, like a stove that somebody was cooking on this morning.
+
+DM:
+**What's behind it:** whatever your campaign needs: a tomb, a portal, a dragon that the city was built on top of so that nobody'd find it.
+**How it opens:** three people have to knock at the same time: one from Highbank, one from the Tangle, and one who's from neither. That's how those who built it meant it: *Not till they can stand next to each other.*
+**Till then:** it's a good door. Someone knocks back.

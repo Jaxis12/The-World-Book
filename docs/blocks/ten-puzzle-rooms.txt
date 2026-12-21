@@ -1,0 +1,21 @@
+# Ten rooms that want thinking about (extra)
+Tags: puzzles, dungeon, any level
+Colour: yellow
+
+Players: Not every door in a dungeon has a lock. Some have an opinion.
+
+DM:
+**Idea:** puzzles that don't stop the game. Each can be solved by thinking, by trying, or by force, and *no* way costs the whole evening.
+**Fits:** any dungeon, tower or tomb. **Again:** a builder has a style. If you use three of them they're by the same person, and at some point the party will meet that person, or their notes.
+**Rules for all ten:** after five minutes give them a hint, unasked. After ten, a good roll's enough (DC 13). Every clever idea that isn't the planned one *works*.
+1. **The honest floor.** Tiles with words. Only those that are true for whoever's standing on them hold: *has lied today, is afraid, loves somebody.* Wrong: 10 feet down onto straw, and up again, blushing.
+2. **Two doors, one tired guardian.** One always lies, one always tells the truth, and both want to go home. **Solution:** the usual, or let them go home.
+3. **The room that's too dark.** Light goes out here. On the far side there's something breathing. It's an echo of themselves: hold your breath and it stops. The door's where it's quietest.
+4. **The scales.** A pair of scales, one side's loaded: *As much as it's worth to you.* Gold does nothing. Something that means something does. They get it back at the exit.
+5. **The painting of a door.** It's painted on. The key next to it's real. **Solution:** paint a keyhole (there's a brush in the corner, very dry). Or take down the picture. Behind it's the door.
+6. **The staircase that goes only down.** Whoever climbs it walking backwards comes up. Or with their eyes shut.
+7. **Three levers and a dog.** The dog growls at the wrong ones. If you've stroked it. If you haven't it growls at all three. Wrong: DC 13 Dexterity save, 2d6 damage, and the dog's very sorry.
+8. **The room full of clocks.** All of them are wrong, except one that's stopped. Set the others to *its* time. It's the hour somebody died, and then they'll all strike, and it's over at last.
+9. **The locked chest in the empty room.** It's not locked. It's holding the *room* shut: whoever opens it hears the door behind them fall shut. If you close it again, the door opens. (Leave it alone: that's the solution. Hard for players.)
+10. **The table laid for one more.** As many chairs as there are of them, plus one. If all of them sit down, and somebody pours a glass for the empty place, the wall opens. If not, something will sit down there in a while. It only wants to eat with them.
+**When it goes wrong,** never let nothing happen. Roll 1d4: 1 something's heard it. 2 it costs time: a torch burns down. 3 somebody gets hurt (1d6 for each four levels). 4 it opens after all, but on the *other* side.

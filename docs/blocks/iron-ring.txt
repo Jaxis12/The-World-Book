@@ -1,0 +1,80 @@
+# The Iron Ring (place)
+Tags: arena, fights, betting, levels 2 to 10
+Colour: red
+
+Players: A round pit with 2,000 seats round it. Nobody has to fight here, and nobody's supposed to die. It's the most honest place in town, if you don't count the betting.
+
+Read aloud:
+The noise comes up through the soles of your feet. Two thousand people are stamping in time. You're standing in a tunnel, in the dark, and in front of you there's a gate with bright sand behind it. An old man's tightening the strap on your shoulder. "They'll love you or they'll laugh," he says. "Both pay. Don't look at the *big* one. Everybody looks at the big one."
+
+DM:
+**Idea:** a season in the arena, in five fights, with a story behind them. It can also be played as a single evening's fun.
+**Fits:** any city, any big camp. **Again:** whoever's fought here has a name. In every town somebody will say, "Aren't you...?" In another campaign the old party's painted on the wall by the gate, and somebody's added moustaches.
+**The rules:** to the ground, not to death. Whoever raises a hand is out. No flying above the wall, no hitting the audience. A healer's standing by (Priest).
+**Prize money:** 20 gp × the fight's number each. **Bets:** the party on themselves, 2 to 1. From the third fight on, less.
+**Applause (our house currency):** each round, whoever does something *beautiful* gets a cheer (1 point). A cheer can be cashed in at any time: Advantage, once.
+**Now:** three fighters have gone down in a month, who shouldn't have. They were drugged. The bookmaker, Lucius Fenn, has been winning a lot lately.
+**Truth:** he's in debt himself, to people who want the champion dead, in the ring, in front of everybody, in the last fight. The party's supposed to do it. There'll be something on their blades. They won't know.
+**Three clues:** the armourer's got a new assistant who doesn't sweat; the odds on the last fight are nonsense; [[Vashti Coldiron]] says "Look after your swords" to each of them, and means it literally.
+**If ignored:** the champion dies, and 2,000 people have seen who did it.
+
+Map: The Iron Ring | 30 x 26 | 5 feet | building
+- 1 The sand | 8,5 14x14 round
+- 2 The west gate | 1,10 5x4
+- 3 The east gate | 24,10 5x4
+- 4 The armoury | 1,18 6x5
+- 5 The healer's room | 23,18 6x5
+- 1 > 2 door
+- 1 > 3 door
+- 2 > 4 door
+- 3 > 5 door
+- pillar 11,9 1x1
+- pillar 18,9 1x1
+- pillar 11,15 1x1
+- pillar 18,15 1x1
+- trap 14,11 2x2
+Note: In the middle there's a trapdoor for animals and surprises. The wall's 10 feet high.
+
+Checklist: Before you play this
+- Have each player think of a ring name and a walk-in
+- Let somebody at the table be the announcer
+- Count the cheers with something that makes a noise
+
+Ties:
+- the champion > Vashti Coldiron
+
+Fight: First fight: the welcome
+- 2 x Berserker
+- 1 x Bandit Captain
+Note: Level 3. "The Brothers Grist and their Mother." They play to the crowd: whoever makes *them* laugh, gets a round's rest. For level 2, only the brothers. Harder: another berserker.
+
+Fight: Second fight: something with teeth
+- 1 x Owlbear
+- 2 x Dire Wolf
+Note: Level 3 or 4. Through the trapdoor. They're trained, a bit: a whistle (DC 14 Animal Handling) makes them sit down, and the hall goes wild. Easier: only the owlbear.
+
+Fight: Third fight: the sand's wet
+- 2 x Gladiator
+- 1 x Water Elemental (HP 80)
+Note: Level 6 or 7. The pit's been flooded, waist-deep, with rafts. From here on somebody's putting money on it that you lose. For level 5 only the gladiators.
+
+Fight: The last fight
+- 1 x Vashti Coldiron (use Gladiator, HP 170, AC 18)
+- 2 x Warrior Veteran
+Note: Level 6 or 7. If the blades haven't been checked, each hit does 2d6 Poison damage more, and in the third round she drops to her knees, looks at you, and understands. DC 14 Medicine, straight away, in front of everybody. For level 9 or 10 use 3 Gladiators at her side.
+
+## Vashti Coldiron (person)
+Players: The champion: tall, scarred, unbeaten for eleven years. In between fights she sits in the sand and feeds the sparrows.
+
+DM:
+**Wants:** to stop, and she's only allowed to when she's beaten. It's in her contract. **Fears:** being beaten by somebody she doesn't respect. **How to play:** says little, looks at your feet. "You lead with the left. *Everyone's* going to know that by Thursday."
+**Knows:** that Fenn's up to something. She thinks it's about money.
+**What she'll do afterwards:** open a school. She'd teach each of them one thing.
+**Stats:** Gladiator.
+
+## Lucius Fenn (person)
+Players: The bookmaker, small, sweating, a pencil behind each ear. He remembers every bet you've ever made.
+
+DM:
+**Wants:** to get to the end of the month alive. **Fears:** a man called Mr. Quiet, who always sits in row four. **How to play:** calculates the chances of everything. "Three to one you hit me. *Evens* you'll be sorry."
+**Without a fight:** he'll tell everything, if somebody sits down next to Mr. Quiet with him. **Stats:** Commoner. Mr. Quiet's an Assassin.

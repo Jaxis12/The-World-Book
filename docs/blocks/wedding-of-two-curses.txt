@@ -1,0 +1,87 @@
+# A Wedding with Two Curses (quest)
+Tags: romance, curses, one evening, levels 3 to 6
+Colour: pink
+
+Players: An invitation, on good paper. *At sunset. Please be punctual. It really does have to be sunset.*
+
+Read aloud:
+The chapel's full. In front of the altar there's a statue of a bride, very lifelike, somebody's even put real flowers in her hands. Everybody's looking at the window, where the sun's going down. On the back of the front pew sits a raven with a white ribbon round its neck, hopping from one foot to the other. "Two minutes," whispers the aunt next to you, and begins to cry.
+
+DM:
+**Idea:** a love story with a timetable. By day [[Rosalind]]'s made of stone, by night [[Tamsin Vale]]'s a raven. At dawn and at dusk they've got two minutes each time.
+**Fits:** any village with a chapel. **Again:** a wedding that people remember for life. In another campaign, they've got a daughter. She likes heights, and she's hard to lift.
+**At a glance:** goal: save a wedding, then lift two curses. Structure: a party, a disaster, a night, and a morning. One long evening of play.
+**Truth:** both were cursed by the *same* person: [[Old Bess Harrow]], once godmother to both families, whom nobody invited to either christening. It was a mistake with the post. She's been sitting at home with two presents for twenty-four years.
+**What happens:** at "I will" the window breaks, and something fetches the ring. The sun's gone. She's flesh and blood now, he's a raven, and they've missed it. **They've got until dawn.** Then two minutes. Then, says the small print of the curse, never again.
+**Three clues to Bess:** her name's on both guest lists, crossed out, in the same hand; the thief's feathers smell of gingerbread; an uncle remembers, "There was one letter that came back."
+**The night, three stops**
+1. **The thief:** a griffon, who nests in the quarry and collects rings. It isn't hers. It's been told to.
+2. **[[The Gingerbread House]]:** Bess. She'd stop, if somebody *invited* her. Properly, with a card. DC 12, or 8 if it's been written by the bride.
+3. **Back by dawn.** Mud, a hill, and a godmother with bad knees. Make a race of it.
+**Ways it ends:** both free, and a rather good cake; or only one (each of the two would take it on for the other); or they marry as they are, in two minutes, and it's the shortest and loveliest ceremony anybody's ever seen.
+**If ignored:** in the chapel there's a statue, and each evening a raven sits on its hand.
+
+Map: The chapel | 26 x 18 | 5 feet | building
+- 1 The nave | 6,4 13x9
+- 2 The altar | 20,5 5x7
+- 3 The porch | 1,6 4x5
+- 4 The vestry | 20,13 5x4
+- 1 > 2 open
+- 1 > 3 door
+- 2 > 4 door
+- altar 23,7 1x3
+- table 8,5 3x1
+- table 13,5 3x1
+- table 8,11 3x1
+- table 13,11 3x1
+- statue 20,8 1x1
+Note: The big window's behind the altar. That's where it comes in. The statue's Rosalind. Please don't knock her over.
+
+Checklist: Before you play this
+- Let each player say which guest they're sitting next to
+- Set a real clock: from sunset, one hour until dawn
+- Write the invitation to Bess with the players, on paper
+
+Ties:
+- the bride > Rosalind
+- the groom > Tamsin Vale
+- wasn't invited > Old Bess Harrow
+
+Fight: It's come for the ring
+- 1 x Griffon
+- 2 x Swarm of Ravens
+Note: Level 3. In the nave, with 60 guests under the pews. It wants the ring, and out again. Whoever hangs on goes along. The ravens are friends of Tamsin's, and confused: a whistle from him, and they change sides. Harder, level 5: a Chimera.
+
+Fight: In the quarry
+- 1 x Griffon
+- 1 x Gargoyle
+Note: Level 3 or 4. The nest's up on a ledge, 40 feet. In it there are eleven rings, a spoon and an egg. If they leave the egg alone she lets them take the ring. The gargoyle's Bess's doorman, and only wants to see an invitation. Harder, level 6: 3 gargoyles.
+
+## Rosalind (person)
+Players: The bride. By day she's a very good statue. By night she's cheerful, stiff in the neck, and always hungry.
+
+DM:
+**Wants:** to have breakfast with him. **Fears:** being dropped. **How to play:** stretches all the time, catches up on a whole day's talk in one go. "What did I miss? Who's *dead?* Is there *ham?*"
+**Stats:** Noble. By day: AC 18, and 60 Hit Points, and don't.
+
+## Tamsin Vale (person)
+Players: The groom. By night he's a raven with a white ribbon. By day he's a shy clerk who still tilts his head.
+
+DM:
+**Wants:** to dance with her for longer than two minutes. **Fears:** forgetting, some night, that he's not a raven. **How to play:** as a raven he can only say eleven words. One's "Rosalind". One's "sorry".
+**Stats:** Raven, or by day Commoner.
+
+## The Gingerbread House (place)
+Players: At the end of the wood there's a small house that smells of ginger. In the window stand two parcels, wrapped, with ribbons that have faded.
+
+DM:
+**What's in them:** a christening mug each. *For Rosalind. For Tamsin. With love from your godmother.*
+
+### Old Bess Harrow (person)
+Players: A tiny woman in her best dress. It's 24 years out of fashion, and it's been ironed this morning.
+
+DM:
+**Wants:** to have been invited. **Fears:** that it wasn't the post. **How to play:** proud, brittle, offers you biscuits so as not to have to look at you. "I dare say they were *busy*."
+**Without the invitation:** she says no, and cries when you've gone. **With it:** she needs four minutes to find her other shoe.
+**Stats:** Green Hag. Nobody's told the party. She hasn't told anyone either. It's in her reflection.
+**On the way:** she's afraid, right up to the chapel door. Someone should hold her arm.
