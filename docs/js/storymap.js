@@ -3,6 +3,7 @@
 import { esc } from './statblock.js';
 import { TYPES, COLORS, spot } from './itemrules.js';
 import { icon, btn, menu, gestures, say, dots, trail } from './ui.js';
+import { editFight, sums, playersOf } from './fights.js';
 
 const OPEN = 110;      // a bubble this big (its radius in pixels) shows what's inside
 const KIND = { place: 'green', person: 'blue', group: 'purple', event: 'orange', item: 'yellow', quest: 'red', lore: 'teal' };
@@ -68,7 +69,8 @@ export function mapView(S, host, at) {
         if (r >= 30 || lines.length * fs < r * 2) label = lines.map((t, i) => `<text class="st-name" x="${x.toFixed(1)}" y="${(start + i * h).toFixed(1)}" font-size="${fs.toFixed(1)}">${esc(t)}</text>`).join('') + (more ? `<text class="st-type${inside.length ? ' go' : ''}" ${inside.length ? `data-in="${b.id}"` : ''} x="${x.toFixed(1)}" y="${(start + lines.length * h + 1).toFixed(1)}" font-size="${Math.max(10.5, fs * 0.72).toFixed(1)}">${count || TYPES[b.d.type]}</text>` : '');
       }
       const cls = `st-b${S.can(b) && b.see === 'none' ? ' secret' : ''}${open ? ' open' : ''}${dim ? ' dim' : ''}${over === b.id || tie?.from === b.id ? ' on' : ''}${face ? ' faced' : ''}`;
-      return `<g class="${cls}" style="--c:${colorOf(b.d)}" data-b="${b.id}" tabindex="0" role="link" aria-label="${esc(`${b.d.name}, ${TYPES[b.d.type]}${count ? `, ${count}` : ''}`)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>${face ? `<image href="${face}" x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" preserveAspectRatio="xMidYMid slice"/><circle class="rim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>` : ''}${label}</g>${open ? kids(b.id) : ''}`;
+      const on = (b.d.fights || []).filter(f => !f.done), k = Math.max(7, Math.min(13, r * 0.28)), badge = on.length && r >= 14 ? `<g class="st-fight" transform="translate(${(x + r * 0.72).toFixed(1)} ${(y - r * 0.72).toFixed(1)}) scale(${(k / 12).toFixed(2)})"><title>${esc(on.map(f => { const t = sums(S.DB, f, playersOf(S)); return `${f.name || 'A fight'}: ${t.n} ${t.n === 1 ? 'monster' : 'monsters'}, ${t.hp} HP, ${t.minutes} minutes a round`; }).join('\n'))}</title><circle r="12"/><path d="M-6-6 5 5M6-6-5 5M1 6l5-5M-1 6l-5-5M4 4l3 3M-4 4l-3 3"/></g>` : '';
+      return `<g class="${cls}" style="--c:${colorOf(b.d)}" data-b="${b.id}" tabindex="0" role="link" aria-label="${esc(`${b.d.name}, ${TYPES[b.d.type]}${count ? `, ${count}` : ''}`)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>${face ? `<image href="${face}" x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" preserveAspectRatio="xMidYMid slice"/><circle class="rim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>` : ''}${label}${badge}</g>${open ? kids(b.id) : ''}`;
     }).join('');
     svg.innerHTML = kids(top) || '';
     if (focus) svg.querySelector(`[data-b="${focus}"]`)?.focus({ preventScroll: true });
@@ -140,7 +142,7 @@ export function mapView(S, host, at) {
       if (!b) return menu(x, y, [...(S.edit ? [['Add a bubble here', () => addAt('', p), { icon: 'plus' }]] : []), ['See everything', () => fly(''), { icon: 'fit' }]]);
       const can = S.can(b), size = f => S.put({ id: b.id, d: { r: Math.max(0.03, Math.min(b.up ? 0.6 : 0.9, b.d.r * f)) } });
       menu(x, y, [['Open its board', () => S.go(b.id), { icon: 'pin' }], ['Zoom in', () => fly(b.id), { icon: 'plus' }], ...(S.edit ? [['Add a bubble inside', () => addAt(b.id, p), { icon: 'plus' }], ['Tie a string from here', () => { setTie(true); tied(b.id); }, { icon: 'string' }]] : []),
-        ...(can ? ['-', { html: dots(b.d.color, S.names), f: t => { if (!t.dataset || !('color' in t.dataset)) return false; S.put({ id: b.id, d: { color: t.dataset.color } }); } }, ['Bigger', () => size(1.25), { icon: 'plus' }], ['Smaller', () => size(0.8), { icon: 'minus' }], b.see === 'none' ? ['Show it to everyone', () => S.share(b.id, 'all'), { icon: 'eye' }] : ['Hide it from everyone', () => S.share(b.id, 'none'), { icon: 'shut' }], ['Change its details', () => S.details(b.id), { icon: 'edit' }], '-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : S.dm && S.edit ? ['-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : [])]);
+        ...(can && S.dm ? [['Set up a fight here', () => editFight(S, b.id), { icon: 'swords' }]] : []), ...(can ? ['-', { html: dots(b.d.color, S.names), f: t => { if (!t.dataset || !('color' in t.dataset)) return false; S.put({ id: b.id, d: { color: t.dataset.color } }); } }, ['Bigger', () => size(1.25), { icon: 'plus' }], ['Smaller', () => size(0.8), { icon: 'minus' }], b.see === 'none' ? ['Show it to everyone', () => S.share(b.id, 'all'), { icon: 'eye' }] : ['Hide it from everyone', () => S.share(b.id, 'none'), { icon: 'shut' }], ['Change its details', () => S.details(b.id), { icon: 'edit' }], '-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : S.dm && S.edit ? ['-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : [])]);
     },
   });
   let lastP = { x: 0, y: 0 }; svg.addEventListener('pointerup', e => { const r = svg.getBoundingClientRect(); lastP = { x: e.clientX - r.left, y: e.clientY - r.top }; }, true);

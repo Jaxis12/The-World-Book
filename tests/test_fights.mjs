@@ -1,0 +1,11 @@
+// node tests/test_fights.mjs  -- what a fight adds up to.
+import fs from 'node:fs';
+globalThis.document ??= { querySelector: () => null }; globalThis.addEventListener ??= () => {}; globalThis.window ??= globalThis; const { sums, hard, foe } = await import('../docs/js/fights.js'), { tidy, viewFor } = await import('../docs/js/itemrules.js');
+const list = JSON.parse(fs.readFileSync(new URL('../docs/data/creatures.json', import.meta.url))).creatures, DB = { list, bySlug: Object.fromEntries(list.map(c => [c.slug, c])) }; let fail = 0;
+const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };
+const f = tidy('b', { name: 'x', fights: [{ name: 'Raid', foes: [{ ref: 'goblin-warrior', n: 4 }, { ref: 'goblin-boss', n: 1 }, { ref: 'vampire', name: 'The Count', n: 1, hp: 150, cr: '15' }, { name: 'A shadow', n: 2 }] }] }).fights[0], s = sums(DB, f, 5);
+is([s.n, s.hp, s.minutes, s.noHp], [8, 4 * 10 + DB.bySlug['goblin-boss'].hp + 150, 8 * 2 + 5 * 4, ['A shadow']], 'monsters, Hit Points and minutes'); is(sums(DB, { ...f, party: 3 }, 5).minutes, 28, 'another number of players'); is(foe(DB, f.foes[2]).xp, 13000, 'XP of a changed CR');
+is([hard(200, [1, 1, 1, 1]), hard(201, [1, 1, 1, 1]), hard(400, [1, 1, 1, 1]), hard(401, [1, 1, 1, 1]), hard(500, [])], ['easy', 'moderate', 'hard', 'harder than the rules advise', ''], 'how hard it is');
+is(list.every(c => { const x = foe(DB, { ref: c.slug, n: 1 }); return x.hp > 0 && x.ac > 0; }), true, 'every creature has Hit Points and AC'); is(list.filter(c => c.xp && !['Archmage', 'Deep Gnome (Svirfneblin)'].includes(c.name) && foe(DB, { ref: c.slug, n: 1, cr: c.crLabel }).xp !== c.xp && c.crLabel !== '0').map(c => c.name), [], 'the XP table matches the book');
+const it = { id: 'aa', owner: 0, kind: 'b', up: '', see: 'all', rev: 1, changed: 1, d: { name: 'Bridge', secret: 'FIGHT', read: 'FIGHT', fights: [{ name: 'FIGHT', foes: [] }], loot: [{ name: 'FIGHT' }] } }; is(/FIGHT/.test(JSON.stringify(viewFor([it], 7))), false, 'players never get a fight, items to find or words to read out'); is(viewFor([it], 0)[0].d.fights.length, 1, 'the DM does');
+console.log(fail ? `${fail} failed` : 'ok: fights add up, and players never see them'); process.exit(fail ? 1 : 0);

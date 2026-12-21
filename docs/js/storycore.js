@@ -9,24 +9,44 @@ import { store, bookRules } from './players.js';
 import { ribbon } from './marks.js';
 import { slug } from './spells.js';
 import { cloud } from './cloud.js';
+import { planUrl, areaAt } from './planmap.js';
 import { player } from './music.js';
 
 const lost = new Map(), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+const CAMP = 'worldbook.campaign.v1', mind = { get: () => { try { return localStorage.getItem(CAMP); } catch { return null; } }, set: v => { try { localStorage.setItem(CAMP, v); } catch { /* it just won't be remembered */ } } };      // the campaign that was open last
 const opt = (v, n, on) => `<option value="${esc(v)}" ${v === on ? 'selected' : ''}>${esc(n)}</option>`;
 
 export class Story {
   /** book: where the items are. players: [{id, name}]. as: whose eyes to see it through. */
   constructor(book, site, players, as) {
     Object.assign(this, { book, DB: site.DB, thumb: site.thumb, players, me: book.me(), as: as ?? book.me(), cams: {}, jump: '', typed: new Set(), base: book.demo ? '#/story/example' : '#/story', R: null });
-    this.dm = this.me === 0; this.edit = this.as === this.me; this.page = null; this.refresh();
+    this.dm = this.me === 0; this.edit = this.as === this.me; this.page = null; this.camp = this.book.demo ? '' : mind.get() || ''; this.chosen = this.book.demo || mind.get() !== null; this.refresh();
   }
   /** Work out again what can be seen. */
   refresh() {
-    const list = viewFor(this.book.map.values(), this.as); this.items = new Map(list.map(i => [i.id, i])); this.by = new Map(); this.kids = new Map(); this.pins = new Map(); this.strings = []; this.notes = [];
+    let list = viewFor(this.book.map.values(), this.as); this.all = new Map(list.map(i => [i.id, i])); this.findCamps(list);
+    // Only this campaign. Its front level is '' in here, whatever its id: put() turns that back.
+    list = list.filter(i => (i.kind === 'b' || (i.kind === 'p' && i.up !== '~') ? this.where.get(i.id) === this.camp : i.kind !== 's' || (this.where.get(i.d.a) === this.camp && this.where.get(i.d.b) === this.camp))); if (this.camp) for (const i of list) if (i.up === this.camp) i.up = '';
+    this.items = new Map(list.map(i => [i.id, i])); this.by = new Map(); this.kids = new Map(); this.pins = new Map(); this.strings = []; this.notes = [];
     const into = (m, k, v) => { if (m.has(k)) m.get(k).push(v); else m.set(k, [v]); };
     for (const it of list) { if (it.kind === 'b') { if (!it.d.name) it.d.name = 'No name'; this.by.set(it.id, it); into(this.kids, it.up, it); } else if (it.kind === 's') this.strings.push(it); }
     for (const it of list) if (it.kind === 'p') { if (it.up === '~') this.notes.push(it); else into(this.pins, it.up, it); }
-    const key = list.find(i => i.kind === 'k' && i.owner === this.as); this.names = key?.d.names || {}; this.title = list.find(i => i.kind === 'k' && i.owner === 0)?.d.title || ''; this.index = linkIndex(this.by.values()); this.said = null;
+    const key = list.find(i => i.kind === 'k' && i.owner === this.as); this.names = key?.d.names || {}; this.title = this.camps.find(c => c.id === this.camp)?.name || ''; this.index = linkIndex(this.by.values()); this.said = null;
+  }
+  /** The campaigns this person is in, and which one each thing belongs to. The first one ('') is left out when it's empty and there are others. */
+  findCamps(list) {
+    this.where = new Map(); const find = id => { const path = []; let at = id; while (this.all.get(at)?.kind === 'b' && !this.where.has(at)) { path.push(at); at = this.all.get(at).up; } const w = this.where.has(at) ? this.where.get(at) : at || ''; for (const p of path) this.where.set(p, w); return w; };
+    for (const i of list) if (i.kind === 'b') find(i.id); for (const i of list) if (i.kind === 'p' && i.up !== '~') this.where.set(i.id, i.up ? this.where.get(i.up) ?? i.up : '');
+    const k = list.find(i => i.kind === 'k' && i.owner === 0), own = list.filter(i => i.kind === 'g').sort((a, b) => a.d.over - b.d.over || a.d.made - b.d.made || cmp(a.d.name, b.d.name)).map(i => ({ id: i.id, name: i.d.name, who: i.d.who, over: i.d.over, from: i.d.from }));
+    const out = this.as !== 0 && Array.isArray(k?.d.who) && !k.d.who.includes(this.as), used = [...this.where.values()].includes('');
+    this.camps = [...(!own.length || (used && !out) ? [{ id: '', name: k?.d.title || '', who: k?.d.who ?? null }] : []), ...own]; if (!this.camps.some(c => c.id === this.camp)) this.camp = this.camps[0].id;
+    const who = this.camps.find(c => c.id === this.camp).who; this.members = who ? this.players.filter(p => who.includes(p.id)) : this.players;
+  }
+  setCamp(id) { this.flush(); this.camp = id; this.chosen = true; if (!this.book.demo) mind.set(id); this.cams = {}; this.refresh(); }
+  /** The characters who play in a campaign: the ones put in it, or the ones not put in any. */
+  party(camp = this.camp) {
+    const c = this.camps.find(x => x.id === camp), who = c?.who, key = camp || 'main', all = store.all().map(ch => ({ ch, owner: cloud.get(ch.id)?.owner ?? this.me })).filter(x => (this.dm ? x.owner && (!who || who.includes(x.owner)) : x.owner === this.me)), at = all.filter(x => x.ch.camp === key);
+    return [...at, ...all.filter(x => !x.ch.camp && !at.some(y => y.owner === x.owner))];
   }
   can(it) { return !!it && this.edit && it.owner === this.me; }
   whose(owner) { return owner === 0 ? 'the DM' : this.players.find(p => p.id === owner)?.name || this.book.names[owner] || 'another player'; }
@@ -45,10 +65,10 @@ export class Story {
   }
 
   // ---- changing things. once: an object kept during one edit, so one Undo takes it all back.
-  put(x, once) { this.book.put(x, { undo: !once?.done }); if (once) once.done = true; }
+  put(x, once) { this.book.put(this.camp ? [x].flat().map(i => ((i.up === '' || i.up === undefined && !this.book.get(i.id)) && 'bp'.includes(i.kind || this.book.get(i.id)?.kind) ? { ...i, up: this.camp } : i)) : x, { undo: !once?.done }); if (once) once.done = true; }
   undo() { if (!this.book.undo()) say('There’s nothing to undo.'); }
   redo() { if (!this.book.redo()) say('There’s nothing to redo.'); }
-  newPin(up, t, d) { const id = newId(); this.put({ id, kind: 'p', up, see: 'none', d: { t, ...d } }); return id; }
+  newPin(up, t, d) { const id = newId(); this.put({ id, kind: 'p', up, see: 'none', d: { t, ...(up === '~' && this.camps.length > 1 ? { camp: this.camp || 'main' } : {}), ...d } }); return id; }
   freePlace(up) { const all = this.pins.get(up) || []; return all.length ? { x: Math.min(...all.map(p => p.d.x)), y: Math.max(...all.map(p => p.d.y + (p.d.h || 200))) + 40 } : { x: 0, y: 0 }; }
   below(id) { const out = []; const walk = u => { for (const k of this.kids.get(u) || []) { out.push(k); walk(k.id); } }; walk(id); return out; }
   /** Leaving a page: save whatever was still being typed. */
@@ -74,6 +94,7 @@ export class Story {
   // ---- things from the rest of the book
   /** A picture's address, or '' and f(address) when it's here. One that can't be had is tried again after a minute. */
   pic(id, f) {
+    if (id.startsWith('plan:')) { const p = this.items.get(id.slice(5)); return p ? planUrl(p.d.plan) : ''; }
     const now = this.book.pics.get(id); if (typeof now === 'string') return now; if (Date.now() - (lost.get(id) || 0) < 60000) return '';
     this.book.picture(id).then(u => { if (!u) lost.set(id, Date.now()); f?.(u); }); return '';
   }
@@ -89,7 +110,7 @@ export class Story {
   // ---- pop-ups
   seeBox(see) {
     const some = Array.isArray(see), tick = (v, t, on) => `<label class="tick"><input type="radio" name="see" value="${v}" ${on ? 'checked' : ''}> ${t}</label>`;
-    return `<fieldset class="seebox"><legend>Who can see it</legend>${tick('none', 'Only you', see === 'none')}${this.dm ? '' : tick('dm', 'You and the DM', see === 'dm')}${tick('all', this.dm ? 'Every player' : 'Everyone at the table', see === 'all')}${this.dm && this.players.length ? `${tick('some', 'Only some players', some)}<div class="some-p" ${some ? '' : 'hidden'}>${this.players.map(p => `<label class="tick"><input type="checkbox" name="pl" value="${p.id}" ${some && see.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</div>` : ''}</fieldset>`;
+    return `<fieldset class="seebox"><legend>Who can see it</legend>${tick('none', 'Only you', see === 'none')}${this.dm ? '' : tick('dm', 'You and the DM', see === 'dm')}${tick('all', this.dm ? (this.camps.length > 1 ? 'Every player in this campaign' : 'Every player') : 'Everyone at the table', see === 'all')}${this.dm && this.members.length ? `${tick('some', 'Only some players', some)}<div class="some-p" ${some ? '' : 'hidden'}>${this.members.map(p => `<label class="tick"><input type="checkbox" name="pl" value="${p.id}" ${some && see.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</div>` : ''}</fieldset>`;
   }
   wireSee(f) { f.addEventListener('change', e => { if (e.target.name === 'see') { const s = f.querySelector('.some-p'); if (s) s.hidden = e.target.value !== 'some'; } }); }
   readSee(f) { const v = f.get('see'); return tidySee(v === 'some' ? f.getAll('pl').map(Number) : v, this.dm); }
@@ -151,7 +172,10 @@ export class Story {
     const key = this.book.all('k').find(k => k.owner === this.me), f = await ask('What the colours mean', `<p class="hint">${this.dm ? 'Players see the colours, but never these names. Careful: if every villain is red, they may work it out.' : 'Only you see these names.'}</p><div class="keys">${Object.entries(COLORS).map(([k, v]) => `<label><i style="background:${v}"></i><input name="${k}" maxlength="40" value="${esc(this.names[k] || '')}" placeholder="${k}" aria-label="${k}"></label>`).join('')}</div>`);
     if (f) this.put({ id: key?.id || `colours${this.me}`, kind: 'k', see: this.dm ? 'all' : 'none', d: { names: Object.fromEntries(Object.keys(COLORS).map(k => [k, String(f.get(k)).trim()])) } });
   }
-  async nameStory() { const key = this.book.all('k').find(k => k.owner === 0), f = await ask('Name your story', `<label>Title <input name="title" maxlength="60" value="${esc(this.title)}" placeholder="The Lanterns of Hollowmere" autofocus></label><p class="hint">Players see this at the top of their story page.</p>`); if (f) this.put({ id: key?.id || 'colours0', kind: 'k', see: 'all', d: { title: String(f.get('title')).trim() } }); }
+  async nameStory() {
+    if (this.camp) { const g = this.book.get(this.camp), f = await ask('Name this campaign', `<label>Name <input name="title" maxlength="60" value="${esc(g.d.name)}" required autofocus></label><p class="hint">Players in it see this at the top of their story page.</p>`); if (f) this.put({ id: g.id, d: { name: String(f.get('title')).trim() || g.d.name } }); return; }
+    const key = this.book.all('k').find(k => k.owner === 0), f = await ask('Name your story', `<label>Title <input name="title" maxlength="60" value="${esc(this.title)}" placeholder="The Lanterns of Hollowmere" autofocus></label><p class="hint">Players see this at the top of their story page.</p>`); if (f) this.put({ id: key?.id || 'colours0', kind: 'k', see: 'all', d: { title: String(f.get('title')).trim() } });
+  }
   async tagPin(id) { const p = this.items.get(id), f = await ask('Tags and date', `${this.tagBox(p.d)}<p class="hint">The journal can sort and group by both.</p>`, { ready: x => this.wireTags(x) }); if (f) this.put({ id, d: { tags: tagList(f.get('tags')), when: String(f.get('when')).trim() } }); }
 
   /** Everything that can be pinned, except sticky notes and new pictures. Resolves with its details, or null. */
@@ -196,14 +220,14 @@ export class Story {
     if (!f) return; leave();
     if (f.get('how') === 'all') return done([id, ...here, ...kids.map(k => k.id), ...kids.flatMap(k => on(k.id))]);
     const sibs = (this.kids.get(it.up) || []).filter(k => k.id !== id).map(k => k.d), direct = (this.kids.get(id) || []).filter(k => this.can(k)); this.book.remove([id, ...here, ...tied(new Set([id, ...here]))]); const past = this.book.past.pop();
-    this.book.put(direct.map(k => { const p = spot(sibs, !!it.up); sibs.push(p); return { id: k.id, up: it.up, d: p }; })); if (direct.length) past.push(...this.book.past.pop()); this.book.past.push(past); say(`Deleted ${name}.`, 'Undo', () => this.undo());
+    this.put(direct.map(k => { const p = spot(sibs, !!it.up); sibs.push(p); return { id: k.id, up: it.up, d: p }; })); if (direct.length) past.push(...this.book.past.pop()); this.book.past.push(past); say(`Deleted ${name}.`, 'Undo', () => this.undo());
   }
 
   // ---- a picture, big: look around it and mark places
   async look(id) {
-    const p = this.items.get(id); if (!p) return; const url = await this.book.picture(p.d.pic); if (!url) return say('That picture isn’t here. Check your connection.');
+    const p = this.items.get(id); if (!p) return; const url = p.d.plan ? planUrl(p.d.plan) : await this.book.picture(p.d.pic); if (!url) return say('That picture isn’t here. Check your connection.');
     const d = document.createElement('dialog'), can = this.can(p); d.className = 'look'; d.setAttribute('aria-label', p.d.title || 'Picture');
-    d.innerHTML = `<div class="look-in"><div class="plane" style="width:${p.d.pw}px;height:${p.d.ph}px"><img alt="${esc(p.d.title)}" src="${url}" width="${p.d.pw}" height="${p.d.ph}"></div></div><header><b>${esc(p.d.title)}</b>${can ? `<button type="button" data-do="mark" aria-pressed="false">${icon('pin')} Mark a place</button>` : ''}<button type="button" data-do="fit" aria-label="See it all" title="See it all">${icon('fit')}</button><button type="button" data-do="x" aria-label="Close" title="Close">${icon('close')}</button></header><p class="st-tip" hidden></p>`;
+    d.innerHTML = `<div class="look-in"><div class="plane" style="width:${p.d.pw}px;height:${p.d.ph}px"><img alt="${esc(p.d.title)}" src="${url}" width="${p.d.pw}" height="${p.d.ph}"></div></div><header><b>${esc(p.d.title)}</b>${p.d.plan && [...p.d.plan.areas].some(a => a.to) ? '<span class="hint">Click a room to open its bubble</span>' : ''}${can ? `<button type="button" data-do="mark" aria-pressed="false">${icon('pin')} Mark a place</button>` : ''}<button type="button" data-do="fit" aria-label="See it all" title="See it all">${icon('fit')}</button><button type="button" data-do="x" aria-label="Close" title="Close">${icon('close')}</button></header><p class="st-tip" hidden></p>`;
     document.body.append(d); d.showModal(); const box = d.firstElementChild, plane = box.firstElementChild, tip = d.querySelector('.st-tip'), cam = { x: 0, y: 0, k: 1 }; let marking = false;
     const now = () => this.items.get(id), apply = () => { plane.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`; plane.style.setProperty('--inv', 1 / cam.k); }, fit = () => { cam.k = Math.min(box.clientWidth / p.d.pw, box.clientHeight / p.d.ph) * 0.98; cam.x = (box.clientWidth - p.d.pw * cam.k) / 2; cam.y = (box.clientHeight - p.d.ph * cam.k) / 2; apply(); };
     const draw = () => { plane.querySelectorAll('.flag').forEach(x => x.remove()); (now()?.d.marks || []).forEach((m, i) => { const b = document.createElement('button'), to = this.by.get(m.to); b.type = 'button'; b.className = `flag${m.hid ? ' hid' : ''}${to ? ' to' : ''}`; b.dataset.i = i; b.style.left = `${m.x * 100}%`; b.style.top = `${m.y * 100}%`; b.style.setProperty('--c', COLORS[to?.d.color] || '#e8938a'); b.innerHTML = `${icon('pin')}<span>${esc(m.label || to?.d.name || 'A place')}</span>`; plane.append(b); }); };
@@ -216,7 +240,7 @@ export class Story {
       what: e => { const b = e.target.closest('.flag'); return b && can ? { i: Number(b.dataset.i), b } : null; }, pan: (dx, dy) => { cam.x += dx; cam.y += dy; apply(); },
       zoom: (f, x, y) => { const k = Math.max(0.05, Math.min(8, cam.k * f)); cam.x = x - ((x - cam.x) / cam.k) * k; cam.y = y - ((y - cam.y) / cam.k) * k; cam.k = k; apply(); },
       drag: (dx, dy, q, t) => { t.b.style.left = `${parseFloat(t.b.style.left) + (dx / cam.k / p.d.pw) * 100}%`; t.b.style.top = `${parseFloat(t.b.style.top) + (dy / cam.k / p.d.ph) * 100}%`; }, drop: (t, g) => { if (!g.moved) return; const marks = structuredClone(now().d.marks), c = v => Math.max(0, Math.min(1, parseFloat(v) / 100)); Object.assign(marks[t.i], { x: c(t.b.style.left), y: c(t.b.style.top) }); save(marks); },
-      tap: (e, q) => { const b = e.target.closest('.flag'); if (marking) { mode(false); const x = (q.x - cam.x) / cam.k / p.d.pw, y = (q.y - cam.y) / cam.k / p.d.ph; if (x >= 0 && x <= 1 && y >= 0 && y <= 1) edit(-1, { x, y }); return; } if (!b) return; const m = now().d.marks[b.dataset.i]; if (m.to && this.by.has(m.to)) { d.close(); this.go(m.to); } else if (can) edit(Number(b.dataset.i)); },
+      tap: (e, q) => { const b = e.target.closest('.flag'); if (marking) { mode(false); const x = (q.x - cam.x) / cam.k / p.d.pw, y = (q.y - cam.y) / cam.k / p.d.ph; if (x >= 0 && x <= 1 && y >= 0 && y <= 1) edit(-1, { x, y }); return; } if (!b) { const a = p.d.plan && areaAt(now().d.plan, (q.x - cam.x) / cam.k / p.d.pw, (q.y - cam.y) / cam.k / p.d.ph); if (a?.to && this.by.has(a.to)) { d.close(); this.go(a.to); } return; } const m = now().d.marks[b.dataset.i]; if (m.to && this.by.has(m.to)) { d.close(); this.go(m.to); } else if (can) edit(Number(b.dataset.i)); },
       menu: e => { const b = e.target.closest('.flag'); if (b && can) edit(Number(b.dataset.i)); },
     });
     d.querySelector('header').addEventListener('click', e => { const a = e.target.closest('button')?.dataset.do; if (a === 'x') d.close(); if (a === 'fit') fit(); if (a === 'mark') mode(!marking); }); d.addEventListener('close', () => { d.remove(); removeEventListener('resize', fit); removeEventListener('hashchange', off); }); const off = () => d.open && d.close(); addEventListener('hashchange', off); addEventListener('resize', fit);
@@ -226,7 +250,7 @@ export class Story {
   // ---- files
   /** Everything of yours in the story as one file, pictures included. */
   async file() {
-    const items = this.book.all().filter(i => i.owner === this.me && 'bpsk'.includes(i.kind)).map(({ id, kind, up, see, d }) => ({ id, kind, up, see, d })), pictures = {};
+    const items = [...this.items.values()].filter(i => i.owner === this.me && 'bpsk'.includes(i.kind)).map(({ id, kind, up, see, d }) => ({ id, kind, up, see, d })), pictures = {};
     for (const id of new Set(items.flatMap(i => [i.d.pic, i.d.face]).filter(Boolean))) { const b = await this.book.pictureBlob(id).catch(() => null); if (b) pictures[id] = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); }
     return new Blob([JSON.stringify({ format: 'world-book-story', version: 2, items, pictures })], { type: 'application/json' });
   }
@@ -236,7 +260,7 @@ export class Story {
     for (const [id, data] of Object.entries(o.pictures || {})) if (/^data:image\/(webp|jpeg|png|gif);base64,/.test(data)) pics.set(id, await this.book.addPicture(await (await fetch(data)).blob()));
     // New ids for anything this book already has, so nothing is overwritten.
     const ids = new Map(items.filter(i => i && typeof i.id === 'string').map(i => [i.id, this.book.map.has(i.id) || !/^[a-z0-9]{6,24}$/.test(i.id) ? newId() : i.id])), to = x => ids.get(x) || '', good = items.filter(i => i && ids.has(i.id) && ['b', 'p', 's'].includes(i.kind) && i.d);
-    const has = this.book.all('b').some(b => !b.up), far = Math.max(0, ...this.book.all('b').filter(b => !b.up).map(b => b.d.x + b.d.r)), left = Math.min(0, ...good.filter(i => i.kind === 'b' && !ids.has(i.up)).map(i => (i.d.x || 0) - (i.d.r || 0)));
+    const front = this.kids.get('') || [], has = front.length > 0, far = Math.max(0, ...front.map(b => b.d.x + b.d.r)), left = Math.min(0, ...good.filter(i => i.kind === 'b' && !ids.has(i.up)).map(i => (i.d.x || 0) - (i.d.r || 0)));
     this.put(good.map(i => { const d = structuredClone(i.d); for (const k of ['a', 'b', 'to']) if (d[k]) d[k] = to(d[k]); for (const k of ['pic', 'face']) if (d[k]) d[k] = pics.get(d[k]) || d[k]; for (const m of d.marks || []) if (m?.to) m.to = to(m.to); if (i.kind === 'b' && !ids.has(i.up) && has) d.x = (d.x || 0) - left + far + 0.1; return { id: ids.get(i.id), kind: i.kind, up: i.up === '~' ? '~' : to(i.up), see: tidySee(i.see, this.dm), d }; })); return good.length;
   }
 }

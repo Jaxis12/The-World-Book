@@ -67,6 +67,8 @@ const open = () => new Promise(done => {
 });
 const disk = (store, mode, f) => new Promise(done => { if (!db) return done(); try { const t = db.transaction(store, mode), q = f(t.objectStore(store)); t.oncomplete = () => done(q?.result); t.onerror = t.onabort = () => done(); } catch { done(); } });
 const write = (store, k, v) => disk(store, 'readwrite', s => s.put(v, k));
+/** Bigger things worth keeping in this browser until someone signs out. */
+export const shelf = { async get(k) { if (!db) await open(); return disk('about', 'readonly', s => s.get(k)); }, async put(k, v) { if (!db) await open(); return write('about', k, v); } };
 
 const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('worldbook') : null;
 let line = Promise.resolve(); const next = f => { const p = line.then(f); line = p.catch(() => {}); return p; };
@@ -147,10 +149,13 @@ class OnlineBook extends Book {
     return next(async () => {
       await this.ready(); await this.sendAll();
       try {
-        const got = await cloud.call('GET', `/i?since=${this.seq}`); if (got.same) return false;
+        // Of your own things that didn't change since last time, the server only sends the names.
+        let got = await cloud.call('GET', `/i?since=${this.seq}&lite=1`); if (got.same) return false;
+        const short = it => it.d === undefined, had = it => { const m = this.map.get(it.id); return m && (m.dirty || m.rev === it.rev) ? m : null; };
+        if (got.items.some(it => short(it) && !had(it))) got = await cloud.call('GET', '/i?since=-1&lite=1');
         if (this.owner !== me()) return false;
         const now = new Map(), before = JSON.stringify([...this.map.values()].filter(i => !i.gone).map(i => [i.id, i.rev, i.up, i.see, i.owner === this.owner ? 0 : i.d]).sort());
-        for (const it of got.items) { const mine = this.map.get(it.id); if (mine?.dirty) now.set(it.id, mine); else now.set(it.id, { ...it, see: it.see ?? 'all', edit: mine?.edit || 0 }); }
+        for (const it of got.items) { const mine = this.map.get(it.id); if (mine?.dirty || short(it)) now.set(it.id, mine); else now.set(it.id, { ...it, see: it.see ?? 'all', edit: mine?.edit || 0 }); }
         for (const it of this.map.values()) if ((it.dirty || (it.gone && it.owner === this.owner)) && !now.has(it.id)) now.set(it.id, it);      // not sent yet, or deleted here and may be undone
         this.map = now; this.seq = got.seq; this.names = got.names || {};
         await disk('items', 'readwrite', s => { s.clear(); for (const it of now.values()) s.put(copy(it), it.id); }); write('about', 'me', { owner: this.owner, seq: this.seq, names: this.names });

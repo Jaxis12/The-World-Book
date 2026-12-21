@@ -13,6 +13,9 @@ Where the project stands and what happens next. Personal, non-commercial use.
   levels and trees; packs can add classes, gear, magic items, rules and companions.
 - **Main menu, Feats and Items** (2026-12-20): a tile for every section with Players in the middle; Feats and Items have their own
   pages with filters, sorting and search like Spells, and can show only what one of your characters can take or use; themes sit in Settings.
+- **Fights and campaigns** (2026-12-20): a story bubble can hold fights (monsters from the book, total Hit Points, 2 minutes a monster and
+  4 a player for each round), words to read aloud and items. Each campaign has its own bubble map, boards, journal, players and characters.
+  Ready-made campaigns, with drawn maps and their own monsters, are private to the DM.
 - **Print rules:** 32 px = 1 inch; layers black 0 to 2 mm, then dark, mid and light at 1 mm each (darkest
   lowest, 3 filament swaps, no overhangs); black can be a 4th colour inside the art; the two halves glue
   back to back, 10 mm thick.
@@ -51,8 +54,7 @@ Where the project stands and what happens next. Personal, non-commercial use.
 | 5 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
 | 6 | Repeat 2 and 3 | Owner | Until the queue is empty |
 
-The site, in this order (the owner, 2026-12-20): fights in story bubbles with total health and round time; separate campaigns with their
-own players; ready-made campaigns, private to the DM; a searchable item library, later with inventories for players.
+The site, in this order (the owner, 2026-12-20): a searchable item library; shops in story bubbles that send items to players' inventories.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).

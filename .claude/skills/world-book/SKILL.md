@@ -250,4 +250,13 @@ https://jaxis12.github.io/The-World-Book/
 - `docs/data/lookup.json` (conditions, rules, magic items, poisons, what gear does) is made by `scripts/lookup_data.mjs <folder>` from the 5e-database
   and Open5e files. Don't edit it by hand. `look.js` adds everything else from `Rules` and the creature list.
 - `ch.multi` holds the extra classes. Their choices are saved as `<class>:<key>`; the first class keeps the old keys, so old characters stay the same.
-- Tests, best run side by side: `node tests/test_multi.mjs <part> <parts>`, plus `test_rules`, `test_packs`, `test_share`, `test_story`, `test_spells`.
+- Tests, best run side by side: `node tests/test_multi.mjs <part> <parts>`, plus `test_rules`, `test_packs`, `test_share`, `test_story`, `test_spells`,
+  `test_browse`, `test_fights` and `test_campaigns`.
+
+### Fights, campaigns and what only the DM gets
+
+- `fights.js` is fights in a bubble, `campaigns.js` the campaigns page, `planmap.js` draws maps from a list of rooms, `dm.js` gets the DM's packs.
+- A campaign is an item of kind `g`; its bubbles have it as `up`. The first campaign has no item of its own: its name and players are in the `k` item.
+- Packs whose ids start with `dm-` (format `world-book-dm`) go to the DM only: `dm-index`, `dm-camp-<slug>`, `dm-monsters`. They're made and
+  loaded from `personal/`, which is never committed. `viewFor()` takes `read`, `fights`, `loot`, `dm` and names of hidden rooms out for players.
+- Publish the Worker (`cloud/`) before the site when `itemrules.js` changes: it tidies every item with the same code, and drops what it doesn't know.

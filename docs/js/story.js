@@ -1,5 +1,6 @@
 // The story: a map of bubbles, a cork board in each one, and a journal of it all.
 // The DM sees everything and chooses what players see. Players see that, and can add bubbles and notes of their own.
+//   #/story/campaigns the games being played
 //   #/story the map   #/story/b/<id> a bubble's board   #/story/front the front board   #/story/journal   #/story/example/... a made-up one to try
 import { esc } from './statblock.js';
 import { download } from './themes.js';
@@ -10,6 +11,7 @@ import { Story } from './storycore.js';
 import { mapView } from './storymap.js';
 import { boardView } from './storyboard.js';
 import { journalView } from './journal.js';
+import { campsView } from './campaigns.js';
 import { previews } from './textlinks.js';
 import { icon, btn, menu, say, ask, styles, calm } from './ui.js';
 
@@ -41,17 +43,18 @@ export async function storyRoute(site) {
 }
 
 function open(site, S, parts, params, isDemo) {
-  leave(); const { view, setTitle } = site, [a, id] = parts, b = a === 'b' ? S.by.get(id) : null, at = a === 'journal' ? 'journal' : a === 'b' || a === 'front' ? 'board' : 'map', B = S.book, again = () => open(site, S, parts, new URLSearchParams(location.hash.split('?')[1] || ''), isDemo);
-  setTitle(b ? b.d.name : at === 'journal' ? 'Journal' : S.title || 'Story'); S.jump = params.get('pin') || '';
+  leave(); const { view, setTitle } = site, [a, id] = parts; if (a === 'b' && !S.by.has(id) && S.all.get(id)?.kind === 'b') S.setCamp(S.where.get(id));      // it's in another campaign
+  const several = S.camps.length > 1, b = a === 'b' ? S.by.get(id) : null, at = !isDemo && (a === 'campaigns' || (!a && several && !S.dm && !S.chosen)) ? 'camps' : a === 'journal' ? 'journal' : a === 'b' || a === 'front' ? 'board' : 'map', B = S.book, again = () => open(site, S, parts, new URLSearchParams(location.hash.split('?')[1] || ''), isDemo);
+  setTitle(b ? b.d.name : at === 'journal' ? 'Journal' : at === 'camps' ? 'Campaigns' : S.title || 'Story'); S.jump = params.get('pin') || '';
   const tab = (k, href, ic, n, on = k === at) => `<a href="${href}" ${on ? 'class="on" aria-current="page"' : ''}>${icon(ic)} ${n}</a>`, seen = S.players.find(p => p.id === S.as);
-  view.innerHTML = `<section class="page story at-${at}"><header class="st-head"><h1>${esc(S.title || 'The story')}</h1>
-      <nav class="st-tabs" aria-label="Story pages">${tab('map', S.href(), 'map', 'Map')}${tab('board', `${S.base}/front`, 'pin', 'Front board', a === 'front')}${tab('journal', S.journal(), 'list', 'Journal')}</nav>
-      <div class="st-do">${S.dm && S.players.length ? `<label class="st-as">See it as <select name="as"><option value="0">Me, the DM</option>${S.players.map(p => `<option value="${p.id}" ${p.id === S.as ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : ''}${S.edit ? btn('undo', 'undo', 'Undo') + btn('redo', 'redo', 'Redo') : ''}${btn('more', 'more', 'More', 'aria-haspopup="menu"')}</div></header>
+  view.innerHTML = `<section class="page story at-${at}"><header class="st-head"><h1>${esc(at === 'camps' ? 'Campaigns' : S.title || 'The story')}</h1>
+      <nav class="st-tabs" aria-label="Story pages">${tab('map', S.href(), 'map', 'Map')}${tab('board', `${S.base}/front`, 'pin', 'Front board', a === 'front')}${tab('journal', S.journal(), 'list', 'Journal')}${!isDemo && (S.dm || several) ? tab('camps', '#/story/campaigns', 'copy', 'Campaigns') : ''}</nav>
+      <div class="st-do">${several && !isDemo ? `<label class="st-as">Campaign <select name="camp">${S.camps.map(c => `<option value="${c.id}" ${c.id === S.camp ? 'selected' : ''}>${esc(c.name || 'The first campaign')}</option>`).join('')}</select></label>` : ''}${S.dm && S.members.length ? `<label class="st-as">See it as <select name="as"><option value="0">Me, the DM</option>${S.members.map(p => `<option value="${p.id}" ${p.id === S.as ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : ''}${S.edit ? btn('undo', 'undo', 'Undo') + btn('redo', 'redo', 'Redo') : ''}${btn('more', 'more', 'More', 'aria-haspopup="menu"')}</div></header>
     ${isDemo ? '<p class="st-banner">This is a made-up story, so you can try everything. Nothing here is saved or shown to anyone. <a href="#/story">Go to your own story</a></p>' : ''}
     ${!S.edit ? `<p class="st-banner as">You’re seeing what <b>${esc(seen?.name || 'this player')}</b> sees, apart from anything they keep to themselves. <button type="button" class="linklike" data-do="me">Back to your own view</button></p>` : ''}
     <div class="st-page"></div><input type="file" accept=".json,application/json" hidden></section>`;
   const root = view.firstElementChild, host = root.querySelector('.st-page'), file = root.querySelector(':scope > input[type=file]');
-  let wait = 0;
+  let wait = 0; const camps = () => JSON.stringify([S.camp, S.camps.map(c => [c.id, c.name]), S.members.map(p => p.id)]), was = camps();
   /** What should be on the page: the start card, "not here", or the real thing. */
   const state = () => (S.edit && at === 'map' && !S.by.size && !isDemo ? 'empty' : a === 'b' && !S.by.has(id) ? 'missing' : 'page'), shown = state(); let page = null;
   if (shown === 'empty') {
@@ -59,13 +62,13 @@ function open(site, S, parts, params, isDemo) {
     host.innerHTML = `<div class="card st-start"><h2>${S.dm ? 'Start your story' : 'Nothing here yet'}</h2>
       <p>${S.dm ? 'Everything in your world is a bubble: a town, a person, a secret. Put bubbles inside bubbles, as deep as you like, and tie them together with string. Click one to open its cork board, and pin up notes, maps, character sheets and music.' : 'Your DM hasn’t shown you any of the story yet. When they do, it appears here. You can also start your own bubbles and notes now. Only you see them, unless you share them.'}</p>
       ${S.dm ? '<p>Your players see nothing until you show it to them.</p>' : ''}
-      <p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button> <a class="btn" href="#/story/example">Look at an example</a> ${old ? '<button type="button" class="btn" data-do="old">Bring in my notebook from before</button>' : ''} <button type="button" class="btn" data-do="open">Open a file</button></p></div>`;
+      <p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button> <a class="btn" href="#/story/example">Look at an example</a> ${S.dm ? '<a class="btn" href="#/story/campaigns">Use a ready-made campaign</a>' : ''} ${old ? '<button type="button" class="btn" data-do="old">Bring in my notebook from before</button>' : ''} <button type="button" class="btn" data-do="open">Open a file</button></p></div>`;
   } else if (shown === 'missing') host.innerHTML = `<div class="card st-start"><h2>That bubble isn’t here</h2><p>${S.dm && S.edit ? 'It may have been deleted.' : 'It may be gone, or not shown to you yet.'}</p><p><a class="btn" href="${S.href()}">Back to the map</a></p></div>`;
-  else page = at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params);
+  else page = at === 'camps' ? campsView(S, host, () => { if (/^#\/story\/?$/.test(location.hash)) again(); else location.hash = '#/story'; }) : at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params);
   S.page = page;
 
   const bars = () => { const u = root.querySelector('[data-do=undo]'), r = root.querySelector('[data-do=redo]'); if (u) { u.disabled = !B.past.length; r.disabled = !B.future.length; } };
-  const show = () => { if (!root.isConnected) return; bars(); root.querySelector('h1').textContent = S.title || 'The story'; if (state() !== shown) again(); else page?.refresh(); };
+  const show = () => { if (!root.isConnected) return; bars(); root.querySelector('h1').textContent = at === 'camps' ? 'Campaigns' : S.title || 'The story'; if (state() !== shown || camps() !== was) again(); else page?.refresh(); };
   function changed(why) {
     clearTimeout(wait); if (why === 'there' && page?.busy()) { wait = setTimeout(() => root.isConnected && changed(why), 400); return; }      // not while something is being dragged
     if (!isDemo) S.players = cloud.who()?.players || []; S.refresh(); calm(show);
@@ -79,6 +82,7 @@ function open(site, S, parts, params, isDemo) {
   now = { S, key, off: B.listen(changed), timer: isDemo ? 0 : setInterval(() => { if (document.visibilityState === 'visible') { B.fresh(9000); chars(30000); } }, 10000) }; if (!isDemo) { B.fresh(3000); chars(15000); }
 
   const seeAs = as => { if (isDemo) { S.as = as; S.edit = as === S.me; S.refresh(); } else S = storyOf(site, as); S.cams = {}; if (a === 'b' && !S.by.has(id)) location.hash = S.href(); else again(); };
+  root.querySelector('[name=camp]')?.addEventListener('change', e => { S.setCamp(e.target.value); if (at === 'board') location.hash = '#/story'; else again(); });
   root.querySelector('[name=as]')?.addEventListener('change', e => seeAs(Number(e.target.value)));
   root.addEventListener('click', async e => {
     const t = e.target.closest('button'), d = t?.dataset.do; if (!d) return; const r = t.getBoundingClientRect();
@@ -96,6 +100,6 @@ function open(site, S, parts, params, isDemo) {
     say('Adding…'); try { const got = await S.load(o); S.cams = {}; again(); say(`Added ${got} ${got === 1 ? 'thing' : 'things'}.`, 'Undo', () => S.undo()); } catch (x) { say(x.status === 0 ? 'No connection, so the pictures couldn’t be saved. Try again when you’re online.' : x.message); }
   });
   function help() {
-    ask('How the story works', `<ul class="st-help"><li><b>Bubbles</b> are places, people, groups and secrets. Click one to open its board. Zoom in, or click “inside”, to see the bubbles in it. There’s no limit to how deep it goes.</li><li><b>Drag</b> a bubble to move it, or into another one. On a phone, hold it for a moment first.</li><li><b>Strings</b> connect any two bubbles on the map, or any two things on a board.</li><li><b>Boards</b> hold sticky notes, checklists, pictures and maps, character sheets, monsters, spells, music and links. You can paste or drop pictures straight onto one. Open a map big to mark places on it.</li><li><b>Names turn into links.</b> Write the name of a bubble anywhere and it links to it. Write [[a new name]] to make a bubble for it.</li><li><b>The journal</b> lists everything. Pick a bubble under “About” to see all that has to do with it.</li><li><b>Dashed edges</b> mean only you can see it. ${S.dm ? 'Nothing is shown to players until you choose it, and “See it as” shows you what they get.' : 'You can share your own bubbles and notes with the DM, or with everyone.'}</li></ul>`, { yes: '', wide: true });
+    ask('How the story works', `<ul class="st-help"><li><b>Bubbles</b> are places, people, groups and secrets. Click one to open its board. Zoom in, or click “inside”, to see the bubbles in it. There’s no limit to how deep it goes.</li><li><b>Drag</b> a bubble to move it, or into another one. On a phone, hold it for a moment first.</li><li><b>Strings</b> connect any two bubbles on the map, or any two things on a board.</li><li><b>Boards</b> hold sticky notes, checklists, pictures and maps, character sheets, monsters, spells, music and links. You can paste or drop pictures straight onto one. Open a map big to mark places on it.</li><li><b>Names turn into links.</b> Write the name of a bubble anywhere and it links to it. Write [[a new name]] to make a bubble for it.</li>${S.dm ? '<li><b>Combat.</b> Open a place and choose “Add a fight”. Search the monsters, pick how many, and it adds up their Hit Points and how long a round takes: 2 minutes for each monster and 4 for each player. Places with a fight get a red mark on the map.</li><li><b>Campaigns</b> keep the games you run apart: each has its own map, boards, journal and players. You can start with a ready-made one.</li>' : ''}<li><b>The journal</b> lists everything. Pick a bubble under “About” to see all that has to do with it.</li><li><b>Dashed edges</b> mean only you can see it. ${S.dm ? 'Nothing is shown to players until you choose it, and “See it as” shows you what they get.' : 'You can share your own bubbles and notes with the DM, or with everyone.'}</li></ul>`, { yes: '', wide: true });
   }
 }

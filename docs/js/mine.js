@@ -4,15 +4,16 @@ import { gate, bookRules } from './players.js';
 import { cloud } from './cloud.js';
 import { book } from './items.js';
 import { COLORS } from './itemrules.js';
-import { icon, btn, say, dots, menu, styles, calm } from './ui.js';
+import { icon, btn, say, dots, menu, styles, calm, ask } from './ui.js';
 import { storyOf } from './story.js';
 import { previews } from './textlinks.js';
 import { editMark, unmark } from './marks.js';
 import { slug, marks, casters } from './spells.js';
 import { spellText, shortTime } from './builder.js';
 
+const campKey = c => c.id || 'main', campName = c => c.name || 'The first campaign';
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, last = '￿';
-let now = null; const opts = { marks: { q: '', by: 'kind' }, notes: { q: '', by: 'new' } };
+let now = null; const opts = { marks: { q: '', by: 'kind' }, notes: { q: '', by: 'new', camp: null } };
 function leave() { if (!now) return; const n = now; now = null; n.S.flush(); n.off(); clearInterval(n.timer); window.removeEventListener('hashchange', leave); }
 
 export async function mineRoute(parts, site) {
@@ -35,9 +36,9 @@ function marksPage(S, host, R) {
   const o = opts.marks, all = () => book.all('m').filter(m => book.mine(m));
   host.innerHTML = `<form class="filters" autocomplete="off"><input type="search" name="q" placeholder="Search your bookmarks…" aria-label="Search" value="${esc(o.q)}"><label>Group by <select name="by"><option value="kind">Kind</option><option value="folder">Folder</option><option value="level">Spell level</option><option value="name">A to Z</option><option value="new">Newest first</option></select></label></form><p class="count" role="status"></p><div class="mk-list"></div>`;
   const form = host.querySelector('form'), box = host.querySelector('.mk-list'); form.by.value = o.by; let drawn = '';
-  const spell = m => R?.spells.find(s => slug(s.n) === m.d.ref), nameOf = m => spell(m)?.n || S.DB.bySlug[m.d.ref]?.name || (m.d.t === 'bubble' && S.by.get(m.d.ref)?.d.name) || m.d.name;
+  const spell = m => R?.spells.find(s => slug(s.n) === m.d.ref), nameOf = m => spell(m)?.n || S.DB.bySlug[m.d.ref]?.name || (m.d.t === 'bubble' && S.all.get(m.d.ref)?.d.name) || m.d.name;
   function row(m) {
-    const d = m.d, s = d.t === 'spell' && spell(m), c = d.t === 'creature' && S.DB.bySlug[d.ref], gone = (d.t === 'bubble' && !S.by.has(d.ref)) || (d.t === 'creature' && !c) || (d.t === 'spell' && R && !s);
+    const d = m.d, s = d.t === 'spell' && spell(m), c = d.t === 'creature' && S.DB.bySlug[d.ref], gone = (d.t === 'bubble' && !S.all.has(d.ref)) || (d.t === 'creature' && !c) || (d.t === 'spell' && R && !s);
     const href = { spell: `#/spells/${d.ref}`, creature: `#/m/${d.ref}`, book: `#/library/${d.ref}`, bubble: S.href(d.ref) }[d.t], line = s ? [s.l ? `Level ${s.l}` : 'Cantrip', s.s, shortTime(s.t), s.r].filter(Boolean).join(' · ') : c ? `${c.size} ${c.type} · CR ${crText(c)}` : d.t === 'book' ? 'Grand Magic Library' : gone ? 'Not here any more, or not shown to you' : 'Story';
     const pic = c ? S.thumb(c.slug) : `<span class="mk-ic k-${d.t}">${s ? s.l || '✦' : icon({ book: 'list', bubble: 'map' }[d.t] || 'mark')}</span>`;
     const top = `${pic}<span class="cname">${gone ? esc(nameOf(m)) : s ? esc(s.n) : `<a href="${href}">${esc(nameOf(m))}</a>`}</span><span class="cmeta">${esc(line)} ${s ? marks(s) : ''}</span>`, act = `<span class="mk-do">${btn('note', 'edit', 'Folder and note')}${btn('bin', 'bin', 'Remove')}</span>`, note = d.note ? `<div class="mk-note" data-note="${m.id}"></div>` : '', tag = d.folder && o.by !== 'folder' ? `<span class="tag">${esc(d.folder)}</span>` : '';
@@ -61,9 +62,11 @@ function marksPage(S, host, R) {
 // ---------------------------------------------------------------- notes
 function notesPage(S, host, R, openId) {
   const o = opts.notes; let on = openId, editing = '';
-  host.innerHTML = `<div class="nt-page"><div class="nt-side"><p><button type="button" class="btn primary" data-do="new">${icon('plus')} New note</button></p><form class="filters" autocomplete="off"><input type="search" name="q" placeholder="Search your notes…" aria-label="Search" value="${esc(o.q)}"><label>Sort <select name="by"><option value="new">Newest first</option><option value="name">A to Z</option><option value="tag">By tag</option><option value="when">By date written on them</option><option value="color">By colour</option></select></label></form><div class="nt-list"></div></div><article class="nt-one"></article></div>`;
-  const form = host.querySelector('form'), list = host.querySelector('.nt-list'), one = host.querySelector('.nt-one'), get = () => S.notes.find(n => n.id === on); form.by.value = o.by; let pending = false, shown = '';
-  const mine = () => S.notes.filter(n => S.can(n)), theirs = () => S.notes.filter(n => !S.can(n)), pick = id => { S.flush(); on = id; editing = ''; shown = ''; history.replaceState(null, '', `#/mine/notes${id ? `/${id}` : ''}`); drawOne(); drawList(); if (id && innerWidth < 760) one.scrollIntoView({ block: 'start' }); };
+  host.innerHTML = `<div class="nt-page"><div class="nt-side"><p><button type="button" class="btn primary" data-do="new">${icon('plus')} New note</button></p><form class="filters" autocomplete="off"><input type="search" name="q" placeholder="Search your notes…" aria-label="Search" value="${esc(o.q)}"><label>Sort <select name="by"><option value="new">Newest first</option><option value="name">A to Z</option><option value="tag">By tag</option><option value="when">By date written on them</option><option value="color">By colour</option></select></label>${S.camps.length > 1 ? `<label>Campaign <select name="camp"><option value="">All of them</option>${S.camps.map(c => `<option value="${campKey(c)}">${esc(campName(c))}</option>`).join('')}</select></label>` : ''}</form><div class="nt-list"></div></div><article class="nt-one"></article></div>`;
+  const form = host.querySelector('form'), list = host.querySelector('.nt-list'), one = host.querySelector('.nt-one'), get = () => S.notes.find(n => n.id === on); form.by.value = o.by; o.camp ??= S.camp || 'main'; if (form.camp) { form.camp.value = o.camp; if (form.camp.selectedIndex < 0) form.camp.value = o.camp = ''; } let pending = false, shown = '';
+  /** Notes from before there were campaigns belong to the first one. */
+  const here = n => !form.camp || !o.camp || (n.d.camp || 'main') === o.camp || (!n.d.camp && S.camps.every(c => c.id));
+  const mine = () => S.notes.filter(n => S.can(n) && here(n)), theirs = () => S.notes.filter(n => !S.can(n) && here(n)), pick = id => { S.flush(); on = id; editing = ''; shown = ''; history.replaceState(null, '', `#/mine/notes${id ? `/${id}` : ''}`); drawOne(); drawList(); if (id && innerWidth < 760) one.scrollIntoView({ block: 'start' }); };
   function drawList() {
     const words = o.q.toLowerCase().split(/\s+/).filter(Boolean), hit = n => words.every(w => `${n.d.title} ${n.d.text} ${n.d.tags.join(' ')} ${n.d.when}`.toLowerCase().includes(w));
     const sort = { new: (a, b) => b.changed - a.changed, name: (a, b) => cmp(S.nameOf(a), S.nameOf(b)), when: (a, b) => cmp(a.d.when || last, b.d.when || last) }[o.by] || ((a, b) => b.changed - a.changed), key = { tag: n => n.d.tags[0] || last, color: n => n.d.color || last }[o.by] || (() => ''), names = Object.keys(COLORS);
@@ -85,14 +88,15 @@ function notesPage(S, host, R, openId) {
   }
   const busy = () => one.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
   async function toBoard(n) { const to = await S.pickBubble('Pin this note to a board', { front: true }); if (to === null) return; S.put({ id: n.id, up: to, d: S.freePlace(to) }); say(`Pinned to ${to ? S.by.get(to).d.name : 'the front board'}.`, 'Open the board', () => { location.hash = `${to ? S.href(to) : '#/story/front'}?pin=${n.id}`; }); pick(''); }
+  async function toCamp(n) { const f = await ask('Which campaign is this note for?', `<label>Campaign <select name="camp">${S.camps.map(c => `<option value="${campKey(c)}" ${campKey(c) === (n.d.camp || 'main') ? 'selected' : ''}>${esc(campName(c))}</option>`).join('')}</select></label>`); if (f) { S.put({ id: n.id, d: { camp: f.get('camp') } }); drawList(); } }
   host.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; S.flush(); const d = b.dataset, n = get(); if (d.n) return pick(d.n); if (d.make) return S.make(d.make, ''); if ('color' in d && n) { S.put({ id: n.id, d: { color: d.color } }); return drawOne(); }
-    if (d.do === 'new') { pick(S.newPin('~', 'note', { color: 'yellow' })); return one.querySelector('.nt-title')?.focus(); } if (!n) return;
+    if (d.do === 'new') { pick(S.newPin('~', 'note', { color: 'yellow', ...(form.camp && o.camp ? { camp: o.camp } : {}) })); return one.querySelector('.nt-title')?.focus(); } if (!n) return;
     if (d.do === 'edit') { editing = n.id; drawOne(); one.querySelector('textarea').focus(); } if (d.do === 'done') { S.flush(); editing = ''; S.refresh(); drawOne(); } if (d.do === 'see') { const v = await S.askSee(n, S.nameOf(n)); if (v) { S.put({ id: n.id, see: v.see }); drawOne(); } } if (d.do === 'tags') { await S.tagPin(n.id); drawOne(); }
-    if (d.do === 'more') { const r = b.getBoundingClientRect(); menu(r.right - 220, r.bottom + 4, [['Pin it to a board', () => toBoard(n), { icon: 'pin' }], ['Make a copy', () => pick(S.newPin('~', 'note', structuredClone(n.d))), { icon: 'copy' }], '-', ['Delete', () => { S.flush(); S.remove(n.id); pick(''); }, { icon: 'bin', danger: true }]]); }
+    if (d.do === 'more') { const r = b.getBoundingClientRect(); menu(r.right - 220, r.bottom + 4, [['Pin it to a board', () => toBoard(n), { icon: 'pin' }], ['Make a copy', () => pick(S.newPin('~', 'note', structuredClone(n.d))), { icon: 'copy' }], ...(S.camps.length > 1 ? [['Move to another campaign', () => toCamp(n), { icon: 'out' }]] : []), '-', ['Delete', () => { S.flush(); S.remove(n.id); pick(''); }, { icon: 'bin', danger: true }]]); }
   });
   one.addEventListener('focusout', () => setTimeout(() => { if (pending && !busy() && one.isConnected) { pending = false; drawOne(); } }, 200));
-  form.addEventListener('input', () => { o.q = form.q.value; o.by = form.by.value; drawList(); }); form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', () => { o.q = form.q.value; o.by = form.by.value; if (form.camp && form.camp.value !== o.camp) { o.camp = form.camp.value; const c = S.camps.find(x => campKey(x) === o.camp); if (c) S.setCamp(c.id); pick(''); } else drawList(); }); form.addEventListener('submit', e => e.preventDefault());
   if (!on && innerWidth >= 760) { const f = mine().sort((a, b) => b.changed - a.changed)[0]; if (f) on = f.id; } drawList(); drawOne();
   return () => { drawList(); if (busy()) pending = true; else drawOne(); };
 }

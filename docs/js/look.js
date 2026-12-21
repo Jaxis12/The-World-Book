@@ -92,7 +92,7 @@ export const linkTermsIn = (els, R) => openRules().then(O => els.forEach(el => l
 
 let cache = null;
 /** Every entry for the person looking, worked out once. */
-export const allEntries = (R, O, DB) => { const all = signedIn(); if (cache?.R !== R || cache.all !== all) cache = { R, all, list: entries(R, O, DB.list, all) }; return cache.list; };
+export const allEntries = (R, O, DB) => { const all = signedIn(); if (cache?.R !== R || cache.all !== all || cache.of !== DB.list) cache = { R, all, of: DB.list, list: entries(R, O, DB.list, all) }; return cache.list; };
 export async function lookRoute(params, { view, setTitle, DB }) {
   const at = location.hash; setTitle('Look up');
   let R, O; const wait = () => { view.innerHTML = '<p class="loading">Opening the index…</p>'; }; if (!open_) wait();

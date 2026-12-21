@@ -12,6 +12,7 @@ import { browseRoute } from './browse.js';
 import { ribbon, marked } from './marks.js';
 import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
+import { dmMonsters } from './dm.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -54,6 +55,7 @@ async function route() {
     view.innerHTML = '<p class="loading">Opening the book…</p>';
     try { await load(); } catch (e) { view.innerHTML = `<p class="error">Could not load the book data: ${esc(e.message)}</p>`; return; }
   }
+  const at = location.hash; await dmMonsters(DB); if (location.hash !== at) return;
   const { parts, params } = parseHash();
   const [a, b, c] = parts;
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active',
@@ -259,6 +261,7 @@ function nfcBlock(c) {
 }
 
 function noArtCard(c) {
+  if (c.own) return '<div class="card mini-card noart"><h2>Mini</h2><p>This one comes from a campaign and only you can see it, so there’s no mini for it. One of something like it works well.</p></div>';
   return `<div class="card mini-card noart">
     <h2>Mini</h2>
     <div class="placeholder" aria-hidden="true">?</div>

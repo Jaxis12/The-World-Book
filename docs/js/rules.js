@@ -67,6 +67,7 @@ export function tidy(raw, id) {
   const b = blank(id), out = { ...b };
   if (!raw || typeof raw !== 'object') return out;
   for (const k of ['name', 'cls', 'subclass', 'background', 'species', 'lineage', 'size']) if (typeof raw[k] === 'string') out[k] = raw[k].slice(0, 120);
+  if (typeof raw.camp === 'string' && /^[a-z0-9]{1,24}$/.test(raw.camp)) out.camp = raw.camp;      // the campaign it plays in
   const n = Math.round(Number(raw.level)); out.level = n >= 1 && n <= MAX_LEVEL ? n : 1;
   for (const k of ['scores', 'hp', 'gear', 'adj', 'details', 'look']) if (raw[k] && typeof raw[k] === 'object' && !Array.isArray(raw[k])) out[k] = { ...b[k], ...raw[k] };
   out.multi = fitMulti(out.level, out.cls, raw.multi);

@@ -2,7 +2,8 @@
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
 import { viewFor, tidy, tidySee, KINDS } from '../docs/js/itemrules.js';
-const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 20, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
+const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 45, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
+const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters
 
 /** Codes ignore case, spaces and dashes, so 4827-1936 and 48271936 are the same. */
@@ -50,7 +51,9 @@ async function body(req, max = MAX.body, what = 'character') {
 async function all(me, env) {
   const cols = 'SELECT id, owner, rev, changed, data FROM characters';
   const chars = me.role === 'dm' ? await env.DB.prepare(cols).all() : await env.DB.prepare(`${cols} WHERE owner = ?`).bind(me.id).all();
-  const out = { me, characters: chars.results, shared: (await env.DB.prepare('SELECT id, name, changed FROM packs ORDER BY name').all()).results };
+  const packs = (await env.DB.prepare('SELECT id, name, changed FROM packs ORDER BY name').all()).results, own = p => p.id.startsWith(OWN);
+  const out = { me, characters: chars.results, shared: packs.filter(p => !own(p)) };
+  if (me.role === 'dm') out.mine = packs.filter(own);
   if (me.role === 'dm') out.players = (await env.DB.prepare('SELECT id, name, code FROM players ORDER BY name COLLATE NOCASE').all()).results;
   return out;
 }
@@ -78,7 +81,7 @@ async function saveCharacter(me, id, req, env) {
 async function savePack(id, req, env) {
   const b = await body(req, MAX.pack, 'pack'), now = Date.now();
   let p; try { p = JSON.parse(b.data); } catch { p = null; }
-  if (p?.format !== 'world-book-pack') throw new Stop(400, 'That isn’t a World Book content pack.');
+  if (p?.format !== (id.startsWith(OWN) ? 'world-book-dm' : 'world-book-pack')) throw new Stop(400, 'That isn’t a World Book content pack.');
   const done = await env.DB.prepare('INSERT INTO packs (id, name, changed, data) SELECT ?1, ?2, ?3, ?4 WHERE (SELECT COUNT(*) FROM packs WHERE id <> ?1) < ?5 ON CONFLICT (id) DO UPDATE SET name = excluded.name, changed = excluded.changed, data = excluded.data RETURNING id')
     .bind(id, String(p.name || 'Shared content').slice(0, 60), now, b.data, MAX.packs).first();
   if (!done) throw new Stop(400, `That’s the most packs you can share (${MAX.packs}).`);
@@ -104,21 +107,32 @@ async function savePlayer(id, req, env) {
 
 // ---- the story, notes, bookmarks and settings. Rows are kept in memory between requests, so a look only reads what's new.
 const held = { rows: new Map(), seq: 0 };
+/** One saved item. What's in it is only read when something needs it, because most looks don't. */
+class Row {
+  constructor({ data, see, gone, ...r }) { Object.assign(this, r); this.gone = !!gone; this.raw = data; try { this.see = JSON.parse(see); } catch { this.see = 'none'; } }
+  get d() { if (this.read === undefined) { try { this.read = JSON.parse(this.raw); } catch { this.read = {}; } } return this.read; }
+}
 async function catchUp(env) {
   const { top } = await env.DB.prepare('SELECT COALESCE(MAX(seq), 0) AS top FROM items').first();
   if (top < held.seq) { held.rows.clear(); held.seq = 0; }
   if (top > held.seq) {
     const { results } = await env.DB.prepare('SELECT id, owner, kind, up, see, rev, seq, changed, gone, data FROM items WHERE seq > ? ORDER BY seq').bind(held.seq).all();
-    for (const { data, see, gone, seq, ...r } of results) { try { held.rows.set(r.id, { ...r, gone: !!gone, see: JSON.parse(see), d: JSON.parse(data) }); } catch { /* unreadable: leave it out */ } held.seq = Math.max(held.seq, seq); }
+    for (const r of results) { held.rows.set(r.id, new Row(r)); held.seq = Math.max(held.seq, r.seq); }
   }
   return held.seq;
 }
 async function getItems(me, req, env) {
-  const seq = await catchUp(env), since = Number(new URL(req.url).searchParams.get('since'));
+  const ask = new URL(req.url).searchParams, seq = await catchUp(env), since = Number(ask.get('since')), lite = ask.get('lite') === '1';
   if (since === seq) return { seq, same: true };
-  const items = viewFor(held.rows.values(), me.id), whose = new Set(items.map(i => i.owner));
+  const items = viewFor(held.rows.values(), me.id, { lite }), whose = new Set(items.map(i => i.owner));
   const names = Object.fromEntries((await env.DB.prepare('SELECT id, name FROM players').all()).results.filter(p => whose.has(p.id)).map(p => [p.id, p.name]));
-  return { seq, items, names };
+  if (!lite) return { seq, items, names };
+  // Their own things go out as they were saved, and those they already have only by name. A number from the future means the database was put back: send everything.
+  const text = items.map(i => {
+    if (i.d) return JSON.stringify(i); const r = held.rows.get(i.id); if (since <= seq && r.seq <= since) return JSON.stringify({ id: i.id, rev: i.rev });
+    const { d, ...rest } = i; return `${JSON.stringify(rest).slice(0, -1)},"d":${r.raw}}`;
+  });
+  return new Response(`{"seq":${seq},"names":${JSON.stringify(names)},"items":[${text.join(',')}]}`, { headers: { 'Content-Type': 'application/json' } });
 }
 /** Saves a batch in one go. An item is only written by its owner, over the version they last saw. The DM can also delete what players share. */
 async function putItems(me, req, env) {
@@ -176,7 +190,7 @@ async function route(req, env) {
   }
   if (kind === 's' && /^[a-z0-9-]{1,60}$/.test(id || '') && !extra) {
     if (m === 'GET') {
-      const p = await env.DB.prepare('SELECT id, name, changed, data FROM packs WHERE id = ?').bind(id).first();
+      const p = id.startsWith(OWN) && me.role !== 'dm' ? null : await env.DB.prepare('SELECT id, name, changed, data FROM packs WHERE id = ?').bind(id).first();
       if (!p) throw new Stop(404, 'That pack isn’t shared any more.');
       return p;
     }

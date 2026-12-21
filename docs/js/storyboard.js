@@ -4,6 +4,7 @@ import { PINS, TYPES, COLORS, webLink } from './itemrules.js';
 import { icon, btn, menu, gestures, say, dots, shrink, calm, trail } from './ui.js';
 import { player, play } from './music.js';
 import { colorOf } from './storymap.js';
+import { fightsBox, fightsReady, editFight, over, showStats } from './fights.js';
 
 export const WIDE = { note: 220, list: 240, picture: 340, sheet: 260, creature: 250, spell: 240, music: 260, link: 250, bubble: 220 };
 const ICON = { note: 'edit', list: 'list', picture: 'map', sheet: 'copy', creature: 'eye', spell: 'mark', music: 'play', link: 'out', bubble: 'pin' };
@@ -41,17 +42,19 @@ export function boardView(S, host, id) {
   function aside() {
     const b = get(), can = b && edit && S.can(b), kids = S.kids.get(id) || [], ties = b ? S.strings.filter(t => (t.d.a === id || t.d.b === id) && S.by.has(t.d.a === id ? t.d.b : t.d.a)) : [], said = b ? (S.mentions().get(id) || []).filter(m => m.it.up !== id || m.it.kind === 'b') : [];
     const text = (k, title, none) => (b.d[k] || can ? `<section class="t-${k}"><h3>${title}${can ? ` <button type="button" class="linklike" data-write="${k}">${b.d[k] ? 'Edit' : 'Write'}</button>` : ''}</h3><div class="rich" data-rich="${k}">${b.d[k] ? '' : `<p class="hint">${none}</p>`}</div></section>` : '');
-    side.innerHTML = `${b ? text('text', 'About', S.dm ? 'The page players read once you show them this bubble.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') : '') : ''}
+    const loot = can && b.d.loot || [];
+    side.innerHTML = `${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}${fightsBox(S, b, can)}` : ''}${b ? text('text', 'About', S.dm ? 'The page players read once you show them this bubble.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}
+      ${loot.length ? `<section class="loot"><h3>Items here</h3><ul>${loot.map((x, i) => `<li class="${x.got ? 'done' : ''}"><label class="tick"><input type="checkbox" data-got="${i}" ${x.got ? 'checked' : ''} title="They found it"> <span><b>${x.n > 1 ? `${x.n} × ` : ''}${esc(x.name)}</b> <small>${esc([x.kind, x.rarity].filter(Boolean).join(', '))}</small>${x.how ? `<br>${esc(x.how)}` : ''}</span></label></li>`).join('')}</ul></section>` : ''}
       <section><h3>${b ? 'Inside' : 'The biggest bubbles'}${edit ? ' <button type="button" class="linklike" data-do="inside">Add a bubble</button>' : ''}</h3>${kids.length ? `<div class="chips">${kids.slice().sort((x, y) => sorter(x.d.name, y.d.name)).map(k => `<a class="chip-b${S.can(k) && k.see === 'none' ? ' secret' : ''}" style="--c:${colorOf(k.d)}" href="${S.href(k.id)}" data-wl="${k.id}">${esc(k.d.name)}</a>`).join('')}</div>` : '<p class="hint">Nothing inside yet.</p>'}</section>
       ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#9b3b2a'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
       ${said.length ? `<section><h3>Mentioned in</h3><ul class="said">${said.map(({ it, said: t }) => `<li><a href="${S.hrefOf(it)}">${esc(S.nameOf(it))}</a> <span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}`;
-    for (const r of side.querySelectorAll('[data-rich]')) { const t = b.d[r.dataset.rich]; if (t) S.rich(r, t, id); }
+    for (const r of side.querySelectorAll('[data-rich]')) { const t = b.d[r.dataset.rich]; if (t) S.rich(r, t, id); } if (b && can) fightsReady(S, side, id);
   }
   /** Writing on the page. It saves as you type, and one Undo takes back the whole edit. */
   function write(k) {
     const r = side.querySelector(`[data-rich="${k}"]`); editing = k; side.querySelector(`[data-write="${k}"]`).textContent = 'Done';
-    r.innerHTML = `<textarea rows="8" maxlength="20000" aria-label="${k === 'text' ? 'About' : 'Only you see this'}"></textarea><p class="hint">Names of other bubbles turn into links. **bold**, - lists, # headings. [[A new name]] offers to make a bubble.</p>`;
-    const t = r.firstElementChild, once = {}; t.value = S.book.get(id).d[k]; S.typing(t, v => S.put({ id, d: { [k]: v } }, once), true); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+    r.innerHTML = `<textarea rows="8" maxlength="20000" aria-label="${{ text: 'About', read: 'Read aloud' }[k] || 'Only you see this'}"></textarea><p class="hint">Names of other bubbles turn into links. **bold**, - lists, # headings. [[A new name]] offers to make a bubble.</p>`;
+    const t = r.firstElementChild, once = {}; t.value = S.book.get(id).d[k] || ''; if (k === 'read') t.maxLength = 6000; S.typing(t, v => S.put({ id, d: { [k]: v } }, once), true); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
     t.addEventListener('blur', () => setTimeout(() => { if (editing === k && !dead) { editing = ''; late = false; calm(refresh); } }, 180));
     t.addEventListener('keydown', e => { if (e.key === 'Escape') t.blur(); });
   }
@@ -67,7 +70,7 @@ export function boardView(S, host, id) {
     switch (d.t) {
       case 'note': return `${title}${more || (title ? '' : '<p class="hint">Empty note</p>')}`;
       case 'list': return `${title || '<h4>Checklist</h4>'}<ul class="check">${d.items.map((i, n) => `<li><label class="${i.done ? 'done' : ''}"><input type="checkbox" data-tick="${n}" ${i.done ? 'checked' : ''} ${edit && S.can(p) ? '' : 'disabled'}> <span data-item="${n}"></span></label></li>`).join('')}</ul>${edit && S.can(p) ? '<form class="more"><input maxlength="300" placeholder="Add a line" aria-label="Add a line"></form>' : ''}`;
-      case 'picture': return `<div class="shot" style="aspect-ratio:${d.pw}/${d.ph}"><img alt="${esc(d.title || 'Picture')}" data-pic="${d.pic}">${d.marks.map(m => `<i class="dot${m.hid ? ' hid' : ''}" style="left:${(m.x * 100).toFixed(2)}%;top:${(m.y * 100).toFixed(2)}%" title="${esc(m.label || S.by.get(m.to)?.d.name || '')}"></i>`).join('')}</div>${title}${more}<button type="button" class="go" data-look="${p.id}">${icon('fit')} Open it big${d.marks.length ? ` (${d.marks.length} ${d.marks.length === 1 ? 'place' : 'places'} marked)` : ''}</button>`;
+      case 'picture': return `<div class="shot" style="aspect-ratio:${d.pw}/${d.ph}"><img alt="${esc(d.title || 'Picture')}" data-pic="${d.plan ? `plan:${p.id}` : d.pic}">${d.marks.map(m => `<i class="dot${m.hid ? ' hid' : ''}" style="left:${(m.x * 100).toFixed(2)}%;top:${(m.y * 100).toFixed(2)}%" title="${esc(m.label || S.by.get(m.to)?.d.name || '')}"></i>`).join('')}</div>${title}${more}${d.dm ? `<div class="dm-note"><small>Only you see this</small><div class="rich" data-dm="${p.id}"></div></div>` : ''}<button type="button" class="go" data-look="${p.id}">${icon('fit')} Open it big${d.marks.length ? ` (${d.marks.length} ${d.marks.length === 1 ? 'place' : 'places'} marked)` : ''}</button>`;
       case 'sheet': { const c = S.sheet(d.char, again); return card(c?.thumb || '<div class="thumb empty">?</div>', c?.name || d.title || 'A character', esc(c?.line || d.line), c ? `#/players/c/${d.char}` : '', c ? c.scores : '<p class="hint">Only its player and the DM can open this sheet.</p>') + more; }
       case 'creature': { const c = S.DB.bySlug[d.ref]; return c ? card(S.thumb(c.slug), c.name, `${esc(`${c.size} ${c.type}`)}<br>CR ${esc(c.crLabel)} · AC ${esc(String(acOf(c)))} · HP ${esc(String(hpOf(c)))}`, `#/m/${c.slug}`) + more : '<p class="hint">That creature isn’t in the book any more.</p>'; }
       case 'spell': { const s = S.spell(d.ref, again); return card(`<div class="thumb empty">${s?.l || '✦'}</div>`, s?.n || d.title || d.ref, s ? esc([s.l ? `Level ${s.l}` : 'Cantrip', s.s, s.t, s.r].filter(Boolean).join(' · ')) : 'Spell', `#/spells/${d.ref}`) + more; }
@@ -80,7 +83,7 @@ export function boardView(S, host, id) {
   function draw() {
     if (dead) return; const list = pins(), was = document.activeElement?.closest?.('.pin')?.dataset.p; if (sel && !pin(sel)) sel = '';
     pinsEl.innerHTML = (col ? list.slice().sort((a, b) => a.d.y - b.d.y || a.d.x - b.d.x) : list).map(p => `<article class="pin p-${p.d.t}${p.id === sel ? ' on' : ''}${edit && S.can(p) && p.see === 'none' ? ' secret' : ''}${tie === p.id ? ' from' : ''}" data-p="${p.id}" tabindex="0" aria-label="${esc(`${PINS[p.d.t]}: ${S.nameOf(p)}`)}" style="left:${p.d.x}px;top:${p.d.y}px;width:${p.d.w || WIDE[p.d.t]}px;${p.d.h && p.d.t !== 'picture' ? `min-height:${p.d.h}px;` : ''}z-index:${Math.round(p.d.z) || 0};--c:${COLORS[p.d.color] || (p.d.t === 'note' ? COLORS.yellow : '#fffdf6')};--tilt:${tilt(p.id) * 0.45}deg"><i class="tack"></i>${body(p)}${foot(p)}${tools(p)}</article>`).join('');
-    for (const r of pinsEl.querySelectorAll('.rich[data-t]')) S.rich(r, pin(r.dataset.t).d.text, id);
+    for (const r of pinsEl.querySelectorAll('.rich[data-t]')) S.rich(r, pin(r.dataset.t).d.text, id); for (const r of pinsEl.querySelectorAll('[data-dm]')) S.rich(r, pin(r.dataset.dm).d.dm, id);
     for (const s of pinsEl.querySelectorAll('[data-item]')) { s.textContent = pin(s.closest('[data-p]').dataset.p).d.items[s.dataset.item].t; S.linked(s, id); }
     pictures(pinsEl); if (was) el(was)?.focus({ preventScroll: true });
     const e = $('.cork-empty'); e.hidden = list.length > 0; e.innerHTML = edit ? `<p><b>${root ? 'The front board' : esc(get()?.d.name || 'This board')} is empty.</b></p><p>${col ? 'Add a sticky note, a picture, a character sheet or a song with the buttons above.' : 'Double-click anywhere for a sticky note. You can also drop in a picture or a town map, or paste a link to a song.'}</p>` : '<p>Nothing is pinned here yet.</p>';
@@ -229,7 +232,7 @@ export function boardView(S, host, id) {
 
   host.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || b.closest('.pins')) return; const d = b.dataset, r = b.getBoundingClientRect();
-    if (d.write) return editing === d.write ? document.activeElement.blur() : write(d.write); if (d.tie) return S.tieDialog(S.items.get(d.tie)); if (d.share) return S.share(d.share, 'all'); if (d.make) return S.make(d.make, id);
+    if (d.stat) return showStats(S, d.stat); if (d.fight) return editFight(S, id, d.fight === 'new' ? -1 : Number(d.fight)); if (d.write) return editing === d.write ? document.activeElement.blur() : write(d.write); if (d.tie) return S.tieDialog(S.items.get(d.tie)); if (d.share) return S.share(d.share, 'all'); if (d.make) return S.make(d.make, id);
     switch (d.do) {
       case 'note': add('note'); break; case 'add': menu(r.left, r.bottom + 4, kinds()); break; case 'tie': if (col) { col = S.col = false; layout(); } setTie(tie === null ? '' : null); break;
       case 'tidy': menu(r.left, r.bottom + 4, SORTS.map(([n, f]) => [n, () => sortPins(f)])); break; case 'col': col = S.col = !col; layout(); break;
@@ -238,6 +241,7 @@ export function boardView(S, host, id) {
       case 'tieb': { const to = await S.pickBubble(`Tie ${get().d.name} to`, { skip: id }); if (to) S.tieDialog({ a: id, b: to, up: '' }); break; }
     }
   });
+  side.addEventListener('change', e => { const d = e.target.dataset; if (d.over) over(S, id, Number(d.over), e.target.checked); if (d.got) { const loot = structuredClone(get().d.loot); loot[d.got].got = e.target.checked; S.put({ id, d: { loot } }); } });
   function layout() { cork.classList.toggle('col', col); $('[data-do=col] span').textContent = col ? 'Show as a board' : 'Show as a column'; draw(); if (!col && !cam.k) fit(); apply(); strings(); }
   /** Something changed, here or from another person. While someone is typing, wait. */
   function refresh() { if (dead) return; if (editing) { late = true; return; } head(); aside(); draw(); }

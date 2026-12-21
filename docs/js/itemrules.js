@@ -3,12 +3,12 @@
 //
 // Everything is an item: { id, owner, kind, up, see, rev, changed, d }
 //   owner  0 is the DM, otherwise a player's number. Only the owner can change an item.
-//   kind   b bubble   p something pinned to a board   s a string   m bookmark   k colour names and the story's title   c settings
-//   up     the bubble it's in: '' is the front board, '~' a loose note that isn't pinned anywhere
-//   see    'none' the owner only, 'all' everyone with a code, 'dm' the owner and the DM, or a list of player numbers
+//   kind   b bubble   p something pinned to a board   s a string   m bookmark   k colour names and the story's title   c settings   g a campaign (the DM's)
+//   up     the bubble it's in: '' is the front of the first campaign, a campaign's id the front of that one, '~' a loose note that isn't pinned anywhere
+//   see    'none' the owner only, 'all' everyone in that campaign, 'dm' the owner and the DM, or a list of player numbers
 //   d      the rest, cleaned by tidy()
 // Places: x, y and r of a bubble are fractions of the bubble it's in. x, y, w and h of a pin are in pixels on its board.
-export const KINDS = ['b', 'p', 's', 'm', 'k', 'c'];
+export const KINDS = ['b', 'p', 's', 'm', 'k', 'c', 'g'];
 export const TYPES = { place: 'Place', person: 'Person', group: 'Group', event: 'Event', item: 'Item', quest: 'Quest', lore: 'Lore' };
 export const COLORS = { parchment: '#f0dfb8', yellow: '#f7dc6f', orange: '#f3b36b', red: '#e8938a', pink: '#f0b3cf', purple: '#cdb4ea', blue: '#a9c8ef', teal: '#9fd8d0', green: '#b5d99c', grey: '#cfcac0' };
 export const PINS = { note: 'Sticky note', list: 'Checklist', picture: 'Picture or map', sheet: 'Character sheet', creature: 'Monster or NPC', spell: 'Spell', music: 'Music', link: 'Web link', bubble: 'Another bubble' };
@@ -23,29 +23,50 @@ export const tagList = v => [...new Set((Array.isArray(v) ? v : String(v || '').
 /** Only web addresses: no scripts, no files. */
 export const webLink = v => { try { const u = new URL(String(v).trim()); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href.slice(0, 1000) : ''; } catch { return ''; } };
 
+/** Who's in a campaign: null is everyone with a code, otherwise a list of player numbers. */
+const people = v => (Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n > 0))].slice(0, 100) : null);
+const refOk = v => str(v, 90).toLowerCase().replace(/[^a-z0-9-]/g, '');
+/** A fight that can happen in a bubble. hp, ac and cr are only kept when they differ from the creature's own, or it has no page. */
+const fight = f => f && typeof f === 'object' && { name: str(f.name, 80), note: str(f.note, 4000), party: num(f.party, 0, 30, 0), done: f.done === true,
+  foes: list(f.foes, 40, x => x && typeof x === 'object' && (x.ref || x.name) && { ref: refOk(x.ref), name: str(x.name, 80), n: Math.round(num(x.n, 1, 500, 1)), hp: Math.round(num(x.hp, 0, 99999, 0)), ac: Math.round(num(x.ac, 0, 99, 0)), cr: str(x.cr, 5) }) };
+/** Something to be found in a bubble. ref is its place in the item library. */
+const found = i => i && typeof i === 'object' && i.name && { name: str(i.name, 120), kind: str(i.kind, 80), rarity: str(i.rarity, 40), how: str(i.how, 1000), ref: refOk(i.ref), n: Math.round(num(i.n, 1, 9999, 1)), got: i.got === true };
+/** A map the site draws itself, from rooms, ways between them and things, all measured in squares. */
+export const LOOKS = { dungeon: 'Dungeon', building: 'Building', cave: 'Cave', town: 'Town', wild: 'Land' };
+const box = (o, w, h) => ({ x: num(o.x, 0, w, 0), y: num(o.y, 0, h, 0), w: num(o.w, 0.2, w, 1), h: num(o.h, 0.2, h, 1) });
+const plan = p => { const w = num(p.w, 6, 120, 30), h = num(p.h, 6, 120, 20);
+  return { w, h, scale: str(p.scale, 40), look: one(p.look, LOOKS, 'dungeon'),
+    areas: list(p.areas, 150, a => a && typeof a === 'object' && { n: str(String(a.n ?? ''), 6), name: str(a.name, 80), ...box(a, w, h), shape: one(a.shape, { rect: 1, round: 1, cave: 1, point: 1 }, 'rect'), to: idOk(a.to) ? a.to : '' }),
+    paths: list(p.paths, 250, x => x && typeof x === 'object' && { a: str(String(x.a ?? ''), 6), b: str(String(x.b ?? ''), 6), kind: str(x.kind, 10).replace(/[^a-z]/g, '') || 'open' }),
+    things: list(p.things, 300, t => t && typeof t === 'object' && { kind: str(t.kind, 10).replace(/[^a-z]/g, ''), ...box(t, w, h) }) }; };
+
 const SHAPE = {
   b: d => ({ type: one(d.type, TYPES, 'place'), name: str(d.name, 80), aka: str(d.aka, 200), text: str(d.text, LONG), secret: str(d.secret, LONG), color: one(d.color, COLORS, ''), tags: tagList(d.tags), when: str(d.when, 40), face: idOk(d.face) ? d.face : '',
+    ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}),
     x: num(d.x, -60, 60, 0), y: num(d.y, -60, 60, 0), r: num(d.r, 0.03, 0.9, 0.22) }),
   p: d => {
     const t = one(d.t, PINS, 'note');
     return { t, title: str(d.title, 120), text: str(d.text, LONG), color: one(d.color, COLORS, ''), tags: tagList(d.tags), when: str(d.when, 40),
       x: num(d.x, -1e5, 1e5, 0), y: num(d.y, -1e5, 1e5, 0), w: d.w ? num(d.w, 120, 1600, 0) : 0, h: d.h ? num(d.h, 60, 1600, 0) : 0, z: num(d.z, 0, 1e9, 0),
-      ...(t === 'picture' ? { pic: idOk(d.pic) ? d.pic : '', pw: num(d.pw, 1, 20000, 4), ph: num(d.ph, 1, 20000, 3), marks: list(d.marks, 200, m => m && { x: num(m.x, 0, 1, 0.5), y: num(m.y, 0, 1, 0.5), to: idOk(m.to) ? m.to : '', label: str(m.label, 80), hid: m.hid === true }) } : {}),
+      ...(t === 'picture' ? { pic: idOk(d.pic) ? d.pic : '', pw: num(d.pw, 1, 20000, 4), ph: num(d.ph, 1, 20000, 3), marks: list(d.marks, 200, m => m && { x: num(m.x, 0, 1, 0.5), y: num(m.y, 0, 1, 0.5), to: idOk(m.to) ? m.to : '', label: str(m.label, 80), hid: m.hid === true }), ...(d.plan && typeof d.plan === 'object' ? { plan: plan(d.plan) } : {}), ...(d.dm ? { dm: str(d.dm, 4000) } : {}) } : {}),
       ...(t === 'list' ? { items: list(d.items, 200, i => i && { t: str(i.t, 300), done: i.done === true }) } : {}),
       ...(t === 'sheet' ? { char: idOk(d.char) ? d.char : '', line: str(d.line, 120) } : {}),
-      ...(t === 'creature' || t === 'spell' ? { ref: str(d.ref, 90).toLowerCase().replace(/[^a-z0-9-]/g, '') } : {}),
+      ...(t === 'creature' || t === 'spell' ? { ref: refOk(d.ref) } : {}),
       ...(t === 'music' || t === 'link' ? { url: webLink(d.url) } : {}),
-      ...(t === 'bubble' ? { to: idOk(d.to) ? d.to : '' } : {}) };
+      ...(t === 'bubble' ? { to: idOk(d.to) ? d.to : '' } : {}), ...(idOk(d.camp) ? { camp: d.camp } : {}) };
   },
   s: d => ({ a: idOk(d.a) ? d.a : '', b: idOk(d.b) ? d.b : '', label: str(d.label, 60), color: one(d.color, COLORS, '') }),
   m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
-  k: d => ({ title: str(d.title, 60), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
+  g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true }),
+  k: d => ({ title: str(d.title, 60), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
   c: d => Object.fromEntries(Object.entries(d).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && (v === null || typeof v === 'string')).map(([k, v]) => [k, v === null ? null : v.slice(0, 30000)])),
 };
 /** The safe version of what's in an item, whatever was saved. */
 export const tidy = (kind, d) => SHAPE[kind](d && typeof d === 'object' ? d : {});
 export const tidySee = (v, dm = true) => (v === 'all' || (!dm && v === 'dm') ? v : dm && Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n > 0))].slice(0, 100) : 'none');
 
+/** Things about a bubble that go to nobody but the one who made it. */
+const PRIVATE = ['secret', 'read', 'fights', 'loot'];
 export const sees = (it, who) => it.owner === who || it.see === 'all' || (who === 0 && it.see === 'dm') || (Array.isArray(it.see) && it.see.includes(who));
 
 /** A free place for a bubble among the ones already there. inside: it has to fit in a circle. */
@@ -65,40 +86,57 @@ export function spot(sibs, inside = true, want = 0) {
  *  - A bubble in one they can't see moves out to the nearest one they can, and nothing says it did.
  *  - What's pinned in a hidden bubble stays hidden. Their own pins move out instead, so nobody loses their notes.
  *  - A string needs both its ends. A marker on a map and a card for a bubble need that bubble.
- *  - The owner's private notes, colour names, bookmarks and settings go to nobody else.
+ *  - The owner's private notes, the words to read out, fights, items to find, colour names, bookmarks and settings go to nobody else.
+ *  - A campaign, and all that's in it, is only for the players in it. The first campaign ('') has everyone, unless the DM chose.
  * items: every item, deleted ones too ({gone}), because they say what was inside what.
  */
-export function viewFor(items, who) {
-  const by = new Map(), bubble = new Map(), out = [], moved = [];
+export function viewFor(items, who, { lite = false } = {}) {
+  const by = new Map(), bubble = new Map(), camps = new Map(), out = [], moved = [];
   for (const it of items) by.set(it.id, it);
-  for (const it of by.values()) if (!it.gone && it.kind === 'b' && sees(it, who)) bubble.set(it.id, it);
-  const home = up => { const seen = new Set(); while (up && up !== '~' && !bubble.has(up)) { if (seen.has(up)) return ''; seen.add(up); up = by.get(up)?.up || ''; } return up === '~' ? '' : up; };
+  // the campaigns this person is in
+  let first = true; if (who !== 0) for (const it of by.values()) if (it.kind === 'k' && it.owner === 0 && !it.gone) { const w = tidy('k', it.d).who; first = !w || w.includes(who); }
+  for (const it of by.values()) if (it.kind === 'g' && it.owner === 0 && !it.gone && (who === 0 || people(it.d.who)?.includes(who))) camps.set(it.id, it);
+  const front = up => (up === '' ? first : camps.has(up)), roots = new Map();
+  /** The campaign something is in, whoever can see it. */
+  const rootOf = up => { const path = []; let at = up; while (at && at !== '~' && !roots.has(at)) { const b = by.get(at); if (!b || b.kind === 'g' || path.includes(at)) break; path.push(at); at = b.up; } const g = by.get(at), r = roots.get(at) ?? (at === '~' ? '~' : g?.kind === 'g' && !g.gone ? at : ''); for (const p of path) roots.set(p, r); return r; };
+  const inIt = it => it.owner === who || it.up === '~' || front(rootOf(it.up)), lost = first ? '' : [...camps.keys()][0] || '';      // your own things are never lost: they come along to a campaign you're in
+  for (const it of by.values()) if (!it.gone && it.kind === 'b' && sees(it, who) && inIt(it)) bubble.set(it.id, it);
+  const home = up => { const seen = new Set(); while (up && up !== '~' && !bubble.has(up) && !camps.has(up)) { if (seen.has(up)) return lost; seen.add(up); up = by.get(up)?.up || ''; } return !up || up === '~' ? lost : up; };
   // a loop of bubbles inside each other: one of them comes out
-  const loops = id => { const seen = new Set([id]); let at = home(bubble.get(id).up); while (at && !seen.has(at)) { seen.add(at); at = home(bubble.get(at).up); } return at === id; };
-  const loose = new Set(); for (const id of bubble.keys()) if (loops(id)) { const ring = []; let at = id; do { ring.push(at); at = home(bubble.get(at).up); } while (at !== id); loose.add(ring.sort()[0]); }
+  const done = new Set(), loops = id => { const seen = new Set([id]); let at = home(bubble.get(id).up); while (bubble.has(at) && !seen.has(at) && !done.has(at)) { seen.add(at); at = home(bubble.get(at).up); } if (at !== id && !seen.has(at)) for (const x of seen) done.add(x); return at === id; };
+  const loose = new Set(); for (const id of bubble.keys()) if (!done.has(id) && loops(id)) { const ring = []; let at = id; do { ring.push(at); at = home(bubble.get(at).up); } while (at !== id); loose.add(ring.sort()[0]); }
   const give = (it, up, d) => { const mine = it.owner === who; out.push({ id: it.id, owner: it.owner, kind: it.kind, up, ...(mine || who === 0 ? { see: it.see } : {}), rev: it.rev, changed: it.changed, d }); return out[out.length - 1]; };
-  const shown = new Set(bubble.keys());
+  const shown = new Set(bubble.keys()), whole = (it, up) => lite && it.owner === who && up === it.up;      // lite: your own things that need no change are named, and the Worker sends them as they were saved
   for (const it of bubble.values()) {
-    const up = loose.has(it.id) ? '' : home(it.up), d = tidy('b', it.d); if (it.owner !== who) delete d.secret;
+    const up = loose.has(it.id) ? lost : home(it.up), d = whole(it, up) ? null : tidy('b', it.d); if (it.owner !== who) for (const k of PRIVATE) delete d[k];
     const got = give(it, up, d); if (up !== it.up) moved.push(got);
   }
-  const kids = {}; for (const b of out) if (!moved.includes(b)) (kids[b.up] ||= []).push(b.d);
-  for (const b of moved) { Object.assign(b.d, spot(kids[b.up] || [], !!b.up)); (kids[b.up] ||= []).push(b.d); }
+  const kids = {}, went = new Set(moved); if (moved.length) for (const b of out) if (!went.has(b)) (kids[b.up] ||= []).push(b.d || by.get(b.id).d);
+  for (const b of moved) { Object.assign(b.d, spot(kids[b.up] || [], bubble.has(b.up))); (kids[b.up] ||= []).push(b.d); }
   for (const it of by.values()) {
     if (it.gone || it.kind !== 'p' || !sees(it, who)) continue;
-    const mine = it.owner === who, d = tidy('p', it.d), ok = !it.up || it.up === '~' || bubble.has(it.up);
-    if (!ok && !mine) continue;
+    const mine = it.owner === who, ok = it.up === '~' || bubble.has(it.up) || front(it.up);
+    if (!ok && !mine) continue; const up = ok ? it.up : home(it.up); if (whole(it, up)) { give(it, up, null); shown.add(it.id); continue; }
+    const d = tidy('p', it.d);
     if (d.t === 'bubble' && !bubble.has(d.to) && !mine) continue;
     if (d.marks) d.marks = d.marks.filter(m => mine || (!m.hid && (!m.to || bubble.has(m.to)))).map(m => (mine ? m : { x: m.x, y: m.y, to: m.to, label: m.label }));
-    give(it, ok ? it.up : home(it.up), d); shown.add(it.id);
+    if (!mine) { delete d.dm; if (d.plan) d.plan = openPlan(d.plan, bubble); }
+    give(it, up, d); shown.add(it.id);
   }
   for (const it of by.values()) {
     if (it.gone) continue;
-    if (it.kind === 's' && sees(it, who)) { const d = tidy('s', it.d); if (shown.has(d.a) && shown.has(d.b) && d.a !== d.b) give(it, it.up, d); }
-    if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', tidy(it.kind, it.d)); }
-    if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && d.title) give(it, '', { title: d.title, names: {} }); }
+    if (it.kind === 's' && sees(it, who)) { if (shown.has(it.d.a) && shown.has(it.d.b) && it.d.a !== it.d.b) give(it, it.up, whole(it, it.up) ? null : tidy('s', it.d)); }
+    if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', whole(it, '') ? null : tidy(it.kind, it.d)); }
+    if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? {} : { who: [] }) }); }
+    if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who] }); }
   }
   return out;
+}
+/** A drawn map as players see it: no names of rooms, except those they have the bubble of, and nothing secret. */
+function openPlan(p, bubble) {
+  const secret = new Set(), reached = new Set(); for (const x of p.paths) for (const e of [x.a, x.b]) (x.kind === 'secret' ? secret : reached).add(e);
+  const areas = p.areas.filter(a => !secret.has(a.n) || reached.has(a.n) || bubble.has(a.to)).map(a => ({ ...a, name: bubble.has(a.to) ? a.name : '', to: bubble.has(a.to) ? a.to : '' })), has = new Set(areas.map(a => a.n)), inside = (t, a) => t.x < a.x + a.w && t.x + t.w > a.x && t.y < a.y + a.h && t.y + t.h > a.y, hidden = p.areas.filter(a => !has.has(a.n));
+  return { ...p, areas, paths: p.paths.filter(x => x.kind !== 'secret' && has.has(x.a) && has.has(x.b)).map(x => (x.kind === 'locked' ? { ...x, kind: 'door' } : x)), things: p.things.filter(t => t.kind !== 'trap' && !hidden.some(a => inside(t, a))) };
 }
 
 /** Two devices changed the same item. Each keeps what it changed; if both rewrote the same text, both texts are kept. */
@@ -107,7 +145,7 @@ export function merge(base, mine, there) {
   for (const k of Object.keys(mine.d)) {
     if (same(mine.d[k], base?.d?.[k]) || same(mine.d[k], there.d[k])) continue;
     const both = !same(there.d[k], base?.d?.[k]);
-    d[k] = both && (k === 'text' || k === 'secret' || k === 'note') && there.d[k] && mine.d[k] ? `${there.d[k]}\n\n(Also written on another device:)\n${mine.d[k]}` : mine.d[k];
+    d[k] = both && (['text', 'secret', 'note', 'read'].includes(k)) && there.d[k] && mine.d[k] ? `${there.d[k]}\n\n(Also written on another device:)\n${mine.d[k]}` : mine.d[k];
   }
   return { up: same(mine.up, base?.up) ? there.up : mine.up, see: same(mine.see, base?.see) ? there.see : mine.see, d };
 }

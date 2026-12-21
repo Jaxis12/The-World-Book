@@ -155,6 +155,13 @@ code and every mini follows.
     nothing gives the hidden one away. The server does the filtering, so a player's browser never receives what's hidden. "See it as"
     shows the DM a player's view.
   - Pictures are shrunk in the browser and kept in the same free database.
+  - **Fights** (the owner, 2026-12-20): a bubble can hold fights. The DM searches the monsters and says how many; the page adds up Hit Points,
+    XP and the time a round takes (2 minutes a monster, 4 a player). Read-aloud words and items sit next to them. Players never receive any of it.
+  - **Campaigns**: each has its own bubble map, boards, journal and players (only people with a code). Only players in more than one get to
+    choose. A character plays in one campaign, and notes can be listed by campaign. What was there before is the first campaign.
+  - **Ready-made campaigns** are for the DM alone. The server gives them to nobody else and players don't hear about them. They're in our own
+    words, with our own maps and read-aloud text, because the books' can't be copied; each lists what to check in the DM's own copy.
+    None of it is in this repo.
 - **My book** (`#/mine`): each person's bookmarks (spells, creatures, NPCs and story bubbles, with folders and notes) and private notes.
 - **Settings follow the code**: character builder hints, themes and the other settings are saved under the person's code. Signing out clears
   that person's things from the browser. Someone else's settings on a shared computer are never carried over.

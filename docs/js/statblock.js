@@ -47,24 +47,25 @@ export function statBlock(c) {
   const line = (label, value) => value ? `<div class="sb-line"><strong>${label}</strong> ${value}</div>` : '';
   const sizeType = `${esc(c.size)}${c.sizeAlt ? ' or ' + esc(c.sizeAlt) : ''} ${esc(c.type)}${c.subtype ? ` (${esc(c.subtype)})` : ''}, ${esc(c.alignment)}`;
   const speed = Object.entries(c.speed || {}).map(([k, v]) => k === 'walk' ? v : `${k} ${v}`).join(', ');
-  const abil = c.abilities.map((s, i) => {
+  const abil = !c.abilities ? '' : c.abilities.map((s, i) => {
     const a = ABIL[i], m = mod(s), sv = c.saves && a in c.saves ? c.saves[a] : m;
     return `<div class="ab"><div class="ab-n">${a}</div><div class="ab-s">${s}</div><div class="ab-m" title="modifier">${sign(m)}</div><div class="ab-v" title="saving throw">${sign(sv)}</div></div>`;
   }).join('');
   const skills = Object.entries(c.skills || {}).map(([k, v]) => `${esc(k)} ${sign(v)}`).join(', ');
   const immune = [c.immune?.join(', '), c.condImmune?.join(', ')].filter(Boolean).join('; ');
-  const senses = [...(c.senses || []), `Passive Perception ${c.passive}`].map(esc).join(', ');
+  const senses = [...(c.senses || []), c.passive ? `Passive Perception ${c.passive}` : ''].filter(Boolean).map(esc).join(', '), unknown = '<i>not known</i>';
   const legendIntro = c.legendary?.length ? `Immediately after another creature's turn, the ${c.name.toLowerCase()} can spend a Legendary Action Use to take one of these actions (the SRD gives its number of uses). Uses come back at the start of its turn.` : '';
   return `<article class="statblock">
   <h1 class="sb-name">${esc(c.name)}</h1>
   <div class="sb-type">${sizeType}</div>
+  ${c.how ? `<p class="sb-intro">${esc(c.how)}</p>` : ''}
   <hr class="sb-rule">
-  ${line('AC', esc((c.ac || []).join(', ')))}
-  ${line('HP', `${c.hp}${c.hpRoll ? ` (${esc(c.hpRoll)})` : ''}`)}
+  ${line('AC', esc((c.ac || []).join(', ')) || unknown)}
+  ${line('HP', !c.hp ? unknown : `${c.hp}${c.hpRoll ? ` (${esc(c.hpRoll)})` : ''}`)}
   ${line('Speed', esc(speed))}
   <hr class="sb-rule">
-  <div class="abilities"><div class="ab ab-head"><div></div><div></div><div>MOD</div><div>SAVE</div></div>${abil}</div>
-  <hr class="sb-rule">
+  ${abil ? `<div class="abilities"><div class="ab ab-head"><div></div><div></div><div>MOD</div><div>SAVE</div></div>${abil}</div>
+  <hr class="sb-rule">` : ''}
   ${line('Skills', skills)}
   ${line('Vulnerabilities', esc(c.vulnerable?.join(', ')))}
   ${line('Resistances', esc(c.resist?.join(', ')))}
@@ -78,6 +79,6 @@ export function statBlock(c) {
   ${section('Bonus Actions', c.bonus)}
   ${section('Reactions', c.reactions)}
   ${section('Legendary Actions', c.legendary, legendIntro)}
-  <div class="sb-src">Source: SRD ${esc(c.srd)} (CC-BY-4.0)</div>
+  <div class="sb-src">${c.own ? `Only you see this one. ${esc(c.from)}${c.sure ? '' : '. Some numbers aren’t confirmed: check them in your own copy'}` : `Source: SRD ${esc(c.srd)} (CC-BY-4.0)`}</div>
 </article>`;
 }
