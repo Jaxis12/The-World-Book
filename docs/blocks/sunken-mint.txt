@@ -1,0 +1,96 @@
+# The Sunken Mint (dungeon)
+Tags: dungeon, undead, treasure, levels 5 to 7
+Colour: yellow
+
+Players: New coins have turned up in the villages by the bog. Shiny gold, with the head of a king who's been dead for two hundred years. Everybody who's spent one has started sleepwalking, and they're all walking the same way.
+
+Read aloud:
+Only the chimney's still sticking out of the bog, black, with reeds round it. It's smoking. When you put your ear to the bricks you can hear it: a thump. A pause. A thump. As if something down there had a heart of iron. Beside you the miller's going by in his nightshirt, up to his knees in black water, with his eyes shut, holding a gold coin out in front of him like a candle.
+
+DM:
+**Idea:** a dungeon full of money that you'd better not take with you. The treasure *is* the trap.
+**Fits:** any bog, lake or quicksand. **Again:** the coins are out in the world. Whenever the party gets change from now on, look at the king's head, and say nothing.
+**Goal:** free the sleepwalkers (19 so far); stop the press.
+**The curse:** whoever *spends* one of the coins is on the books. At night they walk to the mint, and work. After seven nights they stay. Giving it back into the melting pot deletes the entry. Finding, carrying and counting them does no harm. Tell the players that only when they've worked it out.
+**Truth:** the king had bad gold minted, with lead in it. The mint master, [[Mint Master Osric Vane]], swore on his soul that every coin was good. That night the ground took him at his word. He's been making them properly ever since. He's got as far as 40,000. There were a million.
+**Two ways out:** help him finish (it's the *oath* that needs to be fulfilled, not the number: melt the bad ones, and say in the king's name that the debt's paid. A king's seal, a descendant, or DC 17 Deception). Or smash the press.
+**Clues:** old coins from the chimney are grey inside, new ones are pure; every ledger ends with the same sentence, *I swear that it's good*; the sleepwalkers murmur numbers.
+**If ignored:** seven nights. Then nineteen families have lost somebody.
+
+Map: The Sunken Mint | 36 x 24 | 5 feet | dungeon
+- 1 The chimney shaft | 3,3 4x4 round
+- 2 The melting hall | 2,9 9x7
+- 3 The counting room | 13,4 7x6
+- 4 The press hall | 13,12 11x8
+- 5 The strongroom | 26,3 7x7
+- 6 The master's office | 26,14 7x6
+- 1 > 2 stairs
+- 2 > 3 door
+- 2 > 4 door
+- 3 > 5 locked
+- 4 > 6 door
+- 5 > 6 secret
+- fire 4,11 3x3
+- table 14,6 4x1
+- pillar 15,14 1x1
+- pillar 21,14 1x1
+- statue 18,15 2x2
+- chest 28,5 1x1
+- chest 30,5 1x1
+Note: The way in's the chimney: 40 feet, hot, DC 13 Athletics. Everything's at a slight slope, to the east. Coins roll. The strongroom's lock is DC 16.
+
+Ties:
+- keeps his oath > Mint Master Osric Vane
+
+## The melting hall (room)
+Players: A crucible as big as a pond, red, bubbling. Grey figures tip buckets into it, in rhythm.
+
+DM:
+**Here you get off the books:** drop the coin in, and say your name. For the sleepwalkers someone else may do it. **Danger:** the edge. 6d10 Fire damage, and DC 13 Dexterity saves near it when there's fighting.
+
+Fight: The crucible's got an opinion
+- 1 x Salamander (HP 75)
+- 2 x Magma Mephit
+Note: Level 5 or 6. He was the melter. He lets anyone by who feeds the fire: a real gold coin of their own. Water from the bog (there's a tap) does 2d8 damage, and fills the room with steam. Easier: only the salamander.
+
+## The counting room (room)
+Players: Eleven skeletons on high stools are counting. When you come in, eleven quills stop.
+
+DM:
+**They only want it to add up.** One coin's missing (someone's got it on them, haven't they?). If it's given back they go on counting, and never look up again. **What's useful:** the list of all the sleepwalkers, with their night numbers. The miller's on his sixth.
+
+Fight: It doesn't add up
+- 6 x Skeleton
+- 2 x Wight
+Note: Level 5. If the coin isn't given back, or somebody blots the ledger. The clerks throw inkwells (Blinded until the end of your next turn, DC 12). Harder, level 7: 4 wights.
+
+## The press hall (room)
+Players: The press goes up and down, as high as a house. Thump. Under it, one after the other, people in nightshirts put down blank gold.
+
+DM:
+**Hazard:** the press comes down at the end of every round, in the middle, on 10 feet: DC 14 Dexterity save or 6d10 damage, and you're flat. It works on enemies, too.
+**The sleepers** can't be woken. They can be carried, though. Each of them's got a number on their forehead.
+
+Fight: The machine defends its rhythm
+- 1 x Clay Golem (HP 100)
+Note: Level 6 or 7. The golem feeds the press. It isn't allowed to leave its place for longer than a round, or the rhythm breaks: then all the sleepers wake up at once, in the middle of it all, and scream. For level 5 use a Flesh Golem with 70 Hit Points. Push it under the press, once, and it's over.
+
+## The strongroom (room)
+Players: Gold. Heaps, drifts, whole dunes of it, up to your waist. It's completely silent in here.
+
+DM:
+**How much:** 40,000 gp. **What you can take:** as much as you like. What you can *spend:* nothing. Ask them how much they take, write it down, and say nothing more.
+**Really valuable:** the bad old coins in the corner. A collector pays 600 gp for the chest.
+
+Items:
+- The King's seal | in the chest at the back | Lead, gilded. With this in your hand you can say anything in his name.
+- Ring of Warmth | on a finger in the gold | Its owner stayed too long.
+
+## Mint Master Osric Vane (person)
+Players: A gaunt man in an apron with a magnifying glass in his eye. He's testing a coin, bites it, nods, and takes the next.
+
+DM:
+**Wants:** to be able to say that it's good, and for it to be true. **Fears:** the scales. **How to play:** never looks up. "Good. Good. Good. *Good*. What do you want? Good."
+**Knows:** that it was wrong. He was afraid of the king. Everybody was. He's never said so. If he says so, he looks up.
+**Stats:** Wraith, but only if the press is broken by force. (Level 6. He fights with a hammer, and says a number with each blow.)
+**When it's over:** the thumping stops. All over the bog people wake up. Before he goes he presses one more, by hand, and gives it to them. That one's good. You can spend it.
