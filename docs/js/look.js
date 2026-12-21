@@ -27,7 +27,7 @@ export function entries(R, O, creatures, all = true) {
   for (const [n, d] of Object.entries(R.data.mastery)) add('rule', n, 'Weapon mastery', d, () => md(d));
   for (const p of O.properties) add('rule', p.n, 'Weapon property', p.d, () => md(p.d));
   for (const x of all ? R.notes : []) add(PACK_KIND[x.kind] || 'rule', x.name, [RULES[x.kind], x.cls ? R.cls.get(x.cls)?.name || x.cls : '', x.tag].filter(Boolean).join(' · '), `${x.d} ${x.cls || ''}`, () => `${md(plainSums(x.d))}${src(x)}`, { alt: x.alt });
-  for (const f of R.feats.filter(ok)) add('feat', f.name, `${FEAT_TYPES[f.type]} feat`, `${f.d} ${(f.stages || f.tree || []).map(x => `${x.n || ''} ${x.d}`).join(' ')} ${[...(f.first || []), ...(f.clsNeed?.list || [])].map(c => R.cls.get(c)?.name || c).join(' ')} ${f.by || ''}`, () => featText(R, f), { alt: (f.tree || []).map(x => x.n) });
+  for (const f of R.feats.filter(ok)) add('feat', f.name, `${FEAT_TYPES[f.type]} feat`, `${f.d} ${(f.stages || f.tree || []).map(x => `${x.n || ''} ${x.d}`).join(' ')} ${[...(f.first || []), ...(f.clsNeed?.list || [])].map(c => R.cls.get(c)?.name || c).join(' ')} ${f.by || ''}`, () => featText(R, f), { alt: (f.tree || []).map(x => x.n), o: f });
   const seen = new Set(), feature = (n, l, d, who, x) => { const id = `${n}|${who}`; if (d && !seen.has(id)) { seen.add(id); add('feature', n, `${who} ${l}`, `${d} ${who}`, () => `${md(plainSums(d))}${src(x)}`); } };
   const options = (x, who) => { for (const b of x.mech || []) for (const p of b.pick || []) for (const o of p.opts) if (o.d && !seen.has(`${o.n}|${p.label}`)) { seen.add(`${o.n}|${p.label}`); add('option', o.n, `${p.label} · ${who}`, `${o.d} ${who}`, () => `${o.l > 1 ? `<p class="hint">From level ${o.l}</p>` : ''}${md(plainSums(o.d))}${src(x)}`); } };
   for (const c of R.classes.filter(ok)) {
@@ -46,10 +46,10 @@ export function entries(R, O, creatures, all = true) {
   for (const x of R.backgrounds.filter(ok)) add('background', x.name, x.skills.join(', '), x.blurb || '', () => `${md(x.blurb || '')}<p><b>Skills:</b> ${esc(x.skills.join(', '))}${x.tools ? `. <b>Tools:</b> ${esc(x.tools)}` : ''}${x.feat ? `. <b>Feat:</b> ${esc(R.feat.get(x.feat)?.name || '')}` : ''}</p>${x.feature ? `<h4>${esc(x.feature.n)}</h4>${md(x.feature.d)}` : ''}${src(x)}`);
   for (const g of R.gear.filter(ok)) {
     const w = g.w, a = g.a, d = [w ? `**${w.dmg}${w.vers ? ` (${w.vers} in two hands)` : ''} ${w.type}**, ${w.cat} ${w.ranged ? 'ranged' : 'melee'} weapon${w.range ? `, range ${w.range}` : ''}\n${w.props.length ? `**Properties:** ${w.props.join(', ')}\n` : ''}${w.mastery ? `**Mastery:** ${w.mastery}. ${R.data.mastery[w.mastery] || ''}` : ''}` : '', a ? `**${a.kind === 'shield' ? `+${a.base} AC` : `AC ${a.base}${a.kind === 'light' ? ' + Dexterity' : a.dex ? ` + Dexterity (up to ${a.dex})` : ''}`}**, ${a.kind}${a.kind === 'shield' ? '' : ' armour'}${a.str ? `, needs Strength ${a.str}` : ''}` : '', g.has ? `**Holds:** ${g.has.map(([n, q]) => (q > 1 ? `${q} ${n}` : n)).join(', ')}` : '', g.d || O.shop[g.n] || ''].filter(Boolean).join('\n');
-    add('gear', g.n, `${g.gp} GP${w ? ' · weapon' : a ? ' · armour' : g.tool ? ' · tool' : ''}`, d, () => `<p><b>Costs</b> ${g.gp} GP</p>${md(d)}${src(g)}`);
+    add('gear', g.n, `${g.gp} GP${w ? ' · weapon' : a ? ' · armour' : g.tool ? ' · tool' : ''}`, d, () => `<p><b>Costs</b> ${g.gp} GP</p>${md(d)}${src(g)}`, { o: g });
   }
-  for (const p of O.poisons) add('gear', p.n, `${p.gp} GP · poison`, p.d, () => `<p><b>Costs</b> ${p.gp} GP · ${esc(p.t)}</p>${md(p.d)}`);
-  const item = (n, r, at, k, d, x) => add('item', n, [r, k].filter(Boolean).join(' · '), d, () => `<p class="hint">${esc([k, r, at ? `needs attunement${typeof at === 'string' ? ` ${at}` : ''}` : ''].filter(Boolean).join(', '))}</p>${md(d)}${src(x)}`);
+  for (const p of O.poisons) add('gear', p.n, `${p.gp} GP · poison`, p.d, () => `<p><b>Costs</b> ${p.gp} GP · ${esc(p.t)}</p>${md(p.d)}`, { o: { ...p, poison: true } });
+  const item = (n, r, at, k, d, x) => add('item', n, [r, k].filter(Boolean).join(' · '), d, () => `<p class="hint">${esc([k, r, at ? `needs attunement${typeof at === 'string' ? ` ${at}` : ''}` : ''].filter(Boolean).join(', '))}</p>${md(d)}${src(x)}`, { o: { n, rarity: r, attune: at, kind: k, d, magic: true, book: x.book || '' } });
   for (const x of O.items) item(x.n, x.r, x.at, x.k, x.d, {}); const have = new Set(O.items.map(x => plain(x.n)));
   for (const x of all ? R.items : []) if (!have.has(plain(x.name))) item(x.name, x.rarity ? x.rarity[0].toUpperCase() + x.rarity.slice(1) : '', x.attune, x.kind || '', x.d, x);
   for (const e of out) { e.p = plain(e.n); e.a = (e.alt || []).map(plain).join(' | '); e.w = plain(`${e.s} ${e.t}`); }
@@ -90,37 +90,31 @@ export function linkTerms(el, R, O, self = '') {
 /** For a page that already shows rules text, like a character sheet. Does nothing if the data can't be loaded. */
 export const linkTermsIn = (els, R) => openRules().then(O => els.forEach(el => linkTerms(el, R, O)), () => {});
 
-/** The pages: everything, or only some kinds of it. The narrow ones list all they have from the start. */
-const PAGES = {
-  look: { title: 'Look up', hint: 'Grappled, long rest, owlbear…' },
-  feats: { title: 'Feats', only: ['feat'], hint: 'Alert, two-weapon, tough…', lede: 'What each feat gives, and what you need to take it.' },
-  items: { title: 'Items', only: ['gear', 'item'], hint: 'Longsword, rope, healing…', lede: 'Weapons, armour, gear and magic items.' },
-};
 let cache = null;
-export async function lookRoute(params, { view, setTitle, DB }, page = 'look') {
-  const at = location.hash, P = PAGES[page], only = P.only; setTitle(P.title);
+/** Every entry for the person looking, worked out once. */
+export const allEntries = (R, O, DB) => { const all = signedIn(); if (cache?.R !== R || cache.all !== all) cache = { R, all, list: entries(R, O, DB.list, all) }; return cache.list; };
+export async function lookRoute(params, { view, setTitle, DB }) {
+  const at = location.hash; setTitle('Look up');
   let R, O; const wait = () => { view.innerHTML = '<p class="loading">Opening the index…</p>'; }; if (!open_) wait();
   try { [R, O] = await Promise.all([bookRules(wait), openRules()]); } catch (e) { view.innerHTML = `<p class="error">Could not load the rules: ${esc(e.message)}</p>`; return; }
   if (location.hash !== at) return;
-  const all = signedIn(); if (cache?.R !== R || cache.all !== all) cache = { R, all, list: entries(R, O, DB.list, all) };
-  const list = only ? cache.list.filter(e => only.includes(e.k)) : cache.list, kinds = Object.keys(KIND).filter(k => list.some(e => e.k === k)), STEP = 60; let shown = STEP, found = [], kind = kinds.includes(params.get('kind')) ? params.get('kind') : '';
-  view.innerHTML = `<section class="page look"><h1>${P.title}</h1><p class="lede small">${P.lede || `Anything in the book: a monster, a condition, a rule, ${all ? 'a spell, a feat, a class feature, ' : ''}a piece of gear.`}</p>
-    <form class="search big" autocomplete="off"><input type="search" name="q" placeholder="${P.hint}" aria-label="${P.title}" autofocus></form>
+  const all = signedIn(), list = allEntries(R, O, DB), kinds = Object.keys(KIND).filter(k => list.some(e => e.k === k)), STEP = 60; let shown = STEP, found = [], kind = kinds.includes(params.get('kind')) ? params.get('kind') : '';
+  view.innerHTML = `<section class="page look"><h1>Look up</h1><p class="lede small">Anything in the book: a monster, a condition, a rule, ${all ? 'a spell, a feat, a class feature, ' : ''}a piece of gear.</p>
+    <form class="search big" autocomplete="off"><input type="search" name="q" placeholder="Grappled, long rest, owlbear…" aria-label="Look up" autofocus></form>
     <div class="chips kinds" role="group" aria-label="What to look in"></div><p class="count" role="status"></p><div class="results"></div>
     ${all ? '' : '<p class="note">This is the open part of the rules. Players at our table find more after <a href="#/players">signing in</a>.</p>'}</section>`;
   const root = view.firstElementChild, $ = s => root.querySelector(s), q = $('input'); q.value = params.get('q') || '';
   const more = () => { const rows = found.slice(shown - STEP, shown), i0 = shown - STEP; $('.results').insertAdjacentHTML('beforeend', rows.map((e, i) => `<details class="srow" data-i="${i0 + i}"><summary><span class="cname">${esc(e.n)}</span> <span class="slv">${esc(KIND[e.k].replace(/ies$/, 'y').replace(/(ss)es$/, '$1').replace(/([^s])s$/, '$1'))}</span><span class="cmeta">${esc(e.s)}${e.t && q.value ? snippet(e) : ''}</span></summary></details>`).join('')); $('.more-found')?.remove(); if (found.length > shown) $('.results').insertAdjacentHTML('beforeend', `<button class="btn more-found">Show more</button>`); };
   // For something found by its text, the words around the match.
   const snippet = e => { const w = plain(q.value).split(' ')[0]; if (!w || e.p.includes(w)) return ''; const t = flat(plainSums(e.t)), i = t.toLowerCase().indexOf(w); if (i < 0) return ''; const a = i > 50 ? t.indexOf(' ', i - 50) + 1 : 0, z = t.indexOf(' ', i + 80); return `<br>${a ? '…' : ''}${esc(t.slice(a, z < 0 ? undefined : z))}${z < 0 ? '' : '…'}`; };
-  const byName = only ? list.slice().sort((a, b) => a.n.localeCompare(b.n)) : [];
   const render = () => {
     const hits = search(list, q.value), some = q.value.trim(); if (some && kind && !hits.some(e => e.k === kind)) kind = '';
-    found = some ? (kind ? hits.filter(e => e.k === kind) : hits) : kind || !only ? search(list, '', kind) : byName; shown = STEP;
+    found = some ? (kind ? hits.filter(e => e.k === kind) : hits) : search(list, '', kind); shown = STEP;
     const count = k => (some ? hits : list).filter(e => e.k === k).length, qs = new URLSearchParams(); if (some) qs.set('q', q.value.trim()); if (kind) qs.set('kind', kind);
-    history.replaceState(null, '', `#/${page}${qs.toString() ? `?${qs}` : ''}`);
-    $('.kinds').innerHTML = kinds.length < 2 ? '' : kinds.map(k => [k, count(k)]).filter(([, n]) => n).map(([k, n]) => `<button class="chip${k === kind ? ' on' : ''}" data-kind="${k}" aria-pressed="${k === kind}">${KIND[k]} <small>${n}</small></button>`).join('');
-    $('.count').textContent = some || kind || only ? (found.length ? `${found.length} found` : 'Nothing matches that. Try one word, or part of one.') : 'Type something, or pick a kind to see all of it.';
-    $('.results').innerHTML = ''; if (some || kind || only) more();
+    history.replaceState(null, '', `#/look${qs.toString() ? `?${qs}` : ''}`);
+    $('.kinds').innerHTML = kinds.map(k => [k, count(k)]).filter(([, n]) => n).map(([k, n]) => `<button class="chip${k === kind ? ' on' : ''}" data-kind="${k}" aria-pressed="${k === kind}">${KIND[k]} <small>${n}</small></button>`).join('');
+    $('.count').textContent = some || kind ? (found.length ? `${found.length} found` : 'Nothing matches that. Try one word, or part of one.') : 'Type something, or pick a kind to see all of it.';
+    $('.results').innerHTML = ''; if (some || kind) more();
     if (found.length && (found.length === 1 || (some && found[0].p === plain(q.value) && found[1]?.p !== found[0].p))) $('.srow').open = true;
   };
   root.addEventListener('toggle', e => {

@@ -11,6 +11,8 @@ Where the project stands and what happens next. Personal, non-commercial use.
   scrapbook the DM shares with players; My book holds each person's bookmarks and notes.
 - **A compendium** (2026-12-20): Look up searches everything in the book at once; characters can mix classes; feats can have limits,
   levels and trees; packs can add classes, gear, magic items, rules and companions.
+- **Main menu, Feats and Items** (2026-12-20): a tile for every section with Players in the middle; Feats and Items have their own
+  pages with filters, sorting and search like Spells, and can show only what one of your characters can take or use; themes sit in Settings.
 - **Print rules:** 32 px = 1 inch; layers black 0 to 2 mm, then dark, mid and light at 1 mm each (darkest
   lowest, 3 filament swaps, no overhangs); black can be a 4th colour inside the art; the two halves glue
   back to back, 10 mm thick.

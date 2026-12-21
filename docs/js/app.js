@@ -8,6 +8,7 @@ import { storyRoute } from './story.js';
 import { spellsRoute } from './spells.js';
 import { mineRoute } from './mine.js';
 import { lookRoute } from './look.js';
+import { browseRoute } from './browse.js';
 import { ribbon, marked } from './marks.js';
 import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
@@ -71,7 +72,8 @@ async function route() {
   if (a === 'library') return libraryRoute(parts.slice(1), params, { view, setTitle });
   if (a === 'story') return storyRoute({ view, setTitle, DB, thumb });
   if (a === 'mine') return mineRoute(parts.slice(1), { view, setTitle, DB, thumb });
-  if (['look', 'feats', 'items'].includes(a)) return lookRoute(params, { view, setTitle, DB }, a);
+  if (a === 'look') return lookRoute(params, { view, setTitle, DB });
+  if (a === 'feats' || a === 'items') return browseRoute(a, params, { view, setTitle, DB });
   if (a === 'credits') return creditsView();
   notFound();
 }
@@ -96,7 +98,7 @@ function crNum(c) { return c.cr ?? 0; }
 function home() {
   setTitle('');
   const monsters = DB.list.filter(c => !c.npc), npcs = DB.list.filter(c => c.npc);
-  const me = signedIn(), tile = (to, name, line, wide) => `<a class="tile${wide ? ' wide' : ''}" href="${to}"><strong>${name}</strong><span>${line}</span></a>`;
+  const me = signedIn(), tile = (to, name, line, wide) => `<a class="tile${wide ? ` ${wide === true ? 'wide' : wide}` : ''}" href="${to}"><strong>${name}</strong><span>${line}</span></a>`;
   const withArt = DB.list.filter(c => DB.art[c.slug]).length;
   view.innerHTML = `<section class="page cover">
     <h1 class="cover-title">The World Book</h1>
@@ -105,9 +107,9 @@ function home() {
     <div class="tiles front">
       ${tile('#/monsters', 'Monsters', `${monsters.length} creatures`)}
       ${tile('#/npcs', 'NPCs', `${npcs.length} people`)}
-      ${tile('#/players', 'Players', me ? 'every character, their sheets, and making new ones' : 'make a character, or sign in with your code', true)}
       ${tile('#/spells', 'Spells', 'by level, class and school')}
       ${tile('#/feats', 'Feats', 'what they give and need')}
+      ${tile('#/players', 'Players', me ? 'every character, their sheets, and making new ones' : 'make a character, or sign in with your code', 'wide mid')}
       ${tile('#/items', 'Items', 'gear, weapons and magic items')}
       ${tile('#/mine/notes', 'Notes', me ? 'your own pages' : 'sign in to keep some')}
       ${me ? tile('#/story', 'Story', 'the map, boards and journal') + tile('#/mine', 'Bookmarks', 'what you saved for later') : ''}

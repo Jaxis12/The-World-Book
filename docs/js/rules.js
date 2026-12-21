@@ -231,6 +231,18 @@ export class Rules {
       const before = (f.feats || []).filter(n => !st.feats.some(x => x.base === n || x.name === n)); if (before.length) return `Needs the feat ${before.join(' and ')}`;
       return '';
     };
+    const needsMore = f => (f.needs && !f.needs.some(a => scores[a] >= 13) ? `Needs ${f.needs.map(a => ABIL_NAME[a]).join(' or ')} 13` : f.needsCast && !tracks.some(x => x.cls?.casting || x.sub?.third) ? 'Needs spells' : f.needsArmor && !st.armor.has(f.needsArmor) ? `Needs training with ${f.needsArmor === 'shield' ? 'shields' : `${f.needsArmor} armour`}` : '');
+    /** For looking through the feats: {} if this character could take it now, { later } if only levels are missing, { no } if something else is in the way. */
+    const featCan = f => {
+      if (!ch.cls) return { no: 'This character has no class yet' }; const had = st.feats.find(x => x.slug === f.slug), mine = tracks.map(t => t.cls?.slug), names = l => l.map(c => R.cls.get(c)?.name || cap(c)).join(' or ');
+      if (f.type === 'fighting-style') return styles.includes(f.name) ? { no: 'You already have it' } : f.lists?.length || mine.some(c => ['fighter', 'paladin', 'ranger'].includes(c)) ? {} : { no: 'Comes with a Fighting Style feature' };
+      if (had && !['ability-score-improvement', 'skilled', 'magic-initiate'].includes(f.slug) && !(f.stages && had.stage < f.stages.length)) return { no: 'You already have it' };
+      if (f.first && !f.first.includes(ch.cls)) return { no: `Only if your first class is ${names(f.first)}` };
+      if (f.clsNeed && !(f.clsNeed.all ? f.clsNeed.list.every(c => mine.includes(c)) : f.clsNeed.list.some(c => mine.includes(c)))) return { no: `Only for ${names(f.clsNeed.list)}` };
+      if (f.caster && !tracks.some(x => x.cls?.casting || x.sub?.third)) return { no: 'Only for classes that cast spells' };
+      const more = (f.slug === 'grappler' && Math.max(scores.STR, scores.DEX) < 13 && 'Needs Strength or Dexterity 13') || needsMore(f) || (f.feats || []).filter(n => !st.feats.some(x => x.base === n || x.name === n)).map(n => `Needs the feat ${n}`)[0]; if (more) return { no: more };
+      const least = Math.max(f.min || 0, f.type === 'epic-boon' ? 19 : SLOT_TYPES.includes(f.type) ? 4 : 0), soon = least > L ? `From level ${least}` : lacks(f); return soon ? { later: soon } : {};
+    };
     const originFeats = at => R.feats.filter(f => f.type === 'origin').map(f => ({ id: f.slug, name: f.name, feat: f, off: lacks(f, at) || (!['skilled', 'magic-initiate'].includes(f.slug) && st.feats.some(x => x.slug === f.slug) ? 'You already have it' : '') }));
     // Ability boosts: { of, by, top }. With one ability there's nothing to pick.
     const bump = (list, key, step, who) => (list || []).forEach((b, i) => {
@@ -360,7 +372,6 @@ export class Rules {
       }
       if (sub?.slug === 'hunter') add(K('prey'), 'skills', 'Hunter’s Prey', 1, [{ id: 'Colossus Slayer', name: 'Colossus Slayer', note: '+1d8 once a turn against a wounded target' }, { id: 'Horde Breaker', name: 'Horde Breaker', note: 'One more attack against a second creature nearby' }]);
       if (sub?.slug === 'hunter' && at(7)) add(K('tactics'), 'skills', 'Defensive Tactics', 1, [{ id: 'Escape the Horde', name: 'Escape the Horde', note: 'Opportunity Attacks against you have Disadvantage' }, { id: 'Multiattack Defense', name: 'Multiattack Defense', note: 'A creature that hits you has Disadvantage on its other attacks against you this turn' }]);
-      const needsMore = f => (f.needs && !f.needs.some(a => scores[a] >= 13) ? `Needs ${f.needs.map(a => ABIL_NAME[a]).join(' or ')} 13` : f.needsCast && !tracks.some(x => x.cls?.casting || x.sub?.third) ? 'Needs spells' : f.needsArmor && !st.armor.has(f.needsArmor) ? `Needs training with ${f.needsArmor === 'shield' ? 'shields' : `${f.needsArmor} armour`}` : '');
       for (const n of [...FEAT_LEVELS, ...(MORE_FEATS[c] || cls.moreFeats || [])].sort((a, b) => a - b).filter(at)) {
         const boon = n === 19, tag = n === 4 ? '' : `${n}`, who = many ? `${cls.name} level ${n}` : `Level ${n}`, lvl = n === 4 && !many ? '' : `${who}: `, key = K(`feat${n}`), slot = { t, n }, label = boon ? `${who} Epic Boon` : `${who} feat`, why = many ? `${cls.name} ${n}` : `Level ${n}`;      // level 4 keeps its old names, so saved characters still open
         if (st.tree) {
@@ -580,7 +591,7 @@ export class Rules {
       slots, pact: (!mix.length && pacts.length > 0) || (ch.cls === 'warlock' && !many), pactSlots, castings: tracks.filter(t => t.castAb).map(t => ({ n: t.cls.name, ab: t.castAb, ...spellNums(t.castAb) })), castAb, keyAb, casting: castAb ? { ab: castAb, ...spellNums(castAb) } : null, spellNums,
       spells: st.spells.sort((a, b) => (a.l ?? 9) - (b.l ?? 9) || a.n.localeCompare(b.n)), book: st.book || null,
       features: st.features.map(({ t, ...f }) => ({ ...f, d: fill(f.d, t) })), feats: [...st.feats.map(({ base, stage, ...f }) => ({ ...f, d: fill(f.d) })), ...styles.map(n => ({ name: n, d: fill(R.feats.find(f => f.name === n)?.d), why: 'Fighting Style' }))],
-      tools: [...st.tools.keys()], langs: [...st.langs.keys()], resist: [...new Set(st.resist)], weapons: [...st.weapons], armor: [...st.armor],
+      featCan, tools: [...st.tools.keys()], langs: [...st.langs.keys()], resist: [...new Set(st.resist)], weapons: [...st.weapons], armor: [...st.armor],
       items, itemTexts: texts, gp, mastered, order: orders.find(Boolean) || '', later: tracks.flatMap(t => [...(t.cls?.later || []), ...(t.sub?.later || [])]).sort((a, b) => a[0] - b[0]),
     };
   }

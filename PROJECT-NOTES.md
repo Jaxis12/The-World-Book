@@ -114,6 +114,9 @@ code and every mini follows.
 - **What needs signing in** (the owner, 2026-12-15): the monsters, NPCs, minis, themes and settings are open to everyone. Players,
   Spells, the library and Story need a player code or the master code. The sign-in is a door on the pages: the open rules data behind
   them is freely licensed and can still be fetched, but the owner's book content only leaves the database for a valid code.
+- **Feats and Items pages** (2026-12-20): the owner found one long list without sorting unusable. Every filter there comes from the text
+  itself (`itemfacts.js`), so packs added later are filed by themselves. Picking a character shows what it can take now, what it can
+  take at a later level, or everything with the reason it can't. The Players tile sits in the middle of the main menu on phone and desktop.
 - **Look up** (`#/look`, 2026-12-20): the owner wants the book to be a compendium, a fast tool for making characters, for playing and
   for knowing what something is. One search finds creatures, conditions, rules, gear, poisons, magic items, classes, features and feats.
   Everyone finds the open rules (SRD 5.2). Spells and whatever the DM shares need a code. Condition names in other text link to what they do.
