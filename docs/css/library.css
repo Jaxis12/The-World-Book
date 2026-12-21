@@ -89,6 +89,8 @@ body:has(.gl-inside) main { padding-top: 0; }
   @supports (animation-timeline: view()) {
     .gl-floor { view-timeline: --gl-fall block; }
     .gl-hatch, .gl-shaft { animation: gl-left linear both; animation-timeline: --gl-fall; animation-range: entry 25% cover 48%; } .gl-hatch.r { animation-name: gl-right; } .gl-shaft { animation-name: gl-light; }
+    /* on a phone the floor is small on a tall screen, so it waits until most of it is showing */
+    @media (max-width: 600px) { .gl-hatch, .gl-shaft { animation-range: entry 60% cover 46%; } }
     @keyframes gl-left { from { transform: rotate(0); } to { transform: rotate(96deg); } } @keyframes gl-right { from { transform: rotate(0); } to { transform: rotate(-96deg); } } @keyframes gl-light { from { opacity: 0; } 30% { opacity: .15; } to { opacity: 1; } }
   }
 }
