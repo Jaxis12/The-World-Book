@@ -1,0 +1,54 @@
+# The Well of Second Tries (dungeon)
+Tags: time, puzzle, levels 2 to 4
+Colour: purple
+
+Players: A dry well on a village green, with a lid and a lock on it. On the lid it says: ONCE IS ENOUGH.
+
+Read aloud:
+The lock's off. The lid lies in the grass. As you lean over the edge, a rope that wasn't there goes tight, and a hand comes up over the stones. Then a face, muddy, out of breath, and it's one of yours. "Don't," says your own voice. "Whatever you do, don't go in for the *hat*."
+
+DM:
+**Idea:** the well takes you back exactly one hour. You can use that to put something right, and each time there's one more of you.
+**Fits:** any village, courtyard or ruin. **Again:** the most tempting place in the world after a bad day. Lock it up well, or the campaign's never the same. In another one, someone climbs out whom nobody knows.
+**The problem to solve:** an hour from now the bell tower falls on the market. Eleven people will die. They'll know, because one of them's just told them.
+**How it works, simply**
+- Go down (30 feet, DC 10 Athletics with a rope), and you come up one hour earlier. What you did in that hour happens again without you, and you can meet yourselves.
+- Your other self does what you did, unless somebody stops them.
+- Each person can use it three times. After the third the well keeps one of you. (It chooses. It likes the kinder one.)
+- When the hour's over, the ones who went down vanish at the moment they go, and there's one of each again.
+**What makes the tower fall:** a crack, a cart and a bell. Any two of them have to be stopped: mend or prop the crack (DC 14), stop the brewer's cart that hits the wall at ten to, keep the sexton from ringing (he's deaf).
+**The twist:** something else uses the well. It comes up after the second trip.
+**If ignored:** the bell strikes, once.
+
+Fight: What comes up behind you
+- 2 x Specter
+- 1 x Shadow
+Note: Level 3. They're people who went down once too often, and wear the party's faces, faded. They want to take somebody's place. They can't touch anyone who says a thing only the real one would know. Easier, level 2: 3 Shadows, one after another.
+
+Map: The green | 30 x 20 | 10 feet | town
+- 1 The well | 14,9 2x2 round
+- 2 The bell tower | 22,4 4x4
+- 3 The market | 17,11 8x5
+- 4 The brewer's yard | 3,3 7x5
+- 5 The inn | 4,12 6x4
+- 1 > 3 road
+- 2 > 3 road
+- 4 > 2 road
+- 5 > 1 road
+- 4 > 1 road
+- trees 11,3 4x3
+Note: Use one marker for each hour a character's lived through, in a different colour. Three tries, three colours.
+
+Checklist: Before you play this
+- Write down what everybody does in the first hour, exactly
+- Start with the hand on the edge of the well
+- Decide what the hat was
+
+## Sexton Bram (person)
+Players: The sexton, eighty, stone deaf, and proud of never having been late with the bell in fifty years.
+
+DM:
+**Wants:** to ring the hour. **Fears:** being told he's too old. **Knows:** who took the lock off (himself. He wanted to go back a good deal further than an hour. He's got a tiny painting of a girl in his cap.)
+**How to play:** answers what he thinks you said. "Cheese? On a *Tuesday?*"
+**To stop him:** write it down. Nobody ever has.
+**Stats:** Commoner.

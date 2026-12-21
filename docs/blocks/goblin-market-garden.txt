@@ -1,0 +1,79 @@
+# The Goblin Market Garden (town)
+Also called: Cabbage Hill
+Tags: goblins, village, levels 1 to 4
+Colour: green
+
+Players: A goblin camp on a hill, says the notice at the inn. Sixty of them, dug in, well armed. It doesn't mention the cabbages.
+
+Read aloud:
+You creep up the hill on your bellies, and over the top there's a row of beans. And another. Behind them come cabbages as big as cartwheels, a pond with ducks, and a goblin in a straw hat who's looking straight at you. He puts down his hoe, very slowly, and lifts his hands. "Wait," he says. "*Wait.* Not on the lettuces."
+
+DM:
+**Idea:** a goblin camp that's a farm. The players come with swords, and are given soup.
+**Fits:** any farmland, instead of the usual goblin cave. **Again:** a good friend on the edge of any region. Next campaign their cabbages have won a prize, and there's a statue of somebody from the old party, made of turnips.
+**Now:** the village down the road has put 200 gp on their heads because sheep have disappeared, and a barn burned. It wasn't the goblins.
+**Truth:** the miller, Hob Garrity, wants the hill. There's a spring in it, and his wheel's running dry. He burned his own barn.
+**Ratings:** friendly 3 (once the weapons are down), safe 2, comfortable 1.
+**Who rules:** [[Grubba Greenthumb]]. **Law:** whoever steps on a seedling plants ten.
+**Clues:** the sheep are in the miller's wood; the torch was dipped in mill grease; the goblins' tracks stop at their own fence, all of them.
+**Things to do:** soup's free; help with the harvest for a day (DC 11 with anything) and get a basket of food for a week; ride a cabbage down the hill (DC 12 Acrobatics, and applause).
+**Endings:** the village comes to dinner; or the goblins move on by night and leave the gate open and the beds watered; or the notice at the inn turns out to be right, and the party's paid.
+**If ignored:** on the third day the miller comes with thirty men and torches.
+
+Map: Cabbage Hill | 32 x 22 | 10 feet | town
+- 1 The gate | 14,18 4x3
+- 2 The long beds | 5,9 12x7
+- 3 The soup kitchen | 19,10 5x4
+- 4 Grubba's hut | 25,5 4x4
+- 5 The spring | 13,2 5x4 cave
+- 6 The seed cellar | 24,14 5x4
+- 1 > 2 trail
+- 1 > 3 trail
+- 3 > 4 trail
+- 2 > 5 trail
+- 3 > 6 door
+- water 14,3 3x2
+- trees 1,1 6x5
+- fire 21,11 1x1
+Note: There's a fence with bells on it all round. It's to keep out rabbits, and it works on paladins.
+
+Fight: The rabbits
+- 2 x Giant Badger
+- 1 x Ankheg (HP 28)
+Note: Level 2 or 3. In the beds at night: that's what really eats the harvest, and what the goblins need the weapons for. If the party helps, the soup's better. For level 1, only the badgers.
+
+Fight: The miller's men
+- 1 x Bandit Captain
+- 4 x Tough
+- 6 x Commoner
+Note: Level 3 or 4, with the goblins on your side (8 Goblin Warriors, who mostly throw turnips). The six villagers stop as soon as one sheep walks up. The rest want to be paid. Easier: 2 Toughs.
+
+Ties:
+- led by > Grubba Greenthumb
+
+## Grubba Greenthumb (person)
+Players: A stout old goblin in an apron with seeds in every pocket, and a wooden spoon in her belt where others have a knife.
+
+DM:
+**Wants:** to sell at the market in the village, with a stall and a sign. **Fears:** that her own young ones will start to believe what's on the notice.
+**Knows:** every plant within a day's walk, and who's buying the poisonous ones.
+**How to play:** talks to vegetables and people in the same voice. Feeds first, asks later. "You're all *stalk*, love. Sit down."
+**Stats:** Goblin Boss, and a dreadful shot with a ladle.
+**If helped:** one goodberry pie a month, wherever they are. A small tired goblin brings it.
+
+## Snick (person)
+Players: A young goblin with a real sword and a scowl, sitting on the fence.
+
+DM:
+**Wants:** to be the goblin on the notice. **Fears:** that he's really quite good at leeks.
+**How to play:** growls, then asks how you hold it properly. "I could've *had* you. At the beans."
+**Use him:** he's the one who'll do something stupid just before the end, or the one who'll come along.
+**Stats:** Goblin Warrior.
+
+## The spring (place)
+Players: A small cave with a clear spring. Somebody's put flowers round it, and a row of tiny clay figures.
+
+DM:
+**What it is:** the water makes things grow. That's all, it's not evil and not divine. A pint of it, and a dead tree's in leaf by morning.
+**Trouble:** it's getting less. The miller's been digging on the other side. DC 13 Survival finds the new ditch, and in it his spade, with his name on it.
+**The clay figures:** one for each goblin who's died here. There's a space for people who aren't goblins. It's empty so far.

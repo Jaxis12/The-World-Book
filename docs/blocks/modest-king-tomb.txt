@@ -1,0 +1,121 @@
+# The Tomb of the Modest King (dungeon)
+Tags: dungeon, tomb, comedy, levels 4 to 6
+Colour: grey
+
+Players: A low green mound with a small door in it. Over the door it says: *Please don't go to any trouble.*
+
+Read aloud:
+You'd expected pillars. It's a wooden door, painted green, with a mat in front of it. A stone the size of a dinner plate says *King Osbert the Third. Sorry about the steps.* There are eleven of them, and the ninth one, you notice, has a cushion on it.
+
+DM:
+**Idea:** the tomb of a king who never wanted one. The architect insisted on traps, so the king added notes.
+**Fits:** any hill, moor or churchyard. **Again:** he doesn't mind visitors. A place of refuge, and he gives good advice on Thursdays.
+**Goal:** the crown, a name, a treaty, the way through the hill, or his blessing. Pick what your campaign needs.
+**Truth:** Osbert was a good king and a tired one. His architect, [[Balthasar Grande]], wanted a masterpiece, and had himself walled in with it. *He's* what's dangerous here.
+**How the traps work:** beside each there's a small brass plate with an apology and a hint. Read them out. The players will soon trust them. In room 4 there's one that Balthasar has written.
+**Clue to the false plate:** the king never uses capital letters for himself, and always says *sorry*. The false one says *HE regrets*.
+**Ways in:** the green door (it isn't locked).
+**If ignored:** Balthasar's been digging upwards, to put a tower on top. By spring it's through the grass.
+
+Map: The Tomb of the Modest King | 34 x 20 | 5 feet | dungeon
+- 1 The Mat | 1,8 5x4
+- 2 The Corridor of Regrets | 6,9 9x2
+- 3 The Pantry | 8,3 6x5
+- 4 The Splendid Hall | 16,5 9x9
+- 5 The Small Bedroom | 27,3 5x5
+- 6 The Drawing Office | 27,11 6x6
+- 1 > 2 door
+- 2 > 3 door
+- 2 > 4 door
+- 4 > 5 locked
+- 4 > 6 secret
+- trap 9,9 1x2
+- trap 12,9 1x2
+- pillar 18,7 1x1
+- pillar 22,7 1x1
+- pillar 18,11 1x1
+- pillar 22,11 1x1
+- bed 28,4 2x2
+- table 29,13 3x1
+- statue 20,9 1x1
+Note: The lock on the bedroom: DC 14, or knock. The secret door's behind the king's portrait, the only thing in the hall that's hanging straight.
+
+Checklist: Before you play this
+- Read the brass plates aloud in a mild, sorry voice
+- Decide what they've come for
+- Have the king ask how things are *up there*
+
+Ties:
+- built by > Balthasar Grande
+
+## The Corridor of Regrets (room)
+Players: A narrow corridor with small brass plates on the wall at knee height.
+
+DM:
+**First plate:** *sorry. there is a pit here. the architect was very keen. there is a plank behind you.* There is. Without it: 20 feet, 2d6 damage, DC 13 Dexterity save. At the bottom, a cushion.
+**Second plate:** *sorry. darts. if you crouch they go over. mind your back.* Crouch, or +6 to hit, 2d4 damage each.
+**Third plate:** *you're doing very well.*
+
+## The Pantry (room)
+Players: Shelves, a kettle, eleven cups. A skeleton in an apron is wiping one of them.
+
+DM:
+**Who:** Mrs. Applegarth, the king's housekeeper. She makes tea (it's dust), and is glad to have somebody to do for. DC 10 for being friendly, and she says, "Don't you believe the plate in the big room, dear. That isn't *his* writing."
+**Guards' table:** the king's watch, who'd rather play cards.
+
+Fight: They were asked to look fierce
+- 4 x Skeleton
+- 1 x Minotaur Skeleton
+Note: Level 4, and only if somebody starts it, or breaks a cup. They stop when Mrs. Applegarth claps her hands. Harder: add a Wight, who was captain and takes it seriously.
+
+Items:
+- Potion of Healing | behind the kettle | Two. The label says *in case. sorry.*
+
+## The Splendid Hall (room)
+Players: And then a hall such as you'd expected: gold leaf, pillars, and a statue of a king three times life size, with a plate at its foot.
+
+Read aloud:
+Torches flare up by themselves. Gold, marble, a ceiling full of trumpeting angels. In the middle of it all a gigantic king sits on a gigantic throne, with muscles nobody ever had. The brass plate's bigger as well. It says: *HE REGRETS NOTHING. KNEEL AND PULL THE RING.*
+
+DM:
+**The ring:** opens the floor. DC 15 Dexterity save or fall 30 feet (3d6), into the older cellars. **What you should do:** walk past. **The portrait** by the wall, small and crooked: a man with thinning hair and a dog. Behind it's the way to [[The Drawing Office]].
+
+Fight: The statue gets up
+- 1 x Stone Golem (HP 90, AC 15)
+- 2 x Gargoyle
+Note: Level 6. For level 4 or 5 use one Animated Armor with 60 Hit Points in place of the golem. The angels on the ceiling are the gargoyles. It's vain: whoever admires it (action, DC 13 Performance) isn't attacked that round. It stops if its plate's pulled off.
+
+## The Small Bedroom (room)
+Players: A plain room with a narrow bed, a chair and a dog's basket.
+
+Read aloud:
+There's an old man sitting on the bed in his socks. You can see the wall through him. Beside him, in the basket, a dog you can also see through lifts its head and thumps its tail twice, without a sound. "Oh dear," says the old man. "You've come all this way. I'm so sorry. Is it about the crown? It's under the bed."
+
+DM:
+**Who:** King Osbert, Ghost, and Biscuit. **Wants:** to know whether the harvest was good. **Fears:** that they'll put up another statue.
+**Knows:** everything about his time, who was lying, and where the treaty is. **How to play:** offers you the chair. Has to be asked twice before he says anything about himself.
+**He'll give the crown** to anyone who tells him one thing that's better up there than it was. If they can't think of anything, he's sad, and gives it to them all the same.
+**In return:** could they do something about Balthasar? He's so *loud*.
+
+Items:
+- The Modest King's crown | under the bed, in a hat box | Thin, plain, 250 gp. Whoever has a right to it, people believe them.
+
+## The Drawing Office (room)
+Players: Plans on every wall, for towers, and more towers. Someone's hammering, somewhere above.
+
+DM:
+**What's here:** a shaft leading up, nearly at the grass; and [[Balthasar Grande]], who's delighted that there'll be witnesses.
+
+Fight: The architect
+- 1 x Balthasar Grande (use Mage)
+- 3 x Animated Flying Sword
+Note: Level 5 or 6. Every round he adds something to the room: a wall, a pillar, a pit (DC 14 Dexterity save, or be on the wrong side of it). He gives up when somebody tells him, honestly, what's *wrong* with the plan. Then he wants to talk about it for an hour. For level 4 use a Cultist Fanatic.
+
+## Balthasar Grande (person)
+Players: A tall ghostly figure with a roll of plans under each arm and a pencil through his beard.
+
+DM:
+**Wants:** to be seen from the sea. **Fears:** the word *nice*.
+**How to play:** walks round people to look at them from the side. "It wants a *dome*. You want a dome too, frankly."
+**Without a fight:** he'd stop at once if somebody gave him a real commission. The party might need a house. It'll have too many towers.
+**Stats:** Mage. He's dead, and comes back in a day unless the king's portrait's hung in the big hall.

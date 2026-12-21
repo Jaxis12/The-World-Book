@@ -1,0 +1,74 @@
+# The Giant's Pantry (dungeon)
+Tags: dungeon, giant, levels 3 to 5
+Colour: orange
+
+Players: A house in the clouds, or on the mountain, or simply very big. You've come in under the door.
+
+Read aloud:
+The skirting board goes up like a castle wall. Above it, far away in the dusk, shelves run out into nothing, and a drip falls, and falls, and hits the floor like a thrown bucket. It smells of cheese. Very faintly, from the next room, comes a sound like a storm at sea. It breathes in. It breathes out.
+
+DM:
+**Idea:** ordinary things, forty times too big. The players know every object, and none of it works as usual.
+**Fits:** a cloud castle, a mountain hall, or your own kitchen if somebody's been shrunk. **Again:** she sleeps for years at a time. Whatever they leave behind, she finds it, and wonders.
+**Goal:** something on the top shelf: a harp, a prisoner in a jam jar, a sword she uses as a cheese knife.
+**The noise:** start at 0. Anything that falls, shouts or explodes is 1 more. At 3 the breathing stops for a moment. At 5 she turns over (everything shakes, DC 13 Dexterity save). At 7 she comes for a glass of water.
+**Ways up:** the string of onions (DC 12 Athletics); the broom (DC 14); inside the dumb waiter, if someone turns the handle; on the mouse.
+**If she comes:** nobody can fight that. Hide (DC 13 Stealth). She drinks. She sings a bit. She puts a crumb down by the mouse hole, for her friend, and goes back to bed.
+**If ignored:** the jam jar has holes in the lid, but not many.
+
+Map: The Giant's Pantry | 32 x 22 | 5 feet | building
+- 1 Under the door | 13,18 6x3
+- 2 The kitchen floor | 7,8 17x9
+- 3 The mouse hole | 1,10 5x5 cave
+- 4 The lower shelf | 8,4 14x3
+- 5 The top shelf | 8,0 14x3
+- 6 The sink | 25,7 6x7
+- 1 > 2 open
+- 2 > 3 open
+- 2 > 4 stairs
+- 4 > 5 stairs
+- 2 > 6 stairs
+- water 26,9 4x3
+- table 10,5 2x1
+- chest 19,1 1x1
+- fire 20,13 2x2
+Note: The lower shelf's 40 feet up, the top one 80. What looks like a chest on the top shelf is a sugar bowl.
+
+Ties:
+- lives in the wall > Old Whiskers
+
+Fight: Crumbs draw a crowd
+- 2 x Giant Centipede
+- 1 x Swarm of Beetles
+- 1 x Giant Spider
+Note: Level 3. On the kitchen floor, in the light of the coals. Each round of loud fighting's 1 noise. They follow whatever's sweet: throw a sugar crumb and one of them's busy. Harder: 2 spiders, with a web across the onions.
+
+Fight: The wasp in the jam
+- 1 x Giant Wasp
+- 1 x Ochre Jelly
+Note: Level 4 or 5, on the top shelf. The jelly's jam that's gone off. The wasp's stuck in it, and furious. Falling from up here: 8d6 damage, so give everybody one chance to grab a spoon (DC 12). For level 3, only the wasp.
+
+Items:
+- A sword used as a cheese knife | on the lower shelf | A Longsword with a gold hilt, 200 gp, and it smells.
+- A gold thimble | behind the flour | Big enough for a helmet, 150 gp.
+- Potion of Growth | on the top shelf, marked *Vanilla* | One. It's a very good idea, once, and never in a cupboard.
+
+## Old Whiskers (person)
+Players: A mouse the size of a horse in the hole in the wall. He's grey round the muzzle and quite unafraid.
+
+DM:
+**Wants:** cheese that he doesn't have to climb for. **Fears:** the cat. It's asleep on her feet. Don't wake the cat.
+**How to play:** he doesn't speak, but he understands everything. He washes his face while he's thinking about it.
+**Trades:** a piece of the top-shelf cheese for a ride, anywhere, straight up a wall.
+**Stats:** Riding Horse, with a climbing speed of 40 feet.
+
+## The one in the jar (person)
+Also called: Perrin Loft
+Players: A jam jar on the top shelf, with holes in its lid. Someone inside is knocking on the glass.
+
+DM:
+**Who:** a balloonist who landed in her garden. She thought he was a butterfly. **Wants:** out, and his balloon back. It's on the curtain.
+**Fears:** she isn't bad to him at all, she sings to him. He's a bit ashamed of leaving.
+**How to play:** talks too loudly because of the glass. "SHE DOES A LOVELY *SOPRANO!*"
+**Opening the lid:** two people and DC 14 Athletics, and it's 1 noise.
+**Stats:** Scout. **Afterwards:** a balloon, with a pilot who owes them a favour.
