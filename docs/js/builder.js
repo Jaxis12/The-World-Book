@@ -277,7 +277,7 @@ function abilityStep({ R, ch }, s) {
     const ctl = method === 'buy' ? `<button class="btn small" data-do="buy" data-key="${a}" data-v="-1" data-f="${a}-" aria-label="Lower ${ABIL_NAME[a]}">−</button> <b>${base[a]}</b> <button class="btn small" data-do="buy" data-key="${a}" data-v="1" data-f="${a}+" aria-label="Raise ${ABIL_NAME[a]}">+</button>`
       : `<select data-score="${a}" data-f="score${a}" aria-label="${ABIL_NAME[a]}"><option value="">–</option>${[...new Set(pool)].map(n => `<option ${base[a] === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
     const key = s.cls?.primary.includes(a);
-    return `<tr><th scope="row">${ABIL_NAME[a]}${key ? ' <span class="tag good tip">main</span>' : ''}</th><td>${ctl}</td><td>${base[a] ? `<b>${s.scores[a]}</b>` : '–'}</td><td>${base[a] ? signed(mod(s.scores[a])) : '–'}</td></tr>`;
+    return `<tr><th scope="row">${ABIL_NAME[a]}${key ? ' <span class="tag good tip">main</span>' : ''}</th><td>${ctl}</td><td>${base[a] ? `<b>${s.own[a]}</b>` : '–'}</td><td>${base[a] ? signed(mod(s.own[a])) : '–'}</td></tr>`;
   };
   const tab = (v, n) => `<button class="chip${method === v ? ' on' : ''}" data-do="method" data-v="${v}" data-f="m${v}" aria-pressed="${method === v}">${n}</button>`;
   return `<h1>Ability scores</h1><p class="tip">${s.cls ? `A ${s.cls.name.toLowerCase()} leans on ${s.cls.primary.map(a => ABIL_NAME[a]).join(s.cls.either ? ' or ' : ' and ')}. Constitution gives everyone more Hit Points.` : 'Pick a class first and we can suggest a good spread.'}</p>
@@ -327,12 +327,12 @@ function gearStep({ R, ch }, s) {
 
 const DETAILS = [['pronouns', 'Pronouns'], ['alignment', 'Alignment'], ['age', 'Age'], ['player', 'Player']];
 const LONG = [['looks', 'What they look like'], ['personality', 'Personality'], ['ideal', 'What they believe in, and who matters to them'], ['flaw', 'What gets them into trouble'], ['story', 'Backstory'], ['notes', 'Notes for the sheet']];
-function detailStep({ ch }) {
+function detailStep({ ch, s }) {
   const d = ch.details;
   return `<h1>Name and details</h1><p class="tip">Only the name is needed. Fill in the rest whenever you like.</p>
     <div class="card"><label class="wide">Name <input name="charname" maxlength="80" value="${esc(ch.name)}" data-f="name"></label>
       <div class="row">${DETAILS.map(([k, n]) => `<label>${n} <input data-detail="${k}" maxlength="80" value="${esc(d[k] || '')}"></label>`).join('')}</div>
       ${LONG.map(([k, n]) => `<label class="wide">${n}<textarea data-detail="${k}" rows="${k === 'story' ? 5 : 2}">${esc(d[k] || '')}</textarea></label>`).join('')}</div>
-    <div class="card"><h2>Adjust the numbers</h2><p class="hint">For magic items, or a subclass from an older book that changes something the sheet doesn’t work out. These are added on top.</p>
+    <div class="card"><h2>Adjust the numbers</h2><p class="hint">For anything the sheet doesn’t work out by itself, such as a subclass from an older book. These are added on top.</p>${s.effects.length ? `<p class="hint"><b>Already counted from the inventory,</b> so don’t add them again: ${s.effects.map(o => `${esc(o.n)} (${esc(o.says.join(', '))})`).join('; ')}.</p>` : ''}
       <div class="row">${[['hp', 'Hit Points'], ['ac', 'Armour Class'], ['init', 'Initiative'], ['speed', 'Speed']].map(([k, n]) => `<label>${n} <input type="number" min="-99" max="99" data-adj="${k}" data-f="adj${k}" value="${ch.adj[k] || 0}"></label>`).join('')}</div></div>`;
 }

@@ -5,7 +5,7 @@ import { ask, say, icon, styles } from './ui.js';
 import { cloud } from './cloud.js';
 import { book, newId } from './items.js';
 import { store, bookRules } from './players.js';
-import { bagPiece } from './rules.js';
+import { STATES, DAMAGE_TYPES, BELT, asks } from './itemfx.js';
 import { linkTerms } from './look.js';
 import { GROUPS, RARITY, itemFacts } from './itemfacts.js';
 import { md } from './builder.js';
@@ -13,20 +13,28 @@ import { library, pickHtml, pickReady, coins } from './shops.js';
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, sent = () => book.all('i').filter(p => p.owner === 0);
 /** A piece for the inventory, from something sent or picked. */
-const piece = (id, d) => ({ id, n: d.name, q: d.n || 1, ...(d.kind ? { k: d.kind } : {}), ...(d.rarity ? { r: d.rarity } : {}), ...(d.attune ? { at: d.attune } : {}), ...(d.gp ? { gp: d.gp } : {}), ...(d.d ? { d: d.d } : {}), ...(d.from ? { from: d.from } : {}), ...(d.note ? { note: d.note } : {}) });
+const facts = (id, d) => ({ id, n: d.name, q: d.n || 1, ...(d.kind ? { k: d.kind } : {}), ...(d.rarity ? { r: d.rarity } : {}), ...(d.attune ? { at: d.attune } : {}), ...(d.gp ? { gp: d.gp } : {}), ...(d.d ? { d: d.d } : {}), ...(d.from ? { from: d.from } : {}), ...(d.note ? { note: d.note } : {}) });
+
+/** The same for a parcel: what it really is once the DM has said so, and until then only what it looks like. */
+const piece = (id, d) => (d.real && d.known ? facts(id, { ...d.real, n: d.n, from: d.from, note: d.note }) : { ...facts(id, d), ...(d.un || d.real ? { un: true } : {}) });
+/** The DM says what an unidentified thing is. The player's side puts the real one in its place. id: the parcel, which has the same id as the thing. */
+export function reveal(id) { const p = book.get(id); if (!p?.d.real) return; book.put([{ id, d: { known: true } }], { undo: false }); say(`${p.d.name} turns out to be ${p.d.real.name}.`, 'Undo', () => { if (book.get(id)) book.put([{ id, d: { known: false } }], { undo: false }); }); setTimeout(takeIn, 6000); }
+/** What an unidentified thing really is, for the DM. */
+export const truth = id => { const p = book.get(id); return p?.owner === 0 && p.d.real ? { ...p.d.real, known: p.d.known } : null; };
 
 let busy = false;
 /** Puts what was sent into the characters of the person signed in. The DM's side then clears what has arrived. */
 export async function takeIn() {
   const who = cloud.who(); if (busy || !who || who.off || !book.loading || !sent().length) return; busy = true;
   try {
-    const dm = who.me.role === 'dm', waiting = () => sent().filter(p => { const it = cloud.get(p.d.to); return it && (dm ? !it.owner : true) && !it.data.character.got?.some(g => g[0] === p.id); });
-    if (waiting().length) {
+    const dm = who.me.role === 'dm', waiting = () => sent().filter(p => { const it = cloud.get(p.d.to); return it && (dm ? !it.owner : true) && !it.data.character.got?.some(g => g[0] === p.id); }), shown = () => sent().filter(p => { const it = cloud.get(p.d.to); return p.d.real && p.d.known && it && (dm ? !it.owner : true) && it.data.character.bag?.some(x => x.id === p.id && x.un); });
+    if (waiting().length || shown().length) {
       await cloud.fresh(0); await bookRules(() => {}); const news = [];
       for (const p of waiting()) { const ch = store.get(p.d.to); if (!ch) continue; ch.bag = [...(ch.bag || []), piece(p.id, p.d)]; ch.got = [...(ch.got || []), [p.id, p.d.paid || 0]]; if (store.put(ch)) news.push(`${ch.name || 'Your character'} got ${p.d.n > 1 ? `${p.d.n} × ` : ''}${p.d.name}${p.d.paid ? ` for ${coins(p.d.paid)}` : ''}`); }
+      for (const p of shown()) { const ch = store.get(p.d.to), i = ch?.bag?.findIndex(x => x.id === p.id && x.un) ?? -1; if (i < 0) continue; const { n, q, note, use } = ch.bag[i]; ch.bag[i] = { ...piece(p.id, p.d), q, ...(note ? { note } : {}), ...(typeof use === 'boolean' ? { use } : {}) }; if (store.put(ch)) news.push(`${n} turns out to be ${p.d.real.name}`); }
       if (news.length) { if (!dm) say(`${news.slice(0, 3).join('. ')}${news.length > 3 ? `, and ${news.length - 3} more` : ''}.`); window.dispatchEvent(new Event('bag')); }
     }
-    if (dm) { const done = sent().filter(p => cloud.get(p.d.to)?.data.character.got?.some(g => g[0] === p.id)); if (done.length) { book.remove(done.map(p => p.id), { undo: false }); window.dispatchEvent(new Event('bag')); } }
+    if (dm) { const done = sent().filter(p => { const c = cloud.get(p.d.to)?.data.character; return c?.got?.some(g => g[0] === p.id) && !(p.d.real && c.bag?.some(x => x.id === p.id && x.un)); }); if (done.length) { book.remove(done.map(p => p.id), { undo: false }); window.dispatchEvent(new Event('bag')); } }
   } catch { /* the next time */ } finally { busy = false; }
 }
 book.listen(() => { setTimeout(takeIn, 50); });
@@ -34,7 +42,7 @@ if (typeof window !== 'undefined') setInterval(() => { const w = cloud.who(); if
 
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`, VIEW = { q: '', kind: '', sort: 'kind' };
 export async function bagPage({ R, ch, view, setTitle, DB }) {
-  const at = location.hash; let L; try { [L] = await Promise.all([library(DB), styles()]); } catch (e) { view.innerHTML = `<p class="error">Couldn’t load the items: ${esc(e.message)}</p>`; return; } if (location.hash !== at) return;
+  const at = location.hash; let L; try { [L] = await Promise.all([library(DB), styles()]); } catch (e) { view.innerHTML = `<p class="error">Couldn’t load the items: ${esc(e.message)}</p>`; return; } if (location.hash !== at) return; const latest = store.get(ch.id); if (latest) for (const k of ['bag', 'got', 'coins']) if (latest[k] !== undefined) ch[k] = latest[k];      // something may have arrived while the items loaded
   setTitle(`${ch.name || 'Character'}: inventory`); const dm = cloud.who()?.me.role === 'dm', owner = cloud.get(ch.id)?.owner || 0;
   view.innerHTML = `<section class="page players bag"><nav class="crumbs"><a href="#/players">Players</a> › <a href="#/players/c/${ch.id}">${esc(ch.name || 'No name yet')}</a> › Inventory</nav><h1>Inventory</h1><div class="bag-top"></div>
     <p><button type="button" class="btn primary" data-do="add">${icon('plus')} Add an item</button> <button type="button" class="btn" data-do="gold">Change the gold</button> <a class="btn" href="#/players/c/${ch.id}">Character sheet</a></p>
@@ -43,13 +51,22 @@ export async function bagPage({ R, ch, view, setTitle, DB }) {
   const save = () => { store.put(ch); draw(); }, info = x => L.find(x.n);
   function gather() {
     const s = R.resolve(ch), kit = new Map(s.items.map(i => [i.n, i.q])), own = (ch.bag || []).map((x, i) => ({ x, i, id: x.id })); for (const { x } of own) kit.delete(null);
-    rows = [...own, ...[...kit].map(([n, q]) => ({ kit: true, id: `kit ${n}`, x: { n, q } }))]; for (const r of rows) { const e = info(r.x); r.e = e; r.f = itemFacts(e ? e.e.o : { n: r.x.n, rarity: r.x.r, kind: r.x.k, d: r.x.d, attune: r.x.at, magic: !!r.x.r }); r.gp = r.x.gp || r.f.gp || 0; r.rar = r.f.magic ? r.x.r || e?.e.o.rarity || '' : ''; r.at = r.x.at || (e?.e.o.attune ?? false); r.base = !r.kit && bagPiece(R, r.x); } return s;
+    rows = [...own, ...[...kit].map(([n, q]) => ({ kit: true, id: `kit ${n}`, x: { n, q } }))]; for (const r of rows) { const e = info(r.x); r.e = e; r.f = itemFacts(e ? e.e.o : { n: r.x.n, rarity: r.x.r, kind: r.x.k, d: r.x.d, attune: r.x.at, magic: !!r.x.r }); r.gp = r.x.gp || r.f.gp || 0; r.rar = r.f.magic ? r.x.r || e?.e.o.rarity || '' : ''; r.at = !r.x.un && (r.x.at || (e?.e.o.attune ?? false)); r.g = r.kit ? null : R.gives(r.x); r.base = r.g?.base; r.real = dm && r.x.un ? truth(r.x.id) : null; r.pickBase = !r.kit && !r.x.un && ['weapon', 'armour', 'shield'].includes(r.f.group) && r.f.magic && (r.x.base || !r.base); } return s;
   }
   const card = r => { const x = r.x, tags = [r.rar, r.gp && coins(r.gp), r.kit ? 'starting gear or bought' : x.from && `from ${x.from}`].filter(Boolean).join(' · '), wear = r.base && (r.base.a ? ['Wear it', 'Worn'] : ['Hold it', 'In hand']), used = r.base && (x.use ?? !!r.base.w);
-    return `<details class="srow bag-row" data-id="${esc(r.id)}" ${open.has(r.id) ? 'open' : ''}><summary><span class="cname">${x.q > 1 ? `${x.q} × ` : ''}${esc(x.n)}</span><span class="slv">${[used && wear[1], x.on && 'Attuned'].filter(Boolean).join(', ')}</span><span class="cmeta">${esc(tags)}</span></summary></details>`; };
+    return `<details class="srow bag-row" data-id="${esc(r.id)}" ${open.has(r.id) ? 'open' : ''}><summary><span class="cname">${x.q > 1 ? `${x.q} × ` : ''}${esc(x.n)}</span><span class="slv">${[used && wear[1], x.on && 'Attuned', x.un && 'Unidentified'].filter(Boolean).join(', ')}</span><span class="cmeta">${esc(tags)}</span>${r.real ? `<span class="cmeta fx-now">Really: ${esc(r.real.name)}</span>` : r.g?.on && r.g.says.length ? `<span class="cmeta fx-now">${esc(r.g.says.join(' · '))}</span>` : ''}</summary></details>`; };
+  const pickOne = (k, now, label, opts) => `<label>${label} <select data-do="${k}"><option value="">Choose…</option>${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(now || '') === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  /** What it does to the sheet, what's still to choose, and its charges. */
+  function works(r) {
+    const x = r.x, g = r.g, d = x.d || g.text?.d || '', o = []; if (x.un) return r.real ? `<div class="fx"><p><b>Really: ${esc(r.real.name)}</b> <small>${esc([r.real.kind, r.real.rarity].filter(Boolean).join(', '))}</small></p>${r.real.known ? '<p class="hint">Told. It changes for the player when they next open the book.</p>' : `<p><button type="button" class="btn small" data-do="reveal">${icon('eye')} Tell them what it is</button></p>`}</div>` : '<p class="fx">You don’t know yet what this does. Your DM tells you once you find out.</p>';
+    const need = r.kit ? '' : asks(x, g.fx, d), kinds = r.f.group === 'weapon' ? i => i.w : r.f.group === 'shield' ? i => i.a?.kind === 'shield' : i => i.a && i.a.kind !== 'shield';
+    if (r.pickBase) o.push(pickOne('base', x.base, r.f.group === 'weapon' ? 'Which weapon is it?' : 'Which armour is it?', R.gear.filter(kinds).map(i => [i.n, i.n]))); if (need === 'type') o.push(pickOne('pick', x.pick, 'Against', DAMAGE_TYPES.map(t => [t, t]))); if (need === 'STR') o.push(pickOne('pick', x.pick, 'Which giant’s strength?', BELT)); if (need === 'plus') o.push(pickOne('pick', x.pick, 'How strong?', [['1', '+1'], ['2', '+2'], ['3', '+3']])); if (need === 'state') o.push(pickOne('pick', x.pick || 'Dormant', 'How awake is it?', STATES.map(t => [t, t])));
+    const says = g.says.length ? `<p>${g.on ? `<b>${dm ? 'On the sheet' : 'On your sheet'}:</b> ${esc(g.says.join(', '))}.` : `<b>Would give:</b> ${esc(g.says.join(', '))}, ${esc(g.why)}.`}${g.on && r.base ? ' The attack or Armour Class on the sheet has it in it.' : ''}</p>` : '', left = g.charges ? `<p><b>${g.charges.max} charges</b>${g.charges.back ? `, ${g.charges.back === 'all' ? 'all' : g.charges.back} back at ${g.charges.when || 'dawn'}` : ', which don’t come back'}. Count them on the <a href="#/players/c/${ch.id}">character sheet</a>${g.attune && !x.on ? ' once it’s attuned' : ''}. <button type="button" class="linklike" data-do="charges">Change</button></p>` : '';
+    return says || left || o.length ? `<div class="fx">${says}${o.length ? `<p class="row">${o.join(' ')}</p>` : ''}${left}</div>` : '';
+  }
   function fill(d) {
     const r = rows.find(o => o.id === d.dataset.id), x = r.x, used = r.base && (x.use ?? !!r.base.w), text = x.d ? md(x.d) : r.e ? r.e.e.body() : '<p class="hint">Nothing is written about this one.</p>';
-    d.insertAdjacentHTML('beforeend', `<div class="sbody"><div class="it-body">${text}</div>${x.note ? `<p class="pre"><i>${esc(x.note)}</i></p>` : ''}${r.kit ? `<p class="hint">Change starting gear and what you bought in <a href="#/players/c/${ch.id}/gear">the gear step</a>.</p>` : `<p class="bag-do"><span class="fg-count"><button type="button" data-do="less" aria-label="One less">${icon('minus')}</button><b>${x.q}</b><button type="button" data-do="more" aria-label="One more">${icon('plus')}</button></span>${r.base ? `<label class="tick"><input type="checkbox" data-do="use" ${used ? 'checked' : ''}> ${r.base.a ? 'Wearing it' : 'In hand'}</label>` : ''}${r.at ? `<label class="tick"><input type="checkbox" data-do="on" ${x.on ? 'checked' : ''}> Attuned</label>` : ''}<button type="button" class="linklike" data-do="note">${x.note ? 'Change the note' : 'Add a note'}</button><button type="button" class="linklike danger" data-do="cut">Take it out</button></p>`}</div>`); linkTerms(d.querySelector('.it-body'), L.R, L.O, x.n);
+    d.insertAdjacentHTML('beforeend', `<div class="sbody">${r.kit ? '' : works(r)}<div class="it-body">${text}</div>${x.note ? `<p class="pre"><i>${esc(x.note)}</i></p>` : ''}${r.kit ? `<p class="hint">Change starting gear and what you bought in <a href="#/players/c/${ch.id}/gear">the gear step</a>.</p>` : `<p class="bag-do"><span class="fg-count"><button type="button" data-do="less" aria-label="One less">${icon('minus')}</button><b>${x.q}</b><button type="button" data-do="more" aria-label="One more">${icon('plus')}</button></span>${r.base ? `<label class="tick"><input type="checkbox" data-do="use" ${used ? 'checked' : ''}> ${r.base.a ? 'Wearing it' : 'In hand'}</label>` : ''}${!r.base && !x.un && r.g.says.length ? `<label class="tick"><input type="checkbox" data-do="use" ${r.g.fx.study ? (x.use === true ? 'checked' : '') : x.use === false ? '' : 'checked'}> ${r.g.fx.study ? 'Studied it' : 'Worn or in use'}</label>` : ''}${r.at ? `<label class="tick"><input type="checkbox" data-do="on" ${x.on ? 'checked' : ''}> Attuned</label>` : ''}<button type="button" class="linklike" data-do="note">${x.note ? 'Change the note' : 'Add a note'}</button>${!r.g.charges && !x.un && !r.base?.a && (x.d || ['wand', 'staff', 'rod'].includes(r.f.group)) ? '<button type="button" class="linklike" data-do="charges">Give it charges</button>' : ''}<button type="button" class="linklike danger" data-do="cut">Take it out</button></p>`}</div>`); linkTerms(d.querySelector('.it-body'), L.R, L.O, x.n);
   }
   function draw() {
     const s = gather(), on = rows.filter(r => r.x.on).length, coming = sent().filter(p => p.d.to === ch.id && !ch.got?.some(g => g[0] === p.id)), kinds = [...new Set(rows.map(r => r.f.group))], K = Object.keys(GROUPS);
@@ -62,7 +79,7 @@ export async function bagPage({ R, ch, view, setTitle, DB }) {
   }
   root.addEventListener('toggle', e => { const d = e.target; if (!d.matches?.('.bag-row')) return; if (d.open) { open.add(d.dataset.id); if (!d.querySelector('.sbody')) fill(d); } else open.delete(d.dataset.id); }, true);
   form.addEventListener('submit', e => e.preventDefault()); form.addEventListener('input', () => { VIEW.q = form.q.value; VIEW.kind = form.kind.value; VIEW.sort = form.sort.value; draw(); });
-  root.addEventListener('change', e => { const k = e.target.dataset.do, r = rows.find(o => o.id === e.target.closest('.bag-row')?.dataset.id); if (!r || r.kit) return; if (k === 'use') r.x.use = e.target.checked; else if (k === 'on') { if (e.target.checked) r.x.on = true; else delete r.x.on; } else return; save(); });
+  root.addEventListener('change', e => { const k = e.target.dataset.do, r = rows.find(o => o.id === e.target.closest('.bag-row')?.dataset.id); if (!r || r.kit) return; if (k === 'use') r.x.use = e.target.checked; else if (k === 'on') { if (e.target.checked) r.x.on = true; else delete r.x.on; } else if (k === 'pick' || k === 'base') { if (e.target.value) r.x[k] = e.target.value; else delete r.x[k]; } else return; save(); });
   root.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; if (b.dataset.back) { book.remove([b.dataset.back], { undo: false }); return draw(); } const k = b.dataset.do, r = rows.find(o => o.id === b.closest('.bag-row')?.dataset.id);
     if (k === 'add') {
@@ -71,6 +88,8 @@ export async function bagPage({ R, ch, view, setTitle, DB }) {
     }
     if (k === 'gold') { const now = R.resolve(ch).gp, f = await ask('Change the gold', `<p>There’s ${coins(now)} now.</p><label>Add or take away, in GP <input name="by" type="number" step="any" placeholder="25 or -10" autofocus></label><p class="hint">1 GP is 10 silver or 100 copper, so 5 silver is 0.5.</p>`); const by = Number(f?.get('by')); if (by) { ch.coins = Math.round(((ch.coins || 0) + by) * 100) / 100; save(); } return; }
     if (!r || r.kit) return; const list = ch.bag, i = list.indexOf(r.x);
+    if (k === 'reveal') { reveal(r.x.id); return draw(); }
+    if (k === 'charges') { const f = await ask(`Charges of ${r.x.n}`, `<label>How many it holds when full <input type="number" name="n" min="0" max="200" value="${r.g.charges?.max || ''}" autofocus></label><p class="hint">0 goes back to what its text says.</p>`); if (!f) return; const n = Math.round(Number(f.get('n'))) || 0; if (n > 0) r.x.ch = Math.min(200, n); else delete r.x.ch; return save(); }
     if (k === 'less') { if (r.x.q > 1) { r.x.q--; return save(); } } if (k === 'more') { r.x.q++; return save(); }
     if (k === 'note') { const f = await ask(r.x.n, `<label>Note <textarea name="note" rows="4" maxlength="1000" autofocus>${esc(r.x.note || '')}</textarea></label>`); if (!f) return; const t = String(f.get('note')).trim(); if (t) r.x.note = t; else delete r.x.note; return save(); }
     if (k === 'cut' || k === 'less') { list.splice(i, 1); save(); say(`${r.x.n} is out.`, 'Undo', () => { list.splice(i, 0, r.x); save(); }); }

@@ -2,6 +2,7 @@
 import { esc } from './statblock.js';
 import { ask, say, icon } from './ui.js';
 import { store, bookRules } from './players.js';
+import { bagPiece } from './rules.js';
 import { md } from './builder.js';
 import { book, newId } from './items.js';
 import { allEntries, openRules, linkTerms } from './look.js';
@@ -82,19 +83,27 @@ export async function editItems(S, id, shop = true) {
   S.put({ id, d: { shop: got.button === 'cut' ? null : { name: String(got.get('name')).trim(), note: String(got.get('note')).trim(), open: !!got.get('open'), stock: keep } } });
 }
 
+const SHAPE = /\b(ring|cloak|boots|gloves|gauntlets|bracers|amulet|necklace|periapt|medallion|brooch|belt|helm|hat|circlet|crown|goggles|eyes|robe|staff|wand|rod|orb|stone|gem|figurine|horn|pipes|bag|cube|lantern|carpet|rug|broom|mirror|deck|tome|manual|book|scroll|potion|oil|dust|rope|chain|shield|armou?r|mail|dagger|mace|hammer|axe|bow|sword|blade|spear|trident|staff|instrument|tattoo|crystal|mask|coin|key)\b/i, AN = w => `${/^[aeiou]/i.test(w) ? 'An' : 'A'} ${w}`;
+/** What someone sees who doesn't know the item: "An unidentified ring". */
+const looksLike = x => { const w = (SHAPE.exec(x.kind?.split('(')[1] || '') || SHAPE.exec(x.name) || SHAPE.exec(x.kind || ''))?.[1].toLowerCase() || 'thing', many = /^(boots|gloves|gauntlets|bracers|goggles|eyes|pipes)$/.test(w); return many ? `Unidentified ${w === 'eyes' ? 'lenses' : w}` : AN(`unidentified ${w}`); };
+/** Its kind without giving anything away: a sword still works as a sword. */
+const plainKind = (x, R) => { const b = bagPiece(R, { n: x.name.replace(/ ?\+\d.*/, ''), k: x.kind }); return b ? `${b.w ? 'weapon' : b.a.kind === 'shield' ? 'shield' : 'armor'} (${b.base.toLowerCase()})` : String(x.kind || '').split(/[(,]/)[0].trim(); };
+
 /** Send something to one or more characters. Resolves with how many went out, or 0. x: { name, kind, rarity, gp, attune, d }. */
 export async function sendItem(S, x, { from = '', left = 0, buy = false } = {}) {
   const L = await library(S.DB), party = S.party().filter(p => p.owner || S.me === 0), gold = ch => { try { return L.R.resolve(ch).gp; } catch { return null; } };
   if (!party.length) { await ask(`Send ${x.name}`, '<p>Nobody in this campaign has a character yet. Players make theirs on the <a href="#/players">Players page</a>, and you can choose who plays here under <a href="#/story/campaigns">Campaigns</a>.</p>', { yes: '' }); return 0; }
   const f = await ask(`Send ${x.name}`, `<fieldset class="cp-who"><legend>To</legend>${party.map(({ ch, owner }, i) => { const g = gold(ch); return `<label class="tick"><input type="checkbox" name="to" value="${i}" ${party.length === 1 ? 'checked' : ''}> <span><b>${esc(ch.name || 'No name yet')}</b> <small>${esc([`level ${ch.level}`, S.whose(owner), g !== null && `has ${coins(g)}`].filter(Boolean).join(', '))}</small></span></label>`; }).join('')}</fieldset>
     <div class="row2"><label>How many each <input name="n" type="number" min="1" max="${left || 999}" value="1"></label><label>They pay, in GP each <input name="paid" type="number" min="0" step="any" value="${buy ? x.gp || 0 : 0}"></label></div><label>A word with it <input name="note" maxlength="300" placeholder="The clasp is cold, even by the fire"></label>
+    ${x.rarity || x.d ? `<div class="un"><label class="tick"><input type="checkbox" name="un"> They don’t know what it is yet</label><div hidden><label>What they see it’s called <input name="seen" maxlength="120" value="${esc(looksLike(x))}"></label><label>What it looks like <textarea name="look" rows="3" maxlength="1500" placeholder="A thin silver ring with a worn rune on the inside"></textarea></label><p class="hint">Its real name and powers stay with you. Tell them from their inventory or your party page, and it changes on their side.</p></div></div>` : ''}
     <p class="hint">It goes to their inventory, and the price comes off their gold.</p><p class="it-poor" role="status"></p>`, { yes: 'Send it', ready: form => {
     const check = () => { const cost = (Number(form.elements.paid.value) || 0) * (Number(form.elements.n.value) || 1), poor = cost ? [...form.querySelectorAll('[name=to]:checked')].map(o => party[o.value].ch).filter(ch => { const g = gold(ch); return g !== null && g < cost; }) : []; form.querySelector('.it-poor').textContent = poor.length ? `${poor.map(ch => ch.name || 'No name yet').join(' and ')} can’t afford ${coins(cost)}. You can still send it, or change the price.` : ''; };
-    form.addEventListener('input', check); check(); form.addEventListener('submit', e => { if (!form.querySelector('[name=to]:checked')) { e.preventDefault(); say('Tick who gets it.'); } });
+    form.addEventListener('input', check); check(); form.elements.un?.addEventListener('change', e => { form.querySelector('.un > div').hidden = !e.target.checked; }); form.addEventListener('submit', e => { if (!form.querySelector('[name=to]:checked')) { e.preventDefault(); say('Tick who gets it.'); } });
   } });
   if (!f) return 0; const n = Math.max(1, Math.min(999, Math.round(Number(f.get('n')) || 1))), paid = Math.max(0, Number(f.get('paid')) || 0) * n, to = f.getAll('to').map(i => party[i]); if (left && n * to.length > left) { say(`There ${left === 1 ? 'is only 1' : `are only ${left}`} left.`); return 0; }
-  const sent = to.map(({ ch, owner }) => ({ id: newId(), kind: 'i', up: '~', see: owner ? [owner] : 'none', d: { to: ch.id, name: x.name, n, kind: x.kind || '', rarity: x.rarity || '', attune: x.attune || false, gp: x.gp || 0, d: x.d || '', from, paid, note: String(f.get('note')).trim() } })); book.put(sent, { undo: false });
-  say(`Sent ${n > 1 ? `${n} × ` : ''}${x.name} to ${to.map(p => p.ch.name || 'No name yet').join(', ')}.`); return n * to.length;
+  const un = f.get('un'), real = { name: x.name, kind: x.kind || '', rarity: x.rarity || '', attune: x.attune || false, gp: x.gp || 0, d: x.d || '' }, seen = String(f.get('seen') || '').trim() || looksLike(x), what = un ? { name: seen, kind: plainKind(x, L.R), rarity: '', attune: false, gp: 0, d: String(f.get('look') || '').trim(), un: true, real } : real;
+  const sent = to.map(({ ch, owner }) => ({ id: newId(), kind: 'i', up: '~', see: owner ? [owner] : 'none', d: { to: ch.id, ...what, n, from, paid, note: String(f.get('note')).trim() } })); book.put(sent, { undo: false });
+  say(`Sent ${n > 1 ? `${n} × ` : ''}${x.name} to ${to.map(p => p.ch.name || 'No name yet').join(', ')}${un ? `, who see${to.length === 1 ? 's' : ''} “${seen}”` : ''}.`); return n * to.length;
 }
 
 /** The items part of the page beside a board: things to find, and the shop. */

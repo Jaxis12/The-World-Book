@@ -3,6 +3,8 @@
 // A character only stores what the player decided (class, level, picks...). resolve() walks the rules in
 // order and returns every choice they have to make plus the finished numbers, so nothing can go stale.
 
+import { itemFx, readFx, itemKey, MANY } from './itemfx.js';
+
 export const ABIL = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 export const ABIL_NAME = { STR: 'Strength', DEX: 'Dexterity', CON: 'Constitution', INT: 'Intelligence', WIS: 'Wisdom', CHA: 'Charisma' };
 export const MAX_LEVEL = 20;
@@ -69,7 +71,7 @@ export function tidy(raw, id) {
   for (const k of ['name', 'cls', 'subclass', 'background', 'species', 'lineage', 'size']) if (typeof raw[k] === 'string') out[k] = raw[k].slice(0, 120);
   if (typeof raw.camp === 'string' && /^[a-z0-9]{1,24}$/.test(raw.camp)) out.camp = raw.camp;      // the campaign it plays in
   // the inventory: things given and found, which gifts have arrived with what was paid for them, and gold added or spent
-  if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}) }));
+  if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}), ...(x.un ? { un: true } : {}), ...(Number(x.ch) > 0 ? { ch: Math.min(200, Math.round(Number(x.ch))) } : {}), ...Object.fromEntries(['base', 'pick'].filter(k => typeof x[k] === 'string' && x[k]).map(k => [k, x[k].slice(0, 40)])) }));
   if (Array.isArray(raw.got) && raw.got.length) out.got = raw.got.filter(g => Array.isArray(g) && /^[a-z0-9]{1,24}$/.test(g[0])).slice(-1000).map(([id, paid]) => [id, Math.max(0, Number(paid) || 0)]);
   if (Number.isFinite(raw.coins) && raw.coins) out.coins = Math.max(-1e9, Math.min(1e9, raw.coins));
   const n = Math.round(Number(raw.level)); out.level = n >= 1 && n <= MAX_LEVEL ? n : 1;
@@ -98,7 +100,7 @@ export class Rules {
     const by = (list, key) => new Map(list.map(x => [x[key], x]));
     this.cls = by(this.classes, 'slug'); this.sub = by(this.subclasses, 'slug'); this.bg = by(this.backgrounds, 'slug');
     this.gear = [...data.gear, ...join('gear').filter(g => !data.gear.includes(g) && !data.gear.some(x => x.n === g.n)).map(g => ({ ...g, mine: true }))];
-    this.items = join('items'); this.notes = join('rules');      // magic items and rules, for looking up
+    this.items = join('items'); this.texts = new Map(this.items.map(i => [itemKey(i.name), { k: i.kind, at: i.attune, d: i.d, fx: i.fx, plainly: true }])); this.notes = join('rules');      // magic items and rules, for looking up
     this.pdf = new Map(packs.filter(p => p.pdf).map(p => [p.name, p.pdf]));      // books that people have their own PDF of
     this.sp = by(this.species, 'slug'); this.feat = by(this.feats, 'slug'); this.spell = by(this.spells, 'n'); this.item = by(this.gear, 'n');
     this.skillNames = Object.keys(data.skills);
@@ -109,6 +111,10 @@ export class Rules {
   subclassesFor(cls) { return this.subclasses.filter(s => s.cls === cls); }
 
   /** One entry for each class a character has: { cls, sub, L: levels in it, row: its line in the class table, pre: what its picks start with }. */
+  /** The open magic items' texts (lookup.json), so the ones a character carries count. */
+  addTexts(list) { for (const i of list || []) this.texts.set(itemKey(i.n), { k: i.k, at: i.at, d: i.d }); return this; }
+  /** What one thing in an inventory does right now: see itemFx(). */
+  gives(x) { const text = this.texts.get(itemKey(x.n)), base = bagPiece(this, x); return { ...itemFx(x, text, base), base, text }; }
   tracks(ch) {
     const extra = (ch.multi || []).filter(m => this.cls.has(m.cls) && m.cls !== ch.cls), one = (c, L, sub, pre) => ({ cls: this.cls.get(c), L, row: this.cls.get(c)?.levels[L - 1] || {}, sub: L >= 3 && this.sub.get(sub)?.cls === c ? this.sub.get(sub) : null, pre });
     return [one(ch.cls, ch.level - extra.reduce((t, m) => t + m.level, 0), ch.subclass, ''), ...(this.cls.has(ch.cls) ? extra.map(m => one(m.cls, m.level, m.subclass, `${m.cls}:`)) : [])];
@@ -410,6 +416,11 @@ export class Rules {
     if (lv('ranger') >= 2) add('langRanger', 'skills', 'Deft Explorer: two more languages', 2, langOpts(true)).forEach(l => st.langs.set(l, 'Ranger'));
 
     // ---- spells
+    // What magic items change (itemfx.js). Two of the same item don't add up. The scores before that are kept for what a class asks.
+    const own = { ...scores }, things = (ch.bag || []).map(x => ({ x, ...R.gives(x) })), twice = new Set(), magic = things.filter(o => o.on && o.says.length && !twice.has(o.x.n) && twice.add(o.x.n));
+    for (const o of magic) for (const [a, b] of Object.entries(o.fx.plus)) scores[a] = Math.max(scores[a], Math.min(b.top, scores[a] + b.by));
+    for (const o of magic) for (const [a, n] of Object.entries(o.fx.set)) scores[a] = Math.max(scores[a], n);
+    const gain = k => magic.reduce((t, o) => t + (o.fx[k] || 0), 0); for (const o of magic) { st.resist.push(...o.fx.resist); if (o.fx.bows) ['Longbow', 'Shortbow'].forEach(w => st.weapons.add(w)); }
     const m = Object.fromEntries(ABIL.map(a => [a, mod(scores[a])]));
     for (const t of tracks) {
       const third = t.sub?.third; t.slots = nine((third ? third.slots?.[t.L - 1] || THIRD.slots[t.L - 1] : t.row.slots) || []);
@@ -505,7 +516,7 @@ export class Rules {
     if (gp < 0) need('gear', `You’ve spent ${-gp} GP more than you have`);
     const items = [...inv].map(([n, q]) => ({ n, q, ...(R.item.get(n) || {}) }));
     // from the inventory: weapons count unless they're put away, armour once it's worn
-    const bag = ch.bag || [], held = bag.map(x => ({ x, p: bagPiece(R, x) })).filter(({ x, p }) => p && (x.use ?? !!p.w)).map(({ x, p }) => ({ n: x.n, q: x.q, base: p.base, plus: p.plus, w: p.w, a: p.a })), used = [...items, ...held];
+    const bag = ch.bag || [], held = things.filter(({ x, base: p }) => p && (x.use ?? !!p.w)).map(({ x, base: p, fx, on }) => ({ n: x.n, q: x.q, base: p.base, plus: Math.max(p.plus, on ? (p.a ? fx.ac : fx.wpn) : 0), w: p.w, a: p.a })), used = [...items, ...held], bows = gain('bows'); if (bows) for (const i of used) if (['Longbow', 'Shortbow'].includes(i.base || i.n)) i.more = bows;
 
     // ---- numbers
     const adj = ch.adj || {}, hd = cls?.hd || 8;
@@ -519,26 +530,28 @@ export class Rules {
     hp += subLv('draconic-sorcery');
     if (st.feats.some(f => f.name === 'Tough')) hp += L * 2;      // not in the SRD; only from a private pack
     const total = k => st.on.reduce((t, b) => t + (b[k] !== undefined ? whole(b[k], b.t) : 0), 0);
-    hp = Math.max(1, hp + total('hp') + (adj.hp || 0));
+    hp = Math.max(1, hp + total('hp') + gain('hp') + gain('hpLv') * L + (adj.hp || 0));
 
-    const ac = armourClass({ items: used, trained: st.armor, m, is: lv, subLv, styles, worn: ch.gear.worn, noShield: ch.gear.noShield, more: st.on.filter(b => b.acBase).map(b => b.acBase) });
+    const ac = armourClass({ items: used, trained: st.armor, m, is: lv, subLv, styles, worn: ch.gear.worn, noShield: ch.gear.noShield, more: [...st.on.filter(b => b.acBase).map(b => b.acBase), ...magic.filter(o => o.fx.acBase).map(o => ({ n: o.x.n, base: o.fx.acBase, add: ['DEX'], shield: true }))] });
     if (ac.armour?.a.str && scores.STR < ac.armour.a.str) ac.slow = true;
-    ac.value += total('ac') + (adj.ac || 0);
+    const acOf = magic.filter(o => o.fx.ac && !o.base?.a && !(o.fx.bare && (ac.armour || ac.shield))); ac.value += total('ac') + acOf.reduce((t, o) => t + o.fx.ac, 0) + (adj.ac || 0); for (const o of acOf) ac.how += ` + ${o.fx.ac} ${o.x.n}`;
     if (has('Mage Armor') || invocations.includes('Armor of Shadows')) ac.notes.push(`${13 + m.DEX + (ac.shield ? 2 : 0)} with Mage Armor`);
-    let speed = (lin?.speed || sp?.speed || 30) + total('speed') + (adj.speed || 0);
+    let speed = (lin?.speed || sp?.speed || 30) + total('speed') + gain('speed') + (adj.speed || 0);
     if (ac.slow) speed -= 10;
     if (lv('monk') >= 2 && !ac.armour && !ac.shield) speed += rowOf('monk').unarmored_movement_bonus || 10;
     if (ac.armour?.a.kind !== 'heavy') speed += (lv('barbarian') >= 5 ? 10 : 0) + (lv('ranger') >= 6 ? 10 : 0);
+    speed = Math.max(speed, ...magic.map(o => o.fx.least));
 
     const alert = st.feats.some(f => f.slug === 'alert'), jack = lv('bard') >= 2, orders = tracks.map(t => t.order);
     const skills = R.skillNames.map(n => {
       const ab = R.data.skills[n], prof = st.skills.has(n), exp = st.expert.has(n);
       let v = m[ab] + (exp ? pb * 2 : prof ? pb : jack ? Math.floor(pb / 2) : 0);
       if ((orders.includes('Thaumaturge') && ['Arcana', 'Religion'].includes(n)) || (orders.includes('Magician') && ['Arcana', 'Nature'].includes(n))) v += Math.max(1, m.WIS);
+      v += gain('checks');
       return { n, ab, v, prof, exp, why: st.skills.get(n), dis: n === 'Stealth' && ac.armour?.a.noisy };
     });
     const aura = lv('paladin') >= 6 ? Math.max(1, m.CHA) : 0;
-    const saves = ABIL.map(a => ({ a, v: m[a] + (st.saves.has(a) ? pb : 0) + aura + st.on.reduce((t, b) => t + (b.saveAdd?.of.includes(a) ? whole(b.saveAdd.v, b.t) : 0), 0), prof: st.saves.has(a) }));
+    const saves = ABIL.map(a => ({ a, v: m[a] + (st.saves.has(a) ? pb : 0) + aura + st.on.reduce((t, b) => t + (b.saveAdd?.of.includes(a) ? whole(b.saveAdd.v, b.t) : 0), 0), prof: st.saves.has(a) })); for (const x of saves) x.v += gain('saves') + magic.reduce((t, o) => t + (o.fx.saveOf[x.a] || 0), 0);
     const usual = Math.max(lv('fighter') >= 20 ? 4 : lv('fighter') >= 11 ? 3 : 1, MARTIAL_5.some(c => lv(c) >= 5) ? 2 : 1, ...st.on.map(b => b.extraAttack || 1));
     const pactAttacks = invocations.includes('Devouring Blade') ? 3 : invocations.includes('Thirsting Blade') ? 2 : 1, extraAttack = Math.max(usual, pactAttacks);
     const attacks = weaponAttacks({ items: used, guns: lv('gunslinger') >= 11, st, m, pb, monkRow: lv('monk') ? rowOf('monk') : null, styles, mastered, invocations, data: R.data, monkFree: !ac.armour && !ac.shield, swaps: st.on.filter(b => b.weaponAb).map(b => ({ ...b.weaponAb, ab: b.weaponAb.ab === 'KEY' ? keyOf(b.t) : b.weaponAb.ab })) });
@@ -547,7 +560,7 @@ export class Rules {
       attacks.unshift({ n: a.n, hit: signed(m[ab] + pb), dmg: `${fill(a.dmg, t)}${!a.plain && m[ab] ? signed(m[ab]) : ''} ${a.type}`, note: fill(a.note, t) });
     }
     const plus = n => (n ? signed(n) : '');
-    const spellNums = ab => ({ atk: m[ab] + pb, dc: 8 + m[ab] + pb });
+    const spellNums = ab => ({ atk: m[ab] + pb + gain('spellAtk'), dc: 8 + m[ab] + pb + gain('spellDc') });
     for (const s of st.spells) {
       const d = s.l === 0 && R.spell.get(s.n); if (!d || !damaging(d)) continue;
       const tier = L >= 17 ? 3 : L >= 11 ? 2 : L >= 5 ? 1 : 0, grows = /levels? 5 \((\d+)d(\d+)\)/.exec(`${d.up || ''} ${d.desc}`), dice = /((\d+)d\d+) (\w+) damage/.exec(d.desc);
@@ -590,12 +603,13 @@ export class Rules {
     if (sp?.slug === 'orc') r('Adrenaline Rush', pb, 'per Short or Long Rest');
     if (sp?.slug === 'dwarf') r('Stonecunning', pb, 'per Long Rest');
 
-    if (many) for (const { cls: c } of tracks) if (!multiNeeds(c).every(g => g.some(a => scores[a] >= 13))) need('class', `${c.name} with another class needs ${needsText(c)}`);
+    if (many) for (const { cls: c } of tracks) if (!multiNeeds(c).every(g => g.some(a => own[a] >= 13))) need('class', `${c.name} with another class needs ${needsText(c)}`);
     if (!ch.name.trim()) need('details', 'Give your character a name');
     const steps = STEPS.filter(([id]) => id !== 'spells' || choices.some(c => c.step === 'spells') || st.spells.length);
     return {
-      choices, problems, steps, cls, sub, tracks: tracks.map(t => ({ cls: t.cls, sub: t.sub, level: t.L, hd: t.cls?.hd || 8, pre: t.pre })), classLine: classLine(R, ch), bg, sp, lin, size, level: L, pb, scores, mods: m, hp, hd, ac, speed, darkvision: darkOf(lin?.darkvision || sp?.darkvision || 0, st.on),
-      init: m.DEX + (alert ? pb : 0) + total('init') + (adj.init || 0), passive: 10 + skills.find(s => s.n === 'Perception').v, skills, saves, attacks, extraAttack, attackWith: pactAttacks > usual ? 'with your pact weapon' : 'with the Attack action', resources: res,
+      choices, problems, steps, cls, sub, tracks: tracks.map(t => ({ cls: t.cls, sub: t.sub, level: t.L, hd: t.cls?.hd || 8, pre: t.pre })), classLine: classLine(R, ch), bg, sp, lin, size, level: L, pb, scores, own, mods: m, hp, hd, ac, speed, darkvision: darkOf(lin?.darkvision || sp?.darkvision || 0, [...st.on, ...magic.map(o => o.fx)]),
+      effects: magic.map(o => ({ id: o.x.id, n: o.x.n, says: o.says })), immune: [...new Set(magic.flatMap(o => o.fx.immune))], moves: magic.flatMap(o => o.fx.moves).map(([n, v]) => [n, v || speed]), adv: [...new Set(magic.flatMap(o => o.fx.adv))], charges: things.filter(o => o.charges && !o.x.un && (!o.attune || o.x.on)).map(o => o.charges),
+      init: m.DEX + (alert ? pb : 0) + total('init') + gain('init') + gain('checks') + (adj.init || 0), passive: 10 + skills.find(s => s.n === 'Perception').v, skills, saves, attacks, extraAttack, attackWith: pactAttacks > usual ? 'with your pact weapon' : 'with the Attack action', resources: res,
       slots, pact: (!mix.length && pacts.length > 0) || (ch.cls === 'warlock' && !many), pactSlots, castings: tracks.filter(t => t.castAb).map(t => ({ n: t.cls.name, ab: t.castAb, ...spellNums(t.castAb) })), castAb, keyAb, casting: castAb ? { ab: castAb, ...spellNums(castAb) } : null, spellNums,
       spells: st.spells.sort((a, b) => (a.l ?? 9) - (b.l ?? 9) || a.n.localeCompare(b.n)), book: st.book || null,
       features: st.features.map(({ t, ...f }) => ({ ...f, d: fill(f.d, t) })), feats: [...st.feats.map(({ base, stage, ...f }) => ({ ...f, d: fill(f.d) })), ...styles.map(n => ({ name: n, d: fill(R.feats.find(f => f.name === n)?.d), why: 'Fighting Style' }))],
@@ -702,8 +716,9 @@ function armourClass({ items, trained, m, is, subLv, styles, worn, noShield, mor
 
 /** The weapon or armour something in the inventory is, with its bonus: { n, w, a, plus }. Null for anything else. */
 export function bagPiece(R, x) {
-  const t = `${x.k || ''} ${x.n}`.toLowerCase().replace(/\bcrossbow, (hand|heavy|light)\b/, '$1 crossbow'), it = R.item.get(x.n), g = it?.w || it?.a ? it : /potion|scroll|^ring|wand|ammunition|wondrous|poison|book/.test((x.k || '').toLowerCase()) ? null : R.gear.filter(i => (i.w || i.a) && new RegExp(`\\b${i.n.toLowerCase().replace(/ armor$/, '')}\\b`).test(t)).sort((a, b) => b.n.length - a.n.length)[0];
-  return g ? { base: g.n, w: g.w, a: g.a, plus: x.at && !x.on ? 0 : Number((/\+([1-3])\b/.exec(x.n) || [])[1]) || 0 } : null;
+  if (!x.base && !x.un) { const like = readFx({ n: x.n, k: x.k, d: R.texts?.get(itemKey(x.n))?.d || '' }).base; if (like) x = { ...x, base: like }; }      // a staff that can be fought with
+  const t = `${x.k || ''} ${x.n}`.toLowerCase().replace(/\bcrossbow, (hand|heavy|light)\b/, '$1 crossbow'), it = (x.base && R.item.get(x.base)) || R.item.get(x.n), g = it?.w || it?.a ? it : /potion|scroll|^ring|wand|ammunition|wondrous|poison|book/.test((x.k || '').toLowerCase()) ? null : R.gear.filter(i => (i.w || i.a) && new RegExp(`\\b${i.n.toLowerCase().replace(/ armor$/, '')}\\b`).test(t)).sort((a, b) => b.n.length - a.n.length)[0];
+  return g ? { base: g.n, w: g.w, a: g.a, plus: x.at && !x.on || MANY.test(x.n) ? 0 : Number((/\+([1-3])\b/.exec(x.n) || [])[1]) || 0 } : null;
 }
 
 /** What a class needs to be mixed with another: 13 in one ability of each group. */
@@ -715,7 +730,7 @@ function weaponAttacks({ items, st, m, pb, monkRow, styles, mastered, invocation
   const bonus = n => (n ? signed(n) : '');
   for (const i of items) {
     const w = i.w; if (!w) continue;
-    const name = i.base || i.n, plus = i.plus || 0, prof = canUse(st.weapons, w, name), pact = !w.ranged && invocations.includes('Pact of the Blade');
+    const name = i.base || i.n, plus = i.plus || 0, more = i.more || 0, prof = canUse(st.weapons, w, name), pact = !w.ranged && invocations.includes('Pact of the Blade');
     const monk = monkRow && monkFree && (st.weapons.has(name) || (!w.ranged && (w.cat === 'simple' || w.props.includes('Light'))));      // a weapon picked by name counts as a Monk weapon
     let ab = w.ranged && !w.props.includes('Finesse') ? 'DEX' : 'STR';
     if ((w.props.includes('Finesse') || monk) && m.DEX > m[ab]) ab = 'DEX';
@@ -730,7 +745,7 @@ function weaponAttacks({ items, st, m, pb, monkRow, styles, mastered, invocation
     if (w.range) notes.push(`${w.ranged && !w.props.includes('Thrown') ? 'range' : 'thrown'} ${w.range}`);
     for (const p of ['Finesse', 'Light', 'Heavy', 'Reach', 'Two-Handed', 'Loading']) if (w.props.includes(p)) notes.push(p.toLowerCase());
     if (!prof && !pact) notes.push('not proficient');
-    out.push({ n: i.n, q: i.q, hit: signed(hit), dmg: `${dmg}${bonus((w.props.includes('Firearm') && !guns ? 0 : m[ab]) + duel + plus)} ${w.type.toLowerCase()}`, note: notes.join(', '), mastery: mastered.includes(name) ? w.mastery : '', masteryText: mastered.includes(name) ? data.mastery[w.mastery] : '' });
+    out.push({ n: i.n, q: i.q, hit: signed(hit), dmg: `${dmg}${bonus((w.props.includes('Firearm') && !guns ? 0 : m[ab]) + duel + plus + more)} ${w.type.toLowerCase()}`, note: notes.join(', '), mastery: mastered.includes(name) ? w.mastery : '', masteryText: mastered.includes(name) ? data.mastery[w.mastery] : '' });
   }
   if (monkRow) { const ab = m.DEX > m.STR ? 'DEX' : 'STR'; out.unshift({ n: 'Unarmed Strike', hit: signed(m[ab] + pb), dmg: `1d${monkRow.martial_arts_die}${bonus(m[ab])} bludgeoning`, note: 'one more as a Bonus Action' }); }
   else out.push({ n: 'Unarmed Strike', hit: signed(m.STR + pb), dmg: `${Math.max(0, 1 + m.STR)} bludgeoning`, note: 'or grapple or shove' });

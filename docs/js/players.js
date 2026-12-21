@@ -33,6 +33,7 @@ export const store = {
     const o = read(KEY, {}), was = cloud.get(ch.id)?.data.character;
     // something the DM sent that arrived while this character was open on a page: keep it
     for (const g of was?.got || []) if (!ch.got?.some(x => x[0] === g[0])) { ch.got = [...(ch.got || []), g]; const x = was.bag?.find(b => b.id === g[0]); if (x) ch.bag = [...(ch.bag || []), x]; }
+    for (const x of was?.bag || []) if (!x.un) { const i = ch.bag?.findIndex(y => y.id === x.id && y.un) ?? -1; if (i >= 0) ch.bag[i] = x; }      // and what the DM has since said it is
     if (cloud.get(ch.id) || (cloud.on() && !o[ch.id])) { const pack = R ? ownPieces(ch) : cloud.get(ch.id)?.data.pack; return cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }); }
     o[ch.id] = { ...ch, saved: Date.now() }; return write(KEY, o);
   },
@@ -61,7 +62,7 @@ function makeRules() {
   const ok = (p, f) => { try { return [f(p)]; } catch { return []; } };      // one bad pack never stops the rest
   shared = cloud.shared().flatMap(x => ok(x.pack, tidyPack).map(pack => ({ ...x, pack }))); sharedIds = new Set(shared.flatMap(x => ids(x.pack)));
   const with_ = cloud.items().flatMap(it => (it.data.pack ? ok(it.data.pack, tidyPack) : []));
-  R = new Rules(DATA, SPELLS, withoutRepeats([...shared.map(x => x.pack), ...store.packs().flatMap(p => ok(p, tidyPack)), ...with_]));
+  R = new Rules(DATA, SPELLS, withoutRepeats([...shared.map(x => x.pack), ...store.packs().flatMap(p => ok(p, tidyPack)), ...with_])).addTexts(ITEMS);
 }
 
 /** The added pieces a character uses, so it opens on another device. Null if there are none.
@@ -141,8 +142,11 @@ export function gate({ view, setTitle }, what, said = '') {
 
 async function loadRules() {
   [DATA, SPELLS] = await Promise.all(['players', 'spells'].map(n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
-  makeRules();
+  if (store.all().some(c => c.bag?.length)) await itemTexts(); else setTimeout(itemTexts, 1500); makeRules();      // a character carrying things needs them at once
 }
+let ITEMS = null;
+/** What the open magic items say, so that they count on a sheet. Without them (no connection) the sheet still works. */
+async function itemTexts() { try { ITEMS = (await (await import('./look.js')).openRules()).items; R?.addTexts(ITEMS); } catch { /* the next time */ } }
 /** The rules for another page (the spell list). wait: called if they have to be fetched first. */
 export async function bookRules(wait) {
   if (!R) { wait(); await loadRules(); }
