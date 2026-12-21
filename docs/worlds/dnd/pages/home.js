@@ -26,6 +26,7 @@ export function home(site) {
       ${me ? tile('#/story', 'Story', 'the map, boards and journal') + tile('#/mine', 'Bookmarks', 'what you saved for later') : ''}
       ${tile('#/look', 'Look up', 'rules, conditions, everything', !me)}
       ${tile('#/settings', 'Settings', 'themes, hints and mini sizes', !me)}
+      ${me ? tile('#/library', 'The Grand Library', 'spells and feats as books, and a cellar full of treasure', 'hall') : ''}
       ${me ? tile('#/players/legends', 'Hall of Legends', 'the heroes who came before', 'hall') : ''}
     </div>
     <p class="note">${withArt} of ${DB.list.filter(c => !c.own).length} creatures have mini art so far.</p>

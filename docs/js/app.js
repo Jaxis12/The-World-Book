@@ -27,7 +27,7 @@ async function route() {
   if (!await world.prepare(route)) return;
   const on = world.sectionOf(parts);
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active', el.dataset.nav === on));
-  for (const n of ['story', 'mine']) $(`[data-nav=${n}]`)?.toggleAttribute('hidden', !signedIn()); // ?. because a browser can hold an older index.html for a while
+  for (const n of ['library', 'story', 'mine']) $(`[data-nav=${n}]`)?.toggleAttribute('hidden', !signedIn()); // ?. because a browser can hold an older index.html for a while
   window.scrollTo(0, 0); if (!world.show(parts, params)) notFound();
 }
 function notFound() {

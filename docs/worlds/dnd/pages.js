@@ -2,7 +2,7 @@
 import { playersRoute, signedIn } from './characters/players.js';
 import { book } from '../../js/shared/saved.js';
 import { Story, pickCampaign } from '../../js/story/storycore.js';
-import { libraryRoute } from './spells/library.js';
+import { libraryRoute } from './library/library.js';
 import { storyRoute } from '../../js/story/story.js';
 import { spellsRoute } from './spells/spells.js';
 import { mineRoute } from '../../js/shared/mine.js';
@@ -56,7 +56,7 @@ export function putIn(camp, player, on, everyone) {
 /** Everything the pages of this world need, read once. */
 export async function open() { DB = await load(); useArt(DB); return DB; }
 /** Which section a page belongs to, for the menu. */
-export const sectionOf = ([a, b]) => (a === 'm' ? (DB.bySlug[b]?.npc ? 'npcs' : 'monsters') : a === 'library' ? 'spells' : a === 'themes' ? 'settings' : a || '');
+export const sectionOf = ([a, b]) => (a === 'm' ? (DB.bySlug[b]?.npc ? 'npcs' : 'monsters') : a === 'themes' ? 'settings' : a || '');
 /** Brings in what only the DM or the players get. False if somebody turned the page meanwhile. again() draws the page once more. */
 export async function prepare(again) {
   const at = location.hash; await dmMonsters(DB); if (location.hash !== at) return false;

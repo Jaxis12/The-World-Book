@@ -23,5 +23,5 @@ export function creditsView({ DB }) {
     <p>Most mini art is adapted from the <a href="https://github.com/crawl/tiles" target="_blank" rel="noopener">Dungeon Crawl Stone Soup tiles</a>, from the CC0 (public domain) release, recoloured and reduced to an outline plus three tones. Thank you to the Crawl tile artists. Other art is original to this book; each creature's page says where its art came from.</p>
     <p class="hint">The World Book is an unofficial fan project and is not affiliated with or endorsed by Wizards of the Coast.</p>
   </section>`;
-  data('players').then(d => { $('#ogl').textContent = d.ogl; }).catch(() => { $('#ogl').textContent = 'Could not load the license text. See https://open5e.com/legal'; });
+  const box = $('#ogl'); data('players').then(d => { box.textContent = d.ogl; }, () => { box.textContent = 'Could not load the license text. See https://open5e.com/legal'; });
 }

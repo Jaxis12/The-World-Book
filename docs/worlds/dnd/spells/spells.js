@@ -55,7 +55,7 @@ export async function spellsRoute(parts, params, site) {
   const spells = R.spells.slice().sort((a, b) => a.n.localeCompare(b.n));
   if (parts[0]) return onePage(R, spells, old, parts[0], site);
 
-  view.innerHTML = `<section class="page spell-page"><h1>Spells</h1><p><a href="#/library">Visit the Grand Magic Library</a> to read them as books.</p></section>`;
+  view.innerHTML = `<section class="page spell-page"><h1>Spells</h1><p><a href="#/library">Visit the Grand Library</a> to read them as books.</p></section>`;
   finder(R, spells, params, view.firstElementChild, '#/spells', { old });
 }
 

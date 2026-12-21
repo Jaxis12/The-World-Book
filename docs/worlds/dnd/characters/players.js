@@ -144,7 +144,7 @@ export function gate({ view, setTitle }, what, said = '') {
   if (cloud.available() && !chip.isConnected) document.body.append(chip);
   if (signedIn()) return false;
   const was = cloud.who(), here = store.here();
-  setTitle(what); for (const n of document.querySelectorAll('[data-nav=story], [data-nav=mine]')) n.hidden = true;
+  setTitle(what); for (const n of document.querySelectorAll('[data-nav=library], [data-nav=story], [data-nav=mine]')) n.hidden = true;
   view.innerHTML = `<section class="page players"><h1>${esc(what)}</h1>
     ${was ? `<div class="card warn"><p><b>The code for ${esc(was.me.name)} stopped working.</b> Ask your DM for a new one. Your characters are safe in this browser.</p></div>` : '<p class="lede small">This part of the book is for players at our table. Type the code your DM gave you. This device remembers it, so you only do this once.</p>'}
     <form class="card code-in"><label>Your code <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button class="btn primary">Sign in</button></form>
@@ -327,7 +327,7 @@ function listPage(site, said = '', openCodes = false) {
     }
     if (isCode(code) || !cloud.available() || (me && !me.off)) return openCode(site, code, status);
     btn.disabled = true; status.textContent = 'Checking…';
-    try { await signIn(code); for (const n of document.querySelectorAll('[data-nav=story], [data-nav=mine]')) n.hidden = false; again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.message; btn.disabled = false; }
+    try { await signIn(code); for (const n of document.querySelectorAll('[data-nav=library], [data-nav=story], [data-nav=mine]')) n.hidden = false; again(`Hello, ${cloud.who().me.name}!`); } catch (x) { status.textContent = x.message; btn.disabled = false; }
   });
   file.addEventListener('change', async () => {
     try {

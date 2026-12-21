@@ -129,12 +129,19 @@ code and every mini follows.
   a number, the pack says so in a look-up entry called "what we couldn't confirm".
 - **Spells**: every spell with its full text, searched and filtered by level, class, school, casting time, Concentration
   and Ritual, and a page for each (`#/spells/<name>`), including the spells the DM shares.
-- **Grand Magic Library** (the owner loved the first book and asked for more decoration on higher levels and a symbol per shelf):
+- **The Grand Library** (`#/library`, its own tab, only for people who are signed in): a stylised place to explore what players may one day
+  learn or find. The Spells, Feats and Items tabs stay as they were; the owner wanted this beside them, not instead of them. Upstairs the
+  spell books (below), then the feats as books: a shelf per kind, a book per subject (origin feats: one per class), rarer feats in
+  finer books, and each skill or talent tree as a scroll. Scroll on and a trapdoor opens and you sink through the floor into the cellar,
+  where the furniture says what's on it (an armour stand for armour, a wardrobe for cloaks), in six rooms. Every item has one place, by what
+  it is, not by what its magic does. The vault shows all legendary items and artifacts together. What only the campaigns hide is behind
+  a door only the DM sees. One search ("Ask the librarian") finds spells, feats and items and says where each is.
+- **The spell books** (the owner loved the first book and asked for more decoration on higher levels and a symbol per shelf):
   a shelf for each of the eight schools, and a second bookcase for magic that isn't the wizards' (Divine, Primal, Pact, Bardic,
   Dunamancy), because the owner wanted every kind of magic, not only the classic schools. Those are extra copies, picked by class
   list, so every spell is still on its school's shelf. Symbols are drawn for this site. Each level's cover, spine and page edges
   keep the last level's decoration and add to it (level 9 glows).
-- **Spell search**: one search for both the Spells page and the library, because the owner wanted to search "by stuff like normal".
+- **Spell search**: one search with many filters, because the owner wanted to search "by stuff like normal".
   Typing works on names and on what a spell is ("holy fire", "level 3 wizard"), and there are filters for range, who it hits (one,
   several, an area and its shape), attack or save, condition, effect, casting time, length, Concentration and components.
   It's worked out from each spell's text in `docs/worlds/dnd/spells/spellfacts.js`; who a spell hits was read through by hand for all of them.

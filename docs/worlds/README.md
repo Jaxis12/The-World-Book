@@ -9,7 +9,8 @@ The site has two halves. A **world** is one game with its rules and data. Everyt
 | classes, species, feats, the character builder, sheets, example heroes, a character's bag | `characters/` |
 | creatures, their minis' data, which one is a version of which, books and categories | `monsters/` |
 | fights and the fight tracker | `combat/` |
-| spells and the library | `spells/` |
+| spells | `spells/` |
+| the Grand Library: spells and feats as books, items on furniture | `library/` |
 | magic items, what they do, shops | `items/` |
 | conditions, gear and rules to look up | `rules/` |
 | the cover, settings, themes and credits pages | `pages/` |

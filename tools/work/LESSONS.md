@@ -16,6 +16,8 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 | A page was wider than a phone, and nobody saw it. | `pages.mjs` looks at every section at 375 wide. |
 | Checking old against new by hand, page by page, cost a lot of reading. | `pages.mjs --save before`, change, `pages.mjs --against before`: only the differences are shown. |
 | The server's test failed because a test server was still running from earlier. | Stop `test_cloud.mjs --keep` before `tests/run.mjs`. The test now says so itself. |
+| Sorting rules guessed from memory misfile things. | Print the whole real list sorted by the rules first, fix what's wrong, and only then draw or build on it. |
+| A command with a big file in it is too long for the shell on Windows. | Files over about 25,000 characters: use the Write tool. |
 | Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
 
 ## What a job took before the tools

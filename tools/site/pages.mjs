@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, serve } from './browser.mjs';
+import { RACKS } from '../../docs/worlds/dnd/library/racks.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), DOCS = path.join(ROOT, 'docs'), KEEP = path.join(ROOT, 'tests', 'out', 'pages'), LIVE = 'https://jaxis12.github.io/The-World-Book/', TABS = 6;
 const arg = n => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1] || ''; }, live = process.argv.includes('--live'), server = arg('server'), code = arg('code');
@@ -24,7 +25,7 @@ if (live) {
 }
 const slugs = JSON.parse(fs.readFileSync(path.join(DOCS, 'worlds/dnd/monsters/creatures.json'), 'utf8')), names = (Array.isArray(slugs) ? slugs : slugs.creatures || Object.values(slugs)).map(c => c.slug), PAGES = [...fs.readFileSync(path.join(DOCS, 'worlds/dnd/pages.js'), 'utf8').split('const PAGES = {')[1].split('\n};')[0].matchAll(/^ {2}(\w+):/gm)].map(m => m[1]);
 if (names.length < 100 || PAGES.length < 10 || names.some(n => !n)) { console.error('Couldn’t read the list of pages.'); process.exit(1); }
-const list = ['', ...PAGES, 'themes', 'story/campaigns', 'story/templates', 'story/journal', 'story/party', 'mine/notes', 'players/heroes', 'players/content', 'players/legends', ...names.map(n => `m/${n}`)].map(a => `#/${a}`), few = list.length - names.length;
+const list = ['', ...PAGES, 'themes', 'story/campaigns', 'story/templates', 'story/journal', 'story/party', 'mine/notes', 'players/heroes', 'players/content', 'players/legends', 'library?q=fire', ...RACKS.keys().map(r => `library/${r}`), 'library/evocation-3/fireball', 'library/feat-general-battle', 'library/feat-epic-boon', ...names.map(n => `m/${n}`)].map(a => `#/${a}`), few = list.length - names.length;
 
 const here = live ? { url: LIVE, stop() {} } : await serve(DOCS, server ? 8123 : 0), b = await browser(), said = {}, wrong = [], began = Date.now(); let next = 0;
 try {
