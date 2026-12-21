@@ -213,7 +213,10 @@ code and every mini follows.
   set up earlier offers the corrections itself (Campaigns page, or its NPC tab). What the DM changed stays as it is.
 - Not built, on the possible expansion list in `GAME-PLAN.md`: a session page, and tapping a mini's NFC tag in a fight. Links are stable, so
   that can be added without breaking tags.
-
+- **More campaigns** (2026-12-21): Dragon of Icespire Peak and The Wild Beyond the Witchlight joined the ready-made campaigns, and five published one-shots joined the DM-only
+  templates. Each is written by one helper and checked by a second. `personal/build_dm.mjs` only takes a campaign that has a `checked.md`, so a half-finished one can't go online.
+  New ones say "New, to review" in the picker. What isn't confirmed is on the pink note on each front board. A website that refuses automated reading is left alone:
+  no API, mirror or cache round it.
 ## 5. Art
 
 - **Dungeon Crawl Stone Soup tiles** (public domain, CC0, credited) give 201 of 377 creatures a mini,

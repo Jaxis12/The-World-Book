@@ -223,7 +223,7 @@ never rename a slug.
   Keep the notes short and in our own words, never copied from a book, and keep the content out of commits, tests and docs.
   The item library is the same: `personal/items/*.json` (layout in its `FORMAT.md`, checked by `check.mjs`), `node personal/build_items.mjs`, then
   `node personal/load_pack.mjs items-library.pack.json items-library-private` and `items-fans.pack.json items-fans-private`. The DM's campaigns, monsters
-  and campaign items come from `node personal/build_dm.mjs` and go up as `dm-…`, which the server gives to the DM only.
+  and campaign items come from `node personal/build_dm.mjs` and go up as `dm-…`, which the server gives to the DM only. It only takes campaigns whose folder has a `checked.md`.
 - `tests/test_generate.py` and `tests/test_chunks.py` run in a throwaway copy of the repo (`tests/sandbox.py`). Keep it that way: never let a test move the real `art/`.
 - Characters saved online: `cloud/worker.js` (a Cloudflare Worker with a D1 database) and `docs/js/cloud.js` (the browser side, which
   saves locally first and sends after). `cd cloud && npm install`, then `node cloud/test_cloud.mjs` tests it on this PC with a throwaway
