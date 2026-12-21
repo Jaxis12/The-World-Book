@@ -380,6 +380,13 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 <li>2014 versions stand next to the 2024 ones, marked "(2014)", and never replace them. The two link to each other.</li>
 <li>Every creature from the book shows its page number. Opening the PDF at that page is a later step (DM only, on a computer).</li>
 <li>Four slips in the open 5.1 data (three immunities, one average) are put right in <code>build_data.py</code>.</li>
+<li>Fights in the ready-made campaigns use the 2014 creatures, because the campaigns were written for them (the owner: "whatever the books ask for"). An adventure's own numbers stay. A creature without a 2014 match keeps its 2024 version.</li>
+</ul>
+<h3 id="finding-creatures-the-owner-2026-12-21">Finding creatures (the owner, 2026-12-21)</h3>
+<ul>
+<li>The Monsters tab has one entry per creature. Clicking it opens a drop-down under it, in the list, with every version: 2014 and 2024, and the kinds that share its mini. <code>docs/js/kinds.js</code> decides what belongs together. A creature that only borrows another one's mini, but isn't that kind, keeps its own entry.</li>
+<li>"Any group" in the filters picks one of those groups, or only the groups with several kinds.</li>
+<li>Creatures from a campaign with a name of their own are on the NPCs tab, each as an entry of its own, so they don't get lost among the ordinary ones. They can still be put in a fight. The list of names is private.</li>
 </ul>
 <h2 id="9-open-decisions">9. Open decisions</h2>
 <ul>
