@@ -1,0 +1,139 @@
+# The Long Span (place)
+Tags: mega structure, travel, exploration, levels 3 to 9
+Colour: blue
+
+Players: A stone bridge goes out from the coast into the sea, as wide as a village, and doesn't stop. People live on it. They say that it's nine days to the other side. Nobody's come from there for ninety years.
+
+Read aloud:
+You'd expected something impressive. You hadn't expected that it would simply go on. Arch after arch, grey, each as high as a cathedral, out over the green water, smaller and smaller, until the bridge is a thread, and then a thought. There are houses on it, and smoke, and a windmill. Under your feet, a long way down, a whale's going through. A toll keeper pushes his window open. "Single," he asks, "or *return?*"
+
+DM:
+**Idea:** a journey in a straight line. Nine days, nine stages, and each has its own rules. You can't get lost. You can only turn back.
+**Fits:** between two countries, continents or worlds. If your map ends somewhere, it begins there. **Again:** as a trade route, as soon as the middle's open. In another campaign it's *the* road, and the arch where they fought has got a name.
+**How to use it:** a day, a stage. Take those you like. In between there's wind, wide views, and a night in the open.
+**Now:** ninety years ago the middle went dark. Since then whoever's gone beyond the fifth day hasn't come back. Now, at night, there's a light there, and it's coming nearer by an arch a night.
+**Truth:** the bridge was built from both sides at once. In the middle the two halves missed each other, by eleven feet. The builders were ashamed, put up a wall, and said that it was a plague. On the other side they did the same. The light's a girl from over there. She's got a plank.
+**Three clues:** the arches have got numbers, and on day four they begin to go *down* again; the plague's got no graves; in the wind you sometimes hear bells that nobody has on this side.
+**Who doesn't want it known:** [[The Wardens of the Middle]], who've been living off a plague that never was for ninety years: 1 gp a head for "protection".
+**If ignored:** she's nine years old, eleven feet are far, and the plank's too short.
+
+Map: The Long Span, all nine days | 46 x 16 | 2 miles | wild
+- 1 Landfall | 1,5 5x5
+- 2 Windmill Arch | 7,5 4x5
+- 3 The Hanging Market | 12,5 4x5
+- 4 The Two Kings' Arch | 17,5 4x5
+- 5 The Warden Wall | 22,5 3x5
+- 6 The Gap | 26,5 2x5
+- 7 The Far Wall | 29,5 3x5
+- 8 The other side | 33,5 5x5
+- 9 Farland | 39,5 6x5
+- 1 > 2 road
+- 2 > 3 road
+- 3 > 4 road
+- 4 > 5 road
+- 5 > 6 locked
+- 6 > 7 secret
+- 7 > 8 door
+- 8 > 9 road
+- water 0,0 46x4
+- water 0,11 46x5
+Note: The bridge is 300 feet wide and 200 feet above the sea. The parapet's knee-high. The other side's yours: whatever land you'd like to come next.
+
+Checklist: Before you set out
+- Draw a line with nine marks. That's the whole map
+- Every evening: wind, how far to go, and one light more ahead
+- Decide which country the girl's from
+
+Ties:
+- guard a lie > The Wardens of the Middle
+- comes the other way > Ama
+
+## Landfall (town)
+Players: The town at the beginning of the bridge. Everybody here's just about to leave, or has just decided not to.
+
+DM:
+**Things to do:** bed 5 sp, provisions, advice. The toll's 5 sp, and it's 5 gp for a return, paid in advance. (Nobody buys them. That's the joke, and then it isn't.)
+**Who's here:** Perpetua Dunn, who's drawn the bridge up to day four, and has been waiting for someone to go with her for eleven years. Stats: Scout. **Wants:** to draw day five.
+
+Shop: Last Things
+- Rations | 6 sp
+- Rope | 1 gp
+- Tent | 2 gp | 4
+- Blanket | 5 sp | 6
+- Spyglass | 1,000 gp | 1
+- Potion of Healing | 50 gp | 4
+- Potion of Water Breathing | 180 gp | 2
+- Ring of Feather Falling | 500 gp | 1
+Note: The rope's good. They tell you how long it is: fifty feet. They look out to sea as they do.
+
+## Windmill Arch (place)
+Players: Day two. A windmill turns in the sea wind, and round it there are fields, in troughs, on stone. It smells of bread and salt.
+
+DM:
+**Who:** three families, eleven goats. A goat's gone over. It's standing on a ledge under the arch, 60 feet down, quite calmly. DC 13 Athletics, and you're friends for life.
+
+Fight: What nests beneath the arch
+- 4 x Harpy
+Note: Level 4. On ropes, over the sea. The miller's wife has wax for your ears if she's asked *beforehand*. Easier, level 3: 3. Harder, level 6: 2 Manticores as well.
+
+## The Hanging Market (town)
+Players: Day three. Here the market hangs *under* the bridge, in nets and on platforms, because of the wind. You look down through the boards at waves.
+
+DM:
+**Fish, pearls, driftwood, news.** Bed in a net: 2 sp. **Game:** walk the long beam, DC 13 Acrobatics, 2 gp. If you fall, they fish you out. They've got a net for it.
+**Hear:** *My grandfather's said that there was dancing on day five. / The Wardens buy a great deal of black paint. / There's a light out there.*
+**Landlady:** Kez, who's afraid of heights, and has never told anyone. Stats: Commoner.
+
+## The Two Kings' Arch (place)
+Players: Day four. There's a line painted across the road. To the left of it stands a man with a paper crown, and to the right, so does another.
+
+DM:
+**Two brothers,** each king over half an arch, at war for thirty years over a bench with a view. **What helps:** sit down on it, in the middle, and pat the place on either side of you. DC 12.
+**It's a comic one, before it gets serious.** Afterwards they'll come along, both of them, and they're surprisingly good with those spears.
+
+Fight: The great war
+- 2 x Tough
+- 4 x Commoner
+Note: Level 3, and more of a scuffle. It's over when somebody's hurt, for then everybody's very frightened. Or as soon as it starts to rain.
+
+## The Warden Wall (dungeon)
+Players: Day five. A black wall right across the bridge, with a gate, and a cross on it. Hooded men are standing on it with torches. *PLAGUE. TURN BACK.*
+
+DM:
+**Behind the wall:** barracks, a kitchen, a chest with 90 years of protection money (900 gp), and a laundry line with hoods on it. No sick people. **There never were any:** their physician's book is empty, but for one line: *What do we tell them if someone asks?*
+
+Fight: The hoods come off
+- 1 x Knight
+- 1 x Priest
+- 2 x Warrior Veteran
+- 2 x Guard
+Note: Level 5 or 6. In the gateway. The young ones believe in the plague. If one of the party goes through and comes back *healthy*, the guards lower their weapons. For level 3 or 4 leave out the veterans.
+
+### The Wardens of the Middle (group)
+Players: Men and women in black hoods with bells on their sleeves. Children are told to hold their breath when they go by.
+
+DM:
+**Want:** that it stays the way it is. **Face:** Warden Abbot Crispin Hale. Stats: Knight. **Wants:** to spare people the shame. He really believes that: *they'd laugh at us*. **Fears:** the bells from over there.
+**How to play:** speaks through a cloth. "It's for your own good. It's been for your own good for *ninety years*."
+
+## The Gap (place)
+Players: Behind the wall the bridge goes on for another hundred steps. And then it ends.
+
+Read aloud:
+The stone's cut off cleanly. Two hundred feet below you, waves break. And opposite, close enough to throw an apple across, the bridge begins again. A bit further to the left. A bit lower. Eleven feet. That's all. On the other edge there's a lantern, and next to it a girl's sitting with her legs dangling over, and beside her lies a plank. She's staring at you with her mouth open. Then she waves.
+
+DM:
+**What it needs:** eleven feet. A rope, a jump (DC 13 Athletics), a spell, a door taken off its hinges. **Let the players do it slowly.** It's the first time in 90 years.
+**And something lives in the gap.** It's been undisturbed for quite a long time.
+
+Fight: Something lives in between
+- 1 x Roper
+- 2 x Cloaker
+Note: Level 9. Under the edge of the bridge. For level 5 or 6: only the roper, with 70 Hit Points. It grabs whoever's in mid-air. The girl throws her plank at it. It helps (it loses its reaction). Whoever falls: 200 feet, unless somebody has got a rope on them. Ask that *before* they jump.
+
+### Ama (person)
+Players: A girl of nine with a lantern, plaits and a plank. She speaks your language with an accent that you've never heard.
+
+DM:
+**Wants:** to know if you're real. **Fears:** that her aunt was right, and over here there's only plague. **How to play:** asks, asks, asks. "Do you have *cats?* Do they go meow? *Ours* go meow!"
+**Knows:** all about over there. It's a whole country. That's your next campaign. **Stats:** Commoner.

@@ -1,0 +1,69 @@
+# The Ghost from the Tax Office (quest)
+Tags: comedy, ghost, investigation, levels 1 to 4
+Colour: yellow
+
+Players: There's a ghost going about in town. He doesn't moan, he doesn't rattle. He knocks, he's got a briefcase, and he'd like to see your receipts.
+
+Read aloud:
+It's midnight. The candle goes blue. Through the closed door comes a thin man with sleeve protectors, a pen behind his ear, and a ledger under his arm. He wipes his feet, although they aren't touching the floor. "Good evening," he says. "According to our records, there are three geese outstanding at this address. For the year of the *great flood*."
+
+DM:
+**Idea:** a ghost with a legitimate claim. It's an investigation, but by way of receipts.
+**Fits:** any town with a town hall. **Again:** he moves on to the next municipality. And if the party ever has to find out who *really* paid for something, he's the best witness in the world. In another campaign he's got an assistant, and it's one of them.
+**Now:** he comes every night, to eleven houses. In the mornings something's missing: the geese, a door, somebody's left boot. Everything's stacked up in the old tax office, with receipts.
+**Truth:** Edwin Plumb died in his office 60 years ago, on the last day of the financial year, of a blow on the head. The books were eleven gold pieces short, and everybody said that he'd taken them. He never did. He's been looking for them ever since: he's going through the whole town, item by item.
+**Who it was:** the mayor of the time, Barnabus Goodbody. His granddaughter's the mayor today, and doesn't know. In the town hall there's a clock that he donated that year. It cost eleven gold pieces.
+**Three clues:** the clock's plaque has got a date, and it's the day of his death; page 212's been cut out of the book, and it's in the clock; he always stops in front of the town hall and gets very quiet.
+**What's needed:** 11 gp, and a signature. Somebody's got to write it into the book, in ink: *Received.* And say in public that it wasn't him.
+**If ignored:** on the seventh night, he begins to charge *interest*.
+
+Checklist: Before you play this
+- Have a real ledger and a pen on the table. He writes everything down
+- Think of an unpaid bill for each character. He knows about it
+- Let the players sign receipts
+
+Ties:
+- haunts the town > Edwin Plumb
+
+## Edwin Plumb (person)
+Players: The ghost of a tax clerk: thin, correct, and very tired. He's got a dent in the back of his head, and it's embarrassing to him if you look.
+
+DM:
+**Wants:** eleven gold pieces. That it adds up. That somebody believes him. **Fears:** the word "thief". **How to play:** polite to the point of despair. "If you'd just initial it here. And here. And I'm *dreadfully* sorry about the boot."
+**Knows:** everybody's finances of 60 years ago. There are three family fortunes here that rest on something not quite right.
+**Stats:** Ghost. He doesn't fight. If someone does it to him, he adds a surcharge.
+
+## The old tax office (dungeon)
+Players: A boarded-up house with a brass plate. Inside, neatly stacked, there are 61 geese, eleven doors, a pulpit, and a great number of left boots.
+
+DM:
+**Everything's labelled.** The geese are in a bad mood. **What's here:** his desk, his stool, an old stain, and the book. **Someone else is here too:** two people who think that there's treasure in a haunted house.
+
+Map: The old tax office | 22 x 16 | 5 feet | building
+- 1 The counter hall | 7,9 9x6
+- 2 The store | 1,2 8x6
+- 3 Plumb's office | 12,2 8x6
+- 1 > 2 door
+- 1 > 3 locked
+- 2 > 3 secret
+- table 9,11 5x1
+- table 15,4 2x1
+- chest 18,3 1x1
+Note: The lock's DC 12. The geese are in 2. They're the alarm.
+
+Fight: The geese, and those who woke them
+- 2 x Bandit
+- 1 x Scout
+Note: Level 1. In the store, between doors and boots. Every round 61 geese decide on a direction (roll 1d4): whoever's standing there makes a DC 11 Strength save, or falls over. Easier: no scout. Harder, level 3: 2 Toughs and a Spy, sent by somebody who's heard that you've been asking about a clock.
+
+Fight: Interest
+- 3 x Shadow
+Note: Level 2 or 3. On the seventh night, in the marketplace. They aren't his. They're *debts*, sixty years old, with nobody to belong to. Whoever says aloud what they owe somebody (to whom, and how much) does double damage till the end of their next turn. Harder, level 4: a Specter as well.
+
+## Mayor Celia Goodbody (person)
+Players: The mayor, energetic, popular, proud of her grandfather. Every morning she winds up his clock herself.
+
+DM:
+**Wants:** the haunting to stop before the market fair. **Fears:** what's rattling in the clock. It's only been doing that since she's been winding it. **How to play:** always walking, talks over her shoulder. "Grandfather used to say, *a town's as honest as its clock*."
+**When she finds out:** she's silent for one whole minute. Then she takes the plaque off, and asks for a pen. DC 10, she's a decent person. It hurts all the same.
+**Stats:** Noble.

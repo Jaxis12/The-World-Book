@@ -1,0 +1,50 @@
+# Threadgold, Tailor (shop)
+Tags: clothes, magic shop, levels 1 to 9
+Colour: purple
+
+Players: A tailor's shop with a single coat in the window. It's exactly your size. It's exactly the size of everybody who stops in front of it.
+
+Read aloud:
+Bolts of cloth up to the ceiling, a brass lamp, a mirror covered with a sheet. The tailor's got pins in his mouth and a tape round his neck, and he walks round you once without a word. He measures your shoulders. He measures the distance between your heart and your hand. "Hm," he says, through the pins, and writes something down that isn't a number. "You carry something on the *left*."
+
+DM:
+**Idea:** a shop where the players find out something about their characters, and go out better dressed.
+**Fits:** any town. **Again:** he keeps the measurements. He knows how they've changed. In another campaign there's a coat hanging there, finished, that was never fetched, and it fits one of the new ones.
+**How he measures:** he asks each of them three questions: "What do you do with your hands when you're lying? Who taught you to tie your shoes? What do you want people to notice *last*?" Then he describes the garment. The player says if he's right.
+**To order (no magic, but good):** clothes for a purpose, 15 gp, three days. Whoever wears them has Advantage, once, on one roll that fits: being overlooked, making an impression, being trusted. After that it's just a good coat.
+**House rule:** the mirror stays covered. It shows you in what you're going to be wearing at the end. (He uncovered it once. That's why he's a widower.)
+**Now:** somebody's ordered five shrouds, very elegant, to measure. They're the party's measurements. They're to be collected on Friday.
+**Truth:** the customer's a middleman, Mr. Sallow, who always has it done before he sends somebody. He thinks it's a nice touch. The tailor recognised the shoulders at once.
+**What he's done:** he's sewn a thread of red into each hem. The one who collects them can be followed. It unravels.
+**If ignored:** on Friday they're collected. On Saturday they're needed.
+
+Shop: Threadgold, Tailor
+- Clothes, Traveler's | 2 gp | 6
+- Clothes, Fine | 15 gp | 4
+- Costume | 5 gp | 5
+- Robe | 1 gp | 4
+- Disguise Kit | 25 gp | 2
+- Hat of Disguise | 480 gp | 1
+- Cloak of Protection | 500 gp | 1
+- Cloak of Elvenkind | 500 gp | 1
+- Boots of the Winterlands | 480 gp | 1
+- Glamoured Studded Leather | 4,500 gp | 1
+Note: He'll only sell you the magic pieces if they suit you, and he says so to your face. Mends for a tenth of the price. Bloodstains cost nothing if you tell him whose.
+
+Ties:
+- owns it > Osbert Threadgold
+
+Fight: Mr. Sallow's collecting
+- 1 x Assassin (HP 60)
+- 3 x Tough
+Note: Level 6. In the shop, after closing time: scissors, irons (hot), bolts of cloth to push over (DC 12, and one of them's busy for a round). If the sheet falls off the mirror everyone sees themselves, and nobody attacks for a round. For level 2 or 3 use a Spy with 2 Bandits. Harder, level 8 or 9: 2 Assassins.
+
+## Osbert Threadgold (person)
+Players: The tailor: small, bald, pins in his lapel in the shape of a heart. He speaks to the cloth as other people do to horses.
+
+DM:
+**Wants:** to make one thing, one single thing, that somebody's really happy in. **Fears:** the mirror. **How to play:** talks round the pins. Sees everything, says half of it. "Lovely. Lovely. And who told you that you've got to stand like *that?*"
+**Knows:** who in town's got thinner, fatter, or pregnant, and who's wearing somebody else's coat.
+**Secret:** in the back hangs a small dress, blue, for a girl of six, made to measure. Each year he lets it out a bit. (She'd be thirty now. She ran away, and he *knows* that she's alive: the measurements keep changing in his book.)
+**Stats:** Commoner.
+**If they find her:** he makes each of them a coat. Free. It's got a pocket inside, on the left.

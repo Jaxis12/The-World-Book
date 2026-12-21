@@ -1,0 +1,57 @@
+# The Dragon's Will (quest)
+Tags: dragon, quest, serious, levels 5 to 9
+Colour: red
+
+Players: An old dragon's sent for you. Not for your gold, not for your bones. He'd like you to witness his will.
+
+Read aloud:
+He's bigger than you'd thought, and thinner. His scales have gone dull, like old coins. In front of him the hoard's lying, not in a heap, but in rows, on cloths, each piece with a small label written in a claw that's no longer quite steady. "Four hundred and twelve years," says the dragon. It's like wind in a chimney. "I've made a list. I'd like to give it *back*."
+
+DM:
+**Idea:** the other way round for once: instead of stealing from a dragon the party brings back what he stole. And finds out what that does.
+**Fits:** any country that ever had a dragon. **Again:** the list's got 300 lines. The party may do one whenever there's nothing else on, for years. In another campaign there's one line left, and it's *theirs*.
+**At a glance:** goal: deliver. Structure: five errands in any order, then a last night. One to three evenings.
+**The dragon:** [[Oramathiel]]. He's got nine days. **The reward:** what's left over when there's no one left to give it to. (About 3,000 gp, one uncommon and one rare item. And his word, in the ears of all dragons.)
+**The five errands**
+1. **A crown,** to a kingdom that's been a republic for 100 years. They're frightened of it. Two factions aren't.
+2. **A wedding ring,** to a woman of ninety. He ate her husband. She'd like to know if it was quick.
+3. **A bell,** to a village that's built a whole feast day round the fact that it was stolen. If it's back, what'll they celebrate?
+4. **A sword,** to a family of heroes. It turns out: their ancestor *sold* it to him, and ran.
+5. **A child's rattle.** No name on the label. Only a place. There's nothing there but a chimney in a wood. He'd like somebody to simply lay it down, and to stay for a bit.
+**Who's against it:** his daughter. [[Veshkarra]] considers all of this to be hers, and him, to be out of his mind. She's following the party, from errand to errand, and with each one she understands him a little better, or hates him a little more. That depends on them.
+**If ignored:** he dies on the ninth day, on top of it all, and then for years everybody comes with swords.
+
+Checklist: Before you play this
+- Write the five labels on real slips of paper, in shaky writing
+- Decide what of his belongs to one of the characters' families
+- Let the players keep the list
+
+Ties:
+- makes the will > Oramathiel
+- wants to stop it > Veshkarra
+
+## Oramathiel (person)
+Players: A very old red dragon with cataracts in one eye. He asks you to sit nearer, because he's cold.
+
+DM:
+**Wants:** to go with empty claws. In a dream he saw a scale, and it was full. **Fears:** the rattle. **How to play:** slow, exact, not sentimental. Doesn't ask for forgiveness. "I was very *good* at it. You must understand that. It never once occurred to me."
+**Stats:** Adult Red Dragon, but with 100 Hit Points, and he can't get up any longer. He'll breathe fire once more: for them, if they need it.
+**On the last evening:** he asks what each of them said. Tell him, in the players' own words. He shuts his eyes when it comes to number five.
+
+## Veshkarra (person)
+Players: A young red dragon on a ridge, always a day behind you. Sometimes she's a woman in a red travelling coat, two tables away.
+
+DM:
+**Wants:** her inheritance. And for him to look at *her*, just once, rather than at a list. **Fears:** that her name isn't on it. (It is. It's the last line. The label's blank, because he doesn't know what he took from her.)
+**How to play:** scornful, curious, stays a bit longer each time. "And she just *thanked* you? For a *ring?*"
+**Stats:** Young Red Dragon. As a woman, Noble.
+
+Fight: On the ridge, on the way to the last errand
+- 1 x Veshkarra (use Young Red Dragon, HP 150)
+Note: Level 7. If they've treated her as an enemy up to then. She's after the bag. At half her Hit Points she lands, and shouts at them what she really wants. Anyone who listens to her there can take her along to him. For level 5 or 6 give her 90 Hit Points. Harder, level 9: with 3 Half-Dragons in her pay.
+
+Fight: The crown's got two owners
+- 2 x Knight
+- 1 x Mage (HP 50)
+- 4 x Guard
+Note: Level 6. In the council chamber of the republic. The royalists want it *now*, before the vote. It's over if somebody has the presence of mind to bend it. (It's gold, and quite soft.) Easier, level 5: no mage.
