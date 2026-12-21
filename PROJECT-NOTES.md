@@ -377,6 +377,7 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 - Now `book.py new` reads every new PDF and says what each needs. `book.py draft` makes the creatures, items, spells and feats as far as that goes without judgement, checks the sums, and asks for each new wording once. The answers are checked for numbers and copying, and remembered for the next book.
 - Measured on the Monster Manual with each creature's own wording hidden: 64% of the traits and attacks are written by themselves. It gets better with each book. The Monster Manual itself stays as it was made.
 - New creatures of campaigns come from the same draft.
+- **SEND IT** (the owner, 2026-12-21): the owner fills `D:\World Book Books` on the Doomsday Drive with their own PDFs and double-clicks SEND IT there. Nothing starts before that. It copies, names, reads and drafts every book, has Claude finish one after the other, sends each one online when it's done, and waits out usage limits. Once beforehand: SET UP ONCE, to sign Claude Code in. What it couldn't decide is in `personal/books/pipeline/QUESTIONS.md`.
 
 ## 9. Open decisions
 

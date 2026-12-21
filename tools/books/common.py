@@ -35,7 +35,10 @@ def save(path, data, indent=1):
 
 
 @lru_cache(None)
-def shelf(): return load(Path(__file__).with_name('shelf.json'))['books'] + load(PDFS / 'more-books.json', [])
+def shelf():
+    """The known books; a line in personal/books/more-books.json with the same id takes the place of the one in shelf.json."""
+    more = load(PDFS / 'more-books.json', []); ids = {b['id'] for b in more}
+    return [b for b in load(Path(__file__).with_name('shelf.json'))['books'] if b['id'] not in ids] + more
 
 
 def book(key):

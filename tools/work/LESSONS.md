@@ -21,6 +21,7 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 | For the Monster Manual 15 scripts were written that only worked for that one book, and every trait was worded by hand, also where another creature had the same one. | `book.py draft` works for any book, and remembers wording (`tools/books/wording.py`). No scripts for a single book: make the tool better, and add the case to `tests/test_book_sheets.py`. |
 | A measurement looked far too good, because the answers were in what it was measured with. | Hide the thing's own answer first, and look at a few results by eye before believing a number. |
 | A tool that was only tried on a scan failed on a clean PDF: joined letters, lines run together. | `tests/test_book_sheets.py` uses a clean PDF, `tests/test_books.py` also photos. |
+| A test's stand-in program wrote a file into the project folder, because it cut a path at "C:". | Stand-ins in tests write only inside the test's temporary folder; `git status` after a new test. |
 | Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
 
 ## What a job took before the tools

@@ -20,6 +20,12 @@ The script reads, matches and counts. Whoever writes only reads what needs judge
 
 Nothing goes online with a "TO WRITE", a copied sentence or a failing test in it.
 
+## One button: SEND IT
+
+The owner puts their PDFs in `D:\World Book Books` (the Doomsday Drive) and double-clicks **SEND IT** there. `pipeline.py go` then copies what's new (nothing on the drive is moved or deleted), finds out which book each one is (from its name or title page, or adds it to the shelf with a guessed kind), reads and drafts every book, and starts one Claude Code session after the other per book, monster books first. Each session follows `pipeline.md`. A finished book goes online with `ship --online` (tests, backup, only what changed). It waits out a usage limit and goes on, keeps the PC awake, and can be closed and pressed again at any time.
+
+Once: **SET UP ONCE** signs Claude Code in for the sessions without a window (a program started from inside the app can't use the app's sign-in). The sessions run in the permission mode "auto". What happened: `personal/books/pipeline/REPORT.md`; what only the owner can decide: `QUESTIONS.md` there; each session's output beside them. `pipeline.py status` shows it, `pipeline.py button <folder>` puts the button somewhere else. Test: `tests/test_pipeline.py`.
+
 ## Creatures, items, spells and feats
 
 For every kind of book, monster books most of all. `book.py new` does steps 1 and 2 for every PDF that was added, and says what each one still needs, quickest first.
@@ -38,6 +44,6 @@ The memory of wording is `personal/books/wording.json`. It's private, because it
 
 ## Files
 
-`shelf.json` the known books · `common.py` places and names · `reader.py` PDF to text (`winocr.ps1` for photos) · `facts.py` rooms, stat blocks, foes, DCs, items · `layout.py` sorts them into places and people · `checklist.py` open questions per book · `make.py` campaigns, templates, comparing, shipping · `stats.py` stat blocks as creatures · `wording.py` the memory of wording · `things.py` items, spells, feats · `sheet.py` the sheet, the answers, the finished book, new books · tests: `tests/test_books.py`, `tests/test_layout_of_books.py` and `tests/test_book_sheets.py`, with made-up books. The whole job step by step is the skill `book-campaign`.
+`shelf.json` the known books · `common.py` places and names · `reader.py` PDF to text (`winocr.ps1` for photos) · `facts.py` rooms, stat blocks, foes, DCs, items · `layout.py` sorts them into places and people · `checklist.py` open questions per book · `make.py` campaigns, templates, comparing, shipping · `stats.py` stat blocks as creatures · `wording.py` the memory of wording · `things.py` items, spells, feats · `sheet.py` the sheet, the answers, the finished book, new books · `pipeline.py` and `pipeline.md` the SEND IT button · tests: `tests/test_books.py`, `tests/test_layout_of_books.py` and `tests/test_book_sheets.py`, with made-up books. The whole job step by step is the skill `book-campaign`.
 
 A page that was read wrong: write the right text in a file, then `book.py correct <book> <page> <file>` and `book.py facts <book>`. Chapters not found: write `chapters.json` in the book's folder in `personal/books/read/`.
