@@ -1,0 +1,73 @@
+# The Parliament of Crows (group)
+Also called: the Crows
+Tags: city, information, faction, levels 2 to 6
+Colour: grey
+
+Players: People say that nothing happens in this city without the crows knowing. They don't always mean the birds.
+
+DM:
+**Idea:** those nobody looks at see everything. Once a week they meet, and vote.
+**Fits:** any city or large town. **Again:** every city has one. A black feather in your hat, and a new city's beggars will talk to you.
+**Wants:** a winter without a funeral. **Means:** four hundred pairs of eyes, every back door, and patience.
+**Next move:** they've voted to find out who's buying up the soup kitchens, and closing them.
+**Face:** [[Mother Tallow]]. **Base:** [[The Rookery]].
+**What wins their trust:** remembering a name. Paying what you said. **What loses it:** calling the watch.
+**What they sell**
+- Following somebody for a day: 1 gp, or five good meals. They're never noticed (DC 18).
+- A way in: any house has a coal hole. 5 gp.
+- A rumour, spread everywhere by noon: 10 gp, and it has to be funny.
+- A promise. It's the dearest thing they have, and it's worth it.
+**Secret:** the one buying the kitchens is a crow himself, who made it out, and doesn't want to be reminded. (He tips every beggar but one. He walks the long way round Candle Street. There's a feather, framed, in his study.)
+**If ignored:** the third kitchen shuts, and there's a vote about knives. It passes by one.
+
+Fight: The men who close kitchens
+- 2 x Tough
+- 3 x Bandit
+Note: Level 2. In an alley, with a cook between them and the door. They're paid to frighten people, and stop when it gets expensive. In round 3 the rooftops fill up with children holding roof tiles. Harder, level 5: a Tough Boss and a Spy.
+
+Ties:
+- speaks for them > Mother Tallow
+- meets in > The Rookery
+
+## Mother Tallow (person)
+Players: A very small woman in a very large coat who sells matches by the cathedral steps.
+
+DM:
+**Wants:** to hand over the chair to somebody younger, and nobody's cruel enough for it, thank goodness. **Fears:** her own temper.
+**Knows:** where anybody in the city slept last night.
+**How to play:** never looks at you, only at your shoes. Strikes a match when she's decided something. "Good boots. Bad week. *Sit.*"
+**Trades:** one question for one question, and hers is always harder.
+**Stats:** Spy.
+**If crossed:** every door in the city is suddenly, politely, shut.
+
+## Pip (person)
+Also called: the Honourable Member for Candle Street
+Players: A girl of nine or ten with a stolen judge's wig and strong opinions.
+
+DM:
+**Wants:** to go to school, and to win every argument on the way there. **Fears:** the river police.
+**How to play:** speaks like a lawyer who's heard one through a keyhole. "I put it to you, sir, that that's *your* pie."
+**Use her:** as a guide, a lookout, and a reason to be careful.
+**Stats:** Commoner, with Stealth +6.
+
+## The Rookery (place)
+Players: The roof of an old theatre. The stage is gone, but the balconies still hold, and somebody has hung them with blankets.
+
+Read aloud:
+You come up through a hatch and four hundred people stop talking. They sit in the balconies of a theatre with no roof: rat catchers, flower girls, a man with a barrel organ. Rain falls gently on the empty stage. In the middle of it stands a single chair. "That's yours," says somebody small. "It means you talk."
+
+DM:
+**The vote:** whoever wants help stands on the stage and has as long as a match burns: a real minute at the table. Then feathers go into a hat, black for yes. DC 14 Persuasion, and Advantage if they tell the truth about something that costs them.
+**Ways in:** up the drainpipe, over the bakery roof, or through the prompter's box. Never by the front door: that one's for the watch, and it falls on you.
+
+Map: The Rookery | 24 x 18 | 5 feet | building
+- 1 Stage | 7,2 10x5
+- 2 Benches | 6,8 12x8
+- 3 Left balcony | 1,4 4x11
+- 4 Right balcony | 19,4 4x11
+- 1 > 2 open
+- 2 > 3 stairs
+- 2 > 4 stairs
+- trap 11,16 2x1
+- fire 11,10 1x1
+Note: The balconies are 15 feet up. The trap is the front door.

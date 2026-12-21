@@ -1,0 +1,120 @@
+# The Mill That Grinds at Night (dungeon)
+Also called: the old mill
+Tags: dungeon, first adventure, levels 1 to 2
+Colour: yellow
+
+Players: The old mill has stood empty since the miller died. For a week now the wheel's been turning at night, and in the morning there's a sack of flour on the step.
+
+Read aloud:
+The mill leans over its pond as if it were listening to it. No smoke, no light. The door is shut, and in the dust on the step there's a clean square, just the size of a sack. Then, with a groan you feel in the ground, the great wheel begins to turn. There isn't any wind. The water isn't moving either.
+
+DM:
+**Idea:** five rooms, one evening, and a haunting that turns out to be a cry for help.
+**Fits:** any village with a stream. **Again:** the grateful party gets the mill. It's a first home, and it still grinds at night if you ask it to.
+**Giver and reward:** the baker, who has used the flour because times are hard, and now half her customers talk in their sleep, and all say the same sentence. 50 gp and bread for life.
+**What they say:** "He's under the stone."
+**Truth:** the miller, Edda Kirrin, didn't drown. Her nephew [[Rafe Kirrin]] hit her on the head for the deeds and hid her under the millstone. Her ghost can only do what she did in life, so she grinds. She puts what she can't say into the flour.
+**Three clues:** the sentence; two wheelbarrow tracks to the pond and only one back; Rafe pays with old coins that smell of flour.
+**Ways in:** the front door (stuck, DC 10 Athletics), the wheel (DC 12 Acrobatics, up to the grain floor), the kobolds' hole behind the nettles.
+**Endings:** find her and tell the village: she stops the wheel herself. Or let Rafe confess at the stone. Or take his money. Then the bread gets louder.
+**If ignored:** in four nights the whole village sleepwalks to the mill, and starts to lift the stone with its bare hands.
+
+Map: The Mill That Grinds at Night | 26 x 20 | 5 feet | building
+- 1 The Mill Room | 9,8 8x7
+- 2 The Store | 18,8 6x7
+- 3 The Grain Floor | 9,1 8x6
+- 4 The Wheel House | 2,8 6x7
+- 5 The Pit Below | 9,16 8x4 cave
+- 1 > 2 door
+- 1 > 3 stairs
+- 1 > 4 door
+- 1 > 5 secret
+- 2 > 5 trail
+- water 2,12 6x3
+- altar 12,10 2x2
+- chest 22,9 1x1
+- table 10,2 2x1
+Note: The Grain Floor is upstairs, the Pit is below. The secret way is under the millstone. The passage from the store is the kobolds' tunnel, for Small creatures.
+
+Checklist: Before you play this
+- Have somebody at the inn fall asleep and say it
+- Put Rafe in the inn, buying drinks
+- Decide what the party calls their first house
+
+Ties:
+- did it > Rafe Kirrin
+
+## The Mill Room (room)
+Players: Two great round stones, one on top of the other. The upper one is turning, slowly, with nothing between them.
+
+DM:
+**What's here:** the stone turns until sunrise. Stop it (DC 14 Athletics, or a beam in the gears) and a voice sighs. Under it is the way down, once two people have pushed it aside.
+**Edda:** she shows herself as flour in the air, shaped like a woman with her sleeves rolled up. She points down. She can't speak, but she can write in the flour with a finger, one word at a time.
+
+Fight: The sacks get up
+- 2 x Dust Mephit
+Note: Level 1. Flour that's been listening too long. They burst when they die: DC 10 Constitution save or blinded until the end of your next turn. Fire is a very bad idea in here: 2d6 damage to everybody, once. Easier: one.
+
+## The Store (room)
+Players: Sacks to the ceiling, and quiet giggling from somewhere behind them.
+
+DM:
+**What's here:** kobolds, three days in, who've never been so happy: there's flour, and nobody has shouted at them. They've seen the man who comes at night to check the stone.
+**Without a fight:** share a meal, or offer to say nothing (DC 10 Persuasion). They'll describe Rafe exactly, down to the limp.
+
+Fight: The bakers
+- 4 x Kobold Warrior
+Note: Level 1. They throw flour first and run for their tunnel when two are down. Harder, level 2: 6, and a Giant Weasel called Muffin.
+
+Items:
+- 60 gp in old coins | in a tin behind the sacks | Edda's savings. The kobolds have been using them as plates.
+
+## The Grain Floor (room)
+Players: A low loft with a desk under the window. Birds have been at the papers.
+
+DM:
+**What's here:** the account book. The last entry breaks off in the middle of a word: *Told Rafe no, and that's my last w*. The deeds aren't here. The frame they hung in is.
+
+Fight: In the rafters
+- 1 x Swarm of Bats
+- 2 x Giant Rat
+Note: Level 1. They only want to be left in peace, and the open window solves everything. Easier: only the rats.
+
+## The Wheel House (room)
+Players: The great wheel turns in still black water, dripping.
+
+DM:
+**What's here:** the wheelbarrow, scrubbed on one side only. In the water a boot, a man's. He lost it the night he did it.
+**Danger:** the wheel: DC 12 Dexterity save if you climb on it, or 1d8 damage and a bath.
+
+Fight: Something's in the pond
+- 1 x Constrictor Snake
+Note: Level 1. It's been warm and dry under the wheel for years. It takes one person under and lets go if it's hit twice. Harder: a Giant Frog comes to see what the noise is.
+
+## The Pit Below (room)
+Players: A hole under the millstone, cold and dry, with a ladder that has been used lately.
+
+Read aloud:
+Your light goes down before you do. It finds a floor of white dust, and in the dust a shape with its hands folded, tucked up in flour sacks as carefully as a child in bed. Somebody was sorry. Beside her, very neatly, lies one of a pair of spectacles.
+
+DM:
+**What's here:** Edda, the deeds under her hands, and proof: Rafe's own scarf round her head, where he'd tried to stop the bleeding.
+**What happens now:** steps above. It's the night he comes to check.
+
+Fight: Rafe can't let you leave
+- 1 x Rafe Kirrin (use Tough)
+- 2 x Bandit
+Note: Level 1 or 2. He has a lamp, two frightened friends, and no plan. Edda blows out the lamp in the first round. His friends run at once if anybody says *murder*. He gives up at half his Hit Points and cries. Easier: he's alone.
+
+Items:
+- The deeds to the mill | under her hands | With no heir left, whoever brings the murderer to justice may ask the village for it.
+- Potion of Healing | in Edda's apron | It wouldn't have helped. She'd kept it for Rafe, who had a weak chest.
+
+## Rafe Kirrin (person)
+Players: The miller's nephew: generous, jolly, and a little too quick to laugh.
+
+DM:
+**Wants:** to sell the mill and be somewhere else. **Fears:** bread.
+**How to play:** buys everybody a drink, never eats. Rubs his hands as if they were dusty. "Poor Aunt Edda. She did love that pond."
+**Secret:** he talks in his sleep as well, and says something different: "I'm coming back for you. I'm coming back."
+**Stats:** Tough.

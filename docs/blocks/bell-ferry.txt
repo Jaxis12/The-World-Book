@@ -1,0 +1,51 @@
+# The Bell Ferry (place)
+Tags: river, travel, any level
+Colour: blue
+
+Players: The only crossing for thirty miles: a flat ferry on a rope, and a bell on each bank. You ring, and you wait.
+
+Read aloud:
+The river is wide and brown and in no hurry. There's a post with a bell on it, and a sign: RING ONCE. You ring. A long way off, on the other side, another bell answers, though there's nobody standing there. Then the rope beside you starts to move.
+
+DM:
+**Idea:** a quiet river crossing with one odd rule: ring once. Twice calls the other ferry.
+**Fits:** any river, lake or fog-bound channel. **Again:** a party crosses rivers all the time. Same ferry, other river, and nobody can say how the ferryman got here first.
+**Now:** a family has been waiting on the bank since morning. Their boy rang twice, for fun, and then went aboard what came.
+**Things to do:** crossing 2 cp a head, 5 cp for a horse. It takes 20 minutes. [[Hesper Lund]] sells smoked eel and news. The news is always from the *other* bank.
+**The other ferry:** the same boat, grey, with nobody at the rope. It comes for those who've died and don't know the way. Whoever goes aboard alive gets halfway, and stays there, going round, until somebody fetches them.
+**Clues:** wet grey rope beside the dry brown one; a bench on the bank with one name for each year; the bell's rim is worn on one side only.
+**Getting him back:** ring twice and go aboard. The boat stops in the middle. Give it a passenger who *is* due (there's a drowned man below, waiting for nine years: DC 13 Athletics to bring him up), or answer its question: *Who are you to him?* If the answer's true, it turns round.
+**If ignored:** at dusk the boy's reflection is still on the water. By morning it's gone.
+
+Map: The Bell Ferry | 26 x 18 | 10 feet | wild
+- 1 The near bank | 3,12 6x5
+- 2 Hesper's hut | 1,8 3x3
+- 3 The ferry | 11,7 4x3
+- 4 The far bank | 19,1 6x5
+- 1 > 2 trail
+- 1 > 3 river
+- 3 > 4 river
+- trees 20,8 5x4
+- trees 1,1 5x5
+- boat 12,8 2x1
+Note: The river runs from the top right corner to the bottom left. The current is strong: DC 12 Athletics to swim it, three times.
+
+Fight: In the middle of the river
+- 2 x Specter
+- 1 x Shadow
+Note: Level 2 or 3. Passengers who don't want to be left behind when the boy is. They let go of anyone who tells them the name of the place they were going to. Easier: only the shadow. Harder: a Ghost at the rope.
+
+Ties:
+- worked by > Hesper Lund
+
+## Hesper Lund (person)
+Also called: the ferryman
+Players: The ferryman, a broad-shouldered woman with a pipe and forearms like oak roots. Everybody calls her the ferryman, she says, so why fight it.
+
+DM:
+**Wants:** to find out who works the other ferry. She thinks it's her brother. **Fears:** being right.
+**Knows:** who has crossed in the last month, in which direction, and what they were carrying. It costs a pipe of good tobacco.
+**How to play:** doesn't start talking until the boat's moving. Stops in the middle of a sentence when it touches the bank, and finishes it when you come back, weeks later.
+**Trades:** never takes money from anyone who's running away.
+**Stats:** Tough.
+**If helped:** she teaches them the third way to ring. It calls her, wherever there's water.
