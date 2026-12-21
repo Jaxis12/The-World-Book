@@ -14,6 +14,7 @@ import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
 import { dmMonsters, bosses, spoilersOn, setSpoilers } from './dm.js';
 import { cloud } from './cloud.js';
+import { lend } from './bodies.js';
 import { bookOf, off, setOff, options, fits, switches } from './books.js';
 import { npcTabs, peopleRoute } from './people.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
@@ -42,7 +43,7 @@ async function load() {
   for (const [old, now] of Object.entries(doubles)) if (bySlug[old] && bySlug[now]) { (was[now] ||= []).push(bySlug[old].name); if (art[old]) art[now] ||= art[old]; }
   const list = cr.creatures.filter(c => !bySlug[doubles[c.slug]]);
   for (const a of Object.values(art)) if (a.same) { a.same = a.same.filter(s => !doubles[s]); if (!a.same.length) delete a.same; }
-  DB = { list, bySlug, art, desc, doubles, was };
+  DB = { list, bySlug, art, desc, doubles, was }; lend(DB);
 }
 
 // ---------------------------------------------------------------- routing
@@ -106,7 +107,7 @@ function home() {
   setTitle('');
   const monsters = DB.list.filter(c => !c.npc), npcs = DB.list.filter(c => c.npc);
   const me = signedIn(), tile = (to, name, line, wide) => `<a class="tile${wide ? ` ${wide === true ? 'wide' : wide}` : ''}" href="${to}"><strong>${name}</strong><span>${line}</span></a>`;
-  const withArt = DB.list.filter(c => DB.art[c.slug]).length;
+  const withArt = DB.list.filter(c => !c.own && DB.art[c.slug]).length;
   view.innerHTML = `<section class="page cover">
     <h1 class="cover-title">The World Book</h1>
     <p class="lede">Every creature's stat block, and a two-sided pixel standee you can print for it.</p>
@@ -123,7 +124,7 @@ function home() {
       ${tile('#/look', 'Look up', 'rules, conditions, everything', !me)}
       ${tile('#/settings', 'Settings', 'themes, hints and mini sizes', !me)}
     </div>
-    <p class="note">${withArt} of ${DB.list.length} creatures have mini art so far.</p>
+    <p class="note">${withArt} of ${DB.list.filter(c => !c.own).length} creatures have mini art so far.</p>
     <h2>How the minis print</h2>
     <div class="howto">
       <div class="layers-diagram" aria-hidden="true">${LAYERS.slice().reverse().map(L => `<div class="ly ly-${L.key}" style="--h:${(L.z1 - L.z0) * 14}px"><span>${L.name} ${L.z0}–${L.z1} mm</span></div>`).join('')}</div>
@@ -201,7 +202,7 @@ function listView(kind, params) {
       const anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : '';
       lastLetter = letter;
       return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
-        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.same ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.same || DB.art[c.slug]?.lent ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
     }).join('') || `<li class="none">${mine && !marked('creature').size ? 'No creatures are bookmarked yet. Click the ribbon on a stat block to add one.' : 'Nothing matches. Try fewer filters.'}</li>`;
     const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
     $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
@@ -264,6 +265,7 @@ function miniCard(c, a) {
   </div>`;
 }
 function sameNote(a) {
+  if (a.lent) return `<p class="same"><strong>Same body as</strong> <a href="#/m/${a.lent}">${esc(DB.bySlug[a.lent]?.name || a.lent)}</a>. Print it in another theme to tell them apart.</p>`;
   if (!a.same?.length) return '';
   return `<p class="same"><strong>Same mini as</strong> ${a.same.map(s => `<a href="#/m/${s}">${esc(DB.bySlug[s]?.name || s)}</a>`).join(', ')}. They print identically, so one mini can stand in for all of them.</p>`;
 }
@@ -282,7 +284,8 @@ function nfcBlock(c) {
 }
 
 function noArtCard(c) {
-  if (c.own) return '<div class="card mini-card noart"><h2>Mini</h2><p>This one comes from a campaign book, so there’s no mini for it. One of something like it works well.</p></div>';
+  const later = c.own && c.mini?.find(s => DB.bySlug[s]);
+  if (c.own) return `<div class="card mini-card noart"><h2>Mini</h2><p>${later ? `This one will use the body of the <a href="#/m/${later}">${esc(DB.bySlug[later].name)}</a> as soon as that mini is approved.` : 'Nothing like it has been drawn yet, so there’s no mini for it.'}</p></div>`;
   return `<div class="card mini-card noart">
     <h2>Mini</h2>
     <div class="placeholder" aria-hidden="true">?</div>

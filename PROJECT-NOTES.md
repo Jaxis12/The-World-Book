@@ -227,6 +227,9 @@ code and every mini follows.
 - **Spoilers** (2026-12-21, owner's wish): a switch on the DM's Monsters page, off unless the DM turns it on. On, players with a code can read the stat blocks of the
   campaign books' big villains; off, the server doesn't have them for players at all. Notes for the DM never go along, and a villain without a real stat block stays out.
   Who counts as one is set in the private build script. Visitors without a code never see them. If the DM's stat blocks are corrected, the players' copy follows.
+- **One body for a whole kind** (2026-12-21, owner's rule): a special kind of a monster prints as the base monster, told apart by filament colours. `docs/js/bodies.js` lends the body;
+  a creature's own approved mini always comes first. A body can be made 2, 3 or 4 times as big for a larger creature, never smaller. A body that's still waiting for review is lent as soon as it's approved.
+  So new variants need no art of their own: only draw a creature when nothing of its kind exists.
 ## 5. Art
 
 - **Dungeon Crawl Stone Soup tiles** (public domain, CC0, credited) give 201 of 377 creatures a mini,
