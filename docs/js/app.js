@@ -12,7 +12,8 @@ import { browseRoute } from './browse.js';
 import { ribbon, marked } from './marks.js';
 import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
-import { dmMonsters } from './dm.js';
+import { dmMonsters, bosses, spoilersOn, setSpoilers } from './dm.js';
+import { cloud } from './cloud.js';
 import { bookOf, off, setOff, options, fits, switches } from './books.js';
 import { npcTabs, peopleRoute } from './people.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
@@ -58,6 +59,7 @@ async function route() {
     try { await load(); } catch (e) { view.innerHTML = `<p class="error">Could not load the book data: ${esc(e.message)}</p>`; return; }
   }
   const at = location.hash; await dmMonsters(DB); if (location.hash !== at) return;
+  if (/^#\/(monsters|m\/)/.test(at)) cloud.fresh(20000).then(async diff => { if (diff && await dmMonsters(DB) && location.hash === at) route(); });      // the DM may have switched Spoilers on or off
   const { parts, params } = parseHash();
   const [a, b, c] = parts;
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active',
@@ -163,6 +165,7 @@ function listView(kind, params) {
       ${all ? '<input type="hidden" name="all" value="1">' : ''}
     </form>
     ${all ? '' : switches(pool)}
+    ${!all && !npc && cloud.who()?.me.role === 'dm' && bosses(pool).length ? `<div class="spoil"><label class="check"><input type="checkbox" id="spoil" ${spoilersOn() ? 'checked' : ''}> <b>Spoilers</b></label> <span id="spoilSays" role="status"></span></div>` : ''}
     <nav class="az" id="az"></nav>
     <p class="count" id="count"></p>
     <ul class="clist" id="results"></ul>
@@ -212,6 +215,9 @@ function listView(kind, params) {
     const gone = off(); for (const x of books.querySelectorAll('[data-book]')) if (x.checked) gone.delete(x.dataset.book); else gone.add(x.dataset.book);
     setOff(gone); everything = false; const n = [...books.querySelectorAll('[data-book]')].filter(x => !x.checked).length; books.querySelector('summary span').textContent = n ? `(${n} off)` : '(all on)'; render();
   });
+  const spoil = $('#spoil'), says = t => { $('#spoilSays').textContent = t || (spoil.checked ? `On: your players can read the stat blocks of ${bosses(DB.list).length} bosses from the campaign books.` : `Off: players don’t get the ${bosses(DB.list).length} bosses from the campaign books. Only you see them.`); };
+  if (spoil) says();
+  spoil?.addEventListener('change', async () => { const on = spoil.checked; spoil.disabled = true; says('Saving…'); let bad = ''; try { await setSpoilers(on, DB); } catch (e) { spoil.checked = !on; bad = `That didn’t work: ${e.message}. Nothing changed.`; } spoil.disabled = false; says(bad); });
   $('#az').addEventListener('click', e => {
     const L = e.target.dataset?.l; if (!L) return;
     e.preventDefault();
@@ -276,7 +282,7 @@ function nfcBlock(c) {
 }
 
 function noArtCard(c) {
-  if (c.own) return '<div class="card mini-card noart"><h2>Mini</h2><p>This one comes from a campaign and only you can see it, so there’s no mini for it. One of something like it works well.</p></div>';
+  if (c.own) return '<div class="card mini-card noart"><h2>Mini</h2><p>This one comes from a campaign book, so there’s no mini for it. One of something like it works well.</p></div>';
   return `<div class="card mini-card noart">
     <h2>Mini</h2>
     <div class="placeholder" aria-hidden="true">?</div>

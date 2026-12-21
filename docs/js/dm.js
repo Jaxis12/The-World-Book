@@ -13,15 +13,26 @@ export async function dmPack(id) {
   ram.set(id, got); return got.pack;
 }
 
+/** The bosses players can look at while the DM has Spoilers on. Only those with a real stat block, and without what's written for the DM. */
+export const bosses = list => list.filter(c => c.boss && c.hp && c.actions?.length);
+export const spoilerPack = list => { const l = bosses(list).map(({ how, sure, from, own, boss, ...c }) => ({ ...c, boss, shared: true })); return { format: 'world-book-pack', kind: 'spoilers', name: 'Spoilers', monsters: l, uses: Object.fromEntries(l.map(c => [c.slug, [c.boss]])) }; };
+const given = () => cloud.shared().find(p => p.id === 'spoilers'), isDm = () => cloud.who()?.me.role === 'dm';
+export const spoilersOn = () => !!given();
+/** Off takes the bosses off the server, so a player's page drops them the next time it looks. */
+export const setSpoilers = (on, DB) => (on ? cloud.share('spoilers', spoilerPack(DB.list)) : cloud.unshare('spoilers'));
+
 let shown = '', mine = [];
 /** Items from the ready-made campaigns, which would give things away to players. */
 export const dmItems = () => mine;
-/** Puts the DM's own monsters in the list of creatures, or takes them out after signing out. */
+/** Puts the DM's own monsters in the list of creatures, or a player's spoilers, or takes them out after signing out. True if the list is different now. */
 export async function dmMonsters(DB) {
-  const key = ['dm-monsters', 'dm-items'].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(); if (key === shown) return;
-  let list = [], items = [], uses = {}; if (key !== ',') { try { [[list, uses], items] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || [])]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return; } }      // no connection yet: try again on the next page
-  shown = key; mine = items; DB.uses = uses; for (const c of DB.list) if (c.own) delete DB.bySlug[c.slug]; DB.list = DB.list.filter(c => !c.own);
+  const key = ['dm-monsters', 'dm-items'].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(), see = isDm() ? '' : given()?.changed || ''; if (key + see === shown) return false;
+  let list = [], items = [], uses = {}; if (key !== ',') { try { [[list, uses], items] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || [])]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return false; } }      // no connection yet: try again on the next page
+  if (see) { const p = given().pack; list = Array.isArray(p.monsters) ? p.monsters : []; uses = p.uses || {}; }
+  shown = key + see; mine = items; DB.uses = uses; for (const c of DB.list) if (c.own) delete DB.bySlug[c.slug]; DB.list = DB.list.filter(c => !c.own);
   for (const c of list) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
+  if (isDm() && list.length && given()) { const p = spoilerPack(DB.list); if (JSON.stringify(p) !== JSON.stringify(given().pack)) cloud.share('spoilers', p).catch(() => { /* the next time */ }); }      // the bosses were corrected since
+  return true;
 }
 
 /** The ready-made campaigns there are: [{slug, name, levels, from, blurb, bubbles, fights, maps}] */

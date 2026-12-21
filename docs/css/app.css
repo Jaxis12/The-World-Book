@@ -113,6 +113,7 @@ input[type=checkbox] { min-height: 0; width: 1.1rem; height: 1.1rem; }
 .clist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: .5rem; }
 .clist li { scroll-margin-top: 5rem; content-visibility: auto; contain-intrinsic-size: auto 4rem; }
 .books { margin: 0 0 .6rem; } .books summary { width: fit-content; padding: .35rem 0; cursor: pointer; font-weight: 600; color: var(--accent); } .books summary span, .books small { color: var(--ink-2); font-weight: 400; }
+.spoil { display: flex; flex-wrap: wrap; gap: .1rem .6rem; align-items: baseline; margin: 0 0 .8rem; } .spoil span { color: var(--ink-2); font-size: .92rem; }
 .books > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .45rem 1rem; padding: .8rem; background: #fffaf0; border: 1px solid var(--line); border-radius: var(--radius); } .books p, .books-all { grid-column: 1 / -1; margin: 0; } .books-all { display: flex; gap: 1rem; } .books .check { display: flex; gap: .4rem; align-items: baseline; }
 .clist .none { color: var(--ink-2); padding: 1rem 0; }
 .crow {

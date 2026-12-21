@@ -60,7 +60,7 @@ const ids = p => KINDS.flatMap(k => (p[k] || []).map(x => `${k} ${x.slug || x.n}
 /** The rules, with the packs the DM shares, the ones in this browser, and home-made pieces that came with online characters. */
 function makeRules() {
   const ok = (p, f) => { try { return [f(p)]; } catch { return []; } };      // one bad pack never stops the rest
-  shared = cloud.shared().flatMap(x => ok(x.pack, tidyPack).map(pack => ({ ...x, pack }))); sharedIds = new Set(shared.flatMap(x => ids(x.pack)));
+  shared = cloud.shared().filter(x => x.id !== 'spoilers').flatMap(x => ok(x.pack, tidyPack).map(pack => ({ ...x, pack }))); sharedIds = new Set(shared.flatMap(x => ids(x.pack)));
   const with_ = cloud.items().flatMap(it => (it.data.pack ? ok(it.data.pack, tidyPack) : []));
   R = new Rules(DATA, SPELLS, withoutRepeats([...shared.map(x => x.pack), ...store.packs().flatMap(p => ok(p, tidyPack)), ...with_])).addTexts(ITEMS);
 }

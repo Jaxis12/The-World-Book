@@ -116,7 +116,7 @@ export const cloud = {
   /** The packs only the DM gets (dm.js): [{id, name, changed}] */
   mine() { const o = URL_ && readAll(); return (o && !o.off && o.mine) || []; },
   /** Packs the DM shares with everyone who has a code: [{id, name, pack}] */
-  shared() { return URL_ && readAll() ? Object.entries(readShared()).filter(([, p]) => p?.pack).map(([id, p]) => ({ id, name: p.name, pack: p.pack })) : []; },
+  shared() { return URL_ && readAll() ? Object.entries(readShared()).filter(([, p]) => p?.pack).map(([id, p]) => ({ id, name: p.name, changed: p.changed, pack: p.pack })) : []; },
   get(id) { return (URL_ && readAll()?.items[id]) || null; },
   put(id, data, owner) {
     const ok = change(o => { const it = o.items[id] || { rev: 0, owner: owner ?? o.me.id, edit: 0 }; delete it.stuck; o.items[id] = { ...it, data, dirty: true, edit: (it.edit || 0) + 1, changed: Date.now() }; if (o.gone) delete o.gone[id]; });
