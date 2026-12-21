@@ -41,7 +41,7 @@ export const ROOMS = [
     ['tattoos', 'The ink table', 'Magic tattoos.'],
     ['lamps', 'The lamp hooks', 'Lanterns, lamps, candles and torches.'],
     ['curios', 'The cabinet of curiosities', 'Figurines, contraptions, and things nobody could file anywhere else.'] ] },
-  { id: 'store', n: 'The Storeroom', say: 'Nobody ever died of packing too much rope.', has: [
+  { id: 'store', n: 'The Storeroom', say: 'No one ever died from packing too much rope! Well, except for that one time…', has: [
     ['gear', 'The gear crates', 'Rope, spikes, tents and the rest of an adventurer’s kit.'],
     ['bags', 'The bag hooks', 'Backpacks, pouches, chests, bottles and ready-made packs.'],
     ['tools', 'The workbench', 'Artisan’s tools and kits.'],
