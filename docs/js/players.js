@@ -12,6 +12,8 @@ import { bagPage } from './bag.js';
 import { book } from './items.js';
 import { live } from './live.js';
 import { start } from './prefs.js';
+import { fellowRoute } from './fellow.js';
+import { hallRoute } from './hall.js';
 
 const KEY = 'worldbook.characters.v1', PACKS = 'worldbook.packs.v1';
 let R = null, DATA = null, SPELLS = null;
@@ -62,7 +64,13 @@ function makeRules() {
   const ok = (p, f) => { try { return [f(p)]; } catch { return []; } };      // one bad pack never stops the rest
   shared = cloud.shared().filter(x => x.id !== 'spoilers').flatMap(x => ok(x.pack, tidyPack).map(pack => ({ ...x, pack }))); sharedIds = new Set(shared.flatMap(x => ids(x.pack)));
   const with_ = cloud.items().flatMap(it => (it.data.pack ? ok(it.data.pack, tidyPack) : []));
-  R = new Rules(DATA, SPELLS, withoutRepeats([...shared.map(x => x.pack), ...store.packs().flatMap(p => ok(p, tidyPack)), ...with_])).addTexts(ITEMS);
+  base = [...shared.map(x => x.pack), ...store.packs().flatMap(p => ok(p, tidyPack)), ...with_]; guests.clear(); R = new Rules(DATA, SPELLS, withoutRepeats(base)).addTexts(ITEMS);
+}
+let base = []; const guests = new Map();
+/** The rules with the home-made pieces of someone else's character, which don't belong in this person's own lists. */
+export function rulesWith(pack) {
+  if (!pack) return R; const key = JSON.stringify(pack);
+  if (!guests.has(key)) { let mine = null; try { mine = tidyPack(pack); } catch { /* the rest of the character still shows */ } guests.set(key, mine ? new Rules(DATA, SPELLS, withoutRepeats([...base, mine])).addTexts(ITEMS) : R); } return guests.get(key);
 }
 
 /** The added pieces a character uses, so it opens on another device. Null if there are none.
@@ -170,6 +178,8 @@ export async function playersRoute(parts, site) {
   if (a === 'new') { const ch = blank(newId()); store.put(ch); location.replace(`#/players/c/${ch.id}/class`); return; }
   if (a === 'content') return contentPage(site);
   if (a === 'open') return openCode(site, id);
+  if (a === 'with') return fellowRoute(site, id);
+  if (a === 'legends') return hallRoute(site, id, newId);
   if (a === 'c') {
     const ch = store.get(id);
     if (!ch) { setTitle('Character not found'); view.innerHTML = '<section class="page"><h1>Character not found</h1><p>If this one was made on another device, sign in with your player code, or copy the code at the bottom of its sheet there and paste it here. <a href="#/players">See your characters</a>.</p></section>'; return; }
@@ -192,7 +202,7 @@ async function openCode(site, text, status = null) {
   }
   const go = c => { if (store.put(c)) location.replace(`#/players/c/${c.id}`); };
   const had = store.get(ch.id), plain = c => { const s = R.resolve(c); return `Level ${c.level} ${[s.sp?.name, s.classLine].filter(Boolean).join(' ')}, HP ${s.hp}, AC ${s.ac.value}`; };
-  if (had) for (const k of ['bag', 'got', 'coins', 'camp']) if (had[k] !== undefined && ch[k] === undefined) ch[k] = had[k];      // a code doesn't carry these
+  if (had) for (const k of ['bag', 'got', 'coins', 'camp', 'legend']) if (had[k] !== undefined && ch[k] === undefined) ch[k] = had[k];      // a code doesn't carry these
   if (!had || JSON.stringify(had) === JSON.stringify(ch)) return go(ch);
   setTitle('Character code');
   view.innerHTML = `<section class="page players"><h1>You already have ${esc(had.name || 'this character')}</h1>
@@ -224,7 +234,7 @@ function restore(o) {
 
 function listPage(site, said = '', openCodes = false) {
   if (gate(site, 'Players', said)) return;
-  const { view, setTitle, thumb } = site, me = cloud.who(), dm = me?.me.role === 'dm', here = store.here(), online = store.online();
+  const { view, setTitle, thumb } = site, me = cloud.who(), dm = me?.me.role === 'dm', living = c => !c.legend, here = store.here().filter(living), online = store.online().filter(living);
   setTitle('Players'); listSite = site;
   const card = ch => { const s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">
       ${ch.look.mini && site.DB.art[ch.look.mini] ? thumb(ch.look.mini) : '<div class="thumb empty">?</div>'}
@@ -248,7 +258,7 @@ function listPage(site, said = '', openCodes = false) {
     <h1>Players</h1>
     <p class="lede small">Build a character step by step, from level 1 to 20. You don’t need to know the rules: pick what sounds fun and the sheet does the maths.</p>
     ${who}
-    <p><a class="btn primary" href="#/players/new">Make a character</a> <button class="btn" data-open>Open a file</button> <a class="btn" href="#/players/content">My content</a><input type="file" accept=".json,application/json" hidden></p>
+    <p><a class="btn primary" href="#/players/new">Make a character</a> <button class="btn" data-open>Open a file</button> <a class="btn" href="#/players/content">My content</a> <a class="btn" href="#/players/legends">Hall of Legends</a><input type="file" accept=".json,application/json" hidden></p>
     <form class="card code-in"><label>${!cloud.available() || (me && !me.off) ? 'Got a character code?' : 'Got a code?'} <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${!cloud.available() || (me && !me.off) ? 'Paste the code or link here' : 'Your player code, or a character code'}" required></label><button class="btn">${!cloud.available() || (me && !me.off) ? 'Open the character' : 'Go'}</button></form>
     <p class="status" role="status">${esc(said)}</p>
     ${codes}
@@ -264,7 +274,7 @@ function listPage(site, said = '', openCodes = false) {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
     if ('open' in d) file.click();
-    if (d.copy) { const c = store.get(d.copy), o = cloud.get(d.copy)?.owner; c.id = newId(); c.name = `${c.name || 'No name'} (copy)`; if (o === undefined) store.put(c); else store.goOnline(c, o); again(); }
+    if (d.copy) { const c = store.get(d.copy), o = cloud.get(d.copy)?.owner; c.id = newId(); c.name = `${c.name || 'No name'} (copy)`; delete c.legend; if (o === undefined) store.put(c); else store.goOnline(c, o); again(); }
     if (d.save) exportCharacter(store.get(d.save));
     if (d.del) { const c = store.get(d.del); if (confirm(`Delete ${c.name || 'this character'}? This can’t be undone.`)) { store.remove(c.id); again(); } }
     if (d.up) { store.goOnline(store.get(d.up)); again(); }

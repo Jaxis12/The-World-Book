@@ -10,6 +10,7 @@ import { itemsBox, itemsClick } from './shops.js';
 import { pasteBlock, copyBlock, parse, write as asText } from './blocks.js';
 import { makeTemplate } from './templates.js';
 import { folkRow } from './folk.js';
+import { partyBox } from './fellow.js';
 
 export const WIDE = { note: 220, list: 240, picture: 340, sheet: 260, creature: 250, spell: 240, music: 260, link: 250, bubble: 220 };
 const ICON = { note: 'edit', list: 'list', picture: 'map', sheet: 'copy', creature: 'eye', spell: 'mark', music: 'play', link: 'out', bubble: 'pin' };
@@ -22,7 +23,7 @@ export function boardView(S, host, id) {
   const { edit } = S, root = !id, get = () => S.by.get(id), cam = (S.cams[`b${id}`] ||= { x: 0, y: 0, k: 0 });
   const on = id && edit && S.dm ? runningIn(S) : null, fighting = on?.d.from === id;      // the DM runs a fight in here. When one starts or ends, story.js builds the page anew
   let sel = '', tie = null, editing = '', col = S.col ?? innerWidth < 760, dead = false, late = false, moved = null;
-  host.innerHTML = `<nav class="st-crumbs" aria-label="Where you are"></nav><div class="bd-head"></div>
+  host.innerHTML = `<nav class="st-crumbs" aria-label="Where you are"></nav><div class="bd-head"></div><div class="bd-party" hidden></div>
     <div class="bd${fighting ? ' fighting' : ''}"><div class="bd-main">${fighting ? '<div class="bd-fight"></div>' : ''}<div class="bd-wall">
       <div class="bd-bar">${edit ? `<button type="button" data-do="note" class="main">${icon('plus')} Sticky note</button><button type="button" data-do="add" aria-haspopup="menu">${icon('pin')} Pin something else</button><button type="button" data-do="tie" aria-pressed="false">${icon('string')} Tie a string</button>` : ''}<button type="button" data-do="tidy" aria-haspopup="menu">${icon('tidy')} Sort</button><button type="button" data-do="col">${icon('list')} <span></span></button></div><div class="bd-folk" hidden></div>
       <div class="cork" tabindex="-1" role="region" aria-label="Cork board"><div class="plane"><svg class="yarn"></svg><div class="pins"></div></div><p class="st-tip" hidden></p><div class="cork-empty" hidden></div>
@@ -46,6 +47,13 @@ export function boardView(S, host, id) {
 
   // ---- the people in it, with their stats. In a fight the tracker shows them
   function people() { const el = $('.bd-folk'), at = el.scrollLeft, t = id && !fighting ? folkRow(S, id, colorOf) : ''; el.innerHTML = t; el.hidden = !t; el.scrollLeft = at; }
+
+  // ---- the party bubble shows who's in the party and what they can do
+  let crew = '';
+  function party() {
+    const el = $('.bd-party'), b = get(), t = b?.owner === 0 && b.d.party && !S.book.demo ? partyBox(S, () => !dead && party()) : ''; if (t === crew) return; crew = t;
+    const open = !!el.querySelector('details[open]'); el.innerHTML = t; el.hidden = !t; if (open) el.querySelector('details')?.setAttribute('open', '');
+  }
 
   // ---- the page beside the board
   function aside() {
@@ -252,9 +260,9 @@ export function boardView(S, host, id) {
   side.addEventListener('change', e => { const d = e.target.dataset; if (d.over) over(S, id, Number(d.over), e.target.checked); if (d.got) { const loot = structuredClone(get().d.loot); loot[d.got].got = e.target.checked; S.put({ id, d: { loot } }); } });
   function layout() { cork.classList.toggle('col', col); $('[data-do=col] span').textContent = col ? 'Show as a board' : 'Show as a column'; draw(); if (!col && !cam.k) fit(); apply(); strings(); }
   /** Something changed, here or from another person. While someone is typing, wait. */
-  function refresh() { if (dead) return; fight?.refresh(); if (editing) { late = true; return; } head(); people(); aside(); draw(); }
+  function refresh() { if (dead) return; fight?.refresh(); if (editing) { late = true; return; } head(); people(); party(); aside(); draw(); }
   const ro = new ResizeObserver(() => { if (!col && cam.k) strings(); }); ro.observe(pinsEl);
   const fight = fighting ? trackerView(S, $('.bd-fight'), $('.tr-side')) : null;
-  head(); people(); aside(); layout(); if (fight && innerWidth >= 1000) requestAnimationFrame(() => $('.bd').scrollIntoView({ block: 'start' })); if (S.jump) { sel = S.jump; S.jump = ''; el(sel)?.classList.add('on'); centre(sel); }
+  head(); people(); party(); aside(); layout(); if (fight && innerWidth >= 1000) requestAnimationFrame(() => $('.bd').scrollIntoView({ block: 'start' })); if (S.jump) { sel = S.jump; S.jump = ''; el(sel)?.classList.add('on'); centre(sel); }
   return { refresh, busy: () => cork.classList.contains('dragging'), end() { dead = true; fight?.end(); ro.disconnect(); document.removeEventListener('paste', paste); document.removeEventListener('keydown', key); } };
 }

@@ -1,7 +1,7 @@
 // Shared characters for The World Book: a small Cloudflare Worker in front of a D1 database.
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
-import { viewFor, tidy, tidySee, KINDS } from '../docs/js/itemrules.js';
+import { viewFor, tidy, tidySee, KINDS, partiesOf, crewOf, openChar } from '../docs/js/itemrules.js';
 const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 45, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters
@@ -55,7 +55,20 @@ async function all(me, env) {
   const out = { me, characters: chars.results, shared: packs.filter(p => !own(p)) };
   if (me.role === 'dm') out.mine = packs.filter(own);
   if (me.role === 'dm') out.players = (await env.DB.prepare('SELECT id, name, code FROM players ORDER BY name COLLATE NOCASE').all()).results;
+  else Object.assign(out, await others(me, env));
   return out;
+}
+/**
+ * What a player gets of other people's characters: their party, while the DM shows them a party bubble, and the Hall of Legends.
+ * openChar() decides what's in it. Nothing about Hit Points leaves here but a word for how hurt someone looks.
+ */
+async function others(me, env) {
+  await catchUp(env); const parties = partiesOf(held.rows.values(), me.id), legend = `data ->> '$.character.legend' IS NOT NULL`;
+  const rows = (await env.DB.prepare(`SELECT id, owner, changed, data FROM characters WHERE owner <> ?${parties.size ? '' : ` AND ${legend}`}`).bind(me.id).all()).results.flatMap(r => { try { const data = JSON.parse(r.data); return data?.character ? [{ ...r, data, ch: data.character }] : []; } catch { return []; } });
+  const names = rows.length ? new Map((await env.DB.prepare('SELECT id, name FROM players').all()).results.map(p => [p.id, p.name])) : new Map();
+  const give = r => ({ id: r.id, owner: r.owner, name: names.get(r.owner) || '', changed: r.changed, data: openChar(r.data) }), party = new Map();
+  for (const [camp, who] of parties) for (const r of crewOf(rows, camp, who)) { if (!party.has(r.id)) { const now = held.rows.get(`nowis${r.id}`), how = now && !now.gone ? now.d.how : 0; party.set(r.id, { ...give(r), camps: [], ...(how ? { how } : {}) }); } party.get(r.id).camps.push(camp); }
+  return { party: [...party.values()], parties: [...parties.keys()], legends: rows.filter(r => r.ch.legend).map(give) };
 }
 
 async function saveCharacter(me, id, req, env) {
@@ -176,7 +189,7 @@ async function savePicture(me, id, req, env) {
   if (buf.byteLength > MAX.picture) throw new Stop(413, 'That picture is too big.');
   if (!type) throw new Stop(400, 'That isn’t a picture this book can keep.');
   // Pictures nothing has used for a month make room.
-  await env.DB.prepare(`DELETE FROM pictures WHERE changed < ? AND id NOT IN (SELECT data ->> 'pic' FROM items WHERE gone = 0 AND data ->> 'pic' IS NOT NULL) AND id NOT IN (SELECT data ->> 'face' FROM items WHERE gone = 0 AND data ->> 'face' IS NOT NULL)`).bind(Date.now() - 30 * 864e5).run();
+  await env.DB.prepare(`DELETE FROM pictures WHERE changed < ? AND id NOT IN (SELECT data ->> 'pic' FROM items WHERE gone = 0 AND data ->> 'pic' IS NOT NULL) AND id NOT IN (SELECT data ->> 'face' FROM items WHERE gone = 0 AND data ->> 'face' IS NOT NULL) AND id NOT IN (SELECT data ->> '$.character.legend.pic' FROM characters WHERE data ->> '$.character.legend.pic' IS NOT NULL)`).bind(Date.now() - 30 * 864e5).run();
   const { mine, total } = await env.DB.prepare('SELECT COALESCE(SUM(CASE WHEN owner = ? THEN size END), 0) AS mine, COALESCE(SUM(size), 0) AS total FROM pictures').bind(me.id).first();
   if ((me.role !== 'dm' && mine + b.length > MAX.pictures) || total + b.length > MAX.allPictures) throw new Stop(400, 'There’s no room left for pictures. Delete some first.');
   await env.DB.prepare('INSERT INTO pictures (id, owner, type, size, changed, data) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING').bind(id, me.id, type, b.length, Date.now(), buf).run();

@@ -9,6 +9,7 @@ import { linkTermsIn } from './look.js';
 import { panel, watch, castHtml, cast, live, hpNow } from './live.js';
 import { book } from './items.js';
 import { styles } from './ui.js';
+import { honour } from './hall.js';
 
 const boxes = n => `<span class="boxes" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 20))}</span>`;
 const PRINT = 'worldbook.sheetprint.v1';
@@ -37,10 +38,10 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
         <a class="btn" href="#/players/c/${ch.id}/bag">Inventory${s.bag.length ? ` (${s.bag.length})` : ''}</a>
         <a class="btn" href="#/players/c/${ch.id}/mini">Make the mini</a>
         ${ch.level < MAX_LEVEL ? s.tracks.map(t => `<button class="btn" data-act="up" data-cls="${t.pre ? t.cls.slug : ''}">Level up to ${many ? `${esc(t.cls.name)} ${t.level + 1}` : ch.level + 1}</button>`).join(' ') : ''}
-        <a class="btn" href="#/players/c/${ch.id}/class">Edit</a> <button class="btn" data-act="save">Save to a file</button></p>
+        <a class="btn" href="#/players/c/${ch.id}/class">Edit</a> <button class="btn" data-act="save">Save to a file</button> ${ch.legend ? `<a class="btn" href="#/players/legends/${ch.id}">In the Hall of Legends</a>` : '<button class="btn" data-act="legend" title="For a character who died or whose adventure is over">Hall of Legends…</button>'}</p>
       <p class="chips"><label class="tick"><input type="checkbox" data-opt="features" ${opt.features ? 'checked' : ''}> Print what each feature does</label>${s.spells.length ? `<label class="tick"><input type="checkbox" data-opt="spells" ${opt.spells ? 'checked' : ''}> Print the full spell text</label>` : ''}</p>
     </div>
-    <div class="card play no-print" aria-label="Right now"></div>
+    ${ch.legend ? '' : '<div class="card play no-print" aria-label="Right now"></div>'}
     <div class="sheet${opt.features ? '' : ' short-ft'}${opt.spells ? ' long-sp' : ''}">
       <header class="sh-head">${ch.look.mini && DB.art[ch.look.mini] ? thumb(ch.look.mini, 96) : ''}<div><h1>${esc(ch.name || 'No name yet')}</h1><p>${esc(who)}</p></div>
         <dl>${[['Species', [s.lin && ['elf', 'gnome'].includes(s.sp.slug) ? s.lin.n : [s.sp?.name, s.lin?.n].filter(Boolean).join(', '), s.size].filter(Boolean).join(' · ')], ['Background', s.bg?.name], ['Alignment', d.alignment], ['Player', d.player], ['Pronouns', d.pronouns], ['Age', d.age]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></header>
@@ -89,7 +90,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
   encode(ch, s.choices).then(c => { code = c; codeBox.value = c; }).catch(() => { codeBox.value = 'This browser is too old to make codes. Use "Save to a file" instead.'; });
   // playing from the sheet: what's left right now, and casting
   const left = () => { const d = live.get(ch.id), at = hpNow(s, d); root.querySelector('.sh-now').textContent = at === s.hp ? '' : `now ${at}`; for (const p of root.querySelectorAll('details.sp[open] .sh-cast')) p.innerHTML = castHtml(R, s, ch.id, p.dataset.spell); };
-  Promise.all([book.ready(), styles()]).then(() => { if (!root.isConnected) return; panel(root.querySelector('.play'), { ch, s }); left(); watch(root); const off = book.listen(() => { if (root.isConnected) left(); else off(); }); }, () => {});
+  Promise.all([book.ready(), styles()]).then(() => { if (!root.isConnected) return; if (!ch.legend) panel(root.querySelector('.play'), { ch, s }); left(); watch(root); const off = book.listen(() => { if (root.isConnected) left(); else off(); }); }, () => {});
   root.addEventListener('toggle', e => { if (e.target.matches?.('details.sp')) left(); }, true);
   const came = () => { if (!root.isConnected) return window.removeEventListener('bag', came); const now = store.get(ch.id); if (now && !document.querySelector('dialog[open]')) { window.removeEventListener('bag', came); const y = window.scrollY; sheetPage({ R, ch: now, view, setTitle, store, exportCharacter, thumb, DB }); window.scrollTo(0, y); } }; window.addEventListener('bag', came);      // something was sent, or an item turned out to be something else
   root.addEventListener('click', async e => {
@@ -101,6 +102,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
     }
     if (a === 'print') window.print();
     if (a === 'save') exportCharacter(ch);
+    if (a === 'legend' && await honour(ch.id)) location.hash = `#/players/legends/${ch.id}`;
     if (a === 'up') { const c = e.target.closest('[data-act]').dataset.cls, m = c && ch.multi.find(x => x.cls === c); ch.level += 1; if (m) m.level += 1; store.put(ch); const p = R.resolve(ch).problems; location.hash = `#/players/c/${ch.id}/${p[0]?.step || 'class'}`; }
   });
   root.addEventListener('change', e => {

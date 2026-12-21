@@ -80,7 +80,7 @@ const soon = (ms = 1200) => { clearTimeout(timer); timer = setTimeout(() => next
 
 /** Take in what the server has. Anything changed here and not sent yet is left alone. */
 function take(got, code) {
-  const old = readAll(), o = { code, me: got.me, players: got.players || [], mine: got.mine || [], items: {}, gone: old?.gone || {} };
+  const old = readAll(), o = { code, me: got.me, players: got.players || [], mine: got.mine || [], party: got.party || [], legends: got.legends || [], items: {}, gone: old?.gone || {} };
   for (const c of got.characters) {
     if (o.gone[c.id]) continue;
     const mine = old?.items[c.id];
@@ -89,8 +89,8 @@ function take(got, code) {
     try { const data = JSON.parse(c.data); if (data?.character) o.items[c.id] = { rev: c.rev, data, owner: c.owner, changed: c.changed }; } catch { /* not readable: leave it out */ }
   }
   for (const [id, it] of Object.entries(old?.items || {})) if (it.dirty && !o.items[id]) o.items[id] = it;
-  const before = JSON.stringify([old?.me, old?.players, old?.items, old?.mine || []]); writeAll(o);
-  return before !== JSON.stringify([o.me, o.players, o.items, o.mine]);
+  const before = JSON.stringify([old?.me, old?.players, old?.items, old?.mine || [], old?.party || [], old?.legends || []]); writeAll(o);
+  return before !== JSON.stringify([o.me, o.players, o.items, o.mine, o.party, o.legends]);
 }
 
 /** Get the content packs the DM shares, only when they've changed. True if anything is different. */
@@ -115,6 +115,10 @@ export const cloud = {
   items() { const o = URL_ && readAll(); return o ? Object.entries(o.items).map(([id, it]) => ({ id, ...it })) : []; },
   /** The packs only the DM gets (dm.js): [{id, name, changed}] */
   mine() { const o = URL_ && readAll(); return (o && !o.off && o.mine) || []; },
+  /** For a player: the others in their party, as far as they may see them (worker.js, others()): [{id, owner, name, how, camps, data}] */
+  party() { const o = URL_ && readAll(); return (o && !o.off && o.party) || []; },
+  /** For a player: other people's characters in the Hall of Legends, the same way. */
+  legends() { const o = URL_ && readAll(); return (o && !o.off && o.legends) || []; },
   /** Packs the DM shares with everyone who has a code: [{id, name, pack}] */
   shared() { return URL_ && readAll() ? Object.entries(readShared()).filter(([, p]) => p?.pack).map(([id, p]) => ({ id, name: p.name, changed: p.changed, pack: p.pack })) : []; },
   get(id) { return (URL_ && readAll()?.items[id]) || null; },

@@ -33,7 +33,7 @@ export async function readyMade(S, slug, all) {
 export function campsView(S, host, go) {
   let all = null, failed = false; const bubbles = id => [...S.where].filter(([k, w]) => w === id && S.all.get(k)?.kind === 'b').map(([k]) => S.all.get(k)), owner = ch => cloud.get(ch.id)?.owner ?? S.me;
   /** The characters that could play in a campaign: a player's own, or for the DM those of everyone in it. */
-  const could = c => store.all().filter(ch => (S.dm ? owner(ch) > 0 && (!c.who || c.who.includes(owner(ch))) : owner(ch) === S.me)), key = c => c.id || 'main';
+  const could = c => store.all().filter(ch => !ch.legend && (S.dm ? owner(ch) > 0 && (!c.who || c.who.includes(owner(ch))) : owner(ch) === S.me)), key = c => c.id || 'main';
   function card(c) {
     const b = bubbles(c.id), fights = b.flatMap(x => x.d.fights || []), in_ = S.party(c.id), here = c.id === S.camp, names = c.who ? c.who.map(id => S.players.find(p => p.id === id)?.name).filter(Boolean) : null, line = ch => `Level ${ch.level}${ch.cls ? ` ${ch.cls[0].toUpperCase()}${ch.cls.slice(1)}` : ''}`;
     return `<article class="card cp${here ? ' here' : ''}${c.over ? ' over' : ''}" data-c="${c.id}"><h2>${esc(nameOf(c))}${c.over ? ' <small>finished</small>' : ''}</h2>

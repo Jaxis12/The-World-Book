@@ -4,6 +4,7 @@
 // order and returns every choice they have to make plus the finished numbers, so nothing can go stale.
 
 import { itemFx, readFx, itemKey, MANY } from './itemfx.js';
+import { tidyLegend } from './itemrules.js';
 
 export const ABIL = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 export const ABIL_NAME = { STR: 'Strength', DEX: 'Dexterity', CON: 'Constitution', INT: 'Intelligence', WIS: 'Wisdom', CHA: 'Charisma' };
@@ -70,8 +71,9 @@ export function tidy(raw, id) {
   if (!raw || typeof raw !== 'object') return out;
   for (const k of ['name', 'cls', 'subclass', 'background', 'species', 'lineage', 'size']) if (typeof raw[k] === 'string') out[k] = raw[k].slice(0, 120);
   if (typeof raw.camp === 'string' && /^[a-z0-9]{1,24}$/.test(raw.camp)) out.camp = raw.camp;      // the campaign it plays in
+  const legend = tidyLegend(raw.legend); if (legend) out.legend = legend;      // it's in the Hall of Legends
   // the inventory: things given and found, which gifts have arrived with what was paid for them, and gold added or spent
-  if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}), ...(x.un ? { un: true } : {}), ...(Number(x.ch) > 0 ? { ch: Math.min(200, Math.round(Number(x.ch))) } : {}), ...Object.fromEntries(['base', 'pick'].filter(k => typeof x[k] === 'string' && x[k]).map(k => [k, x[k].slice(0, 40)])) }));
+  if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}), ...(x.un ? { un: true } : {}), ...(x.priv ? { priv: true } : {}), ...(Number(x.ch) > 0 ? { ch: Math.min(200, Math.round(Number(x.ch))) } : {}), ...Object.fromEntries(['base', 'pick'].filter(k => typeof x[k] === 'string' && x[k]).map(k => [k, x[k].slice(0, 40)])) }));
   if (Array.isArray(raw.got) && raw.got.length) out.got = raw.got.filter(g => Array.isArray(g) && /^[a-z0-9]{1,24}$/.test(g[0])).slice(-1000).map(([id, paid]) => [id, Math.max(0, Number(paid) || 0)]);
   if (Number.isFinite(raw.coins) && raw.coins) out.coins = Math.max(-1e9, Math.min(1e9, raw.coins));
   const n = Math.round(Number(raw.level)); out.level = n >= 1 && n <= MAX_LEVEL ? n : 1;

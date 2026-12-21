@@ -7,7 +7,7 @@ import { ask, say, icon, menu } from './ui.js';
 import { book, newId } from './items.js';
 import { cloud } from './cloud.js';
 import { slug } from './spells.js';
-import { tidy as tidyItem } from './itemrules.js';
+import { tidy as tidyItem, looks } from './itemrules.js';
 
 export const CONDITIONS = ['Blinded', 'Charmed', 'Deafened', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'];
 const EMPTY = tidyItem('n', {}), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -37,6 +37,8 @@ export function hurt(s, d, n, crit = false) {
   if (!was) { if (left >= max) { o.bad = 3; out.said = 'That much damage at 0 Hit Points kills outright.'; } else { o.bad = Math.min(3, o.bad + (crit ? 2 : 1)); out.said = o.bad === 3 ? 'That’s the third failed death save.' : 'That counts as a failed death save.'; } delete out.save; return out; }
   o.dmg = Math.min(max, max - was + left); if (left >= was) { o.conc = ''; delete out.save; if (left - was >= max) { o.bad = 3; out.said = 'The damage left over is as much as their maximum, so it kills outright.'; } else out.said = 'Down to 0 Hit Points: unconscious, and making death saves.'; } return out;
 }
+/** The same with how hurt they look, which is all the rest of the party gets to see. */
+export const seen = (s, d) => { const { how: _, ...o } = d, how = looks(Math.min(d.dmg, maxHp(s, d)), maxHp(s, d)); return how ? { ...o, how } : o; };
 export function heal(s, d, n) { const o = structuredClone(d); if (!(n > 0)) return o; if (!hpNow(s, d) || o.ok || o.bad) { o.ok = 0; o.bad = 0; } o.dmg = clamp(Math.min(d.dmg, maxHp(s, d)) - n, 0, 9999); return o; }
 /** What comes back with charges at dawn: [{ n, got }], and changes d. */
 export function dawn(s, d, rnd) {
@@ -82,7 +84,7 @@ export function spend(s, d, k, n, v) {
 }
 /** Damage or healing from anywhere, with what follows from it. */
 export function change(ch, s, kind, n, crit) {
-  if (!(n > 0)) return; const d = live.get(ch.id), who = ch.name || 'They'; let said = '', undo; if (kind === 'temp') { undo = live.put(ch.id, { ...d, temp: Math.max(d.temp, n) }); if (d.temp > n) said = `Temporary Hit Points don’t add up, so ${who} keeps the ${d.temp}.`; } else if (kind === 'heal') undo = live.put(ch.id, heal(s, d, n)); else { const h = hurt(s, d, n, crit); undo = live.put(ch.id, h.d); said = h.said || (h.save ? `Concentrating on ${d.conc}: a Constitution save, DC ${h.save}, or it ends.` : ''); }
+  if (!(n > 0)) return; const d = live.get(ch.id), who = ch.name || 'They'; let said = '', undo; if (kind === 'temp') { undo = live.put(ch.id, { ...d, temp: Math.max(d.temp, n) }); if (d.temp > n) said = `Temporary Hit Points don’t add up, so ${who} keeps the ${d.temp}.`; } else if (kind === 'heal') undo = live.put(ch.id, seen(s, heal(s, d, n))); else { const h = hurt(s, d, n, crit); undo = live.put(ch.id, seen(s, h.d)); said = h.said || (h.save ? `Concentrating on ${d.conc}: a Constitution save, DC ${h.save}, or it ends.` : ''); }
   say(said || `${who}: ${kind === 'heal' ? `${n} healed` : kind === 'temp' ? `${n} temporary Hit Points` : `${n} damage`}.`, 'Undo', undo);
 }
 
@@ -135,7 +137,7 @@ export function panel(host, { ch, s, small = false, top = '', R = null, use = nu
     return `${slots || list || zero.length ? fold('spells', 'Spells', `${slots}${list}${zero.length ? `<li><span class="lv-n">${zero.map(x => page(x.n)).join(', ')} <small>cantrips, as often as you like</small></span></li>` : ''}`) : ''}${fold('items', 'Items', charges + mine || '<li class="hint">Nothing with charges, and nothing that gets used up.</li>')}${fold('uses', 'Abilities', uses)}`;
   }
   const open = new Set(), pipsUp = (n, k, said) => `<span class="lv-pips ${k}">${[1, 2, 3].map(i => `<button type="button" data-lv="${k}" data-v="${i <= n ? -1 : 1}" class="${i <= n ? 'on' : ''}" aria-label="${said} ${i}"></button>`).join('')}</span>`;
-  const put = d => { const undo = live.put(ch.id, d); draw(); return undo; };
+  const put = d => { const undo = live.put(ch.id, seen(s, d)); draw(); return undo; };
   host.addEventListener('toggle', e => { const f = e.target.dataset?.f; if (f) open[e.target.open ? 'add' : 'delete'](f); }, true);
   form.addEventListener('submit', e => { e.preventDefault(); const n = Math.round(Number(form.n.value)) || 0, k = e.submitter?.value || 'hurt'; if (n <= 0) { form.n.focus(); return say('Type how many first.'); } form.n.value = ''; change(ch, s, k, n); draw(); });
   host.addEventListener('submit', e => { if (!e.target.matches('.lv-try')) return; e.preventDefault(); const i = e.target.t, t = i.value.trim(); if (!t) return i.focus(); i.value = ''; request(ch, 'say', t); draw(); });

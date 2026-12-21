@@ -83,7 +83,7 @@ export async function browseRoute(which, params, { view, setTitle, DB }) {
   rows.forEach((r, i) => { r.i = i; r.hay = ` ${plain(`${r.e.n} ${(r.e.alt || []).join(' ')} ${r.e.s} ${K.tag(r.f, r.e.o)} ${K.line(r.f, r.e.o, R).filter(Boolean).join(' ')} ${r.f.does.map(d => names[d]).join(' ')} ${r.f.hurts.join(' ')} ${r.f.base || ''}`).replace(/[^\p{L}\p{N}+]+/gu, ' ')}`; });
   // Only choices that something in the list fits, so no menu leads nowhere.
   const filters = K.filters(R, rows).map(([k, n, any, list, fits]) => [k, n, any, list.filter(([v]) => rows.some(r => fits(r.f, v, r.e.o))), fits]).filter(f => f[3].length > 1), lead = filters.slice(0, K.lead), rest = filters.slice(K.lead), first = Object.keys(K.sorts)[0];
-  const chars = store.all().filter(c => c.cls), opts = l => l.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  const chars = store.all().filter(c => c.cls && !c.legend), opts = l => l.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
   view.innerHTML = `<section class="page spell-page"><h1>${K.title}</h1><div class="finder"><form class="filters" autocomplete="off">
       <input type="search" name="q" placeholder="${K.hint}" aria-label="Search">${lead.map(([k, n, any, l]) => `<select name="${k}" aria-label="${n}"><option value="">${any}</option>${opts(l)}</select>`).join('')}
       <select name="sort" aria-label="Sort">${opts(pairs(K.sorts).map(([k, v]) => [k, v[0]]))}</select><label class="check"><input type="checkbox" name="text" value="1"> Search the descriptions too</label>

@@ -69,6 +69,21 @@ try {
     const view = async code => Object.fromEntries((await call(code, 'GET', '/i')).o.items.map(x => [x.id, x]));
     let v = await view(SAM); ok(Object.keys(v).sort().join() === 'keyyyy,namess,noteaa,townnn' && v.keyyyy.up === 'townnn' && !JSON.stringify(v).includes('SECRET') && !('see' in v.townnn), `Sam sees only what's shared: ${JSON.stringify(v)}`);
     v = await view(KIT); ok(Object.keys(v).sort().join() === 'namess,noteaa,townnn' && !JSON.stringify(v).includes('SECRET'), 'Kit sees less');
+    // the party bubble and the Hall of Legends
+    const hero = (id, name, more = {}) => ({ data: JSON.stringify({ character: { id, name, level: 3, cls: 'wizard', hp: { rolls: 'SECRET' }, coins: 5, details: { story: 'SECRET', looks: 'tall' }, bag: [{ n: 'SECRET', priv: true }], ...more } }), rev: 0 });
+    await call(KIT, 'DELETE', '/c/k1'); ok((await call(KIT, 'PUT', '/c/hero1', hero('hero1', 'Wren'))).s === 200, 'Kit has a hero');
+    r = await call(SAM, 'GET', '/all'); ok(r.o.party.length === 0 && r.o.parties.length === 0 && r.o.legends.length === 0 && !JSON.stringify(r.o).includes('Wren'), 'no party bubble, no party');
+    await put(MASTER, it('crewww', 'b', '', [kit], { name: 'The party', party: true })); r = await call(SAM, 'GET', '/all'); ok(r.o.party.length === 0, 'one that only Kit sees gives Sam nothing');
+    await put(MASTER, it('crewww', 'b', '', 'all', { name: 'The party', party: true }, 1), it('nowishero1', 'n', '~', 'none', { to: 'hero1', dmg: 13, how: 2 }));
+    r = await call(SAM, 'GET', '/all'); const wren = r.o.party.find(x => x.id === 'hero1'), said = JSON.stringify(r.o.party);
+    ok(wren && wren.name === 'Kit' && wren.how === 2 && wren.camps.join() === 'main' && wren.data.character.cls === 'wizard' && wren.data.character.details.looks === 'tall' && !r.o.characters.some(x => x.id === 'hero1'), `Sam can look Wren up: ${JSON.stringify(wren)}`);
+    ok(!said.includes('SECRET') && !said.includes('dmg') && !said.includes('"13"') && !('hp' in wren.data.character) && !('coins' in wren.data.character) && !said.includes('1111'), 'without Hit Points, gold, secrets or codes');
+    ok((await call(SAM, 'PUT', '/c/hero1', { ...hero('hero1', 'Mine'), rev: 1 })).s === 409 && !(await call(SAM, 'GET', '/i')).o.items.some(x => x.id === 'nowishero1'), 'and can’t change it or see the numbers');
+    r = await call(MASTER, 'GET', '/all'); ok(!('party' in r.o) && r.o.characters.length > 1, 'the DM has everyone anyway');
+    await call(KIT, 'PUT', '/c/hero1', { ...hero('hero1', 'Wren', { legend: { how: 'fallen', by: 'An owlbear', words: 'Too brave' } }), rev: 1 });
+    r = await call(SAM, 'GET', '/all'); ok(!r.o.party.some(x => x.id === 'hero1') && r.o.legends.length === 1 && r.o.legends[0].data.character.legend.by === 'An owlbear' && r.o.legends[0].name === 'Kit' && !JSON.stringify(r.o.legends).includes('SECRET'), 'the fallen leave the party for the hall');
+    await put(MASTER, it('crewww', 'b', '', 'none', {}, 2, true)); r = await call(SAM, 'GET', '/all'); ok(r.o.party.length === 0 && r.o.legends.length === 1, 'without the bubble the party closes and the hall stays open');
+    ok((await call('', 'GET', '/all')).s === 401, 'the hall needs a code'); await call(KIT, 'DELETE', '/c/hero1');
     ok((await call('', 'GET', '/i')).s === 401 && (await call('', 'PUT', '/i', { items: [] })).s === 401, 'nobody without a code');
     r = await call(SAM, 'GET', '/i'); ok((await call(SAM, 'GET', `/i?since=${r.o.seq}`)).o.same === true, 'nothing new is a short answer');
     r = await put(SAM, it('townnn', 'b', '', 'all', { name: 'Mine' }, 1)); ok(r.s === 200 && !r.o.saved.length && r.o.clash[0].d.name === 'Town', 'players can’t change the DM’s bubbles');

@@ -52,7 +52,7 @@ const plan = p => { const w = num(p.w, 6, 120, 30), h = num(p.h, 6, 120, 20);
 
 const SHAPE = {
   b: d => ({ type: one(d.type, TYPES, 'place'), name: str(d.name, 80), aka: str(d.aka, 200), text: str(d.text, LONG), secret: str(d.secret, LONG), color: one(d.color, COLORS, ''), tags: tagList(d.tags), when: str(d.when, 40), face: idOk(d.face) ? d.face : '',
-    ...(d.src ? { src: str(d.src, 60).replace(/[^a-z0-9:-]/g, '') } : {}), ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}), ...(d.shop && typeof d.shop === 'object' ? { shop: shop(d.shop) } : {}),
+    ...(d.src ? { src: str(d.src, 60).replace(/[^a-z0-9:-]/g, '') } : {}), ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}), ...(d.shop && typeof d.shop === 'object' ? { shop: shop(d.shop) } : {}), ...(d.party === true ? { party: true } : {}),
     x: num(d.x, -60, 60, 0), y: num(d.y, -60, 60, 0), r: num(d.r, 0.03, 0.9, 0.22) }),
   p: d => {
     const t = one(d.t, PINS, 'note');
@@ -67,9 +67,9 @@ const SHAPE = {
   },
   s: d => ({ a: idOk(d.a) ? d.a : '', b: idOk(d.b) ? d.b : '', label: str(d.label, 60), color: one(d.color, COLORS, '') }),
   m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
-  i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300), ...(d.real && typeof d.real === 'object' && d.real.name ? { real: thing(d.real), known: d.known === true } : {}), ...(d.un ? { un: true } : {}) }),
-  // dmg: Hit Points lost, so a higher maximum counts at once. more: added to the maximum for now. slots, used, chg, hd: how many are spent. init: what they rolled in fight f. end: the turn they say they've finished. ask: what they want to do in a fight, until the DM says yes or no; told: the DM's last answers.
-  n: d => ({ to: idOk(d.to) ? d.to : '', dmg: whole(d.dmg, 9999), temp: whole(d.temp, 9999), more: Math.round(num(d.more, -999, 999, 0)), pact: whole(d.pact, 20), tired: whole(d.tired, 6), ok: whole(d.ok, 3), bad: whole(d.bad, 3), insp: d.insp === true, conc: str(d.conc, 80), conds: names(d.conds),
+  i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300), ...(d.real && typeof d.real === 'object' && d.real.name ? { real: thing(d.real), known: d.known === true } : {}), ...(d.un ? { un: true } : {}), ...(d.priv ? { priv: true } : {}) }),
+  // how: how hurt they look (looks()), the only thing about their health the rest of the party gets. dmg: Hit Points lost, so a higher maximum counts at once. more: added to the maximum for now. slots, used, chg, hd: how many are spent. init: what they rolled in fight f. end: the turn they say they've finished. ask: what they want to do in a fight, until the DM says yes or no; told: the DM's last answers.
+  n: d => ({ to: idOk(d.to) ? d.to : '', dmg: whole(d.dmg, 9999), temp: whole(d.temp, 9999), more: Math.round(num(d.more, -999, 999, 0)), pact: whole(d.pact, 20), tired: whole(d.tired, 6), ok: whole(d.ok, 3), bad: whole(d.bad, 3), insp: d.insp === true, ...(d.how ? { how: whole(d.how, 3) } : {}), conc: str(d.conc, 80), conds: names(d.conds),
     slots: counts(d.slots, /^[1-9]$/), used: counts(d.used), chg: counts(d.chg, /^[a-z0-9]{1,24}$/), hd: counts(d.hd, /^\d{1,2}$/), ...(d.init && idOk(d.init.f) ? { init: { f: d.init.f, v: Math.round(num(d.init.v, -50, 99, 0)) } } : {}), ...(d.end ? { end: str(d.end, 60) } : {}),
     ...some('ask', list(d.ask, 8, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, k: one(x.k, { cast: 1, item: 1, slot: 1, pact: 1, use: 1, chg: 1, say: 1 }, 'say'), n: str(x.n, 120), v: str(x.v, 10), say: str(x.say, 200) })), ...some('told', list(d.told, 5, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, ok: x.ok === true, say: str(x.say, 200), why: str(x.why, 200) })) }),
   // as: what players call it, when that isn't its name. hid: players don't know it's there. kin: each creature of that kind, with d Hit Points lost and its conditions c.
@@ -159,6 +159,30 @@ export function viewFor(items, who, { lite = false } = {}) {
 }
 /** How hurt something looks: 0 fine, 1 hurt, 2 badly hurt (half its Hit Points or less), 3 down. */
 export const looks = (lost, hp) => (!hp ? 0 : lost >= hp ? 3 : lost * 2 >= hp ? 2 : lost ? 1 : 0);
+
+/** What the Hall of Legends says about a character: how they left, and words to remember them by. Null if they're still playing. */
+export const tidyLegend = l => (l && typeof l === 'object' && !Array.isArray(l) ? { how: l.how === 'retired' ? 'retired' : 'fallen', at: num(l.at, 0, 1e15, 0), when: str(l.when, 60), where: str(l.where, 80), line: str(l.line, 160), player: str(l.player, 40), by: str(l.by, 120), end: str(l.end, 400), gear: str(l.gear, 2000), words: str(l.words, 6000), pic: idOk(l.pic) ? l.pic : '' } : null);
+/**
+ * A character as the others at the table may see it: what they can do, never how many Hit Points they have.
+ * Left out: Hit Points, gold, backstory and notes, where things came from, what's marked private, and what an unidentified thing says.
+ */
+export function openChar(data) {
+  const c = data?.character || {}, out = { id: c.id }, l = tidyLegend(c.legend); for (const k of ['v', 'name', 'level', 'cls', 'subclass', 'multi', 'background', 'species', 'lineage', 'size', 'picks', 'camp']) if (c[k] !== undefined) out[k] = c[k];
+  const part = (o, keys) => Object.fromEntries(keys.filter(k => o?.[k] !== undefined).map(k => [k, o[k]]));
+  Object.assign(out, { scores: part(c.scores, ['method', 'base']), gear: part(c.gear, ['cls', 'bg', 'bought', 'found']), adj: part(c.adj, ['ac', 'init', 'speed']), details: part(c.details, ['pronouns', 'looks']), look: part(c.look, ['mini']) });
+  const bag = (Array.isArray(c.bag) ? c.bag : []).filter(x => x && typeof x === 'object' && !x.priv).map((x, i) => ({ id: `x${i}`, ...part(x, ['n', 'q', 'k', 'r', 'at', 'on', 'use', 'un', 'ch', 'base', 'pick']), ...(x.un ? {} : part(x, ['d'])) })); if (bag.length) out.bag = bag;
+  if (l) out.legend = l; return { character: out, ...(data?.pack ? { pack: data.pack } : {}) };
+}
+/** The campaigns whose party this player may look at: those where the DM shows them a party bubble. Maps 'main' or the campaign's id to who plays there (null: everyone). */
+export function partiesOf(items, who) {
+  const by = new Map(), out = new Map(), show = []; let first = null; for (const it of items) { by.set(it.id, it); if (it.gone || it.owner !== 0) continue; if (it.kind === 'k') first = tidy('k', it.d).who || null; else if (it.kind === 'b' && sees(it, who) && (it.raw === undefined || it.raw.includes('"party":true')) && it.d?.party === true) show.push(it); }
+  for (const b of show) { const seen = new Set(); let at = b.up; while (at && !seen.has(at) && by.get(at)?.kind === 'b') { seen.add(at); at = by.get(at).up; } if (at === '~') continue; const g = by.get(at), camp = g?.kind === 'g' && !g.gone && g.owner === 0 ? g.id : '', in_ = camp ? people(g.d.who) || [] : first; if (!in_ || in_.includes(who)) out.set(camp || 'main', in_); }
+  return out;
+}
+/** Who plays in a campaign: the characters put in it, and for a player with none there, the ones they haven't put anywhere. key: 'main' or its id. all: [{ owner, ch }] */
+export function crewOf(all, key, in_) {
+  const list = all.filter(x => x.owner && !x.ch.legend && (!in_ || in_.includes(x.owner))), at = list.filter(x => x.ch.camp === key); return [...at, ...list.filter(x => !x.ch.camp && !at.some(y => y.owner === x.owner))];
+}
 /** A running fight as players see it: no numbers, no notes, and nothing about what they don't know is there. */
 function openFight(d) {
   // while something hidden has its turn, it looks as if the one before it is still busy
@@ -180,7 +204,7 @@ function nowMerge(was, mine, d) {
   for (const k of ['dmg', 'temp', 'pact', 'tired', 'ok', 'bad']) d[k] = add(was[k], mine[k], d[k]); d.more = (d.more || 0) + (mine.more || 0) - (was.more || 0);
   for (const k of ['slots', 'used', 'chg', 'hd']) d[k] = Object.fromEntries([...new Set([...Object.keys(d[k] || {}), ...Object.keys(mine[k] || {}), ...Object.keys(was[k] || {})])].map(n => [n, add(was[k]?.[n], mine[k]?.[n], d[k]?.[n])]));
   d.conds = [...(d.conds || []).filter(c => mine.conds.includes(c) || !was.conds.includes(c)), ...mine.conds.filter(c => !was.conds.includes(c) && !d.conds?.includes(c))];
-  for (const k of ['insp', 'conc', 'init', 'end']) if (JSON.stringify(mine[k]) !== JSON.stringify(was[k])) d[k] = mine[k];
+  for (const k of ['insp', 'how', 'conc', 'init', 'end']) if (JSON.stringify(mine[k]) !== JSON.stringify(was[k])) d[k] = mine[k];
 }
 
 /** Two devices changed the same item. Each keeps what it changed; if both rewrote the same text, both texts are kept. */

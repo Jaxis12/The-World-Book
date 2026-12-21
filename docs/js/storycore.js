@@ -45,9 +45,11 @@ export class Story {
   setCamp(id) { this.flush(); this.camp = id; this.chosen = true; if (!this.book.demo) mind.set(id); this.cams = {}; this.refresh(); }
   /** The characters who play in a campaign: the ones put in it, or the ones not put in any. */
   party(camp = this.camp) {
-    const c = this.camps.find(x => x.id === camp), who = c?.who, key = camp || 'main', all = store.all().map(ch => ({ ch, owner: cloud.get(ch.id)?.owner ?? this.me })).filter(x => (this.dm ? x.owner && (!who || who.includes(x.owner)) : x.owner === this.me)), at = all.filter(x => x.ch.camp === key);
+    const c = this.camps.find(x => x.id === camp), who = c?.who, key = camp || 'main', all = store.all().map(ch => ({ ch, owner: cloud.get(ch.id)?.owner ?? this.me })).filter(x => !x.ch.legend && (this.dm ? x.owner && (!who || who.includes(x.owner)) : x.owner === this.me)), at = all.filter(x => x.ch.camp === key);
     return [...at, ...all.filter(x => !x.ch.camp && !at.some(y => y.owner === x.owner))];
   }
+  /** The bubble in this campaign where players look each other up: the DM's, if there is one this person can see. */
+  partyBubble() { return this.book.demo ? null : [...this.by.values()].find(b => b.owner === 0 && b.d.party) || null; }
   can(it) { return !!it && this.edit && it.owner === this.me; }
   whose(owner) { return owner === 0 ? 'the DM' : this.players.find(p => p.id === owner)?.name || this.book.names[owner] || 'another player'; }
   who(it) { const s = it.see; if (s === 'all') return 'Everyone'; if (s === 'dm') return 'You and the DM'; return Array.isArray(s) && s.length ? `Only ${s.map(id => this.whose(id)).join(', ')}` : 'Only you'; }

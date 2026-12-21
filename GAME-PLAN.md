@@ -75,6 +75,9 @@ characters completed, and a tab for each campaign on the NPCs page. The Template
   **Sign-ins are per book**: each has its own players and codes, so a Cyberpunk player never shows up in the D&D book. **Solo play**: some systems need no DM (Astroprisma), so a book may give a player
   the story tools and roll tables. **The shelf**: each book is a small spinning 3D book with a front picture the owner picks and the rest coloured to match; it grows on hover, and the bottom of the page
   says what it's for. On touch screens a first tap does what hovering does, and it holds still for people who turn motion off.
+  **Signing in and the DM's admin screen** (the owner, 2026-12-21; they liked the preview): people sign in on the shelf with their code. The DM opens the admin screen from a
+  drop-down there: create players and their codes, tick which World Books each can open, and which campaigns they can make characters for. An open book shows that player's
+  active campaigns. A book they can't open stays still and grey with a lock, and flashes red and shakes a little when pressed.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).

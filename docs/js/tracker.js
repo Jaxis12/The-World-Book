@@ -8,7 +8,7 @@ import { ask, say, icon, styles } from './ui.js';
 import { cloud } from './cloud.js';
 import { book, newId } from './items.js';
 import { looks } from './itemrules.js';
-import { live, panel, watch, bar, hpNow, maxHp, troubles, CONDITIONS, d20, roll, heal, mends, cast, castWays, spend, request, mustAsk } from './live.js';
+import { live, seen, panel, watch, bar, hpNow, maxHp, troubles, CONDITIONS, d20, roll, heal, mends, cast, castWays, spend, request, mustAsk } from './live.js';
 import { store } from './players.js';
 import { crew, toSeveral } from './party.js';
 import { TURN, foe, hard } from './fights.js';
@@ -96,7 +96,7 @@ const clockText = ms => { const m = ms / 60000; return m < 1 ? 'under a minute' 
 function useUp(R, ch, s, x, sure = false) {
   if (!sure && mustAsk(ch.id)) return request(ch, 'item', `use ${x.n}`, x.id);
   const c = store.get(ch.id), i = c?.bag?.findIndex(y => y.id === x.id) ?? -1; if (i < 0) return; const had = clone(c.bag[i]), m = x.un ? null : mends(x, R.gives(x).text?.d || ''), n = m ? roll(m.dice) : 0, d = live.get(ch.id);
-  if (c.bag[i].q > 1) c.bag[i].q--; else c.bag.splice(i, 1); if (!store.put(c)) return say('That couldn’t be saved.'); const undo = m ? live.put(ch.id, m.kind === 'heal' ? heal(s, d, n) : { ...d, temp: Math.max(d.temp, n) }) : null; book.tell('there');
+  if (c.bag[i].q > 1) c.bag[i].q--; else c.bag.splice(i, 1); if (!store.put(c)) return say('That couldn’t be saved.'); const undo = m ? live.put(ch.id, m.kind === 'heal' ? seen(s, heal(s, d, n)) : { ...d, temp: Math.max(d.temp, n) }) : null; book.tell('there');
   say(`${ch.name || 'They'} used ${x.n}.${m ? ` ${m.dice} gives ${n}${m.kind === 'temp' ? ' temporary' : ''} Hit Points.` : ''}`, 'Undo', () => { const o = store.get(ch.id), j = o?.bag?.findIndex(y => y.id === x.id) ?? -1; if (o) { if (j < 0) o.bag = [...(o.bag || []), { ...had, q: 1 }]; else o.bag[j].q++; store.put(o); } undo?.(); book.tell('there'); }); return m ? `${m.dice} gives ${n}${m.kind === 'temp' ? ' temporary' : ''} Hit Points.` : ' ';
 }
 

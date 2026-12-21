@@ -231,6 +231,13 @@ code and every mini follows.
   a creature's own approved mini always comes first. A body can be made 2, 3 or 4 times as big for a larger creature, never smaller. A body that's still waiting for review is lent as soon as it's approved.
   So new variants need no art of their own: only draw a creature when nothing of its kind exists.
   Exception (owner, 2026-12-21): giant and other larger versions get their own art, because their size allows far more detail. Until then an enlarged body stands in, and the page says so.
+- **The party bubble** (2026-12-21, idea of the owner's fiancé(e)): an experienced player can help a new one without asking the DM. The DM's Party page has an "Add a party
+  bubble" button. While players can see that bubble, they get a Party tab and can look up everyone in their campaign: attacks, spells and features sorted into action, bonus action
+  and reaction, skills and gear. The server (`others()` in `cloud/worker.js`, rules in `docs/js/itemrules.js`: `partiesOf`, `crewOf`, `openChar`) never sends Hit Points, gold,
+  notes, backstory, unidentified truths or items marked "Secret from the party"; at most a word: looks hurt, looks badly hurt, is down. Hiding or deleting the bubble ends it. Pages: `docs/js/fellow.js`.
+- **The Hall of Legends** (2026-12-21, same source): `#/players/legends`, for characters who died or retired. A button on the sheet puts someone there with what killed them (linked
+  if it's a creature in the book), how it ended, a eulogy and a picture; pressing them shows that, what they carried and their sheet. Everyone with a code can visit; only the
+  player and the DM can change an entry or bring someone back. Heroes from before the World Book can be added without a sheet. It's a `legend` on the character, `docs/js/hall.js`.
 - **Art waits for the books** (2026-12-21, owner's decision): no more minis are generated or reviewed until the owner's books are in and the list of creatures is complete.
 ## 5. Art
 
