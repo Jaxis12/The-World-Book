@@ -1,7 +1,8 @@
 // node tests/test_browse.mjs  -- what items and feats are filed under, and which feats a character can take.
+import { file } from '../docs/js/shared/world.js';
 import fs from 'node:fs';
-const { itemFacts, featFacts, GROUPS } = await import('../docs/js/itemfacts.js'), { Rules, blank } = await import('../docs/js/rules.js');
-const read = f => JSON.parse(fs.readFileSync(new URL(`../docs/data/${f}.json`, import.meta.url))), D = read('players'), S = read('spells'), L = read('lookup'); let fail = 0;
+const { itemFacts, featFacts, GROUPS } = await import('../docs/worlds/dnd/items/itemfacts.js'), { Rules, blank } = await import('../docs/worlds/dnd/characters/rules.js');
+const read = f => JSON.parse(fs.readFileSync(file(f))), D = read('players'), S = read('spells'), L = read('lookup'); let fail = 0;
 const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };
 const item = n => { const g = D.gear.find(x => x.n === n), i = L.items.find(x => x.n === n), p = L.poisons.find(x => x.n === n); if (!g && !i && !p) throw new Error(`no item ${n}`); return itemFacts(g || (i ? { n, rarity: i.r, attune: i.at, kind: i.k, d: i.d, magic: true } : { ...p, poison: true })); };
 for (const [n, g] of Object.entries({ Longsword: 'weapon', Shield: 'shield', Arrows: 'ammo', 'Potion of Healing': 'potion', "Assassin's Blood": 'poison', Rope: 'gear', "Explorer's Pack": 'pack', 'Bag of Holding': 'wondrous', 'Plate Armor': 'armour', Lute: 'instrument', Acid: 'bomb', Backpack: 'container', Wand: 'focus' })) is(item(n).group, g, n);

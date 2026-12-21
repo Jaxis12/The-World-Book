@@ -1,9 +1,10 @@
 // node tests/test_packs.mjs  -- content packs: a made-up class, subclass, feat and spell run through the rules, and broken packs do no harm.
+import { file } from '../docs/js/shared/world.js';
 import { readFileSync } from 'node:fs';
-import { Rules, blank, plainSums } from '../docs/js/rules.js';
-import { tidyPack, checkPack, withoutRepeats } from '../docs/js/packs.js';
+import { Rules, blank, plainSums } from '../docs/worlds/dnd/characters/rules.js';
+import { tidyPack, checkPack, withoutRepeats } from '../docs/worlds/dnd/characters/packs.js';
 
-const load = n => JSON.parse(readFileSync(new URL(`../docs/data/${n}.json`, import.meta.url)));
+const load = n => JSON.parse(readFileSync(file(n)));
 const DATA = load('players'), SPELLS = load('spells');
 let fail = 0;
 const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };

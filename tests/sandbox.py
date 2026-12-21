@@ -17,7 +17,7 @@ def rerun(test):
     with tempfile.TemporaryDirectory(prefix="wb-copy-", ignore_cleanup_errors=True) as tmp:
         copy = Path(tmp).resolve() / "repo"
         skip = shutil.ignore_patterns("__pycache__", "out")
-        for d in (".claude/skills/world-book", "docs/data", "docs/ref", "tests", "art/templates", "art/review", "art/pending"):
+        for d in (".claude/skills/world-book", "docs/worlds", "docs/js", "docs/ref", "tests", "art/templates", "art/review", "art/pending"):
             if (REPO / d).exists():
                 shutil.copytree(REPO / d, copy / d, ignore=skip)
         for f in (REPO / "art").glob("*.*"):

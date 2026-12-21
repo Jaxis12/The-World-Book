@@ -1,9 +1,10 @@
 // node tests/test_share.mjs  -- character codes: what goes in comes out, and broken codes are refused.
+import { file } from '../docs/js/shared/world.js';
 import { readFileSync } from 'node:fs';
-import { Rules, blank, tidy } from '../docs/js/rules.js';
-import { encode, decode } from '../docs/js/share.js';
+import { Rules, blank, tidy } from '../docs/worlds/dnd/characters/rules.js';
+import { encode, decode } from '../docs/worlds/dnd/characters/share.js';
 
-const load = n => JSON.parse(readFileSync(new URL(`../docs/data/${n}.json`, import.meta.url)));
+const load = n => JSON.parse(readFileSync(file(n)));
 const R = new Rules(load('players'), load('spells'));
 let fail = 0, longest = 0;
 const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };

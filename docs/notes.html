@@ -112,7 +112,7 @@ art, name and look.</p>
 </table>
 <h3 id="the-stand-post-processing-only">The stand (post-processing only)</h3>
 <p>The stand is <strong>never stored in the art</strong>. <code>template.with_stand</code> (Python, at build time) and
-<code>docs/js/mini.js</code> / <code>docs/js/threemf.js</code> (in the browser) add it, so changing it later is one place in
+<code>docs/js/minis/mini.js</code> / <code>docs/js/minis/threemf.js</code> (in the browser) add it, so changing it later is one place in
 code and every mini follows.</p>
 <ul>
 <li>A <strong>2 mm tall outline-colour bar</strong>, as wide as the model, directly under its lowest pixels.</li>
@@ -195,7 +195,7 @@ code and every mini follows.</p>
 <li><strong>Spell search</strong>: one search for both the Spells page and the library, because the owner wanted to search "by stuff like normal".
   Typing works on names and on what a spell is ("holy fire", "level 3 wizard"), and there are filters for range, who it hits (one,
   several, an area and its shape), attack or save, condition, effect, casting time, length, Concentration and components.
-  It's worked out from each spell's text in <code>docs/js/spellfacts.js</code>; who a spell hits was read through by hand for all of them.</li>
+  It's worked out from each spell's text in <code>docs/worlds/dnd/spells/spellfacts.js</code>; who a spell hits was read through by hand for all of them.</li>
 <li><strong>Old Arcana</strong>: the owner wanted a book of spells as they were before their rules were changed, so both versions are available.
   The left page is the older version, the right page says what's different and shows today's. The newest official version is always the
   one in the other books, the search and the character builder; older versions can only be read (a search box, "Older versions too",
@@ -235,7 +235,7 @@ code and every mini follows.</p>
   that person's things from the browser. Someone else's settings on a shared computer are never carried over.</li>
 <li><strong>No doubles</strong> (the owner, 2026-12-16): 26 creatures were in the book twice, from the 2014 rules and the newer ones under another name
   (Quipper and Piranha, Goblin and Goblin Warrior). Only the newer one is listed and drawn. Searching the old name finds it, and the old
-  page still opens for printed tags and links. The list is <code>docs/data/doubles.json</code>.</li>
+  page still opens for printed tags and links. The list is <code>docs/worlds/dnd/monsters/doubles.json</code>.</li>
 <li>Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.</li>
 <li><strong>Live character sheets</strong> (2026-12-20): Hit Points, slots, uses, charges, conditions, death saves and rests are kept on the sheet, apart from the
@@ -285,25 +285,25 @@ code and every mini follows.</p>
 <li><strong>Spoilers</strong> (2026-12-21, owner's wish): a switch on the DM's Monsters page, off unless the DM turns it on. On, players with a code can read the stat blocks of the
   campaign books' big villains; off, the server doesn't have them for players at all. Notes for the DM never go along, and a villain without a real stat block stays out.
   Who counts as one is set in the private build script. Visitors without a code never see them. If the DM's stat blocks are corrected, the players' copy follows.</li>
-<li><strong>One body for a whole kind</strong> (2026-12-21, owner's rule): a special kind of a monster prints as the base monster, told apart by filament colours. <code>docs/js/bodies.js</code> lends the body;
+<li><strong>One body for a whole kind</strong> (2026-12-21, owner's rule): a special kind of a monster prints as the base monster, told apart by filament colours. <code>docs/worlds/dnd/monsters/bodies.js</code> lends the body;
   a creature's own approved mini always comes first. A body can be made 2, 3 or 4 times as big for a larger creature, never smaller. A body that's still waiting for review is lent as soon as it's approved.
   So new variants need no art of their own: only draw a creature when nothing of its kind exists.
   Exception (owner, 2026-12-21): giant and other larger versions get their own art, because their size allows far more detail. Until then an enlarged body stands in, and the page says so.</li>
 <li><strong>The party bubble</strong> (2026-12-21, idea of the owner's fiancé(e)): an experienced player can help a new one without asking the DM. The DM's Party page has an "Add a party
   bubble" button. While players can see that bubble, they get a Party tab and can look up everyone in their campaign: attacks, spells and features sorted into action, bonus action
-  and reaction, skills and gear. The server (<code>others()</code> in <code>cloud/worker.js</code>, rules in <code>docs/js/itemrules.js</code>: <code>partiesOf</code>, <code>crewOf</code>, <code>openChar</code>) never sends Hit Points, gold,
-  notes, backstory, unidentified truths or items marked "Secret from the party"; at most a word: looks hurt, looks badly hurt, is down. Hiding or deleting the bubble ends it. Pages: <code>docs/js/fellow.js</code>.</li>
+  and reaction, skills and gear. The server (<code>others()</code> in <code>cloud/worker.js</code>, rules in <code>docs/js/shared/savedrules.js</code>: <code>partiesOf</code>, <code>crewOf</code>, <code>openChar</code>) never sends Hit Points, gold,
+  notes, backstory, unidentified truths or items marked "Secret from the party"; at most a word: looks hurt, looks badly hurt, is down. Hiding or deleting the bubble ends it. Pages: <code>docs/worlds/dnd/characters/fellow.js</code>.</li>
 <li><strong>The Hall of Legends</strong> (2026-12-21, same source): <code>#/players/legends</code>, for characters who died or retired. A button on the sheet puts someone there with what killed them (linked
   if it's a creature in the book), how it ended, a eulogy and a picture; pressing them shows that, what they carried and their sheet. Everyone with a code can visit; only the
-  player and the DM can change an entry or bring someone back. Heroes from before the World Book can be added without a sheet. It's a <code>legend</code> on the character, <code>docs/js/hall.js</code>.</li>
+  player and the DM can change an entry or bring someone back. Heroes from before the World Book can be added without a sheet. It's a <code>legend</code> on the character, <code>docs/worlds/dnd/characters/hall.js</code>.</li>
 <li><strong>Campaign level and new players</strong> (2026-12-21, owner's wish): a campaign can have a level (in New campaign and in Settings and players). A character in it is played at that
   level or lower: players may plan further ahead, and the sheet, party page, inventory and combat use the held-down version until the DM raises the level. New players and their
-  codes can be made inside the campaign window, with an invitation to copy for each. <code>limitOf</code>, <code>playing</code> and <code>heldTo</code> in <code>docs/js/players.js</code>; the server does the same for party members (<code>others()</code>).</li>
+  codes can be made inside the campaign window, with an invitation to copy for each. <code>limitOf</code>, <code>playing</code> and <code>heldTo</code> in <code>docs/worlds/dnd/characters/players.js</code>; the server does the same for party members (<code>others()</code>).</li>
 <li><strong>Finding your way in the character creator</strong> (2026-12-21, owner's decision after the owner's fiancé(e) found the lists daunting): nothing is taken away from players. Every list has search, filters,
-  sorting and "only what I can take", like the Feats page (<code>docs/js/choose.js</code>). Bookmarks work on classes, subclasses, species, backgrounds, feats, spells and items, and show first in the creator.
+  sorting and "only what I can take", like the Feats page (<code>docs/worlds/dnd/characters/choose.js</code>). Bookmarks work on classes, subclasses, species, backgrounds, feats, spells and items, and show first in the creator.
   Bookmarks belong to a player and a World Book: they carry over to every campaign and character in it, but not to another game's book.</li>
 <li><strong>Example heroes</strong> (2026-12-21, owner's idea): one ready-made character per class, <code>#/players/heroes</code>, with a slider from level 1 to 20 that shows what's new at each level. Players can take one at any level
-  and change it. <code>docs/js/heroes.js</code>, <code>docs/data/heroes.json</code>; heroes for classes from the owner's books are in the private pack. <code>tests/test_heroes.mjs</code> checks each at all 20 levels.</li>
+  and change it. <code>docs/worlds/dnd/characters/heroes.js</code>, <code>docs/worlds/dnd/characters/heroes.json</code>; heroes for classes from the owner's books are in the private pack. <code>tests/test_heroes.mjs</code> checks each at all 20 levels.</li>
 <li><strong>Class tables checked</strong> (2026-12-21): all twelve were compared with the official SRD 5.2.1. The open data had the druid's cantrips wrong at levels 7 and 16 and the wizard's prepared spells at 14 to 20;
   corrected through <code>TABLE_FIX</code> in <code>build_players.py</code>.</li>
 <li><strong>Art waits for the books</strong> (2026-12-21, owner's decision): no more minis are generated or reviewed until the owner's books are in and the list of creatures is complete.</li>
@@ -338,7 +338,7 @@ researched and not chosen. A sheet of 4 sprites per image was considered and par
 <h2 id="6-how-the-code-fits-together">6. How the code fits together</h2>
 <pre><code>image (PNG) → pixelate.py   find the pixel grid, remove the magenta background and painted shadow
             → template.py   detect the outline, cluster into 3 tones, black detail → art/templates/&lt;slug&gt;.json
-            → wb.py build   add the stand (with_stand), write docs/data/art.json for the site
+            → wb.py build   add the stand (with_stand), write docs/worlds/dnd/monsters/art.json for the site
 site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
             → threemf.js    the Bambu 3MF: one object per half, parts per colour, extruders 1–4
 </code></pre>
@@ -348,9 +348,9 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 <li><code>art/generator.json</code> (not committed): this PC's generation settings, changed with <code>wb.py genconfig</code>.</li>
 <li>Commands: <code>wb.py status | prompt | ingest | queue | describe | inbox | approve | reject | pick |
   generate | genconfig | build</code>. On Windows use <code>python</code>, elsewhere <code>python3</code>.</li>
-<li>Tests: <code>python tests/test_pixelate.py</code>, <code>node tests/test_export.mjs</code>, <code>python tests/test_generate.py</code>
-  (a fake ComfyUI). Run them after changing the pipeline.</li>
-<li>The numbers live in two places that must agree: <code>scripts/wb_common.py</code> and <code>docs/js/mini.js</code>.</li>
+<li>Tests: <code>node tests/run.mjs</code> runs them all at once
+  (drawing art is tried with a fake ComfyUI). Run them after changing the pipeline.</li>
+<li>The numbers live in two places that must agree: <code>scripts/wb_common.py</code> and <code>docs/js/minis/mini.js</code>.</li>
 </ul>
 <h2 id="7-verified-and-not-verified">7. Verified and not verified</h2>
 <ul>
@@ -363,7 +363,7 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 </ul>
 <h2 id="8-rules-for-any-agent-working-here">8. Rules for any agent working here</h2>
 <ul>
-<li>Never rename creature slugs or hand-edit <code>docs/data/creatures.json</code> (NFC tags link to them).</li>
+<li>Never rename creature slugs or hand-edit <code>docs/worlds/dnd/monsters/creatures.json</code> (NFC tags link to them).</li>
 <li>Don't change the print spec (section 3) unless the owner asks.</li>
 <li>No art from other games or artists; no found images as generator input.</li>
 <li>Never approve art on the owner's behalf.</li>
@@ -384,11 +384,21 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 </ul>
 <h3 id="finding-creatures-the-owner-2026-12-21">Finding creatures (the owner, 2026-12-21)</h3>
 <ul>
-<li>Two different things: <strong>versions</strong> of one creature (2014 and 2024, or a werewolf's forms), and <strong>categories</strong>, which are several kinds of one thing (all black dragons by age, all goblins, all golems). <code>docs/js/kinds.js</code> decides both; the table of categories is at its top.</li>
+<li>Two different things: <strong>versions</strong> of one creature (2014 and 2024, or a werewolf's forms), and <strong>categories</strong>, which are several kinds of one thing (all black dragons by age, all goblins, all golems). <code>docs/worlds/dnd/monsters/kinds.js</code> decides both; the table of categories is at its top.</li>
 <li>The Monsters tab has one entry per creature or category. Clicking it opens a drop-down under it, in the list. In a category every kind has a button for each year; a creature on its own just offers its versions.</li>
 <li>Only categories are in the category filter. A creature that has two years but only one kind isn't a category. One that only borrows another's mini keeps its own entry.</li>
 <li>The search for monsters in a fight lists both years.</li>
 <li>Creatures from a campaign with a name of their own are on the NPCs tab, each as an entry of its own, so they don't get lost among the ordinary ones. They can still be put in a fight. The list of names is private.</li>
+</ul>
+<h3 id="a-home-for-everything-the-owner-2026-12-21">A home for everything (the owner, 2026-12-21)</h3>
+<ul>
+<li>The owner wants it plain where each kind of thing goes, so a new game's World Book can be added without a tangle. Each game is a folder in <code>docs/worlds/</code>, with the same names inside (<code>characters</code>, <code>monsters</code>, <code>combat</code>, <code>spells</code>, <code>items</code>, <code>rules</code>, <code>pages</code>). Everything that isn't about one game is in <code>docs/js/</code>. The guide: <code>docs/worlds/README.md</code>; a start for a new game: <code>docs/worlds/_template/</code>.</li>
+<li>The site works exactly as before. <code>tests/test_layout.mjs</code> keeps it tidy, and <code>node tests/run.mjs</code> runs every test at once.</li>
+</ul>
+<h3 id="tools-for-the-books-the-owner-2026-12-21">Tools for the books (the owner, 2026-12-21)</h3>
+<ul>
+<li><code>tools/books/</code>: any PDF of the owner's becomes text per printed page, photos included. Then: a list per book of what it would settle, a comparison of a campaign with its book that shows only what differs, and a prepared start for a new campaign or template. No book content is in this repo.</li>
+<li>The owner expects updating, adding, campaigns and templates to take less effort and hold fewer mistakes from now on. So: scripts read, match and count; whoever writes reads one chapter at a time from a short brief; a second reading; and nothing goes online while a check fails. The order of work is in <code>tools/books/README.md</code>.</li>
 </ul>
 <h2 id="9-open-decisions">9. Open decisions</h2>
 <ul>

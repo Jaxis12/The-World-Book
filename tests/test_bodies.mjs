@@ -1,6 +1,7 @@
 // node tests/test_bodies.mjs  -- one body for a whole kind: who lends, how big it gets, and that nobody's own mini is replaced.
+import { file } from '../docs/js/shared/world.js';
 import fs from 'node:fs';
-const { lend, times, BODIES } = await import('../docs/js/bodies.js'), { buildPlate, make3MF } = await import('../docs/js/threemf.js'), read = f => JSON.parse(fs.readFileSync(new URL(`../docs/data/${f}`, import.meta.url)));
+const { lend, times, BODIES } = await import('../docs/worlds/dnd/monsters/bodies.js'), { buildPlate, make3MF } = await import('../docs/js/minis/threemf.js'), read = f => JSON.parse(fs.readFileSync(file(f.replace('.json', ''))));
 let fail = 0; const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };
 is([times('Medium', 'Large'), times('Medium', 'Huge'), times('Small', 'Medium'), times('Large', 'Huge'), times('Large', 'Medium')], [2, 3, 1, 0, 0], 'only whole steps up');
 const real = read('art.json'), all = read('creatures.json').creatures, by = Object.fromEntries(all.map(c => [c.slug, c])), before = JSON.stringify(real);

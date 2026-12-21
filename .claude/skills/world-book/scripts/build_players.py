@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/data/players.json and docs/data/spells.json for the character builder.
+"""Build docs/worlds/dnd/characters/players.json and docs/worlds/dnd/spells/spells.json for the character builder.
 
 Only openly licensed text goes in, because the site is public:
   SRD 5.2 (CC-BY-4.0)         classes, subclasses, species, feats, spells, gear, 4 backgrounds
@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from players_tables import (ARMOR_KIND, BACKGROUNDS, CASTING, CLASSES, KITS, LINEAGES, OGL_NOTICES, OPEN5E_DIRS,  # noqa: E402
                             SKILLS, SOURCES, SPECIES_GOOD, THIRD)
-from wb_common import DOCS, slugify  # noqa: E402
+from wb_common import slugify, world_file  # noqa: E402
 
 MAX = 20
 SRD = 'wizards-of-the-coast/srd-2024/'
@@ -458,7 +458,7 @@ class Build:
                 if odd:
                     self.notes.append(f"{x['name']}: not in the gear list (fine if it is a choice): {odd}")
         for name, d in (('players', data), ('spells', spells)):
-            p = DOCS / 'data' / f'{name}.json'
+            p = world_file(name)
             p.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8', newline='\n')
             print(f'{p}: {p.stat().st_size // 1024} KB')
         print({k: len(data[k]) for k in ('classes', 'subclasses', 'backgrounds', 'species', 'feats', 'metamagic', 'invocations', 'gear')}, 'spells', len(spells))

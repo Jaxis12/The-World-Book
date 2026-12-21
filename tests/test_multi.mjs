@@ -1,10 +1,11 @@
 // node tests/test_multi.mjs  -- characters with more than one class, and feats with needs, levels and trees. Every number here was worked out by hand.
+import { file } from '../docs/js/shared/world.js';
 import { readFileSync } from 'node:fs';
-import { Rules, blank, tidy, classLine } from '../docs/js/rules.js';
-import { tidyPack, checkPack } from '../docs/js/packs.js';
-import { encode, decode } from '../docs/js/share.js';
+import { Rules, blank, tidy, classLine } from '../docs/worlds/dnd/characters/rules.js';
+import { tidyPack, checkPack } from '../docs/worlds/dnd/characters/packs.js';
+import { encode, decode } from '../docs/worlds/dnd/characters/share.js';
 
-const load = n => JSON.parse(readFileSync(new URL(`../docs/data/${n}.json`, import.meta.url)));
+const load = n => JSON.parse(readFileSync(file(n)));
 const DATA = load('players'), SPELLS = load('spells'), R = new Rules(DATA, SPELLS);
 let fail = 0;
 const is = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) { fail++; console.log(`FAIL ${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); } };

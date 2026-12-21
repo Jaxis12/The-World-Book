@@ -1,9 +1,10 @@
 // node tests/test_party.mjs  -- what players see of each other's characters, who may see it, and the Hall of Legends.
+import { file } from '../docs/js/shared/world.js';
 import { readFileSync } from 'node:fs';
-import { openChar, partiesOf, crewOf, tidyLegend, tidy as item, viewFor, levelOf, atLevel } from '../docs/js/itemrules.js';
-import { Rules, blank, tidy } from '../docs/js/rules.js';
+import { openChar, partiesOf, crewOf, tidyLegend, tidy as item, viewFor, levelOf, atLevel } from '../docs/js/shared/savedrules.js';
+import { Rules, blank, tidy } from '../docs/worlds/dnd/characters/rules.js';
 
-let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } }, load = n => JSON.parse(readFileSync(new URL(`../docs/data/${n}.json`, import.meta.url)));
+let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } }, load = n => JSON.parse(readFileSync(file(n)));
 const R = new Rules(load('players'), load('spells'));
 
 // ---- the trimmed copy

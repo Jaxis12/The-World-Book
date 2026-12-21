@@ -1,5 +1,5 @@
 // node .claude/skills/world-book/scripts/lookup_data.mjs <folder>
-// Makes docs/data/lookup.json, the open rules that the Look up page adds to what the site already has.
+// Makes docs/worlds/dnd/rules/lookup.json, the open rules that the Look up page adds to what the site already has.
 // <folder>: Conditions, Weapon-Properties, Poisons and Equipment from 5e-database (src/2024/en), and MagicItem.json from
 // Open5e (data/v2/wizards-of-the-coast/srd-2024). All SRD 5.2, CC-BY-4.0.
 import fs from 'node:fs';
@@ -77,5 +77,5 @@ const shop = Object.fromEntries(get('Equipment').map(x => {
   return [x.name, clean([x.description || x.desc, x.ability ? `**Ability:** ${x.ability.name}` : '', uses.length ? `**Use it to:** ${uses.join('; ')}` : '', x.weight ? `**Weight:** ${x.weight} lb` : ''].filter(Boolean).join('\n'))];
 }).filter(([, d]) => d));
 const out = { conditions: get('Conditions').map(x => ({ n: x.name, d: clean(x.description) })), rules: RULES, properties: get('Weapon-Properties').map(x => ({ n: x.name, d: clean(x.description) })), poisons: get('Poisons').map(x => ({ n: x.name, gp: x.cost, t: x.type, d: clean(x.description) })), items, shop };
-fs.writeFileSync(new URL('../../../../docs/data/lookup.json', import.meta.url), JSON.stringify(out));
+fs.writeFileSync(new URL('../../../../docs/worlds/dnd/rules/lookup.json', import.meta.url), JSON.stringify(out));
 console.log(Object.entries(out).map(([k, v]) => `${Object.keys(v).length} ${k}`).join(', '));

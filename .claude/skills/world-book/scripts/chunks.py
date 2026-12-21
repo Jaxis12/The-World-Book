@@ -13,7 +13,7 @@ How a chunk moves:
              drawn at the time (or the next one).
 
 The generator's convert step and the review page's publish step both change the shared files
-(art/inbox, art/pending, art/queue.*, docs/data/art.json, git), so each holds a lock while it does.
+(art/inbox, art/pending, art/queue.*, docs/worlds/dnd/monsters/art.json, git), so each holds a lock while it does.
 Chunk state lives in art/chunks/ (not committed).
 """
 from __future__ import annotations
@@ -347,7 +347,7 @@ def publish(cid, push=True):
 def _commit_and_push(ch, keep, redo, by_slug):
     from wb_common import TEMPLATES
     paths = ["art/feedback.json", "art/queue.json", "art/queue.md", "art/review/PENDING.md",
-             "art/review/identical-minis.md", "docs/data/art.json"]
+             "art/review/identical-minis.md", "docs/worlds/dnd/monsters/art.json"]
     for s in keep:
         t = read_json(TEMPLATES / f"{s}.json")
         paths.append(f"art/templates/{s}.json")

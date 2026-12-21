@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 globalThis.location ??= { hostname: 'x', hash: '' }; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {};
 globalThis.document ??= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, append() {}, dataset: {} }), body: { append() {} }, head: { append() {} }, querySelector: () => null, documentElement: { dataset: {} } };
-const root = new URL('../../../../docs/', import.meta.url), at = f => new URL(`blocks/${f}`, root), { parse } = await import(new URL('js/blocks.js', root)), { facts } = await import(new URL('js/templates.js', root));
+const root = new URL('../../../../docs/', import.meta.url), at = f => new URL(`blocks/${f}`, root), { parse } = await import(new URL('js/story/blocks.js', root)), { facts } = await import(new URL('js/story/templates.js', root));
 const list = JSON.parse(fs.readFileSync(at('index.json'), 'utf8')), today = new Date().toISOString(), more = fs.existsSync(at('new.json')) ? JSON.parse(fs.readFileSync(at('new.json'), 'utf8')) : [];
 for (const x of more) { const i = list.findIndex(o => o.file === x.file); if (i < 0) list.push(x); else list[i] = { ...list[i], ...x }; }
 const out = list.map(x => { const { file, name, group, levels, blurb, made, review } = x; return { file, name, group, levels, blurb, made: made || today, ...(review || !made ? { review: true } : {}), ...facts(parse(fs.readFileSync(at(file), 'utf8'))) }; });

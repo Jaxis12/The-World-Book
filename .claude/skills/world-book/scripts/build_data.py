@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/data/creatures.json (full stat blocks) from a clone of
+"""Build docs/worlds/dnd/monsters/creatures.json (full stat blocks) from a clone of
 https://github.com/5e-bits/5e-database
 
     git clone --depth 1 https://github.com/5e-bits/5e-database /tmp/5e-database
@@ -16,7 +16,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wb_common import DOCS, slugify  # noqa: E402
+from wb_common import slugify, world_file  # noqa: E402
 
 ABIL = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
 
@@ -145,7 +145,7 @@ def main():
             n += 1
         seen.add(r["slug"])
     rows.sort(key=lambda r: (r["cr"], r["name"]))
-    out = DOCS / "data" / "creatures.json"
+    out = world_file("creatures")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"source": "SRD 5.2 / 5.1 (CC-BY-4.0)", "creatures": rows}, separators=(",", ":")))
     print(f"wrote {len(rows)} creatures ({sum(r['npc'] for r in rows)} NPCs) to {out} ({out.stat().st_size // 1024} KB)")

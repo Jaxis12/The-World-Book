@@ -1,10 +1,11 @@
 // The example heroes: one per class, complete and legal at every level. node tests/test_heroes.mjs [pack.json …] also checks the heroes in those packs.
+import { file } from '../docs/js/shared/world.js';
 import { readFileSync } from 'node:fs';
 const kept = {}; globalThis.location ??= { hostname: 'example.test', hash: '' }; globalThis.localStorage ??= { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = String(v); }, removeItem(k) { delete kept[k]; } }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.dispatchEvent ??= () => {}; globalThis.setInterval = () => 0;
 globalThis.document ??= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, append() {}, dataset: {}, remove() {} }), body: { append() {} }, head: { append() {} }, querySelector: () => null, documentElement: { dataset: {} } };
-const { Rules, ABIL } = await import('../docs/js/rules.js'), { tidyPack, withoutRepeats } = await import('../docs/js/packs.js'), { heroAt, gains } = await import('../docs/js/heroes.js'), { sheetBody } = await import('../docs/js/fellow.js');
-const { STEPS } = await import('../docs/js/builder.js');
-const load = n => JSON.parse(readFileSync(new URL(`../docs/data/${n}.json`, import.meta.url))), D = load('players'), SP = load('spells'), art = load('art');
+const { Rules, ABIL } = await import('../docs/worlds/dnd/characters/rules.js'), { tidyPack, withoutRepeats } = await import('../docs/worlds/dnd/characters/packs.js'), { heroAt, gains } = await import('../docs/worlds/dnd/characters/heroes.js'), { sheetBody } = await import('../docs/worlds/dnd/characters/fellow.js');
+const { STEPS } = await import('../docs/worlds/dnd/characters/builder.js');
+const load = n => JSON.parse(readFileSync(file(n))), D = load('players'), SP = load('spells'), art = load('art');
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
 const files = process.argv.slice(2), R = new Rules(D, SP, withoutRepeats(files.map(f => tidyPack(JSON.parse(readFileSync(f)), D, SP)))), all = [...load('heroes'), ...R.heroes];
 for (const c of R.classes) ok(all.filter(h => h.cls === c.slug).length === 1, `${c.slug} has one hero`);

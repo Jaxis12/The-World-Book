@@ -1,7 +1,7 @@
 // node tests/test_fights.mjs  -- what a fight adds up to.
 import fs from 'node:fs';
-globalThis.document ??= { querySelector: () => null }; globalThis.addEventListener ??= () => {}; globalThis.window ??= globalThis; const { sums, hard, foe } = await import('../docs/js/fights.js'), { tidy, viewFor } = await import('../docs/js/itemrules.js');
-const list = JSON.parse(fs.readFileSync(new URL('../docs/data/creatures.json', import.meta.url))).creatures, DB = { list, bySlug: Object.fromEntries(list.map(c => [c.slug, c])) }; let fail = 0;
+globalThis.document ??= { querySelector: () => null }; globalThis.addEventListener ??= () => {}; globalThis.window ??= globalThis; const { sums, hard, foe } = await import('../docs/worlds/dnd/combat/fights.js'), { tidy, viewFor } = await import('../docs/js/shared/savedrules.js');
+const list = JSON.parse(fs.readFileSync(new URL('../docs/worlds/dnd/monsters/creatures.json', import.meta.url))).creatures, DB = { list, bySlug: Object.fromEntries(list.map(c => [c.slug, c])) }; let fail = 0;
 const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };
 const f = tidy('b', { name: 'x', fights: [{ name: 'Raid', foes: [{ ref: 'goblin-warrior', n: 4 }, { ref: 'goblin-boss', n: 1 }, { ref: 'vampire', name: 'The Count', n: 1, hp: 150, cr: '15' }, { name: 'A shadow', n: 2 }] }] }).fights[0], s = sums(DB, f, 5);
 is([s.n, s.hp, s.minutes, s.noHp], [8, 4 * 10 + DB.bySlug['goblin-boss'].hp + 150, 8 * 2 + 5 * 4, ['A shadow']], 'monsters, Hit Points and minutes'); is(sums(DB, { ...f, party: 3 }, 5).minutes, 28, 'another number of players'); is(foe(DB, f.foes[2]).xp, 13000, 'XP of a changed CR');

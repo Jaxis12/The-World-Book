@@ -2,9 +2,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 globalThis.location ??= { hostname: 'example.test', hash: '' }; const kept = {}; globalThis.localStorage ??= { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = String(v); }, removeItem(k) { delete kept[k]; } }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {};
 globalThis.document ??= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, append() {}, dataset: {} }), body: { append() {} }, head: { append() {} }, querySelector: () => null, documentElement: { dataset: {} } };
-const { parse, fit, build, write, creature } = await import('../docs/js/blocks.js'), { Book } = await import('../docs/js/items.js'), { Story } = await import('../docs/js/storycore.js'), { viewFor } = await import('../docs/js/itemrules.js'), { statsOf, folkOf, folkRow, statOf } = await import('../docs/js/folk.js');
+const { parse, fit, build, write, creature } = await import('../docs/js/story/blocks.js'), { Book } = await import('../docs/js/shared/saved.js'), { Story } = await import('../docs/js/story/storycore.js'), { viewFor } = await import('../docs/js/shared/savedrules.js'), { statsOf, folkOf, folkRow, statOf } = await import('../docs/js/story/folk.js');
 let fail = 0; const ok = (v, m) => { if (!v) { fail++; console.log('FAIL', m); } };
-const raw = JSON.parse(readFileSync('docs/data/creatures.json', 'utf8')), list = Array.isArray(raw) ? raw : raw.creatures, DB = { list, bySlug: Object.fromEntries(list.map(c => [c.slug, c])), was: {} };
+const raw = JSON.parse(readFileSync('docs/worlds/dnd/monsters/creatures.json', 'utf8')), list = Array.isArray(raw) ? raw : raw.creatures, DB = { list, bySlug: Object.fromEntries(list.map(c => [c.slug, c])), was: {} };
 const T = `# The Crooked Kettle (place)
 Tags: inn, harbour
 Also called: the Kettle

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/data/oldspells.json: 2014 versions of spells whose rules have changed, for the Old Arcana book.
+"""Build docs/worlds/dnd/spells/oldspells.json: 2014 versions of spells whose rules have changed, for the Old Arcana book.
 
   python3 build_oldspells.py <clone of github.com/5e-bits/5e-database> <clone of github.com/open5e/open5e-api>
 
@@ -46,7 +46,7 @@ def main():
     src = Path(sys.argv[1]) / 'src/2014/en/5e-SRD-Spells.json'
     old = {s['name']: s for s in json.loads(src.read_text(encoding='utf-8'))}
     good = {x['fields']['name']: x['fields'] for x in json.loads((Path(sys.argv[2]) / 'data/v2/wizards-of-the-coast/srd-2014/Spell.json').read_text(encoding='utf-8'))}
-    now = {s['n'] for s in json.loads((ROOT / 'docs/data/spells.json').read_text(encoding='utf-8'))}
+    now = {s['n'] for s in json.loads((ROOT / 'docs/worlds/dnd/spells/spells.json').read_text(encoding='utf-8'))}
     out, bad = [], []
     for line in (HERE.parents[1] / 'old-spells.txt').read_text(encoding='utf-8').splitlines():
         if not line.strip() or line.startswith('#'):
@@ -65,7 +65,7 @@ def main():
         out.append({k: v for k, v in d.items() if v not in (None, '')})
     if bad:
         sys.exit('These lines don’t fit:\n' + '\n'.join(bad))
-    (ROOT / 'docs/data/oldspells.json').write_text('[' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in out) + ']\n', encoding='utf-8', newline='\n')
+    (ROOT / 'docs/worlds/dnd/spells/oldspells.json').write_text('[' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in out) + ']\n', encoding='utf-8', newline='\n')
     print(len(out), 'older versions,', sum(1 for x in out if x.get('big')), 'of them big changes')
 
 

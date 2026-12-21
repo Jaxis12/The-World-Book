@@ -10,6 +10,17 @@ import numpy as np
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REPO = SKILL_DIR.parent.parent.parent            # <repo>/.claude/skills/world-book
 DOCS = REPO / "docs"
+WORLD = DOCS / "worlds" / "dnd"
+
+
+def world_file(name):
+    """Where a piece of the world's data is, as docs/worlds/dnd/world.js says."""
+    m = re.search(rf"^  {name}: '([^']+)'", (WORLD / "world.js").read_text(encoding="utf-8"), re.M)
+    if not m:
+        raise KeyError(f"{WORLD / 'world.js'} has no data called {name}")
+    return WORLD / m[1]
+
+
 ART = REPO / "art"
 TEMPLATES = ART / "templates"
 
@@ -34,7 +45,7 @@ TILE_SCALE = {"Tiny": 1, "Small": 1, "Medium": 1, "Large": 2, "Huge": 3, "Gargan
 BLACK_L = 22        # Lab lightness below this ...
 BLACK_CHROMA = 14   # ... and chroma below this = "black"
 
-# The stand (post-processing, drawn by the site in docs/js/mini.js): a bar this tall and as wide as
+# The stand (post-processing, drawn by the site in docs/js/minis/mini.js): a bar this tall and as wide as
 # the model under its lowest pixels, with the pole hanging from the dead centre. Here for reference.
 BAR_MM = 2
 POLE_W_MM = 6
@@ -91,14 +102,14 @@ def hexcol(rgb) -> str:
 
 # ---------------------------------------------------------------- creature data
 def creatures() -> list[dict]:
-    p = DOCS / "data" / "creatures.json"
+    p = world_file("creatures")
     return json.loads(p.read_text())["creatures"] if p.exists() else []
 
 
 def doubles() -> dict[str, str]:
     """Older (2014) entries of creatures the book has twice: {old slug: the one to use}. They're left out of the
     lists on the site and never drawn; their pages still open, because NFC tags and links point at them."""
-    p = DOCS / "data" / "doubles.json"
+    p = world_file("doubles")
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 

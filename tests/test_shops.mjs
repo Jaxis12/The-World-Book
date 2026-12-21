@@ -1,8 +1,9 @@
 // node tests/test_shops.mjs   Shops, sending things, and what an inventory does to a sheet.
+import { file } from '../docs/js/shared/world.js';
 import fs from 'node:fs';
 const kept = {}; globalThis.location ??= { hostname: 'example.test', hash: '' }; globalThis.localStorage ??= { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = String(v); }, removeItem(k) { delete kept[k]; } }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.dispatchEvent ??= () => {}; globalThis.setInterval = () => 0;
 globalThis.document ??= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, append() {}, dataset: {}, remove() {} }), body: { append() {} }, head: { append() {} }, querySelector: () => null, documentElement: { dataset: {} } };
-const J = f => JSON.parse(fs.readFileSync(new URL(`../docs/data/${f}.json`, import.meta.url))), { Rules, tidy, bagPiece } = await import('../docs/js/rules.js'), { viewFor, tidy: tidyItem } = await import('../docs/js/itemrules.js'), { Book } = await import('../docs/js/items.js'), { coins } = await import('../docs/js/shops.js');
+const J = f => JSON.parse(fs.readFileSync(file(f))), { Rules, tidy, bagPiece } = await import('../docs/worlds/dnd/characters/rules.js'), { viewFor, tidy: tidyItem } = await import('../docs/js/shared/savedrules.js'), { Book } = await import('../docs/js/shared/saved.js'), { coins } = await import('../docs/worlds/dnd/items/shops.js');
 let fail = 0; const ok = (v, m) => { if (!v) { fail++; console.log('FAIL', m); } }, R = new Rules(J('players'), J('spells'), []);
 // who sees a shop and a parcel
 const B = new Book(0), stock = [{ name: 'Rope', gp: 1, n: 0 }, { name: 'Moon knife', gp: 900, n: 1, hid: true, d: 'HUSH' }, { name: 'Odd lamp', gp: 5, d: 'HUSH' }];

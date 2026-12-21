@@ -1,7 +1,8 @@
 // node tests/test_kinds.mjs   Versions of a creature, categories of creatures, and nothing lost or lumped together that shouldn't be.
+import { file } from '../docs/js/shared/world.js';
 import fs from 'node:fs';
 globalThis.location ??= { hostname: 'x', hash: '' }; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.document ??= { addEventListener() {}, createElement: () => ({ style: {} }), querySelector: () => null, documentElement: { dataset: {} } };
-const { entries, everyone, families, versionName, yearOf } = await import('../docs/js/kinds.js'), { lend } = await import('../docs/js/bodies.js'), J = f => JSON.parse(fs.readFileSync(new URL(`../docs/data/${f}.json`, import.meta.url)));
+const { entries, everyone, families, versionName, yearOf } = await import('../docs/worlds/dnd/monsters/kinds.js'), { lend } = await import('../docs/worlds/dnd/monsters/bodies.js'), J = f => JSON.parse(fs.readFileSync(file(f)));
 let fail = 0; const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'not', JSON.stringify(b)); } };
 const make = (own = []) => { const cr = J('creatures').creatures, art = J('art'), doubles = J('doubles'), all = [...cr, ...own], bySlug = Object.fromEntries(all.map(c => [c.slug, c])), DB = { list: all.filter(c => !bySlug[doubles[c.slug]]), bySlug, art, doubles }; lend(DB); return DB; };
 const goblin = J('creatures').creatures.find(c => c.slug === 'goblin'), mine = (slug, name, o) => ({ ...goblin, slug, name, srd: undefined, own: true, ...o });

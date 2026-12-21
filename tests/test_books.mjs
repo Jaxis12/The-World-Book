@@ -1,6 +1,6 @@
 // node tests/test_books.mjs  -- filtering creatures by book or campaign, and switching books off.
 const kept = new Map(); globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: k => kept.delete(k) };
-const { bookOf, off, setOff, booksIn, campaignsIn, options, fits, switches } = await import('../docs/js/books.js'); let fail = 0;
+const { bookOf, off, setOff, booksIn, campaignsIn, options, fits, switches } = await import('../docs/worlds/dnd/monsters/books.js'); let fail = 0;
 const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };
 const L = [{ slug: 'goblin', srd: '5.2' }, { slug: 'orc', srd: '5.1' }, { slug: 'x-a', own: true, book: 'Book <A>', from: 'Camp' }, { slug: 'x-b', own: true, from: 'Camp' }], uses = { goblin: ['Camp', 'Other'], 'x-a': ['Camp'] };
 is(L.map(bookOf), ['Free rules, 2024', 'Free rules, 2014 only', 'Book <A>', 'Camp'], 'the book of each'); is(booksIn(L).map(x => x[0]), ['Free rules, 2014 only', 'Free rules, 2024', 'Book <A>', 'Camp'], 'free rules first');

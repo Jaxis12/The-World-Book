@@ -1,10 +1,11 @@
 // node tests/test_rules.mjs  -- the character builder's rules.
 // One paladin is taken from level 1 to 5 and checked against numbers worked out by hand. Then every class
 // is filled in automatically at every level, which must leave no choice open.
+import { file } from '../docs/js/shared/world.js';
 import { readFileSync } from 'node:fs';
-import { Rules, blank, tidy, scoresOk, ABIL } from '../docs/js/rules.js';
+import { Rules, blank, tidy, scoresOk, ABIL } from '../docs/worlds/dnd/characters/rules.js';
 
-const load = n => JSON.parse(readFileSync(new URL(`../docs/data/${n}.json`, import.meta.url)));
+const load = n => JSON.parse(readFileSync(file(n)));
 const R = new Rules(load('players'), load('spells'));
 let fail = 0;
 const is = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) { fail++; console.log(`FAIL ${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); } };

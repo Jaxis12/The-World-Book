@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO / ".claude/skills/world-book/scripts"))
 DIRS = [ART / "pending", ART / "candidates", ART / "sources/local", ART / "inbox", ART / "chunks",
         ART / "templates", ART / "rejected", REPO / "docs/ref"]
 FILES = [ART / "queue.md", ART / "queue.json", ART / "review/PENDING.md", ART / "generator.json",
-         ART / "feedback.json", ART / "review/identical-minis.md", REPO / "docs/data/art.json"]
+         ART / "feedback.json", ART / "review/identical-minis.md", REPO / "docs/worlds/dnd/monsters/art.json"]
 
 
 def main():
@@ -89,7 +89,7 @@ def main():
         assert not (ART / "pending" / f"{a}.json").exists() and not (ART / "pending" / f"{b}.json").exists()
         assert chunks.pending_redraws() == [b]
         assert "make it taller" in json.loads((ART / "feedback.json").read_text())[b]
-        assert a in json.loads((REPO / "docs/data/art.json").read_text())
+        assert a in json.loads((REPO / "docs/worlds/dnd/monsters/art.json").read_text())
         try:
             chunks.decide(c1["id"], a, 1, "")
             raise AssertionError("a published chunk must not change")

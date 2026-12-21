@@ -25,7 +25,7 @@ On Windows the command is usually `python` rather than `python3`.
 2. **Research the creature first** if its entry has no `description` (the `Researched` column in
    `art/queue.md` says `no`). The aim is the most recognisable sprite you can make, so find out what
    the creature is expected to look like:
-   - Read its stat block in `docs/data/creatures.json` (by `slug`): size, type, speeds (flying means
+   - Read its stat block in `docs/worlds/dnd/monsters/creatures.json` (by `slug`): size, type, speeds (flying means
      wings, swimming may mean fins), traits and actions (a bite, horns, a tail attack, a weapon it
      wields, a breath weapon, many heads, tentacles) all say something about its body.
    - Look it up on the web: folklore and mythology, encyclopedia and wiki entries, and a range of fan
@@ -67,17 +67,17 @@ On Windows the command is usually `python` rather than `python3`.
    picture per creature, and refreshes the queue. Read its output: if a creature says `CHECK:` (too wide,
    too tall for its size, separate pieces, too small, mostly black, unclear pixel grid), look at `art/pending/<slug>.png`, and if it really is
    wrong, run `wb.py reject <slug> --note "<what's wrong>"` and generate that creature again.
-7. Commit `art/` (pending minis, sources, queue, descriptions, PENDING.md) and `docs/data/descriptions.json` with a message like
+7. Commit `art/` (pending minis, sources, queue, descriptions, PENDING.md) and `docs/worlds/dnd/monsters/descriptions.json` with a message like
    `Art queue: 10 minis for review` and push, so the owner can look through `art/review/PENDING.md`,
    even from the GitHub phone app.
 
 **Never approve your own work.** `wb.py approve` is only for when the owner says which ones are good.
-Pending minis are not on the website; only approved ones are (`docs/data/art.json`).
+Pending minis are not on the website; only approved ones are (`docs/worlds/dnd/monsters/art.json`).
 
 ## Research only ("research the queue, don't generate")
 
 Do step 2 above for every queue entry without a description, saving each with `wb.py describe`, and
-generate nothing. Then commit `art/descriptions.json`, `docs/data/descriptions.json` and `art/queue.*`
+generate nothing. Then commit `art/descriptions.json`, `docs/worlds/dnd/monsters/descriptions.json` and `art/queue.*`
 and push. This is done before an overnight local run.
 
 ## Local generation on the owner's PC
@@ -100,9 +100,13 @@ chunks or approve minis for the owner.
   that creature's prompt, and it goes back in the queue.
 - Rejected images go to `art/rejected/` (not committed).
 
+## Where things are
+
+`docs/worlds/README.md` says what goes in which folder. All tests: `node tests/run.mjs`. Working with the owner's books: `tools/books/README.md`.
+
 ## Don'ts
 
-- Don't rename creature slugs or edit `docs/data/creatures.json` by hand. NFC tags on printed minis link
+- Don't rename creature slugs or edit `docs/worlds/dnd/monsters/creatures.json` by hand. NFC tags on printed minis link
   to `#/m/<slug>`.
 - Don't use art from other games or artists. New art is original, in the style of Dungeon Crawl Stone
   Soup (whose tiles are public domain and already used here).

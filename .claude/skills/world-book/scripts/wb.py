@@ -4,7 +4,7 @@
   wb.py prompt "Owlbear"                         ChatGPT prompts for a creature
   wb.py ingest --name "Owlbear" --front owlbear.png [--back owlbear_back.png]
   wb.py dcss --tiles <crawl/tiles>/releases/Nov-2015/mon    import Dungeon Crawl tiles
-  wb.py build                                    rebuild docs/data/art.json for the site
+  wb.py build                                    rebuild docs/worlds/dnd/monsters/art.json for the site
   wb.py status                                   what has art, what doesn't
 
 Art queue (for Codex / ChatGPT desktop working in this repo; see AGENTS.md):
@@ -39,7 +39,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wb_common import (ART, DOCS, GEN_HEIGHT, GEN_WIDTH, PIXEL_MM, SIZES, TEMPLATES, TILE_SCALE,  # noqa: E402
-                       creatures, find_creature, norm_size)
+                       creatures, find_creature, norm_size, world_file)
 from pixelate import pixelate, grid_overlay, sample_cells  # noqa: E402
 from template import make_template, grid_to_rows, render  # noqa: E402
 import dcss  # noqa: E402
@@ -96,7 +96,7 @@ def review_sheet(c, src_path, grid, rep, info, back=None):
 
 # ------------------------------------------------------------------ commands
 def size_rule(size):
-    """How big to draw it. Keep in step with sizeRule() in docs/js/app.js."""
+    """How big to draw it. Keep in step with sizeRule() in docs/worlds/dnd/monsters/page.js."""
     w, h = GEN_WIDTH[size], GEN_HEIGHT[size]
     if h < w:
         return (f"About {h} pixels tall and at most {w} pixels wide (a human-sized creature is 32 pixels tall; "
@@ -105,7 +105,7 @@ def size_rule(size):
 
 
 def art_rules(size):
-    """The rules every piece of mini art follows. Keep in step with artRules() in docs/js/app.js."""
+    """The rules every piece of mini art follows. Keep in step with artRules() in docs/worlds/dnd/monsters/page.js."""
     return (
         f"- {size_rule(size)}, every art pixel a crisp square block of the same size. No "
         f"anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n"
@@ -128,7 +128,7 @@ def descriptions() -> dict:
 
 
 def art_prompt(c, desc=None, redraw=False):
-    """The image prompt. Keep in step with artPrompt() in docs/js/app.js."""
+    """The image prompt. Keep in step with artPrompt() in docs/worlds/dnd/monsters/page.js."""
     size = norm_size(c["size"])
     w = GEN_WIDTH[size]
     n = c["name"].lower()
@@ -315,7 +315,7 @@ def contact_sheet(items, path, title):
 
 
 def cmd_build(a, quiet=False):
-    """Write docs/data/art.json. Also: flag minis that came out identical (same template, e.g. several
+    """Write docs/worlds/dnd/monsters/art.json. Also: flag minis that came out identical (same template, e.g. several
     creatures sharing one tile), and put an 8x reference image of every enlarged Dungeon Crawl tile in
     docs/ref/ for the redraw prompt."""
     temps = [json.loads(p.read_text()) for p in sorted(TEMPLATES.glob("*.json"))]
@@ -353,8 +353,8 @@ def cmd_build(a, quiet=False):
     for old in ref_dir.glob("*.png"):          # drop references for minis that have been redrawn
         if old.name not in wanted_refs:
             old.unlink()
-    (DOCS / "data" / "descriptions.json").write_text(json.dumps(descriptions(), separators=(",", ":"), ensure_ascii=False))
-    out = DOCS / "data" / "art.json"
+    world_file("descriptions").write_text(json.dumps(descriptions(), separators=(",", ":"), ensure_ascii=False))
+    out = world_file("art")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(art, separators=(",", ":")))
     dup = [g for g in groups.values() if len(g) > 1]

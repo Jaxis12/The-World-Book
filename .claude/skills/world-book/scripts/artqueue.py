@@ -49,7 +49,7 @@ def feedback() -> dict:
 
 def theme_colours():
     """The site's default theme + outline, mapped to O/D/M/L by lightness (as the site does)."""
-    t = json.loads((DOCS / "data" / "themes.json").read_text())
+    t = json.loads((DOCS / "js" / "minis" / "themes.json").read_text())
     theme = next((x for x in t["themes"] if x["name"] == t.get("default")), t["themes"][0])
     rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
     lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
@@ -383,7 +383,7 @@ def cmd_approve(a):
     write_pending_md()
     write_queue()
     cmd_build(None, quiet=True)
-    print(f"approved {len(chosen)}; docs/data/art.json rebuilt. Commit and push to put them on the site.")
+    print(f"approved {len(chosen)}; docs/worlds/dnd/monsters/art.json rebuilt. Commit and push to put them on the site.")
 
 
 def cmd_reject(a):

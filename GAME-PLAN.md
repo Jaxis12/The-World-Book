@@ -81,7 +81,7 @@ characters completed, and a tab for each campaign on the NPCs page. The Template
 
 ## When the owner's books arrive (agreed 2026-12-21)
 
-The owner puts their own PDFs in `personal/books/`, each named after its book. Then, one book at a time:
+The owner puts their own PDFs in `personal/books/`, each named after its book. The tools for all of this are in `tools/books/` (`python tools/books/book.py`), and its README has the order of work. What each book would settle is in `personal/books/checklists/INDEX.md`. Then, one book at a time:
 
 1. **Check** that every page can be read (scans may need text recognition first), and note how printed page numbers line up with PDF pages.
 2. **Compare** everything already in the World Book that comes from that book, and correct it. The book is right, plus the publisher's official corrections where they exist. Class tables, creator options and example heroes included.
@@ -102,7 +102,7 @@ model loading a little, so it doesn't block anything).
 ## Open decisions
 
 - **Final stand design**, including the pinch-to-release pole: settle once all the art is in. It's one
-  place in the code (`docs/js/mini.js`, `template.with_stand`), so every mini picks it up.
+  place in the code (`docs/js/minis/mini.js`, `template.with_stand`), so every mini picks it up.
 - **Strength thresholds** (at least 6 px touching the bar, 4 px thinnest neck): tune after the test print.
 
 ## Parked until asked

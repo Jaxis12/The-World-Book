@@ -1,6 +1,7 @@
 // node tests/test_itemfx.mjs [--list]   What magic items do to a sheet. itemfx.txt is the list for every open item, read through by hand: --list prints what it is now.
+import { file } from '../docs/js/shared/world.js';
 import fs from 'node:fs';
-const J = f => JSON.parse(fs.readFileSync(new URL(`../docs/data/${f}.json`, import.meta.url))), { readFx, saysFx, itemFx, tidyFx } = await import('../docs/js/itemfx.js'), { Rules, tidy } = await import('../docs/js/rules.js');
+const J = f => JSON.parse(fs.readFileSync(file(f))), { readFx, saysFx, itemFx, tidyFx } = await import('../docs/worlds/dnd/items/itemfx.js'), { Rules, tidy } = await import('../docs/worlds/dnd/characters/rules.js');
 const O = J('lookup').items, line = i => { const f = readFx(i), c = f.charges, s = saysFx(f); return s.length || c || f.ask ? `${i.n}: ${[...s, c && `${c.max} charges${c.back ? `, ${c.back} at ${c.when}` : ''}`, f.ask && `asks ${f.ask}`, f.base && `a ${f.base}`].filter(Boolean).join('; ')}` : ''; }, now = O.map(line).filter(Boolean);
 if (process.argv.includes('--list')) { console.log(now.join('\n')); process.exit(); }
 let fail = 0; const ok = (v, m) => { if (!v) { fail++; console.log('FAIL', m); } }, is = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: ${JSON.stringify(a)}, not ${JSON.stringify(b)}`);

@@ -3,10 +3,10 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { halfParts, buildPlate, make3MF, makeSTLZip } from '../docs/js/threemf.js';
-import { BAR, PIXEL_MM, POLE } from '../docs/js/mini.js';
+import { halfParts, buildPlate, make3MF, makeSTLZip } from '../docs/js/minis/threemf.js';
+import { BAR, PIXEL_MM, POLE } from '../docs/js/minis/mini.js';
 
-const art = JSON.parse(readFileSync(new URL('../docs/data/art.json', import.meta.url)));
+const art = JSON.parse(readFileSync(new URL('../docs/worlds/dnd/monsters/art.json', import.meta.url)));
 let fail = 0;
 const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } };
 

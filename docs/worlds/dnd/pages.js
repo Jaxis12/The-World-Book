@@ -1,0 +1,56 @@
+// The pages of the D&D book, and what opens each address. A new section: add a line to PAGES, and a link in docs/index.html.
+import { playersRoute } from './characters/players.js';
+import { libraryRoute } from './spells/library.js';
+import { storyRoute } from '../../js/story/story.js';
+import { spellsRoute } from './spells/spells.js';
+import { mineRoute } from '../../js/shared/mine.js';
+import { lookRoute } from './rules/look.js';
+import { browseRoute } from './items/browse.js';
+import { dmMonsters } from '../../js/story/dm.js';
+import { cloud } from '../../js/shared/cloud.js';
+import { peopleRoute } from '../../js/story/people.js';
+import { view, setTitle } from '../../js/shared/page.js';
+import { home } from './pages/home.js';
+import { settingsView } from './pages/settings.js';
+import { themesView } from './pages/themes.js';
+import { creditsView } from './pages/credits.js';
+import { listView } from './monsters/list.js';
+import { creatureView } from './monsters/page.js';
+import { printView } from './monsters/print.js';
+import { load } from './monsters/load.js';
+import { useArt, thumb } from './monsters/thumb.js';
+
+let DB = null;
+const PAGES = {
+  monsters: (p, q, site) => listView('monsters', q, site),
+  npcs: (p, q, site) => listView('npcs', q, site),
+  players: (p, q, site) => playersRoute(p.slice(1), site),
+  spells: (p, q, site) => spellsRoute(p.slice(1), q, site),
+  library: (p, q, site) => libraryRoute(p.slice(1), q, site),
+  feats: (p, q, site) => browseRoute('feats', q, site),
+  items: (p, q, site) => browseRoute('items', q, site),
+  look: (p, q, site) => lookRoute(q, site),
+  story: (p, q, site) => storyRoute(site),
+  mine: (p, q, site) => mineRoute(p.slice(1), site),
+  settings: (p, q, site) => settingsView(site),
+  credits: (p, q, site) => creditsView(site),
+};
+/** Everything the pages of this world need, read once. */
+export async function open() { DB = await load(); useArt(DB); return DB; }
+/** Which section a page belongs to, for the menu. */
+export const sectionOf = ([a, b]) => (a === 'm' ? (DB.bySlug[b]?.npc ? 'npcs' : 'monsters') : a === 'library' ? 'spells' : a === 'themes' ? 'settings' : a || '');
+/** Brings in what only the DM or the players get. False if somebody turned the page meanwhile. again() draws the page once more. */
+export async function prepare(again) {
+  const at = location.hash; await dmMonsters(DB); if (location.hash !== at) return false;
+  if (/^#\/(monsters|npcs(?!\/)|m\/)/.test(at)) cloud.fresh(20000).then(async diff => { if (diff && await dmMonsters(DB) && location.hash === at) again(); });      // the DM may have switched Spoilers on or off
+  return true;
+}
+/** Opens a page. False if this world has no such page. */
+export function show(parts, params) {
+  const [a, b, c] = parts, site = { view, setTitle, DB, thumb };
+  if (!a) return home(site), true;
+  if (a === 'npcs' && b === 'in' && c) return peopleRoute(parts.slice(2), params, site), true;
+  if (a === 'm' && DB.bySlug[b]) return (c === 'print' ? printView : creatureView)(DB.bySlug[b], site), true;
+  if (a === 'themes' || (a === 'settings' && b === 'themes')) return themesView(site), true;      // #/themes is the older address
+  if (!Object.hasOwn(PAGES, a)) return false; PAGES[a](parts, params, site); return true;
+}

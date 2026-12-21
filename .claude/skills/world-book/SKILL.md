@@ -22,7 +22,7 @@ Still credit every art source on the site.
   Large 64 (2"), Huge 96 (3"), Gargantuan 128 (4"). Tiny and Small use the same pixel size and the same
   32 x 32 box as Medium and sit on 1" bases, but new art for them aims shorter than the box (the user's
   rule: a cat or goblin shouldn't stand as tall as a PC): about 20 px tall for Tiny, 26 for Small, against
-  ~31 for Medium (`GEN_WIDTH` / `GEN_HEIGHT` in `wb_common.py` and `docs/js/app.js`). Over-wide art is
+  ~31 for Medium (`GEN_WIDTH` / `GEN_HEIGHT` in `wb_common.py` and `docs/worlds/dnd/monsters/sizes.js`). Over-wide art is
   flagged, never shrunk.
 - 4 colours: the outline colour plus 3 tones. Near-black pixels anywhere in the art are printed in the
   outline colour (black works as a 4th colour); Dungeon Crawl drop shadows are kept.
@@ -34,7 +34,7 @@ Still credit every art source on the site.
   outline-colour bar 2 mm tall and as wide as the model, directly under its lowest pixels, and the pole
   (6 mm wide, 4 mm deep when glued, 8 mm tall) hangs from the bar's dead centre, so every mini's pole
   lines up for storage. The bar and pole are geometry added by the site (`BAR`, `POLE` in
-  `docs/js/mini.js`; `halfParts` in `docs/js/threemf.js`). The only pixel step is `template.with_stand`,
+  `docs/js/minis/mini.js`; `halfParts` in `docs/js/minis/threemf.js`). The only pixel step is `template.with_stand`,
   run by `wb.py build`: any piece of art that doesn't reach the bottom row (a flying creature above its
   shadow) gets a 4-px outline-colour stem down to what's below it, and minis that barely touch the bar
   are strengthened so they can't snap off the base: if fewer than 6 px (or W // 8 on wide minis) touch
@@ -49,7 +49,7 @@ Still credit every art source on the site.
 - Themes map their 3 colours to D/M/L by lightness. The outline colour is a separate setting, for
   planning only (the user can change filaments in Bambu Studio).
 
-The numbers live in two places that must agree: `scripts/wb_common.py` (Python) and `docs/js/mini.js`
+The numbers live in two places that must agree: `scripts/wb_common.py` (Python) and `docs/js/minis/mini.js`
 (site + exporter). Change both, then run the tests.
 
 ## Adding art for a creature
@@ -61,12 +61,12 @@ The numbers live in two places that must agree: `scripts/wb_common.py` (Python) 
    black outlines, top-left shading), as an original design, with bright, clearly lit colours and black
    only for the outline and small details (every near-black pixel prints in the outline colour, so dark
    art turns into a silhouette), and no drop shadow (the stand bar replaces it).
-   The prompt text exists twice, `cmd_prompt` in `wb.py` and `artPrompt()` in `docs/js/app.js`:
+   The prompt text exists twice, `cmd_prompt` in `wb.py` and `artPrompt()` in `docs/worlds/dnd/monsters/page.js`:
    change both together.
 3. When the user provides the image(s), ingest them:
    `wb.py ingest --name "Owlbear" --front owlbear.png [--back owlbear_back.png] [--credit "..."]`
    It detects the AI image's pixel grid, removes the background, recognises or adds the outline,
-   reduces everything else to 3 tones and rebuilds `docs/data/art.json` (which adds the stand).
+   reduces everything else to 3 tones and rebuilds `docs/worlds/dnd/monsters/art.json` (which adds the stand).
 4. **Look at `art/review/<slug>.png`** (Read the image) before calling it done. Check the printed
    report: width within the size's limit, `pieces` = 1, 3 tones, sensible outline note. If the grid
    was misread (art looks blocky or doubled), compare `art/review/<slug>_grid.png` and re-run with
@@ -104,8 +104,8 @@ instructions it follows are in `AGENTS.md` at the repo root, so keep that file i
 - Research: before drawing a creature with no saved description, the agent studies its stat block and
   how it's usually depicted (folklore, wikis, a range of art), then saves 1 to 3 sentences in its own
   words with `wb.py describe "<Name>" "<text>"` (`art/descriptions.json`). `art_prompt` adds it as a
-  "What it looks like" line; `wb.py build` copies the file to `docs/data/descriptions.json` so the
-  site's prompt matches (`artPrompt` in `docs/js/app.js`). Descriptions name features, never a specific
+  "What it looks like" line; `wb.py build` copies the file to `docs/worlds/dnd/monsters/descriptions.json` so the
+  site's prompt matches (`artPrompt` in `docs/worlds/dnd/monsters/page.js`). Descriptions name features, never a specific
   artwork, and at most 3 colours besides black. Found images are never used as image input.
   Tiny, Small and Medium creatures get no weapons or held items (they garble at 32 px; the local prompt
   also says "Empty hands" for them): tell variants apart by armour, headgear, colours and pose. Large
@@ -183,7 +183,7 @@ after a run. `dcss` never overwrites art that came from another source unless `-
 
 ## Rules data
 
-`docs/data/creatures.json` comes from 5e-bits/5e-database (SRD 5.2 first, plus SRD 5.1 creatures not in
+`docs/worlds/dnd/monsters/creatures.json` comes from 5e-bits/5e-database (SRD 5.2 first, plus SRD 5.1 creatures not in
 5.2). Rebuild with:
 `git clone --depth 1 https://github.com/5e-bits/5e-database /tmp/5e-db && python3 .claude/skills/world-book/scripts/build_data.py /tmp/5e-db`.
 Slugs are the creatures' permanent addresses (`#/m/<slug>`), and NFC tags in printed minis point at them:
@@ -192,28 +192,30 @@ never rename a slug.
 ## The site
 
 - Creature pages, theme cards and Settings show the mini head-on; only the print page shows it in 3D.
-- `docs/js/app.js` routes and pages, `statblock.js` stat blocks, `mini.js` the layer model and previews,
+- Where everything is: `docs/worlds/README.md`. Run all tests with `node tests/run.mjs` (or `node tests/run.mjs story layout` for some).
+- Working from the owner's books, and making campaigns or templates from them: `tools/books/README.md`. Always use those tools and that order of work.
+- `docs/js/app.js` turns pages, `docs/worlds/dnd/pages.js` says which page is which, `statblock.js` stat blocks, `mini.js` the layer model and previews,
   `threemf.js` + `zip.js` the in-browser 3MF/STL export, `themes.js` theme storage, `css/app.css`.
-- Built-in themes: `docs/data/themes.json`. User themes live in their browser and in the
+- Built-in themes: `docs/js/minis/themes.json`. User themes live in their browser and in the
   `world-book-themes.json` file they save and load from the Themes page.
 - The 3MF holds one object per half, one part per colour, parts set to extruders 1–4 via
   `Metadata/model_settings.config` (Bambu Studio's format, checked against its loader source).
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
 - Players, Spells, the library and Story need a code: `gate()` in `players.js`. Creatures stay open to everyone.
-- Story, My book and settings are all saved as items. `itemrules.js` says what an item is, tidies it and decides who may see it (`viewFor()`); the site and
-  the Worker both use it, so change it there only, and redeploy the Worker when you do. `items.js` keeps items in the browser, in step with the server, with undo.
+- Story, My book and settings are all saved as items. `savedrules.js` says what an item is, tidies it and decides who may see it (`viewFor()`); the site and
+  the Worker both use it, so change it there only, and redeploy the Worker when you do. `saved.js` keeps items in the browser, in step with the server, with undo.
   `story.js` is the page, `storycore.js` what the views share, `storymap.js` the map, `storyboard.js` the cork boards, `journal.js` the list, `textlinks.js` the name links,
   `storyexample.js` the example, `music.js` the players, `ui.js` menus and dialogs. `shops.js` is shops, picking items and sending them (an item of kind `i`, a parcel), `bag.js` a character's inventory, which takes parcels in (`ch.bag`, `ch.got`, `ch.coins`; `bagPiece` in `rules.js` works out what a weapon or armour is; test: `tests/test_shops.mjs`). `marks.js` is bookmarks, `mine.js` My book, `prefs.js` the settings that follow a code.
   Styles are in `css/story.css`. Tests: `tests/test_story.mjs` and `cloud/test_cloud.mjs`. `node --check` misses mistakes in these files; use `node --input-type=module --check < file`.
-- `docs/data/doubles.json` ({old slug: new slug}) holds creatures the rules have twice. The site lists only the new one, and the queue and chunks skip the old one. Never delete the old entry from the data.
+- `docs/worlds/dnd/monsters/doubles.json` ({old slug: new slug}) holds creatures the rules have twice. The site lists only the new one, and the queue and chunks skip the old one. Never delete the old entry from the data.
 - Painted shadows are removed by `key_shadow()` in `pixelate.py`. `ground_only()` keeps dark red and purple bodies that are nearly the background colour; `bg_mode="all-shadow"` (or `bg_modes` in a creature's `picked.json`) gives the old behaviour for one try.
 - `library.js` is the Grand Magic Library: `SCHOOLS` holds each shelf's symbol, text and (for shelves that aren't schools) the rule for what goes on it; `cover()` and the `lv` classes in `app.css` hold the decoration per level. `spells.js` `finder()` is the search on both pages, and `spellfacts.js` works out what it searches by (tested by `tests/test_spells.mjs`; a pack spell can set `aim` to say who it hits).
 - Every spell is drawn by `spellText(s)` in `builder.js` (facts panel, text, higher slots, then `spellCreature(s.block)` from `spellblock.js`). `build_players.py` takes the words from Open5e's SRD 5.2
   chapter and the `block` of Animate Objects, Find Steed, Giant Insect and Summon Dragon from its stat blocks. `tests/test_spells.mjs` fails on stray marks and walls of text.
-- Old Arcana (`oldArcana()` in `library.js`) reads `docs/data/oldspells.json`: 2014 versions from SRD 5.1, made by `build_oldspells.py <5e-database clone>` from
+- Old Arcana (`oldArcana()` in `library.js`) reads `docs/worlds/dnd/spells/oldspells.json`: 2014 versions from SRD 5.1, made by `build_oldspells.py <5e-database clone>` from
   `old-spells.txt` (one line a spell that changed, with what's different in our own words). Don't edit the JSON by hand. Packs can add more in `old`. They're kept apart from `R.spells`, so they can't be picked for a character.
-- Spells (`docs/js/spells.js`) lists every spell the rules know, with filters and a page each (`#/spells/<name>`); signed in, shared pack spells too.
-- Players is the character builder, levels 1 to 20. `docs/js/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
+- Spells (`docs/worlds/dnd/spells/spells.js`) lists every spell the rules know, with filters and a page each (`#/spells/<name>`); signed in, shared pack spells too.
+- Players is the character builder, levels 1 to 20. `docs/worlds/dnd/characters/rules.js` holds the rules (no page code), `builder.js` the steps, `sheet.js` the sheet
   and mini page, `look.js` the Look up page, `browse.js` the Feats and Items pages (their filters and sorts are the `KIND` table; `itemfacts.js` reads kind, rarity, what it does and so on from the text; `R.resolve(ch).featCan(f)` says whether a character can take a feat), `trees.js` skill trees and the button that opens a person's own PDF at a page, `players.js` storage, `packs.js` private content packs (it cleans every pack and tries its classes before use). Added classes, subclasses and
   feats change the sheet through `mech` blocks: see `tidyMech` in `packs.js`, and `apply` in `rules.js`. `share.js` makes the character codes: codes people already have must keep opening, so add a new version (WB2-) rather than changing what WB1- means.
   `node tests/test_rules.mjs`, `node tests/test_share.mjs` and `node tests/test_packs.mjs` check it all.
@@ -225,7 +227,7 @@ never rename a slug.
   `node personal/load_pack.mjs items-library.pack.json items-library-private` and `items-fans.pack.json items-fans-private`. The DM's campaigns, monsters
   and campaign items come from `node personal/build_dm.mjs` and go up as `dm-…`, which the server gives to the DM only. It only takes campaigns whose folder has a `checked.md`.
 - `tests/test_generate.py` and `tests/test_chunks.py` run in a throwaway copy of the repo (`tests/sandbox.py`). Keep it that way: never let a test move the real `art/`.
-- Characters saved online: `cloud/worker.js` (a Cloudflare Worker with a D1 database) and `docs/js/cloud.js` (the browser side, which
+- Characters saved online: `cloud/worker.js` (a Cloudflare Worker with a D1 database) and `docs/js/shared/cloud.js` (the browser side, which
   saves locally first and sends after). `cd cloud && npm install`, then `node cloud/test_cloud.mjs` tests it on this PC with a throwaway
   database; `--keep` leaves it running, and on localhost the site uses it if localStorage `worldbook.cloudurl` is `http://127.0.0.1:8787`.
   Put a change online with `npx wrangler deploy` from `cloud/`. The owner types the master code themselves with
@@ -250,7 +252,7 @@ https://jaxis12.github.io/The-World-Book/
 
 ### Look up, several classes and feats
 
-- `docs/data/lookup.json` (conditions, rules, magic items, poisons, what gear does) is made by `scripts/lookup_data.mjs <folder>` from the 5e-database
+- `docs/worlds/dnd/rules/lookup.json` (conditions, rules, magic items, poisons, what gear does) is made by `scripts/lookup_data.mjs <folder>` from the 5e-database
   and Open5e files. Don't edit it by hand. `look.js` adds everything else from `Rules` and the creature list.
 - `ch.multi` holds the extra classes. Their choices are saved as `<class>:<key>`; the first class keeps the old keys, so old characters stay the same.
 - Tests, best run side by side: `node tests/test_multi.mjs <part> <parts>`, plus `test_rules`, `test_packs`, `test_share`, `test_story`, `test_spells`,
@@ -279,4 +281,4 @@ https://jaxis12.github.io/The-World-Book/
 - `people.js` is the campaign tabs on the NPCs page (`#/npcs/in/<campaign>`, DM only), from the bubbles of kind `person` and the pack `dm-people`.
   `corrections()` in `dm.js` compares a campaign that's set up with the ready-made one. Bubbles carry `src` (their id there, and a mark of the text they
   came with) to know what the DM changed. Players never get `src`.
-- Publish the Worker (`cloud/`) before the site when `itemrules.js` changes: it tidies every item with the same code, and drops what it doesn't know.
+- Publish the Worker (`cloud/`) before the site when `savedrules.js` changes: it tidies every item with the same code, and drops what it doesn't know.

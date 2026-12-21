@@ -1,7 +1,7 @@
 // Shared characters for The World Book: a small Cloudflare Worker in front of a D1 database.
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
-import { levelOf, atLevel, viewFor, tidy, tidySee, KINDS, partiesOf, crewOf, openChar } from '../docs/js/itemrules.js';
+import { levelOf, atLevel, viewFor, tidy, tidySee, KINDS, partiesOf, crewOf, openChar } from '../docs/js/shared/savedrules.js';
 const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 45, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters

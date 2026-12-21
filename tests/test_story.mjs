@@ -2,7 +2,7 @@
 globalThis.location ??= { hostname: 'example.test', hash: '' }; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document ??= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, append() {}, dataset: {} }), body: { append() {} }, head: { append() {} }, querySelector: () => null, documentElement: { dataset: {} } };
 globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.setInterval = () => 0;
-const { viewFor, merge, spot, tidy, tidySee, webLink, COLORS } = await import('../docs/js/itemrules.js'), { linkIndex, findLinks, mentions } = await import('../docs/js/textlinks.js'), { Book } = await import('../docs/js/items.js');
+const { viewFor, merge, spot, tidy, tidySee, webLink, COLORS } = await import('../docs/js/shared/savedrules.js'), { linkIndex, findLinks, mentions } = await import('../docs/js/shared/textlinks.js'), { Book } = await import('../docs/js/shared/saved.js');
 
 let fail = 0;
 const is = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { fail++; console.log('FAIL', m, JSON.stringify(a), 'should be', JSON.stringify(b)); } };
@@ -44,12 +44,12 @@ const base = { up: '', see: 'none', d: { name: 'A', text: 'one', color: 'red' } 
 is([m.up, m.see, m.d.name, m.d.text], ['town', 'all', 'B', 'one mine'], 'each side keeps its changes'); const two = merge(base, { ...base, d: { ...base.d, text: 'mine' } }, { ...base, d: { ...base.d, text: 'theirs' } }); is(/theirs[\s\S]*mine/.test(two.d.text), true, 'both texts are kept');
 
 // ---- settings follow the person
-const { settle } = await import('../docs/js/prefs.js');
+const { settle } = await import('../docs/js/shared/prefs.js');
 is(settle(null, 'off', undefined, true), ['take', 'off'], 'a new device takes the saved setting'); is(settle('off', undefined, undefined, true), ['send', 'off'], 'the first sign-in saves what’s there'); is(settle('off', undefined, undefined, false), ['take', null], 'someone else’s settings aren’t carried over');
 is(settle(null, 'off', 'off', true), ['send', null], 'a change here'); is(settle('off', undefined, 'off', true), ['take', null], 'a change elsewhere'); is(settle('off', 'off', 'off', true), ['keep'], 'no change');
 
 // ---- the first notebook, and the example
-const { oldNotebook } = await import('../docs/js/storycore.js'), old = oldNotebook({ bubbles: { a: { up: '', see: 'all', name: 'Old', text: 't', secret: 's', stat: 'owlbear', x: 1, y: 0, r: 0.2 }, b: { up: 'a', see: 'none', name: 'In', x: 0, y: 0, r: 0.2 } }, strings: [{ a: 'a', b: 'b', label: 'l', see: true }, null] });
+const { oldNotebook } = await import('../docs/js/story/storycore.js'), old = oldNotebook({ bubbles: { a: { up: '', see: 'all', name: 'Old', text: 't', secret: 's', stat: 'owlbear', x: 1, y: 0, r: 0.2 }, b: { up: 'a', see: 'none', name: 'In', x: 0, y: 0, r: 0.2 } }, strings: [{ a: 'a', b: 'b', label: 'l', see: true }, null] });
 is(old.map(x => [x.kind, x.see, x.up === '' ? '' : 'in']), [['b', 'all', ''], ['p', 'none', 'in'], ['b', 'none', 'in'], ['s', 'all', '']], 'the old notebook comes in as it was'); is(Object.values(COLORS).every(c => /^#[0-9a-f]{6}$/.test(c)), true, 'colours');
 console.log(fail ? `${fail} failed` : 'ok: players get what’s shared with them and nothing else, names link, undo works, and two devices don’t lose work');
 process.exit(fail ? 1 : 0);
