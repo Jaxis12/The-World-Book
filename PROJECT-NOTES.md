@@ -189,6 +189,17 @@ code and every mini follows.
   spells, items and abilities, and see monsters as fine, hurt or badly hurt, never numbers. **The DM has the final say:** what a player
   wants to do (cast, use something, end their turn, or anything they type) waits until the DM says yes. Round times are kept to compare with
   the reckoning of 2 minutes a monster and 4 a player.
+- **Building blocks** (2026-12-20): the owner wanted one standard for turning ideas from well-loved adventures, places and characters into bubbles that
+  can be pasted. `docs/blocks/format.txt` is that standard: plain text, `#` for a bubble, `##` for one inside, and labels such as Players, Read aloud, DM,
+  Fight, Items, Shop, Ties and Map. "Paste a block" shows what it becomes and what players could read before anything is added, and one Undo takes it
+  back. "Copy as a block" does the reverse. Whatever isn't marked for players goes to the DM. Four original samples come with it: a location, a quest, a
+  town and an NPC list. `BUILDING-BLOCKS.md` is the reference: how to get from a source to a block, and why the good ones work.
+- **Two lanes for content** (2026-12-20): what's on the public site is original, with its own names, plot, map and words. Notes for running a published book
+  stay behind the DM's sign-in and are never committed, because rewording alone doesn't make somebody else's story ours.
+- **Campaign tabs on the NPCs page** (2026-12-20): the DM sees a tab for each of their campaigns and each ready-made one, with every character, what they
+  want, where they are, their stat block, and a link to their bubble. Players and visitors don't see the tabs or hear about them.
+- **Checked campaigns** (2026-12-20): every ready-made campaign was checked against several public sources, and its characters completed. A campaign that was
+  set up earlier offers the corrections itself (Campaigns page, or its NPC tab). What the DM changed stays as it is.
 - Not built, on the possible expansion list in `GAME-PLAN.md`: a session page, and tapping a mini's NFC tag in a fight. Links are stable, so
   that can be added without breaking tags.
 

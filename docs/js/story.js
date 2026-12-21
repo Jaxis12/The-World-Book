@@ -13,6 +13,7 @@ import { boardView } from './storyboard.js';
 import { journalView } from './journal.js';
 import { campsView } from './campaigns.js';
 import { partyView } from './party.js';
+import { pasteBlock } from './blocks.js';
 import { trackerView, running, runningIn } from './tracker.js';
 import { previews } from './textlinks.js';
 import { icon, btn, menu, say, ask, styles, calm } from './ui.js';
@@ -66,7 +67,7 @@ function open(site, S, parts, params, isDemo) {
     host.innerHTML = `<div class="card st-start"><h2>${S.dm ? 'Start your story' : 'Nothing here yet'}</h2>
       <p>${S.dm ? 'Everything in your world is a bubble: a town, a person, a secret. Put bubbles inside bubbles, as deep as you like, and tie them together with string. Click one to open its cork board, and pin up notes, maps, character sheets and music.' : 'Your DM hasn’t shown you any of the story yet. When they do, it appears here. You can also start your own bubbles and notes now. Only you see them, unless you share them.'}</p>
       ${S.dm ? '<p>Your players see nothing until you show it to them.</p>' : ''}
-      <p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button> <a class="btn" href="#/story/example">Look at an example</a> ${S.dm ? '<a class="btn" href="#/story/campaigns">Use a ready-made campaign</a>' : ''} ${old ? '<button type="button" class="btn" data-do="old">Bring in my notebook from before</button>' : ''} <button type="button" class="btn" data-do="open">Open a file</button></p></div>`;
+      <p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button> <a class="btn" href="#/story/example">Look at an example</a> ${S.dm ? '<a class="btn" href="#/story/campaigns">Use a ready-made campaign</a> <button type="button" class="btn" data-do="block">Paste a block</button>' : ''} ${old ? '<button type="button" class="btn" data-do="old">Bring in my notebook from before</button>' : ''} <button type="button" class="btn" data-do="open">Open a file</button></p></div>`;
   } else if (shown === 'missing') host.innerHTML = `<div class="card st-start"><h2>That bubble isn’t here</h2><p>${S.dm && S.edit ? 'It may have been deleted.' : 'It may be gone, or not shown to you yet.'}</p><p><a class="btn" href="${S.href()}">Back to the map</a></p></div>`;
   else page = at === 'camps' ? campsView(S, host, () => { if (/^#\/story\/?$/.test(location.hash)) again(); else location.hash = '#/story'; }) : at === 'party' ? partyView(S, host) : at === 'fight' ? trackerView(S, host) : at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params);
   S.page = page;
@@ -90,7 +91,7 @@ function open(site, S, parts, params, isDemo) {
   root.querySelector('[name=as]')?.addEventListener('change', e => seeAs(Number(e.target.value)));
   root.addEventListener('click', async e => {
     const t = e.target.closest('button'), d = t?.dataset.do; if (!d) return; const r = t.getBoundingClientRect();
-    if (d === 'undo') S.undo(); if (d === 'redo') S.redo(); if (d === 'me') seeAs(S.me); if (d === 'first') S.newBubble(''); if (d === 'open') file.click();
+    if (d === 'undo') S.undo(); if (d === 'redo') S.redo(); if (d === 'me') seeAs(S.me); if (d === 'first') S.newBubble(''); if (d === 'block') pasteBlock(S); if (d === 'open') file.click();
     if (d === 'old') bringOld();
     if (d === 'more' && t.closest('.st-head')) menu(r.right - 220, r.bottom + 4, [
       ...(S.edit ? [...(S.dm ? [['Name the story', () => S.nameStory(), { icon: 'edit' }]] : []), ['What the colours mean', () => S.keyDialog(), { icon: 'key' }], '-', ['Save to a file', toFile, { icon: 'copy' }], ['Open a file', () => file.click(), { icon: 'out' }], ...(S.dm && !isDemo && hasOld() ? [['Bring in my old notebook', bringOld, { icon: 'out' }]] : []), '-'] : []),

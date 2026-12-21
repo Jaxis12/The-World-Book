@@ -1,7 +1,7 @@
 // What only the DM gets: ready-made campaigns and the monsters in them. The server gives these packs (their ids start with dm-) to nobody else.
 import { cloud } from './cloud.js';
 import { shelf, newId } from './items.js';
-import { spot } from './itemrules.js';
+import { spot, tidy } from './itemrules.js';
 import { planSize } from './planmap.js';
 
 const ram = new Map();
@@ -39,12 +39,38 @@ function board(pins) {
   const from = maps.length ? y + tall + 40 : 0, w = 300, tallOf = p => p.d.t === 'list' ? 100 + p.d.items.reduce((n, l) => n + lines(l.t, 36) * 25, 0) : p.d.t === 'note' ? 80 + lines(p.d.text, 40) * 25 : 160, all = rest.reduce((n, p) => n + tallOf(p) + 36, 0), cols = Array(Math.max(maps.length ? 3 : 1, Math.min(8, Math.round(Math.sqrt((all * 1.6) / (w + 36)))))).fill(from);      // about as wide as a screen
   for (const p of rest) { const i = cols.indexOf(Math.min(...cols)); Object.assign(p.d, { x: i * (w + 36), y: cols[i], w }); cols[i] += tallOf(p) + 36; }
 }
-/** A ready-made campaign as items of the story: everything new, and hidden from every player. */
-export function fromTemplate(C, { name, who }) {
-  const g = newId(), ids = new Map(C.bubbles.map(b => [b.id, newId()])), to = id => (id ? ids.get(id) || '' : ''), up = id => to(id) || g, out = [{ id: g, kind: 'g', up: '', see: 'none', d: { name, who, from: C.slug, made: Date.now() } }], kids = new Map(), pins = new Map(), loot = new Map(), many = [];
+/** A short mark of what a bubble says, to tell later whether anybody changed it. */
+const SAYS = ['type', 'name', 'aka', 'when', 'text', 'secret', 'read'], what = d => JSON.stringify([...SAYS.map(k => d[k] || ''), (d.fights || []).map(f => [f.name || '', f.note || '', (f.foes || []).map(x => [x.ref || '', x.name || '', x.n || 1, x.hp || 0])]), (d.loot || []).map(x => [x.name, x.how || '', x.d || ''])]);
+const mark = d => { let h = 7; for (const c of what(tidy('b', d))) h = (h * 31 + c.codePointAt(0)) >>> 0; return h.toString(36); };
+/** What a campaign that was set up earlier lacks compared to the ready-made one as it is now: { add, change, kept, items }. Whatever the DM changed stays theirs.
+    all: every item of the story by id; camp: the campaign's item. */
+export function corrections(C, all, camp) {
+  const { items } = fromTemplate(C, { name: '', who: [] }), fresh = new Map(), tid = d => (d.src || '').split(':')[0], g = items[0].id, mine = new Map(), kids = new Map(); for (const x of items) if (x.kind === 'b') fresh.set(tid(x.d), x);
+  const live = [...all.values()].filter(x => !x.gone), into = (m, k, v) => { if (m.has(k)) m.get(k).push(v); else m.set(k, [v]); }; for (const x of live) if (x.kind === 'b') into(kids, x.up, x);
+  const here = []; (function walk(up) { for (const b of kids.get(up) || []) { here.push(b); walk(b.id); } })(camp.id); const by = new Map(), old = new Map(Object.entries(C.renamed || {})); for (const b of here) { if (tid(b.d)) mine.set(tid(b.d), b); else into(by, b.d.name.toLowerCase(), b); }
+  for (const [t, x] of fresh) if (!mine.has(t)) { const hit = [x.d.name, ...[...old].filter(([, to]) => to === t).map(([n]) => n)].map(n => by.get(n.toLowerCase())).find(l => l?.length); if (hit) mine.set(t, hit.shift()); }
+  const out = [], add = [], change = [], kept = [], id = new Map([[g, camp.id]]), early = x => (x.rev || 0) <= 1 && Math.abs((x.changed || 0) - (camp.d.made || 0)) < 300000; for (const [t, x] of fresh) id.set(x.id, mine.get(t)?.id || x.id);
+  for (const [t, x] of fresh) {
+    const had = mine.get(t), up = id.get(x.up); if (!had) { const sibs = kids.get(up) || [], n = { ...x, up }; Object.assign(n.d, spot(sibs.map(s => s.d), up !== camp.id)); into(kids, up, n); out.push(n); add.push(x.d.name); continue; }
+    const same = what(tidy('b', had.d)) === what(tidy('b', x.d)), own = had.d.src ? had.d.src.split(':')[1] !== mark(had.d) : !early(had); if (same) { if (!had.d.src) out.push({ id: had.id, d: { src: x.d.src } }); continue; } if (own) { kept.push(had.d.name); continue; }
+    const d = { src: x.d.src }; for (const k of [...SAYS, 'fights', 'loot']) d[k] = x.d[k]; if (had.d.fights?.some(f => f.done)) d.fights = (x.d.fights || []).map(f => ({ ...f, ...(had.d.fights.some(o => o.done && o.name === f.name) ? { done: true } : {}) })); if (had.d.loot?.some(i => i.got)) d.loot = (x.d.loot || []).map(i => ({ ...i, got: had.d.loot.some(o => o.got && o.name === i.name) }));
+    out.push({ id: had.id, d }); change.push(x.d.name);
+  }
+  const lines = new Map(live.filter(x => x.kind === 's').map(x => [[x.d.a, x.d.b].sort().join(), x])); for (const x of items) if (x.kind === 's') { const a = id.get(x.d.a), b = id.get(x.d.b), had = lines.get([a, b].sort().join()); if (!had) out.push({ ...x, d: { ...x.d, a, b } }); else if (early(had) && (had.d.label !== tidy('s', x.d).label || had.d.a !== a)) out.push({ id: had.id, d: { a, b, label: x.d.label } }); }
+  // notes, lists and maps on the boards, by their title
+  const pins = new Map(); for (const x of live) if (x.kind === 'p') into(pins, x.up, x); const swap = p => (p ? { ...p, areas: p.areas.map(a => ({ ...a, to: a.to ? id.get(a.to) || '' : '' })) } : p), says = d => JSON.stringify([d.text || '', d.dm || '', (d.items || []).map(i => i.t), d.ref || '', d.plan || 0]); let boards = 0;
+  for (const x of items) if (x.kind === 'p') { const up = id.get(x.up), d = { ...x.d, ...(x.d.plan ? { plan: swap(x.d.plan) } : {}) }, t = tidy('p', d), l = pins.get(up) || [], had = l.find(p => p.d.t === t.t && (p.d.title || p.d.ref || '') === (t.title || t.ref || '')); if (!had) { const low = l.reduce((y, p) => Math.max(y, p.d.y + 320), 0); out.push({ ...x, up, d: { ...d, x: 0, y: l.length ? low : d.y } }); into(pins, up, { d: { ...t, y: l.length ? low : d.y } }); boards++; } else if (early(had) && says(tidy('p', had.d)) !== says(t)) { out.push({ id: had.id, d: { text: d.text, dm: d.dm, items: d.items, plan: d.plan, pw: d.pw, ph: d.ph } }); boards++; } }
+  const over = (C.removed || []).filter(n => by.get(n.toLowerCase())?.length);      // in the older version, and not in this one
+  return { add, change, kept, over, boards, items: out };
+}
+
+/** A ready-made campaign as items of the story: everything new, and hidden from every player. into: put it in this bubble or campaign that's there already (inside: it's a bubble; sibs: what's in it) instead of making a campaign. */
+export function fromTemplate(C, { name, who, into = null, inside = false, sibs = [] }) {
+  const g = into ?? newId(), ids = new Map(C.bubbles.map(b => [b.id, newId()])), to = id => (id ? ids.get(id) || '' : ''), up = id => to(id) || g, out = into === null ? [{ id: g, kind: 'g', up: '', see: 'none', d: { name, who, from: C.slug, made: Date.now() } }] : [], kids = new Map(), pins = new Map(), loot = new Map(), many = [];
   for (const b of C.bubbles) { if (!kids.has(b.up || '')) kids.set(b.up || '', []); kids.get(b.up || '').push(b); }
   for (const i of C.items) { const where = [...new Set(i.where || [])].filter(w => ids.has(w)); if (where.length > 6 || !where.length) { many.push(i); continue; } for (const w of where) { if (!loot.has(w)) loot.set(w, []); loot.get(w).push({ name: i.name, kind: i.kind, rarity: i.rarity, ref: i.ref, ...(i.d ? { d: i.d } : {}), how: [i.how, where.length > 1 && 'It’s in one of several places.'].filter(Boolean).join(' ') }); } }
-  for (const [at, list] of kids) { const spots = places(list.length, !!at); list.forEach((b, i) => out.push({ id: ids.get(b.id), kind: 'b', up: up(b.up), see: 'none', d: { type: b.type, name: b.name, aka: b.aka, when: b.when, tags: b.tags, color: b.color, text: b.text, secret: b.secret, read: b.read, fights: b.fights, loot: loot.get(b.id), ...spots[i] } })); }
+  for (const [at, list] of kids) { const taken = [...sibs], spots = at || into === null ? places(list.length, !!at) : list.map(() => { const p = spot(taken, inside); taken.push(p); return p; }); list.forEach((b, i) => out.push({ id: ids.get(b.id), kind: 'b', up: up(b.up), see: 'none', d: { type: b.type, name: b.name, aka: b.aka, when: b.when, tags: b.tags, color: b.color, text: b.text, secret: b.secret, read: b.read, fights: b.fights, loot: loot.get(b.id), shop: b.shop, ...spots[i] } })); }
+  if (into === null) for (const [tid, id] of ids) { const o = out.find(x => x.id === id); o.d.src = `${tid}:${mark(o.d)}`; }
   const pin = (at, d) => { const p = { id: newId(), kind: 'p', up: up(at), see: 'none', d }; if (!pins.has(p.up)) pins.set(p.up, []); pins.get(p.up).push(p); out.push(p); };
   for (const m of C.maps) pin(m.up, { t: 'picture', title: m.title, dm: m.note, ...planSize(m), plan: { w: m.w, h: m.h, scale: m.scale, look: m.look, areas: m.areas.map(a => ({ ...a, to: to(a.to) })), paths: m.paths, things: m.things } });
   for (const p of C.pins) pin(p.up, { t: p.t, title: p.title, text: p.text, color: p.color, tags: p.tags, ref: p.ref, items: (p.items || []).map(t => ({ t: typeof t === 'string' ? t : t.t })) });
@@ -52,5 +78,5 @@ export function fromTemplate(C, { name, who }) {
   if (C.gaps.length) pin('', { t: 'note', title: 'Check these in your own copy', color: 'red', text: `This write-up is in our own words, with our own maps and read-aloud text. These parts couldn’t be confirmed:\n\n${C.gaps.map(x => `- ${x}`).join('\n')}` });
   for (const list of pins.values()) board(list);
   for (const s of C.strings) if (ids.has(s.a) && ids.has(s.b)) out.push({ id: newId(), kind: 's', up: '', see: 'none', d: { a: to(s.a), b: to(s.b), label: s.label } });
-  return { id: g, items: out };
+  return { id: g, items: out, ids };
 }

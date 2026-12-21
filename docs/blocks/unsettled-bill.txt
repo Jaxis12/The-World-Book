@@ -1,0 +1,131 @@
+# The Unsettled Bill (inn)
+Tags: inn, any level
+Colour: green
+
+Players: A crooked roadside inn built under an upturned ship, forty miles from any water. A soft bed costs 5 sp and the soup is famous. Nobody has ever been turned away, and nobody has ever been robbed here.
+
+Read aloud:
+A ship lies upside down beside the road, its keel for a roof and smoke rising where the anchor should be. Inside, the ribs of the hull curve overhead, hung with lost umbrellas, single gloves and a child's kite. A small man in a very large apron is already pouring one cup for each of you. Behind him a slate runs the whole length of the wall, covered in tiny white numbers.
+
+DM:
+**Idea:** as long as you're a guest here, nothing can take you away. Not the law, not an army, not death.
+**Now:** the guest in Room 7 has been staying for 61 years to keep death outside. Tonight something has come to collect him, and it's sitting politely at table four.
+**Features**
+- The slate. Every unpaid bill since the first night. Anyone who asks may read their grandparents' debts.
+- The Lost Shelf. Everything guests ever forgot. A person who has truly lost something finds it here on a DC 13 Investigation check, once in their life.
+- The ship's bell. It rings by itself when somebody comes in who means harm.
+**Things to do**
+- Bed 5 sp, bath 2 cp, soup 3 cp. The soup is different for everyone, and always what you ate when you were nine.
+- Play Drowned Queen with the carters: 1 sp a hand, three Deception or Insight checks against DC 12.
+- Take Obbin's job: get Room 7 to settle his bill.
+**House rule:** *No guest is taken under this roof.* It is real magic, laid on the wood by the sailors who died in this hull. A creature that has paid, or promised to pay, can't be killed, arrested or dragged out by anybody outside that bargain. At 0 Hit Points a guest falls asleep and wakes at dawn. It ends when the bill is settled or the guest walks out of the door.
+**Secret:** the rule needs the slate. Wipe it clean and every debt is settled, so the protection is gone for everyone.
+- The oldest line on the slate reads "one crew, 31 beds, never paid" (just read it).
+- The timbers are warm, and hum a rowing song at night (DC 12 Perception).
+- [[Obbin Threll]] says so, if somebody helps him.
+**If ignored**
+- Night 1: the visitor at table four asks every guest, one by one, to talk to Room 7.
+- Night 2: it starts buying up the debts of the other guests, so it can put them out.
+- Night 3: it offers Obbin the one thing he wants. He wipes the slate.
+
+Fight: Bailiffs at the door
+- 1 x The Pale Bailiff (use Wraith, HP 67, AC 13)
+- 2 x Specter
+Note: For four characters of level 5. They want Everard, not the party. They can't hurt a paying guest indoors, so this happens in the yard, or after the slate is wiped. They leave at once if somebody shows them a settled bill. Easier: only the Specters. Harder: it's midnight, and the yard is dark and full of fog.
+
+Checklist: Before you play this
+- Decide what each character's soup tastes like
+- Pick one thing a character once lost, for the Lost Shelf
+- Put the inn on a road the party will take twice
+
+Note: Rumours in the common room
+- Someone died here in the spring and came down to breakfast the next day. (True.)
+- The innkeeper drowned years ago. (True, and he doesn't like talking about it.)
+- There's treasure in the keel. (Half true: it's the ship's bell, worth 250 gp, and taking it ends the protection.)
+- Room 7 is haunted. (False. It's worse, he's just very chatty.)
+
+Map: The Unsettled Bill | 26 x 18 | 5 feet | building
+- 1 Common room | 7,5 11x8
+- 2 Kitchen | 19,5 6x5
+- 3 Yard and stable | 7,14 11x4
+- 4 Stairs up | 1,5 5x4
+- 5 Room 7 | 1,10 5x4
+- 6 Under the keel | 19,11 6x4 cave
+- 3 > 1 door
+- 1 > 2 door
+- 1 > 4 open
+- 4 > 5 locked
+- 2 > 6 secret
+- table 9,7 2x1
+- table 13,7 2x1
+- table 9,10 2x1
+- table 13,10 2x1
+- fire 12,5 2x1
+Note: Rooms 4 and 5 are upstairs. The bones of the 31 sailors lie under the keel (6), neat and dry, each with a hammock. Whoever asks them kindly learns the house rule word for word.
+
+Ties:
+- run by > Obbin Threll
+- can't leave without paying > Everard Sool
+- waits outside the rule > The Pale Bailiff
+
+## Obbin Threll (person)
+Tags: innkeeper
+
+Players: The innkeeper. A small man in an apron made for somebody twice his size. He knows your name before you give it, and never sits down.
+
+Read aloud:
+The innkeeper sets the cup down before you've found a chair. His sleeves are dripping, though the counter is dry. "Welcome aboard," he says. "Mind the ceiling, it used to be the floor."
+
+DM:
+**Who:** the ship's cook and the only one of the crew who is still up and about. He drowned with the others, and simply went on making breakfast.
+**Wants:** to have the bill of the crew paid, so his friends can go. The price is odd: 31 strangers must each buy a drink for somebody who can't pay it back. He's at 28.
+**Fears:** an empty house. If the last guest leaves, he stops.
+**Secret:** he let Everard stay because he was lonely. If the party finds out, he's ashamed, not angry.
+**Knows**
+- How the house rule works, and what breaks it. (He tells anyone who dries a dish.)
+- What the Bailiff offered him: a morning of being alive. (DC 14 Insight to see he's tempted.)
+- Which road is safe tomorrow. (Free with the soup.)
+**How to play:** always busy with his hands. Uses ship's words for everything: the stairs are the ladder, the cellar is the sky. Leaves a wet footprint now and then and mops it up without a word. "Nobody's a stranger. You're just early."
+**Trades:** information for chores. He never takes money for telling the truth, and never lies about a bill.
+**Stats:** Commoner, but he can't be killed while the ship stands.
+**If he's gone:** the bell takes over. It rings once for yes and twice for no.
+
+## Everard Sool (person)
+Also called: the guest in Room 7
+Tags: guest
+
+Players: A cheerful old gentleman in a dressing gown who has been "just passing through" for as long as anyone remembers. He has a story about everything, and won't step outside, not even for the fireworks.
+
+Read aloud:
+The door of Room 7 opens a hand's width. One bright eye, then a grin with a gold tooth in it. "Visitors! Marvellous. Did you bring news? Did you bring *cake*? Quick, come in, before the window sees you."
+
+DM:
+**Who:** a swindler who sold his death to three different buyers, 61 years ago, and has been hiding from the first of them since.
+**Wants:** company, news, cake. Underneath that: to see the sea once more, which means dying.
+**Fears:** being forgotten. He gives in to anyone who promises to tell his story properly.
+**Secret:** he has had the money for his bill all along. It's 400 gp, sewn into the dressing gown.
+**Knows**
+- The names of the other two buyers. (After a good story in return.) They make fine villains for later.
+- How to talk to the Bailiff: it must answer three questions a night truthfully, if they're asked politely. (DC 13 Persuasion, or cake.)
+**How to play:** starts every story in the middle. Touches your sleeve to keep you there. Looks at the door when he laughs. "Now where was I? No, don't tell me. The *duchess*? No. The goat."
+**Stats:** Noble. He's 94 and doesn't fight.
+**If helped:** he settles his bill with a flourish, walks out at sunrise, and is gone before he reaches the road. He leaves the party his tooth, which one of the other buyers will recognise.
+
+## The Pale Bailiff (person)
+Tags: visitor
+Colour: grey
+
+Players: A thin, courteous person in travelling grey. They ordered one glass of water, haven't touched it, and thank everyone who walks past.
+
+Read aloud:
+At table four sits someone in grey with their hands folded. The candle nearest to them burns perfectly still. They nod to you, the way people nod across a waiting room. "Good evening. No hurry at all."
+
+DM:
+**Who:** a collector of deaths that are overdue. Not evil. It has a list, and Everard is the oldest name on it.
+**Wants:** to finish its list tonight, by the book, without a fuss.
+**Fears:** paperwork. An error in the contract would mean starting again. (DC 15 Investigation on Everard's contract finds one: he signed with a stage name.)
+**Knows:** when anybody in the room is due. It never tells, but it does hesitate before saying "see you soon".
+**How to play:** never raises its voice, never blinks, apologises to furniture. Writes everything down. "I'm so sorry. It is only a job."
+**Trades:** answers three polite questions a night, truthfully. Will swap Everard for another *willing* name. Never lies, and never touches a paying guest.
+**Stats:** Wraith.
+**If crossed:** it bows and leaves, and the party's names go on a new list. **If the party finds a fair way out:** it owes them one warning, which it brings in person, on the worst night of the campaign.

@@ -4,6 +4,7 @@ import { esc } from './statblock.js';
 import { TYPES, COLORS, spot } from './itemrules.js';
 import { icon, btn, menu, gestures, say, dots, trail } from './ui.js';
 import { editFight, sums, playersOf } from './fights.js';
+import { pasteBlock, copyBlock } from './blocks.js';
 
 const OPEN = 110;      // a bubble this big (its radius in pixels) shows what's inside
 const KIND = { place: 'green', person: 'blue', group: 'purple', event: 'orange', item: 'yellow', quest: 'red', lore: 'teal' };
@@ -13,7 +14,7 @@ const wrap = (t, n) => { const out = ['']; for (const w of t.split(/\s+/)) { con
 export function mapView(S, host, at) {
   host.innerHTML = `<nav class="st-crumbs" aria-label="Where you are"></nav>
     <div class="st-map"><svg role="group" aria-label="Story map"></svg>
-      <div class="st-tools">${S.edit ? `<button type="button" data-do="add" class="main">${icon('plus')} Add a bubble</button><button type="button" data-do="tie" aria-pressed="false">${icon('string')} Tie a string</button>` : ''}<label class="st-find"><input list="stNames" placeholder="Find a name" aria-label="Find a name"><datalist id="stNames"></datalist></label></div>
+      <div class="st-tools">${S.edit ? `<button type="button" data-do="add" class="main">${icon('plus')} Add a bubble</button>${S.dm ? `<button type="button" data-do="paste" title="A place, person or quest as text, or a ready-made one">${icon('copy')} Paste a block</button>` : ''}<button type="button" data-do="tie" aria-pressed="false">${icon('string')} Tie a string</button>` : ''}<label class="st-find"><input list="stNames" placeholder="Find a name" aria-label="Find a name"><datalist id="stNames"></datalist></label></div>
       <p class="st-tip" hidden></p><div class="st-legend"></div>
       <div class="st-zoom">${btn('in', 'plus', 'Zoom in')}${btn('out', 'minus', 'Zoom out')}${btn('fit', 'fit', 'See everything')}</div></div>
     <p class="hint st-key">Click a bubble to open its board. Scroll or pinch to zoom, and zoom into a bubble to see the ones inside. ${S.edit ? 'Drag a bubble to move it, or into another one to put it inside. On a phone, hold it first. Right-click or hold for more.' : 'Drag the background to move around.'}</p>`;
@@ -139,15 +140,16 @@ export function mapView(S, host, at) {
     },
     menu: (e, p) => {
       const s = e.target.closest?.('[data-s]')?.dataset.s, b = S.by.get(e.target.closest?.('[data-b]')?.dataset.b || hit(p)), r = svg.getBoundingClientRect(), x = r.left + p.x, y = r.top + p.y; if (s) return S.tieDialog(S.items.get(s));
-      if (!b) return menu(x, y, [...(S.edit ? [['Add a bubble here', () => addAt('', p), { icon: 'plus' }]] : []), ['See everything', () => fly(''), { icon: 'fit' }]]);
+      if (!b) return menu(x, y, [...(S.edit ? [['Add a bubble here', () => addAt('', p), { icon: 'plus' }], ...(S.dm ? [['Paste a block here', () => paste(''), { icon: 'copy' }]] : [])] : []), ['See everything', () => fly(''), { icon: 'fit' }]]);
       const can = S.can(b), size = f => S.put({ id: b.id, d: { r: Math.max(0.03, Math.min(b.up ? 0.6 : 0.9, b.d.r * f)) } });
-      menu(x, y, [['Open its board', () => S.go(b.id), { icon: 'pin' }], ['Zoom in', () => fly(b.id), { icon: 'plus' }], ...(S.edit ? [['Add a bubble inside', () => addAt(b.id, p), { icon: 'plus' }], ['Tie a string from here', () => { setTie(true); tied(b.id); }, { icon: 'string' }]] : []),
+      menu(x, y, [['Open its board', () => S.go(b.id), { icon: 'pin' }], ['Zoom in', () => fly(b.id), { icon: 'plus' }], ...(S.edit ? [['Add a bubble inside', () => addAt(b.id, p), { icon: 'plus' }], ...(S.dm ? [['Paste a block inside', () => paste(b.id), { icon: 'copy' }], ['Copy as a block', () => copyBlock(S, b.id), { icon: 'copy' }]] : []), ['Tie a string from here', () => { setTie(true); tied(b.id); }, { icon: 'string' }]] : []),
         ...(can && S.dm ? [['Set up a fight here', () => editFight(S, b.id), { icon: 'swords' }]] : []), ...(can ? ['-', { html: dots(b.d.color, S.names), f: t => { if (!t.dataset || !('color' in t.dataset)) return false; S.put({ id: b.id, d: { color: t.dataset.color } }); } }, ['Bigger', () => size(1.25), { icon: 'plus' }], ['Smaller', () => size(0.8), { icon: 'minus' }], b.see === 'none' ? ['Show it to everyone', () => S.share(b.id, 'all'), { icon: 'eye' }] : ['Hide it from everyone', () => S.share(b.id, 'none'), { icon: 'shut' }], ['Change its details', () => S.details(b.id), { icon: 'edit' }], '-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : S.dm && S.edit ? ['-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : [])]);
     },
   });
   let lastP = { x: 0, y: 0 }; svg.addEventListener('pointerup', e => { const r = svg.getBoundingClientRect(); lastP = { x: e.clientX - r.left, y: e.clientY - r.top }; }, true);
   svg.addEventListener('keydown', e => { const id = e.target.dataset?.b; if (!id) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (tie) tied(id); else S.go(id); } if (e.key === 'Delete' && S.can(S.by.get(id))) S.remove(id); });
 
+  const paste = async up => { const id = await pasteBlock(S, up); if (id) { places(); redraw(); fly(up); } };
   /** A new bubble in up, as near p as there's room. */
   async function addAt(up, p) {
     places(); const u = px(up), sibs = kidsOf(up).map(k => k.d); let place = null;
@@ -158,7 +160,7 @@ export function mapView(S, host, at) {
   host.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('fly' in d) fly(d.fly); if (d.do === 'in') zoom(1.6); if (d.do === 'out') zoom(1 / 1.6); if (d.do === 'fit') fly('');
-    if (d.do === 'add') addAt(cam.frame, null); if (d.do === 'tie') setTie(!tie); if ('lit' in d) { lit = lit === d.lit ? '' : d.lit; legend(); redraw(); } if (d.do === 'key') S.keyDialog();
+    if (d.do === 'add') addAt(cam.frame, null); if (d.do === 'paste') paste(cam.frame); if (d.do === 'tie') setTie(!tie); if ('lit' in d) { lit = lit === d.lit ? '' : d.lit; legend(); redraw(); } if (d.do === 'key') S.keyDialog();
   });
   $('.st-find input').addEventListener('change', e => { const v = e.target.value.trim().toLowerCase(), b = [...S.by.values()].find(x => x.d.name.toLowerCase() === v) || [...S.by.values()].find(x => v && x.d.name.toLowerCase().includes(v)); if (b) { e.target.value = ''; e.target.blur(); fly(b.id); } });
   const legend = () => { const used = new Set([...S.by.values()].map(b => b.d.color).filter(Boolean)), list = Object.keys(COLORS).filter(c => used.has(c) || S.names[c]); $('.st-legend').innerHTML = `${list.map(c => `<button type="button" data-lit="${c}" aria-pressed="${lit === c}"><i style="background:${COLORS[c]}"></i>${S.names[c] ? esc(S.names[c]) : ''}</button>`).join('')}${S.edit ? `<button type="button" data-do="key">${icon('key')} Colour names</button>` : ''}`; };

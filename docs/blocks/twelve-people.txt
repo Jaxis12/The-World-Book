@@ -1,0 +1,198 @@
+# Twelve people for anywhere (group)
+Tags: people
+
+Players: Faces you might meet on any road, in any town.
+
+DM:
+**How to use them:** put one wherever the players go next. Each has something to act out, wants something today, and brings a hook. Open "Details" on a bubble to move it into another place. Change the name and they fit anywhere.
+**When the players love one:** give them a second secret and a place of their own.
+**Who helps:** [[Mother Pell]], [[Old Issa]], [[Bram Two-Coats]].
+**Who sells:** [[Zinnia Crake]], [[Fenwick Low]], [[Madam Orlo]].
+**Who hides something:** [[Brother Quiet]], [[Lady Tamsin Roe]], [[Jory Finch]].
+**Who is trouble:** [[Captain Dask]], [[Sable]], [[The Polite Twins]].
+
+## Mother Pell (person)
+Tags: healer, helps
+
+Players: A travelling healer with a goat cart and no patience for heroes.
+
+DM:
+**Look:** sleeves pinned up with fish hooks. **Voice:** scolds you while she's being kind.
+**Wants:** a rare moss that grows only where someone was forgiven. **Fears:** being called a miracle worker again.
+**Secret:** she brought back the dead once. It went wrong, and he still writes to her.
+**Knows:** which illnesses around here aren't illnesses.
+**How to play:** hands you something to hold and forgets to take it back. "Bleed over *there*, dear."
+**Hook:** heals the party for free if they deliver a letter. The address is a graveyard.
+**Stats:** Priest.
+
+## Old Issa (person)
+Tags: guide, helps
+
+Players: A guide who has walked every road twice and complains about all of them.
+
+DM:
+**Look:** odd boots, one of them very expensive. **Voice:** names a hill, then insults it.
+**Wants:** to find the other expensive boot, and her brother, who was wearing it. **Fears:** bridges.
+**Secret:** she drew the map that got a whole expedition killed. It's still being sold.
+**Knows:** a way round any danger, a day longer and much duller.
+**How to play:** walks ahead, stops, and waits with her arms crossed. "That's Widow's Knee. Ugly from the other side too."
+**Hook:** guides for 2 gp a day, or for nothing if you're going north.
+**Stats:** Scout.
+
+## Bram Two-Coats (person)
+Tags: beggar, helps
+
+Players: A beggar in two fine coats, one over the other. He gives as much as he gets.
+
+DM:
+**Look:** always eating half of something. **Voice:** calls everyone "colleague".
+**Wants:** to give away his last 9,000 gp without anybody finding out. **Fears:** his family finding him.
+**Secret:** he's the missing heir of the richest house in the region, and not missing at all.
+**Knows:** everything that's said on doorsteps.
+**How to play:** always offers you the other half. "Cheese, colleague? I insist. I can't *stand* it."
+**Hook:** pays 100 gp for a good deed, if you can prove that nobody saw it.
+**Stats:** Noble.
+
+## Zinnia Crake (person)
+Tags: trader, sells
+
+Players: A trader in second-hand adventuring gear. She never says where it came from, but always how it ended.
+
+DM:
+**Look:** a necklace of door keys. **Voice:** a saleswoman at a funeral.
+**Wants:** her own sword back, sold in a bad week. **Fears:** a customer coming back alive to complain.
+**Secret:** she follows new parties at a day's distance. She's following this one.
+**Knows:** what killed the last group that went where you're going.
+**How to play:** measures you with her eyes, then with a tape. "Hardly worn. He ran quite fast."
+**Hook:** sells at half price if you leave her your name, your next of kin and your boot size.
+**Stats:** Spy.
+
+## Fenwick Low (person)
+Tags: scribe, sells
+
+Players: A letter writer at a folding table. Love letters 1 sp, apologies 5 sp, threats by arrangement.
+
+DM:
+**Look:** ink on his lips from licking the pen. **Voice:** finishes your sentences, better than you would have.
+**Wants:** to write one letter of his own, to somebody he has written to for years in another man's name. **Fears:** being asked for a signature.
+**Secret:** he keeps a copy of everything. The copies could start a war.
+**Knows:** who's in love, in debt or in danger.
+**How to play:** writes down what you say while you say it, and reads it back nicer. "Shall we say 'regret'?"
+**Hook:** somebody stole the box with the copies. He'll pay 150 gp, in small coins.
+**Stats:** Commoner.
+
+## Madam Orlo (person)
+Tags: fortune teller, sells
+
+Players: A fortune teller who gives you your money back if it doesn't come true. She has never had to.
+
+DM:
+**Look:** wears a watch without hands. **Voice:** bored, as if she's reading you a menu.
+**Wants:** to be wrong, just once. **Fears:** the customer whose palm was empty. He comes by every year.
+**Secret:** she doesn't see the future. Something hears her, and makes it happen.
+**Knows:** three things that will happen before the next session ends. Decide them now, and make them come true.
+**How to play:** yawns in the middle of terrible news. "You'll lose a tooth. Next."
+**Hook:** offers 200 gp to anyone who makes one of her predictions fail.
+**Stats:** Commoner. What listens to her is not.
+
+## Brother Quiet (person)
+Tags: monk, hides something
+
+Players: A big, gentle monk under a vow of silence. He writes on a slate, in beautiful letters.
+
+DM:
+**Look:** broken nose, flowers in his belt. **Voice:** none. He draws little pictures when he's joking.
+**Wants:** to finish a year of silence. Eleven days are left. **Fears:** his own voice.
+**Secret:** he isn't holy, he's cursed: whatever he says out loud comes true for a day. The last time, it cost a village its bridge.
+**Knows:** who cursed him, and where they live.
+**How to play:** hold up a sheet of paper instead of talking. Underline one word.
+**Hook:** kidnappers are after him. They want him to say one sentence.
+**Stats:** Gladiator, but he only ever holds people still.
+
+## Lady Tamsin Roe (person)
+Tags: noble
+
+Players: A cheerful young lady on her way to her wedding, with eleven trunks and no guards.
+
+DM:
+**Look:** her gloves never come off. **Voice:** laughs just before the end of the sentence.
+**Wants:** to reach the coast before the family notices which road she took. **Fears:** riders from the north.
+**Secret:** the lady died of a fever a week ago. This is her maid, and the eleventh trunk is the coffin. She promised to bring her to the sea.
+**Knows:** the family's safe word, and what's in their cellar.
+**How to play:** starts to help with the bags, then remembers that ladies don't. "Oh, *do* be careful with that one."
+**Hook:** hires an escort for 25 gp each, and pays in advance.
+**Stats:** Commoner.
+
+## Jory Finch (person)
+Tags: child, guide
+
+Players: A child of about ten who sells directions, and is always right.
+
+DM:
+**Look:** a hat with a feather that moves by itself. **Voice:** talks like somebody's grandfather.
+**Wants:** to stay ten. **Fears:** birthdays.
+**Secret:** he has been ten for 74 years, because of a bargain at a crossroads. If anybody asks his age and he answers truthfully, the bargain ends and the other side comes to collect.
+**Knows:** every hidden way in town, and the names of everybody's great-grandparents.
+**How to play:** sits down with a sigh, hands on his knees. "In my day this was all marsh."
+**Hook:** tomorrow is his birthday. He'd like to hire some bodyguards for one night.
+**Stats:** Commoner.
+
+## Captain Dask (person)
+Tags: hunter, trouble
+Colour: red
+
+Players: A bounty hunter with a bright smile, clean boots, and a warrant for everyone.
+
+DM:
+**Look:** folds and unfolds a paper while he talks. **Voice:** friendly, and he stands a little too close.
+**Wants:** [[Bram Two-Coats]], for a finder's fee of 2,000 gp. **Fears:** looking silly.
+**Secret:** he writes the warrants himself, with a stolen seal.
+**Knows:** where each character was last month.
+**How to play:** says your name in every sentence. "Now, that's not very clever, is it, Mira?"
+**Hook:** offers the party a share. If they refuse, their names go on a paper.
+**Stats:** Bandit Captain, with four Toughs who are paid by the week and don't love the work.
+
+Fight: Dask has a warrant
+- 1 x Captain Dask (use Bandit Captain)
+- 4 x Tough
+Note: For four characters of level 4. He wants to win without a scratch, so he goes for whoever looks weakest. The Toughs leave when he's down, or when somebody pays them 10 gp each. Easier: two Toughs. Harder: a real sheriff is with him, and believes him. Without a fight: show the sheriff the stolen seal.
+
+Ties:
+- is looking for > Bram Two-Coats
+
+## Sable (person)
+Tags: gambler, trouble
+Colour: red
+
+Players: A quick, funny stranger who loses to you at cards and then pays for the drinks.
+
+DM:
+**Look:** a different ring every time you look. **Voice:** agrees with you before you've finished.
+**Wants:** the one thing in the party's bags that nobody has looked at closely yet. **Fears:** silence, and dogs.
+**Secret:** a thief who steals only cursed things, and is running out of room for them.
+**Knows:** what's wrong with one of the party's magic items.
+**How to play:** counts your cards out loud, wrongly. "Beginner's luck! Three nights in a row!"
+**Hook:** the item is gone in the morning. In its place lie a ring and a note: "You're welcome."
+**Stats:** Spy.
+
+## The Polite Twins (person)
+Also called: Ansel and Edda
+Tags: neighbours, trouble
+Colour: red
+
+Players: Two elderly siblings in matching grey. They hold doors open, and remember your name.
+
+DM:
+**Look:** they share one pair of glasses. **Voice:** they take turns, a sentence each, and always say thank you.
+**Wants:** the house at the end of the street, and then the next one. **Fears:** being apart for longer than an hour.
+**Secret:** they've bought half the town, legally, for something that needs every doorstep in it. Nine are missing.
+**Knows:** what each person in town would sell for.
+**How to play:** pass the glasses from hand to hand when it's the other's turn. "We're so pleased." "So very pleased."
+**Hook:** a friend of the party has signed something, and is moving out on Friday.
+**Stats:** Mage (Edda) and Assassin (Ansel).
+**If one falls:** the other stops being polite.
+
+Fight: So sorry it came to this
+- 1 x Edda (use Mage)
+- 1 x Ansel (use Assassin)
+Note: For four characters of level 8. They want to leave, not win. Edda covers the way out, and Ansel takes a hostage. When they're more than 60 feet apart, both have disadvantage on attack rolls. Easier: only one is at home. Harder: it's in a house they own, and the doors obey them. Without a fight: buy back one doorstep, and they need a year longer.

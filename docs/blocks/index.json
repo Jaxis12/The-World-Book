@@ -1,0 +1,6 @@
+[
+  { "file": "unsettled-bill.txt", "name": "The Unsettled Bill", "kind": "a location", "blurb": "An inn in an upturned ship where no guest can be taken away, not even by death. Any level." },
+  { "file": "walking-orchard.txt", "name": "The Orchard That Walked", "kind": "a quest", "blurb": "A frightened village, a walking orchard and a missing stone. One evening, level 3." },
+  { "file": "overhaul.txt", "name": "Overhaul", "kind": "a town", "blurb": "A harbour town without water, with six places, two sides and something singing under the hill. Levels 1 to 6." },
+  { "file": "twelve-people.txt", "name": "Twelve people for anywhere", "kind": "an NPC list", "blurb": "Twelve characters with a wish, a secret and a hook, for any campaign." }
+]

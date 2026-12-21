@@ -260,11 +260,17 @@ https://jaxis12.github.io/The-World-Book/
 
 - `fights.js` is fights in a bubble, `campaigns.js` the campaigns page, `planmap.js` draws maps from a list of rooms, `dm.js` gets the DM's packs.
 - A campaign is an item of kind `g`; its bubbles have it as `up`. The first campaign has no item of its own: its name and players are in the `k` item.
-- Packs whose ids start with `dm-` (format `world-book-dm`) go to the DM only: `dm-index`, `dm-camp-<slug>`, `dm-monsters`. They're made and
+- Packs whose ids start with `dm-` (format `world-book-dm`) go to the DM only: `dm-index`, `dm-camp-<slug>`, `dm-monsters`, `dm-items`, `dm-people`. They're made and
   loaded from `personal/`, which is never committed. `viewFor()` takes `read`, `fights`, `loot`, `dm` and names of hidden rooms out for players.
 - `live.js` keeps what a character has left (an item of kind `n`, id `nowis<character>`; two people's changes add up in `nowMerge()`). `party.js` is the DM's
   party page. `itemfx.js` reads from an item's text what it does; `tests/itemfx.txt` lists it for every open item.
 - `tracker.js` is a running fight (kind `r`, written only by the DM). The DM has it in the bubble's board (`storyboard.js`), players on `#/story/fight`.
   In a fight a player's action goes in `ask` of their `n` record, and the DM's answer in `told`. `openFight()` decides what players see of it.
   Tests: `test_live`, `test_itemfx`, `test_tracker`.
+- `blocks.js` turns text into bubbles and back (`docs/blocks/format.txt`, samples in `docs/blocks/`, listed in `index.json`). Read `BUILDING-BLOCKS.md` before
+  you write content: original things go on the site, notes on a published book only in `personal/`. Labels that only the DM may see are in `MINE`; add new
+  ones there and to the format. Test: `test_blocks`, which also checks every sample.
+- `people.js` is the campaign tabs on the NPCs page (`#/npcs/in/<campaign>`, DM only), from the bubbles of kind `person` and the pack `dm-people`.
+  `corrections()` in `dm.js` compares a campaign that's set up with the ready-made one. Bubbles carry `src` (their id there, and a mark of the text they
+  came with) to know what the DM changed. Players never get `src`.
 - Publish the Worker (`cloud/`) before the site when `itemrules.js` changes: it tidies every item with the same code, and drops what it doesn't know.

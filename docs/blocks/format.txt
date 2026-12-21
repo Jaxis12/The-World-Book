@@ -1,0 +1,156 @@
+THE WORLD BOOK: BUILDING BLOCKS
+How to write a place, a town, a person, a quest or a whole adventure as plain text that can be pasted into a campaign.
+You can write it yourself, or give this whole page to an AI together with your notes.
+
+
+1. THE SHAPE
+
+# starts a bubble. ## is a bubble inside it, ### one inside that. Add the kind in brackets:
+place, person, group, event, item, quest or lore. Inn, town, shop, dungeon, NPC and faction work too.
+
+Then write labels at the start of a line, with a colon. The first three are the important ones:
+
+Players:      What players read once you show them the bubble. 1 to 3 sentences. No spoilers, in the name either.
+Read aloud:   What you say when they arrive. 40 to 80 words. What they see, hear and smell, one telling detail, one thing to react to.
+              Never what the characters feel or do.
+DM:           Everything only you should know. Start its paragraphs with bold words, or with the labels in part 2.
+
+Anything without a label belongs to the DM. So does every label from part 2, wherever you write it.
+
+These become real things on the page:
+
+Tags: inn, level 3               Also called: the Kettle          Colour: red, green, purple, ...          When: day 3
+
+Fight: Name of the fight
+- 3 x Wolf
+- 1 x Old Snag (use Bandit Captain, HP 40, AC 14)
+Note: What they want, the ground, when they give up, how to make it easier or harder.
+
+Items:
+- Silver key (rare) | where exactly it is, or who has it | what it does
+
+Shop: Name of the shop
+- Rope | 1 gp | 4                   (price, then how many are left; leave that out for plenty)
+Note: What it buys, and what guards it.
+
+Ties:
+- owes money to > Name of another bubble          (also works with bubbles that are already in the campaign)
+
+Checklist: What to prepare
+- one thing on each line
+
+Note: Title of a note on the bubble's board
+The text of the note.
+
+Map: Title | 24 x 16 | 5 feet | building          (width x height in squares, what one square is; dungeon, building, cave, town or wild)
+- 1 Taproom | 1,1 8x6                              (number, name | left,top width x height; add round, cave or point if it isn't square)
+- 1 > 2 door                                       (open, door, locked, secret, stairs, road, trail, river or bridge)
+- table 3,3 2x1                                    (water, pit, trees, rocks, pillar, table, bed, altar, statue, chest, fire, trap, stairs, wall, boat, ...)
+
+Write [[Name of a bubble]] in any text to link to it. **bold** and lists that start with - work everywhere.
+
+
+2. WHAT TO WRITE FOR EACH KIND
+
+Leave a field out rather than fill it with padding. Those with a * are needed before it's ready to play.
+
+ANY PLACE
+*Idea: the one thing people remember, in a line.                *Now: what is going on today, and who wants what.
+*Features: three things to use, touch or ask about.              People: links, with three to five words each.
+Things to do: services with prices, games, jobs.                *Secret: the truth, three ways to find it (with DCs), and where it leads.
+Ways in: entrances, locks, tolls. (Needed for a dungeon.)        If ignored: what happens without the party, in one to three steps.
+Also fights, items, ties, and a map if position matters.
+
+A TOWN, on top of that
+*Size and Known for (for players).  *Ratings: friendly, safe, comfortable, 1 to 3 each.  *Who rules, and what happens to lawbreakers.
+*On arrival: a scene already going on.  *Problem: what the place fears, and who could solve it.
+*Essentials: where to sleep, buy, heal, hear news and find work.  *Rumours: each marked true, half true or false, and where it leads.
+Factions: goal, face, base, next move.  Calendar: what's coming up.  Highest price: the dearest thing for sale.
+How much is enough: a hamlet has 2 or 3 places and 3 people; a village 5 or 6 and 6; a town 8 to 10 and 10, with 2 or 3 factions;
+a city 4 to 7 districts with 3 or 4 places each. Show players 3 or 4 places at first.
+
+A PERSON
+Short (about 40 words, for anyone they'll meet once): Look, Voice, Wants, Fears, Secret, Hook.
+Full (for villains, patrons, and anyone players keep asking about):
+*Who: what they really are.  *Wants: a goal, what blocks it, their plan.  *Fears: what makes them give in.
+Secret: who else knows, and how it comes out.  *Knows: facts the party can get, each with its price or DC.
+*How to play: a habit to act out, a voice, one line to say.  Trades: what they offer, and what they never do.
+*Stats: the name of a creature, or that they don't fight.  If helped, crossed or killed: what changes, and who takes over.
+
+A SHOP
+*Keeper, *Known for, six to twelve things with prices, one odd piece with a story, Buys, House rule, Guard, Errand.
+
+A QUEST
+*At a glance: goal, structure, level, number of players, hours, mood.  *Hooks: three ways in, a personal one, a paid one, one stumbled upon.
+*Giver and reward.  *Strong start: a first scene in which something is already happening.  *Truth: who did what, and why.
+*Stakes: what happens if nobody acts, in three to five steps, each with a sign players can see.
+*Clues: each thing they need to find out, with three clues in different places.  *Obstacles: three ways past each, one without a fight.
+*Endings: win, half win, defeat, and siding with the other side. What changes in each.  *Short on time: what to cut.
+Then its places (2 to 6), people (3 to 6) and fights as bubbles inside it.
+Structures: a dungeon, five rooms, a mystery, a heist, a journey, a festival, a siege, a chase, an escape, a bargain, a race with rivals, a slow threat.
+
+A FACTION
+*Wants, Means, Next move, Face, Base, and what wins or loses its trust.
+
+
+3. TURNING SOMETHING YOU LIKE INTO YOUR OWN
+
+For your own table you can keep notes on a book you own. Anything you share or publish has to be yours. Ideas, structures and game rules are free to use;
+somebody's text, maps, characters and their story told scene by scene are not, even in other words.
+1. Take two or more sources. For each, write down only the goal, the structure, the tension and the twist, in under 60 words. Close them.
+2. Mix those with something else: a folk tale, a place you've been, another adventure.
+3. Change every name, the place, the culture and why the villain does it.
+4. Change the order, the clues, the solution, and at least one ending.
+5. Draw a new map from what this story needs.
+6. Write every word fresh. Use monsters and items from this book, or your own.
+7. Compare. If somebody who played the original would recognise scene after scene, change more.
+8. Add "Origin:" with what inspired it and what you changed.
+
+
+4. IS IT READY?
+
+- Its idea fits in one sentence, and you could explain it after reading for two minutes.
+- Something happens in the first five minutes. Doing nothing has results that players can see.
+- Everything they must find out has three clues in different places. No single roll, item or person can stop it.
+- There's a way through without a fight. Every fight has a goal, a way out, and an easier and a harder version.
+- Everyone they meet wants something, has one habit to act out, and could die without ending the story.
+- Names, prices, DCs and creatures are filled in. Links work. At least two ties lead somewhere else.
+- Nothing under Players, in a name or in a tag gives anything away.
+
+
+5. FOR AN AI
+
+Turn the notes you're given into this format. Answer with the text only, in one code block, starting with #. Use plain, friendly words and short sentences.
+Write everything fresh: never copy sentences from a published book, and follow part 3. Use creature names from the 2024 D&D free rules where you can;
+for anything else add (use <closest creature>, HP, AC). Leave out what you don't know instead of guessing. Check it against part 4 before you answer.
+
+
+EXAMPLE
+
+# The Crooked Kettle (inn)
+Tags: harbour
+
+Players: A low inn by the harbour that smells of smoked eel. Forty dented kettles hang from the beams.
+
+Read aloud:
+The door sticks, then gives. Kettles hang from every beam, no two alike, and they chime when the door shuts behind you. A stooped man polishes a spoon without looking up. One kettle, the copper one over the hearth, is humming.
+
+DM:
+**Idea:** the inn that hides stolen goods where everyone can see them.
+**Now:** the harbour watch is searching the street, two doors away.
+**Features:** the humming kettle, a trapdoor under the eel barrel, a wall of unpaid bills.
+**Secret:** the kettles are full of smuggled pearls. Wet boots by the trapdoor, a pearl in the soup, or a DC 12 Perception check gives it away.
+
+Fight: The watch finds the trapdoor
+- 4 x Guard
+Note: They want arrests, not deaths, and let anyone go who drops their weapon.
+
+Ties:
+- run by > Marrow Teague
+
+## Marrow Teague (person)
+Players: The innkeeper. Tall, stooped, always polishing a spoon.
+Wants: one last shipment, then a quiet life inland.
+Fears: his sister in the watch finding out.
+How to play: counts his sentences on his fingers and stops at three. "That's three. Drink up."
+Stats: Commoner

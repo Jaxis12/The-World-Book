@@ -13,6 +13,7 @@ import { ribbon, marked } from './marks.js';
 import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
 import { dmMonsters } from './dm.js';
+import { npcTabs, peopleRoute } from './people.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -65,6 +66,7 @@ async function route() {
   if (a === 'themes') $('[data-nav=settings]')?.classList.add('active');
   window.scrollTo(0, 0);
   if (!a) return home();
+  if (a === 'npcs' && b === 'in' && c) return peopleRoute(parts.slice(2), params, { view, setTitle, DB, thumb });
   if (a === 'monsters' || a === 'npcs') return listView(a, params);
   if (a === 'm' && DB.bySlug[b]) return c === 'print' ? printView(DB.bySlug[b]) : creatureView(DB.bySlug[b]);
   if (a === 'themes' || (a === 'settings' && b === 'themes')) return themesView();      // #/themes is the older address
@@ -146,6 +148,7 @@ function listView(kind, params) {
   const crs = [...new Map(pool.map(c => [crNum(c), c.crLabel])).entries()].sort((x, y) => x[0] - y[0]);
   view.innerHTML = `<section class="page">
     <h1>${all ? 'Search' : npc ? 'NPCs' : 'Monsters'}</h1>
+    ${npc && !all ? '<div id="npTabs"></div>' : ''}
     <form class="filters" id="filters" autocomplete="off">
       <input type="search" name="q" placeholder="Name or type…" aria-label="Search">
       <select name="type" aria-label="Type"><option value="">Any type</option>${types.map(t => `<option>${esc(t)}</option>`).join('')}</select>
@@ -161,6 +164,7 @@ function listView(kind, params) {
     <p class="count" id="count"></p>
     <ul class="clist" id="results"></ul>
   </section>`;
+  if (npc && !all) npcTabs($('#npTabs'), { DB, thumb });
   const form = $('#filters');
   for (const [k, v] of params) if (form.elements[k]) {
     const el = form.elements[k];

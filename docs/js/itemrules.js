@@ -52,7 +52,7 @@ const plan = p => { const w = num(p.w, 6, 120, 30), h = num(p.h, 6, 120, 20);
 
 const SHAPE = {
   b: d => ({ type: one(d.type, TYPES, 'place'), name: str(d.name, 80), aka: str(d.aka, 200), text: str(d.text, LONG), secret: str(d.secret, LONG), color: one(d.color, COLORS, ''), tags: tagList(d.tags), when: str(d.when, 40), face: idOk(d.face) ? d.face : '',
-    ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}), ...(d.shop && typeof d.shop === 'object' ? { shop: shop(d.shop) } : {}),
+    ...(d.src ? { src: str(d.src, 60).replace(/[^a-z0-9:-]/g, '') } : {}), ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}), ...(d.shop && typeof d.shop === 'object' ? { shop: shop(d.shop) } : {}),
     x: num(d.x, -60, 60, 0), y: num(d.y, -60, 60, 0), r: num(d.r, 0.03, 0.9, 0.22) }),
   p: d => {
     const t = one(d.t, PINS, 'note');
@@ -85,7 +85,7 @@ export const tidy = (kind, d) => SHAPE[kind](d && typeof d === 'object' ? d : {}
 export const tidySee = (v, dm = true) => (v === 'all' || (!dm && v === 'dm') ? v : dm && Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n > 0))].slice(0, 100) : 'none');
 
 /** Things about a bubble that go to nobody but the one who made it. */
-const PRIVATE = ['secret', 'read', 'fights', 'loot'];
+const PRIVATE = ['secret', 'read', 'fights', 'loot', 'src'];
 export const sees = (it, who) => it.owner === who || it.see === 'all' || (who === 0 && it.see === 'dm') || (Array.isArray(it.see) && it.see.includes(who));
 
 /** A free place for a bubble among the ones already there. inside: it has to fit in a circle. */

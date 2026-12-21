@@ -58,7 +58,8 @@ Where the project stands and what happens next. Personal, non-commercial use.
 
 The item library, shops and inventories the owner asked for on 2026-12-20 are done. So are the three that followed: live character sheets with a
 party page, magic items that change the sheet by themselves, and the combat tracker in a bubble's board, where the DM says yes or no to what
-players want to do.
+players want to do. And the content work after that: a standard for pasteable building blocks with four samples, all ready-made campaigns checked and their
+characters completed, and a tab for each campaign on the NPCs page.
 
 ## Possible expansion list (the owner's, 2026-12-20: not now, maybe later)
 
@@ -84,6 +85,7 @@ legendary action counts (not in the free rules data); different creatures on one
 | Need | File |
 |---|---|
 | Everything decided so far, and why | `PROJECT-NOTES.md` (web: `docs/notes.html`) |
+| How to make new places, people and quests | `BUILDING-BLOCKS.md`, `docs/blocks/format.txt` |
 | How everything works (for Claude) | `.claude/skills/world-book/SKILL.md` |
 | Instructions for the PC agent | `CLAUDE.md` → `AGENTS.md`, `PC-SETUP.md` |
 | Local generation by hand | `LOCAL-GENERATION.md` |

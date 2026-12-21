@@ -7,6 +7,7 @@ import { colorOf } from './storymap.js';
 import { startFight, trackerView, runningIn } from './tracker.js';
 import { fightsBox, fightsReady, editFight, over, showStats } from './fights.js';
 import { itemsBox, itemsClick } from './shops.js';
+import { pasteBlock, copyBlock } from './blocks.js';
 
 export const WIDE = { note: 220, list: 240, picture: 340, sheet: 260, creature: 250, spell: 240, music: 260, link: 250, bubble: 220 };
 const ICON = { note: 'edit', list: 'list', picture: 'map', sheet: 'copy', creature: 'eye', spell: 'mark', music: 'play', link: 'out', bubble: 'pin' };
@@ -37,7 +38,7 @@ export function boardView(S, host, id) {
     if (!b) { $('.bd-head').innerHTML = '<div><h2>Front board</h2><p class="hint">For things about the whole story: house rules, the calendar, what happened last time.</p></div>'; return; }
     $('.bd-head').innerHTML = `${b.d.face ? `<img class="bd-face" alt="" data-pic="${b.d.face}">` : `<i class="bd-dot" style="--c:${colorOf(b.d)}"></i>`}<div><h2>${esc(b.d.name)}</h2>
       <p class="hint">${[TYPES[b.d.type], b.d.aka && `also called ${esc(b.d.aka)}`, b.d.when && esc(b.d.when), b.owner !== S.me ? `by ${esc(S.whose(b.owner))}` : ''].filter(Boolean).join(' · ')} ${b.d.tags.map(t => `<a class="tag" href="${S.journal({ tag: t })}">${esc(t)}</a>`).join(' ')}</p></div>
-      <div class="bd-do">${edit && S.can(b) ? `<button type="button" class="btn small see${b.see === 'none' ? ' shut' : ''}" data-do="see" title="Who can see it">${icon(b.see === 'none' ? 'shut' : 'eye')} ${esc(S.who(b))}</button><button type="button" class="btn small" data-do="details">${icon('edit')} Details</button>` : ''}<a class="btn small" href="${S.href('', id)}">${icon('map')} Show on the map</a>${S.ribbon('bubble', id, b.d.name)}</div>`;
+      <div class="bd-do">${edit && S.can(b) ? `<button type="button" class="btn small see${b.see === 'none' ? ' shut' : ''}" data-do="see" title="Who can see it">${icon(b.see === 'none' ? 'shut' : 'eye')} ${esc(S.who(b))}</button><button type="button" class="btn small" data-do="details">${icon('edit')} Details</button>${S.dm ? `<button type="button" class="btn small" data-do="copy" title="This bubble and what’s inside it as text, to paste into another campaign or send to someone">${icon('copy')} Copy as a block</button>` : ''}` : ''}<a class="btn small" href="${S.href('', id)}">${icon('map')} Show on the map</a>${S.ribbon('bubble', id, b.d.name)}</div>`;
     pictures($('.bd-head'));
   }
 
@@ -47,7 +48,7 @@ export function boardView(S, host, id) {
     const text = (k, title, none) => (b.d[k] || can ? `<section class="t-${k}"><h3>${title}${can ? ` <button type="button" class="linklike" data-write="${k}">${b.d[k] ? 'Edit' : 'Write'}</button>` : ''}</h3><div class="rich" data-rich="${k}">${b.d[k] ? '' : `<p class="hint">${none}</p>`}</div></section>` : '');
     side.innerHTML = `${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}${fightsBox(S, b, can)}` : ''}${b ? text('text', 'About', S.dm ? 'The page players read once you show them this bubble.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}
       ${b ? itemsBox(S, b, can) : ''}
-      <section><h3>${b ? 'Inside' : 'The biggest bubbles'}${edit ? ' <button type="button" class="linklike" data-do="inside">Add a bubble</button>' : ''}</h3>${kids.length ? `<div class="chips">${kids.slice().sort((x, y) => sorter(x.d.name, y.d.name)).map(k => `<a class="chip-b${S.can(k) && k.see === 'none' ? ' secret' : ''}" style="--c:${colorOf(k.d)}" href="${S.href(k.id)}" data-wl="${k.id}">${esc(k.d.name)}</a>`).join('')}</div>` : '<p class="hint">Nothing inside yet.</p>'}</section>
+      <section><h3>${b ? 'Inside' : 'The biggest bubbles'}${edit ? ' <button type="button" class="linklike" data-do="inside">Add a bubble</button>' + (S.dm ? ' <button type="button" class="linklike" data-do="paste">Paste a block</button>' : '') : ''}</h3>${kids.length ? `<div class="chips">${kids.slice().sort((x, y) => sorter(x.d.name, y.d.name)).map(k => `<a class="chip-b${S.can(k) && k.see === 'none' ? ' secret' : ''}" style="--c:${colorOf(k.d)}" href="${S.href(k.id)}" data-wl="${k.id}">${esc(k.d.name)}</a>`).join('')}</div>` : '<p class="hint">Nothing inside yet.</p>'}</section>
       ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#9b3b2a'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
       ${said.length ? `<section><h3>Mentioned in</h3><ul class="said">${said.map(({ it, said: t }) => `<li><a href="${S.hrefOf(it)}">${esc(S.nameOf(it))}</a> <span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}`;
     for (const r of side.querySelectorAll('[data-rich]')) { const t = b.d[r.dataset.rich]; if (t) S.rich(r, t, id); } if (b && can) fightsReady(S, side, id);
@@ -238,7 +239,7 @@ export function boardView(S, host, id) {
     switch (d.do) {
       case 'note': add('note'); break; case 'add': menu(r.left, r.bottom + 4, kinds()); break; case 'tie': if (col) { col = S.col = false; layout(); } setTie(tie === null ? '' : null); break;
       case 'tidy': menu(r.left, r.bottom + 4, SORTS.map(([n, f]) => [n, () => sortPins(f)])); break; case 'col': col = S.col = !col; layout(); break;
-      case 'in': zoom(1.3); break; case 'out': zoom(1 / 1.3); break; case 'fit': fit(); break; case 'details': S.details(id); break; case 'inside': S.newBubble(id); break;
+      case 'in': zoom(1.3); break; case 'out': zoom(1 / 1.3); break; case 'fit': fit(); break; case 'details': S.details(id); break; case 'inside': S.newBubble(id); break; case 'paste': pasteBlock(S, id); break; case 'copy': copyBlock(S, id); break;
       case 'see': { const v = await S.askSee(get(), get().d.name, { pinned: pins().some(p => mine(p.id)) }); if (v) S.share(id, v.see, v.all); break; }
       case 'tieb': { const to = await S.pickBubble(`Tie ${get().d.name} to`, { skip: id }); if (to) S.tieDialog({ a: id, b: to, up: '' }); break; }
     }

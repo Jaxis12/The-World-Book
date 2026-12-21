@@ -6,6 +6,7 @@ import { store } from './players.js';
 import { cloud } from './cloud.js';
 import { newId } from './items.js';
 import { templates, dmPack, fromTemplate } from './dm.js';
+import { news } from './people.js';
 
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`, nameOf = c => c.name || 'The first campaign';
 
@@ -38,12 +39,13 @@ export function campsView(S, host, go) {
     return `<article class="card cp${here ? ' here' : ''}${c.over ? ' over' : ''}" data-c="${c.id}"><h2>${esc(nameOf(c))}${c.over ? ' <small>finished</small>' : ''}</h2>
       ${S.dm ? `<p>${names ? (names.length ? `<b>Players:</b> ${names.map(esc).join(', ')}` : 'No players yet') : 'Everyone with a code'}<br><span class="hint">${many(b.length, 'bubble')}${fights.length ? `, ${many(fights.length, 'fight')}, ${fights.filter(f => f.done).length} over` : ''}</span></p>` : ''}
       ${in_.length ? `<ul class="cp-chars">${in_.map(({ ch, owner: o }) => `<li><a href="#/players/c/${ch.id}">${esc(ch.name || 'No name yet')}</a> <span>${esc(line(ch))}${S.dm ? `, ${esc(S.whose(o))}` : ''}</span></li>`).join('')}</ul>` : `<p class="hint">${S.dm ? 'No characters yet.' : 'None of your characters play here yet.'}</p>`}
-      <p class="cp-do"><button type="button" class="btn${here ? '' : ' primary'}" data-do="open">${icon('map')} Open the map</button> <button type="button" class="btn" data-do="notes">${icon('edit')} ${S.dm ? 'My notes' : 'Notes'}</button>${could(c).length ? ` <button type="button" class="btn" data-do="chars">Choose characters</button>` : ''}${S.dm ? ` <button type="button" class="btn" data-do="edit">Name and players</button> ${c.id ? `<button type="button" class="linklike" data-do="over">${c.over ? 'Not finished after all' : 'Mark as finished'}</button>` : ''} <button type="button" class="linklike" data-do="cut">Delete</button>` : ''}</p></article>`;
+      <p class="cp-do"><button type="button" class="btn${here ? '' : ' primary'}" data-do="open">${icon('map')} Open the map</button> <button type="button" class="btn" data-do="notes">${icon('edit')} ${S.dm ? 'My notes' : 'Notes'}</button>${could(c).length ? ` <button type="button" class="btn" data-do="chars">Choose characters</button>` : ''}${S.dm ? ` <button type="button" class="btn" data-do="edit">Name and players</button> ${c.id ? `<button type="button" class="linklike" data-do="over">${c.over ? 'Not finished after all' : 'Mark as finished'}</button>` : ''} <button type="button" class="linklike" data-do="cut">Delete</button>` : ''}</p>${S.dm ? `<p class="cp-links"><a href="#/npcs/in/${c.id || 'first'}">${icon('people')} Its characters</a></p>${c.from ? `<p class="np-new" data-new="${c.id}" hidden></p>` : ''}` : ''}</article>`;
   }
-  function draw() {
+  let draw = () => {
     host.innerHTML = `<div class="cps"><p class="hint">${S.dm ? 'Each campaign has its own bubble map, boards, journal and players. Players only see the ones they’re in.' : 'You play in more than one campaign. Pick the one you want to look at.'}</p><div class="cp-list">${S.camps.filter(c => c.id || S.camps.length === 1 || S.dm || c.name || bubbles('').length).map(card).join('')}</div>
       ${S.dm ? `<p><button type="button" class="btn primary" data-do="new">${icon('plus')} New campaign</button></p><h2>Ready-made campaigns</h2>${all ? (all.length ? `<div class="cp-list">${all.map(t => `<article class="card cp ready"><h3>${esc(t.name)}</h3><p class="hint">Levels ${t.levels.join(' to ')} · ${many(t.bubbles, 'bubble')} · ${many(t.fights, 'fight')} · ${many(t.maps, 'map')}</p><p>${esc(t.blurb)}</p><p><button type="button" class="btn" data-ready="${esc(t.slug)}">Look and set up</button></p></article>`).join('')}</div>` : '<p class="hint">There are none yet.</p>') : `<p class="hint">${failed ? 'Couldn’t get the list. Check your connection.' : 'Getting the list…'}</p>`}` : ''}</div>`;
   }
+  const plainDraw = draw; draw = () => { plainDraw(); if (S.dm) for (const el of host.querySelectorAll('[data-new]')) { const c = S.camps.find(x => x.id === el.dataset.new); if (c) news(S, c, el, draw); } };
   draw(); if (S.dm) templates().then(l => { all = l; }, () => { failed = true; }).then(() => host.isConnected && draw());
   host.onclick = async e => {
     const b = e.target.closest('button'); if (!b || !host.querySelector('.cps')) return; const d = b.dataset, c = S.camps.find(x => x.id === b.closest('[data-c]')?.dataset.c);

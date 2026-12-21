@@ -1,0 +1,126 @@
+# The Orchard That Walked (quest)
+Tags: level 3, one evening
+Colour: green
+
+Players: Somebody's apple orchard has moved. Every morning it stands closer to the village of Nethercombe, and the people there have started stacking firewood.
+
+Read aloud:
+You smell apples before you see the village. Then the road bends, and there's an orchard growing straight across it. The trees stand in neat rows on top of the cobbles, a milestone poking up between two trunks. Beyond them people with axes and oil jars are arguing. Nobody looks at you. They're all looking at the trees, and one of them says, very quietly, "That one's closer."
+
+DM:
+**At a glance:** stop a panic and find out what scares the trees. A small mystery with a slow threat. Level 3, 3 to 5 players, 3 to 4 hours. Warm and strange, with one nasty hole in the ground.
+**Hooks**
+- Personal: a character's aunt owns the orchard, and writes that her trees have left her.
+- Paid: the village offers 120 gp to whoever "makes it stop". They don't care how.
+- Stumbled upon: the orchard is standing across the road.
+**Giver and reward:** [[Hesper Vane]] speaks for the village: 120 gp and free cider for life. She doesn't say that the vote to burn the orchard was won by one voice, hers.
+**Strong start:** as the party arrives, young Wick climbs a tree for a dare. The tree picks up its roots and starts walking, with Wick in it. (DC 12 Athletics or Animal Handling, or just talk to it: it stops when somebody is kind.) Nobody gets hurt. The village sees only that it "took the boy".
+**Truth:** the trees aren't attacking. They're running away. For three hundred years a standing stone called Old Tom kept an ankheg nest asleep under [[Tom's Hill]]. A month ago the miller, [[Dorrit Haim]], cracked his millstone, couldn't afford a new one, and took Old Tom. The nest woke up. The trees felt it first.
+**Stakes: if nobody acts**
+- First night: the orchard reaches the first garden wall. Apples fall all night, like knocking.
+- Second morning: a cow is gone. There's a round hole in the meadow, wet at the edges.
+- Second evening: the village burns the orchard. Now nothing stands between the hill and the houses.
+- Third night: the ground opens under the mill. Six people die unless somebody is there.
+**Clues**
+*The trees are fleeing, not attacking.* (1) The rows are in order, smallest trees in front, like a family. (2) All the roots on the hill side are chewed. (3) An apple eaten here makes you dream of digging.
+*Something lives under the hill.* (1) The hole in the meadow. (2) A dog that won't go past the last fence. (3) DC 12 Nature or Survival: the soil on the hill has been turned over from below.
+*The miller took the stone.* (1) A square, pale patch of grass on top of the hill. (2) Cart tracks from there to the mill (DC 11 Survival). (3) The new millstone has old carvings on its rim, and the bread tastes of rain.
+**Obstacles**
+- *The crowd with the oil.* Win them over (DC 13 Persuasion, easier with any clue in hand), delay them (hide the oil, buy a round), or give them something else to do.
+- *Getting the stone back.* Ask Dorrit nicely and pay for a new one (40 gp), shame him in public, or take it at night. It weighs 900 pounds: a cart, two oxen, or a clever spell.
+- *The nest.* Put the stone back at sunset and it falls asleep. Or fight. Or lead it to the empty quarry with a cow and a lot of noise (three DC 13 checks, one failure allowed).
+**Endings**
+- *The stone is back:* the orchard walks home over one night. In the spring it blossoms in the shape of the party's names.
+- *The nest is dead:* the same, but Old Tom isn't needed any more, and the hill feels empty. What else was he holding down?
+- *The orchard burns:* the village cheers, then the ground shakes. Go straight to the fight at the mill, with villagers to save.
+- *The party moves the village instead:* Nethercombe now lives in the orchard. The apples pay well, and the mill stands alone.
+**Short on time:** drop the quarry and the dream. Keep the walking tree, the pale patch on the hill, and the mill.
+**Origin:** our own. A walking wood, a missing boundary stone and a frightened village are all old folk-tale ideas.
+
+Fight: The first one up
+- 2 x Giant Centipede
+- 1 x Swarm of Insects
+Note: A mild first fight, in the meadow, when somebody looks into the hole. They run from the ankhegs too, and scatter when half of them are gone. Without a fight: step back and let them pass.
+
+Checklist: Before you play this
+- Decide whose aunt owns the orchard
+- Draw Nethercombe as five names on a sheet: green, mill, orchard, meadow, hill
+- Set a real clock: two evenings in the story
+
+Map: Nethercombe and the hill | 36 x 24 | 50 feet | wild
+- 1 Village green | 3,14 7x6
+- 2 The mill | 3,4 5x5
+- 3 The orchard, first day | 13,13 7x6
+- 4 Meadow with the hole | 22,12 6x6
+- 5 Tom's Hill | 29,3 6x7 round
+- 6 Old quarry | 27,19 7x4 cave
+- 1 > 2 road
+- 1 > 3 road
+- 3 > 4 trail
+- 4 > 5 trail
+- 4 > 6 trail
+- 2 > 3 trail
+- trees 13,13 7x6
+- pit 24,14 1x1
+- water 0,0 2x24
+Note: Move the orchard two squares to the left every night. The cart tracks run from the hill (5) along the back of the orchard to the mill (2).
+
+Ties:
+- paid for by > Hesper Vane
+- was caused by > Dorrit Haim
+- is really about > Tom's Hill
+
+## Hesper Vane (person)
+Tags: village elder
+
+Players: The village elder, a broad woman with a soot-black apron and a voice for shouting across fields.
+
+DM:
+**Who:** the smith, and elder because nobody else wanted to be.
+**Wants:** everyone alive by Sunday. She'd rather be wrong and safe than right and sorry.
+**Fears:** deciding too late. Nine years ago she waited with a flood, and lost her brother.
+**Knows:** who voted how; that the miller came to her for money a month ago and she said no (she only thinks of it when asked about anything *unusual*, DC 10).
+**How to play:** hammers the table with a finger, once for each point. Hears people out, all the way. "One. Two. And three: my roof is made of *straw*."
+**Stats:** Tough. She won't fight people who have no weapon out.
+**If helped:** she's an ally with a forge, and stands up for the party in the next town. **If crossed:** she burns the orchard an evening early.
+
+## Dorrit Haim (person)
+Tags: miller
+
+Players: The miller. Friendly, floury, and very keen to sell you a loaf before you go.
+
+DM:
+**Who:** the man who took the stone. He knows it, and has worked out since the cow that it's his fault.
+**Wants:** to fix it without anyone ever knowing. **Fears:** his daughter hearing it from somebody else.
+**Secret:** every night he goes up the hill to say sorry to the empty spot. Anyone on the hill after dark meets him there.
+**Knows:** exactly where Old Tom stood and which side faced east, which matters: the wrong way round, the stone only half works.
+**How to play:** talks too fast, wipes his hands though they're clean, and gives you bread when he's nervous. By the end you have nine loaves. "Another? For the road? It's a *long* road."
+**Stats:** Commoner.
+**If treated kindly:** he tells everything, lends the oxen, and stands in front of the village himself. **If shamed:** he helps, but his daughter leaves, and turns up later in the campaign.
+
+## Tom's Hill (place)
+Colour: red
+
+Players: A round green hill east of the village. Children used to roll down it. They haven't been up there for a month.
+
+Read aloud:
+The grass on the hill grows in a circle, bent outwards, as if something had breathed on it. At the very top is a square patch as pale as the skin under a ring. It's quiet up here. Then you notice what's missing: no birds, no crickets. Under your boots, slowly, something turns over.
+
+DM:
+**Idea:** the lid is off, and it's waking up.
+**Now:** two grown ankhegs sleep by day, and dig towards the smell of cattle at night.
+**Features:** the pale square where Old Tom stood; a crack you can put an arm into; the bent grass, which stands up straight again once the stone is back.
+**Ways in:** the crack is wide enough for a small person (DC 12 Dexterity, or be stuck for a minute). The hole in the meadow leads here through 200 feet of tunnel.
+**Rooms**
+- *The tunnel:* knee-deep in chewed roots. Loud steps wake the nest (DC 12 group Stealth).
+- *The nest:* 14 eggs like grey melons. They're worth 20 gp each to an alchemist, and they hatch in a week if the stone isn't back.
+- *The old grave:* a farmer lies here with a copper sickle in his hands, and a carving that shows how to place the stone: face to the sunrise.
+**If the stone is put back:** at sunset, facing east, everything under the hill falls asleep within a minute. Facing any other way it lasts one night.
+
+Fight: The nest wakes up
+- 2 x Ankheg
+Note: For four characters of level 3 this is a hard fight. They want food, and go for whoever is bleeding or was the last to move. One flees at 15 Hit Points; the other fights for the eggs. Easier: one of them is still half asleep and joins in round 3. Harder: the tunnel falls in at the end of round 4 (DC 13 Dexterity, 7 bludgeoning damage). Without a fight: the stone, the quarry, or leaving the eggs alone and backing out.
+
+Items:
+- Tom's Sickle (uncommon) | in the farmer's hands, in the old grave | A copper sickle, +1 to attack and damage. Plants cut with it don't wilt for a year. Taking it without a word of thanks gives bad dreams for a week.
+- Ankheg shell | from a dead ankheg | Enough for one suit of plate armour that a smith can make for half the price, in two months.

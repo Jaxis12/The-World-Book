@@ -1,0 +1,345 @@
+# Overhaul (town)
+Tags: town, levels 1 to 6
+Colour: green
+
+Players: A steep, noisy town of about 2,400 people on a ridge between two rivers. Boats can't get past the ridge by water, so Overhaul pulls them over the top on rollers, with ropes, oxen and songs. It's known for rope, strong tea and stronger arms.
+
+Read aloud:
+You hear the singing first: two hundred voices, one slow beat. Then a river barge comes over the top of the hill. It slides down the main street on greased logs, taller than the houses, its crew waving from the deck. Children run beside it with buckets of fat. All along the street the shutters fold back, each one just before the barge would have taken it off.
+
+DM:
+**Idea:** a harbour town without water, where ships go down the high street.
+**Now:** half the town wants to dig a canal through the ridge. The other half lives off the ropes. The diggers broke into something on Tuesday, and nobody is saying what.
+**Ratings:** friendly 3, safe 2, comfortable 2.
+**Who rules:** the Hauler-in-Chief, [[Brannagh Coyle]], chosen every seven years by a tug of war. **Law:** thieves pull rope for a month. Anyone who cuts a rope under load is banished, whoever they are.
+**On arrival:** the barge on the hill starts to slip. A rope smokes, somebody shouts for hands. Helping takes a DC 12 Athletics check (failure: 3 damage from rope burn), and gets everybody free tea and a first name.
+**Problem:** the canal will end the hauling in a year, and the hole it has opened may end the town sooner. The people who can solve it won't sit at the same table.
+**Essentials:** sleep at [[The Slack Rope]], buy at [[Tarrow's Chandlery]], be healed at [[The House of the Last Knot]], find work and news at the notice board under [[The Great Winch]].
+**Highest price:** 2,000 gp, and that means a boat.
+**If ignored**
+- Week 1: two more diggers don't come home. Their friends stop singing.
+- Week 2: somebody cuts the great rope at night. A barge crushes three houses. Each side blames the other.
+- Week 4: the lamps go out one street at a time, from the dig uphill.
+**Show first:** the inn, the winch and the chandlery. Keep the rest for when somebody asks.
+
+Checklist: Before the first evening here
+- Make up one line of a hauling song and get the players to sing it
+- Decide which side the inn's regulars are on
+- Choose two rumours to drop tonight
+
+Note: Rumours
+- The diggers found a door, not a rock. (True. It leads to the Lamp Cellars.)
+- Brannagh cheated in the last tug of war. (Half true: someone cheated for her, and she doesn't know. Ask Sister Oake.)
+- The toll keeper hasn't slept since spring. (True. She lets a boat through that isn't on her list, and it weighs on her.)
+- The canal is paid for with dragon gold. (False, but the money does come from outside: a rival port.)
+- Tarrow has a box that ticks. (True. It's in the back room of the shop.)
+- At night you can hear hauling songs under the ground. (True, and nobody alive is singing.)
+- The oxen won't walk past the dig. (True, and they're right.)
+- If you tie a knot for somebody at the temple, they'll dream of you. (True on feast days.)
+
+Note: What's coming up
+- In 3 days: market day. Everything costs a tenth less.
+- In 9 days: the Night Haul, when a boat full of lanterns goes over the hill for the dead.
+- In 21 days: the vote about the canal.
+
+Map: Overhaul | 32 x 24 | 100 feet | town
+- 1 Upper landing | 1,9 5x5
+- 2 The Great Winch | 13,9 5x5 round
+- 3 The Slack Rope | 7,4 4x4
+- 4 Tarrow's Chandlery | 19,4 4x4
+- 5 House of the Last Knot | 13,2 4x4
+- 6 Tollhouse | 8,16 4x4
+- 7 The Cut | 19,16 6x5 cave
+- 8 Lower landing | 26,9 5x5
+- 9 Ropewalk | 13,17 4x5
+- 1 > 2 road
+- 2 > 8 road
+- 3 > 2 road
+- 4 > 2 road
+- 5 > 2 road
+- 6 > 2 road
+- 7 > 8 trail
+- 9 > 2 road
+- 7 > 9 trail
+- water 0,0 1x24
+- water 31,0 1x24
+Note: The high street runs from landing to landing over the top of the ridge. A barge takes it about once every two hours, day and night. The Ropewalk is where the Rope Guild meets. Its long shed also hides a back door to the Lamp Cellars.
+
+Ties:
+- fears what's under > The Cut
+
+## The Slack Rope (inn)
+Tags: inn
+Colour: green
+
+Players: The haulers' inn at the top of the hill. A bed is 5 sp, the tea is free, and the beds are hammocks. The whole front wall folds away when a barge goes by.
+
+Read aloud:
+Hammocks hang in three layers up to the roof, half of them snoring. The tea comes in bowls and is as black as tar. Somebody yells "Boat!" Without stopping their talk, all the guests lift their tables, take two steps back, and let the front of a ship slide past the bar.
+
+DM:
+**Idea:** the inn where everyone moves the furniture together.
+**Now:** two diggers sit alone in the corner. Their friend Pim went back into the hole for his hat last night.
+**Features:** the folding wall; the old tug-of-war rope over the bar, with a neat cut end that somebody painted over; the tea, which gives advantage on saves against falling asleep for 8 hours.
+**Things to do:** arm wrestling (DC 13 Athletics, best of three, 5 sp); learn the song; take the diggers' job: 50 gp to bring Pim home.
+**Secret:** the painted-over cut proves that the last contest was rigged. DC 14 Investigation, or ask why it's painted. It leads to [[Sister Oake]].
+
+Ties:
+- run by > Dunny Marrable
+- the regulars work at > The Great Winch
+
+### Dunny Marrable (person)
+Tags: innkeeper
+
+Players: The innkeeper, who is as wide as a door and moves like a dancer.
+
+DM:
+**Look:** a tea towel on each shoulder. **Voice:** says everything twice, the second time softer.
+**Wants:** both sides at one table again, because half of the hammocks are empty now. **Fears:** picking a side.
+**Secret:** paints over the cut in the rope again every spring, and has never told anybody why.
+**Knows:** who drinks with whom; that Pim's friends heard him singing *back* at something.
+**How to play:** never stands still, and fills your bowl before it's empty. "Sit down, sit down. *Sit down.*"
+**Hook:** offers a month of free hammocks if Brannagh and the engineer eat one meal together.
+**Stats:** Tough.
+
+## Tarrow's Chandlery (shop)
+Tags: shop
+
+Players: Everything a boat or an adventurer needs, hung from the ceiling in no order at all. Tarrow finds it without looking, as long as you don't say please.
+
+Read aloud:
+You have to duck under coils of rope, lanterns, a stuffed pike and what may be an anchor. "Don't touch the third shelf," says a voice from above. A thin old person slides down a ladder and holds up exactly the thing you came for. In the back room, something ticks.
+
+DM:
+**Known for:** rope that doesn't break. **Buys:** ship's gear and curiosities, at half price.
+**House rule:** manners cost extra. Say please or thank you, and the price goes up by a tenth.
+**Guard:** the stuffed pike is a [[Mimic]] called Gustav. He's fond of Tarrow, and of thieves in another way.
+**Odd piece:** the ticking box. It ticks faster near [[The Cut]], and opens at the last door under it. Inside is a lamp wick that never burns down.
+**Errand:** 25 gp for whoever finds out who bought eleven kegs of lamp oil under a false name. (It was [[Ilse Varnholt]], for the dig.)
+
+Shop: Tarrow's Chandlery
+- Rope | 1 gp
+- Lantern, Hooded | 5 gp | 6
+- Oil | 1 sp
+- Grappling Hook | 2 gp | 4
+- Chain | 5 gp | 3
+- Crowbar | 2 gp | 5
+- Tent | 2 gp | 2
+- Healer's Kit | 5 gp | 3
+- Potion of Healing | 50 gp | 4
+- Antitoxin | 50 gp | 2
+- Rowboat | 50 gp | 1
+Note: Buys at half price. Gustav the pike sees to thieves.
+
+Fight: Somebody touched the third shelf
+- 1 x Gustav the pike (use Mimic)
+Note: He holds on, and doesn't bite until somebody draws a weapon. Tarrow calls him off for an honest apology, which costs a tenth extra. No creature needs to die here.
+
+### Tarrow (person)
+Tags: shopkeeper
+
+Players: The keeper of the chandlery. Thin, ancient, quick on a ladder, and rude to everybody in the same way.
+
+DM:
+**Look:** three pairs of glasses, all on their head. **Voice:** dry, never a question mark.
+**Wants:** to know what the box is for before they die. **Fears:** being thanked. It's how their husband said goodbye.
+**Secret:** their family were the lamplighters' apprentices, long ago. The box is all that's left of that.
+**Knows:** that the cellars were bricked up on purpose, and that the bricks were laid from the *inside*. They tell it to whoever listens to the box with them for a while.
+**How to play:** hands you things while talking about something else. "You want the long one. No you don't. This one."
+**Hook:** will identify one magic item a day, for a rude word they haven't heard yet.
+**Stats:** Commoner.
+
+## The House of the Last Knot (temple)
+Tags: temple, healing
+
+Players: A round temple with a thousand ropes hanging from its dome. Each knot is a promise. Healing costs a promise too, and they do check.
+
+Read aloud:
+Ropes hang from the dead centre of the dome, so thick with knots that they turn slowly by their own weight. A woman with rolled-up sleeves is undoing one with her teeth. "Somebody kept their word," she says, and grins around it. "Hold this end, would you?"
+
+DM:
+**Idea:** you pay with a promise, and the knot knows.
+**Now:** the black knot has started to come loose by itself.
+**Features**
+- Whoever breaks a promise tied here has disadvantage on checks to climb, swim and tie things until it's kept.
+- The oldest knot is black, and nobody dares touch it. It's the promise never to open the Lamp Cellars.
+- A bowl of loose string for children, who tie the silliest promises and keep them best.
+**Things to do:** Cure Wounds for a small promise, Lesser Restoration for a big one, each once a day; tie a knot for the dead.
+**Secret:** the best knot-tier in town knows more about a cut rope than she says. See [[Sister Oake]].
+
+### Sister Oake (person)
+Tags: priest
+
+Players: The knot-keeper of the temple. She laughs easily, has a sailor's arms, and remembers what you promised her.
+
+DM:
+**Who:** the town's conscience, with one bad knot of her own.
+**Wants:** the canal vote to be fair, to make up for last time. **Fears:** the black knot.
+**Secret:** she cut the rope in the last tug of war, so that [[Brannagh Coyle]] would win. She was right about Brannagh, and it's still wrong.
+**Knows:** what the black knot is for; and the hauling song's lost last verse, which quiets the dead under the hill. (DC 13 Persuasion, or trust her with a secret first.)
+**How to play:** always doing something with a piece of string. Lets silence do the work. "And did you?"
+**Hook:** asks the party to count the votes, because everyone knows they don't live here.
+**Stats:** Priest.
+**If crossed:** she confesses on market day, and Brannagh steps down two weeks before the vote.
+
+## The Great Winch (place)
+Tags: work, landmark
+
+Players: A wooden wheel as high as a church, turned by sixteen oxen. The notice board under it is where Overhaul finds work, and where it argues.
+
+Read aloud:
+The wheel groans round, and the ground trembles with it. Under its rim people shout prices over the noise. A board is thick with notices, one nailed over another: hands wanted, ox lost, canal NOW, canal NEVER. A tall woman stands on the hub, turning slowly with it, giving an order each time she comes past.
+
+DM:
+**Idea:** the heart of the town, and the first thing an enemy would break.
+**Now:** [[The Rope Guild]] and [[The Level Company]] nail their notices over each other's.
+**Things to do:** haul for a day (2 sp and dinner), carry a letter to the lower landing (5 sp), look for Pim (50 gp), guard the rope at night (5 gp each).
+**Secret:** that guard is needed. In week 2 somebody comes with a saw, paid by the people behind [[Ilse Varnholt]], without her knowing.
+
+Fight: The saw in the night
+- 1 x Spy
+- 4 x Bandit
+Note: For four characters of level 2. They want to cut the rope and run. Every round without a hand on the brake, the load slips 10 feet; after four rounds it goes (three houses, 4d10 bludgeoning damage to anybody in the street). Easier: two Bandits fewer. Harder: it's raining, and the street is slick (DC 10 Dexterity or fall). They surrender when the Spy is down. Without a fight: 30 gp turns the Bandits.
+
+### Brannagh Coyle (person)
+Also called: the Hauler-in-Chief
+Tags: leader
+
+Players: The Hauler-in-Chief. Tall, hoarse, loved by most, and she knows the name of every ox.
+
+DM:
+**Who:** a good leader who won a crooked contest without knowing it.
+**Wants:** work for everyone, canal or not. She has a plan: the haulers become the lock crews. She's too proud to say that she sees the canal coming, so nobody has heard it.
+**Fears:** being the last Hauler-in-Chief.
+**Knows:** how many people the dig has lost. It's four, and not two. (DC 12 Insight sees that she's holding something back. She tells anybody who has pulled a rope with her.)
+**How to play:** talks in short breaths, as if she's pulling. Counts people without thinking. "Right. Who's missing."
+**Stats:** Warrior Veteran.
+**If she falls:** her nephew takes over. He's 19 and wants to burn the dig.
+
+## The Tollhouse (place)
+Tags: law
+
+Players: A narrow tower where every boat pays by weight. The keeper writes everything in a book, and doesn't look up.
+
+Read aloud:
+The stairs are worn into bowls. At the top a pen scratches, stops, and scratches on. Through the floor comes a groan of iron: somewhere below, a scale big enough for a ship is settling. "Name, cargo, weight," says the woman at the desk. "In that order. Please."
+
+DM:
+**Idea:** every secret in town has been weighed here once.
+**Now:** a boat without a name comes through each new moon, and it's heavier going out than coming in.
+**Features:** the toll book (DC 13 Investigation: eleven kegs of lamp oil, and a nameless boat every month); a scale that a barge fits on; a cell with a very comfortable chair.
+**Secret:** the boat takes black lamp glass from [[The Cut]] to the rival port. [[Quill Ashby]] is paid not to see it.
+
+### Quill Ashby (person)
+Tags: toll keeper
+
+Players: The toll keeper. Ink to the elbows, grey with tiredness, and correct to the last copper.
+
+DM:
+**Look:** two pens behind one ear. **Voice:** speaks in lists.
+**Wants:** to give the money back, but it went to her son's healer. **Fears:** her own handwriting, because it's all in there.
+**Secret:** she wrote the truth in the book in tiny letters, hoping that somebody would read it.
+**Knows:** when the next boat comes: in five nights.
+**How to play:** numbers her sentences. "One, I saw nothing. Two, it had a green lamp."
+**Hook:** hands the party the book "to hold for a moment", and leaves the room for an hour.
+**Stats:** Commoner.
+
+## The Cut (dungeon)
+Tags: level 3 to 4, dungeon
+Colour: red
+
+Players: The canal dig: a trench forty feet deep on the river side of the hill. Work has stopped. The Level Company says it's because of the rain. It hasn't rained.
+
+Read aloud:
+The trench ends in a wall of clean red bricks, much older than the grass above it. There's a hole in it, just big enough for a person. Shovels lie where they were dropped. From the hole comes air that smells of cold lamp oil and, very faintly, on a slow beat, singing.
+
+DM:
+**Idea:** the first haulers are still at work down there, pulling a boat that never arrives.
+**Truth:** three hundred years ago the town lit its streets with lamps that burned happy memories. When people had none left to sell, the lamplighters took them. The haulers found out and walled up the cellars with the lamplighters inside. One crew stayed behind to hold the door. They still do.
+**Now:** the hole is letting the dark out, a street at a time. Pim is alive, and so are the other three. They've joined the song, and forgotten their names.
+**Ways in:** the hole, or a trapdoor in the Ropewalk (DC 14 Investigation). **Light:** none, and every flame reaches half as far.
+**Rooms**
+- *1 Brick hall:* the hauling crew, see-through, pulling on a rope that leads into the wall. Pull along for a minute and they let you pass. Whoever cuts the rope sets the lamplighters free.
+- *2 Lamp store:* 200 lamps of black glass, each with somebody's happiest afternoon in it. Breaking one gives you 10 Temporary Hit Points and tears in your eyes.
+- *3 Filling room:* the lamplighters, now hungry shadows. Bright light keeps them away for a round.
+- *4 The door:* the end of the rope. The box from [[Tarrow's Chandlery]] opens here, and its wick lights the First Lamp.
+**Clues to a way without a fight:** the song's last verse (from [[Sister Oake]]), the box (from [[Tarrow]]), and what the crew sings: "one more light, and then we're home".
+**Endings**
+- *The First Lamp burns:* Pim and the others wake up, the streets have light again, and the crew walks out during the Night Haul.
+- *The wall is closed again:* it holds for a year. The canal has to go round, which nearly ruins the Company.
+- *The rope is cut:* the lamplighters are free. Overhaul loses a street each night until somebody stops them.
+
+Fight: The lamplighters
+- 3 x Shadow
+- 1 x Master Lamplighter (use Specter, HP 30)
+Note: For four characters of level 3. They want light, so they go for whoever carries it. A character at 0 Hit Points forgets one happy day, and gets it back when the First Lamp burns. They hold back for a round each time somebody sings the last verse. Easier: two Shadows. Harder: all flames go out in round 2. Without a fight: give each of them a memory, told out loud.
+
+Items:
+- The First Lamp (rare) | behind the door in room 4 | Sheds bright light for 60 feet that shadows can't enter. Once a day it shows, for a minute, how a place looked a hundred years ago.
+- 6 lamps of black glass | in room 2 | 15 gp each, if you can live with it. Each holds somebody's happiest afternoon.
+
+Map: The Lamp Cellars | 26 x 16 | 5 feet | dungeon
+- 1 Brick hall | 1,5 7x6
+- 2 Lamp store | 11,1 6x5
+- 3 Filling room | 11,9 6x6
+- 4 The door | 20,5 5x6 round
+- 1 > 2 open
+- 1 > 3 open
+- 2 > 4 locked
+- 3 > 4 open
+- table 13,11 2x1
+- pillar 3,7 1x1
+- pillar 5,7 1x1
+- fire 22,7 1x1
+Note: Dark. The rope runs through the middle of 1 and disappears into the wall towards 4. The fire in 4 is the First Lamp, unlit. The trapdoor from the Ropewalk comes down in 2.
+
+Ties:
+- was dug by > The Level Company
+- can be opened with the box from > Tarrow's Chandlery
+
+### Ilse Varnholt (person)
+Also called: the engineer
+Tags: engineer
+
+Players: The engineer of the Level Company. Young, brilliant, muddy to the knees, and always just about to explain something.
+
+DM:
+**Who:** somebody who honestly wants to make lives easier, with money from people who don't.
+**Wants:** the canal, and her name on it. **Fears:** the four names in her notebook, the people who didn't come out.
+**Secret:** her backers are a rival port. They want the black glass, and an end to the hauling. She found out last week, and doesn't know whom to tell.
+**Knows:** the plan of the cellars as far as room 2; where the nameless boat moors.
+**How to play:** draws on everything: tables, walls, your sleeve. "It's *simple*. Give me your arm."
+**Trades:** maps, oil and the truth about her backers, for four people brought home.
+**Stats:** Noble. She doesn't fight.
+**If treated as an enemy:** she signs what her backers put in front of her, and the digging starts again, with guards.
+
+## Sides in Overhaul (group)
+Colour: purple
+
+Players: Ropes or canal? In Overhaul you'll be asked before you've put your bag down.
+
+DM:
+**How it works:** keep a number for each side's trust in the party, starting at 0. A favour is +1, a public insult -1. At +2 they share secrets, at -2 they close doors. At the vote, the side that trusts the party most will listen to it.
+**A third way:** [[Brannagh Coyle]]'s plan. The haulers run the locks, and the canal goes round the cellars. It needs +1 with both sides, and somebody to replace the rival port's money.
+
+### The Rope Guild (faction)
+Tags: faction
+
+Players: The haulers, rope makers and ox drivers. Blue scarves, loud songs, and lunch for everyone who helps.
+
+DM:
+**Wants:** the canal stopped, or a place in it. **Means:** 600 strong backs, and everyone's sympathy.
+**Next move:** a strike on market day. **Face:** [[Brannagh Coyle]], though her nephew shouts louder. **Base:** the Ropewalk.
+**Wins its trust:** pulling a rope. **Loses it:** calling a rope old-fashioned.
+**What they hide:** the trapdoor in the Ropewalk. Three old members know about it, and are ashamed.
+
+### The Level Company (faction)
+Tags: faction
+
+Players: Diggers, surveyors and hopeful shopkeepers. Yellow boots, big drawings, and wages on time.
+
+DM:
+**Wants:** the canal dug before winter. **Means:** money, plans, and 80 diggers who are getting scared.
+**Next move:** open the wall further, with lamps and hired guards. **Face:** [[Ilse Varnholt]]. **Base:** the huts by [[The Cut]].
+**Wins its trust:** bringing diggers home. **Loses it:** talk of curses.
+**What they hide:** who pays. The contract is in Ilse's hut (DC 13 Investigation).
