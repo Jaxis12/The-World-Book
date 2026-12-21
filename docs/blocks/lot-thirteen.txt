@@ -1,0 +1,137 @@
+# Lot Thirteen (quest)
+Tags: one-shot, heist, auction, one evening, levels 3 to 5
+Colour: purple
+
+Players: A letter the size of a fingernail. You need a magnifying glass to read it. *Please hurry. They're selling us on Friday.*
+
+Read aloud:
+The paper's so small that it sticks to your fingertip. The writing on it's been done with a single hair. *We are the village of Little Hallow,* it says. *There are fifty-one of us, and a dog. We're in a glass ball. It snows whenever somebody picks us up. On Friday we'll be lot thirteen at the Moth Auction. We can't pay you much. We've put in what we have.* Something rolls out of the envelope. It's a silver coin. It's smaller than a grain of rice.
+
+DM:
+**Idea:** a heist with a plan, a countdown and a decision, in three to four hours. It works as a one-shot with new characters, or as an evening in any campaign.
+**Fits:** any lake, or any city with rich people. **Again:** the Moth Auction moves on, once a year, and it's got a long memory. In another campaign Little Hallow's a normal village, and it's got a feast day on which everybody shakes a snow globe, very gently.
+**At a glance:** goal: get the globe out before the hammer falls. Structure: look around, plan, do it, get away.
+**Truth:** the wizard [[Caspian Moth]] put the village in the glass forty years ago, to save it from a flood. He meant to let it out the next morning. Then he found out what people would pay just to *look*. He's sold nothing yet. He's got debts now.
+**How to let them out:** break it by running water, on ground that's big enough. Anywhere else, and fifty-one people and a church are standing in your corridor.
+**The evening, in four parts**
+1. **Looking around (45 minutes).** They're on board as guests, staff or musicians. Each character gets one scene, and finds out one thing.
+2. **The plan (20 minutes).** Set a timer. After that there's one *"We thought of that!"* each: they may say, once, what they prepared earlier. It costs a DC 12 check that fits.
+3. **The heist (90 minutes).** The clock below.
+4. **Away (30 minutes).** A lake, mist, a barge that's on fire or isn't.
+**The clock (each scene or failed check moves it on by one)**
+1 Welcome. 2 Lots one to four. 3 The guards change over: the vault's got only one for a while. 4 Lots five to nine. 5 The interval: everybody's on deck. 6 Lots ten to twelve. 7 Lot thirteen's carried up. 8 The hammer falls.
+**Alarm:** 0 to 3, one for each noise. At 1 they're watched. At 2 the boats get pulled in. At 3 it's [[The vault]]'s second fight, wherever they are.
+**Three ways in that work:** through the laundry hatch; as the buyers of lot twelve, who may go below; or talk to Moth. (He'd like to be robbed. He'd just need to be hit first, for the insurance.)
+**If ignored:** a collector buys it, and puts it on a sunny window sill.
+
+Map: The Moth Barge | 38 x 26 | 5 feet | building
+- 1 The auction hall | 11,2 15x8
+- 2 The bow deck | 2,2 7x8
+- 3 The stern deck | 28,2 8x8
+- 4 The laundry | 2,15 7x6
+- 5 The kitchen | 11,15 7x6
+- 6 The passage | 20,16 6x4
+- 7 The vault | 28,14 8x8
+- 1 > 2 door
+- 1 > 3 door
+- 2 > 4 stairs
+- 4 > 5 door
+- 5 > 6 door
+- 6 > 7 locked
+- 4 > 6 secret
+- 3 > 6 stairs
+- table 21,4 2x3
+- pillar 14,4 1x1
+- pillar 14,7 1x1
+- chest 33,17 1x1
+- boat 0,12 3x1
+- water 0,24 38x2
+Note: Above: 1 to 3. Below deck: 4 to 7. The vault's lock is DC 15, and there's a peephole. The rowing boat's tied up under the laundry hatch.
+
+Checklist: Before you play this
+- Put a glass or a snow globe on the table. Shake it whenever they run
+- Write the clock, 1 to 8, where everybody can see it
+- Ask each player: who are you *pretending* to be tonight?
+- Have a five-minute epilogue ready: what does each of them say to the fifty-one?
+
+Ties:
+- holds the auction > Caspian Moth
+- wants to buy it > Dame Honoria Vex
+
+## The auction hall (room)
+Players: Lanterns made of moth wings, velvet chairs, a hundred guests in masks. The lots are carried through on cushions, and nobody claps, they only rustle.
+
+Read aloud:
+Everybody here's wearing the same mask: grey, with feathery feelers. It makes no difference who you are, as long as you can pay. "Lot *four*," says a voice like warm oil. "A widow's last laugh, in a jar. Who'll start me off at two hundred?" The bidding cards go up without a sound. In front, on the programme, somebody's drawn a small circle round number thirteen, in pencil. It's on every programme you can see.
+
+DM:
+**One thing for each, if they look around (DC 12)**
+- When the guards change over (point 3 on the clock). - That the laundry goes down through a hatch. - That Moth's drinking, and won't look at lot thirteen. - That [[Dame Honoria Vex]] has bribed the auctioneer. - That the vault guard's armour's got nobody in it.
+**The lots, if someone wants to bid:** a widow's laugh (200 gp); a map of a place that hasn't happened yet; a key without teeth; the shadow of a famous cat; a sealed letter, addressed to one of the characters. (Yours to use. They'll want it. It goes for 80 gp.)
+
+Fight: Somebody shouts "Thief!"
+- 1 x Knight
+- 4 x Guard
+Note: Level 4. Between velvet chairs, with a hundred masks in the way. Whoever puts on a mask and sits down is gone (DC 13 Stealth). Each round one lantern falls. Easier, level 3: 1 Bandit Captain with 3 Guards. Harder, level 5: 2 more Guards and a Spy among the guests.
+
+## The laundry (room)
+Players: Steam, a mountain of white tablecloths, and a hatch to the outside, with the lake splashing underneath.
+
+DM:
+**Who's here:** Pim, 14, who washes masks. Commoner. **Wants:** off this boat. **Knows:** the loose panel behind the mangle that leads into the passage. DC 10, or simply ask what the matter is.
+**The way out:** the hatch, the rowing boat. A bundle of tablecloths with something round in it doesn't surprise anybody.
+
+## The vault (room)
+Players: An iron door with a peephole. Through it you can see shelves, cushions, numbers. On thirteen something's shimmering, like a window in winter.
+
+Read aloud:
+It's as big as a pumpkin. In it there's a street, a church, eleven roofs with snow on them. A yellow light's on in every window. You bend down. On the marketplace fifty-one people are standing, shoulder to shoulder, no bigger than barley, and all of them have got their heads tipped back. One of them's holding up a dog, so that it can see you, too.
+
+DM:
+**Whoever picks it up** must go carefully: running, falling or a hit is a DC 12 Dexterity check. Failure: a chimney falls down in there. Three failures: somebody's hurt. They wave to say it's all right. It's not.
+**Trap:** the cushion's on a scale. DC 14 Investigation to see it. Something just as heavy has to go in its place (DC 13), otherwise alarm +1.
+
+Fight: The armour at the door
+- 2 x Animated Armor
+- 1 x Shadow
+Note: Level 3. The shadow belongs to the famous cat, and only wants to play. It lets go of anybody who scratches the wall. The armour doesn't leave the passage. Easier: no shadow. Harder, level 4 or 5: 3 suits of armour.
+
+Fight: Alarm at three
+- 1 x Mage (HP 45)
+- 3 x Guard
+Note: Level 4. That's the house wizard, not Moth. She doesn't throw anything that burns as long as somebody's holding the globe up in front of them. Easier, level 3: a Spy instead of her. Harder, level 5: with 2 Animated Armors.
+
+## Caspian Moth (person)
+Players: The host: silver hair, a grey silk coat, a smile that's put on every evening like a cufflink. He never turns his back on lot thirteen, and he never looks at it.
+
+DM:
+**Wants:** for it to be over. **Fears:** that they can see him in there. (They can. They've got a word for him: *the Weather*.) **How to play:** jokes too fast, stops in the middle. "It was *one night*. I'd only have... it was raining so hard."
+**If somebody talks to him about it:** DC 13, or just read the letter aloud to him. He gives them the key, holds out his chin, and closes his eyes.
+**Debt:** 6,000 gp, to Dame Vex. That's why. **Stats:** Mage. He doesn't fight for this.
+
+## Dame Honoria Vex (person)
+Players: A collector in black feathers, with a small gold hammer on a chain. She's got a house full of things that used to be alive.
+
+DM:
+**Wants:** it on her window sill. She'd like to see what they do in summer. **Fears:** being bored. **How to play:** delighted by everything, like a child with a beetle. "Do you suppose they've got *names?* How sweet."
+**If they've got the globe:** she doesn't shout for the guards. She follows them, in her own boat, by herself with her people. **Stats:** Noble.
+
+Fight: On the lake, in the mist
+- 1 x Bandit Captain
+- 3 x Scout
+Note: Level 3 or 4. Two boats, 40 feet apart, 60 feet to the shore. The scouts shoot at the boat, not at the globe. Whoever rows makes a DC 12 Athletics check: two successes and you're there. Harder, level 5: 2 Captains.
+
+## Little Hallow (place)
+Players: Eleven roofs, a church, a pump. It's been winter here for forty years. Everybody's waiting on the marketplace with their bags packed.
+
+Read aloud:
+The glass breaks with a very small sound. For one heartbeat there's only water, and snow that's melting in the grass. Then the ground gives a shove. A church tower's there, where a moment ago there was sky. Doors bang open. An old woman walks out on to the meadow, stops, and lifts her face. "That's *sun*," she says. The dog's the first to run.
+
+DM:
+**Reeve:** Hester Lowe, who wrote the letter, with a hair from her own head. Stats: Commoner. **Wants:** to shake each of them by the hand, one after the other. It takes a while.
+**Reward:** a purse with fifty-one silver coins, normal size by now; a bed here for life; and Moth's receipt, if he was allowed to help: 300 gp, "for services to the weather".
+**What else they know:** for forty years they've looked out through the glass, on to the desks of powerful people. They've seen a lot. Ask them.
+
+Items:
+- Potion of Healing | in the reeve's basket | Three, with ribbons on.
+- 51 silver coins | in the purse | One from everybody. There's a small tooth mark in the last. That one's from the dog.
