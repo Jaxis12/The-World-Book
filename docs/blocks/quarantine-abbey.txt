@@ -1,0 +1,117 @@
+# The Abbey of Saint Orrin (dungeon)
+Tags: dungeon, undead, serious, levels 3 to 5
+Colour: green
+
+Players: Forty years ago the monks of Saint Orrin took in everybody who had the grey fever, and then walled up their own gate. Last night the bell rang.
+
+Read aloud:
+The gate's been bricked up from the inside. You can see that from the mortar: it's squeezed out towards you, and in one place there's the print of a hand. Somebody's scratched into the last brick, small and careful: *Do not be sorry for us. Go home.* Above you, in the tower, the bell rope's still swinging.
+
+DM:
+**Idea:** a quiet, serious dungeon. The dead here were good people, and they're still doing their duty.
+**Fits:** any hill, moor or island. **Again:** if the party buries them, it's a safe house for ever, and whoever sleeps there is cured of any illness. If they plunder it, the grey fever's back in the country.
+**Goal:** find out who rang; bring out the book with the cure; or stop those who want the fever itself.
+**Truth:** the monks found the cure on the last day, when there were only three of them left. They sealed themselves in all the same, because they couldn't be sure. The abbot's stayed awake for forty years to hand over the book. A week ago grave robbers broke in through the crypt, for a buyer who pays for *the fever*. The abbot rang.
+**The fever:** whoever touches the sick or their bedding makes a DC 11 Constitution save, or gets a Level of Exhaustion at dawn and one more every dawn. The cure in the book ends it at once.
+**Three clues that they weren't mad:** the beds are made; the names of the dead are on the wall, all 214, each in the same careful hand; the poison in the kitchen was measured out for three, and wasn't drunk.
+**If ignored:** in five days the buyer has his jar. In a month it's in the nearest town.
+
+Map: The Abbey of Saint Orrin | 36 x 26 | 5 feet | building
+- 1 The walled gate | 15,21 5x4
+- 2 The cloister | 12,11 11x8
+- 3 The infirmary | 25,10 9x9
+- 4 The kitchen | 3,12 7x6
+- 5 The church | 13,2 9x7
+- 6 The bell tower | 24,3 4x4
+- 7 The crypt | 3,3 8x6
+- 1 > 2 locked
+- 2 > 3 door
+- 2 > 4 door
+- 2 > 5 door
+- 5 > 6 stairs
+- 5 > 7 stairs
+- water 16,14 3x2
+- altar 16,3 3x1
+- bed 26,11 1x2
+- bed 28,11 1x2
+- bed 30,11 1x2
+- bed 26,16 1x2
+- bed 28,16 1x2
+- table 5,14 3x1
+- fire 4,16 1x1
+Note: Ways in: over the wall (20 feet, DC 13 Athletics), the crypt (the robbers' hole, on the north side), or take out the bricks (an hour, and it's loud).
+
+Checklist: Before you play this
+- Read the 214 names in your head once, and choose three to say aloud
+- Decide who the buyer is. It's a good place for your villain
+- No jokes from the dead here. They're tired and kind
+
+Ties:
+- rang the bell > Abbot Leofric
+
+## The cloister (room)
+Players: A square garden with a well, gone wild. Between the weeds stand small wooden crosses, in perfectly straight rows.
+
+DM:
+**What's here:** 211 graves, and three that have been dug and are empty. The well's clean.
+**The gardener:** a skeleton in a habit is weeding. It doesn't take any notice of you. If somebody weeds alongside it for a while, it points at the crypt, and shakes its head.
+
+## The infirmary (room)
+Players: Two rows of beds, white and smooth. At the end of the room somebody's sitting by a bed that has nobody in it.
+
+DM:
+**What's here:** Sister Hild, who's still on night duty. She's afraid for her patients, and thinks you're bringing in the cold.
+**To calm her:** wash your hands. There's a bowl by the door, and it's full. That's all it takes. She nods, and lets you by.
+
+Fight: You've brought it in on your boots
+- 1 x Sister Hild (use Ghost, HP 30)
+- 2 x Specter
+Note: Level 4 or 5. Only if somebody draws a weapon, or takes something from a bed. The specters are patients in fever, and they stop when she does. Washing one's hands during the fight, as an action, still works. For level 3 use only the specters.
+
+Items:
+- Potion of Healing | in the nurses' cupboard | Three, and each has a name on it. They'd have wanted you to have them.
+
+## The kitchen (room)
+Players: A big cold kitchen. The table's laid for three, with three cups, and each has a saucer on top.
+
+DM:
+**What's here:** in the cups there's poison, dried up. They'd poured it, and then they went back to work.
+**Clue:** the household book. On the last page it says: *Brother Anselm better. BETTER. God forgive us, we have no more bricks.*
+
+Fight: The robbers have made themselves at home
+- 4 x Bandit
+- 1 x Scout
+Note: Level 3. They're playing cards, with a guard at the door who's coughing. He's got it. They'll surrender for the cure, and all of them will need it. They tell what they know: their boss is in the crypt. Easier: 3 bandits.
+
+## The church (room)
+Players: A plain church with a wall full of names. There's one candle burning in front of it, and it can't have been there for long.
+
+DM:
+**What's here:** the 214 names. The last three are the monks' own, written before they died, by themselves. **Do here:** read some of them aloud, and for the next hour none of the dead in this house will harm that person.
+
+## The crypt (room)
+Players: Low vaults and stone coffins. Fresh earth lies on the floor, and there's a hole in the wall that you could push a barrow through.
+
+Read aloud:
+A lantern stands on a coffin. Next to it, on a clean cloth, are nine glass jars with cork lids, and six are already full of something grey. A woman with a scarf over her mouth holds the seventh up to the light. "Shut the lid," she says, without turning round. Then she sees you. Behind her, in the dark, three coffins do exactly the opposite.
+
+DM:
+**Who:** Renata Voss, a robber with a doctor's training. **Wants:** 3,000 gp for nine jars. **Knows:** the buyer's messenger, and where they meet, in five days.
+**The jars:** if one's broken, everyone within 10 feet makes the fever save. She knows that, and stands behind them.
+
+Fight: Nine jars
+- 1 x Renata Voss (use Cultist Fanatic)
+- 2 x Tough
+- 2 x Wight (HP 50)
+Note: Level 5. The wights are the abbey's old knights, and they only want the robbers out. Anyone who puts down their weapon or has washed their hands isn't attacked by them. An attack that misses beside the table breaks a jar on a 1 or 2. For level 3 or 4 leave out the wights. She surrenders if the jars are gone.
+
+## Abbot Leofric (person)
+Players: An old monk sits at the top of the bell tower with a book on his knees. He's so thin that you can see the stars through him.
+
+DM:
+**Wants:** to put the book in someone's hands, and lie down. **Fears:** that you'll catch it from him. He asks you to stay by the stairs, and slides it over the floor.
+**How to play:** slowly. He hasn't spoken for forty years. Pauses for breath he no longer needs. "Is there... still... anyone it could help?"
+**Knows:** the cure (three herbs, one boiling, 5 gp a head), the names of all 214, and what the weather was like on each of their days.
+**What he asks for:** the third grave. Somebody has to dig it out a bit, he says. He was never tall, but it's grown over.
+**Stats:** Ghost. He'd never harm anyone.
+**When he's buried:** the gate falls open by itself. The bricks are quite soft.

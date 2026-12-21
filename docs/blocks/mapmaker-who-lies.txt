@@ -1,0 +1,30 @@
+# Ansel Thorne, Mapmaker (person)
+Also called: Ansel Thorne
+Tags: maps, recurring, levels 1 to 10
+Colour: teal
+
+Players: A thin man with compasses round his neck who sells maps from a folding table. They're beautiful. He says himself that he isn't sure about all of them.
+
+Read aloud:
+He unrolls the sheet as if it might wake up. Hills like sleeping dogs, a river with every bend drawn in, a wood with a tiny well in it. "That's the coast road," he says. "That's right. That's right, too. That..." and he puts his thumb on the well, a moment too late. "That wasn't there when I drew it."
+
+DM:
+**Idea:** he drew a mistake into every map, so he could tell when somebody was copying him. All mapmakers do that. Only, his have begun to exist.
+**Fits:** any town, harbour or crossroads. **Again:** he's the easiest way into any adventure: whatever you've prepared, he's drawn it. In another campaign, the party finds a place that's only on *his* maps, and his signature's on a stone there.
+**What he sells:** a map of the district (5 gp, right). A map of somewhere far off (25 gp, nearly right). A map with a thumbprint on it (not for sale. It costs a promise to go and look).
+**The rule, for you:** whatever he's drawn wrongly is there, once somebody believes the map and goes. So far: a well, a village called Ansel's Rest, and an island. The people in the village remember their grandparents.
+**Wants:** to know whether he made them, or only found them. **Fears:** the blank spot. He once left one, in the middle of a map, because he was tired. It's still there, too, and it's got wider.
+**How to play:** speaks quickly, looks at your feet. Taps north before he sits down. "Which way did you come in? No, no. Which way did you *think* you came in?"
+**Knows:** every road within a hundred miles, who's asked about which, and who came back.
+**Secret:** he's drawn himself a house by the sea with a light in the window, and he's never dared to go and see who lit it. (The sheet's the only one that he keeps rolled up. There's a name on it: Marian. She died nine years ago.)
+**Three jobs he has**
+1. Go to the well and tell him if there's water in it. (There is. Somebody has scratched his name into the bottom of the bucket.) Level 1.
+2. Find out who's been *buying* his mistakes. A rich man wants a gold mine drawn, and he's stopped asking nicely. Level 3.
+3. Go to the blank spot, with a pencil. Level 5.
+**Stats:** Commoner.
+**If he's killed:** his places stay. They only stop having a way out.
+
+Fight: The blank spot
+- 1 x Wraith
+- 3 x Shadow
+Note: Level 5 or 6. White fog, no ground to see. A creature who says what's there, aloud and in detail (a tree, a wall), makes it so for the rest of the fight: cover, height, a door. That's an action and no roll. When five things have been named, it's a place, and the shadows have nowhere to be. Easier, level 3 or 4: a Specter instead of the wraith.

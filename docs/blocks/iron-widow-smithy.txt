@@ -1,0 +1,56 @@
+# The Iron Widow (shop)
+Tags: smithy, weapons, serious, levels 1 to 8
+Colour: red
+
+Players: A smithy at the end of the lane with one wall full of swords. None of them's for sale. The smith will tell you why, if you ask about one.
+
+Read aloud:
+The heat hits you, and then the quiet. She doesn't look up from the anvil until the iron's gone from yellow to red. She's sixty or so, broad, grey plait, a burn across one cheek like a map of a river. On the wall behind her hang forty swords, oiled and gleaming, each with a scrap of paper tied to its hilt. "What's it for?" she says. She doesn't mean the money.
+
+DM:
+**Idea:** a good, serious weapon shop with a question at the door. It makes the players say out loud what they fight for.
+**Fits:** any village or town. **Again:** she remembers every answer. Whoever breaks their word finds their sword's twin on the wall, with a note. In another campaign her apprentice runs it, and there's a sword up there from the old party.
+**House rule:** you tell her what it's for. She can always tell if it's a lie (it's in the way people look at the blade, she says). If you lie, the price is the same, but she'll make it slowly.
+**The wall:** ordered, paid for, and never handed over. *For my brother's share. For the king's peace. For practice.* Reading one's free, and there's a story in each: roll 1d6 and pick a person your campaign knows.
+**Now:** an order for sixty spears from a baron's steward. *For the harvest festival.* She's said no. Since then no coal has come to the village, and last night somebody threw a dead crow through the window.
+**Truth:** the baron's going to war with his own tenants in autumn. The spears are to be ready before they know about it.
+**Clues:** the steward's paid three smiths already; the guards at the bridge have new boots; the festival isn't till next year.
+**If ignored:** in a week the smithy burns. In a month the spears come from somewhere else.
+**A blade of her own:** for somebody who's told her the truth twice, she'll put her mark in the steel. It isn't magic. But soldiers everywhere know it, and they lower their voices.
+
+Shop: The Iron Widow
+- Dagger | 2 gp
+- Handaxe | 5 gp
+- Spear | 1 gp
+- Mace | 5 gp | 4
+- Shortsword | 10 gp | 4
+- Longsword | 15 gp | 4
+- Warhammer | 15 gp | 3
+- Battleaxe | 10 gp | 3
+- Greatsword | 50 gp | 1
+- Shield | 10 gp | 5
+- Chain Shirt | 50 gp | 2
+- Chain Mail | 75 gp | 2
+- Half-Plate Armor | 750 gp | 1
+- Weapon, +1, +2 or +3 | 1,000 gp | 1
+Note: Repairs for a tenth of the price, while you wait. She buys at half price and melts it down in front of you. She doesn't make armour for horses, because nobody's asked the horse. The magic weapon is a +1 longsword. It was her husband's: she sells it once, to the right person.
+
+Fight: They come for the forge
+- 1 x Knight
+- 4 x Guard
+Note: Level 3. At night, with torches and barrels of pitch. In the smithy there's hot coal to throw (1d6 fire), a trough, and she fights as well: use Warrior Veteran for her. The guards are village boys, and one's the baker's. DC 13 to make them ashamed. Then the knight's alone. Easier, level 1 or 2: a Tough and 3 Guards. Harder: 2 knights.
+
+Ties:
+- the smith > Brenna Tarr
+
+## Brenna Tarr (person)
+Also called: the Iron Widow
+Players: The smith: broad, sixty, with a burn on her cheek. She listens to people as other people listen to metal.
+
+DM:
+**Who:** she forged the sword that killed her husband. It was a good order, and she didn't ask. **Wants:** never again not to have asked. **Fears:** that it makes no difference at all, and people simply go to the next smith.
+**How to play:** lets silence do the work. Says your answer back to you, more slowly. "To protect people. *Which* people?"
+**Knows:** who's arming, and for what, for fifty miles around. A smith sees a war half a year before the king does.
+**Trades:** will show the party the steward's letters, if they'll read them aloud at the inn.
+**Stats:** Warrior Veteran.
+**If she's helped:** the spears get made after all: sixty of them, for the tenants. She hangs the baron's order on the wall.

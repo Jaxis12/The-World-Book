@@ -1,0 +1,404 @@
+# Marrowgate (city)
+Tags: city, port, intrigue, levels 1 to 15
+Colour: grey
+
+Players: A great port, built among the bones of something that walked out of the sea and died here before there were people to see it. Its ribs stand over the market like the arches of a cathedral. Forty thousand people live in it.
+
+Read aloud:
+You round the headland, and for a moment you think you're looking at a white forest. Then the mist lifts. They're ribs. Twenty-two of them, each as high as a castle, curving up out of the roofs and almost meeting in the sky. Lamps hang from them on long chains. Between the last two lies a skull as big as a hill, with the sea going in and out of its open mouth, and ships sailing in with it.
+
+DM:
+**Idea:** a big, busy city with something for every kind of session, lying in a body that isn't as dead as everyone thought.
+**Fits:** any coast. It works as the party's home for a whole campaign, or as a stop for one night. **Again:** a city this size is always there. In another campaign, thirty years on, change who sits on [[The Marrow Council]] and keep the rest.
+**Now:** the bones are warm. It began in the harbour nine days ago and has reached the third rib. The council has forbidden people to talk about it.
+**Ratings:** friendly 1, safe 1, comfortable 2.
+**Who rules:** [[The Marrow Council]], five seats, each bought. **Law:** what's done in the light of the rib lamps is the Lampwatch's business. What's done in the dark is your own.
+**On arrival:** at the jaw every ship pays a tooth tax, 1 gp a mast. Someone in the queue can't pay, and is about to lose their boat.
+**Truth:** the titan's heart is still down there, and it's begun to beat, once an hour. [[Doctor Severin Hale]] is waking it with blood, to put it to work. He means well: a city with a living heart would never be hungry. A living titan would also get up.
+**Three clues each**
+- *The bones are waking:* water steams on the ribs in the rain; dogs won't lie down in the market; at every full hour the lamps on their chains all swing the same way.
+- *Someone's feeding it:* 31 people have vanished from the Fingers; barges go down to the Hollow full and come up empty; the hospital buys leeches by the barrel.
+- *Hale's behind it:* his is the only house where the clock strikes with the heart; a dying porter's drawing of a spiral scar; the ledger in [[The House of Clean Hands]].
+**If ignored**
+- Week 1: once an hour becomes once a quarter. Cups fall off shelves.
+- Week 2: the third rib moves by a hand's breadth. Eleven houses fall.
+- Week 4: the council sells its own houses, quietly.
+- Week 6: it breathes in.
+**Show first:** [[The Jaw]] and [[The Ribs]]. The rest when they're wanted.
+
+Map: Marrowgate | 48 x 30 | 200 feet | town
+- 1 The Jaw | 1,11 8x9
+- 2 The Ribs | 11,10 16x9
+- 3 The Spine | 11,3 20x5
+- 4 The Fingers | 11,21 14x7
+- 5 The Hips | 30,10 10x9
+- 6 The Tail | 41,13 6x5
+- 1 > 2 road
+- 2 > 3 stairs
+- 2 > 4 road
+- 2 > 5 road
+- 5 > 6 road
+- 3 > 5 stairs
+- 1 > 4 road
+- boat 3,21 2x1
+- boat 6,22 2x1
+- water 0,24 9x6
+Note: The Hollow lies under all of it. There's a way down in every district, and it's never the front door.
+
+Checklist: Before the first evening here
+- Choose the one district where most of the evening will happen
+- Knock on the table once an hour of play. Don't explain it
+- Decide who the party knows here already
+
+Note: Rumours
+- The bones are warm because of the bakeries. (False. That's what the council says.)
+- If you sleep under the sixth rib, you dream of the sea floor. (True.)
+- There's a seat free on the council. (True. Its owner hasn't been seen for a week.)
+- The skull has a door inside it. (True. It leads to the Lampwatch's cells.)
+- People go down to the Hollow to be cured. (Half true. They go down.)
+
+Ties:
+- ruled by > The Marrow Council
+- is waking what's below > Doctor Severin Hale
+- begins under the sixth rib > The Hollow
+
+## The Jaw (district)
+Tags: harbour
+Players: The harbour lies in the open mouth of the skull. Two hundred ships ride between the teeth, and everything here smells of tar and fish.
+
+DM:
+**Feel:** noise, gulls, eleven languages. The tide goes in and out through the teeth, and it's strong: DC 13 Athletics for anyone who falls in.
+**Trouble here:** the dockers have stopped work. The stone under the lowest quay's too hot to stand on.
+**Danger:** press gangs after dark. **Shortcut down:** the drain under the ninth tooth.
+
+Fight: The press gang
+- 1 x Pirate Captain (HP 60)
+- 4 x Pirate
+Note: Level 4. They want strong backs, alive. Behind the net lofts at night, with fishing nets to throw (DC 12 or Restrained). They leave when a lamp's lit. For level 1 or 2 use 3 Bandits and no captain.
+
+### The Last Molar (inn)
+Players: An inn cut into a tooth. The walls are white and curved, and every table is a little bit crooked.
+
+DM:
+**Things to do:** bed 5 sp, fried squid 3 cp, black rum 4 cp. **Game:** throw a knife into the ship's wheel over the bar and win what it stops at.
+**Who's here:** ship's officers, a priest who's lost his nerve, and [[Captain Ysolde Marr]], every evening at nine.
+**Hear:** two rumours for a round. **Landlord:** Big Anselm, who has a cellar he won't talk about. It's got a warm wall. Stats: Tough.
+
+### Captain Ysolde Marr (person)
+Players: A sea captain with a scar through one eyebrow who hasn't been to sea for a year and drinks as if it were work.
+
+DM:
+**Who:** she carried Hale's first cargo, and thought it was cattle. **Wants:** to do one thing that weighs as much as that. **Fears:** the sound of the hatch.
+**Knows:** where the barges load, the password (*fresh for the kitchen*), and Hale's face.
+**How to play:** never sits with her back to the sea. Doesn't finish her second sentence. "I had a good crew. I had a..."
+**Trades:** nothing. She'll do it for anyone who asks her twice.
+**Stats:** Pirate Captain.
+
+### The Tooth Office (place)
+Players: The customs house, built between two teeth. You queue for an hour, and then they find a form is missing.
+
+DM:
+**What's here:** all the cargo lists for two years. Clerk Oriel Finch has a good memory and a bad salary: 10 gp, or an honest word (DC 13).
+**Clue:** 14 barges a month with *kitchen goods* for a house that's got no kitchen.
+
+## The Ribs (district)
+Tags: market, middle town
+Players: The market town lies under the ribs, and the light falls through them in long stripes. You can buy anything here except quiet.
+
+DM:
+**Feel:** awnings, spices, pickpockets, songs. The lamps are lit at dusk by people on stilts.
+**Essentials:** weapons at [[Harrow & Keel]], books and scrolls at [[The Spiral Stair]], a bed at the Six Lamps (1 gp, clean).
+**Trouble here:** a stilt walker has fallen. At the full hour the chain swung. DC 12 Medicine, and he whispers what he saw from above: smoke from a rib, like breath.
+
+Fight: Cutpurses with a plan
+- 1 x Spy
+- 3 x Bandit
+Note: Level 1 or 2. In the crowd, by the spice stalls. One shouts fire, three grab. Fleeing over the awnings: DC 12 Acrobatics to follow. They give up what they took if the watch comes near. Harder: 2 spies.
+
+### Harrow & Keel (shop)
+Players: Weapons and armour, all made for the sea: nothing rusts, and nothing's pretty.
+
+DM:
+**Keeper:** Wilhelmina Harrow, one hand, better with it than most with two. Stats: Warrior Veteran. **Wants:** to know who's bought forty butcher's hooks from her under a false name.
+**House rule:** you show her that you can hold it before you may buy it.
+
+Shop: Harrow & Keel
+- Dagger | 2 gp
+- Shortsword | 10 gp | 6
+- Rapier | 25 gp | 3
+- Trident | 5 gp | 6
+- Net | 1 gp | 10
+- Light Crossbow | 25 gp | 4
+- Studded Leather Armor | 45 gp | 3
+- Breastplate | 400 gp | 1
+- Shield | 10 gp | 5
+- Trident of Fish Command | 450 gp | 1
+Note: Buys at half price. Anything with blood on it: a third, and no questions.
+
+### The Spiral Stair (shop)
+Players: A bookshop on a stair that winds up inside a rib. The higher you climb, the older the books.
+
+DM:
+**Keeper:** Tobias Quill, who can't manage the stairs any more, and tells you from below what you'll find on which step. Stats: Commoner.
+**Knows:** a drawing of the titan from the time when it still had skin. It's on step 200, in a tin. It shows where the heart lies: under the sixth rib.
+**Errand:** he'll give it for free if someone will bring him down a book he hid from his wife up there, forty years ago.
+
+Shop: The Spiral Stair
+- Book | 25 gp | 8
+- Ink | 10 gp | 6
+- Paper | 2 sp
+- Map | 1 gp | 9
+- Spell Scroll, Level 1 | 75 gp | 4
+- Potion of Climbing | 50 gp | 2
+- Helm of Comprehending Languages | 400 gp | 1
+Note: On the upper steps the books are chained. So's the lamp.
+
+### The Church of the Quiet Giant (place)
+Players: A church round the foot of the sixth rib. They pray very softly here, so as not to wake it.
+
+DM:
+**What's here:** Mother Agnes Loam, Priest. **Wants:** to go on believing that it's asleep. She's heard the beat for longer than anyone, and she's told her bishop. The answer had Hale's seal.
+**What she'll do:** healing for a whispered secret; open the crypt, once somebody has said it out loud. It's the shortest way to [[The Hollow]].
+**The custom:** you lay your palm on the bone and wish it good night. It's warm now.
+
+## The Spine (district)
+Tags: rich quarter
+Players: White houses along the ridge of the backbone, with gardens between the vertebrae. The wind's cleaner up here, and so are the people's gloves.
+
+DM:
+**Feel:** carriages, dogs in coats, private guards. Everybody's just had an offer for their house, and wonders why.
+**Getting in:** an invitation, a uniform, or the servants' stair behind the ninth vertebra.
+**Trouble here:** a maid's running down the street in the rain with a silver box. It's Hale's. In it there are 31 locks of hair, each with a label.
+
+### The Marrow Council (group)
+Players: Five seats, five families, five votes. They meet on the first of the month behind a closed door.
+
+DM:
+**Want:** no panic before they've sold. **Means:** the Lampwatch, the harbour, the only good maps.
+**The five:** [[Lady Corisande Vane]] (ships); Hale (medicine); Bertram Oake (grain, a coward, tells everything to whoever frightens him most); the seat of the vanished Jory Pell; and the Lampwatch's own.
+**Next move:** to declare a fever, and shut the gates of the Fingers. That way Hale gets as many as he needs.
+**To turn a vote:** Vane by profit, Oake by fear, the watch by proof.
+
+### Lady Corisande Vane (person)
+Players: The richest woman in the city, in grey silk, with ink on her fingers. She does her own accounts.
+
+DM:
+**Wants:** to be on the winning side a day before it wins. **Fears:** debts she doesn't know about.
+**Knows:** that Hale's planning something big, what it's cost so far, and that he's never once named a date.
+**How to play:** never says yes. "That would be *interesting*." Looks at your boots first.
+**Trades:** her vote, for a third of the harbour, or for a look at what's under the sixth rib. When she's seen it, she'll have her ships ready for the whole city by morning. She's not a monster. She just hadn't done that sum.
+**Stats:** Noble. Her bodyguard, Rusk, is a Gladiator.
+
+### The House of Clean Hands (place)
+Players: A hospital with tall windows, white sheets and no waiting list. Nobody has to pay here, and people say its doctor's a saint.
+
+Read aloud:
+It smells of soap and lavender. Nurses go by without a sound. On the wall hang letters of thanks, hundreds of them, in all kinds of handwriting. It's only when you've read a dozen that you notice that they're all from people who had someone brought here, and none from anyone who left.
+
+DM:
+**What's here:** upstairs real help, for real. In the cellar the pump, the barges' gate, and the ledger with 31 names and weights.
+**Guards:** two at the cellar door, who've been told it's a fever ward. DC 13, and they want to be told what's really behind it.
+**The upper floor's innocent:** the nurses know nothing. If it comes out, the city loses its only good hospital. Let the players feel that.
+
+Map: The House of Clean Hands, cellar | 26 x 18 | 5 feet | building
+- 1 The stair | 2,3 4x5
+- 2 The wash house | 8,2 7x7
+- 3 The cold room | 17,2 7x6
+- 4 The pump | 8,11 8x6
+- 5 The barge gate | 18,11 7x6
+- 1 > 2 locked
+- 2 > 3 door
+- 2 > 4 door
+- 4 > 5 door
+- table 10,4 3x1
+- pillar 11,13 2x2
+- water 21,13 4x3
+- boat 21,14 3x1
+Note: The lock's DC 15. The ledger's in the cold room (3). The barge goes straight down to the Hollow.
+
+Fight: The orderlies
+- 2 x Tough Boss
+- 1 x Flesh Golem (HP 80)
+Note: Level 5 or 6. At the pump. The golem was the first patient he couldn't save, and he still brings it flowers. It hesitates when it's called Emil. Easier, level 3 or 4: no golem, and 2 Toughs instead.
+
+### Doctor Severin Hale (person)
+Players: A tall, tired doctor with beautiful hands. He always asks how you've slept.
+
+DM:
+**Who:** a truly great doctor, who's counted how many children starved here last winter: 412. **Wants:** never to have to count again. **Fears:** that the 31 were for nothing. That's why he can't stop.
+**How to play:** kind, precise, never angry. Takes the blame before you can put it on him. "Thirty-one. I know all their names. *Do you know the names of the four hundred?*"
+**Without a fight:** show him that it's going to get up, not only live. The drawing from the bookshop does it, or the third rib. DC 16, and he helps to stop it, and pays with his own life if he's allowed to.
+**Stats:** Mage. In [[The Heart Chamber]] he has 90 Hit Points, and heals 10 each time it beats.
+
+## The Fingers (district)
+Tags: poor quarter
+Players: Five long rows of houses out on the finger bones, with the tide running between them. People here share walls, soup and boats.
+
+DM:
+**Feel:** laundry, children, wit. No lamps: the council doesn't pay for them.
+**Trouble here:** a door with a chalk cross. That's the thirty-second, and she was only taken an hour ago. The barge is still at the pier.
+**What people want:** for someone to write down the names.
+
+Fight: The collectors at the pier
+- 2 x Tough
+- 1 x Spy
+Note: Level 2 or 3. Six rounds until the barge casts off. The girl, Pim, is under the tarpaulin, and she bites. They jump in the water when it goes badly. Harder: a Tough Boss at the oars.
+
+### Knuckle Annie (person)
+Players: A tiny woman with rings on all her fingers who runs the soup kitchen, and by the way everything else as well.
+
+DM:
+**Wants:** her 31 back, or a grave for them. **Fears:** that the angry ones will set fire to the Spine, with the servants still in the houses.
+**Knows:** everybody. Any thief, any smuggler, any way down. **How to play:** gives you a potato to peel while you're talking to her. "Peel. You think better."
+**Trades:** 200 people with oars, for one name: who did it.
+**Stats:** Bandit Captain.
+
+### The Tide School (place)
+Players: A school on a raft. It moves to another finger every day, so the truant officer can't find it.
+
+DM:
+**What's here:** Master Ilya Brandt, 40 children, one book. **Clue:** the children draw what they see at night: a barge, a tall man, a spiral on his wrist.
+**Use it:** the children know every hole to the Hollow. They call it *the tummy*, and have been told not to.
+**Stats:** Commoner.
+
+### The Bone Garden (place)
+Players: A cemetery on the tip of the little finger. The gravestones are driftwood, and somebody's painted them all in bright colours.
+
+DM:
+**What's here:** 31 new boards without graves. The gravedigger, old Nettie Crane, talks to the dead, and since last week they've stopped answering. "They're *listening* to something."
+
+Fight: They want to be nearer to it
+- 4 x Zombie
+- 1 x Ghast
+Note: Level 3. On the hour the dead sit up and start walking to the sixth rib. They only fight whoever's in the way. If they're led round by the shore until the beat's over, they lie down again. Easier: 3 zombies.
+
+## The Hips (district)
+Tags: crafts, foreign quarter
+Players: Workshops, bathhouses and temples of every kind in the wide bowl of the hip bone. This is where newcomers settle.
+
+DM:
+**Feel:** hammering, incense, eleven kinds of bread. Every street has its own god and its own dumplings.
+**Trouble here:** two temples are arguing about whose god is waking up. By evening they'll be throwing tiles. DC 13 Religion or good humour.
+
+### The Hot Stone Baths (inn)
+Players: A bathhouse with rooms to let. Since last week they haven't needed to light the stove.
+
+DM:
+**Things to do:** bath 2 sp, bed 1 gp, massage 5 sp and all the gossip. Everyone's equal in a towel: here you can speak to a councillor.
+**Owner:** Farid al-Sahar, delighted at what he's saving on coal, and a bit uneasy. **Clue:** in the pool the ripples run from the bottom up, on the hour.
+**Stats:** Commoner.
+
+### Bonesetter's Row (shop)
+Players: A row of carvers who are the only ones allowed to work the titan's bone. A comb takes a month.
+
+DM:
+**Keeper:** Guild mistress Hesper Dunn. Stats: Noble. **Knows:** since last week the bone *bleeds* a little when it's cut. She's had all the pieces buried, and pays the carvers for keeping quiet.
+**House rule:** nothing that's been carved may leave the city. It goes back, they say. They're right.
+
+Shop: Bonesetter's Row
+- Emblem | 5 gp | 6
+- Orb | 20 gp | 5
+- Flute | 2 gp | 4
+- Component Pouch | 25 gp | 4
+- Healer's Kit | 5 gp | 6
+- Potion of Healing | 50 gp | 5
+- Wand of the War Mage, +1, +2 or +3 | 500 gp | 1
+Note: The wand is +1. Everything's of ordinary cattle bone until you know the password. It's "please".
+
+### Sergeant Dov Lantry (person)
+Also called: the lamp sergeant
+Players: A sergeant of the Lampwatch with wet boots and thirty-one sheets of paper in his coat.
+
+DM:
+**Who:** the only one who's writing them down. He's been told to stop, twice, in writing. **Wants:** one witness who can't be bought. **Fears:** losing his pension, and despises himself for it.
+**Knows:** the watch's rounds, who's paid, and that his captain's bought a house in another city.
+**How to play:** turns up his lamp when he doesn't believe you. "Say that again, in the light."
+**Trades:** he'll look the other way for a night. Or, once he's got proof, he'll look exactly in the right one, with 20 Guards.
+**Stats:** Guard Captain.
+
+## The Tail (district)
+Tags: outskirts
+Players: The tail runs out into the marsh, bone after bone, smaller and smaller. The last house is a lighthouse, and it isn't lit.
+
+DM:
+**Feel:** reeds, wind, people who want to be left alone.
+**Who's here:** Jory Pell, the vanished councillor, hiding in the lighthouse, with a trunk full of papers and no idea what to do. Stats: Noble. He'd have voted against. That's what he said, out loud, at dinner, at Hale's.
+**Danger:** he's been found.
+
+Fight: Hale's friends at the lighthouse
+- 1 x Assassin
+- 2 x Spy
+Note: Level 7 or 8. On the winding stair, in the dark: only one can stand beside another. If the light's lit, everybody who's in the open has Disadvantage for a round, and the watch at the Jaw sees it. For level 4 to 6, use 3 spies.
+
+## The Hollow (dungeon)
+Tags: under the city, levels 3 to 15
+Players: Under the city lies what used to be inside. Halls as high as churches, red in the light of the lamps, and a warm wind that comes, and goes, and comes.
+
+Read aloud:
+You go down past cellars, and past the cellars of cellars, and then the walls aren't stone any longer. They curve. They're ribbed, like the roof of a mouth, and damp, and when you hold up your lamp there's a red gleam far back, as if something had moved out of the light. The wind's in your face. You count to ten. Then it's at your back.
+
+DM:
+**What it is:** the space where the titan's organs were. For three hundred years people have hidden here, buried here and thrown things away here.
+**How it plays:** on every hour it beats. Everybody makes a DC 12 Dexterity save or falls, and every creature down here stops for one round to listen. Use a timer: every 20 minutes at the table.
+**People:** [[The Unlit]], who live here.
+**Ways in:** the church crypt, the ninth tooth, the barge gate, the children's hole.
+
+Map: The Hollow | 40 x 26 | 20 feet | cave
+- 1 The Gullet | 2,10 8x5 cave
+- 2 The Unlit's camp | 13,3 9x6 cave
+- 3 The Barge Landing | 13,18 9x5 cave
+- 4 The Sieve | 14,11 7x5 cave
+- 5 The Red Gallery | 24,9 7x7 cave
+- 6 The Heart Chamber | 32,7 8x11 cave
+- 1 > 2 open
+- 1 > 4 open
+- 2 > 4 open
+- 3 > 4 open
+- 4 > 5 open
+- 5 > 6 locked
+- 3 > 5 secret
+- water 13,21 9x2
+- boat 15,20 2x1
+Note: The door to the heart is a grown skin: cut it (15 damage), or wait for the beat, when it opens for one round.
+
+Fight: What lives in the Sieve
+- 1 x Otyugh
+- 1 x Gray Ooze
+Note: Level 5. In knee-deep rubbish: Difficult Terrain. The otyugh speaks, and would prefer a fresh barrel of fish to a fight. For level 3, only the ooze and 2 Swarms of Rats. Harder: a Black Pudding.
+
+### The Unlit (group)
+Players: People who live down here and never carry a lamp. You hear them before you see them, if they want you to.
+
+DM:
+**Want:** to stay hidden, and that it goes back to sleep. **Means:** 90 people who know the Hollow blind. **Face:** Saul Wick, once a council clerk. Stats: Scout.
+**What wins them:** put out your light for the length of a conversation. **What loses them:** lighting it to see their faces.
+**They've saved:** four of the 31. They're here, weak, and alive.
+
+### The Red Gallery (room)
+Players: A long passage with a pulse in the walls. On both sides hang glass vessels, and a thin red thread runs from each into the dark.
+
+DM:
+**What's here:** Hale's pipes. If all nine vessels are closed (an action each, DC 12), he has no more healing from the heart in the last fight, and it beats more slowly.
+
+Fight: The heart's own guards
+- 2 x Vampire Spawn (HP 70)
+- 2 x Swarm of Crawling Claws
+Note: Level 7. For level 5 or 6 use 2 Ghasts for the spawn. They're made of its blood, and come from the walls. They can't leave the gallery. Each closed vessel deals 10 damage to one of them.
+
+### The Heart Chamber (room)
+Players: The heart is as big as a church. It hangs in the dark on cords as thick as towers, and it's perfectly still. Then it isn't.
+
+Read aloud:
+It's grey, like stone, and for a long time you're sure that it's a rock. Then red runs up through it from below, slowly, like dawn. The floor drops away under you, and comes back. Dust falls from the roof. Up above, a long way off, forty thousand people pick their cups up off the floor. A man in a white coat turns round to you, with tears on his face. "There," he says. "*There.* Did you hear that?"
+
+DM:
+**Three ways to end it**
+- *Put it to sleep:* sing to it. Mother Agnes knows the lullaby. It takes five rounds, and everybody has to join in, at the table as well.
+- *Kill it:* 300 damage, AC 12. Every bone in the city cracks. Half the Ribs falls. They've been warned, or they haven't.
+- *Let it live:* talk to it, in Hale's own way, with one's own blood (a character gives up 10 Hit Points for good). It'll remember who was kind to it. The city gets up one morning, carefully, and moves a mile inland, and sits down again.
+
+Fight: The doctor and his patient
+- 1 x Doctor Severin Hale (use Mage, HP 90)
+- 1 x Flesh Golem
+- 3 x Vampire Spawn (HP 50)
+Note: Level 9 or 10. On round 3 and every third one after that it beats: DC 15 Dexterity save or fall Prone, and he heals 10. He stops fighting when it opens its eye, if that's what you want to happen: high on the wall there's one. For level 6 to 8 leave out the golem. For level 13 to 15 make him an Archmage and add 2 Clay Golems.
