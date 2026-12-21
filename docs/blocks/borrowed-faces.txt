@@ -1,0 +1,42 @@
+# The Night of Borrowed Faces (event)
+Tags: festival, masks, mystery, levels 2 to 5
+Colour: pink
+
+Players: Once a year the whole town wears masks, and everybody has to behave like the person whose face they've got, until the bell at midnight.
+
+Read aloud:
+The baker comes towards you with the face of the mayor and the walk of the baker. A little girl with a white beard is giving orders to the watch, and they're obeying. By the fountain there's a table of painted masks, hundreds of them, eyes closed. "Take one," says somebody with *your* face. "Not that one. That one's taken."
+
+DM:
+**Idea:** a festival in which everybody plays somebody else, players too: put the characters' names in a hat, draw, and play each other until midnight.
+**Fits:** any town. **Again:** once a year. In another campaign one of the masks is a face the players know.
+**Now:** at midnight all the masks come off. One won't.
+**Truth:** the masks are made of wax and a hair of the person they show. The mask maker's daughter, [[Celestine Roux]], made one of a dead woman: her mother. The apprentice who's wearing it is beginning to remember a life that isn't hers, and the one who's remembering doesn't want to die again.
+**The evening:** seven o'clock, the faces are drawn. Eight, the mayor's speech (it's a boy of nine, and he abolishes Mondays). Ten, the dance: change partners, ask one question, it has to be answered in character. Midnight, the bell.
+**Three clues:** someone in the crowd isn't acting at all; she knows her way to a house that burned down ten years ago; Celestine isn't wearing a mask, and she's crying.
+**What can be done**
+- Talk. The dead woman, Odette, isn't wicked. She'd like one dance with her husband, and to be told off by her daughter. When she's had both, the mask falls off.
+- Melt it. It works, and it hurts, and the girl will have a scar.
+- Let her stay. By morning the apprentice, Lise, is gone.
+**If ignored:** next year Celestine makes forty.
+
+Fight: Those who don't want to give them back
+- 3 x Doppelganger (HP 30)
+Note: Level 4 or 5. After midnight, in the mask maker's yard. Three others whose masks stuck in earlier years. They've had good lives since, and they'll fight for them. They stop if nobody's going to melt anything. For level 2 or 3, one, and a Spy.
+
+Checklist: Before you play this
+- Write the characters' names on slips, and one of an NPC they all know
+- Decide who's got the villain's face, if you have a villain
+- Ring a real bell at midnight
+
+Ties:
+- made the mask > Celestine Roux
+
+## Celestine Roux (person)
+Players: The mask maker's daughter, wax on her sleeves, the only bare face in the whole square.
+
+DM:
+**Wants:** to say sorry to her mother. The fire was her candle. **Fears:** that her mother knows.
+**How to play:** looks at people as if she were taking their measure. Can't finish a sentence with "mother" in it.
+**Knows:** how to loosen a mask: the one who's wearing it has to hear their own name, three times, from someone who loves them. Lise has a grandmother.
+**Stats:** Commoner.

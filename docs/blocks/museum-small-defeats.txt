@@ -1,0 +1,36 @@
+# The Museum of Small Defeats (place)
+Tags: museum, comedy, any level
+Colour: teal
+
+Players: A museum of things that didn't work. The entrance fee is one mistake of your own, written on a card.
+
+Read aloud:
+In the first glass case there's a left-handed sword for a right-handed man. In the second a cake, two hundred years old, black, with the label *She did say 'a pinch'.* A small man with a feather duster watches you read. When somebody laughs, he shuts his eyes, like a cat in the sun.
+
+DM:
+**Idea:** a gentle place where failing's honoured, with one exhibit that's dangerous, because it might still succeed.
+**Fits:** any town. **Again:** whatever your party messes up, look for it here next time, under glass, with a kind label. New campaign: a whole room about the old party.
+**Things to do:** write a card. Let every player read out their character's most embarrassing mistake. Whoever does gets Inspiration.
+**The exhibits**
+1. A war lost by a cough. 2. The bridge that was built from both sides. (The pieces are eight feet apart.) 3. A love letter, sent to the wrong brother. They're still married. 4. The perpetual motion machine. It stopped a year ago, on a Tuesday. 5. A trap for dragons, unsprung. The dragon left a note. 6. The Unopened Door.
+**The Unopened Door:** a mage built it to lead to the happiest place in the world. It never opened, so he gave it to the museum. This week it's begun to rattle. It wasn't broken. He'd hung it the wrong way round, so it opens *from there*.
+**If ignored:** on Sunday it opens. Whoever comes through has been waiting on the other side for ninety years for somebody to let them *out* of the happiest place in the world.
+
+Fight: Out of the happiest place in the world
+- 2 x Satyr
+- 1 x Dryad
+- 3 x Sprite
+Note: Level 2 or 3. They smile, and they can't stop, and they want everybody to come and dance. Anyone who's sad in front of them, truly sad, breaks the spell for one of them (tell a real defeat: no roll). They want to go home and be a bit bored. Harder, level 6: a Succubus holds the music.
+
+Ties:
+- looked after by > Ambrose Pettifer
+
+## Ambrose Pettifer (person)
+Players: The curator, small and tidy, in a waistcoat that's buttoned up wrong.
+
+DM:
+**Who:** the inventor of eleven of the exhibits. **Wants:** to find somebody who's never failed at anything, and have a cup of tea with them, because they must be so frightened.
+**Fears:** success. He came close once.
+**How to play:** claps softly when something gets dropped. "*Lovely.* May we keep it?"
+**Knows:** who failed at what in this town. That's more useful than it sounds.
+**Stats:** Commoner.

@@ -211,6 +211,26 @@ DM:
 **Use it:** one of them, Ignatius, has drawn a map of the whole Heights, with all the secret passages, and will swap it for a frog.
 **Danger:** none. Miss Pettibone's a Gladiator, retired.
 
+### Halloran Vesper (person)
+Also called: the watchmaker
+Players: A watchmaker with an empty shop window, on the only step in the city where clocks are half allowed.
+
+DM:
+**Wants:** to build a clock that's right on every step at once. It has 41 hands. **Fears:** it going off.
+**Knows:** exactly how long a day is on every step, and since three nights ago all his numbers have been wrong, by the same amount. That's proof, if somebody can read it.
+**How to play:** answers yesterday's question. "Half past four. Sorry. That was for the lady before you."
+**Trades:** will show the numbers to anyone who winds something for him.
+**Stats:** Commoner.
+
+### The Grey Barber (person)
+Players: A barber on the best square of the Middle, whose customers lately come in by the back door, with their hats on.
+
+DM:
+**Who:** Benedikt Sorrel. He dyes grey hair for people who aren't supposed to have any. **Wants:** to retire before they find out that it's permanent.
+**Knows:** which of the Long Table has started to age, and how badly. That's worth more than anything in the vault.
+**How to play:** whispers over the noise of the scissors. "Just the *temples*, sir. For now."
+**Stats:** Commoner.
+
 ## The Heights (district)
 Tags: steps 31 to 40
 Players: White houses, silence and roses. The people here look at you kindly, as you'd look at a mayfly.
@@ -286,6 +306,20 @@ DM:
 **How to play:** very slow, very shy. "Is it... do they *like* it?"
 **Stats:** Stone Giant.
 **If told the truth:** he gets up. It takes him an hour to walk down, and he sets the arrows right himself, one at a time, with his thumb.
+
+### Step Fourteen (place)
+Players: The street that vanished three nights ago. Lamps lit, shutters open, soup on the table, and not one thing moving.
+
+DM:
+**What's here:** 61 people in the middle of one moment. Among them Ferris Boon's daughter, Maud, with one foot in the air on the way to post a letter. It's to her father, and it's worth delivering.
+**Careful:** whoever touches one of them stops as well, until the step's put back.
+
+### The First Footprint (lore)
+Players: Pressed into the stone at the edge of the last step there's a footprint, as long as a boat, pointing up.
+
+DM:
+**What it means:** whoever the stair was built for came down it once, looked, and went back up again. The apprentice says they liked the music.
+**Use it:** if your campaign needs a way to somewhere higher, it begins here.
 
 ## The Ninth Bell (group)
 Players: You hear a bell at night that isn't on any tower. The next day there's a number chalked on a wall.
