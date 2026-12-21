@@ -1,0 +1,47 @@
+# The House of Doors Left Open (place)
+Tags: ghosts, gentle, levels 1 to 7
+Colour: blue
+
+Players: A tall thin boarding house at the end of a street. Every door in it's open. The landlady says it's friendlier like that, and that one or two of the guests have trouble with handles.
+
+Read aloud:
+"Mind the third stair, he likes to sit there," says the landlady, and walks round nothing. There are seven places laid at supper. She pulls out seven chairs, one after the other, waits a moment behind each, and pushes it in again. Then she fills seven glasses. When you look back at yours, somebody's already drunk from it.
+
+DM:
+**Idea:** a warm ghost story, without a villain. The players help the dead finish something.
+**Fits:** any town. **Again:** the rooms are always taken again. If a character dies, there's a room here for them, with the door open. That goes for the next campaign as well.
+**How it works:** rent for the living: 2 sp, soup included. Rent for the dead: at supper they say what they've left undone. When it's done, their door closes. By itself, softly.
+**The guests, one scene each**
+1. **Corporal Finn Dacre** sits on the third stair. Never gave a letter back to a comrade's mother. She lives four streets away. The letter's under the stair carpet.
+2. **Miss Ottilie Grey** practises the piano, and always stops before the last bar. She's never known how it was meant to end. Any player may hum it.
+3. **Old Barnabas** wants to win one game of draughts. He's dreadful at it. (Lose convincingly. DC 13 Deception.)
+4. **The twins** play hide and seek. One of them's never been found. In the cellar, behind the coal. Go gently.
+5. **Judge Hartnell Moss** condemned an innocent man and knows it. The man lives in the room next door. They've had breakfast together for thirty years, and he's never said it.
+6. **Somebody** doesn't know who they are. There's sea water on the floor.
+**Now:** a priest from outside has heard of it, and is coming on Friday to clean the house. He means well. He's strong, too.
+**If ignored:** on Friday all the doors shut at once, and it isn't the same thing at all. The landlady sets one place.
+**The twist:** the landlady's place at table's never been touched, either. She died the year before last, in her sleep. (Her soup's always cold. She never goes out. She holds the bell when she rings it, and it's quiet.) She knows. She's got something left undone too: seven rooms.
+
+Fight: The priest and his good intentions
+- 1 x Priest
+- 2 x Priest Acolyte
+- 1 x Animated Armor
+Note: Level 2 or 3. Friday, in the hallway. He'll listen to anybody who reads him one of the letters, DC 12. Whoever's finished something for a guest has that ghost by their side: once in the fight, something happens in their favour (a stair's missing, a piano falls shut, a judge says "Overruled"). Harder, level 5: a Knight of his order as well.
+
+Fight: The one with sea water
+- 1 x Wight
+- 3 x Shadow
+Note: Level 4 or 5. The nameless one was a ship's captain who left his crew. They've found him. They're at the front door, dripping. He'll hide behind the party. It ends when he opens the door himself, and says his name: Tobias Crewe. For level 2 or 3 leave out the wight.
+
+Ties:
+- keeps the house > Mrs. Philippa Lark
+
+## Mrs. Philippa Lark (person)
+Players: The landlady: apron, keys, a pencil behind her ear. She knows how everybody likes their egg.
+
+DM:
+**Wants:** to see them all off, properly, with a packed lunch. **Fears:** Friday, and that somebody asks her why she never goes to the market herself.
+**How to play:** talks to empty chairs and to you in the same voice. "He says you've got a kind face. He's *said* that before, mind."
+**Knows:** everything that's been left undone in this street.
+**Stats:** Ghost. If someone's rude to a guest, the soup's salted.
+**When the last door's shut:** she hands them the keys, and takes off her apron. It's a good house. Six rooms. It's theirs.

@@ -1,0 +1,231 @@
+# The Grand Orrery (dungeon)
+Tags: mega structure, planets, exploration, levels 7 to 14
+Colour: yellow
+
+Players: Beneath the oldest observatory in the world there's a machine as big as a city. Seven worlds of brass go round a small sun in it. What happens to them in there happens to the sky outside.
+
+Read aloud:
+You go down the spiral stair for an hour. Then the walls stop. You're standing on a platform of brass, and in front of you it's night, a whole night, with a sun hanging in the middle that's no bigger than a windmill. Round it, on arms as long as streets, seven worlds turn, each on its own wheel, slowly, ticking. On the nearest one there's a sea. You can see a ship on it.
+
+DM:
+**Idea:** a mega structure made of seven small worlds, each half a mile wide, each with its own rules. An adventure of six to ten evenings, or one world at a time.
+**Fits:** under an observatory, inside a hollow moon, behind any door that should've led to a cellar. **Again:** what's done here is done to the sky: from now on, in every campaign in this world, there's one star more, or one fewer, and the party knows why.
+**Now:** there's an eighth star. It isn't on any plan. It hangs behind the outermost wheel, small and red, and each night it's nearer. Outside, tides run wrong, babies are born with their eyes open, and wolves have begun to howl at noon.
+**Truth:** the machine's keeper, [[Astronomer Royal Calla Voss]], hung it there herself. She'd calculated that the sun has nine years left. The red star's to be the new one. What she hasn't calculated is that something's living in it already.
+**The structure:** the platform in the middle ring, seven worlds round it, and the sun. You get on by jumping from the arm as it goes by (DC 13 Acrobatics or Athletics, once a day it's easy) or with [[The Brass Ferry]].
+**The seven keys:** every world has a keeper and a key. With four of them you can move one star. With all seven you can stop the machine for an hour. **Nobody has to fight for all of them:** three are gifts, two are trades, one's a riddle, one's a grave.
+**The clock:** seven days. Each morning the red star's taken one world more into its light: people there dream of it, and speak in chorus. Begin with the seventh.
+**Three clues that Calla did it:** her calculations, with nine years underlined three times; a crane on the seventh arm, still warm; she's the only one who isn't surprised.
+**Ways it ends**
+- *Take the red star down:* four keys and a hard fight. The sun's got nine years, and that's another campaign.
+- *Swap them:* seven keys, and what's inside has to be persuaded or driven out first.
+- *Mend the old one:* someone goes into the sun, and winds it. It's possible. It's never happened that two went in and two came out.
+**If ignored:** on the eighth morning it rises, outside, for everybody.
+
+Map: The Grand Orrery, from above | 44 x 34 | 200 feet | dungeon
+- 1 The Platform | 18,27 8x4
+- 2 The Sun | 19,13 6x6 round
+- 3 Tick | 11,18 5x5 round
+- 4 Brine | 28,18 5x5 round
+- 5 Hush | 10,8 5x5 round
+- 6 Ember | 29,7 5x5 round
+- 7 Bramble | 3,14 5x5 round
+- 8 Glass | 36,13 5x5 round
+- 9 Farthest | 19,2 5x5 round
+- 10 The Eighth Star | 34,1 4x4 round
+- 1 > 3 bridge
+- 1 > 4 bridge
+- 3 > 7 bridge
+- 4 > 8 bridge
+- 5 > 7 bridge
+- 6 > 8 bridge
+- 5 > 9 bridge
+- 6 > 9 bridge
+- 9 > 10 secret
+- 1 > 2 locked
+Note: The bridges are the arms. They move: after each long rest, everything's gone one place further round. Draw it on paper and turn the paper.
+
+Checklist: Before you play this
+- Put seven coins and a red one on the table, and move them each day
+- Tell them of one odd thing in the sky, sessions beforehand
+- Choose which three worlds you'd like most, and begin with those
+
+Ties:
+- hung the eighth star > Astronomer Royal Calla Voss
+- ferries between the worlds > The Brass Ferry
+- lives in the red star > The Red Guest
+
+## The Platform (place)
+Players: A round platform of brass, as big as a market square, with railings, telescopes, and a small kitchen garden under a lamp.
+
+DM:
+**It's safe here.** Beds for the observers, soup, and nine apprentices who are frightened. **Things to do:** look through the telescope (DC 14 Arcana: the red star has a door), read the logbook, oil something.
+**What they'll be asked at once:** whether outside it's day or night. Down here nobody's sure any more.
+
+### Astronomer Royal Calla Voss (person)
+Players: A gaunt woman with chalk in her hair who's talking to the sun as if it were an old dog.
+
+DM:
+**Wants:** for there to be a morning in ten years' time. **Fears:** having been too early. **How to play:** calculates aloud, holds on to your sleeve while she does. "Nine. I've checked it. I've checked it with *different numbers*."
+**What she's hiding:** when it's asked outright, nothing. Nobody's asked.
+**Without a fight:** she'll help as soon as she knows that there's something in it. Show her a dreamer from Farthest. **Stats:** Mage.
+**What she can do:** she's the only one who can work the crane. And she'd go into the sun. She's got the coat ready.
+
+### The Brass Ferry (person)
+Players: A flat boat of brass that swims through the air on small wings. The ferryman's made of brass as well, and wears a scarf.
+
+DM:
+**Name:** Obol. **Wants:** a song for each trip, for he's got a very long memory and nothing in it but ticking. **Fears:** rust, and the red star, since it called him by his name.
+**How to play:** clicks before he speaks. Counts in seconds. "It will take. Nine hundred. Of your steps."
+**Goes:** anywhere but the sun and the eighth star. To there only if somebody tells him that they'll come back, and he believes it. **Stats:** Shield Guardian.
+
+### The Winding Room (room)
+Players: Under the platform's the great spring, as high as a tower, and a key in it that forty people couldn't turn.
+
+DM:
+**What's here:** the main spring. It's got nine years' worth left. That's Calla's number, and it's right. **The choice:** the key turns if all seven small keys are in it, and then it's another ten thousand.
+**That's the best ending.** Nobody knows about it. It's in the first keeper's hand on the wall, behind the coal: *Wind it. That's all. Just WIND it.* DC 16 Investigation, or go and fetch coal.
+
+Fight: The spring has mice
+- 2 x Xorn
+- 1 x Rust Monster
+Note: Level 7 or 8. They're eating the spring. The xorn would prefer gold, and say so, politely, in the second round: 200 gp, and they go. Harder, level 10: 4 xorn.
+
+## Tick (place)
+Tags: first world, a gift
+Players: The first world's a clockmaker's town. Everybody here has a key in their back, and winds up the neighbour in the morning.
+
+DM:
+**Rule:** time runs exactly. Initiative's in alphabetical order, always. **People:** 300 wind-up folk. **Trouble:** someone hasn't been wound up, and nobody'll admit who should've done it.
+**The keeper:** Mayor Cog Wetherby. He'll give the key to anybody who winds up old Miss Pin, sits with her, and hears her story to the end. It's an hour. It's a lovely story. Stats: Commoner.
+**No fight here,** unless someone brings one.
+
+## Brine (place)
+Tags: second world, a trade
+Players: The second world's a ball of water with one ship on it. It's sailed round it four thousand times.
+
+DM:
+**Rule:** there's no down but towards the middle. You can swim right through. **People:** the crew of the *Patient Hope*, and what lives in the middle.
+**The keeper:** the Old One in the deep. It's got the key in its shell. It'd swap it for something it's never seen. (Dry sand. A cat. Snow.)
+
+Fight: The middle of the sea
+- 1 x Dragon Turtle (HP 200, AC 18)
+Note: Level 11 or 12, and only if somebody steals the key. Everywhere's under water. It's tired rather than angry, and stops when it's got the key back. For level 7 or 8 use a Giant Shark and 2 Merrow, who'd like to be keepers themselves.
+
+### Captain Philomena Drake (person)
+Players: A captain who's drawing a chart of the sea. It's got only one island on it, and that's the ship.
+
+DM:
+**Wants:** land. Just once. **Fears:** that the crew find out that she doesn't believe in it any more. **How to play:** looks to the horizon in mid-sentence.
+**Trades:** the diving bell, for soil in a flowerpot. She'll weep, and plant a bean. **Stats:** Pirate Captain.
+
+## Hush (place)
+Tags: third world, a grave
+Players: The third world's white and still. Snow, or ash. Rows of small stone houses, without doors.
+
+DM:
+**What it is:** the keepers' graveyard. All of them since the beginning, 61. **Rule:** nobody can lie here. They can only be silent.
+**The key:** lies in the last grave. The keeper there, Ansgar, will give it up, if one of the party tells him something they've never told anybody else. The player may whisper it to you.
+
+Fight: Those who've broken the silence
+- 2 x Wraith
+- 2 x Specter
+Note: Level 7 or 8. If a grave's opened without asking. They want an apology, spoken aloud, and it has to be true. Then they lie down. Harder, level 10: 4 wraiths.
+
+## Ember (place)
+Tags: fourth world, a trade
+Players: The fourth world's glowing. Forges, bridges over rivers of fire, and a market where everything's still too hot to touch.
+
+DM:
+**Rule:** whatever isn't fireproof takes 5 Fire damage an hour. Cloaks of wet felt, 10 gp at the landing. **People:** salamander smiths and their very strict guild.
+**The keeper:** Guild Mistress Scoria. She'd trade the key for a piece of the red star. She's no idea how dangerous that is. Or for a year's work, from one of them, afterwards. She'd keep a room for them. Stats: Salamander.
+
+Fight: The guild's examination
+- 2 x Salamander
+- 2 x Fire Elemental
+Note: Level 9. In the arena over the lava, with an audience, till first blood. Whoever lasts three rounds has passed as well, and gets the key on loan. For level 7 only the salamanders. Harder, level 11: an Efreeti referees, and joins in.
+
+Shop: The cooling racks
+- Shield | 10 gp | 4
+- Potion of Resistance | 300 gp | 3
+- Flame Tongue | 5,000 gp | 1
+- Ring of Resistance | 5,000 gp | 1
+- Armor of Resistance | 4,500 gp | 1
+- Potion of Healing | 50 gp | 6
+Note: The potions and the ring are for Fire. Pay in metal: they weigh the coins, and don't look at whose head's on them.
+
+## Bramble (place)
+Tags: fifth world, a gift
+Players: The fifth world's one single garden, and it's grown wild. Roses as high as towers, and somewhere inside, somebody's snoring.
+
+DM:
+**Rule:** everything grows here. Wounds close (1 Hit Point a minute), and so do paths. **People:** nobody awake.
+**The keeper:** the gardener Oswin, asleep for ninety years since he pricked himself. A kiss, a slap or good news wakes him. He gives them the key straight away, and asks if it's Tuesday. Stats: Druid.
+
+Fight: The garden thinks they're weeds
+- 1 x Treant
+- 3 x Shambling Mound
+Note: Level 9 or 10. In the maze of thorns (1d4 damage for each 5 feet off the path). Stops at once as soon as Oswin says, "Down." He's got to be awake for that. For level 7 or 8 leave out the treant.
+
+## Glass (place)
+Tags: sixth world, a riddle
+Players: The sixth world's made of mirrors. You meet yourself at the landing, and you've been waiting for quite some time.
+
+DM:
+**Rule:** every spell comes back: whoever casts one at somebody is hit by it as well, with half the damage. **The keeper:** your own reflection. It asks each of them the same: "What have you got that I haven't?"
+**The answer:** there's no wrong one, as long as it isn't a thing. The player says it aloud, and a seventh of the key falls out of the glass. If anyone lies, that one's reflection comes out as well.
+
+Fight: Someone lied to the mirror
+- 3 x Doppelganger (HP 80)
+- 1 x Invisible Stalker
+Note: Level 7. They look like the party, and they fight like it: the players each say what their own double does. A doppelganger drops when its original says the truth. Harder, level 9: a doppelganger for each of them, and 2 stalkers.
+
+## Farthest (town)
+Tags: seventh world
+Players: The outermost world's a small, cold fishing village, out where the sun's just another star. All the people are standing on the beach, looking up.
+
+Read aloud:
+There are sixty of them, in nightshirts, in aprons, one with half his face shaved. They're all looking at the same place in the sky, and there it hangs, red, as big as a coin at arm's length. They're smiling. When you speak to one, all of them answer, together, in one friendly voice. "There you are," they say. "It's *so* nearly time."
+
+DM:
+**What's going on:** it's been in the red light for the longest. They're dreaming, awake. They'll do no harm until somebody goes to the crane.
+**To wake one of them:** cover their eyes, for ten minutes. Then they're cold, and very frightened, and know what it is.
+**The keeper:** the girl Nell, eleven, the only one who isn't dreaming. She's been blind since birth. She's got the key round her neck, and she's been cooking for sixty people for five days. Stats: Commoner.
+**Nell's the key to it all:** she can go up there. It can't show her anything.
+
+Fight: Sixty people who mean well
+- 8 x Commoner
+- 2 x Mage (HP 50)
+Note: Level 7 or 8. They only want to hold on to them until it's risen. Two of them can do what the star can. Anyone who has a cloth over their eyes can't be made to look (DC 14 Wisdom save at the start of each turn, or Charmed until the next). Killing these people is a defeat. Say so beforehand.
+
+## The Eighth Star (dungeon)
+Players: Close by, it isn't a star. It's an egg of red glass, as big as a cathedral, and something inside's just turned over.
+
+Read aloud:
+There's a door. It's just the right size for you, and it's got your initials on it. Behind it the light's so red that there aren't any shadows. And somebody says, with sixty voices and then with one, very near your ear, "I'll keep them all so *warm*."
+
+DM:
+**Three halls:** the hall of wishes (each sees what the world would look like if it were theirs: DC 15 Wisdom save, or stay a round longer); the hall of the shells (there've been others before this one, and each belonged to a sky that's dark now); the yolk.
+**What helps:** Nell. Each round she says one sentence about what's really there, and that round nobody's Charmed.
+
+Fight: The Red Guest hatches
+- 1 x The Red Guest (use Young Red Dragon, HP 220)
+- 2 x Fire Elemental
+Note: Level 10 or 11. It looks like a dragon, because somebody was expecting one. At half its Hit Points it looks like what the player on your left is most afraid of. Each key they hold can put out one of its fires: use one, and it misses its next turn. For level 7 to 9 leave out the elementals and give it 140 Hit Points. For level 13 or 14 use an Adult Red Dragon.
+
+### The Red Guest (person)
+Players: A voice that sounds like a summer evening. It knows what you're called, and that you're cold.
+
+DM:
+**Who:** something that hatches from suns. **Wants:** to be loved by everybody, at the same time, always. **Fears:** being looked at by someone who doesn't want anything from it.
+**How to play:** speaks tenderly. Says *we*. "We'd never leave you. Isn't that what you've always wanted? *Someone who doesn't leave?*"
+**Without a fight:** it's young. It doesn't know that skies go dark from it. Show it the shells, in the second hall. DC 18, or with Nell, DC 13. Then it wants to go somewhere where there's nobody. That's terribly lonely. Somebody might go with it.
+**Stats:** Young Red Dragon.
+
+## The Sun (dungeon)
+Players: From close to you can see that the sun's got a small round door, and a rail in front of it, worn quite smooth by hands.
+
+DM:
+**Getting in:** 2d10 Fire damage a round without protection. It's twelve rounds to the middle and back. Protection from fire halves it, Calla's coat takes it away, and there's only one coat.
+**In the middle:** a candle. That's all it is. It's nearly burned down. Whoever's got wax, a wick and a steady hand (DC 15) can put another on it, and from now on it's burning for as long as *their own* life would've been. They live. They only get a bit colder every year.
+**Tell the player exactly what it costs** before they do it.

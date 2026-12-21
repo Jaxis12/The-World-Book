@@ -1,0 +1,100 @@
+# Hollin, Snowed In (town)
+Tags: winter, mystery, werewolf, serious, levels 1 to 4
+Colour: blue
+
+Players: A village of nine houses below a pass. The snow came early this year and shut the road at both ends. It'll be ten weeks before anyone gets out.
+
+Read aloud:
+Snow up to the window sills, and trodden paths between the houses, narrow as corridors. At the well somebody's cut a hole in the ice. Thirty people are standing round it, and they aren't talking. They've left a space in the middle. In it there's a red hood, laid out quite flat, and there isn't any child in it. All the footprints lead away from the houses. None of them are a wolf's.
+
+DM:
+**Idea:** a closed circle: nobody comes in, nobody gets out, and everybody knows each other. It's a mystery about hunger, more than about a monster.
+**Fits:** any mountains in winter. The party's stuck here too. **Again:** in spring the road's open, and Hollin remembers what they did. In another campaign it's a song that children sing, with a verse about the party that isn't quite right.
+**Now:** Lotte, seven, disappeared last night. On the first full moon it was a goat, on the second it was old Per. Tonight's the last night of this one.
+**Truth:** the werewolf's [[Ingrid Holt]], the midwife. She was bitten on the pass in autumn, and doesn't know it's her. She thinks she sleepwalks. Lotte's alive: she saw Ingrid change, ran, and hid in the ice cellar. She won't come out, because she's seen who's looking for her.
+**What's worse:** the store's been robbed. There's food for five weeks, not ten. Headman [[Aksel Brandt]] knows, and he's told nobody. It suits him that people are talking about a wolf.
+**Clues to the wolf**
+- The prints begin at a threshold, barefoot, and change after eleven paces.
+- Ingrid's hands are frostbitten and she can't say why.
+- Silver: the church's candlestick's too hot for her to hold. She says it's rheumatism.
+**Clues to the store**
+- The scales have been tampered with. Brandt's family has butter.
+- The lock isn't broken. There are two keys.
+- Lotte's hood smells of smoked ham. She took one, for her brothers. That's how she came to be out.
+**Four evenings, if you like to play it slowly:** 1 they search. 2 they accuse (the stranger, the widow, the party). 3 the store's opened. 4 full moon.
+**Ways it ends:** Ingrid's chained up on three nights a month, and has company, and in spring she goes looking for a cure (level 4 or higher, or a priest beyond the pass); or she's killed, and at the next birth there's nobody; or the village hangs somebody else.
+**If ignored:** by spring there are twelve of them.
+
+Map: Hollin | 34 x 24 | 10 feet | town
+- 1 The well | 15,11 3x3 round
+- 2 The hall | 13,4 7x5
+- 3 The store | 22,4 5x4
+- 4 Ingrid's house | 5,9 5x4
+- 5 The chapel | 24,12 5x5
+- 6 The ice cellar | 8,17 5x4 cave
+- 7 Brandt's farm | 24,19 6x4
+- 1 > 2 road
+- 1 > 3 road
+- 1 > 4 road
+- 1 > 5 road
+- 1 > 6 trail
+- 5 > 7 road
+- trees 0,0 5x7
+- trees 30,1 4x9
+- rocks 14,20 5x3
+Note: Paths are 5 feet wide, with walls of snow on both sides. Off them, you sink in up to your chest: Difficult Terrain, and Small creatures can't be seen.
+
+Checklist: Before the first evening here
+- Count the food: 30 people, 5 weeks. Put a heap of beans on the table
+- Name nine households, one line each
+- Decide who's the first to say "it's one of us"
+
+Ties:
+- the headman > Aksel Brandt
+- brings children into the world > Ingrid Holt
+
+## The hall (inn)
+Players: One long room with a fire down the middle. All winter everybody eats here, and since last night everybody sleeps here as well.
+
+DM:
+**What happens here:** each evening there's a count. Tonight somebody says it aloud. Let every player choose one person they sit next to, and tell them one thing about that person.
+**On the wall:** four spears, a horn, and Brandt's grandfather's silver knife. In the morning it's gone. (The widow Solveig has it, under her pillow. She's three children.)
+**Food:** thin soup. Whoever gives away their portion has a friend for life here.
+
+## The ice cellar (place)
+Players: A door in the hillside, with snow against it. Behind it blocks of ice are stacked in sawdust, up to the roof.
+
+DM:
+**Who's here:** Lotte, blue with cold, behind the third row, with a ham bone. She only says, "Is Ingrid with you?" DC 11 to warm her up and calm her. She doesn't want Ingrid to be punished. Ingrid was so frightened, too.
+
+Fight: The real wolves
+- 1 x Winter Wolf (HP 40)
+- 2 x Wolf
+Note: Level 2 or 3. They've been digging their way through from the back for three days, for the meat. It makes it look as if they'd been right about wolves. The winter wolf can talk, and would take half a goat. Easier, level 1: 3 Wolves. Harder, level 4: 5 Wolves more, outside.
+
+## Ingrid Holt (person)
+Players: The midwife, forty, strong arms, dark rings under her eyes. She's brought half the village into the world, and she's the first to go out searching.
+
+DM:
+**Wants:** to find Lotte. She delivered her. **Fears:** her own dreams. They taste of iron.
+**How to play:** always busy with her hands. Loses the thread, looks at the window, comes back. "I was out... no. I was asleep. I must have been *asleep*."
+**If she's told:** gently, she already knew. She holds out her wrists. Roughly, she runs, and tonight's full moon.
+**Stats:** Werewolf, Human Form.
+
+Fight: The third night
+- 1 x Werewolf, Hybrid Form
+Note: Level 3 or 4. It's Ingrid, by the well, with thirty people watching from the windows. For level 1 or 2 give her 40 Hit Points. She doesn't attack anybody who sings: she sings to the mothers, during the birth, and everybody here knows the tune. While at least one player's doing that, she has Disadvantage. A net, three chains and DC 14 Athletics hold her till morning. Her bite's a curse: DC 12 Constitution save, and tell the player what it means.
+
+## Aksel Brandt (person)
+Players: The headman, broad, calm, always a hand on somebody's shoulder. He's put on a bit of weight, this winter.
+
+DM:
+**Who:** he sold a third of the stores in autumn, over the pass, for the price of a farm in the valley. The snow came three weeks too soon. **Wants:** somebody to blame it on by Friday. **Fears:** the scales.
+**How to play:** speaks for everyone. "*We* think. *We've* decided." When it's about food, he looks at the floor.
+**Without a fight:** put the beans on the table, in front of everybody, and count. He'll break down by thirty. DC 12.
+**Stats:** Tough Boss. Two of his sons are Toughs. The third one's ashamed.
+
+Fight: He wants to get away over the pass
+- 1 x Aksel Brandt (use Tough Boss)
+- 2 x Tough
+Note: Level 3 or 4. With a sledge, and all that's left. In the snow, on the slope over the village: a loud noise (Thunder damage or a horn) starts an avalanche, DC 13 Dexterity save, 3d6. The sledge has to come back in one piece. Easier, level 2: he's got only his sons, and stays behind them.
