@@ -1,0 +1,144 @@
+# Tarnpost (town)
+Tags: frontier, starting town, levels 1 to 5
+Colour: green
+
+Players: The last place on the map with a roof: sixty houses behind a palisade, by a black lake. Beyond the north gate the road simply stops.
+
+Read aloud:
+The road's been getting worse for two days, and here it gives up. A wall of sharpened logs, smoke, a dog barking. Above the gate hangs a lantern as big as a barrel, burning although it's noon. A guard leans over and looks at your weapons, then at your boots, and nods. "Good boots," she says. "You might even come back. Job board's on the left. Graveyard's on the right. *Do* read both."
+
+DM:
+**Idea:** a solid home base: a few people they'll get to know, work on a board, and a wilderness with a secret.
+**Fits:** the edge of any map. It's the place for a first evening. **Again:** it grows with the party. After each job something's built: a mill, a school, a second inn. In the next campaign it's a town of 5,000, and the market square's named after somebody.
+**Now:** the third patrol hasn't come back. The lantern over the gate's burning lower every night, although it's being filled.
+**Ratings:** friendly 2, safe 2, comfortable 1.
+**Who rules:** [[Reeve Marta Oxley]]. **Law:** share your food, tell the truth about what's out there, and nobody goes out alone.
+**Truth:** there's an older post, three hours to the north, that nobody mentions: Tarnpost the First. 40 people, gone in one night, 30 years ago. The lantern came from there. It keeps something away that knows the taste of the place. The oil's not running out. Somebody's thinning it with water.
+**Who and why:** [[Quartermaster Silas Pruitt]] sells the good oil. He doesn't believe in it. He's from the city.
+**Three clues:** the oil doesn't smell; the lantern's got the wrong town crest; on the gravestones on the right there are 40 names with the same date and no bodies.
+**If ignored:** in seven nights the lantern goes out at three in the morning.
+**Show first:** the job board, [[The Dry Boot]], the reeve. That's enough for an evening.
+
+Map: Tarnpost | 34 x 26 | 10 feet | town
+- 1 The south gate | 15,22 4x3
+- 2 The Dry Boot | 8,15 5x4
+- 3 The store | 20,15 5x4
+- 4 The reeve's house | 15,9 4x4
+- 5 The smithy | 22,8 4x4
+- 6 The shrine | 8,8 4x4
+- 7 The north gate | 15,2 4x3
+- 8 The landing stage | 27,14 5x3
+- 1 > 2 road
+- 1 > 3 road
+- 2 > 6 road
+- 3 > 5 road
+- 3 > 8 road
+- 4 > 7 road
+- 1 > 4 road
+- 5 > 7 road
+- water 28,3 6x10
+- trees 1,1 5x9
+- trees 1,18 4x7
+Note: The palisade's 12 feet high. The lake's deep, black, and freezing cold, even in summer.
+
+Checklist: Before the first evening here
+- Write three jobs on real slips of paper, and lay them on the table
+- Give the lantern a number: 7. Each night, 1 less
+- Let everybody choose a bed, and what's hanging over it
+
+Note: The job board
+- Fetch: Wolves have got the salt cart. 20 gp, and the salt. (Level 1, see the woods.)
+- Find: Third patrol, five people, two days overdue. 50 gp, or 10 for the news. (Level 2.)
+- Guard: One night on the wall. 2 gp. You'll hear things. Don't answer. (Level 1 to 3.)
+- Clear: There's a light on at the old post. (Level 3 to 4. Someone's crossed it out.)
+- Wanted: somebody who can read. Ask for Joss.
+
+Ties:
+- run by > Reeve Marta Oxley
+- waters the oil > Quartermaster Silas Pruitt
+- lies to the north > The Old Post
+
+## The Dry Boot (inn)
+Players: A long low inn where you take your boots off at the door. The fire's got a row of pegs over it, and the regulars all have their own.
+
+DM:
+**Things to do:** bed 3 sp, stew 5 cp, beer 3 cp. **Game:** *Last Man North:* everybody tells a true story from out there, and the shortest wins.
+**Landlady:** Wilda Boon, who gives new people a peg on the third night. Not before. It's a great moment. Stats: Commoner.
+**Who's here:** Joss, a trapper with a letter that he can't read (it's from the city: he's inherited a house); two of the guards; an old man who sits facing the north window and never says why. He's the only one who got out, 30 years ago.
+**Hear:** *At night someone knocks at the north gate. We don't open it. It's polite, that's what's bad about it.*
+
+## Reeve Marta Oxley (person)
+Players: The reeve, a big woman in her fifties with a notebook, a limp and no time.
+
+DM:
+**Wants:** to lose nobody this winter. She's lost eleven. She keeps the list in her notebook, at the back. **Fears:** having to tell people what happened at the old post, because then they'd leave, and somebody has to be the last lantern.
+**How to play:** gives jobs, not speeches. Pays at once, counts it twice. "You came back. Good. *Sit.* Eat. Then tell me."
+**Knows:** all of it. She was twenty. She lit the lantern.
+**Trades:** after three jobs, a house. It's got a hole in the roof, and it's theirs.
+**Stats:** Warrior Veteran.
+
+## The store (shop)
+Players: Shelves up to the roof, all of it numbered. The man behind the counter writes down each nail.
+
+DM:
+**Keeper:** [[Quartermaster Silas Pruitt]]. **House rule:** no credit, except for rope.
+**Clue:** in the back stand eleven barrels marked LAMP. Nine are water.
+
+Shop: The Tarnpost store
+- Rope | 1 gp
+- Torch | 1 cp
+- Rations | 6 sp
+- Bedroll | 1 gp | 8
+- Tent | 3 gp | 3
+- Hunting Trap | 5 gp | 4
+- Healer's Kit | 5 gp | 3
+- Arrows | 1 gp | 12
+- Shortbow | 25 gp | 2
+- Hide Armor | 10 gp | 3
+- Explorer's Pack | 10 gp | 4
+- Potion of Healing | 50 gp | 3
+Note: Buys furs and curiosities at half price. After the first cleared danger the caravan comes more often, and he's got two of everything more.
+
+## Quartermaster Silas Pruitt (person)
+Players: A thin man in city shoes who's cold all the time, and lets you know it.
+
+DM:
+**Wants:** 300 gp, and to go home. He's got 260. **Fears:** the knocking. He's told himself that it's the wind.
+**How to play:** corrects your sums. Laughs through his nose at "stories". "It's a *lamp*. It's a very large lamp."
+**Without a fight:** put him on the wall for one night, by himself. In the morning he brings back all the oil that he's still got, and the money, and starts filling the lantern. He never stops again.
+**Stats:** Commoner.
+
+## The woods (place)
+Players: The forest begins a bowshot from the gate. It's dark, wet, and very quiet for something so large.
+
+DM:
+**In here:** the salt cart, two hours along the lake; the patrol, half a day north; and signs on trees, a circle with a stroke through it, that somebody cut 30 years ago. It means: *not beyond here in the dark.*
+
+Fight: They've got the salt cart
+- 3 x Wolf
+- 1 x Giant Weasel
+Note: Level 1. The wolves are after the horse. They leave if somebody lights a fire, or gives them the horse. Easier: 2 wolves. Harder, level 2 or 3: a Dire Wolf with them.
+
+Fight: The third patrol
+- 2 x Ghoul
+- 2 x Zombie
+Note: Level 2. By a cold fire, five bedrolls. Four of the five are standing up again. The fifth, Tomas, is in a tree, alive, and he's been whispering for two days so that he won't fall asleep. Easier: one ghoul.
+
+## The Old Post (dungeon)
+Players: Three hours north there's a palisade like the one at home. The gate's open. There's a light on in every house.
+
+Read aloud:
+Everything's in its place. A cart, a bucket, washing that's been hanging there for thirty years and has gone grey. In each window there's a lamp burning. You go up to the first and look in. A table, laid. Four chairs. And then, from the house across the way, somebody knocks. On the inside. Three times, very politely.
+
+DM:
+**What it is:** the hollow people: they've got no faces any longer, and what they'd like is to be let in. It's what the lake took, thirty years ago, on a night without a lantern.
+**How they work:** they can't cross a threshold without being asked. "Come in", "yes" or an open door are enough. Watch what the players say.
+**What ends it:** the well. In it hangs the first lantern's chain, and at the end of it, under water, the bell that was meant to warn them. Nobody rang it. The one who was on watch is the old man at the window. If he comes along and rings it they all turn round, and go down to the lake, and that's it.
+
+Fight: May we come in?
+- 3 x Specter
+- 1 x Wight
+Note: Level 4. In the street, at night. Inside a house with the door shut the party's safe, and it's got four lamps to last for four hours. In bright light they take double damage. For level 3 no wight. Harder, level 5: 2 wights.
+
+Items:
+- Lantern of Revealing | in the reeve's house, on the hook | It fits on the hook over the gate at home, exactly.

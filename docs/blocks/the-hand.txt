@@ -137,6 +137,6 @@ DM:
 **The warden:** the sixth who signed is still here. He's regretted it since the first evening, and he's guarded it all the same.
 
 Fight: The sixth signature
-- 1 x Mummy Lord (HP 90, AC 15)
+- 1 x The Sixth (use Mummy, HP 120)
 - 2 x Mummy
-Note: Level 7, and with care: it's far stronger than its Hit Points suggest, so let him spend his turns warning rather than casting. He stops as soon as somebody shows him the picture from the little finger. For level 4 to 6 use a Wight with 90 Hit Points and 2 Skeletons. He may also simply be asked: DC 15, and he hands over the hammer.
+Note: Level 6 or 7. He stops as soon as somebody shows him the picture from the little finger. Easier, level 4 or 5: he's alone. He may also simply be asked: DC 15, and he hands over the hammer.

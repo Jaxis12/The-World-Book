@@ -1,0 +1,79 @@
+# Jonah's Rest (inn)
+Tags: sea, inn, levels 1 to 5
+Colour: blue
+
+Players: Sailors swear there's an inn inside a whale. Lamps, tables, beer. The only trouble is getting in, and, they say, getting them to give you the bill.
+
+Read aloud:
+It's dark, it's wet, and you're quite sure that you're dead. Then a door opens, a real one, with a brass handle, and warm light falls on pink walls. A fiddle breaks off. Twenty people turn their heads. "Three more!" calls a woman with a tray. "Or four. Mind the tongue, dears, it's slippery. Towels on the left, beer on the right, and *don't* anybody light a pipe, she sneezes."
+
+DM:
+**Idea:** instead of a shipwreck, an inn. Anyone who goes overboard wakes up here.
+**Fits:** any sea voyage. The best answer to "We're drowning." **Again:** whenever the sea's in it. It's also a way of getting from one end of the world to the other in three days. In another campaign the whale's got a calf. It's a coffee house.
+**Ratings:** friendly 3, safe 2, comfortable 1 (it moves).
+**Things to do:** hammock 3 sp, chowder 2 cp, whale beer 3 cp (best not to ask). **Game:** guess where we'll come up. Everybody puts in 1 gp, and points at the map.
+**Once a day** she surfaces, for ten minutes. You can get out. You don't get to choose where.
+**Who runs it:** [[Marguerite Shaw]]. **Who's here:** a bishop, two enemy admirals who play chess, a mermaid who's lost, a boy who ran away to sea and has had enough of it.
+**Now:** she's ill. For three days she's been swimming in circles, and hasn't gone up as often. The air's getting thin. It gives everybody a level of Exhaustion the day after tomorrow.
+**Truth:** something's stuck, further down. It's an anchor, with a chain, and somebody's still at the other end. A whaler, the *Merciful*, has been towing after her for three days.
+**Three clues:** she turns only to the left; the walls tremble at every tug; the mermaid can hear chains.
+**What can be done:** loose the anchor, from inside; or go up at the next breath, and have a word with the captain of the *Merciful*.
+**If ignored:** on the third day, she stops swimming.
+
+Map: Jonah's Rest | 36 x 16 | 5 feet | cave
+- 1 The tongue | 1,6 6x4 cave
+- 2 The taproom | 8,4 9x8 cave
+- 3 The hammocks | 18,2 7x5 cave
+- 4 The gullet stair | 18,8 6x4 cave
+- 5 Down below | 26,5 9x8 cave
+- 1 > 2 door
+- 2 > 3 open
+- 2 > 4 open
+- 4 > 5 locked
+- table 9,5 2x2
+- table 13,5 2x2
+- table 9,9 2x2
+- table 13,9 2x2
+- water 27,9 7x3
+Note: No fire bigger than a candle. If someone does it all the same she sneezes, and everybody's outside.
+
+Ties:
+- run by > Marguerite Shaw
+
+## Down below (room)
+Players: Under the gullet stair it's hot and green. There's half a ship lying in it, and on the ship there's a light.
+
+DM:
+**Danger:** the green water: 1d6 Acid damage a round. Planks are floating on it: DC 12 Acrobatics from one to the next. **The anchor's** sunk into the wall behind the wreck: DC 15 Athletics together, or saw through the chain, for four rounds.
+
+Fight: What else she's swallowed
+- 2 x Gray Ooze
+- 1 x Giant Crab
+Note: Level 1 or 2. On the wreck. The oozes eat metal, and also the chain: whoever has the idea of luring one there saves themselves the sawing. Easier: one ooze. Harder, level 4: 2 Ochre Jellies.
+
+Items:
+- Ship's chest of the *Hopeful* | in the captain's cabin of the wreck | 140 gp, a logbook, and a list of people who'd like to know what became of her.
+
+## The Merciful (event)
+Players: When she comes up at last there's a ship above you, black, with a harpoon at its bow, and a chain that leads down to you.
+
+DM:
+**Who:** Captain Abel Croft lost his wife at sea, and thinks the whale's eaten her. **Wants:** to get her back, or at least to have it over with.
+**The truth's better:** she's playing the fiddle, downstairs. She thinks *he's* dead.
+**Bring her up,** and there's no need for a fight. If nobody mentions the fiddler's name, she does say it when she's introduced: Annie Croft. See whether the players notice.
+
+Fight: He won't listen
+- 1 x Bandit Captain
+- 4 x Bandit
+- 1 x Scout
+Note: Level 3. On deck, wet, with a harpoon that'll drag somebody 20 feet (DC 13 Strength save). It's over when somebody plays *that* tune. Easier, level 2: 2 bandits fewer. Harder, level 5: use Pirates for the bandits.
+
+## Marguerite Shaw (person)
+Players: The landlady: sleeves rolled up, sea legs, and a voice that gets through any storm. She pats the wall whenever she goes past it.
+
+DM:
+**Who:** she was swallowed on her wedding day, thirty-one years ago, and there's been no bad day since. **Wants:** to keep her girl alive. **Fears:** dry land. She doesn't know any longer how you walk when nothing moves.
+**How to play:** calls everyone *dear* and the whale *Duchess*. "Duchess doesn't care for *shouting*, dear."
+**Knows:** the whole ocean from the inside, and which of the guests are supposed to be dead.
+**Stats:** Commoner.
+**If Duchess gets well:** the party has a room, for ever. All they have to do is fall into the sea.

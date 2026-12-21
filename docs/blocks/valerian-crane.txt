@@ -1,0 +1,33 @@
+# Valerian Crane (person)
+Tags: rival, villain, recurring, levels 1 to 12
+Colour: red
+
+Players: A gentleman thief who's well mannered and well dressed. If something's been stolen, there's a white card, with a crane on it. He's very fond of you.
+
+Read aloud:
+The case is open. The velvet still has the dent in it, and in the dent lies a white card, with a bird on it, drawn in three strokes. You turn it over. *So sorry. I'd have waited, but you were taking such a time with the lock. The guard's asleep, not hurt. There's soup on the stove. V. C.* The soup's still hot.
+
+DM:
+**Idea:** an opponent whom the players love to hate. He gets there first, gets away, and sometimes he helps.
+**Fits:** any adventure in which there's something to be fetched. **Again:** that's what he's for. In another campaign he's older, has a pupil, and introduces her as "my better half's daughter".
+**Rules for you**
+- He never kills, and never leaves anybody to die. If it's a matter of life and death, he's on the party's side.
+- He always leaves something: a card, a hint, a sandwich.
+- He gets away the first two times. **Prepare his exit** (a rope, a coach, a hostage situation with a goose). The third time let the players' plan work, if it's good.
+- He steals from everyone but the poor, and never the same person twice. Except for the party.
+**How he grows**
+- *Level 1 to 3:* takes what they were sent for, and sells it back to them for a favour.
+- *Level 4 to 6:* asks for their help. He's stolen something that he shouldn't have.
+- *Level 7 to 9:* is caught, by somebody much worse. Do they get him out?
+- *Level 10 and up:* one last job, together. He's planning to be caught in their place.
+**Wants:** the seven pieces of a dinner service. It's not worth anything. It belonged to his mother, and seven families shared it out when she was put on the street. He's got four.
+**Fears:** being boring, and one name: Bettine. She was his partner. It's her he learned the card from.
+**How to play:** speaks as if you were old friends at a dull party. Remembers what they like to eat. "You've changed your hair. No? Then it's the *despair*. It suits you."
+**Secret:** he's got a daughter in a school, and she thinks he's a wine merchant. (On the back of one of the cards there's a sum in a child's writing.)
+**Stats:** Spy. From level 5 use Assassin, without poison and with 90 Hit Points. He uses the flat of the blade.
+**If he's killed:** the next day there's a card on their pillow. *That was unkind.* (It's his pupil. Or it isn't.)
+
+Fight: A duel over the rooftops
+- 1 x Valerian Crane (use Spy, HP 50)
+- 2 x Scout
+Note: Level 2 or 3. He's trying to get away, not to win: it's four rounds to the coach. Each round somebody can do something about it: cut the rope, whistle for the horses, guess where he's going to land (DC 13). If he's caught, he bows, hands it over, and has already taken something else. For level 5 to 8 use Assassin and 2 Spies.
