@@ -172,6 +172,19 @@ code and every mini follows.</p>
 <li><strong>What needs signing in</strong> (the owner, 2026-12-15): the monsters, NPCs, minis, themes and settings are open to everyone. Players,
   Spells, the library and Story need a player code or the master code. The sign-in is a door on the pages: the open rules data behind
   them is freely licensed and can still be fetched, but the owner's book content only leaves the database for a valid code.</li>
+<li><strong>Feats and Items pages</strong> (2026-12-20): the owner found one long list without sorting unusable. Every filter there comes from the text
+  itself (<code>itemfacts.js</code>), so packs added later are filed by themselves. Picking a character shows what it can take now, what it can
+  take at a later level, or everything with the reason it can't. The Players tile sits in the middle of the main menu on phone and desktop.</li>
+<li><strong>Look up</strong> (<code>#/look</code>, 2026-12-20): the owner wants the book to be a compendium, a fast tool for making characters, for playing and
+  for knowing what something is. One search finds creatures, conditions, rules, gear, poisons, magic items, classes, features and feats.
+  Everyone finds the open rules (SRD 5.2). Spells and whatever the DM shares need a code. Condition names in other text link to what they do.</li>
+<li><strong>Several classes</strong> (2026-12-20): a character can mix classes, with the 2024 rules for requirements, spell slots, hit dice and what a second class
+  gives. The first class has the levels the others leave over, so old characters and codes stay the same.</li>
+<li><strong>Feats with limits, levels and trees</strong> (2026-12-20): packs can add feats that need a class, a level or another feat, feats that grow each
+  time, and skill trees, which are drawn as a chart. Every later feat is then the next step in the tree. The feat list has a search and shows
+  what the character can take. A pack can name a PDF: people with their own copy choose it once, it stays on their device, and each feat opens its page.</li>
+<li><strong>Added classes and a fan-made feat book</strong> are private packs: own words, signed-in people only. Where the public sources didn't settle
+  a number, the pack says so in a look-up entry called "what we couldn't confirm".</li>
 <li><strong>Spells</strong>: every spell with its full text, searched and filtered by level, class, school, casting time, Concentration
   and Ritual, and a page for each (<code>#/spells/&lt;name&gt;</code>), including the spells the DM shares.</li>
 <li><strong>Grand Magic Library</strong> (the owner loved the first book and asked for more decoration on higher levels and a symbol per shelf):
@@ -200,6 +213,23 @@ code and every mini follows.</p>
     nothing gives the hidden one away. The server does the filtering, so a player's browser never receives what's hidden. "See it as"
     shows the DM a player's view.</li>
 <li>Pictures are shrunk in the browser and kept in the same free database.</li>
+<li><strong>Fights</strong> (the owner, 2026-12-20): a bubble can hold fights. The DM searches the monsters and says how many; the page adds up Hit Points,
+    XP and the time a round takes (2 minutes a monster, 4 a player). Read-aloud words and items sit next to them. Players never receive any of it.</li>
+<li><strong>Campaigns</strong>: each has its own bubble map, boards, journal and players (only people with a code). Only players in more than one get to
+    choose. A character plays in one campaign, and notes can be listed by campaign. What was there before is the first campaign.</li>
+<li><strong>Shops</strong>: a bubble can hold one, filled from the item library (search, kind, rarity, what it does, price) or with "Fill it for me". Prices are the
+    item's own, or what the rules say its rarity is worth. Players see what's for sale only if the DM opens the shop, never notes or hidden things.</li>
+<li><strong>Sending</strong>: a button on everything for sale or to be found sends it to one or more characters, with a price if there is one. What's sent
+    waits as a parcel until that player's browser puts it in the character, so the DM and a player never change a character at the same moment.</li>
+<li><strong>Inventories</strong> (<code>#/players/c/&lt;id&gt;/bag</code>): search, kinds, sorting, gold, notes, how many, attuned (of 3), and wearing or holding. Weapons in hand and
+    armour being worn count on the sheet, with a +1 to +3 bonus. Other magic bonuses aren't added by themselves: use the sheet's own changes.</li>
+<li><strong>The item library</strong> (the Items page) has the rules' items for everyone. Signed in, it adds items from the owner's books and well-liked fan-made
+    ones from D&amp;D Beyond, in our own words, each marked with where it's from and whether anything isn't confirmed. Fan-made ones say so, link to their page and
+    never go into a shop by themselves. No art, as the owner asked.</li>
+<li>Items that only a ready-made campaign has, and where any item is hidden, are for the DM alone.</li>
+<li><strong>Ready-made campaigns</strong> are for the DM alone. The server gives them to nobody else and players don't hear about them. They're in our own
+    words, with our own maps and read-aloud text, because the books' can't be copied; each lists what to check in the DM's own copy.
+    None of it is in this repo.</li>
 <li><strong>My book</strong> (<code>#/mine</code>): each person's bookmarks (spells, creatures, NPCs and story bubbles, with folders and notes) and private notes.</li>
 <li><strong>Settings follow the code</strong>: character builder hints, themes and the other settings are saved under the person's code. Signing out clears
   that person's things from the browser. Someone else's settings on a shared computer are never carried over.</li>
