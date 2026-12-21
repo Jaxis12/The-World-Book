@@ -8,7 +8,7 @@ import { foe } from './fights.js';
 export const label = (t, k) => { const s = (String(t || '').match(new RegExp(`\\*\\*${k}:?\\*\\*:?[ \\t]*(.*?)(?=\\s*\\*\\*[^*]{2,40}:\\*\\*|\\n|$)`, 'i'))?.[1] || '').replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/\*/g, '').trim(); return s && s[0].toUpperCase() + s.slice(1); };
 export const cut = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t);
 /** The stat block named under **Stats:**, also one with a comma or brackets in its name. */
-export const statsOf = (DB, t) => { const s = label(t, 'Stats').replace(/[.;].*$/, ''), a = s.replace(/ ?\(.*$/, ''); return (creature(DB, s) || creature(DB, s.replace(/ ?\([^(]*$/, '')) || creature(DB, a) || creature(DB, a.split(',')[0]))?.slug; };
+export const statsOf = (DB, t) => { const s = label(t, 'Stats').replace(/[.;].*$/, ''), a = s.replace(/ ?\(.*$/, ''); const y = s.match(/^.*?\(2014\)/)?.[0]; return ((y && creature(DB, y)) || creature(DB, s) || creature(DB, s.replace(/ ?\([^(]*$/, '')) || creature(DB, a) || creature(DB, a.split(',')[0]))?.slug; };
 /** A person's stat block: one pinned on their own board, one of their own name, or the one in their notes. */
 export const statOf = (S, b) => (S.pins.get(b.id) || []).find(p => p.d.t === 'creature' && S.DB.bySlug[p.d.ref])?.d.ref || creature(S.DB, b.d.name)?.slug || statsOf(S.DB, b.d.secret) || '';
 

@@ -11,7 +11,7 @@ import { looks } from './itemrules.js';
 import { live, seen, panel, watch, bar, hpNow, maxHp, troubles, CONDITIONS, d20, roll, heal, mends, cast, castWays, spend, request, mustAsk } from './live.js';
 import { store } from './players.js';
 import { crew, toSeveral } from './party.js';
-import { TURN, foe, hard } from './fights.js';
+import { TURN, foe, hard, called } from './fights.js';
 
 const many = (n, one, more = `${one}s`) => `${Number(n).toLocaleString('en')} ${n === 1 ? one : more}`, clone = x => structuredClone(x), whole = v => Math.max(0, Math.round(Number(v)) || 0);
 const HOW = ['fine', 'hurt', 'badly hurt', 'down'], LONGEST = 20 * 60000;      // a turn that took longer was a break, so it counts as this
@@ -126,7 +126,7 @@ export function trackerView(S, host, side = null) {
   function more(f, H) {
     if (side) side.hidden = !wide.matches; const box = wide.matches ? side || host.querySelector('.tr-side') : host.querySelector('.tr-more'); if (!box) { shownPanel = ''; return; } const x = f.list.find(o => o.id === open), h = x?.t === 'pc' && H.get(x.char), k = x ? `${x.id}${x.name}${h ? JSON.stringify(h.ch) : ''}` : ''; if (k === shownPanel && box.childElementCount) return; shownPanel = k; const el = document.createElement('div'); box.replaceChildren(el);
     if (!x) { el.innerHTML = '<p class="hint">Press a name to see its attacks here.</p>'; return; } if (h) { panel(el, { ch: h.ch, s: h.s, R, use: i => useUp(R, h.ch, h.s, i), top: `<h2><a href="#/players/c/${h.ch.id}">${esc(h.ch.name)}</a> <small>AC ${h.s.ac.value}</small></h2>` }); return; }
-    const c = S.DB.bySlug[x.ref]; el.innerHTML = c ? `<div class="fg-stat">${x.name !== c.name ? `<p class="hint">${esc(x.name)} uses this:</p>` : ''}${statBlock(c)}</div><p><a href="#/m/${c.slug}">Open its page</a></p>` : `<p class="hint">${esc(nameOf(x))} has no stat block in the book.</p>`;
+    const c = S.DB.bySlug[x.ref]; el.innerHTML = c ? `<div class="fg-stat">${x.name !== called(c) ? `<p class="hint">${esc(x.name)} uses this:</p>` : ''}${statBlock(c)}</div><p><a href="#/m/${c.slug}">Open its page</a></p>` : `<p class="hint">${esc(nameOf(x))} has no stat block in the book.</p>`;
   }
   function head(f) {
     const cur = f.list.find(x => x.id === f.turn), wait = f.list.filter(x => (dm ? x.init === null : x.wait));

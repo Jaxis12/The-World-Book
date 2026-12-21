@@ -11,10 +11,12 @@ const BUDGET = [[50, 75, 100], [100, 150, 200], [150, 225, 400], [250, 375, 500]
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, count = v => Number(v).toLocaleString('en'), many = (n, one, more = `${one}s`) => `${count(n)} ${n === 1 ? one : more}`;
 const acOf = c => parseInt(Array.isArray(c.ac) ? c.ac[0]?.value ?? c.ac[0] : c.ac?.value ?? c.ac, 10) || 0, hpOf = c => c.hp?.average ?? c.hp ?? 0;
 
+/** A creature's name at the table: the year only matters on its page. */
+export const called = c => c.name.replace(/ \(2014\)$/, '');
 /** One line of a fight with its numbers: its own when it has them, otherwise the creature's. */
 export function foe(DB, f) {
-  const c = DB.bySlug[f.ref], own = f.name && f.name !== c?.name, cr = f.cr || c?.crLabel || '';
-  return { ...f, c, own, name: f.name || c?.name || f.ref, hp: f.hp || (c ? hpOf(c) : 0), ac: f.ac || (c ? acOf(c) : 0), cr, xp: (f.cr ? XP[f.cr] : c?.xp ?? XP[cr]) || 0 };
+  const c = DB.bySlug[f.ref], own = f.name && f.name !== (c && called(c)), cr = f.cr || c?.crLabel || '';
+  return { ...f, c, own, name: f.name || (c && called(c)) || f.ref, hp: f.hp || (c ? hpOf(c) : 0), ac: f.ac || (c ? acOf(c) : 0), cr, xp: (f.cr ? XP[f.cr] : c?.xp ?? XP[cr]) || 0 };
 }
 /** What a fight adds up to: how many monsters, all their Hit Points, and the minutes one round takes. */
 export function sums(DB, fight, players) {

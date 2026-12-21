@@ -16,6 +16,8 @@ import { dmMonsters, bosses, spoilersOn, setSpoilers } from './dm.js';
 import { cloud } from './cloud.js';
 import { lend } from './bodies.js';
 import { bookOf, off, setOff, options, fits, switches } from './books.js';
+import { called } from './fights.js';
+import { entries, everyone, families, yearOf } from './kinds.js';
 import { npcTabs, peopleRoute } from './people.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
@@ -60,7 +62,7 @@ async function route() {
     try { await load(); } catch (e) { view.innerHTML = `<p class="error">Could not load the book data: ${esc(e.message)}</p>`; return; }
   }
   const at = location.hash; await dmMonsters(DB); if (location.hash !== at) return;
-  if (/^#\/(monsters|m\/)/.test(at)) cloud.fresh(20000).then(async diff => { if (diff && await dmMonsters(DB) && location.hash === at) route(); });      // the DM may have switched Spoilers on or off
+  if (/^#\/(monsters|npcs(?!\/)|m\/)/.test(at)) cloud.fresh(20000).then(async diff => { if (diff && await dmMonsters(DB) && location.hash === at) route(); });      // the DM may have switched Spoilers on or off
   const { parts, params } = parseHash();
   const [a, b, c] = parts;
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active',
@@ -105,7 +107,6 @@ function crNum(c) { return c.cr ?? 0; }
 // ---------------------------------------------------------------- home
 function home() {
   setTitle('');
-  const monsters = DB.list.filter(c => !c.npc), npcs = DB.list.filter(c => c.npc);
   const me = signedIn(), tile = (to, name, line, wide) => `<a class="tile${wide ? ` ${wide === true ? 'wide' : wide}` : ''}" href="${to}"><strong>${name}</strong><span>${line}</span></a>`;
   const withArt = DB.list.filter(c => !c.own && DB.art[c.slug]).length;
   view.innerHTML = `<section class="page cover">
@@ -113,8 +114,8 @@ function home() {
     <p class="lede">Every creature's stat block, and a two-sided pixel standee you can print for it.</p>
     <form class="search big" id="homeSearch"><input type="search" name="q" placeholder="Look up a monster, a rule, a condition…" aria-label="Look up" autofocus><button>Look up</button></form>
     <div class="tiles front">
-      ${tile('#/monsters', 'Monsters', `${monsters.length} creatures`)}
-      ${tile('#/npcs', 'NPCs', `${npcs.length} people`)}
+      ${tile('#/monsters', 'Monsters', `${entries(DB, everyone(DB).filter(c => !c.npc)).length} creatures`)}
+      ${tile('#/npcs', 'NPCs', `${entries(DB, everyone(DB).filter(c => c.npc)).length} people`)}
       ${tile('#/spells', 'Spells', 'by level, class and school')}
       ${tile('#/feats', 'Feats', 'what they give and need')}
       ${tile('#/players', 'Players', me ? 'every character, their sheets, and making new ones' : 'make a character, or sign in with your code', 'wide mid')}
@@ -144,12 +145,15 @@ function home() {
 }
 
 // ---------------------------------------------------------------- lists
+const openKinds = new Set();      // the entries whose versions are open, also after coming back from a page
 function listView(kind, params) {
   const npc = kind === 'npcs';
   setTitle(npc ? 'NPCs' : 'Monsters');
   const all = params.get('all') === '1';      // search from the cover looks in both books
-  const pool = DB.list.filter(c => all || c.npc === npc);
-  const types = [...new Set(pool.map(c => c.type))].sort();
+  const pool = everyone(DB).filter(c => all || c.npc === npc), of = families(DB);
+  const groups = entries(DB, pool, of).filter(e => e.list.length > 1).sort((x, y) => x.title.localeCompare(y.title)), [kinds, years] = [true, false].map(k => groups.filter(e => (new Set(e.list.map(called)).size > 1) === k));
+  const pick = (l, name) => (l.length ? `<optgroup label="${name}">${l.map(e => `<option value="${esc(e.title)}">${esc(e.title)} (${e.list.length})</option>`).join('')}</optgroup>` : '');
+  const types = [...new Map(pool.map(c => [c.type.toLowerCase(), c.type])).values()].sort();
   const crs = [...new Map(pool.map(c => [crNum(c), c.crLabel])).entries()].sort((x, y) => x[0] - y[0]), from = options(pool, DB.uses); let everything = false;
   view.innerHTML = `<section class="page">
     <h1>${all ? 'Search' : npc ? 'NPCs' : 'Monsters'}</h1>
@@ -160,6 +164,7 @@ function listView(kind, params) {
       <select name="size" aria-label="Size"><option value="">Any size</option>${SIZES.map(s => `<option>${s}</option>`).join('')}</select>
       <label class="cr">CR <select name="crmin" aria-label="Minimum CR"><option value="">min</option>${crs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
         to <select name="crmax" aria-label="Maximum CR"><option value="">max</option>${crs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
+      ${groups.length ? `<select name="group" aria-label="Group"><option value="">Any group</option>${kinds.length ? '<option value="*">Only groups with several kinds</option>' : ''}${pick(kinds, 'Several kinds')}${pick(years, 'One kind, several versions')}</select>` : ''}
       <select name="sort" aria-label="Sort"><option value="name">A–Z</option><option value="cr">By CR</option><option value="size">By size</option></select>
       ${from ? `<select name="book" aria-label="Where it’s from">${from}</select>` : ''}
       <label class="check"><input type="checkbox" name="art" value="1"> Has a mini</label>
@@ -167,7 +172,7 @@ function listView(kind, params) {
       ${all ? '<input type="hidden" name="all" value="1">' : ''}
     </form>
     ${all ? '' : switches(pool)}
-    ${!all && !npc && cloud.who()?.me.role === 'dm' && bosses(pool).length ? `<div class="spoil"><label class="check"><input type="checkbox" id="spoil" ${spoilersOn() ? 'checked' : ''}> <b>Spoilers</b></label> <span id="spoilSays" role="status"></span></div>` : ''}
+    ${!all && !npc && cloud.who()?.me.role === 'dm' && bosses(DB.list).length ? `<div class="spoil"><label class="check"><input type="checkbox" id="spoil" ${spoilersOn() ? 'checked' : ''}> <b>Spoilers</b></label> <span id="spoilSays" role="status"></span></div>` : ''}
     <nav class="az" id="az"></nav>
     <p class="count" id="count"></p>
     <ul class="clist" id="results"></ul>
@@ -184,9 +189,10 @@ function listView(kind, params) {
     const crmin = f.get('crmin') === '' ? -1 : +f.get('crmin'), crmax = f.get('crmax') === '' ? 1e9 : +f.get('crmax');
     const mine = f.get('mine') && marked('creature');
     const choice = f.get('book') || '', gone = off();
-    let rows = pool.filter(c => (!mine || mine.has(c.slug)) &&
+    const group = f.get('group') || '', inside = group && new Set((group === '*' ? kinds : groups.filter(e => e.title === group)).flatMap(e => e.list.map(c => c.slug)));
+    let rows = pool.filter(c => (!mine || mine.has(c.slug)) && (!inside || inside.has(c.slug)) &&
       (!q || c.name.toLowerCase().includes(q) || DB.was[c.slug]?.some(n => n.toLowerCase().includes(q)) || c.type.toLowerCase().includes(q) || (c.subtype || '').toLowerCase().includes(q)) &&
-      (!f.get('type') || c.type === f.get('type')) && (!f.get('size') || c.size === f.get('size')) &&
+      (!f.get('type') || c.type.toLowerCase() === f.get('type').toLowerCase()) && (!f.get('size') || c.size === f.get('size')) &&
       crNum(c) >= crmin && crNum(c) <= crmax && (!f.get('art') || DB.art[c.slug]) && fits(c, choice, DB.uses, gone, true));
     const found = rows.length; rows = rows.filter(c => fits(c, choice, DB.uses, gone, everything || all));
     const sort = f.get('sort');
@@ -196,20 +202,29 @@ function listView(kind, params) {
     // keep the filters in the address so Back returns here
     const qs = new URLSearchParams([...f].filter(([, v]) => v !== '' && v !== 'name'));
     history.replaceState(null, '', `#/${kind}${qs.toString() ? '?' + qs : ''}`);
-    $('#count').innerHTML = `${rows.length} ${rows.length === 1 ? 'creature' : 'creatures'}${found > rows.length ? `, and ${found - rows.length} in books you switched off. <button type="button" class="linklike" data-everything>Show them too</button>` : ''}`;
+    const list = entries(DB, rows, of); if (sort === 'name') list.sort((x, y) => x.title.localeCompare(y.title));
+    $('#count').innerHTML = `${list.length} ${list.length === 1 ? 'creature' : 'creatures'}${rows.length > list.length ? `, ${rows.length} with every version` : ''}${found > rows.length ? `, and ${found - rows.length} in books you switched off. <button type="button" class="linklike" data-everything>Show them too</button>` : ''}`;
     let lastLetter = '';
-    $('#results').innerHTML = rows.map(c => {
-      const letter = c.name[0].toUpperCase();
-      const anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : '';
-      lastLetter = letter;
-      return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
-        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.big ? ' · <span class="shared" title="A smaller creature’s body made bigger, until this one has its own art">stand-in mini</span>' : DB.art[c.slug]?.same || DB.art[c.slug]?.lent ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}${c.page ? `, p. ${c.page}` : ''}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+    const meta = c => `${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.big ? ' · <span class="shared" title="A smaller creature’s body made bigger, until this one has its own art">stand-in mini</span>' : DB.art[c.slug]?.same || DB.art[c.slug]?.lent ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}`, from = c => (c.own ? ` · ${esc(c.twin ? c.book : bookOf(c))}${c.page ? `, p. ${c.page}` : ''}` : '');
+    $('#results').innerHTML = list.map(e => {
+      const c = e.list[0], many = e.list.length > 1, letter = e.title[0].toUpperCase(), anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : ''; lastLetter = letter;
+      const tag = c.npc && all ? ' <small class="tag">NPC</small>' : '';
+      if (!many) return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(e.title)}${tag}</span>
+        <span class="cmeta">${meta(c)}${from(c)}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+      const by = [...e.list].sort((x, y) => crNum(x) - crNum(y)), lo = by[0].crLabel, hi = by.at(-1).crLabel, key = of.get(c.slug), open = openKinds.has(key) || (list.length === 1 && !!group), pic = e.list.find(x => DB.art[x.slug]) || c;
+      return `<li${anchor}><button type="button" class="crow" data-kinds="${esc(key)}" aria-expanded="${open}" aria-controls="k-${esc(key)}">${thumb(pic.slug)}<span class="cname">${esc(e.title)}${tag}</span>
+        <span class="cmeta">${esc(c.size)} ${esc(c.type)} · ${e.list.length} versions</span><span class="ccr">CR ${esc(lo)}${hi === lo ? '' : ` to ${esc(hi)}`}</span></button>
+        <ul class="ckinds" id="k-${esc(key)}"${open ? '' : ' hidden'}>${e.list.map(x => `<li><a href="#/m/${x.slug}"><span class="kn">${esc(called(x))}${yearOf(x) ? ` <b class="yr">${yearOf(x)}</b>` : ''}</span><span class="ccr">CR ${esc(x.crLabel)}</span><span class="cmeta">${meta(x)}${from(x)}</span></a></li>`).join('')}</ul></li>`;
     }).join('') || `<li class="none">${mine && !marked('creature').size ? 'No creatures are bookmarked yet. Click the ribbon on a stat block to add one.' : 'Nothing matches. Try fewer filters.'}</li>`;
-    const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
+    const letters = new Set(list.map(e => e.title[0].toUpperCase()));
     $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
       ? `<a href="#" data-l="${L}">${L}</a>` : `<span>${L}</span>`).join('') : '';
   };
   form.addEventListener('input', render);
+  $('#results').addEventListener('click', e => {
+    const b = e.target.closest('[data-kinds]'); if (!b) return; const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open); b.nextElementSibling.hidden = !open; if (open) openKinds.add(b.dataset.kinds); else openKinds.delete(b.dataset.kinds);
+  });
   form.addEventListener('submit', e => e.preventDefault());
   $('#count').addEventListener('click', e => { if (e.target.closest('[data-everything]')) { everything = true; render(); } });
   const books = $('.books'); books?.addEventListener('click', e => { const b = e.target.closest('[data-books]'); if (!b) return; for (const x of books.querySelectorAll('[data-book]')) x.checked = b.dataset.books === 'on'; books.dispatchEvent(new Event('change')); });

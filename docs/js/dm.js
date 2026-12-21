@@ -32,7 +32,7 @@ export async function dmMonsters(DB) {
   if (see) { const p = given().pack; list = Array.isArray(p.monsters) ? p.monsters : []; uses = p.uses || {}; }
   shown = key + see; mine = items; DB.uses = uses; for (const c of DB.list) if (c.own) { delete DB.bySlug[c.slug]; if (DB.art?.[c.slug]?.lent) delete DB.art[c.slug]; } DB.list = DB.list.filter(c => !c.own); for (const c of DB.list) { delete c.at; delete c.old; delete c.lair; }
   for (const c of [...list, ...more.flatMap(p => p?.monsters || [])]) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
-  for (const c of DB.list) if (c.twin && DB.bySlug[c.twin]) DB.bySlug[c.twin].old = c.slug;
+  for (const c of DB.list) if (c.twin && DB.bySlug[c.twin]) { DB.bySlug[c.twin].old = c.slug; c.npc = DB.bySlug[c.twin].npc; }
   for (const p of more) for (const [s, page] of Object.entries(p?.pages || {})) if (DB.bySlug[s]) DB.bySlug[s].at = [p.name, page];      // where the DM's own copy has a creature of the free rules
   for (const p of more) for (const [s, lair] of Object.entries(p?.lairs || {})) if (DB.bySlug[s]) DB.bySlug[s].lair = lair;
   lend(DB, DB.list.filter(c => c.own));
