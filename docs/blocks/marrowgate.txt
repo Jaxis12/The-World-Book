@@ -101,6 +101,14 @@ DM:
 **What's here:** all the cargo lists for two years. Clerk Oriel Finch has a good memory and a bad salary: 10 gp, or an honest word (DC 13).
 **Clue:** 14 barges a month with *kitchen goods* for a house that's got no kitchen.
 
+### The Skull Cells (place)
+Players: The Lampwatch keeps its prisoners in the skull, behind the eye. From inside, the window's a round hole full of sea.
+
+DM:
+**What's here:** 40 cells, six guards, and a prisoner nobody's written down: a porter from the House of Clean Hands, called Emmerich, who tried to run. He draws the same spiral again and again.
+**Getting in:** an order with a stamp (DC 14 with a forgery kit), a small crime, or [[Sergeant Dov Lantry]]'s key.
+**Getting out:** the ear. It's a tight squeeze, 60 feet above the water. DC 13 Athletics.
+
 ## The Ribs (district)
 Tags: market, middle town
 Players: The market town lies under the ribs, and the light falls through them in long stripes. You can buy anything here except quiet.
@@ -160,6 +168,31 @@ DM:
 **What's here:** Mother Agnes Loam, Priest. **Wants:** to go on believing that it's asleep. She's heard the beat for longer than anyone, and she's told her bishop. The answer had Hale's seal.
 **What she'll do:** healing for a whispered secret; open the crypt, once somebody has said it out loud. It's the shortest way to [[The Hollow]].
 **The custom:** you lay your palm on the bone and wish it good night. It's warm now.
+
+### The Rib Lighters (group)
+Players: They light the lamps on stilts, forty feet up. They see everything, and they've a song for each street.
+
+DM:
+**Want:** to be paid for the danger, now that the chains swing. **Means:** 24 people who nobody ever looks at. **Face:** Tansy Rook, seventeen, the best of them. Stats: Scout.
+**They know:** which windows are lit at three in the morning. Hale's cellar always is.
+**What wins them:** go up with them, once. DC 12 Acrobatics, and the best view in the city.
+
+### Mother Gannet's Pledges (shop)
+Players: A pawnshop full of things that people were going to come back for.
+
+DM:
+**Keeper:** Mother Gannet, who remembers the reason for each piece. Stats: Commoner. **House rule:** she never sells a wedding ring in the first year.
+**Clue:** 11 of the 31 left something here the day before they vanished. They'd been promised a bed and a cure, and wanted to look decent. The same card's in every pocket: *Clean Hands. Ask for the Doctor.*
+
+Shop: Mother Gannet's Pledges
+- Clothes, Fine | 8 gp | 3
+- Spyglass | 700 gp | 1
+- Lute | 25 gp | 1
+- Mirror | 4 gp | 2
+- Navigator's Tools | 18 gp | 1
+- Brooch of Shielding | 400 gp | 1
+- Ring of Warmth | 450 gp | 1
+Note: Buys nearly anything at a third. If someone comes back for their piece while the party's there, she gives it to them for what she paid.
 
 ## The Spine (district)
 Tags: rich quarter
@@ -221,6 +254,14 @@ Fight: The orderlies
 - 1 x Flesh Golem (HP 80)
 Note: Level 5 or 6. At the pump. The golem was the first patient he couldn't save, and he still brings it flowers. It hesitates when it's called Emil. Easier, level 3 or 4: no golem, and 2 Toughs instead.
 
+### The Vertebra Theatre (place)
+Players: A theatre in a hollow vertebra. Whatever's whispered on the stage can be heard in the last row, and the other way round as well.
+
+DM:
+**What's on:** *The Giant's Dream*, a comedy. The writer, Lucan Bright, put in a doctor with a spiral scar, just because it looked good. Somebody's bought up all the tickets for tonight, and he's delighted. He shouldn't be.
+**Use it:** the whole Spine sits here every evening. If you want to say something to the city, say it here.
+**Stats:** Commoner.
+
 ### Doctor Severin Hale (person)
 Players: A tall, tired doctor with beautiful hands. He always asks how you've slept.
 
@@ -272,6 +313,14 @@ Fight: They want to be nearer to it
 - 1 x Ghast
 Note: Level 3. On the hour the dead sit up and start walking to the sixth rib. They only fight whoever's in the way. If they're led round by the shore until the beat's over, they lie down again. Easier: 3 zombies.
 
+### The Low Tide Race (event)
+Players: On the lowest tide of the month the whole of the Fingers races across the mud on boards. There's one rule: you have to bring back a fish.
+
+DM:
+**How it goes:** three rolls: Athletics or Acrobatics, then Survival for the way through the mud, then anything they can explain. DC 12. Most successes wins, and the first fish counts as one more.
+**Prize:** a ham, and Annie's respect. That's worth more here than gold.
+**Twist:** halfway across the hour strikes. The mud shakes, and gives back a boot, and then what's in it.
+
 ## The Hips (district)
 Tags: crafts, foreign quarter
 Players: Workshops, bathhouses and temples of every kind in the wide bowl of the hip bone. This is where newcomers settle.
@@ -315,6 +364,13 @@ DM:
 **How to play:** turns up his lamp when he doesn't believe you. "Say that again, in the light."
 **Trades:** he'll look the other way for a night. Or, once he's got proof, he'll look exactly in the right one, with 20 Guards.
 **Stats:** Guard Captain.
+
+### The Temple of Small Lights (place)
+Players: A temple with no god of its own. Anyone who's lost theirs can put a light here, and there are always a few hundred burning.
+
+DM:
+**What's here:** Brother Sunday, a big shy man who used to be somebody else's bodyguard. Stats: Priest. **Wants:** never to hit anyone again. **What he'll do:** hide people, heal for free, and carry anything that's too heavy.
+**Clue:** 31 lights in one corner. Hale lights a new one himself, each time. He comes on foot, alone, on Tuesdays.
 
 ## The Tail (district)
 Tags: outskirts

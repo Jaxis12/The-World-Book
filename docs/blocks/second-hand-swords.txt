@@ -1,0 +1,64 @@
+# Second Hands (shop)
+Tags: pawnshop, magic shop, levels 2 to 9
+Colour: yellow
+
+Players: A narrow shop with a barred window. On every shelf lie things that once belonged to somebody brave. A card at each one tells you what became of them.
+
+Read aloud:
+A bell rings. Behind the counter a man with very clean cuffs puts away a book, and marks the page with a feather. Round him in glass cases lie a helmet with a dent, one glove, a cloak that's been mended four times. Next to each there's a card in small, upright writing. The one nearest you says: *Boots. Wearer retired. Bees.*
+
+DM:
+**Idea:** a magic shop with small stories instead of shelves. Each item comes with one line about its last owner, and any of them may turn into an adventure.
+**Fits:** any town big enough for a thief. **Again:** the party can pledge their own things here, and buy back an item in the next campaign that belonged to a character who died in the last one. Players never forget that.
+**House rule:** a pledge is kept for a year and a day. Not an hour less, and not an hour more.
+**The cards, and what's behind them**
+- *Bag. Contents claimed by owner's sister. Sister not yet found.* There's a letter in the lining.
+- *Goggles. Saw too much.* Whoever wears them sees a face in a certain window in town. It's really there.
+- *Cloak. Returned by the wolves.* True.
+- *Wand. "It was only meant to be a small fire."* The village has been rebuilt. They'd like a word.
+- *Boots. Wearer retired. Bees.* He lives two streets away, and tells it better every time.
+**Now:** a woman has come for a sword she pledged a year and a day ago. She was hanged eleven months ago. She has the ticket.
+**Truth:** Commander Ilse Varga isn't after the sword. Under its grip there's the paper that proves who gave the order she was hanged for. She has until dawn, and she can't cross the threshold: he hasn't asked her in.
+**What can be done:** ask her in; read the paper and take it where it belongs; or sell it to the man who's standing on the other side of the street, and has been for an hour.
+**If ignored:** at dawn she's gone, and the shop's got one card more: *Sword. Justice pending.*
+
+Shop: Second Hands
+- Bag of Holding | 450 gp | 1
+- Goggles of Night | 400 gp | 1
+- Cloak of Elvenkind | 450 gp | 1
+- Boots of Striding and Springing | 400 gp | 1
+- Wand of Magic Missiles | 450 gp | 1
+- Weapon of Warning | 480 gp | 1
+- Immovable Rod | 450 gp | 1
+- Potion of Healing | 45 gp | 4
+- Dagger | 1 gp | 6
+- Lock | 8 gp | 3
+Note: Lends a third of the value on a pledge, buys at half. The weapon of warning is Varga's longsword, and it isn't for sale until dawn. The rod's holding up a shelf.
+
+Fight: The man across the street
+- 1 x Assassin
+- 2 x Spy
+Note: Level 7 or 8. They want the paper, before dawn, and without noise. In the narrow shop only two can fight side by side, and everything on the shelves can be used: let a player name a card, and tell you what it does. For level 2 to 4 use 2 Spies and a Tough. They run when a neighbour lights a lamp.
+
+Ties:
+- the owner > Mr. Alder Finch
+- wants what's hers > Commander Ilse Varga
+
+## Mr. Alder Finch (person)
+Players: The pawnbroker, tidy, grey, a voice like a page being turned. He's never been seen to hurry.
+
+DM:
+**Wants:** every thing to get back to somebody. **Fears:** the thirteenth drawer. It's locked, and it's got something of his own in it: a pledge that he never fetched. (A child's shoe. He was away at the war.)
+**How to play:** holds everything with two hands. Asks for its name, not its price. "And who was she, when she wore it?"
+**Knows:** who's in debt in this town, and who's just been able to pay it back all at once.
+**Stats:** Spy, retired.
+
+## Commander Ilse Varga (person)
+Players: A soldier in a wet cloak outside the door, very straight, with a pawn ticket in her hand and a scarf tied high.
+
+DM:
+**Wants:** the paper read aloud where her soldiers can hear it. **Fears:** that they believed it.
+**How to play:** never complains about anything. Won't take off the scarf. "I have a ticket. It's *in order*."
+**Knows:** who gave the order: somebody your party's met.
+**Stats:** Wight. She won't harm anyone who's polite.
+**When it's done:** she salutes, and there's only a wet place on the step. The sword's theirs. Finch writes a new card.

@@ -1,0 +1,98 @@
+# Greywater Hall (place)
+Tags: school, magic, mystery, levels 1 to 8
+Colour: blue
+
+Players: A small school of magic on an island in the marsh. Eighty pupils, six teachers, and a boat that comes on Mondays. Famous names have studied here, and so have a great many people who'd rather not talk about it.
+
+Read aloud:
+The boat knocks against the jetty. Lamps in blue glass lead up through the reeds to a crooked house, all chimneys and lit windows. Somewhere up there somebody's practising the same three notes, and each time a duck falls out of the air, gets up again, and flies on. A girl with a lantern counts you. She frowns, and counts again. "One too many," she says. "There's *always* one too many, since the autumn."
+
+DM:
+**Idea:** a school small enough for you to know everybody after an evening. The party come as guests, teachers, pupils or detectives.
+**Fits:** any marsh, moor or lake. **Again:** anybody who can do magic might have been here. The party's wizard has a name carved on a desk. In another campaign, one of the pupils is a grown-up, and important.
+**Now:** Edda Rooke, fourteen, has been missing for nine days. The school hasn't said so. What it's said is that the numbers don't add up: since the autumn there's always been one pupil too many at roll call, and nobody can say who.
+**Truth:** the one too many is Edda. She found a book about being forgotten, and tried it, because it seemed easier. Now nobody remembers her for longer than a minute, and she's lonely, and she can't get it undone. And something else has moved into the gap in people's memories. The staff call it a draught.
+**Three clues**
+- A bed that's been slept in, and that nobody has a name for.
+- In the corridor somebody's written on the window: *I'M STILL HERE.* From the inside.
+- The youngest, Pip, draws the whole class: 14 faces. He can only name 13.
+**How to find her:** write it down. What's on paper stays. (If the players take notes at the table, their characters may too. If not, tell them after ten minutes that they don't know why they're here.)
+**If ignored:** by next Monday the teachers can't remember how many of them there are.
+**The people:** [[Principal Morwen Ashdown]], [[Professor Ludo Vance]], [[Edda Rooke]]. Three more teachers: Doctor Bell (plants, deaf in one ear, Druid), Madame Osk (stars, never seen by day, Mage), and the caretaker, Grum (Commoner, and he knows more than all of them).
+
+Map: Greywater Hall | 34 x 26 | 5 feet | building
+- 1 The jetty hall | 14,20 7x5
+- 2 The refectory | 4,13 9x7
+- 3 The library | 22,13 8x7
+- 4 The classroom | 4,4 8x7
+- 5 The Thursday stair | 14,10 6x6 round
+- 6 The dormitory | 22,3 9x7
+- 1 > 5 door
+- 2 > 5 door
+- 3 > 5 door
+- 4 > 5 stairs
+- 5 > 6 stairs
+- table 6,15 5x1
+- table 6,17 5x1
+- table 6,6 4x1
+- bed 23,4 1x2
+- bed 25,4 1x2
+- bed 27,4 1x2
+- bed 29,4 1x2
+- fire 9,19 1x1
+Note: Classroom and dormitory are one floor up. On Thursdays the stair goes on one floor further, to a room with a window that looks out on last Thursday.
+
+Checklist: Before you play this
+- Note who's writing things down. They'll keep their memory
+- Say the wrong number of people, every time, and don't correct it
+- Think of a subject each teacher would fail a character in
+
+Ties:
+- runs it > Principal Morwen Ashdown
+- nobody remembers > Edda Rooke
+
+## Principal Morwen Ashdown (person)
+Players: A tall woman with a stick and silver spectacles who knows all eighty names. She's begun to use a list.
+
+DM:
+**Wants:** no scandal until the money for the winter's in. **Fears:** what the list means. Her own mother forgot her, bit by bit.
+**How to play:** says each person's name when she speaks to them, a little too carefully. "Thank you, *Grum*. Thank you... thank you, dear."
+**Knows:** which book's missing: *On Being Overlooked*. She wrote it. She was fifteen.
+**Trades:** a place here, for anybody they'd like to send. The library, by night, for the truth.
+**Stats:** Mage.
+
+## Professor Ludo Vance (person)
+Players: The new teacher of history. Charming, a bit vague about where he was before. Everybody thinks somebody else appointed him.
+
+DM:
+**Who:** the draught. Something that lives in what people have forgotten, and has made itself a waistcoat out of it. **Wants:** to become a memory of everybody's, for good. **Fears:** being asked for a date.
+**Clues:** nobody remembers his first day; in the painting of the staff there's an empty chair; he always agrees with whatever you remember of him.
+**How to play:** never contradicts. "But of course, we met in the spring! *You* tell it."
+**To unmask him:** three people have to write down, separately, how they know him. Read it out. He gets thinner with each one.
+**Stats:** Doppelganger.
+
+Fight: What's in the waistcoat
+- 1 x Professor Ludo Vance (use Doppelganger, HP 70)
+- 3 x Shadow
+Note: Level 4. In the library, among pages that go white as he touches them. A character hit by him forgets one thing (the player says what: a name, a spell, why they're angry) until the end of the fight. Edda can see him as he is, and can shout where he stands, if somebody can remember to listen. For level 1 or 2 leave out the shadows and give him 30 Hit Points. Harder, level 7 or 8: an Invisible Stalker beside him.
+
+## Edda Rooke (person)
+Players: A thin girl with ink on her chin. When you look away you've got the feeling that somebody was just going to say something.
+
+DM:
+**Wants:** for somebody to say her name, and mean her. **Fears:** that nobody's looked for her, because nobody noticed. **How to play:** talks fast, because she's only got a minute. Introduces herself again every time. "Edda. Hello. We've done this. You were nice about it."
+**To bring her back:** four people have to know one true thing about her, and say it, all at the same time. The players must find these out: she whistles; she's frightened of geese; she shared her blanket with Pip; she's funny.
+**Knows:** all the school's secrets. Nobody's ever sent her out of the room.
+**Stats:** Commoner, and in three years, a Mage.
+
+## The library (room)
+Players: Books up to the roof, and a ladder on rails. Every so often one of the books sighs, and moves over a bit.
+
+DM:
+**What's here:** 9,000 books, and any answer up to level 5, for an afternoon and DC 12 Investigation. A whole shelf has gone white. That's where he sleeps.
+**The trick:** the returns book. Everybody who's borrowed anything's in it, in ink. *E. Rooke, nine days ago.*
+
+Fight: The poetry shelf's in a mood
+- 2 x Animated Flying Sword
+- 1 x Animated Rug of Smothering
+Note: Level 2 or 3. It isn't swords, it's paper knives and a reading rug that don't know you. It's enough to show a library card, or to put a book back in the right place (DC 12). Easier: only the knives.

@@ -1,0 +1,106 @@
+# The Singing Mine (dungeon)
+Tags: dungeon, mine, serious, levels 2 to 4
+Colour: orange
+
+Players: The salt miners of Low Harrow sing as they work, and the mountain sings back. They've always liked that. Since Tuesday it's been singing first.
+
+Read aloud:
+There are sixty of them standing round the pithead, and not one's talking. A woman with white dust in her hair holds up her hand, and then you hear it too, coming up the shaft with the cold air. Men's voices, eleven of them, deep, in harmony. "That's our Davy on the low part," she says. "That's my brother." She lets her hand fall. "He's been dead since Tuesday."
+
+DM:
+**Idea:** a dungeon about sound. What the party says comes back, a little later and a little changed.
+**Fits:** any mountains. **Again:** a mine always has a lower level. And whatever sang down there knows the party's voices now.
+**Goal:** bring out the eleven who were cut off. Five are still alive, and they're keeping quiet, because they've understood.
+**Truth:** behind the last wall lies a hollow of pure crystal, and in it something that's got no voice of its own. It borrows. It isn't cruel, it's lonely, and it takes the breath with the voice. The foreman, Harl Coster, broke through on Tuesday, although he'd been warned: the owners pay double for the clear salt.
+**How the sound works:** any loud noise (a shout, a spell with a verbal component, metal on stone) comes back one round later, in the same voice, from somewhere else. Write down what your players say, and use it.
+**Three clues that they should be quiet:** chalk on the wall, *HUSH*; five cups of water without any dust on it, and nobody there; the thing always answers a second late.
+**If ignored:** in three days it sings at the pithead. On the fourth in the village, at the windows, in the voices of people who are loved.
+
+Map: The Singing Mine | 36 x 24 | 5 feet | cave
+- 1 The pithead shaft | 2,2 4x4
+- 2 The Long Gallery | 6,7 14x4 cave
+- 3 The powder store | 9,2 5x4
+- 4 The brine lake | 22,3 10x7 cave
+- 5 The refuge | 5,15 6x5
+- 6 The clear salt | 23,14 10x8 cave
+- 1 > 2 stairs
+- 2 > 3 locked
+- 2 > 4 open
+- 2 > 5 secret
+- 4 > 6 open
+- water 24,5 6x4
+- pillar 9,8 1x1
+- pillar 13,9 1x1
+- pillar 17,8 1x1
+- rocks 19,9 1x2
+- statue 28,17 1x1
+Note: Dark all over. The refuge (5) is behind a stack of planks: DC 13 Perception, or knock softly. They'll knock back.
+
+Ties:
+- broke through the wall > Harl Coster
+- speaks for the miners > Wenna Pike
+
+## The Long Gallery (room)
+Players: A long white tunnel propped with old timber. The walls glitter. Every step you take is repeated further in.
+
+DM:
+**What's here:** tools, dropped all at once. Six lamps, two still burning. On the wall the word HUSH, in chalk, very shaky.
+**Danger:** the props. An area spell or an explosion in here: DC 13 Dexterity save, 2d8 damage, and the way out's blocked for an hour.
+
+Fight: It sings with their throats
+- 3 x Zombie
+- 1 x Specter
+Note: Level 2. Three of the six dead walk in step and sing. The specter's the sound itself. The zombies stop dead when nobody makes a noise for a whole round, and they start again at the next. Easier: no specter. Harder, level 4: 5 zombies and 2 specters.
+
+## The refuge (room)
+Players: A low chamber behind planks. Five people sit against the wall, with rags in their mouths, looking at you with enormous eyes.
+
+DM:
+**Who:** five miners, one with a broken leg. They speak with their hands. Miners can do that. **They know:** the way to the clear salt, and that it hesitates if it hears something it hasn't heard before.
+**Getting them out:** 200 feet in silence. A group check, DC 12 Stealth. On a failure, it's heard Davy's little brother sob.
+**Harl Coster's here as well,** a rag in his mouth like the others.
+
+## The brine lake (room)
+Players: A black lake, as smooth as glass. In the middle stands a boat, and in the boat somebody's humming.
+
+DM:
+**What's here:** the boat's empty. It's an echo, three days old. The water carries you, you can't sink, but there's something that likes it here.
+
+Fight: The lake's other guest
+- 1 x Giant Crab (HP 26)
+- 2 x Violet Fungus
+Note: Level 2. It's blind, and white as a tooth, and hunts by sound. Throw a stone, and it goes after the splash (action, no roll). The fungi stand on the shore path. Easier: no fungi. Harder, level 4: a Roper, which looks like one of the pillars, with 60 Hit Points.
+
+## The clear salt (room)
+Players: Your lamp goes in, and the whole cave lights up. Crystal, from top to bottom, clear as water. In the middle stands something that's the shape of a person, and also of a bell.
+
+Read aloud:
+It turns its head, although it hasn't got a face. It opens a mouth it hasn't got. And in your own voice, exactly your own, it says the first thing you said when you came into this mountain.
+
+DM:
+**What it wants:** a song that's *its*. Nobody's ever given it one.
+**Give it one:** the players make up four lines, together, and say them aloud. No roll. It repeats them, once, twice, and then it goes on singing them, softly, and doesn't need anybody else's any more. The dead lie down.
+**Or fight:** it breaks. Then the mine's silent, and the miners never sing here again, and nor does anything else.
+
+Fight: The Listener
+- 1 x The Listener (use Ghost)
+- 2 x Specter
+Note: Level 4. For level 2 or 3 give it 35 Hit Points and leave out the specters. Its horrifying look is a sound here, made of everything the players have shouted so far: read it out. Thunder damage does double to it. Whoever's completely silent (no speech, no spells with words) can't be targeted by it.
+
+## Harl Coster (person)
+Players: The foreman, big and grey-faced. He's looking at his hands. There's clear salt under his nails.
+
+DM:
+**Wants:** for somebody else to say it for him. **Fears:** Wenna. **How to play:** starts sentences with "The owners said". Breaks off.
+**Truth:** he heard it through the wall for a month before he struck. It sang with his daughter's voice, and she's been dead for years.
+**Stats:** Tough.
+**What he'll do:** if someone has to stay behind to keep it company, he will. Decide for yourself whether that's an ending.
+
+## Wenna Pike (person)
+Players: A small woman white with dust who speaks for the miners, because she's the one who doesn't raise her voice.
+
+DM:
+**Wants:** eleven people, or eleven bodies. **Knows:** the owners have offered 20 gp a family to close the shaft from above. By tomorrow noon.
+**How to play:** says numbers instead of feelings. "Sixty-two went down on Monday. *Fifty-one.*"
+**Reward:** 60 gp, collected in a cap, mostly copper. Take it: she'd be insulted.
+**Stats:** Commoner.
