@@ -24,14 +24,13 @@ Shop: The Upstairs Shop
 - Potion of Healing | 50 gp | 6
 - Potion of Invisibility | 1,000 gp | 1
 - Cloak of Elvenkind | 500 gp | 1
-- Immovable Rod | 450 gp | 1
-- Hat of Disguise | 450 gp | 1
-- Eversmoking Bottle | 300 gp | 1
-- Rope of Climbing | 450 gp | 1
 - Boots of Elvenkind | 450 gp | 1
+- Hat of Disguise | 450 gp | 1
+- Immovable Rod | 450 gp | 1
+- Rope of Climbing | 450 gp | 1
+- Lantern of Revealing | 450 gp | 1
+- Wand of Magic Detection | 450 gp | 1
 - Flame Tongue | 4,500 gp | 1
-- A bell that rings when somebody lies about money | 120 gp | 1 | Works within 10 feet, and it's loud.
-- A lantern that shows how a room looked yesterday | 200 gp | 1 | For one minute a day.
 Note: The Flame Tongue is there to be longed for. Osric buys magic at half its value, or takes a promise in place of up to 200 gp. Promises go in the book, and the book collects.
 
 Map: The Upstairs Shop | 18 x 12 | 5 feet | building

@@ -60,7 +60,8 @@ Ready-made pieces for any campaign, in `docs/blocks/`, on their way to 100. The 
 1. One top bubble with everything inside. Nothing in it needs a certain campaign, god, country or villain.
 2. **Fits** says where it can go. **Again** says how it comes back, later on or in another campaign.
 3. Fights stand in the room where they happen, with their level, a way out without fighting, and an easier and a harder version.
-4. Everybody has stats, something they want, and a way to play them. Only monsters and items that are in this book.
+4. Everybody has stats, something they want, and a way to play them. Only monsters and items that are in this book: no made-up shop goods or magic items
+   (the owner's rule). What a shop sells has to make sense for that shop.
 5. Leave one thing open for the DM to fill in: a parcel, a buyer, a name on a list. That's the string to their own campaign.
 
 ## Why the good ones work

@@ -75,7 +75,7 @@ Steam, soap, and rows of white sheets moving in a wind you can't feel. Two of th
 
 DM:
 **What's here:** hot water, soap, and the drain to the outside. Among the washing hangs the second bandit, Corin, pegged to the line by his collar, clean, and too scared to speak. He knows the key is inside the cube and will say so for a hand down.
-**Useful:** lye soap (3 jars). A jar thrown at the stain in the strongroom does 2d6 damage to it. A wet floor sign stands by the basin. It's the most powerful object in the dungeon.
+**Useful:** lye soap (3 jars). A jar thrown at the stain in the strongroom does 2d6 damage to it. A wet floor sign stands by the basin. The cube has been trained to go around it, so it's the most useful object in here. It's only a sign anywhere else.
 
 Fight: Delicate wash
 - 2 x Animated Rug of Smothering (HP 22)
@@ -93,7 +93,6 @@ DM:
 
 Items:
 - The Steward's Log | on the desk | 300 volumes in one, very small. Reading it for ten minutes gives away the secret of the vault. A collector pays 150 gp.
-- Apron of the Upper Staff (uncommon) | on a hook behind the door | Dirt, mud and blood never stick to you, and you have Advantage on checks to look as if you belong somewhere.
 
 ### The Steward (person)
 Players: A suit of armour in a starched apron. It's in charge here, and it has been waiting for someone to notice how nice everything looks.
@@ -148,4 +147,3 @@ Items:
 - Potion of Healing | on the shelf under P | Three of them.
 - 600 gp in new coins | in a box under G | Scrubbed so clean that the king's nose is gone. Shops take them at nine tenths of their worth.
 - Decanter of Endless Water (uncommon) | under W | The steward's own.
-- Wet Floor Sign (uncommon) | in [[The Laundry]] | Put it down and no ooze, slime or construct will cross within 5 feet of it, for an hour a day.

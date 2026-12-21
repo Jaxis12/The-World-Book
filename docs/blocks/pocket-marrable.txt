@@ -29,17 +29,14 @@ DM:
 Shop: The Coat
 - Rope | 1 gp
 - Caltrops | 1 gp | 5
+- Mirror | 5 gp | 3
+- Blanket | 5 sp | 4
+- Healer's Kit | 5 gp | 2
 - Potion of Healing | 50 gp | 3
 - Potion of Climbing | 50 gp | 2
-- Healer's Kit | 5 gp | 2
 - Bag of Tricks | 400 gp | 1
-- A floating lamp that follows you like a duckling | 300 gp | 1 | Bright light for 20 feet and dim light for 20 more. It hates being left behind.
-- A key that fits the next door that annoys you, once | 60 gp | 2 | Opens one lock up to DC 20 that isn't magical, then turns to rust.
-- A jar of somebody else's laughter | 5 gp | 4 | Open it and everyone within 30 feet hears a stranger having a lovely time.
-- One dry sock, always dry | 2 gp | 1 | Even in the sea. She has never found the other one.
-- A whistle only your own horse can hear | 15 gp | 1 | The horse comes from up to a mile away, if it can.
-- A letter you'll need later, sealed | 25 gp | 1 | Write down now what it says, and give it when the time comes.
-Note: The prices are what a thing is worth, for when somebody insists on paying with money. She sighs and takes it. She buys anything with a story at half price.
+- Bag of Holding | 500 gp | 1
+Note: The prices are for when somebody insists on paying with money. She sighs and takes it. She buys anything with a story at half price.
 
 Note: Ten things in the pockets, if they ask to look
 1. A sleeping mouse in a waistcoat. 2. Half a map, and the half you'd want. 3. Rain. 4. A smaller coat. 5. A sandwich, still warm. 6. The word you had on the tip of your tongue. 7. Three identical left gloves. 8. A tiny door, locked. 9. Your own coin purse. She gives it back at once, mortified. 10. Nothing at all, and she closes that one quickly.

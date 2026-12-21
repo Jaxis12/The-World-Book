@@ -1,0 +1,30 @@
+# Nine tavern games (lore)
+Tags: games, inn, any level
+Colour: orange
+
+Players: Games people play in inns around here. Ask at the bar, bring small change, and don't play Widow's Teeth with a sailor.
+
+DM:
+**Idea:** games your players can play at your real table in under five minutes each.
+**Fits:** any inn, camp, ship, prison or long wait. **Again:** give each region its own two games. Players who learn one will ask for it in the next town.
+**How to use it:** the stakes are 1 sp to 5 gp unless somebody's showing off. Let players roll their own dice. A house player has +4 on anything they need to roll.
+
+**1. Widow's Teeth.** Everyone rolls 2d6 in secret and says a total aloud, higher than the last one said. Anybody may say "Teeth!" If the total was a lie, the liar pays. If it was true, the doubter does. Deception against Insight when it isn't obvious.
+**2. The Drowned Man.** Everyone puts in a coin and rolls 1d6. A 1 drowns, and is out. Go round until one is left. Whoever is out may shove one player's elbow, once: that player rolls again.
+**3. Goose in the Kettle.** A d20 is the kettle. Players take turns adding a d6 to the same total. Whoever pushes it past 20 gets the goose, wears it on their head (a real hat), and buys the next round.
+**4. Three Honest Men.** Each player says three things about themselves, one of them false. The table votes. Fool everybody and take the pot. It's the best way there is to get to know a new party.
+**5. King's Ransom.** One player is the king and hides 1 to 5 coins in a fist. The others bid on what's inside. The highest bidder pays the bid and gets the coins. Persuasion to bluff, Insight DC 13 to know if it's more than three.
+**6. Iron Elbow.** Arm wrestling. Three rounds of Athletics against each other, and after each round either side may raise the stakes or stop. Whoever holds a full mug in the other hand and doesn't spill wins double.
+**7. The Long Song.** One person sings a line, the next must rhyme it, and so on round the room. Performance DC 10, and 1 higher for each round. Whoever misses drinks.
+**8. Mousetrap.** A mouse is let loose on a table with six little houses, numbered. Bet on a house, then roll 1d6. Animal Handling DC 15 to have whispered something useful to the mouse beforehand.
+**9. Last Word.** Two players stare at each other in silence. Every minute of real time each rolls a d20 and drops out on a 5 or less, then on a 6 or less, and so on. Nobody at the table may laugh. Everybody does.
+
+Note: Who's sitting at the table
+1. A carter who loses on purpose to people he likes. 2. Two sisters who haven't spoken in a year and only play against each other. 3. A priest who's very, very good at this. 4. Someone betting a deed to a house that isn't theirs. That house can be your next adventure. 5. A soldier playing with dice made of a friend's armour. 6. A child who has won eleven times tonight.
+
+Note: How they cheat, and how to notice
+- Loaded dice: always a 5 or 6. DC 14 Perception by the sound.
+- A friend behind you, scratching an ear. DC 12 Insight.
+- The innkeeper waters everybody's beer but one. DC 13 Investigation.
+- A spell. The dice are warm. DC 15 Arcana.
+- What happens to a cheat: they pay everyone's bill, and play Goose in the Kettle for the rest of the night. Drawing a blade over a game gets you barred in every inn along the road.

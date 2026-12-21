@@ -1,0 +1,141 @@
+# Saltless (town)
+Also called: the village
+Tags: village, mystery, levels 1 to 4
+Colour: blue
+
+Players: A fishing village of about ninety people, on a grey beach under white cliffs. They're friendly, and rather quiet, and before every sentence there's a small pause, as if they were checking it.
+
+Read aloud:
+Nets dry on the wall and somebody waves. "Welcome," the woman says, and stops, and thinks, and goes on. "You'll want supper. We have fish with..." She stops again. Three neighbours have put down what they were doing. "With pepper," she says, and all of them breathe out.
+
+DM:
+**Idea:** there's a word that may not be said aloud here. The villagers can't warn you which one, because the warning would have to contain it.
+**Fits:** any coast, lake or river. For an inland version make it a mining village and keep the word.
+**Again:** what's in the sea never goes away, it only sleeps. Another party can come here a hundred years on, when nobody remembers why they pause.
+**The word is *salt*.** Say it aloud within hearing of the water and the thing that made the promise hears its name.
+**Now:** the tide goes out a little further each day. A pedlar is on his way with a cart, and what he sells is written on the side, and he sings about it.
+**Ratings:** friendly 3, safe 2 (as long as nobody says it), comfortable 2.
+**Who rules:** nobody much. People ask [[Mother Hesk]]. **Law:** whoever says it stands on the beach until morning, and the whole village stands there with them.
+**On arrival:** a child is counting aloud how many days it has been: "Two thousand and six." Everybody's proud of that number.
+**Problem:** eighty years ago the village was starving. Their great-grandmothers promised the sea a gift in exchange for fish, and the sea asked for a word to call them by. Now it wants to collect.
+**Clues, three for each**
+- *That it's a word:* the pauses; the priest's book with one word cut out of every page; a game children play, where you lose if you say what's in the soup.
+- *Which word:* the bare spot in the shop, between the flour and the pepper; soup that tastes of nothing; the name of the village.
+- *What it does:* the row of doors with no houses behind them, on the beach; [[Tam Oller]]'s missing three days; the tide marks on the church, 40 feet up.
+**Endings**
+- *Kept:* the pedlar is stopped, and the count goes on.
+- *Broken:* somebody says it. The sea walks up the beach. See [[Low Water]].
+- *Paid:* somebody gives the sea another word to have. It takes it out of everybody's memory. Let the players choose which, and then never say it again at your table.
+- *Tricked:* the promise says "the word for what's in you". Tears count. A cup of them, from everyone in the village, and the sea is satisfied.
+**If ignored:** day 3, the pedlar arrives singing. Day 4, there's a new row of doors on the beach.
+
+Map: Saltless | 40 x 24 | 20 feet | town
+- 1 The Dry Net | 16,8 5x4
+- 2 Hesk's house | 25,6 4x4 | Mother Hesk
+- 3 The shop | 10,9 4x3 | The Bare Shelf
+- 4 The chapel | 30,11 5x4
+- 5 The doors on the beach | 8,17 8x3 | Low Water
+- 6 The boats | 22,17 8x3
+- 7 Cliff path | 34,3 4x4
+- 1 > 3 road
+- 1 > 2 road
+- 2 > 4 road
+- 1 > 6 road
+- 3 > 5 trail
+- 4 > 7 trail
+- water 0,20 40x4
+- boat 23,18 2x1
+- boat 27,18 2x1
+- trees 1,1 6x4
+Note: Chapel, high on the wall: a line of old tide marks. Cliff path: the pedlar's road, half an hour's warning if somebody keeps watch.
+
+Checklist: Before you play this
+- Practise the pause. Do it before every sentence in here
+- Decide what happens when a player says it out of character (I'd count it)
+- Have the pedlar's song ready
+
+Note: Rumours
+- There's gold under the doors on the beach. (False. There are hinges.)
+- Old Tam was dead for three days. (Half true. He was in the sea. He didn't die.)
+- The vicar cuts up books at night. (True.)
+- It's bad luck to cook for a villager. (True, and it's because you'd ask for it.)
+
+Ties:
+- everyone asks > Mother Hesk
+- a danger on the way > Corwin Pike
+
+## The Dry Net (inn)
+Players: The only inn. Four beds, a warm stove, and fish that could use a little something.
+
+Read aloud:
+The fish is fresh, the bread is good, and it all tastes as if somebody had forgotten something. At the next table a man slides a small dish of pepper towards you, very kindly, and shakes his head before you've asked.
+
+DM:
+**Things to do:** bed 5 sp, supper 2 sp. Play the children's game with the regulars, *What's in the Pot*: each names one thing in a soup and nobody may say the thing that's missing. An outsider always loses.
+**Who's here:** [[Tam Oller]], in the corner with his back to the sea.
+**Clue:** the innkeeper has crossed something out on every page of her cookbook.
+
+## Mother Hesk (person)
+Players: A small, very old woman with a slate round her neck. She writes more than she says.
+
+DM:
+**Wants:** the count to reach her own hundredth birthday, 212 days from now. **Fears:** her own tongue. She has begun to talk in her sleep.
+**Knows:** everything. She can write it all down, and it's safe in writing. She'll do so for anyone who has asked her nicely *in writing*.
+**How to play:** holds up one finger while you talk, ready to stop you. Laughs without a sound.
+**Secret:** she's the last one who was there as a child. The word was her baby brother's first. (His name is on the first door on the beach. She lays a place for him.)
+**Stats:** Druid.
+
+## Tam Oller (person)
+Players: A broad fisherman who always sits with his back to the water.
+
+DM:
+**Wants:** to go back down there. That's what frightens him. **Knows:** what it looks like in [[Low Water]], and that it was *polite*.
+**How to play:** hums a tune with a hole in it, where a word should be. "It asked after everybody. By name."
+**Stats:** Bandit Captain. He's not a bandit, he just hits like one.
+
+## The Bare Shelf (shop)
+Players: The village shop: rope, hooks, flour, pepper, eleven kinds of dried herb, and an empty space in the middle of the shelf that nobody mentions.
+
+DM:
+**Keeper:** Annet Rask, who has been asked about that space by every stranger for thirty years and now simply points at the pepper.
+**Useful:** she has her grandmother's half of the promise in a drawer. It has the exact words. (DC 12 Persuasion, or buy something first.)
+
+Shop: The Bare Shelf
+- Rope | 1 gp
+- Net | 1 gp | 6
+- Oil | 1 sp
+- Lantern, Hooded | 5 gp | 3
+- Healer's Kit | 5 gp | 2
+- Potion of Healing | 50 gp | 2
+Note: She buys fish and stories. She also has pepper, a great deal of it.
+
+## Corwin Pike (person)
+Also called: the pedlar
+Players: A cheerful pedlar with a mule, a painted cart and a powerful singing voice.
+
+DM:
+**Who:** an honest man who has heard there's a village without any salt, and can't believe his luck.
+**Wants:** to sell forty sacks of it. **Fears:** debts, at home, with a face and a cudgel.
+**How to play:** sings his prices. The chorus is one word, and it's the word. "Oh, what does your supper want? What does your supper *want?*"
+**Obstacles, three ways past him:** buy the lot (40 gp), scare his mule and win half a day, or tell him the truth and have him believe it (DC 15 Persuasion, DC 10 with the slate).
+**Stats:** Commoner.
+
+## Low Water (place)
+Also called: the doors on the beach
+Players: Eleven doors stand upright in the sand below the village, each in its frame, with no houses behind them.
+
+Read aloud:
+Eleven doors, in a row, on an empty beach. Green one, blue one, one with a cat flap. The sand in front of them is swept. While you watch, the handle of the blue one turns a little, gently, the way you'd try a door when you don't want to wake anybody.
+
+DM:
+**What it is:** the houses of families who said it. They're still inside, on the other side of the doors, at the bottom of the sea, having supper. They aren't dead. They think it's still that evening.
+**Getting them out:** open a door from this side at the lowest tide and call each one by name (the names are in the chapel book). One minute for each door. What's down there notices on the third.
+**When the word is said:** the sea comes. Nine rounds until the water reaches the first house. The tide sends its fishermen ahead of it.
+
+Fight: The sea sends its own fishermen
+- 1 x Sea Hag
+- 4 x Merfolk Skirmisher
+Note: For four characters of level 3. They have nets and take people, they don't kill. They stop when someone gives them another word, or a cup of tears. Easier (level 1 or 2): only the four. Harder: add two Merrow, who carry the next door.
+
+Items:
+- The promise, in two halves | half in the shop, half behind the blue door | The exact words of the bargain. Read it whole to find the loophole about tears.

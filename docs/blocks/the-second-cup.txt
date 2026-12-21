@@ -1,0 +1,74 @@
+# The Second Cup (inn)
+Tags: tea house, any level
+Colour: teal
+
+Players: A tea house with nine tables and no menu. The first cup is just tea. The second is something that happened to somebody else.
+
+Read aloud:
+Steam fogs the windows, and the noise of the street stops at the door as if it had been told to wait outside. Along the walls stand hundreds of small tins, each with a name on it instead of a kind of tea. An old woman at the nearest table is crying, quite happily, into a blue cup.
+
+DM:
+**Idea:** memories, dried and brewed. You drink one, and for a minute you were there.
+**Fits:** any town, a side street, a caravan stop, a corner of a night market.
+**Again:** people sell memories here wherever the party goes. In another campaign, one of the tins has the name of an old character on it. Let the new party taste how that one ended.
+**Now:** someone has sold the same memory twice. Two strangers each believe they buried a body under the same bridge, and only one of them did.
+**Features**
+- The wall of tins. DC 13 Investigation finds any name you know, if that person was ever here.
+- The blue cup. Whatever you drink from it, you remember for good.
+- The empty shelf, dusted every day. It's for memories people came back for.
+**Things to do**
+- First cup 2 cp. Second cup 5 sp for a small memory (a first snow, a perfect goal), 25 gp for a big one (a battle, a kiss, a crime).
+- Sell a memory: 10 to 200 gp. It's gone. Write down what it was. The character may keep the note, but it reads like someone else's.
+- Learn a thing: a memory of a skill gives Advantage on one check with it within a day (15 gp).
+**House rule:** *don't finish the cup.* The last sip is how the memory felt afterwards.
+**Secret:** [[Ines Orrow]] has been watering down her husband's last memory for eleven years to make it last, and there's one cup left. (His tin is the only one with no dust. She makes one cup a year, on the same day. The regulars know, and don't say.)
+**If ignored:** the second buyer goes to the watch and confesses to something he didn't do. He'll hang on the ninth day.
+
+Fight: He's come to get it back
+- 1 x Spy
+- 3 x Tough
+Note: Level 3. The real gravedigger wants his tin, and every witness's memory of tonight. He leaves when the watch is called or his tin is smashed. Easier: two Toughs. Harder: an Assassin, for levels 7 and up. Smashed tins set memories loose: anyone who starts their turn in the steam relives something (DC 12 Wisdom save, or lose their action to somebody's birthday).
+
+Map: The Second Cup | 16 x 12 | 5 feet | building
+- 1 Tea room | 1,2 9x8
+- 2 Counter and tins | 10,2 5x4
+- 3 Drying room | 10,6 5x4
+- 1 > 2 open
+- 2 > 3 door
+- table 2,3 1x1
+- table 5,3 1x1
+- table 8,3 1x1
+- table 2,6 1x1
+- table 5,6 1x1
+- table 8,6 1x1
+- fire 11,7 1x1
+- chest 13,8 1x1
+Note: The drying room is hung with memories on strings, like laundry. The chest holds the husband's tin.
+
+Ties:
+- run by > Ines Orrow
+- sold the same thing twice > Dov Tallick
+
+## Ines Orrow (person)
+Tags: innkeeper
+
+Players: The owner. Quick hands, flour on her cheek, and a way of pouring without looking at the cup.
+
+DM:
+**Wants:** one more cup with her husband, and to not have it be the last. **Fears:** forgetting which memories are hers.
+**Knows:** a secret about nearly anyone in town, and never tells. She'll serve it, though, if she likes the cause, and look the other way.
+**How to play:** tells a story from her youth, stops, and says, "No. That one wasn't mine." Turns every cup so that the handle points at your heart hand.
+**Trades:** a tin for a tin. She never buys a memory from someone who's drunk, grieving or under twenty.
+**Stats:** Druid.
+**If helped:** if a player describes a beautiful memory of their own character out loud, she cries, and brews it for the whole table. Everyone gains 1d8 temporary Hit Points and it's on the house.
+
+## Dov Tallick (person)
+Tags: customer
+
+Players: A gentle, sleepless candle maker who keeps washing his hands.
+
+DM:
+**Who:** he bought a memory labelled *A walk by the river* and got a murder. **Wants:** to be told that he did it, or that he didn't. He can't bear not to know.
+**Knows:** exactly where the body is, what the weather was, and that the hands digging had a ring on them. His have never worn one. (Point it out, DC 12 Insight, and he starts to breathe again.)
+**How to play:** apologises for things that aren't his fault. "I remember it, you see. I remember it *very well*."
+**Stats:** Commoner.
