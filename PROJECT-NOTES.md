@@ -220,6 +220,10 @@ code and every mini follows.
 - **By the book** (2026-12-21, owner's decision): the ready-made campaigns hold only what's in the published adventures. Nothing invented,
   fights and bosses as published even when they're hard, no easier/harder advice, special rules on the front board. What no public source
   settles says so and waits for the owner's own books. Campaigns set up in the account are test copies until the owner says a game has begun.
+- **Books and their monsters** (2026-12-21): the monster list and the fight search can be filtered by the book a creature is from or a campaign that uses it.
+  "Which books to show" on the Monsters page switches whole books off; the choice follows the DM's sign-in. Chosen by name, a book that's off still shows, and Look up finds everything.
+  Owner's decisions for when their books arrive: everything in a campaign book goes in, for the DM only, in our own words; from other publishers' books only what a template or
+  fight needs; the item library players share grows only when a shop or template needs something. No re-checking of campaigns before there are books to check against.
 ## 5. Art
 
 - **Dungeon Crawl Stone Soup tiles** (public domain, CC0, credited) give 201 of 377 creatures a mini,

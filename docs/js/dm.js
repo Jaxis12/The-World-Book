@@ -19,8 +19,8 @@ export const dmItems = () => mine;
 /** Puts the DM's own monsters in the list of creatures, or takes them out after signing out. */
 export async function dmMonsters(DB) {
   const key = ['dm-monsters', 'dm-items'].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(); if (key === shown) return;
-  let list = [], items = []; if (key !== ',') { try { [list, items] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => p?.monsters || []), dmPack('dm-items').then(p => p?.items || [])]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return; } }      // no connection yet: try again on the next page
-  shown = key; mine = items; for (const c of DB.list) if (c.own) delete DB.bySlug[c.slug]; DB.list = DB.list.filter(c => !c.own);
+  let list = [], items = [], uses = {}; if (key !== ',') { try { [[list, uses], items] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || [])]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return; } }      // no connection yet: try again on the next page
+  shown = key; mine = items; DB.uses = uses; for (const c of DB.list) if (c.own) delete DB.bySlug[c.slug]; DB.list = DB.list.filter(c => !c.own);
   for (const c of list) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
 }
 

@@ -79,6 +79,6 @@ export function statBlock(c) {
   ${section('Bonus Actions', c.bonus)}
   ${section('Reactions', c.reactions)}
   ${section('Legendary Actions', c.legendary, legendIntro)}
-  <div class="sb-src">${c.own ? `Only you see this one. ${esc(c.from)}${c.sure ? '' : '. Some numbers aren’t confirmed: check them in your own copy'}` : `Source: SRD ${esc(c.srd)} (CC-BY-4.0)`}</div>
+  <div class="sb-src">${c.own ? `Only you see this one. From ${esc(c.book || c.from)}${c.sure ? '' : '. Some numbers aren’t confirmed: check them in your own copy'}` : `Source: SRD ${esc(c.srd)} (CC-BY-4.0)`}</div>
 </article>`;
 }

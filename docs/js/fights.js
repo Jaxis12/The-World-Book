@@ -1,4 +1,5 @@
 // Fights in a bubble: choosing the monsters, and what they add up to. Only the DM sees them. tests/test_fights.mjs checks the sums.
+import { options, fits, off } from './books.js';
 import { esc, statBlock } from './statblock.js';
 import { ask, icon } from './ui.js';
 
@@ -64,11 +65,11 @@ export function over(S, id, i, done) { const fights = structuredClone(S.by.get(i
 const CRS = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))], crAt = l => CRS.indexOf(String(l));
 /** Set up a fight: search the monsters, choose how many, and see what it adds up to. i: which one, or -1 for a new one. */
 export async function editFight(S, id, i = -1) {
-  const b = S.by.get(id), was = b.d.fights?.[i], f = structuredClone(was || { name: '', note: '', party: 0, done: false, foes: [] }), DB = S.DB, types = [...new Set(DB.list.map(c => c.type.toLowerCase()))].sort(cmp), cap = t => t[0].toUpperCase() + t.slice(1), opt = (l, on = '') => l.map(([v, n]) => `<option value="${esc(v)}" ${v === on ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const b = S.by.get(id), was = b.d.fights?.[i], f = structuredClone(was || { name: '', note: '', party: 0, done: false, foes: [] }), DB = S.DB, from = options(DB.list, DB.uses), gone = off(), types = [...new Set(DB.list.map(c => c.type.toLowerCase()))].sort(cmp), cap = t => t[0].toUpperCase() + t.slice(1), opt = (l, on = '') => l.map(([v, n]) => `<option value="${esc(v)}" ${v === on ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const got = await ask(was ? 'Change this fight' : `A fight in ${b.d.name}`, `<div class="row2"><label>Name <input name="name" maxlength="80" value="${esc(f.name)}" placeholder="Ambush at the bridge"></label><label>Players in it <input name="party" type="number" min="1" max="30" value="${f.party || playersOf(S)}"></label></div>
     <div class="fg-now" aria-live="polite"></div>
     <div class="fg-list"></div>
-    <fieldset class="fg-find"><legend>Add monsters</legend><div class="fg-search"><input type="search" name="q" placeholder="Search by name, or what it is" aria-label="Search monsters" autofocus><select name="type" aria-label="Kind">${opt([['', 'Any kind'], ...types.map(t => [t, cap(t)]), ['npc', 'Only NPCs'], ['mini', 'Has a mini']])}</select><select name="lo" aria-label="Lowest CR">${opt([['', 'CR from'], ...CRS.map(c => [c, `CR ${c}`])])}</select><select name="hi" aria-label="Highest CR">${opt([['', 'CR to'], ...CRS.map(c => [c, `CR ${c}`])])}</select><select name="sort" aria-label="Sort">${opt([['name', 'A to Z'], ['up', 'Lowest CR first'], ['down', 'Highest CR first'], ['hp', 'Most HP first']])}</select></div>
+    <fieldset class="fg-find"><legend>Add monsters</legend><div class="fg-search"><input type="search" name="q" placeholder="Search by name, or what it is" aria-label="Search monsters" autofocus><select name="type" aria-label="Kind">${opt([['', 'Any kind'], ...types.map(t => [t, cap(t)]), ['npc', 'Only NPCs'], ['mini', 'Has a mini']])}</select><select name="lo" aria-label="Lowest CR">${opt([['', 'CR from'], ...CRS.map(c => [c, `CR ${c}`])])}</select><select name="hi" aria-label="Highest CR">${opt([['', 'CR to'], ...CRS.map(c => [c, `CR ${c}`])])}</select>${from ? `<select name="book" aria-label="Where it’s from">${from}</select>` : ''}<select name="sort" aria-label="Sort">${opt([['name', 'A to Z'], ['up', 'Lowest CR first'], ['down', 'Highest CR first'], ['hp', 'Most HP first']])}</select></div>
       <ul class="fg-hits"></ul><button type="button" class="linklike" data-own>Add one that isn’t in the book</button></fieldset>
     <label>Notes <textarea name="note" rows="4" maxlength="4000" placeholder="Tactics, the ground, when they run away">${esc(f.note)}</textarea></label>`, {
     wide: true, yes: 'Save the fight', more: was ? '<button class="btn danger" value="cut" formnovalidate>Delete</button>' : '',
@@ -79,12 +80,12 @@ export async function editFight(S, id, i = -1) {
       };
       const hits = () => {
         const words = E.q.value.toLowerCase().split(/\s+/).filter(Boolean), t = E.type.value, lo = E.lo.value ? crAt(E.lo.value) : 0, hi = E.hi.value ? crAt(E.hi.value) : 99, by = { name: (x, y) => cmp(x.name, y.name), up: (x, y) => x.cr - y.cr || cmp(x.name, y.name), down: (x, y) => y.cr - x.cr || cmp(x.name, y.name), hp: (x, y) => hpOf(y) - hpOf(x) }[E.sort.value];
-        const all = DB.list.filter(c => { const hay = `${c.name} ${c.size} ${c.type} ${c.subtype || ''} ${c.alignment} ${(DB.was?.[c.slug] || []).join(' ')}`.toLowerCase(), k = crAt(c.crLabel); return words.every(w => hay.includes(w)) && (!t || (t === 'npc' ? c.npc : t === 'mini' ? DB.art[c.slug] : c.type.toLowerCase() === t)) && k >= lo && k <= hi; }).sort(by);
+        const all = DB.list.filter(c => { const hay = `${c.name} ${c.size} ${c.type} ${c.subtype || ''} ${c.alignment} ${(DB.was?.[c.slug] || []).join(' ')}`.toLowerCase(), k = crAt(c.crLabel); return words.every(w => hay.includes(w)) && fits(c, E.book?.value || '', DB.uses, gone) && (!t || (t === 'npc' ? c.npc : t === 'mini' ? DB.art[c.slug] : c.type.toLowerCase() === t)) && k >= lo && k <= hi; }).sort(by);
         $('.fg-hits').innerHTML = all.slice(0, 60).map(c => `<li><button type="button" data-add="${c.slug}">${icon('plus')} <b>${esc(c.name)}</b> <span>${esc(`${c.size} ${c.type}`)} · CR ${esc(c.crLabel)} · AC ${acOf(c)} · ${hpOf(c)} HP</span></button><button type="button" class="linklike" data-stat="${c.slug}" aria-label="Look at ${esc(c.name)}">${icon('eye')}</button></li>`).join('') + (all.length > 60 ? `<li class="hint">And ${all.length - 60} more. Search or filter to see them.</li>` : all.length ? '' : '<li class="hint">Nothing matches.</li>');
       };
       list(); hits();
       form.addEventListener('input', e => {
-        const x = e.target, r = x.closest('.fg-row'), o = r && f.foes[r.dataset.n]; if (x.name && 'q type lo hi sort'.split(' ').includes(x.name)) return hits(); if (x.name === 'party') return now(); if (!o) return;
+        const x = e.target, r = x.closest('.fg-row'), o = r && f.foes[r.dataset.n]; if (x.name && 'q type lo hi sort book'.split(' ').includes(x.name)) return hits(); if (x.name === 'party') return now(); if (!o) return;
         if ('hp' in x.dataset) { const c = DB.bySlug[o.ref], v = Math.max(0, Math.round(Number(x.value) || 0)); o.hp = c && v === hpOf(c) ? 0 : v; } else if ('name' in x.dataset) o.name = x.value; else o.n = Math.max(1, Math.min(500, Math.round(Number(x.value) || 1))); now();
       });
       form.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || !e.target.matches('input')) return; e.preventDefault(); if (e.target.name === 'q') $('.fg-hits [data-add]')?.click(); });      // Enter adds the first one found, and never saves half a fight

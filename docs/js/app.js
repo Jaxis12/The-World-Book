@@ -13,6 +13,7 @@ import { ribbon, marked } from './marks.js';
 import { start } from './prefs.js';
 import { hints, setHints } from './builder.js';
 import { dmMonsters } from './dm.js';
+import { bookOf, off, setOff, options, fits, switches } from './books.js';
 import { npcTabs, peopleRoute } from './people.js';
 import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, RANK, palette, drawFlat, drawIso, backGrid, sizeMM, counts, OUTLINE_PRESETS } from './mini.js';
 
@@ -145,7 +146,7 @@ function listView(kind, params) {
   const all = params.get('all') === '1';      // search from the cover looks in both books
   const pool = DB.list.filter(c => all || c.npc === npc);
   const types = [...new Set(pool.map(c => c.type))].sort();
-  const crs = [...new Map(pool.map(c => [crNum(c), c.crLabel])).entries()].sort((x, y) => x[0] - y[0]);
+  const crs = [...new Map(pool.map(c => [crNum(c), c.crLabel])).entries()].sort((x, y) => x[0] - y[0]), from = options(pool, DB.uses); let everything = false;
   view.innerHTML = `<section class="page">
     <h1>${all ? 'Search' : npc ? 'NPCs' : 'Monsters'}</h1>
     ${npc && !all ? '<div id="npTabs"></div>' : ''}
@@ -156,10 +157,12 @@ function listView(kind, params) {
       <label class="cr">CR <select name="crmin" aria-label="Minimum CR"><option value="">min</option>${crs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
         to <select name="crmax" aria-label="Maximum CR"><option value="">max</option>${crs.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
       <select name="sort" aria-label="Sort"><option value="name">A–Z</option><option value="cr">By CR</option><option value="size">By size</option></select>
+      ${from ? `<select name="book" aria-label="Where it’s from">${from}</select>` : ''}
       <label class="check"><input type="checkbox" name="art" value="1"> Has a mini</label>
       ${signedIn() ? '<label class="check"><input type="checkbox" name="mine" value="1"> My bookmarks</label>' : ''}
       ${all ? '<input type="hidden" name="all" value="1">' : ''}
     </form>
+    ${all ? '' : switches(pool)}
     <nav class="az" id="az"></nav>
     <p class="count" id="count"></p>
     <ul class="clist" id="results"></ul>
@@ -175,10 +178,12 @@ function listView(kind, params) {
     const q = (f.get('q') || '').trim().toLowerCase();
     const crmin = f.get('crmin') === '' ? -1 : +f.get('crmin'), crmax = f.get('crmax') === '' ? 1e9 : +f.get('crmax');
     const mine = f.get('mine') && marked('creature');
+    const choice = f.get('book') || '', gone = off();
     let rows = pool.filter(c => (!mine || mine.has(c.slug)) &&
       (!q || c.name.toLowerCase().includes(q) || DB.was[c.slug]?.some(n => n.toLowerCase().includes(q)) || c.type.toLowerCase().includes(q) || (c.subtype || '').toLowerCase().includes(q)) &&
       (!f.get('type') || c.type === f.get('type')) && (!f.get('size') || c.size === f.get('size')) &&
-      crNum(c) >= crmin && crNum(c) <= crmax && (!f.get('art') || DB.art[c.slug]));
+      crNum(c) >= crmin && crNum(c) <= crmax && (!f.get('art') || DB.art[c.slug]) && fits(c, choice, DB.uses, gone, true));
+    const found = rows.length; rows = rows.filter(c => fits(c, choice, DB.uses, gone, everything || all));
     const sort = f.get('sort');
     rows.sort((x, y) => sort === 'cr' ? crNum(x) - crNum(y) || x.name.localeCompare(y.name)
       : sort === 'size' ? SIZES.indexOf(x.size) - SIZES.indexOf(y.size) || x.name.localeCompare(y.name)
@@ -186,14 +191,14 @@ function listView(kind, params) {
     // keep the filters in the address so Back returns here
     const qs = new URLSearchParams([...f].filter(([, v]) => v !== '' && v !== 'name'));
     history.replaceState(null, '', `#/${kind}${qs.toString() ? '?' + qs : ''}`);
-    $('#count').textContent = `${rows.length} ${rows.length === 1 ? 'creature' : 'creatures'}`;
+    $('#count').innerHTML = `${rows.length} ${rows.length === 1 ? 'creature' : 'creatures'}${found > rows.length ? `, and ${found - rows.length} in books you switched off. <button type="button" class="linklike" data-everything>Show them too</button>` : ''}`;
     let lastLetter = '';
     $('#results').innerHTML = rows.map(c => {
       const letter = c.name[0].toUpperCase();
       const anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : '';
       lastLetter = letter;
       return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
-        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.same ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.same ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
     }).join('') || `<li class="none">${mine && !marked('creature').size ? 'No creatures are bookmarked yet. Click the ribbon on a stat block to add one.' : 'Nothing matches. Try fewer filters.'}</li>`;
     const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
     $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
@@ -201,6 +206,12 @@ function listView(kind, params) {
   };
   form.addEventListener('input', render);
   form.addEventListener('submit', e => e.preventDefault());
+  $('#count').addEventListener('click', e => { if (e.target.closest('[data-everything]')) { everything = true; render(); } });
+  const books = $('.books'); books?.addEventListener('click', e => { const b = e.target.closest('[data-books]'); if (!b) return; for (const x of books.querySelectorAll('[data-book]')) x.checked = b.dataset.books === 'on'; books.dispatchEvent(new Event('change')); });
+  books?.addEventListener('change', () => {
+    const gone = off(); for (const x of books.querySelectorAll('[data-book]')) if (x.checked) gone.delete(x.dataset.book); else gone.add(x.dataset.book);
+    setOff(gone); everything = false; const n = [...books.querySelectorAll('[data-book]')].filter(x => !x.checked).length; books.querySelector('summary span').textContent = n ? `(${n} off)` : '(all on)'; render();
+  });
   $('#az').addEventListener('click', e => {
     const L = e.target.dataset?.l; if (!L) return;
     e.preventDefault();

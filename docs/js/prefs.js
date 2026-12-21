@@ -1,10 +1,10 @@
-// Settings that follow a person's code: hints on or off, what the sheet prints, and their mini themes.
+// Settings that follow a person's code: hints on or off, what the sheet prints, their mini themes, and the books they switched off.
 // The pages that use them still read this browser's storage. This keeps that storage and the saved copy the same.
 import { book } from './items.js';
 import { cloud } from './cloud.js';
 import * as T from './themes.js';
 
-const KEYS = { hints: 'worldbook.hints.v1', print: 'worldbook.sheetprint.v1', themes: 'worldbook.themes.v1' }, LAST = 'worldbook.prefs.v1';
+const KEYS = { hints: 'worldbook.hints.v1', print: 'worldbook.sheetprint.v1', themes: 'worldbook.themes.v1', books: 'worldbook.books.v1' }, LAST = 'worldbook.prefs.v1';
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, set = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* it just won't be remembered */ } };
 const on = () => cloud.available() && cloud.who() && !cloud.who().off;
 
@@ -27,7 +27,7 @@ async function sync() {
   if (JSON.stringify(now) !== JSON.stringify(last)) set(LAST, JSON.stringify(now));
   if (Object.keys(send).length) book.put({ id, kind: 'c', d: send }, { undo: false });
   if (took.includes('themes')) await T.reread?.();
-  if (took && /^#\/(settings|themes)/.test(location.hash)) window.dispatchEvent(new Event('hashchange'));
+  if ((took && /^#\/(settings|themes)/.test(location.hash)) || (took.includes('books') && /^#\/(monsters|npcs)/.test(location.hash))) window.dispatchEvent(new Event('hashchange'));
 }
 
 /** Opens what's saved under this person's code. Safe to call again, after signing in or out. */
