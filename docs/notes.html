@@ -296,6 +296,16 @@ code and every mini follows.</p>
 <li><strong>The Hall of Legends</strong> (2026-12-21, same source): <code>#/players/legends</code>, for characters who died or retired. A button on the sheet puts someone there with what killed them (linked
   if it's a creature in the book), how it ended, a eulogy and a picture; pressing them shows that, what they carried and their sheet. Everyone with a code can visit; only the
   player and the DM can change an entry or bring someone back. Heroes from before the World Book can be added without a sheet. It's a <code>legend</code> on the character, <code>docs/js/hall.js</code>.</li>
+<li><strong>Campaign level and new players</strong> (2026-12-21, owner's wish): a campaign can have a level (in New campaign and in Settings and players). A character in it is played at that
+  level or lower: players may plan further ahead, and the sheet, party page, inventory and combat use the held-down version until the DM raises the level. New players and their
+  codes can be made inside the campaign window, with an invitation to copy for each. <code>limitOf</code>, <code>playing</code> and <code>heldTo</code> in <code>docs/js/players.js</code>; the server does the same for party members (<code>others()</code>).</li>
+<li><strong>Finding your way in the character creator</strong> (2026-12-21, owner's decision after the owner's fiancé(e) found the lists daunting): nothing is taken away from players. Every list has search, filters,
+  sorting and "only what I can take", like the Feats page (<code>docs/js/choose.js</code>). Bookmarks work on classes, subclasses, species, backgrounds, feats, spells and items, and show first in the creator.
+  Bookmarks belong to a player and a World Book: they carry over to every campaign and character in it, but not to another game's book.</li>
+<li><strong>Example heroes</strong> (2026-12-21, owner's idea): one ready-made character per class, <code>#/players/heroes</code>, with a slider from level 1 to 20 that shows what's new at each level. Players can take one at any level
+  and change it. <code>docs/js/heroes.js</code>, <code>docs/data/heroes.json</code>; heroes for classes from the owner's books are in the private pack. <code>tests/test_heroes.mjs</code> checks each at all 20 levels.</li>
+<li><strong>Class tables checked</strong> (2026-12-21): all twelve were compared with the official SRD 5.2.1. The open data had the druid's cantrips wrong at levels 7 and 16 and the wizard's prepared spells at 14 to 20;
+  corrected through <code>TABLE_FIX</code> in <code>build_players.py</code>.</li>
 <li><strong>Art waits for the books</strong> (2026-12-21, owner's decision): no more minis are generated or reviewed until the owner's books are in and the list of creatures is complete.</li>
 </ul>
 <h2 id="5-art">5. Art</h2>

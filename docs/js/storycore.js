@@ -5,7 +5,7 @@ import { newId } from './items.js';
 import { viewFor, spot, TYPES, COLORS, PINS, tagList, webLink, tidySee } from './itemrules.js';
 import { linkIndex, linkUp, mentions } from './textlinks.js';
 import { ask, say, dots, icon, gestures, shrink } from './ui.js';
-import { store, bookRules } from './players.js';
+import { store, bookRules, playing, heldTo } from './players.js';
 import { ribbon } from './marks.js';
 import { slug } from './spells.js';
 import { cloud } from './cloud.js';
@@ -37,16 +37,16 @@ export class Story {
   findCamps(list) {
     this.where = new Map(); const find = id => { const path = []; let at = id; while (this.all.get(at)?.kind === 'b' && !this.where.has(at)) { path.push(at); at = this.all.get(at).up; } const w = this.where.has(at) ? this.where.get(at) : at || ''; for (const p of path) this.where.set(p, w); return w; };
     for (const i of list) if (i.kind === 'b') find(i.id); for (const i of list) if (i.kind === 'p' && i.up !== '~') this.where.set(i.id, i.up ? this.where.get(i.up) ?? i.up : '');
-    const k = list.find(i => i.kind === 'k' && i.owner === 0), own = list.filter(i => i.kind === 'g').sort((a, b) => a.d.over - b.d.over || a.d.made - b.d.made || cmp(a.d.name, b.d.name)).map(i => ({ id: i.id, name: i.d.name, who: i.d.who, over: i.d.over, from: i.d.from }));
+    const k = list.find(i => i.kind === 'k' && i.owner === 0), own = list.filter(i => i.kind === 'g').sort((a, b) => a.d.over - b.d.over || a.d.made - b.d.made || cmp(a.d.name, b.d.name)).map(i => ({ id: i.id, name: i.d.name, who: i.d.who, over: i.d.over, from: i.d.from, lv: i.d.lv || 0 }));
     const out = this.as !== 0 && Array.isArray(k?.d.who) && !k.d.who.includes(this.as), used = [...this.where.values()].includes('');
-    this.camps = [...(!own.length || (used && !out) ? [{ id: '', name: k?.d.title || '', who: k?.d.who ?? null }] : []), ...own]; if (!this.camps.some(c => c.id === this.camp)) this.camp = this.camps[0].id;
+    this.camps = [...(!own.length || (used && !out) ? [{ id: '', name: k?.d.title || '', who: k?.d.who ?? null, lv: k?.d.lv || 0 }] : []), ...own]; if (!this.camps.some(c => c.id === this.camp)) this.camp = this.camps[0].id;
     const who = this.camps.find(c => c.id === this.camp).who; this.members = who ? this.players.filter(p => who.includes(p.id)) : this.players;
   }
   setCamp(id) { this.flush(); this.camp = id; this.chosen = true; if (!this.book.demo) mind.set(id); this.cams = {}; this.refresh(); }
   /** The characters who play in a campaign: the ones put in it, or the ones not put in any. */
   party(camp = this.camp) {
     const c = this.camps.find(x => x.id === camp), who = c?.who, key = camp || 'main', all = store.all().map(ch => ({ ch, owner: cloud.get(ch.id)?.owner ?? this.me })).filter(x => !x.ch.legend && (this.dm ? x.owner && (!who || who.includes(x.owner)) : x.owner === this.me)), at = all.filter(x => x.ch.camp === key);
-    return [...at, ...all.filter(x => !x.ch.camp && !at.some(y => y.owner === x.owner))];
+    return [...at, ...all.filter(x => !x.ch.camp && !at.some(y => y.owner === x.owner))].map(x => ({ ...x, ch: heldTo(x.ch, c?.lv) }));      // at the campaign's level, if it has one
   }
   /** The bubble in this campaign where players look each other up: the DM's, if there is one this person can see. */
   partyBubble() { return this.book.demo ? null : [...this.by.values()].find(b => b.owner === 0 && b.d.party) || null; }
@@ -104,7 +104,7 @@ export class Story {
   rules(f) { if (this.R) return this.R; bookRules(() => {}).then(R => { this.R = R; f?.(); }, () => {}); return null; }
   spell(ref, f) { return this.rules(f)?.spells.find(s => slug(s.n) === ref) || null; }
   sheet(id, f) {
-    const ch = store.get(id); if (!ch || (!this.edit && cloud.get(id)?.owner !== this.as)) return null; const R = this.rules(f), art = ch.look?.mini && this.DB.art[ch.look.mini] ? this.thumb(ch.look.mini) : ''; if (!R) return { name: ch.name || 'No name yet', line: `Level ${ch.level}`, scores: '', thumb: art };
+    const ch = playing(store.get(id)); if (!ch || (!this.edit && cloud.get(id)?.owner !== this.as)) return null; const R = this.rules(f), art = ch.look?.mini && this.DB.art[ch.look.mini] ? this.thumb(ch.look.mini) : ''; if (!R) return { name: ch.name || 'No name yet', line: `Level ${ch.level}`, scores: '', thumb: art };
     const s = R.resolve(ch); return { name: ch.name || 'No name yet', thumb: art, line: `Level ${ch.level} ${[s.sp?.name, s.classLine].filter(Boolean).join(' ')}`.trim(), scores: s.cls && Object.keys(ch.scores?.base || {}).length ? `<ul class="scores"><li><b>${s.hp}</b>HP</li><li><b>${s.ac.value}</b>AC</li>${Object.entries(s.scores || {}).map(([k, v]) => `<li><b>${v}</b>${k}</li>`).join('')}</ul>` : '' };
   }
   characters() { return store.all().map(c => ({ id: c.id, name: c.name || 'No name yet', line: `Level ${c.level}` })); }

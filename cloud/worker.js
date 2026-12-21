@@ -1,7 +1,7 @@
 // Shared characters for The World Book: a small Cloudflare Worker in front of a D1 database.
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
-import { viewFor, tidy, tidySee, KINDS, partiesOf, crewOf, openChar } from '../docs/js/itemrules.js';
+import { levelOf, atLevel, viewFor, tidy, tidySee, KINDS, partiesOf, crewOf, openChar } from '../docs/js/itemrules.js';
 const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 45, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters
@@ -66,7 +66,7 @@ async function others(me, env) {
   await catchUp(env); const parties = partiesOf(held.rows.values(), me.id), legend = `data ->> '$.character.legend' IS NOT NULL`;
   const rows = (await env.DB.prepare(`SELECT id, owner, changed, data FROM characters WHERE owner <> ?${parties.size ? '' : ` AND ${legend}`}`).bind(me.id).all()).results.flatMap(r => { try { const data = JSON.parse(r.data); return data?.character ? [{ ...r, data, ch: data.character }] : []; } catch { return []; } });
   const names = rows.length ? new Map((await env.DB.prepare('SELECT id, name FROM players').all()).results.map(p => [p.id, p.name])) : new Map();
-  const give = r => ({ id: r.id, owner: r.owner, name: names.get(r.owner) || '', changed: r.changed, data: openChar(r.data) }), party = new Map();
+  const give = r => ({ id: r.id, owner: r.owner, name: names.get(r.owner) || '', changed: r.changed, data: openChar({ ...r.data, character: atLevel(r.ch, levelOf(held.rows.values(), r.ch, r.owner)?.lv) }) }), party = new Map();
   for (const [camp, who] of parties) for (const r of crewOf(rows, camp, who)) { if (!party.has(r.id)) { const now = held.rows.get(`nowis${r.id}`), how = now && !now.gone ? now.d.how : 0; party.set(r.id, { ...give(r), camps: [], ...(how ? { how } : {}) }); } party.get(r.id).camps.push(camp); }
   return { party: [...party.values()], parties: [...parties.keys()], legends: rows.filter(r => r.ch.legend).map(give) };
 }

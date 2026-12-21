@@ -25,6 +25,9 @@ for (const [was, now] of [['Branding Smite', 'Shining Smite'], ['Feeblemind', 'B
 const withOld = new Rules({ skills: {}, gear: [] }, spells, [{ name: 'p', old: [{ ...old[0], n: 'Long Gone' }] }]);
 assert.ok(withOld.old.length === 1 && !withOld.spell.has('Long Gone'), 'an older version can never be picked for a character');
 // legible: the creature a spell makes has a real stat block, and no spell shows stray marks, squashed tables or a wall of text
+// the creator's pages load with it, so a stand-in for the browser first
+const kept = {}; globalThis.location ??= { hostname: 'example.test', hash: '' }; globalThis.localStorage ??= { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = String(v); }, removeItem(k) { delete kept[k]; } }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.dispatchEvent ??= () => {}; globalThis.setInterval = () => 0;
+globalThis.document ??= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {} }, setAttribute() {}, append() {}, dataset: {}, remove() {} }), body: { append() {} }, head: { append() {} }, querySelector: () => null, documentElement: { dataset: {} } };
 const { spellText } = await import('../docs/js/builder.js');
 assert.deepEqual(spells.filter(s => s.block).map(s => s.n).sort(), ['Animate Objects', 'Find Steed', 'Giant Insect', 'Summon Dragon']);
 for (const s of spells) if (s.block) { const b = s.block; assert.ok(b.name && b.ac && b.hp && b.speed && b.actions.length && b.abilities.length === 6 && b.abilities.every(Number.isInteger), `${s.n}: stat block`); }
@@ -35,3 +38,4 @@ for (const s of [...spells, ...old]) {
 }
 assert.ok(!facts(by.get('Confusion')).roll.includes('attack'));
 console.log(`ok: ${spells.length} spells sort into every search option, ${old.length} older versions each match a newer one`);
+process.exit(0);      // the page parts loaded above keep timers going

@@ -8,9 +8,12 @@ import { bookRules, signedIn } from './players.js';
 import { slug } from './spells.js';
 import { pageButton } from './trees.js';
 import { dmItems } from './dm.js';
+import { star } from './choose.js';
 
 /** The kinds, in the order they're offered. */
 const KIND = { creature: 'Creatures', spell: 'Spells', condition: 'Conditions', counter: 'Counters', rule: 'Rules', feat: 'Feats', class: 'Classes', subclass: 'Subclasses', feature: 'Class features', option: 'Class options', species: 'Species', background: 'Backgrounds', gear: 'Gear', item: 'Magic items', companion: 'Companions', house: 'House rules' };
+/** What can be bookmarked here, and as what. */
+const MARK = { spell: 'spell', feat: 'feat', class: 'class', subclass: 'subclass', species: 'species', background: 'background', gear: 'item', item: 'item' };
 const PACK_KIND = { condition: 'condition', variant: 'condition', counter: 'counter', companion: 'companion', 'class-rule': 'rule', 'house-rule': 'house', skill: 'rule', rule: 'rule' };
 const plain = t => t.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
 const flat = t => String(t || '').replace(/[*_#|]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -106,7 +109,7 @@ export async function lookRoute(params, { view, setTitle, DB }) {
     <div class="chips kinds" role="group" aria-label="What to look in"></div><p class="count" role="status"></p><div class="results"></div>
     ${all ? '' : '<p class="note">This is the open part of the rules. Players at our table find more after <a href="#/players">signing in</a>.</p>'}</section>`;
   const root = view.firstElementChild, $ = s => root.querySelector(s), q = $('input'); q.value = params.get('q') || '';
-  const more = () => { const rows = found.slice(shown - STEP, shown), i0 = shown - STEP; $('.results').insertAdjacentHTML('beforeend', rows.map((e, i) => `<details class="srow" data-i="${i0 + i}"><summary><span class="cname">${esc(e.n)}</span> <span class="slv">${esc(KIND[e.k].replace(/ies$/, 'y').replace(/(ss)es$/, '$1').replace(/([^s])s$/, '$1'))}</span><span class="cmeta">${esc(e.s)}${e.t && q.value ? snippet(e) : ''}</span></summary></details>`).join('')); $('.more-found')?.remove(); if (found.length > shown) $('.results').insertAdjacentHTML('beforeend', `<button class="btn more-found">Show more</button>`); };
+  const more = () => { const rows = found.slice(shown - STEP, shown), i0 = shown - STEP; $('.results').insertAdjacentHTML('beforeend', rows.map((e, i) => `<details class="srow" data-i="${i0 + i}"><summary><span class="cname">${esc(e.n)}</span> <span class="slv">${esc(KIND[e.k].replace(/ies$/, 'y').replace(/(ss)es$/, '$1').replace(/([^s])s$/, '$1'))}</span>${MARK[e.k] ? star(MARK[e.k], e.n) : ''}<span class="cmeta">${esc(e.s)}${e.t && q.value ? snippet(e) : ''}</span></summary></details>`).join('')); $('.more-found')?.remove(); if (found.length > shown) $('.results').insertAdjacentHTML('beforeend', `<button class="btn more-found">Show more</button>`); };
   // For something found by its text, the words around the match.
   const snippet = e => { const w = plain(q.value).split(' ')[0]; if (!w || e.p.includes(w)) return ''; const t = flat(plainSums(e.t)), i = t.toLowerCase().indexOf(w); if (i < 0) return ''; const a = i > 50 ? t.indexOf(' ', i - 50) + 1 : 0, z = t.indexOf(' ', i + 80); return `<br>${a ? '…' : ''}${esc(t.slice(a, z < 0 ? undefined : z))}${z < 0 ? '' : '…'}`; };
   const render = () => {

@@ -72,12 +72,25 @@ characters completed, and a tab for each campaign on the NPCs page. The Template
   item kinds and colours, with a guide and automatic checks so a later helper can add one. D&D becomes the first pack; Call of Cthulhu is a good second, because it's simple and very different.
   Then Cyberpunk and the owner's other games. Until then: keep new story tools free of D&D rules, and never break the `#/m/<slug>` links on printed minis. Rulebook content stays private, as for D&D.
   Owner's details (2026-12-21): **a blank starter book**, the D&D one stripped to its DM and player tools, is what every new system begins from (on the same shared code, so fixes reach every book).
-  **Sign-ins are per book**: each has its own players and codes, so a Cyberpunk player never shows up in the D&D book. **Solo play**: some systems need no DM (Astroprisma), so a book may give a player
+  **Bookmarks are per book too**: they carry over between a book's campaigns, never to another game. **Sign-ins are per book**: each has its own players and codes, so a Cyberpunk player never shows up in the D&D book. **Solo play**: some systems need no DM (Astroprisma), so a book may give a player
   the story tools and roll tables. **The shelf**: each book is a small spinning 3D book with a front picture the owner picks and the rest coloured to match; it grows on hover, and the bottom of the page
   says what it's for. On touch screens a first tap does what hovering does, and it holds still for people who turn motion off.
   **Signing in and the DM's admin screen** (the owner, 2026-12-21; they liked the preview): people sign in on the shelf with their code. The DM opens the admin screen from a
   drop-down there: create players and their codes, tick which World Books each can open, and which campaigns they can make characters for. An open book shows that player's
   active campaigns. A book they can't open stays still and grey with a lock, and flashes red and shakes a little when pressed.
+
+## When the owner's books arrive (agreed 2026-12-21)
+
+The owner puts their own PDFs in `personal/books/`, each named after its book. Then, one book at a time:
+
+1. **Check** that every page can be read (scans may need text recognition first), and note how printed page numbers line up with PDF pages.
+2. **Compare** everything already in the World Book that comes from that book, and correct it. The book is right, plus the publisher's official corrections where they exist. Class tables, creator options and example heroes included.
+3. **Add** what's missing, in our own words, following the owner's rules for who sees what (`PROJECT-NOTES.md`).
+4. **Record the book and page** on everything, for the DM's link that opens the PDF there.
+5. **Check it a second time** separately from the first read: numbers by script where possible, the rest by a fresh look. Save a list of what was read, changed and unclear.
+
+After the last book, make the **"no page yet" list**: everything without a book page, sorted into our own creations and fan books (fine as they are), books the owner doesn't have, open rules (SRD), and
+things that should have a page but don't. Only the last group is suspect. Then recount the creatures for the art.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).

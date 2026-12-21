@@ -154,6 +154,10 @@ export function tidyPack(p, DATA, SPELLS) {
     .map(spell);
   // older versions of spells: the same, with what changed (ch), whether it matters much (big) and today's name if it's new (now)
   out.old = (Array.isArray(p.old) ? p.old : []).filter(s => s && typeof s.n === 'string' && s.n && s.l >= 0 && s.l <= 9).slice(0, 600).map(s => ({ ...spell(s), ch: str(s.ch, 600), big: !!s.big, ...(s.now ? { now: str(s.now, 80) } : {}) }));
+  // example heroes: see heroes.js and data/heroes.json
+  const words = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 60).map(([k, v]) => [k.slice(0, 60), strs(v, 60)]));
+  out.heroes = list('heroes').slice(0, 60).map(h => ({ ...Object.fromEntries(['cls', 'name', 'subclass', 'species', 'lineage', 'size', 'background', 'mini', 'pronouns'].map(k => [k, str(h[k], 80)])), ...Object.fromEntries(['hook', 'how', 'turn', 'looks', 'personality', 'ideal', 'flaw', 'story'].map(k => [k, str(h[k], 1200)])),
+    want: words(h.want), spells: (Array.isArray(h.spells) ? h.spells : []).slice(0, 10).map(x => strs(x)), ...(abils(h.boost).length === 2 ? { boost: abils(h.boost) } : {}), ...(ABIL.every(a => h.scores?.[a] >= 3 && h.scores[a] <= 18) ? { scores: Object.fromEntries(ABIL.map(a => [a, num(h.scores[a], 3, 18, 10)])) } : {}) }));
   out.lists = {};
   for (const [c, names] of Object.entries(p.lists && typeof p.lists === 'object' ? p.lists : {}).slice(0, 12)) if (/^[a-z]+$/.test(c)) out.lists[c] = strs(names, 400);
   return out;

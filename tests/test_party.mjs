@@ -1,6 +1,6 @@
 // node tests/test_party.mjs  -- what players see of each other's characters, who may see it, and the Hall of Legends.
 import { readFileSync } from 'node:fs';
-import { openChar, partiesOf, crewOf, tidyLegend, tidy as item, viewFor } from '../docs/js/itemrules.js';
+import { openChar, partiesOf, crewOf, tidyLegend, tidy as item, viewFor, levelOf, atLevel } from '../docs/js/itemrules.js';
 import { Rules, blank, tidy } from '../docs/js/rules.js';
 
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } }, load = n => JSON.parse(readFileSync(new URL(`../docs/data/${n}.json`, import.meta.url)));
@@ -36,4 +36,16 @@ ok(crewOf(all, 'campa', [1, 2]).map(o => o.ch.id).join() === 'a,c' && crewOf(all
 // ---- the hall
 const l = tidyLegend({ how: 'eaten', at: 5, by: 'An owlbear', words: 'x'.repeat(9000), pic: '../x', end: 4 }); ok(l.how === 'fallen' && l.by === 'An owlbear' && l.words.length === 6000 && l.pic === '' && l.end === '' && tidyLegend(null) === null && tidyLegend([]) === null, 'an entry is cleaned');
 const dead = tidy({ ...ch, legend: { how: 'fallen', by: 'An owlbear' } }, 'pip'); ok(dead.legend.by === 'An owlbear' && openChar({ character: dead }).character.legend.by === 'An owlbear' && !tidy(ch, 'pip').legend, 'it travels with the character');
+// ---- the campaign's level
+const g = (id, who, lv, over) => ({ id, owner: 0, kind: 'g', up: '', see: 'none', d: item('g', { name: id, who, lv, over }) }), k = d => ({ id: 'k', owner: 0, kind: 'k', up: '', see: 'all', d: item('k', d) }), at = (items, ch, o = 1) => levelOf(items, ch, o)?.lv ?? null;
+ok(item('g', { lv: 5 }).lv === 5 && !('lv' in item('g', { lv: 0 })) && item('g', { lv: 99 }).lv === 20 && !('lv' in item('k', {})), 'a level is 1 to 20 or not set');
+ok(at([g('a', [1], 3)], { camp: 'a' }) === 3 && at([g('a', [1], 3)], {}) === 3 && at([g('a', [2], 3)], {}) === null && at([g('a', [1])], { camp: 'a' }) === null && at([g('a', [1], 3)], {}, 0) === null, 'its campaign’s level, for the players in it');
+ok(at([g('a', [1], 3), g('b', [1], 6)], { camp: 'a' }) === 3 && at([g('a', [1], 3), g('b', [1], 6)], {}) === 6 && at([g('a', [1], 3), g('b', [1])], {}) === null && at([g('a', [1], 3), g('b', [1], 9, true)], {}) === 3, 'several campaigns');
+ok(at([k({ lv: 4 })], { camp: 'main' }) === 4 && at([k({ lv: 4 })], {}) === 4 && at([k({ lv: 4, who: [2] })], {}) === null && at([k({}), g('a', [1], 3)], {}) === 3 && at([g('a', [1], 3)], { legend: { how: 'fallen' } }) === null, 'the first campaign, and none for the fallen');
+ok(viewFor([g('a', [1], 3)], 1)[0].d.lv === 3 && viewFor([k({ lv: 4 })], 1)[0].d.lv === 4 && !viewFor([k({ lv: 4, who: [2] })], 1).some(x => x.d.lv), 'its players hear the level');
+const big = { ...ch, level: 7, multi: [{ cls: 'cleric', level: 2 }, { cls: 'bard', level: 1 }] }, lvs = n => { const c = atLevel(big, n); return [c.level, ...c.multi.map(m => m.level)].join(); };
+ok(lvs(7) === '7,2,1' && lvs(6) === '6,2' && lvs(5) === '5,1' && lvs(4) === '4' && lvs(2) === '2' && lvs(0) === '7,2,1' && atLevel(big, 9) === big && big.level === 7 && big.multi.length === 2, 'the levels gained last go first, and the character itself stays whole');
+ok(R.resolve(tidy(atLevel(tidy({ ...ch, level: 9 }, 'pip'), 2), 'pip')).level === 2, 'it works out at the lower level');
+ok(tidyLegend({ how: 'fallen', lv: 3 }).lv === 3 && openChar({ character: { ...ch, level: 9, legend: { how: 'fallen', lv: 3 } } }).character.level === 3, 'remembered at the level they played at');
+ok(item('m', { t: 'feat', ref: 'alert' }).t === 'feat' && item('m', { t: 'species', ref: 'elf' }).t === 'species', 'bookmarks from the character creator');
 console.log(fail ? `${fail} failed` : 'party and hall: all good'); process.exit(fail ? 1 : 0);

@@ -95,6 +95,7 @@ export class Rules {
     this.data = { ...data, mastery: Object.assign({}, data.mastery, ...packs.map(p => p.masteries || {})) };
     for (const k of ['classes', 'subclasses', 'backgrounds', 'species', 'feats']) this[k] = join(k);
     this.spells = [...spells, ...packs.flatMap(p => (p.spells || []).map(s => ({ ...s, mine: true })))];
+    this.heroes = packs.flatMap(p => p.heroes || []);      // example heroes for classes that came with a pack (heroes.js)
     this.old = packs.flatMap(p => p.old || []);      // older versions of spells, only for reading in the library
     // an added class can use spells that are already here
     const lists = packs.flatMap(p => Object.entries(p.lists || {}).map(([c, names]) => [c, new Set(names)]));
@@ -629,8 +630,8 @@ export class Rules {
     Object.assign(ch.picks, { bgMode: ['21'], bg2: [rank[0]], bg1: [rank[1]] });
   }
 
-  /** Fill every open choice with a sensible pick. Never changes what the player already picked. */
-  autofill(ch, onlyStep = null) {
+  /** Fill every open choice with a sensible pick. Never changes what the player already picked. want: what to take first, { choice: [ids], spells: [names] }. */
+  autofill(ch, onlyStep = null, want = null) {
     if (!onlyStep || onlyStep === 'abilities') if (!scoresOk(ch.scores) || !ABIL.every(a => ch.scores.base[a])) this.suggestScores(ch);
     if (!onlyStep || onlyStep === 'class') for (const t of this.tracks(ch)) if (t.cls && t.L >= 3 && !t.sub) { const to = t.pre ? ch.multi.find(x => x.cls === t.cls.slug) : ch; if (!to.subclass) to.subclass = this.subclassesFor(t.cls.slug)[0]?.slug || ''; }
     if (this.sp.get(ch.species)?.lineage && !ch.lineage && (!onlyStep || onlyStep === 'species')) ch.lineage = this.sp.get(ch.species).lineage.options[0].n;
@@ -639,9 +640,10 @@ export class Rules {
       if (!c) return s;
       const main = [...(s.cls?.primary || []), 'CON'], high = s.slots.reduce((t, n, i) => (n ? i + 1 : t), 0), had = {};
       for (const n of c.picked) { const l = this.spell.get(n)?.l; if (l) had[l] = (had[l] || 0) + 1; }
-      const score = o => (o.own ? 4 : 0) + (o.good ? 3 : 0) + (ABIL.includes(o.id) ? (main.includes(o.id) ? 6 - main.indexOf(o.id) + (s.scores[o.id] % 2) : 0) : 0) + (o.id === s.castAb ? 5 : 0)
+      const score = o => (o.own ? 4 : 0) + (o.good ? 3 : 0) + (ABIL.includes(o.id) ? (main.includes(o.id) ? 6 - main.indexOf(o.id) + (s.scores[o.id] % 2) : 0) : 0) + (o.id === s.castAb && !main.includes(o.id) ? 5 : 0) + (/asiMode/.test(c.key) && o.id === '11' && (want?.abilities || s.cls?.primary || []).some(a => s.scores[a] === 19) ? 9 : 0)
         + (!['prepared', 'book', 'thirdSpells'].includes(c.key.split(':').pop()) ? 0 : high <= 3 ? o.level * .5 : o.level * .1 - 2 * (had[o.level] || 0));      // a spread of levels
-      const best = c.options.filter(o => !o.off && !c.picked.includes(o.id)).sort((a, b) => score(b) - score(a));
+      const first = o => { const i = (want?.[c.key] || (c.kind === 'spell' ? want?.spells : ABIL.includes(o.id) && want?.abilities) || []).indexOf(o.id); return i < 0 ? 0 : 1000 - i + (o.level || 0) * 60; };      // the highest spells first
+      const best = c.options.filter(o => !o.off && !c.picked.includes(o.id)).sort((a, b) => first(b) - first(a) || score(b) - score(a));
       ch.picks[c.key] = [...c.picked, best[0].id];     // one at a time: a pick can close off others
     }
     return this.resolve(ch);

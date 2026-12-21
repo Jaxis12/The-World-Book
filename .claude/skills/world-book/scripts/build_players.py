@@ -25,6 +25,8 @@ SRD = 'wizards-of-the-coast/srd-2024/'
 FEATURE_LEVEL = {('monk', 'Deflect Attacks'): 3}
 FEATURE_NAME = {'Magic Cunning': 'Magical Cunning', 'Studdied Attacks': 'Studied Attacks', 'Unarmoed Movement': 'Unarmored Movement'}
 SUB_LEVEL = {'Dragon Companion': 18}      # 19 in the source, 18 in the SRD
+# Numbers in the source's class tables that differ from the official SRD 5.2.1 (every table was compared on 2026-12-21).
+TABLE_FIX = {('druid', 'cantrips'): {7: 3, 16: 4}, ('wizard', 'prepared'): {14: 18, 15: 19, 16: 21, 17: 22, 18: 23, 19: 24, 20: 25}}
 BOON_PLUS = {'boon-of-irresistible-offense': ['STR', 'DEX'], 'boon-of-spell-recall': ['INT', 'WIS', 'CHA']}
 SKIP_FEATURE = re.compile(r'Spell List$|Subclass(es)?$|^Core .* Traits$| Options$')
 
@@ -189,6 +191,7 @@ class Build:
                     row['slots'] = [sp.get(f'spell_slots_level_{k}') or 0 for k in range(1, 10)]
                     row['cantrips'] = sp.get('cantrips_known') or 0
                     row['prepared'] = sp.get('prepared_spells') or 0
+                    row.update({k: v[n] for (c_, k), v in TABLE_FIX.items() if c_ == slug and n in v})
                 levels.append(row)
             names = list(SKILLS) if c['skills'][1] == '*' else c['skills'][1].split(', ')
             assert all(s in SKILLS for s in names), slug

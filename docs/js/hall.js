@@ -6,7 +6,7 @@ import { ask, say, icon, shrink, styles } from './ui.js';
 import { blank } from './rules.js';
 import { cloud } from './cloud.js';
 import { book } from './items.js';
-import { store, rulesWith } from './players.js';
+import { store, rulesWith, limitOf } from './players.js';
 import { ownEntry, theirEntry, lookUp, fellowPage } from './fellow.js';
 
 const CANDLE = '<svg class="lg-mark" viewBox="0 0 24 32" aria-hidden="true"><path class="fire" d="M12 1c4 5 4.500 7 4.500 9a4.500 4.500 0 0 1-9 0C7.500 7 11 6 12 1z"/><path d="M8 17h8v12H8zM5 29h14v2H5zM11.400 13h1.200v4h-1.200z"/></svg>';
@@ -26,6 +26,7 @@ const killer = (l, DB) => { if (l.how !== 'fallen' || !l.by) return ''; const n 
 
 /** Asks what to write. ch: the character, or null for someone who was never in this book. Resolves with { name, legend }, or null. */
 async function write(ch) {
+  const top = ch?.legend ? ch.legend.lv : limitOf(ch)?.lv;      // they're remembered at the level they played at
   await styles(); try { await book.ready(); } catch { /* the campaign's name just isn't filled in */ }
   const l = ch?.legend || { how: 'fallen', where: ch ? campOf(ch) : '' }, free = !ch?.cls, v = k => esc(l[k] || ''); let pic = l.pic || '';
   const f = await ask(ch?.legend ? `${ch.name || 'Their'}: Hall of Legends` : ch ? `${ch.name || 'This character'} joins the Hall of Legends` : 'Someone from before', `
@@ -42,7 +43,7 @@ async function write(ch) {
     show(); box.addEventListener('click', e => { if (e.target.closest('[data-up]')) box.querySelector('input').click(); if (e.target.closest('[data-no]')) { pic = ''; show(); } });
     box.addEventListener('change', async e => { const file = e.target.files[0]; if (!file) return; try { pic = await book.addPicture((await shrink(file, 900, 300000)).blob); show(); } catch (z) { say(z.status === 0 ? 'No connection, so the picture couldn’t be saved.' : z.message); } });
   } }); if (!f) return null;
-  const t = k => String(f.get(k) || '').trim(); return { name: free ? t('name') : ch.name, legend: { how: f.get('how') === 'retired' ? 'retired' : 'fallen', at: l.at || Date.now(), pic, ...Object.fromEntries(['when', 'where', 'line', 'player', 'by', 'end', 'gear', 'words'].map(k => [k, t(k)])) } };
+  const t = k => String(f.get(k) || '').trim(); return { name: free ? t('name') : ch.name, legend: { how: f.get('how') === 'retired' ? 'retired' : 'fallen', at: l.at || Date.now(), pic, ...(top ? { lv: top } : {}), ...Object.fromEntries(['when', 'where', 'line', 'player', 'by', 'end', 'gear', 'words'].map(k => [k, t(k)])) } };
 }
 /** Puts a character in the hall, or changes what it says there. True if something was saved. */
 export async function honour(id) {

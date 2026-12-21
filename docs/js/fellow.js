@@ -6,7 +6,7 @@ import { ABIL, ABIL_NAME, signed, cap, tidy } from './rules.js';
 import { md, shortTime, spellText } from './builder.js';
 import { openChar } from './itemrules.js';
 import { cloud } from './cloud.js';
-import { store, rulesWith } from './players.js';
+import { store, rulesWith, limitOf, heldTo } from './players.js';
 import { linkTermsIn } from './look.js';
 import { slug } from './spells.js';
 import { live } from './live.js';
@@ -17,9 +17,9 @@ const HOW = ['', 'looks hurt', 'looks badly hurt', 'is down'], boss = () => !clo
 const entry = (id, data, owner, name, how = 0) => ({ id, owner, name, how, pack: data.pack, ch: tidy(data.character, id) });
 const playerOf = o => { const w = cloud.who(); return w ? (w.players.find(p => p.id === o)?.name || (o === w.me.id && w.me.role !== 'dm' ? w.me.name : '')) : ''; };
 /** One of the characters kept here or online, the way the others see it. */
-export function ownEntry(id) {
+export function ownEntry(id, top) {
   const it = cloud.get(id), ch = it ? null : store.get(id); if (!it && !ch) return null;
-  return entry(id, openChar(it ? it.data : { character: ch }), it?.owner || 0, playerOf(it?.owner || 0), live.get(id).how);
+  const data = it ? it.data : { character: ch }; return entry(id, openChar({ ...data, character: heldTo(data.character, top ?? limitOf(data.character)?.lv) }), it?.owner || 0, playerOf(it?.owner || 0), live.get(id).how);
 }
 export const theirEntry = x => { try { return entry(x.id, x.data, x.owner, x.name, x.how); } catch { return null; } };
 /** Anyone this person may look up, by id. */
@@ -29,12 +29,12 @@ export function lookUp(id) {
 }
 /** Everyone in this campaign, for the party bubble. */
 export function partyOf(S) {
-  const own = S.party().map(x => ({ ...ownEntry(x.ch.id), mine: true })); if (S.me === 0) return own;
+  const own = S.party().map(x => ({ ...ownEntry(x.ch.id, S.camps.find(c => c.id === S.camp)?.lv || 0), mine: true })); if (S.me === 0) return own;
   return [...own, ...cloud.party().filter(x => x.camps.includes(S.camp || 'main') && !own.some(o => o.id === x.id)).map(theirEntry).filter(Boolean)];
 }
 
 const line = (e, s) => `Level ${e.ch.level} ${[s.sp?.name, s.classLine].filter(Boolean).join(' ')}`.trim();
-const face = (e, DB, thumb, n) => (e.ch.look.mini && DB.art[e.ch.look.mini] ? thumb(e.ch.look.mini, n) : '');
+export const face = (e, DB, thumb, n) => (e.ch.look.mini && DB.art[e.ch.look.mini] ? thumb(e.ch.look.mini, n) : '');
 const best = s => s.skills.slice().sort((a, b) => b.v - a.v || a.n.localeCompare(b.n)), hurtChip = e => (HOW[e.how] ? `<span class="fw-how h${e.how}">${cap(HOW[e.how])}</span>` : '');
 /** Who's best at each skill. list: [{ ch, s }] */
 export function together(list, R) {
@@ -56,7 +56,8 @@ const TIMES = { action: /\b(magic|attack|utilize|study|influence|search|hide|das
 /** Words that name an action without being one: what a summoned creature does, what's left out, an action taken as a bonus action or reaction. */
 const NOT = /except the \w+ action|the only action it takes is the \w+ action|they only use the \w+ action|(take|use) the \w+ action(, or [^.]{0,60})? as a (bonus action|reaction)|(bonus action|focus point)[^.]{0,30} to take the \w+ action|familiar to take the \w+ action|(unless|after) you take an action|move or take an action|creature can take an action|instead of as an action|any time you cast [^.]{0,30} as an action/gi;
 const isAt = (k, d) => TIMES[k].test(k === 'action' ? d.replace(NOT, '') : d);
-const SKIP = ['Ability Score Improvement', 'Epic Boon', 'Spellcasting', 'Pact Magic', 'Expertise'], nameOf = f => f.n || f.name;
+export const SKIP = ['Ability Score Improvement', 'Epic Boon', 'Spellcasting', 'Pact Magic', 'Expertise'], nameOf = f => f.n || f.name;
+export { nameOf as plainName, body as sheetBody };
 /** When a spell is cast: 'action', 'bonus', 'reaction', or '' for longer. */
 export const castAt = t => (/^(1 )?bonus/i.test(t) ? 'bonus' : /^(1 )?reaction/i.test(t) ? 'reaction' : /^(1 )?action/i.test(t) ? 'action' : '');
 /** What someone can do, sorted by when they can do it: { action, bonus, reaction }, each [{ n, note, d, spell }]. */
@@ -90,7 +91,7 @@ function body(R, e, s, gone) {
   return `${gone ? gear : ''}<div class="fw-facts">${fact('Armour Class', s.ac.value)}${fact('Speed', s.speed)}${fact('Initiative', signed(s.init))}${fact('Passive Perception', s.passive)}${s.castings.length ? fact('Spell save DC', s.castings.map(c => c.dc).join(', ')) + fact('Spell attack', s.castings.map(c => signed(c.atk)).join(', ')) : ''}${s.darkvision ? fact('Darkvision', s.darkvision) : ''}</div>
     <h2>On their turn</h2>${gone ? '' : '<p class="hint">Moving, one action, and one bonus action if they have something for it. One reaction until their next turn.</p>'}
     ${attacks}<div class="fw-turn">${WHEN.map(([k, n]) => `<section><h3>${n}</h3>${t[k].map(item).join('') || '<p class="hint">Nothing special.</p>'}</section>`).join('')}</div>
-    ${slots.length ? `<p><b>Spell slots after a rest:</b> ${slots.join(', ')}.${gone ? '' : ' What’s left right now is theirs to say.'}</p>` : ''}${slow.length ? `<h3>Spells that take longer</h3>${slow.map(x => { const sp = R.spell.get(x.n); return item({ n: x.n, spell: sp, note: shortTime(sp.t) }); }).join('')}` : ''}
+    ${slots.length ? `<p class="fw-slots"><b>Spell slots after a rest:</b> ${slots.join(', ')}.${gone ? '' : ' What’s left right now is theirs to say.'}</p>` : ''}${slow.length ? `<h3>Spells that take longer</h3>${slow.map(x => { const sp = R.spell.get(x.n); return item({ n: x.n, spell: sp, note: shortTime(sp.t) }); }).join('')}` : ''}
     <h2>What they’re good at</h2><div class="sh-abil fw-abil">${ABIL.map(a => { const v = s.saves.find(x => x.a === a); return `<div class="ab"><span>${ABIL_NAME[a]}</span><b>${signed(s.mods[a])}</b><em>${s.scores[a]}</em><small class="${v.prof ? 'prof' : ''}">Save ${signed(v.v)}</small></div>`; }).join('')}</div>
     <p class="fw-skills">${best(s).map(k => `<span class="${k.prof ? 'prof' : ''}">${esc(k.n)} <b>${signed(k.v)}</b></span>`).join(' ')}</p>${some('Languages', s.langs)}${some('Tools', s.tools)}${some('Resistance', s.resist)}${some('Immunity', s.immune)}
     ${gone ? '' : gear}<h2>Everything they can do</h2>${known.map(f => item({ n: nameOf(f), d: String(f.d || ''), note: f.src || f.why || '' })).join('') || '<p class="hint">Nothing yet.</p>'}`;

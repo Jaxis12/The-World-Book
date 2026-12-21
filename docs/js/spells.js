@@ -12,7 +12,7 @@ const LEVEL = ['Cantrips', '1st level', '2nd level', '3rd level', '4th level', '
 const SAID = { Divine: 'divine holy god', Primal: 'primal nature wild', Pact: 'pact patron eldritch', Bardic: 'bardic song', Dunamancy: 'dunamancy time gravity' };
 const cap = x => x[0].toUpperCase() + x.slice(1);
 // The extra search options: name, the fact in spellfacts.js it looks at, what "no choice" says, and the choices (a string starts a group).
-const MORE = [
+export const MORE = [
   ['reach', 'Range', 'Any range', [['self', 'Self'], ['touch', 'Touch'], ['30', 'Up to 30 feet'], ['60', '31 to 60 feet'], ['120', '61 to 120 feet'], ['far', 'Further than 120 feet']]],
   ['aim', 'Who it hits', 'Anyone or anything', [['one', 'One target'], ['several', 'Several targets you pick'], ['area', 'An area'], ['self', 'Only you'], ['other', 'Something else (objects, summons…)']]],
   ['shape', 'Shape of the area', 'Any shape', SHAPES.map(x => [x, x === 'sphere' ? 'Sphere or circle' : x === 'emanation' ? 'Emanation (around someone)' : cap(x)])],

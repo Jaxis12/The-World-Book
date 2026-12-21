@@ -72,7 +72,7 @@ is([s.scores.STR, s.scores.CON, s.extraAttack], [24, 23, 2], "barbarian 20: Prim
 [s] = full('barbarian', 'path-of-the-berserker', { bgMode: ['21'], bg2: ['STR'], bg1: ['CON'], ...asi('CON', 'CON') });
 is(Math.max(...ABIL.map(a => s.scores[a])) <= 25, true, 'never above 25');
 [s] = full('wizard', 'evoker');
-is([s.slots, s.book.length, s.spells.filter(x => x.why === 'Wizard' && x.l).length], [[4, 3, 3, 3, 3, 2, 2, 1, 1], 44 + 9, 22], 'wizard 20');
+is([s.slots, s.book.length, s.spells.filter(x => x.why === 'Wizard' && x.l).length], [[4, 3, 3, 3, 3, 2, 2, 1, 1], 44 + 9, 25], 'wizard 20');
 is(s.spells.filter(x => x.why === 'Spell Mastery').map(x => x.l).join() + s.spells.filter(x => x.why === 'Signature Spells').map(x => x.l).join(), '1,23,3', 'Spell Mastery and Signature Spells');
 is([2, 3, 4, 5, 6, 7, 8, 9].map(l => s.book.filter(n => R.spell.get(n).l >= l).length <= (20 - 2 * l + 2) * 2 + 9), Array(8).fill(true), 'the book keeps to its levels');
 [s] = full('warlock', 'fiend-patron', { invocations: ['Pact of the Blade', 'Thirsting Blade', 'Devouring Blade', 'Agonizing Blast'], cantrips: ['Eldritch Blast'], 'blast.Agonizing Blast': ['Eldritch Blast'] });
@@ -104,5 +104,7 @@ for (const c of R.classes) for (let L = 1; L <= 20; L++) if (some(L)) for (const
   } catch (e) { fail++; console.log('FAIL', label, e.stack.split('\n').slice(0, 3).join(' ')); }
   n++;
 }
+for (const c of R.classes) for (const k of ['cantrips', 'prepared']) if (c.levels.some((l, i) => i && l[k] < c.levels[i - 1][k])) { fail++; console.log('FAIL', c.slug, k, 'goes down as levels go up'); }
+if (R.cls.get('wizard').levels[19].prepared !== 25 || R.cls.get('druid').levels[6].cantrips !== 3) { fail++; console.log('FAIL the tables differ from the SRD'); }
 console.log(fail ? `${fail} failed` : `ok: paladin 1-5 and level 20 by hand, ${n} characters filled in`);
 process.exit(fail ? 1 : 0);

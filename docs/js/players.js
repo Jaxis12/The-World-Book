@@ -14,6 +14,8 @@ import { live } from './live.js';
 import { start } from './prefs.js';
 import { fellowRoute } from './fellow.js';
 import { hallRoute } from './hall.js';
+import { heroesRoute } from './heroes.js';
+import { levelOf, atLevel } from './itemrules.js';
 
 const KEY = 'worldbook.characters.v1', PACKS = 'worldbook.packs.v1';
 let R = null, DATA = null, SPELLS = null;
@@ -51,7 +53,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 // ---------------------------------------------------------------- content packs
 const tidyPack = p => checkPack(tidy_(p, DATA, SPELLS), DATA, SPELLS);
 const WORDS = { classes: ['class', 'classes'], subclasses: ['subclass', 'subclasses'], backgrounds: ['background', 'backgrounds'], species: ['species', 'species'], feats: ['feat', 'feats'], spells: ['spell', 'spells'], gear: ['thing to buy', 'things to buy'], items: ['magic item', 'magic items'], rules: ['rule to look up', 'rules to look up'] };
-const packSize = p => KINDS.filter(k => p[k]?.length).map(k => `${p[k].length} ${WORDS[k][p[k].length === 1 ? 0 : 1]}`).join(', ') || 'empty';
+const packSize = p => KINDS.filter(k => p[k]?.length).map(k => `${p[k].length} ${WORDS[k][p[k].length === 1 ? 0 : 1]}`).join(', ') || (p.heroes?.length ? `${p.heroes.length} example ${p.heroes.length === 1 ? 'hero' : 'heroes'}` : 'empty');
 const shareId = p => slug(p.name).slice(5, 60) || 'pack';
 function savePack(p) {
   const packs = store.packs().filter(x => x.name !== p.name); packs.push(p);
@@ -175,15 +177,18 @@ export async function playersRoute(parts, site) {
     else if (!editing) { const at = location.hash; cloud.fresh().then(diff => { if (!diff) return; makeRules(); if (location.hash === at && !busy()) playersRoute(parts, site); }); }
   }
   lastEdit = editing;
-  if (a === 'new') { const ch = blank(newId()); store.put(ch); location.replace(`#/players/c/${ch.id}/class`); return; }
+  // The campaign's level has to be known first. seq < 0: nothing of the story is on this device yet.
+  if (cloud.on() && (a === 'c' || a === 'new' || a === 'heroes' || !a)) { const at = location.hash; try { await book.ready(); if (book.seq < 0 && cloud.available()) await Promise.race([book.fresh(0), new Promise(r => setTimeout(r, 5000))]); } catch { /* the campaign's level just isn't known */ } if (location.hash !== at) return; }
+  if (a === 'new') { const ch = blank(newId()); ch.level = limitOf(ch)?.lv || 1; store.put(ch); location.replace(`#/players/c/${ch.id}/class`); return; }
   if (a === 'content') return contentPage(site);
   if (a === 'open') return openCode(site, id);
   if (a === 'with') return fellowRoute(site, id);
   if (a === 'legends') return hallRoute(site, id, newId);
+  if (a === 'heroes') return heroesRoute(site, R, [id, page], newId);
   if (a === 'c') {
     const ch = store.get(id);
     if (!ch) { setTitle('Character not found'); view.innerHTML = '<section class="page"><h1>Character not found</h1><p>If this one was made on another device, sign in with your player code, or copy the code at the bottom of its sheet there and paste it here. <a href="#/players">See your characters</a>.</p></section>'; return; }
-    const ctx = { ...site, R, ch, store, exportCharacter };
+    const ctx = { ...site, R, ch, store, exportCharacter, limit: limitOf(ch) };
     if (!page) return sheetPage(ctx);
     if (page === 'mini') return miniPage(ctx);
     if (page === 'bag') return bagPage(ctx);
@@ -191,6 +196,13 @@ export async function playersRoute(parts, site) {
   }
   listPage(site);
 }
+
+/** The campaign level that holds for a character, { id, name, lv }, or null. */
+export function limitOf(ch) { const w = cloud.who(); return w && ch ? levelOf(book.map.values(), ch, cloud.get(ch.id)?.owner ?? w.me.id) : null; }
+/** The character as it plays now: never above its campaign's level. A copy for showing, not for saving. */
+export const playing = ch => (ch ? heldTo(ch, limitOf(ch)?.lv) : ch);
+/** atLevel(), and if the plan leaves a gap at the lower level (a spell that only later comes for free), something sensible in it. */
+export function heldTo(ch, top) { const c = atLevel(ch, top); if (c === ch || !R || !R.resolve(c).problems.length || R.resolve(ch).problems.length) return c; const full = { ...c, picks: { ...c.picks } }; R.autofill(full); return full; }
 
 /** Open a character from a code. status: where to say what's wrong when the code was typed in. */
 async function openCode(site, text, status = null) {
@@ -215,8 +227,8 @@ async function openCode(site, text, status = null) {
   });
 }
 
-const randomCode = () => { const n = crypto.getRandomValues(new Uint32Array(2)); return [...n].map(x => String(x % 10000).padStart(4, '0')).join('-'); };
-const showCode = c => (/^\d{8}$/.test(c || '') ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '');
+export const randomCode = () => { const n = crypto.getRandomValues(new Uint32Array(2)); return [...n].map(x => String(x % 10000).padStart(4, '0')).join('-'); };
+export const showCode = c => (/^\d{8}$/.test(c || '') ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '');
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Put back characters from a backup that aren't online any more. Returns how many. */
@@ -236,10 +248,10 @@ function listPage(site, said = '', openCodes = false) {
   if (gate(site, 'Players', said)) return;
   const { view, setTitle, thumb } = site, me = cloud.who(), dm = me?.me.role === 'dm', living = c => !c.legend, here = store.here().filter(living), online = store.online().filter(living);
   setTitle('Players'); listSite = site;
-  const card = ch => { const s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">
+  const card = full => { const ch = playing(full), s = R.resolve(ch), left = s.problems.length; return `<article class="card pc-card">
       ${ch.look.mini && site.DB.art[ch.look.mini] ? thumb(ch.look.mini) : '<div class="thumb empty">?</div>'}
       <div><h2><a href="#/players/c/${ch.id}${left && !dm ? `/${s.problems[0].step}` : ''}">${esc(ch.name || 'No name yet')}</a></h2>
-      <p>Level ${ch.level} ${esc([s.sp?.name, s.classLine].filter(Boolean).join(' ') || 'character')}${s.tracks.filter(t => t.sub).map(t => ` · ${esc(t.sub.name)}`).join('')}</p>
+      <p>Level ${ch.level} ${esc([s.sp?.name, s.classLine].filter(Boolean).join(' ') || 'character')}${s.tracks.filter(t => t.sub).map(t => ` · ${esc(t.sub.name)}`).join('')}${ch.level < full.level ? ` <small>(planned to ${full.level})</small>` : ''}</p>
       <p class="hint">${left ? `Not finished: ${esc(s.problems[0].msg)}` : `HP ${s.hp} · AC ${s.ac.value}`}</p></div>
       <div class="pc-act"><a href="#/players/c/${ch.id}/bag">Inventory</a>${me && !me.off && here.some(c => c.id === ch.id) ? `<button class="linklike" data-up="${ch.id}">Save online</button>` : ''}<button class="linklike" data-copy="${ch.id}">Copy</button><button class="linklike" data-save="${ch.id}">Save to a file</button><button class="linklike danger" data-del="${ch.id}">Delete</button></div>
     </article>`; };
@@ -258,7 +270,7 @@ function listPage(site, said = '', openCodes = false) {
     <h1>Players</h1>
     <p class="lede small">Build a character step by step, from level 1 to 20. You don’t need to know the rules: pick what sounds fun and the sheet does the maths.</p>
     ${who}
-    <p><a class="btn primary" href="#/players/new">Make a character</a> <button class="btn" data-open>Open a file</button> <a class="btn" href="#/players/content">My content</a> <a class="btn" href="#/players/legends">Hall of Legends</a><input type="file" accept=".json,application/json" hidden></p>
+    <p><a class="btn primary" href="#/players/new">Make a character</a> <a class="btn" href="#/players/heroes">Pick an example hero</a> <button class="btn" data-open>Open a file</button> <a class="btn" href="#/players/content">My content</a> <a class="btn" href="#/players/legends">Hall of Legends</a><input type="file" accept=".json,application/json" hidden></p>
     <form class="card code-in"><label>${!cloud.available() || (me && !me.off) ? 'Got a character code?' : 'Got a code?'} <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${!cloud.available() || (me && !me.off) ? 'Paste the code or link here' : 'Your player code, or a character code'}" required></label><button class="btn">${!cloud.available() || (me && !me.off) ? 'Open the character' : 'Go'}</button></form>
     <p class="status" role="status">${esc(said)}</p>
     ${codes}

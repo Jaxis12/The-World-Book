@@ -25,6 +25,8 @@ export const tagList = v => [...new Set((Array.isArray(v) ? v : String(v || '').
 export const webLink = v => { try { const u = new URL(String(v).trim()); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href.slice(0, 1000) : ''; } catch { return ''; } };
 
 /** Who's in a campaign: null is everyone with a code, otherwise a list of player numbers. */
+/** A campaign's level, when the DM has set one. */
+const lv = d => (whole(d?.lv, 20) ? { lv: whole(d.lv, 20) } : {});
 const people = v => (Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n > 0))].slice(0, 100) : null);
 const refOk = v => str(v, 90).toLowerCase().replace(/[^a-z0-9-]/g, '');
 /** A fight that can happen in a bubble. hp, ac and cr are only kept when they differ from the creature's own, or it has no page. */
@@ -66,7 +68,7 @@ const SHAPE = {
       ...(t === 'bubble' ? { to: idOk(d.to) ? d.to : '' } : {}), ...(idOk(d.camp) ? { camp: d.camp } : {}) };
   },
   s: d => ({ a: idOk(d.a) ? d.a : '', b: idOk(d.b) ? d.b : '', label: str(d.label, 60), color: one(d.color, COLORS, '') }),
-  m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
+  m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1, class: 1, subclass: 1, species: 1, background: 1, feat: 1, item: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
   i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300), ...(d.real && typeof d.real === 'object' && d.real.name ? { real: thing(d.real), known: d.known === true } : {}), ...(d.un ? { un: true } : {}), ...(d.priv ? { priv: true } : {}) }),
   // how: how hurt they look (looks()), the only thing about their health the rest of the party gets. dmg: Hit Points lost, so a higher maximum counts at once. more: added to the maximum for now. slots, used, chg, hd: how many are spent. init: what they rolled in fight f. end: the turn they say they've finished. ask: what they want to do in a fight, until the DM says yes or no; told: the DM's last answers.
   n: d => ({ to: idOk(d.to) ? d.to : '', dmg: whole(d.dmg, 9999), temp: whole(d.temp, 9999), more: Math.round(num(d.more, -999, 999, 0)), pact: whole(d.pact, 20), tired: whole(d.tired, 6), ok: whole(d.ok, 3), bad: whole(d.bad, 3), insp: d.insp === true, ...(d.how ? { how: whole(d.how, 3) } : {}), conc: str(d.conc, 80), conds: names(d.conds),
@@ -76,8 +78,8 @@ const SHAPE = {
   r: d => ({ name: str(d.name, 80), from: idOk(d.from) ? d.from : '', at: whole(d.at, 99), on: d.on === true, round: Math.max(1, whole(d.round, 999)), turn: idOk(d.turn) ? d.turn : '', since: num(d.since, 0, 1e15, 0), began: num(d.began, 0, 1e15, 0), held: num(d.held, 0, 1e15, 0), clock: clock(d.clock || {}),
     list: list(d.list, 120, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, t: one(x.t, { foe: 1, pc: 1 }, 'foe'), name: str(x.name, 80), as: str(x.as, 80), ref: refOk(x.ref), char: idOk(x.char) ? x.char : '', init: Number.isFinite(x.init) ? Math.round(num(x.init, -50, 99, 0)) : null, mod: Math.round(num(x.mod, -20, 50, 0)), hid: x.hid === true, ac: whole(x.ac, 99), hp: whole(x.hp, 99999), xp: whole(x.xp, 1e6), note: str(x.note, 500),
       kin: list(x.kin, 500, k => k && typeof k === 'object' && { d: whole(k.d, 99999), ...(k.t ? { t: whole(k.t, 9999) } : {}), ...(k.c?.length ? { c: names(k.c) } : {}) }) }) }),
-  g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true }),
-  k: d => ({ title: str(d.title, 60), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
+  g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true, ...lv(d) }),
+  k: d => ({ title: str(d.title, 60), ...lv(d), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
   c: d => Object.fromEntries(Object.entries(d).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && (v === null || typeof v === 'string')).map(([k, v]) => [k, v === null ? null : v.slice(0, 30000)])),
 };
 /** The safe version of what's in an item, whatever was saved. */
@@ -152,8 +154,8 @@ export function viewFor(items, who, { lite = false } = {}) {
     if (it.kind === 'n' && (it.owner === who || who === 0)) give(it, '~', whole(it, '~') ? null : tidy('n', it.d));
     if (it.kind === 'r' && sees(it, who) && (it.owner === who || front(rootOf(it.up)))) give(it, it.up, whole(it, it.up) ? null : it.owner === who ? tidy('r', it.d) : it.d.open ? it.d : openFight(tidy('r', it.d)));      // open: a player's device has it the way they see it already
     if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', whole(it, '') ? null : tidy(it.kind, it.d)); }
-    if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? {} : { who: [] }) }); }
-    if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who] }); }
+    if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || d.lv || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? lv(d) : { who: [] }) }); }
+    if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who], ...lv(d) }); }
   }
   return out;
 }
@@ -161,13 +163,13 @@ export function viewFor(items, who, { lite = false } = {}) {
 export const looks = (lost, hp) => (!hp ? 0 : lost >= hp ? 3 : lost * 2 >= hp ? 2 : lost ? 1 : 0);
 
 /** What the Hall of Legends says about a character: how they left, and words to remember them by. Null if they're still playing. */
-export const tidyLegend = l => (l && typeof l === 'object' && !Array.isArray(l) ? { how: l.how === 'retired' ? 'retired' : 'fallen', at: num(l.at, 0, 1e15, 0), when: str(l.when, 60), where: str(l.where, 80), line: str(l.line, 160), player: str(l.player, 40), by: str(l.by, 120), end: str(l.end, 400), gear: str(l.gear, 2000), words: str(l.words, 6000), pic: idOk(l.pic) ? l.pic : '' } : null);
+export const tidyLegend = l => (l && typeof l === 'object' && !Array.isArray(l) ? { how: l.how === 'retired' ? 'retired' : 'fallen', at: num(l.at, 0, 1e15, 0), when: str(l.when, 60), where: str(l.where, 80), line: str(l.line, 160), player: str(l.player, 40), ...lv(l), by: str(l.by, 120), end: str(l.end, 400), gear: str(l.gear, 2000), words: str(l.words, 6000), pic: idOk(l.pic) ? l.pic : '' } : null);
 /**
  * A character as the others at the table may see it: what they can do, never how many Hit Points they have.
  * Left out: Hit Points, gold, backstory and notes, where things came from, what's marked private, and what an unidentified thing says.
  */
 export function openChar(data) {
-  const c = data?.character || {}, out = { id: c.id }, l = tidyLegend(c.legend); for (const k of ['v', 'name', 'level', 'cls', 'subclass', 'multi', 'background', 'species', 'lineage', 'size', 'picks', 'camp']) if (c[k] !== undefined) out[k] = c[k];
+  const l = tidyLegend(data?.character?.legend), c = atLevel(data?.character || {}, l?.lv), out = { id: c.id }; for (const k of ['v', 'name', 'level', 'cls', 'subclass', 'multi', 'background', 'species', 'lineage', 'size', 'picks', 'camp']) if (c[k] !== undefined) out[k] = c[k];
   const part = (o, keys) => Object.fromEntries(keys.filter(k => o?.[k] !== undefined).map(k => [k, o[k]]));
   Object.assign(out, { scores: part(c.scores, ['method', 'base']), gear: part(c.gear, ['cls', 'bg', 'bought', 'found']), adj: part(c.adj, ['ac', 'init', 'speed']), details: part(c.details, ['pronouns', 'looks']), look: part(c.look, ['mini']) });
   const bag = (Array.isArray(c.bag) ? c.bag : []).filter(x => x && typeof x === 'object' && !x.priv).map((x, i) => ({ id: `x${i}`, ...part(x, ['n', 'q', 'k', 'r', 'at', 'on', 'use', 'un', 'ch', 'base', 'pick']), ...(x.un ? {} : part(x, ['d'])) })); if (bag.length) out.bag = bag;
@@ -178,6 +180,24 @@ export function partiesOf(items, who) {
   const by = new Map(), out = new Map(), show = []; let first = null; for (const it of items) { by.set(it.id, it); if (it.gone || it.owner !== 0) continue; if (it.kind === 'k') first = tidy('k', it.d).who || null; else if (it.kind === 'b' && sees(it, who) && (it.raw === undefined || it.raw.includes('"party":true')) && it.d?.party === true) show.push(it); }
   for (const b of show) { const seen = new Set(); let at = b.up; while (at && !seen.has(at) && by.get(at)?.kind === 'b') { seen.add(at); at = by.get(at).up; } if (at === '~') continue; const g = by.get(at), camp = g?.kind === 'g' && !g.gone && g.owner === 0 ? g.id : '', in_ = camp ? people(g.d.who) || [] : first; if (!in_ || in_.includes(who)) out.set(camp || 'main', in_); }
   return out;
+}
+/**
+ * The campaign whose level holds for a character: { id, name, lv }, or null when nothing does. owner: its player's number.
+ * That's the campaign the character plays in. One that isn't in any counts for all of its player's campaigns, so the highest level holds, and none if one of them has no level.
+ */
+export function levelOf(items, ch, owner) {
+  if (!owner || !ch || ch.legend) return null; let main = { id: '', name: '', lv: 0 }, out = false; const mine = [];
+  for (const it of items) {
+    if (it.gone || it.owner !== 0) continue; if (it.kind === 'k') { const d = tidy('k', it.d); main = { id: '', name: d.title, lv: d.lv || 0 }; out = !!d.who && !d.who.includes(owner); }
+    else if (it.kind === 'g') { const d = tidy('g', it.d); if (d.who.includes(owner)) mine.push({ id: it.id, name: d.name, lv: d.lv || 0, over: d.over }); }
+  }
+  const at = ch.camp === 'main' ? (out ? null : main) : ch.camp && mine.find(c => c.id === ch.camp), all = at ? [at] : [...mine.filter(c => !c.over), ...(!out && (main.lv || !mine.length) ? [main] : [])];
+  return all.length && all.every(c => c.lv) ? all.reduce((a, b) => (b.lv > a.lv ? b : a)) : null;
+}
+/** The character as it plays at a level: a copy when it has more than that, with what it gained last left out. Only for showing and playing, never for saving. */
+export function atLevel(ch, top) {
+  if (!top || !(ch?.level > top)) return ch; const multi = Array.isArray(ch.multi) ? ch.multi : []; let left = Math.max(0, top - Math.max(1, ch.level - multi.reduce((a, m) => a + (Number(m.level) || 0), 0)));
+  return { ...ch, level: top, multi: multi.flatMap(m => { const l = Math.min(left, Number(m.level) || 0); left -= l; return l > 0 ? [{ ...m, level: l }] : []; }) };
 }
 /** Who plays in a campaign: the characters put in it, and for a player with none there, the ones they haven't put anywhere. key: 'main' or its id. all: [{ owner, ch }] */
 export function crewOf(all, key, in_) {

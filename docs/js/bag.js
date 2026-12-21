@@ -4,7 +4,7 @@ import { esc } from './statblock.js';
 import { ask, say, icon, styles } from './ui.js';
 import { cloud } from './cloud.js';
 import { book, newId } from './items.js';
-import { store, bookRules } from './players.js';
+import { store, bookRules, playing } from './players.js';
 import { STATES, DAMAGE_TYPES, BELT, asks } from './itemfx.js';
 import { linkTerms } from './look.js';
 import { GROUPS, RARITY, itemFacts } from './itemfacts.js';
@@ -50,7 +50,7 @@ export async function bagPage({ R, ch, view, setTitle, DB }) {
   const root = view.firstElementChild, $ = s => root.querySelector(s), form = $('form'), open = new Set(); let rows = [];
   const save = () => { store.put(ch); draw(); }, info = x => L.find(x.n);
   function gather() {
-    const s = R.resolve(ch), kit = new Map(s.items.map(i => [i.n, i.q])), own = (ch.bag || []).map((x, i) => ({ x, i, id: x.id })); for (const { x } of own) kit.delete(null);
+    const s = R.resolve(playing(ch)), kit = new Map(s.items.map(i => [i.n, i.q])), own = (ch.bag || []).map((x, i) => ({ x, i, id: x.id })); for (const { x } of own) kit.delete(null);
     rows = [...own, ...[...kit].map(([n, q]) => ({ kit: true, id: `kit ${n}`, x: { n, q } }))]; for (const r of rows) { const e = info(r.x); r.e = e; r.f = itemFacts(e ? e.e.o : { n: r.x.n, rarity: r.x.r, kind: r.x.k, d: r.x.d, attune: r.x.at, magic: !!r.x.r }); r.gp = r.x.gp || r.f.gp || 0; r.rar = r.f.magic ? r.x.r || e?.e.o.rarity || '' : ''; r.at = !r.x.un && (r.x.at || (e?.e.o.attune ?? false)); r.g = r.kit ? null : R.gives(r.x); r.base = r.g?.base; r.real = dm && r.x.un ? truth(r.x.id) : null; r.pickBase = !r.kit && !r.x.un && ['weapon', 'armour', 'shield'].includes(r.f.group) && r.f.magic && (r.x.base || !r.base); } return s;
   }
   const card = r => { const x = r.x, tags = [r.rar, r.gp && coins(r.gp), r.kit ? 'starting gear or bought' : x.from && `from ${x.from}`].filter(Boolean).join(' · '), wear = r.base && (r.base.a ? ['Wear it', 'Worn'] : ['Hold it', 'In hand']), used = r.base && (x.use ?? !!r.base.w);

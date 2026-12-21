@@ -78,6 +78,7 @@ try {
     r = await call(SAM, 'GET', '/all'); const wren = r.o.party.find(x => x.id === 'hero1'), said = JSON.stringify(r.o.party);
     ok(wren && wren.name === 'Kit' && wren.how === 2 && wren.camps.join() === 'main' && wren.data.character.cls === 'wizard' && wren.data.character.details.looks === 'tall' && !r.o.characters.some(x => x.id === 'hero1'), `Sam can look Wren up: ${JSON.stringify(wren)}`);
     ok(!said.includes('SECRET') && !said.includes('dmg') && !said.includes('"13"') && !('hp' in wren.data.character) && !('coins' in wren.data.character) && !said.includes('1111'), 'without Hit Points, gold, secrets or codes');
+    await put(MASTER, it('lvcamp', 'k', '', 'all', { title: 'Ours', lv: 2 })); r = await call(SAM, 'GET', '/all'); ok(r.o.party.find(x => x.id === 'hero1').data.character.level === 2, 'at the campaign’s level'); await put(MASTER, it('lvcamp', 'k', '', 'none', {}, 1, true));
     ok((await call(SAM, 'PUT', '/c/hero1', { ...hero('hero1', 'Mine'), rev: 1 })).s === 409 && !(await call(SAM, 'GET', '/i')).o.items.some(x => x.id === 'nowishero1'), 'and can’t change it or see the numbers');
     r = await call(MASTER, 'GET', '/all'); ok(!('party' in r.o) && r.o.characters.length > 1, 'the DM has everyone anyway');
     await call(KIT, 'PUT', '/c/hero1', { ...hero('hero1', 'Wren', { legend: { how: 'fallen', by: 'An owlbear', words: 'Too brave' } }), rev: 1 });

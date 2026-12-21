@@ -238,6 +238,16 @@ code and every mini follows.
 - **The Hall of Legends** (2026-12-21, same source): `#/players/legends`, for characters who died or retired. A button on the sheet puts someone there with what killed them (linked
   if it's a creature in the book), how it ended, a eulogy and a picture; pressing them shows that, what they carried and their sheet. Everyone with a code can visit; only the
   player and the DM can change an entry or bring someone back. Heroes from before the World Book can be added without a sheet. It's a `legend` on the character, `docs/js/hall.js`.
+- **Campaign level and new players** (2026-12-21, owner's wish): a campaign can have a level (in New campaign and in Settings and players). A character in it is played at that
+  level or lower: players may plan further ahead, and the sheet, party page, inventory and combat use the held-down version until the DM raises the level. New players and their
+  codes can be made inside the campaign window, with an invitation to copy for each. `limitOf`, `playing` and `heldTo` in `docs/js/players.js`; the server does the same for party members (`others()`).
+- **Finding your way in the character creator** (2026-12-21, owner's decision after the owner's fiancé(e) found the lists daunting): nothing is taken away from players. Every list has search, filters,
+  sorting and "only what I can take", like the Feats page (`docs/js/choose.js`). Bookmarks work on classes, subclasses, species, backgrounds, feats, spells and items, and show first in the creator.
+  Bookmarks belong to a player and a World Book: they carry over to every campaign and character in it, but not to another game's book.
+- **Example heroes** (2026-12-21, owner's idea): one ready-made character per class, `#/players/heroes`, with a slider from level 1 to 20 that shows what's new at each level. Players can take one at any level
+  and change it. `docs/js/heroes.js`, `docs/data/heroes.json`; heroes for classes from the owner's books are in the private pack. `tests/test_heroes.mjs` checks each at all 20 levels.
+- **Class tables checked** (2026-12-21): all twelve were compared with the official SRD 5.2.1. The open data had the druid's cantrips wrong at levels 7 and 16 and the wizard's prepared spells at 14 to 20;
+  corrected through `TABLE_FIX` in `build_players.py`.
 - **Art waits for the books** (2026-12-21, owner's decision): no more minis are generated or reviewed until the owner's books are in and the list of creatures is complete.
 ## 5. Art
 

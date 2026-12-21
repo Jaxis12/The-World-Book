@@ -5,6 +5,8 @@ import { FEAT_TYPES, ABIL_NAME, plainSums } from './rules.js';
 import { allEntries, openRules, linkTerms } from './look.js';
 import { GROUPS, ONE, RARITY, ITEM_DOES, BASES, FEAT_DOES, itemFacts, featFacts } from './itemfacts.js';
 import { DAMAGE } from './spellfacts.js';
+import { marked } from './marks.js';
+import { star, refOf } from './choose.js';
 
 const cap = x => x[0].toUpperCase() + x.slice(1), plain = t => String(t || '').toLowerCase().replace(/[’']/g, ''), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, MANY = 300;
 const pairs = o => Object.entries(o), said = list => list.map(x => [x, cap(x)]);
@@ -14,7 +16,7 @@ const band = l => (l >= 19 ? '19' : l >= 16 ? '16' : l >= 12 ? '12' : l >= 8 ? '
 
 /** Each filter: name, what it's called, what "no choice" says, the choices, and whether an entry fits a choice. The first few (lead) are always showing.
  *  Each sort: its name, what group an entry goes in as [order, title], whether that's a list of groups, and the order inside a group. */
-const KIND = {
+export const KIND = {
   feats: {
     title: 'Feats', k: ['feat'], hint: 'Alert, two weapons, fire, sneak…', word: ['feat', 'feats'], facts: featFacts, lead: 4,
     filters: R => [
@@ -86,7 +88,7 @@ export async function browseRoute(which, params, { view, setTitle, DB }) {
   const chars = store.all().filter(c => c.cls && !c.legend), opts = l => l.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
   view.innerHTML = `<section class="page spell-page"><h1>${K.title}</h1><div class="finder"><form class="filters" autocomplete="off">
       <input type="search" name="q" placeholder="${K.hint}" aria-label="Search">${lead.map(([k, n, any, l]) => `<select name="${k}" aria-label="${n}"><option value="">${any}</option>${opts(l)}</select>`).join('')}
-      <select name="sort" aria-label="Sort">${opts(pairs(K.sorts).map(([k, v]) => [k, v[0]]))}</select><label class="check"><input type="checkbox" name="text" value="1"> Search the descriptions too</label>
+      <select name="sort" aria-label="Sort">${opts(pairs(K.sorts).map(([k, v]) => [k, v[0]]))}</select><label class="check"><input type="checkbox" name="text" value="1"> Search the descriptions too</label>${signedIn() ? '<label class="check"><input type="checkbox" name="mine" value="1"> My bookmarks</label>' : ''}
       ${chars.length ? `<div class="fit"><label>${feats ? 'What can' : 'What suits'} <select name="char"><option value="">pick a character</option>${opts(chars.map(c => [c.id, `${c.name || 'No name yet'} (${R.cls.get(c.cls)?.name || c.cls} ${c.level})`]))}</select>${feats ? ' take?' : '?'}</label>
         <select name="show" aria-label="Which ones" hidden>${opts(feats ? [['now', 'Only what they can take now'], ['later', 'Also what they can take later'], ['all', 'All, and say what’s missing']] : [['now', 'Only what they can use well'], ['all', 'All, and say what’s in the way']])}</select></div>` : `<p class="hint fit">Make a character on the <a href="#/players">Players page</a>, and you can pick it here to see ${feats ? 'which feats it qualifies for' : 'what suits it'}.</p>`}
       <details class="more"><summary>More search options <span></span></summary><div>${rest.map(([k, n, any, l]) => `<label><span>${n}</span><select name="${k}"><option value="">${any}</option>${opts(l)}</select></label>`).join('')}</div></details>
@@ -98,10 +100,10 @@ export async function browseRoute(which, params, { view, setTitle, DB }) {
   const sheets = new Map(), sheet = id => { if (!sheets.has(id)) { const c = store.get(id); let s = null; try { s = c && R.resolve(c); } catch { /* it can't be worked out yet */ } sheets.set(id, s); } return sheets.get(id); };
   const mark = (r, c) => (!c ? `<span class="slv">${esc(K.tag(r.f, r.e.o))}</span>` : c.no || c.later ? `<span class="slv no">${esc(c.no || c.later)}</span>` : `<span class="slv ok">${feats ? 'Can take it' : 'Suits them'}</span>`);
   function render() {
-    const v = Object.fromEntries(new FormData(form)), words = plain(v.q).split(/\s+/).filter(Boolean), s = v.char ? sheet(v.char) : null, qs = new URLSearchParams(Object.entries(v).filter(([k, x]) => x !== '' && !(k === 'sort' && x === first) && !(k === 'show' && (!v.char || x === 'now'))));
+    const v = Object.fromEntries(new FormData(form)), words = plain(v.q).split(/\s+/).filter(Boolean), s = v.char ? sheet(v.char) : null, mine = v.mine ? marked(feats ? 'feat' : 'item') : null, qs = new URLSearchParams(Object.entries(v).filter(([k, x]) => x !== '' && !(k === 'sort' && x === first) && !(k === 'show' && (!v.char || x === 'now'))));
     if (form.elements.show) form.elements.show.hidden = !v.char; history.replaceState(null, '', `#/${which}${qs.toString() ? `?${qs}` : ''}`);
     const n = rest.filter(([k]) => v[k]).length; $('.more summary span').textContent = n ? `(${n} on)` : ''; $('[data-clear]').hidden = !qs.toString();
-    const hits = rows.filter(r => words.every(w => r.hay.includes(` ${w}`) || plain(r.e.n).includes(w) || (v.text && (r.text ??= plain(plainSums(r.e.t))).includes(w))) && filters.every(([k, , , , fits]) => !v[k] || fits(r.f, v[k], r.e.o)));
+    const hits = rows.filter(r => (!mine || mine.has(refOf(r.e.n))) && words.every(w => r.hay.includes(` ${w}`) || plain(r.e.n).includes(w) || (v.text && (r.text ??= plain(plainSums(r.e.t))).includes(w))) && filters.every(([k, , , , fits]) => !v[k] || fits(r.f, v[k], r.e.o)));
     const can = new Map(); let list = hits.slice(); if (s) { for (const r of hits) can.set(r, feats ? s.featCan(r.e.o) : itemFit(s, r.f, r.e.o)); list = hits.filter(r => v.show === 'all' || (!can.get(r).no && (v.show === 'later' || !can.get(r).later))); }
     const [, key, many, order] = K.sorts[v.sort], groups = new Map(); if (order) list.sort(order);
     for (const r of list) for (const [o, title] of many ? key(r.f, r.e.o, R) : [key(r.f, r.e.o, R)]) { if (!groups.has(title)) groups.set(title, { o, list: [] }); groups.get(title).list.push(r); }
@@ -110,7 +112,7 @@ export async function browseRoute(which, params, { view, setTitle, DB }) {
     $('.az').innerHTML = all.length > 1 ? all.map(([title]) => `<a href="#" data-to="${esc(title)}">${esc(title)}</a>`).join('') : '';
     $('.results').innerHTML = all.map(([title, g]) => {
       const cut = g.list.slice(0, Math.max(0, left)); left -= cut.length;
-      return `<section data-group="${esc(title)}"><h2>${esc(title)} <small>${g.list.length}</small></h2><div class="spell-list">${cut.map(r => `<details class="srow" data-i="${r.i}"><summary><span class="cname">${esc(r.e.n)}</span> ${mark(r, can.get(r))}<span class="cmeta">${esc(K.line(r.f, r.e.o, R).filter(Boolean).join(' · '))}</span></summary></details>`).join('')}</div>${cut.length < g.list.length ? `<p><button type="button" class="btn small" data-whole>Show all ${g.list.length}</button></p>` : ''}</section>`;
+      return `<section data-group="${esc(title)}"><h2>${esc(title)} <small>${g.list.length}</small></h2><div class="spell-list">${cut.map(r => `<details class="srow" data-i="${r.i}"><summary><span class="cname">${esc(r.e.n)}</span> ${mark(r, can.get(r))}${star(feats ? 'feat' : 'item', r.e.n)}<span class="cmeta">${esc(K.line(r.f, r.e.o, R).filter(Boolean).join(' · '))}</span></summary></details>`).join('')}</div>${cut.length < g.list.length ? `<p><button type="button" class="btn small" data-whole>Show all ${g.list.length}</button></p>` : ''}</section>`;
     }).join('') || `<p class="none">Nothing matches. Try fewer filters, or search the descriptions too.${s && v.show !== 'all' ? ' You can also choose “All” next to the character to see what’s missing.' : ''}</p>`;
     if (list.length === 1) $('.srow').open = true;
   }

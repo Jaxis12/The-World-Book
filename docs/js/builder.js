@@ -4,6 +4,9 @@ import { esc } from './statblock.js';
 import { spellCreature } from './spellblock.js';
 import { ABIL, ABIL_NAME, MAX_LEVEL, STANDARD, COST, mod, signed, pointsSpent, cap, plainSums, needsText, fitMulti, FEAT_TYPES } from './rules.js';
 import { treeChart, pageButton } from './trees.js';
+import { chooser, chooserEvent, chooserFor, canTake, star, refOf } from './choose.js';
+import { marked } from './marks.js';
+import { signedIn } from './players.js';
 
 // ---------------------------------------------------------------- shared bits
 /** A little markdown: the rules text uses bold, italic, lists, headings and tables. Escaped first. */
@@ -40,21 +43,22 @@ const HINTS = 'worldbook.hints.v1';
 export const hints = () => { try { return localStorage.getItem(HINTS) !== 'off'; } catch { return true; } };
 export const setHints = on => { try { localStorage.setItem(HINTS, on ? 'on' : 'off'); } catch { /* it just won't be remembered */ } };
 
-const ui = { open: {}, filter: {}, more: new Set(), all: false };      // what's unfolded, kept while you click around
+const ui = { open: {}, filter: {}, more: new Set() };      // what's unfolded, kept while you click around
 
 // ---------------------------------------------------------------- the page
 export function builderPage(ctx, step) {
-  const { R, ch, view, setTitle, store } = ctx;
+  const { R, ch, view, setTitle, store } = ctx; chooserFor(ch.id);
   let s = R.resolve(ch);
   if (!s.steps.some(([id]) => id === step)) step = 'class';
   setTitle(ch.name || 'New character');
   if (ui.id !== ch.id) Object.assign(ui, { id: ch.id, open: {}, filter: {}, more: new Set() });
+  for (const k of Object.keys(ui.open)) if (k.startsWith('list:')) delete ui.open[k];
 
   const draw = focus => {
     s = R.resolve(ch);
     const i = s.steps.findIndex(([id]) => id === step), left = id => s.problems.filter(p => p.step === id).length;
     const next = s.steps[i + 1], prev = s.steps[i - 1], here = s.problems.filter(p => p.step === step);
-    const body = { class: classStep, background: backgroundStep, species: speciesStep, abilities: abilityStep, skills: plainStep, spells: spellStep, gear: gearStep, details: detailStep }[step](ctx, s);
+    const body = STEPS[step](ctx, s);
     view.innerHTML = `<section class="page players builder${hints() ? '' : ' no-hints'}">
       <nav class="steps" aria-label="Steps">${s.steps.map(([id, n], k) => `<a href="#/players/c/${ch.id}/${id}" ${id === step ? 'aria-current="step"' : ''} class="${left(id) ? '' : 'done'}"><b>${left(id) ? k + 1 : '✓'}</b> ${n}</a>`).join('')}</nav>
       <div class="now"><strong>${esc(ch.name || 'New character')}</strong> <span>Level ${ch.level} ${esc([s.sp?.name, s.classLine].filter(Boolean).join(' '))}</span>${s.cls && ABIL.every(a => ch.scores.base[a]) ? `<span>HP ${s.hp}</span><span>AC ${s.ac.value}</span>` : ''}<a href="#/players/c/${ch.id}">See sheet</a><button class="linklike" data-do="hints" data-f="hints" aria-pressed="${hints()}">Hints: ${hints() ? 'on' : 'off'}</button></div>
@@ -71,12 +75,13 @@ export function builderPage(ctx, step) {
     if (focus) root.querySelector(`[data-f="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
     root.addEventListener('click', onClick); root.addEventListener('change', onChange); root.addEventListener('input', onInput); root.addEventListener('toggle', onToggle, true);
   };
-  const save = focus => { store.put(ch); draw(focus); };
+  const save = focus => { store.put(ch); draw(focus); }, root = () => view.firstElementChild;
 
-  function onToggle(e) { const k = e.target.dataset?.more; if (k) e.target.open ? ui.more.add(k) : ui.more.delete(k); if (e.target.dataset?.feat && e.target.open) fillFeat(R, e.target); }
-  function onInput(e) { if (e.target.dataset.filter) { ui.filter[e.target.dataset.filter] = e.target.value; applyFilter(e.target); } }
+  function onToggle(e) { if (chooserEvent(e, draw)) return; const k = e.target.dataset?.more; if (k) e.target.open ? ui.more.add(k) : ui.more.delete(k); if (e.target.dataset?.feat && e.target.open) fillFeat(R, e.target); }
+  function onInput(e) { if (chooserEvent(e, draw)) return; if (e.target.dataset.filter) { ui.filter[e.target.dataset.filter] = e.target.value; applyFilter(e.target); } }
 
   function onClick(e) {
+    if (chooserEvent(e, draw)) return;
     const b = e.target.closest('button[data-do]'); if (!b) return;
     const { do: act, v, key } = b.dataset, f = b.dataset.f;
     if (act === 'hints') { setHints(!hints()); return draw('hints'); }
@@ -86,7 +91,7 @@ export function builderPage(ctx, step) {
       if (!n) { ch.multi = ch.multi.filter(m => m.cls !== key); ch.picks = keep(ch.picks, k => !k.startsWith(`${key}:`)); } else if (had) had.level = n; else ch.multi.push({ cls: key, level: n, subclass: '' });
       ch.multi = fitMulti(ch.level, ch.cls, ch.multi); return save(f);
     }
-    if (act === 'allfeats') { ui.all = !ui.all; return draw(f); }
+    if (act === 'want') { root().querySelector('[name=item]').value = v; return root().querySelector('[data-do=add]').click(); }
     if (act === 'set' && key.startsWith('subclass:')) { const m = ch.multi.find(x => x.cls === key.slice(9)); if (m) m.subclass = v; ui.open[key] = false; return save(); }
     if (act === 'set') {           // class, subclass, background, species, lineage, size
       if (ch[key] !== v) {
@@ -98,10 +103,10 @@ export function builderPage(ctx, step) {
       ui.open[key] = false; save();
       return document.querySelector('.picked')?.scrollIntoView({ block: 'nearest' });
     }
-    if (act === 'open') { ui.open[key] = 'now' in b.dataset ? !b.dataset.now : !ui.open[key]; return draw(); }
+    if (act === 'open') { ui.open[key] = 'now' in b.dataset ? !b.dataset.now : !ui.open[key]; return draw(f); }
     if (act === 'pick') {
       const c = s.choices.find(x => x.key === key); if (!c) return;
-      if (b.getAttribute('aria-disabled') === 'true') return;
+      if (b.getAttribute('aria-disabled') === 'true') return; if (b.closest('.chooser, [data-list]')) ui.open[`list:${key}`] = true;
       if (c.picked.includes(v)) ch.picks[key] = c.picked.filter(x => x !== v);
       else if (c.n === 1) { ch.picks[key] = [v]; if (c.kind === 'feat') ui.open[`feat:${key}`] = false; }
       else if (c.picked.length < c.n) ch.picks[key] = [...c.picked, v];
@@ -133,6 +138,7 @@ export function builderPage(ctx, step) {
     if (act === 'drop') { ch.gear[key].splice(Number(v), 1); return save(); }
   }
   function onChange(e) {
+    if (chooserEvent(e, draw)) return;
     const t = e.target, f = t.dataset.f;
     if (t.dataset.score) {
       const a = t.dataset.score, v = Number(t.value), base = { ...ch.scores.base }, pool = ch.scores.method === 'roll' ? ch.scores.rolled : STANDARD;
@@ -157,7 +163,7 @@ const ready = (step, s) => ({ class: s.cls, background: s.bg, species: s.sp, abi
 
 function applyFilter(inp) {
   const q = inp.value.trim().toLowerCase(), box = inp.closest('[data-list]'), words = q.split(/\s+/); let n = 0;
-  for (const el of box.querySelectorAll('[data-search]')) { const hay = el.dataset.hay ? ui.hay?.get(el.dataset.hay) || '' : el.dataset.search, hit = !q || (el.dataset.hay ? words.every(w => hay.includes(w)) : hay.includes(q)); el.hidden = !hit; n += hit; }
+  for (const el of box.querySelectorAll('[data-search]')) { const hit = words.every(w => el.dataset.search.includes(w)); el.hidden = !hit; n += hit; }
   for (const g of box.querySelectorAll('[data-group]')) g.hidden = ![...g.querySelectorAll('[data-search]')].some(x => !x.hidden);
   const none = box.querySelector('.none'); if (none) none.hidden = n > 0;
 }
@@ -179,67 +185,69 @@ export function featText(R, f, got = []) {
     <p class="hint">${esc([f.src === 'mine' ? f.book || f.pack : f.src === 'srd' ? 'SRD 5.2' : '', f.by ? `made by ${f.by}` : ''].filter(Boolean).join(', '))} ${pageButton(R, f)}</p>`;
 }
 const fillFeat = (R, d) => { if (d.querySelector('.feat-t')) return; const f = R.feat.get(d.dataset.feat); if (f) d.insertAdjacentHTML('beforeend', `<div class="feat-t">${featText(R, f)}</div>`); };
-/** The words a feat is found by. */
-export const featWords = (R, f) => `${f.name} ${FEAT_TYPES[f.type]} ${[...(f.first || []), ...(f.clsNeed?.list || [])].map(c => R.cls.get(c)?.name || c).join(' ')} ${f.book || ''} ${f.by || ''} ${f.d} ${(f.stages || f.tree || []).map(x => `${x.n || ''} ${x.d}`).join(' ')}`.toLowerCase();
 
 function featChoice(R, s, c) {
-  if (!ui.hay || ui.hayOf !== R) { ui.hay = new Map(R.feats.map(f => [f.slug, featWords(R, f)])); ui.hayOf = R; }
   const now = c.options.find(o => c.picked.includes(o.id)), k = `feat:${c.key}`, first = s.choices.find(x => x.kind === 'feat' && !x.optional && !x.picked.length), open = ui.open[k] ?? (!now && first === c);
-  const can = c.options.filter(o => !o.off || c.picked.includes(o.id)), list = ui.all ? c.options : can, types = Object.keys(FEAT_TYPES).sort((a, b) => (c.optional ? 0 : (b === 'general') - (a === 'general'))).filter(t => list.some(o => o.feat.type === t));
+  const later = o => (o.off && s.featCan(o.feat).later) || '';
   const row = o => { const on = c.picked.includes(o.id), off = o.off && !on, m = `${c.key}:${o.id}`, needs = featNeeds(R, o.feat);
-    return `<div class="spell" ${o === now && !open ? '' : `data-search="" data-hay="${esc(o.id)}"`}><button data-do="pick" data-key="${esc(c.key)}" data-v="${esc(o.id)}" data-f="${esc(m)}" aria-pressed="${on}" ${off ? 'aria-disabled="true"' : ''} class="opt${on ? ' on' : ''}${off ? ' off' : ''}"><span class="opt-n">${esc(o.name)}</span><span class="opt-d">${esc(off ? o.off : [FEAT_TYPES[o.feat.type], needs].filter(Boolean).join(' · '))}</span></button>
+    return `<div class="spell">${star('feat', o.feat.name)}<button data-do="pick" data-key="${esc(c.key)}" data-v="${esc(o.id)}" data-f="${esc(m)}" aria-pressed="${on}" ${off ? 'aria-disabled="true"' : ''} class="opt${on ? ' on' : ''}${off ? ' off' : ''}"><span class="opt-n">${esc(o.name)}</span><span class="opt-d">${esc([FEAT_TYPES[o.feat.type], needs].filter(Boolean).join(' · '))}</span>${on ? '' : canTake({ off: o.off, later: later(o) })}</button>
       <details data-more="${esc(m)}" data-feat="${esc(o.id)}" ${ui.more.has(m) ? 'open' : ''}><summary>Read it</summary></details></div>`; };
-  const more = c.options.length - can.length;
   return `<fieldset class="choice card"><legend>${esc(c.label)}</legend>${now ? `<div class="spells">${row(now)}</div>` : `<p class="count" role="status">${c.optional ? 'Nothing swapped' : 'Not picked yet'}</p>`}${c.help ? `<p class="hint tip">${esc(c.help)}</p>` : ''}
-    ${open ? `<div data-list>${c.options.length > 12 ? `<div class="row feat-find">${filterBox(k, 'Search by name, class or what it does')}${more ? `<button class="chip${ui.all ? ' on' : ''}" data-do="allfeats" data-f="${esc(`all:${c.key}`)}" aria-pressed="${ui.all}">Show the ${more} you can’t take yet</button>` : ''}</div>` : ''}
-      ${types.map(t => `<div data-group><h4>${FEAT_TYPES[t]}</h4><div class="spells">${list.filter(o => o.feat.type === t && o !== now).map(row).join('')}</div></div>`).join('')}<p class="none" hidden>No feat you can take matches that.</p></div>` : ''}
+    ${open ? chooser(k, 'feat', c.options.filter(o => o !== now).map(o => ({ o: o.feat, n: o.name, off: o.off, later: later(o), opt: o })), r => row(r.opt), { R, bookOf: x => bookOf(R, x) }, 'spells') : ''}
     <button class="btn small" data-do="open" data-key="${esc(k)}" data-now="${open ? 1 : ''}">${open ? 'Close the list' : now ? 'Change feat' : 'See the feats'}</button></fieldset>`;
 }
 
 // ---------------------------------------------------------------- choices
-function choice(c) {
+function choice(R, s, c) {
   const full = c.picked.length >= c.n && c.n > 1, btn = o => {
     const on = c.picked.includes(o.id), off = o.off && !on;
     return `data-do="pick" data-key="${esc(c.key)}" data-v="${esc(o.id)}" data-f="${esc(`${c.key}:${o.id}`)}" aria-pressed="${on}" ${off ? 'aria-disabled="true"' : ''} class="opt${on ? ' on' : ''}${off || (full && !on) ? ' off' : ''}"`;
   };
   const inner = o => `<span class="opt-n">${esc(o.name)}${o.own ? ' <span class="tag">you have one</span>' : o.good && !o.off ? ' <span class="tag good tip">good start</span>' : ''}</span>${o.off ? `<span class="opt-d">${esc(o.off)}</span>` : o.note ? `<span class="opt-d">${esc(o.note)}</span>` : ''}${o.tip ? `<span class="opt-d">${esc(o.tip)}</span>` : ''}`;
   const more = (o, html) => { const k = `${c.key}:${o.id}`; return `<details data-more="${esc(k)}" ${ui.more.has(k) ? 'open' : ''}><summary>Read it</summary>${html}</details>`; };
-  let body;
-  if (c.kind === 'spell') {
-    const groups = [...new Set(c.options.map(o => o.level))].sort();
-    body = `<div data-list>${c.options.length > 12 ? filterBox(c.key, 'Find a spell') : ''}${groups.map(l => `<div data-group><h4>${l ? `Level ${l}` : 'Cantrips'}</h4><div class="spells">${c.options.filter(o => o.level === l).map(o => `<div class="spell" data-search="${esc(`${o.name} ${o.spell.s || ''} ${o.spell.conc ? 'concentration' : ''} ${o.spell.rit ? 'ritual' : ''}`.toLowerCase())}"><button ${btn(o)}>${inner({ ...o, note: spellLine(o.spell) })}</button>${more(o, spellText(o.spell))}</div>`).join('')}</div></div>`).join('')}<p class="none" hidden>No spell matches that.</p></div>`;
+  let body = '';
+  // A long list folds down to what's picked: the first one that isn't done is open, and one that's being used stays open.
+  const listed = c.options.length > 12 && (c.kind === 'spell' || c.options.some(o => o.desc)), long = x => x.kind !== 'feat' && x.step === c.step && x.options.length > 12 && x.picked.length < x.n && (x.kind === 'spell' || x.options.some(o => o.desc)), k = `list:${c.key}`, open = !listed || (ui.open[k] ?? s.choices.find(long) === c), mine = listed ? `<p class="ch-picked"><b>Picked:</b> ${c.options.filter(o => c.picked.includes(o.id)).map(o => `<button class="chip on" data-do="pick" data-key="${esc(c.key)}" data-v="${esc(o.id)}" data-f="${esc(`x:${c.key}:${o.id}`)}" aria-label="Take ${esc(o.name)} off">${esc(o.name)} ×</button>`).join(' ') || '<span class="hint">nothing yet</span>'}</p>` : '';
+  if (!open) body = mine; else if (c.kind === 'spell') {
+    const row = (o, again) => `<div class="spell">${again ? '' : star('spell', o.name)}<button ${btn(o)}>${inner({ ...o, note: spellLine(o.spell) })}</button>${more(o, spellText(o.spell))}</div>`;
+    body = listed ? mine + chooser(`choice:${c.key}`, 'spell', c.options.map(o => ({ o: o.spell, n: o.name, off: c.picked.includes(o.id) ? '' : o.off, good: o.good, opt: o })), (r, again) => row(r.opt, again), { R }, 'spells')
+      : [...new Set(c.options.map(o => o.level))].sort().map(l => `<h4>${l ? `Level ${l}` : 'Cantrips'}</h4><div class="spells">${c.options.filter(o => o.level === l).map(o => row(o)).join('')}</div>`).join('');
   } else if (c.options.some(o => o.desc)) {
-    body = `<div class="spells">${c.options.map(o => `<div class="spell"><button ${btn(o)}>${inner(o)}</button>${o.desc ? more(o, md(o.desc)) : ''}</div>`).join('')}</div>`;
+    body = `${mine}<div ${listed ? 'data-list' : ''}>${listed ? filterBox(c.key, 'Search by name or what it does') : ''}<div class="spells">${c.options.map(o => `<div class="spell" data-search="${esc(`${o.name} ${o.desc || ''}`.toLowerCase())}"><button ${btn(o)}>${inner(o)}</button>${o.desc ? more(o, md(o.desc)) : ''}</div>`).join('')}</div>${listed ? '<p class="none" hidden>Nothing matches that.</p>' : ''}</div>`;
   } else {
     body = `<div ${c.options.length > 20 ? 'data-list' : ''}>${c.options.length > 20 ? filterBox(c.key, 'Type to narrow the list') : ''}<div class="opts">${c.options.map(o => `<button ${btn(o)} data-search="${esc(o.name.toLowerCase())}">${inner(o)}</button>`).join('')}</div>${c.options.length > 20 ? '<p class="none" hidden>Nothing matches that.</p>' : ''}</div>`;
   }
   const tree = c.tree ? treeChart(c.tree, { got: [...c.got, ...c.options.filter(o => c.picked.includes(o.id)).map(o => o.name)], open: c.options.filter(o => !o.off).map(o => o.name), pick: n => `data-do="pick" data-key="${esc(c.key)}" data-v="${esc(c.options.find(o => o.name === n).id)}"` }) : '';
-  return `<fieldset class="choice card"><legend>${esc(c.label)}</legend><p class="count" role="status">${c.picked.length} of ${c.n} picked</p>${c.help ? `<p class="hint tip">${esc(c.help)}</p>` : ''}${tree}${body}</fieldset>`;
+  return `<fieldset class="choice card"><legend>${esc(c.label)}</legend><p class="count" role="status">${c.picked.length} of ${c.n} picked</p>${c.help ? `<p class="hint tip">${esc(c.help)}</p>` : ''}${tree}${body}
+    ${listed ? `<button class="btn small" data-do="open" data-key="${esc(k)}" data-now="${open ? 1 : ''}" data-f="${esc(k)}">${open ? 'Close the list' : c.picked.length < c.n ? 'Choose' : 'Change'}</button>` : ''}</fieldset>`;
 }
-const choicesFor = (R, s, step) => s.choices.filter(c => c.step === step).map(c => (c.kind === 'feat' ? featChoice(R, s, c) : choice(c))).join('');
+const choicesFor = (R, s, step) => s.choices.filter(c => c.step === step).map(c => (c.kind === 'feat' ? featChoice(R, s, c) : choice(R, s, c))).join('');
 
-/** A list of big cards that folds down to the chosen one. */
-function picker(key, current, label, items, cards, extra = '') {
-  const open = ui.open[key] ?? !current, now = items.find(x => (x.slug ?? x.n) === current);
+/** A list of big cards that folds down to the chosen one. kind: which menu it gets (choose.js). */
+function picker(key, kind, current, label, items, cards, info) {
+  const open = ui.open[key] ?? !current, now = items.find(x => (x.slug ?? x.n) === current), rest = items.filter(x => x !== now);
   return `${now ? `<div class="picked">${cards(now, true)}<button class="btn small" data-do="open" data-key="${key}">${open ? 'Keep this one' : `Change ${label}`}</button></div>` : ''}
-    ${open || !now ? `<div data-list>${items.length > 12 ? filterBox(key, `Find a ${label}`) : ''}${extra}${items.length > 12 ? '<p class="none" hidden>Nothing matches that.</p>' : ''}</div>` : ''}`;
+    ${open || !now ? chooser(key, kind, rest.map(o => ({ o, n: o.name })), (r, again) => cards(r.o, false, again), { ...info, bookOf: x => bookOf(info.R, x) }) : ''}`;
 }
-const card = (key, x, on, title, body, search = '') => `<article class="card big-card${on ? ' on' : ''}" ${on === 'top' ? '' : `data-search="${esc(`${x.name || x.n} ${search}`.toLowerCase())}"`}>
-  <h3>${title}</h3>${body}${on === 'top' ? '' : `<button class="btn small${on ? ' primary' : ''}" data-do="set" data-key="${key}" data-v="${esc(x.slug ?? x.n)}" data-f="${esc(`set:${key}:${x.slug ?? x.n}`)}">${on ? 'Picked' : 'Pick'}</button>`}</article>`;
+/** Where something is from, in words. */
+export const STEPS = { class: classStep, background: backgroundStep, species: speciesStep, abilities: abilityStep, skills: plainStep, spells: spellStep, gear: gearStep, details: detailStep };
+export const bookOf = (R, x) => (x.src && x.src !== 'srd' ? sourceName(R, x) : x.book || 'Basic rules');
+const card = (key, kind, x, on, title, body, again = false) => `<article class="card big-card${on ? ' on' : ''}">
+  <h3>${title}${again ? '' : star(kind, x.name)}</h3>${body}${on === 'top' ? '' : `<button class="btn small${on ? ' primary' : ''}" data-do="set" data-key="${key}" data-v="${esc(x.slug ?? x.n)}" data-f="${esc(`set:${key}:${x.slug ?? x.n}`)}">${on ? 'Picked' : 'Pick'}</button>`}</article>`;
 
 // ---------------------------------------------------------------- steps
-function classStep({ R, ch }, s) {
+function classStep({ R, ch, limit }, s) {
   const ease = { 1: 'Easy to play', 2: 'Some choices', 3: 'Lots of choices' };
   const lvOf = c => s.tracks.find(t => t.cls === c)?.level || ch.level, many = s.tracks.length > 1;
-  const cls = (c, top) => card('cls', c, top ? 'top' : c.slug === ch.cls, `${esc(c.name)}${srcTag(R, c)}`, `<p class="tip">${esc(c.good)}</p><p class="hint"><span class="tip">${ease[c.hard]} · </span>d${c.hd} Hit Points · ${c.casting ? 'casts spells' : 'no spells of its own'}</p>
-    ${top ? `<details data-more="cls" ${ui.more.has('cls') ? 'open' : ''}><summary>What you get up to level ${lvOf(c)}</summary>${c.features.filter(f => f.l <= lvOf(c)).map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}</details>` : ''}`);
-  const sub = (key, now, look) => (x, top) => card(key, x, top || look ? 'top' : x.slug === now, `${esc(x.name)}${srcTag(R, x)}`, `${x.blurb ? `<p class="clip">${esc(x.blurb.replace(/[*_#]/g, '').split('\n')[0])}</p>` : ''}
+  const cls = (c, top, again) => card('cls', 'class', c, top ? 'top' : c.slug === ch.cls, `${esc(c.name)}${srcTag(R, c)}`, `<p class="tip">${esc(c.good)}</p><p class="hint"><span class="tip">${ease[c.hard]} · </span>d${c.hd} Hit Points · ${c.casting ? 'casts spells' : 'no spells of its own'}</p>
+    ${top ? `<details data-more="cls" ${ui.more.has('cls') ? 'open' : ''}><summary>What you get up to level ${lvOf(c)}</summary>${c.features.filter(f => f.l <= lvOf(c)).map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}</details>` : ''}`, again);
+  const sub = (key, now, look) => (x, top, again) => card(key, 'subclass', x, top || look ? 'top' : x.slug === now, `${esc(x.name)}${srcTag(R, x)}`, `${x.blurb ? `<p class="clip">${esc(x.blurb.replace(/[*_#]/g, '').split('\n')[0])}</p>` : ''}
     <p class="hint">${x.features.length ? `Level 3: ${x.features.filter(f => f.l === 3).map(f => esc(f.n)).join(', ')}` : 'No rules text added yet: look it up in your book.'}</p>
-    ${x.features.length ? `<details data-more="sub:${esc(x.slug)}" ${ui.more.has(`sub:${x.slug}`) ? 'open' : ''}><summary>Read it</summary>${x.features.map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}${x.later?.length ? `<p class="hint">Later: ${x.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${x.old ? '<p class="hint">From a book for the 2014 rules. Everything it gives before level 3 comes at level 3 here. If it gives proficiencies or a choice of its own, note it in the last step.</p>' : ''}</details>` : ''}`, sourceName(R, x));
+    ${x.features.length ? `<details data-more="sub:${esc(x.slug)}" ${ui.more.has(`sub:${x.slug}`) ? 'open' : ''}><summary>Read it</summary>${x.features.map(f => `<h4>Level ${f.l}: ${esc(f.n)}</h4>${md(plainSums(f.d))}`).join('')}${x.later?.length ? `<p class="hint">Later: ${x.later.map(([l, n]) => `${esc(n)} (${l})`).join(', ')}</p>` : ''}${x.old ? '<p class="hint">From a book for the 2014 rules. Everything it gives before level 3 comes at level 3 here. If it gives proficiencies or a choice of its own, note it in the last step.</p>' : ''}</details>` : ''}`, again);
   const part = t => {      // the subclass of one class: to pick from level 3, to read before that
     const c = t.cls, key = t.pre ? `subclass:${c.slug}` : 'subclass', now = t.pre ? ch.multi.find(m => m.cls === c.slug)?.subclass : ch.subclass, subs = R.subclassesFor(c.slug), title = `<h2>${many ? `${esc(c.name)} subclass` : 'Subclass'}</h2>`;
-    if (t.level < 3) return `${title}<p class="note">You pick ${many ? `a ${esc(c.name)} subclass` : 'one'} at level 3${many ? ` in ${esc(c.name)}` : ''}.</p><details data-more="look:${c.slug}" ${ui.more.has(`look:${c.slug}`) ? 'open' : ''}><summary>Look at the ${subs.length} ${esc(c.name)} subclasses now</summary><div class="cards">${subs.map(x => sub(key, '', true)(x)).join('')}</div></details>`;
-    return `${title}${picker(key, now, 'subclass', subs, sub(key, now), `<div class="cards">${subs.filter(x => x.slug !== now).map(x => sub(key, now)(x)).join('')}</div>`)}`;
+    if (t.level < 3) return `${title}<p class="note">You pick ${many ? `a ${esc(c.name)} subclass` : 'one'} at level 3${many ? ` in ${esc(c.name)}` : ''}.</p><details data-more="look:${c.slug}" ${ui.more.has(`look:${c.slug}`) ? 'open' : ''}><summary>Look at the ${subs.length} ${esc(c.name)} subclasses now</summary>${chooser(`look:${c.slug}`, 'subclass', subs.map(o => ({ o, n: o.name })), (r, again) => sub(key, '', true)(r.o, false, again), { R, bookOf: x => bookOf(R, x) })}</details>`;
+    return `${title}${picker(key, 'subclass', now, 'subclass', subs, sub(key, now), { R })}`;
   };
   const step = (c, n, by, off, label) => `<button class="btn small" data-do="multi" data-key="${c.slug}" data-v="${n + by}" data-f="multi${c.slug}${by}" aria-label="${label} ${esc(c.name)}" ${off ? 'disabled' : ''}>${by > 0 ? '+' : '−'}</button>`;
   const rest = R.classes.filter(c => !s.tracks.some(t => t.cls === c)), needs = needsText;
@@ -247,26 +255,26 @@ function classStep({ R, ch }, s) {
     ${many ? `<ul class="mix">${s.tracks.map((t, i) => `<li><b>${esc(t.cls.name)}</b> <span>level ${t.level}</span> ${i ? `${step(t.cls, t.level, -1, false, 'One level less in')} ${step(t.cls, t.level, 1, s.tracks[0].level < 2, 'One level more in')} <button class="linklike danger" data-do="multi" data-key="${t.cls.slug}" data-v="0">Remove</button>` : '<span class="hint">your first class, which gets the levels that are left</span>'}</li>`).join('')}</ul>` : ''}
     <p class="hint">A level in another class is instead of one in your first. You need 13 in the main ability of each class. Feats and features come from your level in each class, and ${s.tracks[0].level > 1 ? 'most characters are strongest with one or two.' : 'your first class has only one level left.'}</p>
     ${s.tracks[0].level > 1 ? `<div class="opts">${rest.map(c => `<button class="opt" data-do="multi" data-key="${c.slug}" data-v="1" data-f="multi${c.slug}"><span class="opt-n">+ ${esc(c.name)}</span><span class="opt-d">Needs ${needs(c)}</span></button>`).join('')}</div>` : ''}</details>`;
-  return `<h1>Class and level</h1>
-    <div class="levels" role="group" aria-label="Level"><span>Level</span>${Array.from({ length: MAX_LEVEL }, (_, i) => `<button class="chip${ch.level === i + 1 ? ' on' : ''}" data-do="level" data-v="${i + 1}" data-f="level${i + 1}" aria-pressed="${ch.level === i + 1}">${i + 1}</button>`).join('')}<span class="hint tip">New players start at 1. You can level up later.</span></div>
-    <h2>${many ? 'First class' : 'Class'}</h2>${picker('cls', ch.cls, 'class', R.classes, cls, `<div class="cards">${R.classes.filter(c => c.slug !== ch.cls).map(c => cls(c)).join('')}</div>`)}
+  return `<h1>Class and level</h1>${ch.cls ? '' : '<p class="tip">Not sure yet? <a href="#/players/heroes">Look at an example hero for every class</a>.</p>'}
+    <div class="levels" role="group" aria-label="Level"><span>Level</span>${Array.from({ length: MAX_LEVEL }, (_, i) => `<button class="chip${ch.level === i + 1 ? ' on' : ''}${limit && i + 1 > limit.lv ? ' later' : ''}" data-do="level" data-v="${i + 1}" data-f="level${i + 1}" aria-pressed="${ch.level === i + 1}">${i + 1}</button>`).join('')}${limit ? '' : '<span class="hint tip">New players start at 1. You can level up later.</span>'}</div>
+    ${limit ? `<p class="lv-note"><b>${esc(limit.name || 'Your campaign')} is at level ${limit.lv}.</b> ${ch.level > limit.lv ? `You can plan ahead to ${ch.level}, but the character plays at level ${limit.lv} until your DM raises it.` : ch.level < limit.lv ? 'Playing at a lower level is fine if it suits your story.' : 'You can look ahead at higher levels, but you play at this one.'}</p>` : ''}
+    <h2>${many ? 'First class' : 'Class'}</h2>${picker('cls', 'class', ch.cls, 'class', R.classes, cls, { R })}
     ${multi}${s.tracks.filter(t => t.cls).map(part).join('')}`;
 }
 
 function backgroundStep({ R, ch }, s) {
   const skills = b => [...b.skills, ...(b.choose || []).map(c => `${c.n} more to pick`)].join(', ');
-  const bg = (b, top) => card('background', b, top ? 'top' : b.slug === ch.background, `${esc(b.name)}${srcTag(R, b)}`, `<p class="${top ? '' : 'clip'}">${esc((b.blurb || '').replace(/[*_#]/g, '').split('\n')[0])}</p>
-    <p class="hint">Skills: ${esc(skills(b))}${b.tools ? ` · Tools: ${esc(b.tools)}` : ''}${b.feat ? ` · Feat: ${esc(R.feat.get(b.feat)?.name || '')}` : ''}</p>${top && b.feature ? `<details><summary>${esc(b.feature.n)}</summary>${md(b.feature.d)}</details>` : ''}`, `${b.skills.join(' ')} ${sourceName(R, b)}`);
-  const list = (title, f, note = '') => { const l = R.backgrounds.filter(b => b.slug !== ch.background && f(b)); return l.length ? `<div data-group><h3>${title}</h3>${note}<div class="cards">${l.map(b => bg(b)).join('')}</div></div>` : ''; };
+  const bg = (b, top, again) => card('background', 'background', b, top ? 'top' : b.slug === ch.background, `${esc(b.name)}${srcTag(R, b)}`, `<p class="${top ? '' : 'clip'}">${esc((b.blurb || '').replace(/[*_#]/g, '').split('\n')[0])}</p>
+    <p class="hint">Skills: ${esc(skills(b))}${b.tools ? ` · Tools: ${esc(b.tools)}` : ''}${b.feat ? ` · Feat: ${esc(R.feat.get(b.feat)?.name || '')}` : ''}${b.abil?.length ? ` · Raises: ${b.abil.map(a => ABIL_NAME[a]).join(', ')}` : ''}${b.old ? ' · You pick the feat and ability boost' : ''}</p>${top && b.feature ? `<details><summary>${esc(b.feature.n)}</summary>${md(b.feature.d)}</details>` : ''}`, again);
   return `<h1>Background</h1><p class="tip">What you did before adventuring. It gives two skills, a feat and some gear.</p>
-    ${picker('background', ch.background, 'background', R.backgrounds, bg, list('Mine', b => b.src === 'mine') + list('Ready to go', b => b.src === 'srd') + list('More backgrounds', b => b.old, '<p class="hint">These come from older books, so you pick your own feat and ability boost.</p>'))}
+    ${picker('background', 'background', ch.background, 'background', R.backgrounds, bg, { R, main: s.cls?.primary, cls: s.cls?.name })}
     ${choicesFor(R, s, 'background')}`;
 }
 
 function speciesStep({ R, ch }, s) {
-  const sp = (x, top) => card('species', x, top ? 'top' : x.slug === ch.species, `${esc(x.name)}${srcTag(R, x)}`, `<p class="tip">${esc(x.good)}</p><p class="hint">${x.sizes.join(' or ')} · Speed ${x.speed} feet${x.darkvision ? ` · Darkvision ${x.darkvision} feet` : ''}</p>${top ? `<details data-more="sp" ${ui.more.has('sp') ? 'open' : ''}><summary>Traits</summary>${x.traits.map(t => `<h4>${esc(t.n)}${t.l > 1 ? ` (level ${t.l})` : ''}</h4>${md(t.d)}`).join('')}</details>` : ''}`);
+  const sp = (x, top, again) => card('species', 'species', x, top ? 'top' : x.slug === ch.species, `${esc(x.name)}${srcTag(R, x)}`, `<p class="tip">${esc(x.good)}</p><p class="hint">${x.sizes.join(' or ')} · Speed ${x.speed} feet${x.darkvision ? ` · Darkvision ${x.darkvision} feet` : ''}</p>${top ? `<details data-more="sp" ${ui.more.has('sp') ? 'open' : ''}><summary>Traits</summary>${x.traits.map(t => `<h4>${esc(t.n)}${t.l > 1 ? ` (level ${t.l})` : ''}</h4>${md(t.d)}`).join('')}</details>` : ''}`, again);
   const row = (key, label, opts) => `<fieldset class="choice card"><legend>${esc(label)}</legend><div class="opts">${opts.map(([v, n, note]) => `<button class="opt${(key === 'size' ? s.size : ch[key]) === v ? ' on' : ''}" data-do="set" data-key="${key}" data-v="${esc(v)}" data-f="${esc(`${key}:${v}`)}" aria-pressed="${(key === 'size' ? s.size : ch[key]) === v}"><span class="opt-n">${esc(n)}</span>${note ? `<span class="opt-d">${esc(note)}</span>` : ''}</button>`).join('')}</div></fieldset>`;
-  return `<h1>Species</h1>${picker('species', ch.species, 'species', R.species, sp, `<div class="cards">${R.species.filter(x => x.slug !== ch.species).map(x => sp(x)).join('')}</div>`)}
+  return `<h1>Species</h1>${picker('species', 'species', ch.species, 'species', R.species, sp, { R })}
     ${s.sp?.sizes.length > 1 ? row('size', 'Size', s.sp.sizes.map(x => [x, x])) : ''}${s.sp?.lineage ? row('lineage', s.sp.lineage.label, s.sp.lineage.options.map(o => [o.n, o.n, o.note])) : ''}
     ${choicesFor(R, s, 'species')}`;
 }
@@ -313,11 +321,13 @@ function gearStep({ R, ch }, s) {
   const kit = g => [...g.items.map(([n, q]) => (q > 1 ? `${q} ${n}` : n)), money(g.gp)].join(', ');
   const opt = (key, v, on, label, text) => `<button class="opt${on ? ' on' : ''}" data-do="kit" data-key="${key}" data-v="${v}" data-f="kit${key}${v}" aria-pressed="${on}"><span class="opt-n">${label}</span><span class="opt-d">${esc(text)}</span></button>`;
   const own = key => ch.gear[key].map(([n, q], i) => `<li>${q > 1 ? `${q} × ` : ''}${esc(n)}${key === 'bought' ? ` <span class="hint">${money(Math.round((R.item.get(n)?.gp || 0) * q * 100) / 100)}</span>` : ''} <button class="linklike" data-do="drop" data-key="${key}" data-v="${i}" aria-label="Remove ${esc(n)}">Remove</button></li>`).join('');
+  const liked = signedIn() ? marked('item') : new Set(), wanted = R.gear.filter(g => liked.has(refOf(g.n)));
   return `<h1>Equipment</h1>
-    ${s.cls ? `<fieldset class="choice card"><legend>From your class</legend><div class="opts wide">${s.cls.gear.map((g, i) => opt('cls', i, ch.gear.cls === i, g.items.length ? `Kit ${'ABC'[i]}` : 'Just the gold', kit(g))).join('')}</div></fieldset>` : ''}
+    ${s.cls ? `<fieldset class="choice card"><legend>From your class</legend><div class="opts wide">${s.cls.gear.map((g, i) => opt('cls', i, ch.gear.cls === i, g.items.length ? `Kit ${String.fromCharCode(65 + i)}` : 'Just the gold', kit(g))).join('')}</div></fieldset>` : ''}
     ${s.bg ? `<fieldset class="choice card"><legend>From your background</legend><div class="opts wide">${opt('bg', 'A', ch.gear.bg !== 'G', 'The kit', s.bg.gear?.text ? s.bg.gear.text : kit({ items: s.bg.gear?.items || [], gp: s.bg.gear?.gp || 0 }))}${opt('bg', 'G', ch.gear.bg === 'G', 'Just the gold', '50 GP')}</div></fieldset>` : ''}
     <div class="card"><h2>Buy more</h2><p>You have <b>${money(s.gp)}</b>.</p>
       <div class="row"><label>Item <input name="item" list="shop" data-f="item" autocomplete="off"></label><label>How many <input name="qty" type="number" min="1" max="999" value="1"></label><button class="btn" data-do="add">Buy</button><button class="btn" data-do="found">Got it free</button></div>
+      ${wanted.length ? `<p><b>Your bookmarks:</b> ${wanted.map(g => `<button class="chip" data-do="want" data-v="${esc(g.n)}" data-f="${esc(`want:${g.n}`)}" aria-label="Buy ${esc(g.n)}">+ ${esc(g.n)} <small>${money(g.gp)}</small></button>`).join(' ')}</p>` : ''}
       <datalist id="shop">${R.gear.map(g => `<option value="${esc(g.n)}">${money(g.gp)}</option>`).join('')}</datalist><p class="status" role="status"></p>
       ${ch.gear.bought.length ? `<h3>Bought</h3><ul>${own('bought')}</ul>` : ''}${ch.gear.found.length ? `<h3>Found or given</h3><ul>${own('found')}</ul>` : ''}</div>
     <div class="card"><h2>Armour Class ${s.ac.value}</h2><p>${esc(s.ac.name)}: ${esc(s.ac.how)}.${s.ac.notes.length ? ` ${esc(s.ac.notes.join('. '))}.` : ''}</p>
@@ -327,7 +337,7 @@ function gearStep({ R, ch }, s) {
 
 const DETAILS = [['pronouns', 'Pronouns'], ['alignment', 'Alignment'], ['age', 'Age'], ['player', 'Player']];
 const LONG = [['looks', 'What they look like'], ['personality', 'Personality'], ['ideal', 'What they believe in, and who matters to them'], ['flaw', 'What gets them into trouble'], ['story', 'Backstory'], ['notes', 'Notes for the sheet']];
-function detailStep({ ch, s }) {
+function detailStep({ ch }, s) {
   const d = ch.details;
   return `<h1>Name and details</h1><p class="tip">Only the name is needed. Fill in the rest whenever you like.</p>
     <div class="card"><label class="wide">Name <input name="charname" maxlength="80" value="${esc(ch.name)}" data-f="name"></label>
