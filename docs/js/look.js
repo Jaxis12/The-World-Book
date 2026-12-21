@@ -90,30 +90,37 @@ export function linkTerms(el, R, O, self = '') {
 /** For a page that already shows rules text, like a character sheet. Does nothing if the data can't be loaded. */
 export const linkTermsIn = (els, R) => openRules().then(O => els.forEach(el => linkTerms(el, R, O)), () => {});
 
+/** The pages: everything, or only some kinds of it. The narrow ones list all they have from the start. */
+const PAGES = {
+  look: { title: 'Look up', hint: 'Grappled, long rest, owlbear…' },
+  feats: { title: 'Feats', only: ['feat'], hint: 'Alert, two-weapon, tough…', lede: 'What each feat gives, and what you need to take it.' },
+  items: { title: 'Items', only: ['gear', 'item'], hint: 'Longsword, rope, healing…', lede: 'Weapons, armour, gear and magic items.' },
+};
 let cache = null;
-export async function lookRoute(params, { view, setTitle, DB }) {
-  const at = location.hash; setTitle('Look up');
+export async function lookRoute(params, { view, setTitle, DB }, page = 'look') {
+  const at = location.hash, P = PAGES[page], only = P.only; setTitle(P.title);
   let R, O; const wait = () => { view.innerHTML = '<p class="loading">Opening the index…</p>'; }; if (!open_) wait();
   try { [R, O] = await Promise.all([bookRules(wait), openRules()]); } catch (e) { view.innerHTML = `<p class="error">Could not load the rules: ${esc(e.message)}</p>`; return; }
   if (location.hash !== at) return;
   const all = signedIn(); if (cache?.R !== R || cache.all !== all) cache = { R, all, list: entries(R, O, DB.list, all) };
-  const { list } = cache, kinds = Object.keys(KIND).filter(k => list.some(e => e.k === k)), STEP = 60; let shown = STEP, found = [], kind = kinds.includes(params.get('kind')) ? params.get('kind') : '';
-  view.innerHTML = `<section class="page look"><h1>Look up</h1><p class="lede small">Anything in the book: a monster, a condition, a rule, ${all ? 'a spell, a feat, a class feature, ' : ''}a piece of gear.</p>
-    <form class="search big" autocomplete="off"><input type="search" name="q" placeholder="Grappled, long rest, owlbear…" aria-label="Look up" autofocus></form>
+  const list = only ? cache.list.filter(e => only.includes(e.k)) : cache.list, kinds = Object.keys(KIND).filter(k => list.some(e => e.k === k)), STEP = 60; let shown = STEP, found = [], kind = kinds.includes(params.get('kind')) ? params.get('kind') : '';
+  view.innerHTML = `<section class="page look"><h1>${P.title}</h1><p class="lede small">${P.lede || `Anything in the book: a monster, a condition, a rule, ${all ? 'a spell, a feat, a class feature, ' : ''}a piece of gear.`}</p>
+    <form class="search big" autocomplete="off"><input type="search" name="q" placeholder="${P.hint}" aria-label="${P.title}" autofocus></form>
     <div class="chips kinds" role="group" aria-label="What to look in"></div><p class="count" role="status"></p><div class="results"></div>
     ${all ? '' : '<p class="note">This is the open part of the rules. Players at our table find more after <a href="#/players">signing in</a>.</p>'}</section>`;
   const root = view.firstElementChild, $ = s => root.querySelector(s), q = $('input'); q.value = params.get('q') || '';
   const more = () => { const rows = found.slice(shown - STEP, shown), i0 = shown - STEP; $('.results').insertAdjacentHTML('beforeend', rows.map((e, i) => `<details class="srow" data-i="${i0 + i}"><summary><span class="cname">${esc(e.n)}</span> <span class="slv">${esc(KIND[e.k].replace(/ies$/, 'y').replace(/(ss)es$/, '$1').replace(/([^s])s$/, '$1'))}</span><span class="cmeta">${esc(e.s)}${e.t && q.value ? snippet(e) : ''}</span></summary></details>`).join('')); $('.more-found')?.remove(); if (found.length > shown) $('.results').insertAdjacentHTML('beforeend', `<button class="btn more-found">Show more</button>`); };
   // For something found by its text, the words around the match.
   const snippet = e => { const w = plain(q.value).split(' ')[0]; if (!w || e.p.includes(w)) return ''; const t = flat(plainSums(e.t)), i = t.toLowerCase().indexOf(w); if (i < 0) return ''; const a = i > 50 ? t.indexOf(' ', i - 50) + 1 : 0, z = t.indexOf(' ', i + 80); return `<br>${a ? '…' : ''}${esc(t.slice(a, z < 0 ? undefined : z))}${z < 0 ? '' : '…'}`; };
+  const byName = only ? list.slice().sort((a, b) => a.n.localeCompare(b.n)) : [];
   const render = () => {
     const hits = search(list, q.value), some = q.value.trim(); if (some && kind && !hits.some(e => e.k === kind)) kind = '';
-    found = some ? (kind ? hits.filter(e => e.k === kind) : hits) : search(list, '', kind); shown = STEP;
+    found = some ? (kind ? hits.filter(e => e.k === kind) : hits) : kind || !only ? search(list, '', kind) : byName; shown = STEP;
     const count = k => (some ? hits : list).filter(e => e.k === k).length, qs = new URLSearchParams(); if (some) qs.set('q', q.value.trim()); if (kind) qs.set('kind', kind);
-    history.replaceState(null, '', `#/look${qs.toString() ? `?${qs}` : ''}`);
-    $('.kinds').innerHTML = kinds.map(k => [k, count(k)]).filter(([, n]) => n).map(([k, n]) => `<button class="chip${k === kind ? ' on' : ''}" data-kind="${k}" aria-pressed="${k === kind}">${KIND[k]} <small>${n}</small></button>`).join('');
-    $('.count').textContent = some || kind ? (found.length ? `${found.length} found` : 'Nothing matches that. Try one word, or part of one.') : 'Type something, or pick a kind to see all of it.';
-    $('.results').innerHTML = ''; if (some || kind) more();
+    history.replaceState(null, '', `#/${page}${qs.toString() ? `?${qs}` : ''}`);
+    $('.kinds').innerHTML = kinds.length < 2 ? '' : kinds.map(k => [k, count(k)]).filter(([, n]) => n).map(([k, n]) => `<button class="chip${k === kind ? ' on' : ''}" data-kind="${k}" aria-pressed="${k === kind}">${KIND[k]} <small>${n}</small></button>`).join('');
+    $('.count').textContent = some || kind || only ? (found.length ? `${found.length} found` : 'Nothing matches that. Try one word, or part of one.') : 'Type something, or pick a kind to see all of it.';
+    $('.results').innerHTML = ''; if (some || kind || only) more();
     if (found.length && (found.length === 1 || (some && found[0].p === plain(q.value) && found[1]?.p !== found[0].p))) $('.srow').open = true;
   };
   root.addEventListener('toggle', e => {

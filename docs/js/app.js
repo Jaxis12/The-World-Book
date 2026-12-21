@@ -59,18 +59,19 @@ async function route() {
     el.dataset.nav === a || (a === 'm' && el.dataset.nav === (DB.bySlug[b]?.npc ? 'npcs' : 'monsters'))));
   for (const n of ['story', 'mine']) $(`[data-nav=${n}]`)?.toggleAttribute('hidden', !signedIn()); // ?. because a browser can hold an older index.html for a while
   if (a === 'library') $('[data-nav=spells]')?.classList.add('active');
+  if (a === 'themes') $('[data-nav=settings]')?.classList.add('active');
   window.scrollTo(0, 0);
   if (!a) return home();
   if (a === 'monsters' || a === 'npcs') return listView(a, params);
   if (a === 'm' && DB.bySlug[b]) return c === 'print' ? printView(DB.bySlug[b]) : creatureView(DB.bySlug[b]);
-  if (a === 'themes') return themesView();
+  if (a === 'themes' || (a === 'settings' && b === 'themes')) return themesView();      // #/themes is the older address
   if (a === 'settings') return settingsView();
   if (a === 'players') return playersRoute(parts.slice(1), { view, setTitle, thumb, DB });
   if (a === 'spells') return spellsRoute(parts.slice(1), params, { view, setTitle });
   if (a === 'library') return libraryRoute(parts.slice(1), params, { view, setTitle });
   if (a === 'story') return storyRoute({ view, setTitle, DB, thumb });
   if (a === 'mine') return mineRoute(parts.slice(1), { view, setTitle, DB, thumb });
-  if (a === 'look') return lookRoute(params, { view, setTitle, DB });
+  if (['look', 'feats', 'items'].includes(a)) return lookRoute(params, { view, setTitle, DB }, a);
   if (a === 'credits') return creditsView();
   notFound();
 }
@@ -95,19 +96,23 @@ function crNum(c) { return c.cr ?? 0; }
 function home() {
   setTitle('');
   const monsters = DB.list.filter(c => !c.npc), npcs = DB.list.filter(c => c.npc);
+  const me = signedIn(), tile = (to, name, line, wide) => `<a class="tile${wide ? ' wide' : ''}" href="${to}"><strong>${name}</strong><span>${line}</span></a>`;
   const withArt = DB.list.filter(c => DB.art[c.slug]).length;
   view.innerHTML = `<section class="page cover">
     <h1 class="cover-title">The World Book</h1>
     <p class="lede">Every creature's stat block, and a two-sided pixel standee you can print for it.</p>
     <form class="search big" id="homeSearch"><input type="search" name="q" placeholder="Look up a monster, a rule, a condition…" aria-label="Look up" autofocus><button>Look up</button></form>
-    <div class="tiles${signedIn() ? ' eight' : ''}">
-      <a class="tile" href="#/look"><strong>Look up</strong><span>rules, conditions, gear and more</span></a>
-      <a class="tile" href="#/monsters"><strong>Monsters</strong><span>${monsters.length} creatures</span></a>
-      <a class="tile" href="#/npcs"><strong>NPCs</strong><span>${npcs.length} people</span></a>
-      <a class="tile" href="#/spells"><strong>Spells</strong><span>by level, class and school</span></a>
-      <a class="tile" href="#/themes"><strong>Themes</strong><span>${T.themes().length} colour sets</span></a>
-      <a class="tile" href="#/players"><strong>Players</strong><span>make a character</span></a>
-      ${signedIn() ? '<a class="tile" href="#/story"><strong>Story</strong><span>the map, boards and journal</span></a><a class="tile" href="#/mine"><strong>My book</strong><span>bookmarks and notes</span></a>' : ''}
+    <div class="tiles front">
+      ${tile('#/monsters', 'Monsters', `${monsters.length} creatures`)}
+      ${tile('#/npcs', 'NPCs', `${npcs.length} people`)}
+      ${tile('#/players', 'Players', me ? 'every character, their sheets, and making new ones' : 'make a character, or sign in with your code', true)}
+      ${tile('#/spells', 'Spells', 'by level, class and school')}
+      ${tile('#/feats', 'Feats', 'what they give and need')}
+      ${tile('#/items', 'Items', 'gear, weapons and magic items')}
+      ${tile('#/mine/notes', 'Notes', me ? 'your own pages' : 'sign in to keep some')}
+      ${me ? tile('#/story', 'Story', 'the map, boards and journal') + tile('#/mine', 'Bookmarks', 'what you saved for later') : ''}
+      ${tile('#/look', 'Look up', 'rules, conditions, everything', !me)}
+      ${tile('#/settings', 'Settings', 'themes, hints and mini sizes', !me)}
     </div>
     <p class="note">${withArt} of ${DB.list.length} creatures have mini art so far.</p>
     <h2>How the minis print</h2>
@@ -307,7 +312,7 @@ function printView(c) {
       <div class="card">
         <h2>1. Pick a theme</h2>
         <div class="chips" id="chips"></div>
-        <p class="hint">Outline colour: <span class="sw" style="background:${T.outline()}"></span> ${esc(T.outline())} · <a href="#/settings">change</a> · <a href="#/themes">edit themes</a></p>
+        <p class="hint">Outline colour: <span class="sw" style="background:${T.outline()}"></span> ${esc(T.outline())} · <a href="#/settings">change</a> · <a href="#/settings/themes">edit themes</a></p>
         <h2>2. How many?</h2>
         <label class="copies">Copies on one plate <input type="number" id="copies" min="1" max="24" value="1"></label>
         <p class="hint" id="fit"></p>
@@ -400,8 +405,8 @@ function themesView() {
   let sample = DB.art.orc ? 'orc' : samples[0].slug;
   let editing = null;   // { theme, oldName }
   view.innerHTML = `<section class="page">
-    <h1>Themes</h1>
-    <p class="lede small">A theme is three colours: dark, mid and light. Whichever order you pick them in, the darkest goes on the dark pixels and the lightest on the light ones. The outline colour is shared by every theme and lives in <a href="#/settings">Settings</a>.</p>
+    ${settingsTabs('themes')}
+    <p class="lede small">A theme is three colours: dark, mid and light. Whichever order you pick them in, the darkest goes on the dark pixels and the lightest on the light ones. The outline colour is shared by every theme and is on the <a href="#/settings">General</a> tab.</p>
     <div class="toolbar">
       <button class="btn primary" id="newTheme" type="button">New theme</button>
       <button class="btn" id="saveFile" type="button">Save themes to file</button>
@@ -489,11 +494,12 @@ function themesView() {
 }
 
 // ---------------------------------------------------------------- settings
+const settingsTabs = on => `<h1>Settings</h1><nav class="subtabs" aria-label="Settings">${[['', 'General'], ['themes', 'Themes']].map(([k, n]) => `<a href="#/settings${k && `/${k}`}"${k === on ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 function settingsView() {
   setTitle('Settings');
   const sample = DB.art.orc ? 'orc' : Object.keys(DB.art)[0];
   view.innerHTML = `<section class="page">
-    <h1>Settings</h1>
+    ${settingsTabs('')}
     <div class="card">
       <h2>Outline colour</h2>
       <p class="hint">The outline filament also fills every black pixel and the pole. This is for planning what a mini will look like: you can still pick any filament in the slicer. It's saved with your themes (and in your themes file).</p>
