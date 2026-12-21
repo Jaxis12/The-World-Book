@@ -1,0 +1,27 @@
+# The Duel at Dawn (event)
+Tags: comedy, city, any level
+Colour: red
+
+Players: A gentleman in white gloves has just slapped one of you with a third one. He says you'll know what it's about.
+
+Read aloud:
+The glove hits with a small, dry sound, and the whole room stops chewing. The man who holds it is trembling. He's got a flower in his buttonhole and a letter in his other hand. "At dawn," he says, "by the old bridge. You'll know why." You haven't the faintest idea why. Behind him somebody's already writing down odds.
+
+DM:
+**Idea:** a duel over an insult the character never gave. By the time that's cleared up, the whole town's looking forward to it.
+**Fits:** any town, court or ship. **Again:** Florian is either a friend for life or a rival for life. He turns up at weddings.
+**Truth:** somebody's been writing love letters to Florian's sister and signing them with the character's name, taken from a poster or a song. It's her maid. She writes beautifully, and she's rather in love herself.
+**The challenger:** Florian Desmarais, 22, Noble. He's never held a sword outside a lesson. **Wants:** to be brave, once. **Fears:** that he isn't. **How to play:** terribly polite. "I trust you slept well? I didn't."
+**Between now and dawn**
+- Find the writer: the ink's violet, and just one desk in the house has that. DC 13 Investigation.
+- Talk to him: DC 15 Persuasion, DC 10 if he can withdraw without shame.
+- The bookmaker offers 50 gp to lose, and somebody else offers 60 to win.
+**The rules:** swords, three touches, a second for each side, no magic, hats off. Attack rolls against each other. Each touch, the player says how it looks.
+**Three good endings:** both miss on purpose, and the crowd boos; the maid runs between them, letter in hand; the character loses so well that they're asked to dinner.
+**If refused:** posters. With a drawing.
+**Stats:** Noble.
+
+Fight: The bookmaker wants his money's worth
+- 3 x Tough
+- 1 x Spy
+Note: Level 2 or 3, on the bridge afterwards, if nobody did what they were paid for. Florian fights beside the party, and he's braver than he thought. They stop when the watch comes to see the duel, late. Harder: a Gladiator.

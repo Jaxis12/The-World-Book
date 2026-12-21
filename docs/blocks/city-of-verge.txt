@@ -1,0 +1,298 @@
+# Verge (city)
+Tags: city, intrigue, levels 1 to 12
+Colour: purple
+
+Players: A city built on a single staircase, a mile high and as wide as a valley, going up the side of a mountain into the clouds. Nobody knows who built the stair, or for whose feet: each step is as high as a house.
+
+Read aloud:
+You see the lights first, and take them for stars. Then you see that they're arranged in rows. The mountain has steps in it, each as high as a church, and on every step there are streets, trees, chimneys, washing. Bridges, lifts, ladders and ropes run up between them, and all the way up, where the clouds begin, one more row of lamps goes on, and on. "First time?" says the woman next to you. "Don't look up on an empty stomach."
+
+DM:
+**Idea:** a city in which *up* is everything. Every step higher you age a little more slowly. At the top, a year costs you a month. At the bottom it costs a year and a half.
+**Fits:** any mountain range, cliff, or the side of a crater. **Again:** the stair's older than any campaign, and it goes on above the clouds. Set the next one a hundred years later: the people at the top are still the same.
+**Now:** steps are vanishing. Three nights ago one of the great steps was simply gone, with a street on it, and everything above it is one step lower than before. The Heights have begun to *age*.
+**Ratings:** friendly 2, safe 1 below and 3 above, comfortable 1 to 3.
+**Who rules:** [[The Long Table]], nine people who've ruled for two hundred years, and look forty. **Law:** you're judged by the court on your own step. A crime *up* costs double.
+**On arrival:** a lift full of people hangs stuck between two steps. The rope's humming. DC 13 Athletics or a good idea. Everyone in it will remember, and one of them's important.
+**Problem:** the time the Heights don't live has to come from somewhere. It comes from below. The stair was built to share it out fairly. Somebody turned it round.
+**Truth:** [[Archivist Sable Wren]] is taking the steps away, one by one, with the builder's own key. When there are only twelve left, everybody's time will be the same again. She hasn't told anybody that people live on some of them, because she can't look at it.
+**Three sides**
+- [[The Long Table]] wants it stopped, and will pay anything but the truth.
+- [[The Ninth Bell]] wants the top brought down, and doesn't mind who's underneath.
+- The lift crews, led by [[Boss Hanna Crane]], want to know which step's next, and nobody will say.
+**Clues, three each**
+- *Time's different:* twins of thirty and fifty; a baker's sourdough that needs two days here and one up there; clocks are forbidden above step twenty.
+- *It's taken from below:* no one in the Foot is older than sixty; the pipes in the stair run upwards, and they're warm; [[The Counting House]] deals in *years*.
+- *Who does it:* chalk on the vanished steps' edges; a library card from the Archive; she's the only one in the Heights with a grey hair.
+**If ignored**
+- Week 1: a second step. The market's gone. Week 2: the Ninth Bell cuts the great lift. Week 3: the Table shuts the gates between the steps. Week 5: twelve are left, and Verge is one flat, furious town.
+**Show first:** [[The Foot]] and [[The Landing]]. The rest when somebody climbs.
+**Highest price:** a year of life, 5,000 gp. It's sold by the day as well.
+
+Map: Verge, from the front | 40 x 30 | 100 feet | town
+- 1 The Foot | 4,24 32x5
+- 2 The Landing | 7,18 26x5
+- 3 The Middle | 10,12 20x5
+- 4 The Heights | 13,6 14x5
+- 5 Above the Clouds | 16,1 8x4
+- 1 > 2 stairs
+- 2 > 3 stairs
+- 3 > 4 stairs
+- 4 > 5 locked
+- 1 > 3 secret
+Note: 41 steps in all. The Foot is steps 1 to 10, the Landing 11 to 20, the Middle 21 to 30, the Heights 31 to 40. Nobody numbers the last one. The secret way is the pipe shaft.
+
+Checklist: Before the first evening here
+- Decide how high the party can afford to sleep
+- Put a pile of 41 counters on the table, and take one away when a step goes
+- Choose which step somebody they like lives on
+
+Note: Rumours
+- They eat babies up there. (False. They haven't had one in sixty years. It takes too long.)
+- If you walk down all 41 steps backwards, you get a day back. (False, but the watchmaker sells maps for it.)
+- The third lift never comes back empty. (True: see the Lift House.)
+- The stair hums before one goes. (True. DC 12 Perception gives an hour's warning.)
+- Somebody's living above the clouds. (True.)
+
+Ties:
+- ruled by > The Long Table
+- wants it brought down > The Ninth Bell
+- takes the steps > Archivist Sable Wren
+
+## The Foot (district)
+Tags: steps 1 to 10
+Players: The lowest ten steps: smoke, tanneries, river boats, and the best music in the city. People here are in a hurry, and laugh loudly.
+
+DM:
+**Feel:** everybody's younger than you'd think, and looks older. Children work at ten. Birthdays are enormous.
+**Trouble here:** a street collection for old Marten, who'll be sixty on Sunday. Nobody can remember anybody getting there.
+**Danger:** the watch comes down in sixes.
+
+Fight: A collector from the Counting House
+- 1 x Tough Boss
+- 3 x Tough
+Note: Level 2 or 3. Someone sold three years of her life, and she's changed her mind. They've a contract, and it's valid. DC 14 finds the mistake in it. They stop when somebody reads that out. Easier: no boss.
+
+### The Drowned Fiddle (inn)
+Players: A cellar inn where the river comes in at high water and the band goes on playing, on the tables.
+
+DM:
+**Things to do:** bed 2 sp, beer 2 cp, dancing free. **Game:** guess a stranger's age. Everybody's always wrong.
+**Who's here:** a drummer, Nils, who's lived above the clouds and can't say how he got down.
+**Hear:** the first two rumours, for a drink.
+
+### The Tannery Pipes (dungeon)
+Players: Behind the tannery there's a grating as high as a door. Warm air comes out of it, going the wrong way.
+
+Read aloud:
+The pipe's wide enough to stand up in, and warm, and it's pulling at your clothes, upwards. The sound in it is like people breathing in their sleep, thousands of them. Put your hand on the wall and for a moment you're very, very tired.
+
+DM:
+**What it is:** the pipes that carry time up. They run through the whole stair, a secret way to every district. An hour in them costs you a week of life. Say it, and write it down.
+**Clue:** the arrows on the joints have been filed off, and new ones scratched in the other way round.
+
+Fight: What lives on it
+- 3 x Shadow
+- 1 x Wight
+Note: Level 4. They're people who stayed in here too long. They want warmth. They give up the wight's place to anybody who'll carry one of them down to the river. Easier: no wight.
+
+### Doctor Emmeline Oates (person)
+Players: A doctor with rolled-up sleeves who treats anybody for a potato.
+
+DM:
+**Wants:** proof. She has forty years of death books, and nobody above step twenty will read them. **Fears:** being right, and nothing happening.
+**How to play:** takes your pulse while you talk. "Where did you grow up? No. Which *step?*"
+**Knows:** life gets shorter by five weeks a year. It began two hundred years ago, in spring.
+**Stats:** Priest.
+
+## The Landing (district)
+Tags: steps 11 to 20
+Players: The widest steps, full of shops, lifts and noise. Everything that goes up or comes down is weighed here first.
+
+DM:
+**Feel:** trade, queues, stamps. Everybody knows somebody one step higher.
+**Essentials:** sleep at [[The Banister]], buy at [[Quill & Rope]], hear news at [[The Lift House]].
+**Trouble here:** one of the vanished steps was number 14. There's a gap in the street, as clean as a missing tooth, and people have put flowers along it.
+
+### The Banister (inn)
+Players: A tall, narrow inn where the rooms get cheaper the further up you have to walk.
+
+DM:
+**Things to do:** bed 8 sp on the first floor, 3 sp on the seventh. Breakfast's on the fourth, for everybody, so that people meet.
+**Who's here:** [[The Ninth Bell]] rents the attic as a choir. They can't sing.
+**Landlord:** Ferris Boon, whose daughter lived on step 14. He's stopped winding the clock. He'd do anything.
+
+### Quill & Rope (shop)
+Players: Everything you need to write a letter or climb a wall. The owner says it's the same customers.
+
+DM:
+**Keeper:** Ottoline Grieve, a retired burglar with excellent handwriting. **House rule:** no names on the receipt.
+**Errand:** 40 gp to put something *back* in the Heights. It's a spoon.
+
+Shop: Quill & Rope
+- Rope | 1 gp
+- Grappling Hook | 2 gp | 6
+- Climber's Kit | 25 gp | 4
+- Ink | 10 gp | 6
+- Paper | 2 sp
+- Thieves' Tools | 25 gp | 2
+- Potion of Climbing | 50 gp | 3
+- Potion of Healing | 50 gp | 3
+- Slippers of Spider Climbing | 500 gp | 1
+- Rope of Climbing | 450 gp | 1
+Note: Buys at half price and doesn't ask.
+
+### The Lift House (place)
+Players: Six great wheels turn in a hall as big as a cathedral. Lifts go up and down like buckets in a well.
+
+DM:
+**What's here:** 200 crew, [[Boss Hanna Crane]], and the third lift. It's sealed. It goes up full every night and comes back empty. In it: old people from the Foot, who've sold their last year.
+**Do here:** ride on the roof of a lift (DC 13 Athletics), join a shift, or call a strike. DC 15, and the city stops.
+
+Fight: The rope's been cut
+- 2 x Spy
+- 1 x Assassin (HP 60)
+Note: Level 5 or 6. The Ninth Bell's cutting the great lift with forty people in it. Four rounds until it falls, and it takes an action and DC 14 to put on each of two brakes. They run rather than kill crew. For level 3, no assassin.
+
+### Boss Hanna Crane (person)
+Players: The head of the lift crews, one arm in a leather brace, and a voice that carries for three steps.
+
+DM:
+**Wants:** a list of the steps that are going to vanish, before they vanish. **Fears:** what's in the third lift. She signs for it every night and hasn't asked.
+**How to play:** talks in weights. "That's a four-hundredweight question, love."
+**Trades:** any lift, any hour, for people who'll look inside the third one.
+**Stats:** Warrior Veteran.
+
+## The Middle (district)
+Tags: steps 21 to 30
+Players: Quiet squares, schools and clean windows. Above the last lift station there's not a single clock.
+
+DM:
+**Feel:** polite people who've got something to lose. They all know. They'll say, "One hears things."
+**Trouble here:** since the third step went, people have begun to find grey hairs. The hairdressers are rich and frightened.
+
+### The Counting House (place)
+Players: A bank with a marble counter. The scales on it have nothing in the pans, and they move.
+
+DM:
+**What it does:** buys and sells years. You sell: 300 gp for one, paid at once. You buy: 5,000. It's all perfectly legal.
+**Head:** Mr. Lachlan Pym, 140 years old, who's never missed a day. Stats: Noble.
+**What's in the vault:** time, in small glass weights, 200 years of it. Break one and it goes home, to whoever it was.
+**Ways in:** the front door with an appointment; the pipe shaft; as a guard (they always need guards, people don't stay).
+
+Fight: Alarm in the vault
+- 2 x Animated Armor
+- 1 x Shield Guardian (HP 100)
+Note: Level 6. They're guarding the glass, and they won't step where it's broken. Every weight that's smashed heals somebody somewhere, and costs you 1 trouble with the Table. For level 4 leave out the guardian.
+
+### The Archive (place)
+Players: The city's memory: eleven floors of paper, and a reading room where people whisper about each other.
+
+DM:
+**What's here:** the builder's plans, in the wrong drawer on purpose. DC 15 Investigation, or a library card and time. They show the pipes, the arrows, and one keyhole on each step.
+**Clue:** the last name on the borrower's slip is the archivist's own.
+**Rule:** nobody may read above their own step.
+
+### Archivist Sable Wren (person)
+Players: A soft-spoken woman with chalk on her cuffs and one white streak in her hair, that she doesn't hide.
+
+DM:
+**Who:** she found the plans four years ago, and the key a year later. **Wants:** everybody's hour to be the same length. **Fears:** the list she's keeping, of the people who lived on the steps. It has 212 names, and she knows it by heart.
+**Truth she doesn't know:** the steps aren't gone. They're stacked above the clouds, with the people on them, and time's standing still there.
+**How to play:** always finishes the shelf she's on. Never says "I". "It was *noted*. It was noted, and nobody came."
+**If told that they're alive:** she sits down on the floor. Then she gives you the key. **If fought:** she turns it, and the step you're standing on is the next.
+**Stats:** Mage. The key's in her sleeve.
+
+### Miss Pettibone's School (place)
+Players: A school where the pupils are eleven, and some of them have been for quite some time.
+
+DM:
+**Odd:** children from the Heights who've been in the third year for nine years. They're very well read and dreadfully bored.
+**Use it:** one of them, Ignatius, has drawn a map of the whole Heights, with all the secret passages, and will swap it for a frog.
+**Danger:** none. Miss Pettibone's a Gladiator, retired.
+
+## The Heights (district)
+Tags: steps 31 to 40
+Players: White houses, silence and roses. The people here look at you kindly, as you'd look at a mayfly.
+
+DM:
+**Feel:** nothing's ever urgent. A dinner invitation is for next spring. Since the steps began to go, they whisper, and somebody's been *crying*.
+**Getting in:** a pass, a uniform, the pipes, or an invitation from somebody bored.
+
+### The Long Table (group)
+Players: The nine people who govern Verge. Their portraits hang in every office, and they've never needed to be repainted.
+
+DM:
+**Want:** that nothing ends. **Means:** money, the watch, and patience: they can simply wait for their enemies to die.
+**Next move:** to shut the gates and let the Foot pay with two years instead of one.
+**Face:** [[Lady Isolde Marchbank]]. **Base:** the house with the table, on step 40.
+**Weak spot:** three of the nine would vote to stop if somebody showed them a face. Take one of them down to the Foot for one evening.
+
+### Lady Isolde Marchbank (person)
+Players: She heads the Table: warm, elegant and twenty-nine, and she's been twenty-nine since your great-grandmother was born.
+
+DM:
+**Who:** it was she who turned the arrows round. Her child was ill, and needed time. **Wants:** never to have to think about whether it was worth it. He died anyway, at a hundred and three, an old man, hating her.
+**Fears:** mirrors with somebody else in them.
+**How to play:** remembers your grandmother. Touches things as if they were about to break. "You're all so *quick*."
+**Trades:** offers the party ten years each, gift-wrapped. It's a real offer. Let them think about it.
+**Stats:** Archmage. If her time goes back, she's a Commoner, and 231.
+
+### The Glass Garden (place)
+Players: A park under glass with flowers that take a century to open. This evening one of them has.
+
+DM:
+**Do here:** meet anybody without being overheard. The gardener, Tobiah, is from the Foot, came up as a boy and has now outlived his grandchildren. He'll carry any letter down.
+
+Fight: The hedge has orders
+- 2 x Shambling Mound
+Note: Level 7. After midnight they take uninvited guests to the compost. They can't cross the gravel paths. For level 5, one.
+
+### The House with the Table (dungeon)
+Players: The last house on the last step. Its front door has no handle, because nobody's ever had to knock.
+
+Read aloud:
+Nine chairs stand round a table as long as a ship. Eight are empty, and on the ninth there's a coat, folded. Under the table runs a brass pipe as thick as a tree. It's warm. If you listen you can hear a baby laugh in it, a long way off, and stop.
+
+DM:
+**What's here:** the main valve. Turn it (DC 18 Athletics, or the builder's key) and all the pipes run the other way, as they were meant to. Everybody in the Heights gets old, within an hour, by as much as they owe.
+**The choice:** all at once (nine people die of old age, and three hundred are suddenly very old), slowly over ten years (the Table must agree), or not at all.
+
+Fight: The Table defends itself
+- 1 x Lady Isolde Marchbank (use Archmage)
+- 2 x Shield Guardian
+- 4 x Knight
+Note: Level 10 to 12. Each round somebody at the valve makes some progress: three successes, DC 16. After each she's 50 years older, and loses her highest spell slots. She stops if somebody says her son's name: Anselm. For level 7 to 9 use a Mage and one guardian.
+
+## Above the Clouds (place)
+Tags: step 41
+Players: Above the last lamps the stair goes on into the clouds. There's a gate, and it's been locked for longer than anybody remembers.
+
+Read aloud:
+The clouds are cold on your face, and then they're under you. There's a last step up here, wide and bare, in a silence like the moment after a bell. On it, neatly, one on top of the other like plates in a cupboard, lie four streets. There's a light on in one of the windows. A woman's standing in it with a cup halfway to her lips.
+
+DM:
+**What it is:** the store. Steps that are taken away come here, with everybody on them. For them no time passes at all.
+**Putting them back:** the key, turned to the left, and the number said aloud. DC 13 for each if you don't know the numbers.
+**Who's here:** [[The Builder's Apprentice]].
+
+### The Builder's Apprentice (person)
+Players: A giant in a leather apron, sitting on the last step with his chin in his hands. He's looking at the city like somebody watching a pot.
+
+DM:
+**Who:** a stone giant who's been told to wait here until the master comes back. That was four thousand years ago, and it feels like a long afternoon to him.
+**Wants:** to know whether it turned out well. **Fears:** that he put the arrows on wrong. He's noticed. He thinks it's his fault.
+**Knows:** all about the stair, and what it's for: to share out time, so that everybody gets the same. It was a present.
+**How to play:** very slow, very shy. "Is it... do they *like* it?"
+**Stats:** Stone Giant.
+**If told the truth:** he gets up. It takes him an hour to walk down, and he sets the arrows right himself, one at a time, with his thumb.
+
+## The Ninth Bell (group)
+Players: You hear a bell at night that isn't on any tower. The next day there's a number chalked on a wall.
+
+DM:
+**Wants:** the Heights brought down, literally. **Means:** 60 people, 11 kegs of powder, and more sympathy than they know what to do with.
+**Next move:** the great lift, then the pillars under step 31. There's a hospital on 30.
+**Face:** Corvin Ashe, whose mother sold her last year to pay for his school. He's eighteen, and brilliant, and he's stopped listening. Stats: Spy.
+**What wins their trust:** the truth about the third lift. **What loses it:** asking for time.
+**Turn them round:** show Corvin that the steps' people are alive, and he'll use the powder on the Counting House's empty front door, at night, with a warning. He's very good at it.

@@ -1,0 +1,51 @@
+# The Bridge With Opinions (place)
+Tags: travel, talking bridge, levels 1 to 4
+Colour: grey
+
+Players: An old stone bridge over a deep valley. Travellers say it's a good bridge, if you're polite to it.
+
+Read aloud:
+The bridge has five arches and a great deal of moss. Halfway up the first arch the stones have settled into something that could be a face, if you were in the mood for it. You put a foot on it. "Boots," says a voice like a millstone. "*Again* with the boots. Nobody ever takes off their boots."
+
+DM:
+**Idea:** the bridge itself wants a toll: something it hasn't heard before.
+**Fits:** any valley, any river, any road the party can't go round. **Again:** it never forgets who crossed. A useful witness for years, and in another campaign it tells *your* old party's story, with improvements.
+**Now:** the duke's builder has called it "unsafe" and wants to pull it down. The bridge is deeply hurt and lets nobody across.
+**The toll:** a story, a riddle, a piece of gossip or a compliment on its arches. If the player does it aloud, no roll. Otherwise DC 12 Performance.
+**Knows:** everybody who's crossed in 300 years, what they carried, and what they said when they thought they were alone. It's a snob: it'll tell on dukes for free.
+**Wants:** a name, carved on it. **Fears:** gunpowder, frost, being replaced by something in *wood*.
+**How to play:** slow, touchy, easily flattered. It pauses in mid-sentence when a cart goes over. "I'm not cross. I'm *load-bearing*."
+**Stats:** none. You'd have to be a quarry.
+**The builder's truth:** the bridge is perfectly sound. The new one is to cross somewhere else, over land the duke has just bought. The surveyor's notes say so, and she's camping under the third arch with a bad conscience.
+**If ignored:** on market day they come with powder.
+
+Map: The Bridge With Opinions | 30 x 16 | 10 feet | wild
+- 1 West side | 1,6 5x5
+- 2 The bridge | 8,7 14x3
+- 3 East side | 24,6 5x5
+- 4 Under the third arch | 13,11 4x3
+- 1 > 2 bridge
+- 2 > 3 bridge
+- 1 > 4 trail
+- trees 1,1 5x4
+- trees 24,12 5x3
+- rocks 9,12 3x2
+Note: 60 feet down to the river. The path to the arch is steep: DC 11 Athletics.
+
+Fight: Market day
+- 1 x Bandit Captain
+- 5 x Bandit
+Note: Level 2 or 3. The duke's men, with two kegs. The bridge can shrug, once a round: DC 12 Dexterity save for everybody standing on it, or fall flat. They go home when the powder's wet. Easier: 4 bandits. Harder: a Knight who's read the duke's order, and doesn't like it.
+
+Ties:
+- camps beneath it > Orla Finch-Hatton
+
+## Orla Finch-Hatton (person)
+Also called: the surveyor
+Players: A surveyor with a folding table, wet feet and nobody to talk to but a bridge.
+
+DM:
+**Wants:** to say that she got it wrong, without losing her licence. **Fears:** the duke. And the bridge, a bit.
+**Knows:** the bridge will stand for another thousand years, and she's got it in writing.
+**How to play:** measures things while she's thinking. People too. "Five foot nine. Sorry. What were you saying?"
+**Stats:** Commoner.

@@ -1,0 +1,48 @@
+# The Potion Kitchen (shop)
+Tags: potions, magic shop, levels 1 to 8
+Colour: green
+
+Players: A kitchen with a counter in the window. Three sisters cook potions here. The sign says: *Healing. Climbing. Soup on Thursdays.*
+
+Read aloud:
+It smells of mint, burnt sugar, and something that makes your ears tingle. Three grey-haired women stand round one stove with one spoon. "More salt," says the first. "It's *poison*, Hilde," says the second. "Then it can take more salt," says the third, and all of them turn and beam at you.
+
+DM:
+**Idea:** the best potions in town, made in the worst temper.
+**Fits:** any town. **Again:** the sisters have cousins, three at a time, in every city, and they've heard all about you.
+**Now:** the stove has gone out, for the first time in forty years. Without it there'll be no healing potions in town by the end of the week. The fire in it was a small, spoiled salamander, and she's run off.
+**Things to do:** brew something yourself with them: half price, a day, and DC 13 with a herbalism kit or alchemist's supplies. On a failure it works, and tastes so bad that you lose your next bonus action.
+**House rule:** you drink the first sip here. They want to see your face.
+**Secret:** one of the sisters died eleven years ago. The other two haven't mentioned it to her. (She never carries anything heavy. There are two cups in the sink. A cat goes through her.) She knows, too.
+**If ignored:** in a week the healing potions run out, and the price doubles in the whole town.
+
+Shop: The Potion Kitchen
+- Potion of Healing | 50 gp | 8
+- Potion of Climbing | 50 gp | 4
+- Potion of Water Breathing | 180 gp | 2
+- Potion of Resistance | 300 gp | 2
+- Potion of Growth | 270 gp | 1
+- Potion of Heroism | 180 gp | 1
+- Potion of Animal Friendship | 200 gp | 1
+- Philter of Love | 90 gp | 1
+- Antitoxin | 50 gp | 5
+- Healer's Kit | 5 gp | 4
+Note: They buy herbs, monster parts and empty bottles (1 sp each). They only sell the Philter of Love to people who can say why they shouldn't have it. A thief gets the spoon.
+
+Fight: Bringing the fire home
+- 1 x Magmin
+- 2 x Steam Mephit
+Note: Level 1 or 2, in the public baths, where she's hiding. She's offended, not wicked: the magmin is her. Compliment the way she burns (DC 12) and she comes home in a bucket. Fire doesn't hurt her. Water makes her cry. Harder, level 5: a real Salamander.
+
+Ties:
+- run by > Hilde, Magda and Trude
+
+## Hilde, Magda and Trude (person)
+Also called: the sisters
+Players: Three sisters in three aprons. They speak in turns, and never in the same direction.
+
+DM:
+**Want:** to be told whose recipe is best. **Fear:** a quiet kitchen.
+**How to play:** Hilde commands, Magda corrects, Trude tells you what's really the matter with you. Trude's the ghost. "You haven't been *eating*." "She means sleeping." "I mean her *mother*."
+**Know:** who in town is ill, who's pretending, and who's bought poison in the last year (not from them. From the chemist by the bridge, dreadful man).
+**Stats:** Druid. For Trude, Ghost, if anyone should be foolish enough.
