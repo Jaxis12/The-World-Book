@@ -68,9 +68,13 @@ characters completed, and a tab for each campaign on the NPCs page. The Template
   towns and places, and combat with tokens on the map. Players only see what the DM has shown.
 - **Tap a mini:** the NFC tag opens that monster in the running fight, or adds it (DM). Players see its art and only what the party has learned.
 - **A bookshelf of World Books** (2026-12-21, after the D&D book is finished): the site opens on a shelf with one book per game system. Each book has its own look, campaigns,
-  characters, monsters and items, and all share the same bubbles, boards, maps, templates, shops and sign-ins. Each system is a "game pack": stats, dice, sheet, stat block, combat,
+  characters, monsters and items, and all share the same bubbles, boards, maps, templates and shops. Each system is a "game pack": stats, dice, sheet, stat block, combat,
   item kinds and colours, with a guide and automatic checks so a later helper can add one. D&D becomes the first pack; Call of Cthulhu is a good second, because it's simple and very different.
   Then Cyberpunk and the owner's other games. Until then: keep new story tools free of D&D rules, and never break the `#/m/<slug>` links on printed minis. Rulebook content stays private, as for D&D.
+  Owner's details (2026-12-21): **a blank starter book**, the D&D one stripped to its DM and player tools, is what every new system begins from (on the same shared code, so fixes reach every book).
+  **Sign-ins are per book**: each has its own players and codes, so a Cyberpunk player never shows up in the D&D book. **Solo play**: some systems need no DM (Astroprisma), so a book may give a player
+  the story tools and roll tables. **The shelf**: each book is a small spinning 3D book with a front picture the owner picks and the rest coloured to match; it grows on hover, and the bottom of the page
+  says what it's for. On touch screens a first tap does what hovering does, and it holds still for people who turn motion off.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).
