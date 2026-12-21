@@ -146,9 +146,13 @@ def learn(b=None, log=print):
 
 
 BODY = ['slug', 'name', 'npc', 'size', 'type', 'subtype', 'alignment', 'cr', 'crLabel', 'xp', 'pb', 'ac', 'hp', 'hpRoll', 'speed', 'abilities', 'saves', 'skills', 'vulnerable', 'resist', 'immune', 'condImmune', 'senses', 'passive', 'languages', 'gear']
+PACK = ['classes', 'subclasses', 'backgrounds', 'species', 'feats', 'spells', 'items', 'gear', 'rules']      # as in docs/worlds/dnd/characters/packs.js
+
+
 def done(b, log=print):
     """Nothing open any more: the finished things of the book (personal/books/made/<id>.json); personal/build_dm.mjs puts them in the DM's packs."""
     r = draft(b, None); left = [f'{r[k]} {k}' for k in ('creatures to look at', 'pages to look at', 'names to look at', 'wordings to write') if r.get(k)] + ([f'{r["of these to write"]} items, spells or feats to write'] if r['of these to write'] else [])
+    if not load(READ / b['id'] / 'added.json', {}).get('options'): left.append('the player options and rules (README, "Everything else in a book"; then "options": "done" in added.json)')
     if left: raise SystemExit(f'{b["name"]} isn’t finished: {", ".join(left)}. See {READ / b["id"] / "to-write.md"}')
     C, T = load(READ / b['id'] / 'creatures.json')['creatures'], load(READ / b['id'] / 'things.json'); pages = {c['ours']: c['page'] for c in C if c['ours'] and not c['differs']}
     mons = [{**{k: c[k] for k in BODY}, **{k: [{'name': e['name'], 'desc': e['desc']} for e in c[k]] for k in stats.KINDS}, 'how': '', 'from': b['name'], 'book': b['name'], 'sure': True, 'page': c['page'], **({'ours': c['ours']} if c['ours'] else {})} for c in C if c['ours'] not in pages]
@@ -157,7 +161,7 @@ def done(b, log=print):
     clean = lambda o, *k: {**{q: o[q] for q in ('name', 'page', *k) if q in o}, 'book': b['name'], 'd': o['words']['d']}; new = {k: [o for o in T[k] if not o['have']] for k in T}
     made = {'items': [{**clean(o, 'kind', 'rarity', 'attune'), 'sure': True} for o in new['items']], 'feats': [clean(o, 'type', 'need') for o in new['feats']],
             'spells': [{'n': o['name'], **{k: o.get(k) for k in ('l', 'c', 's', 't', 'r', 'comp', 'mat', 'd', 'conc', 'rit', 'page')}, 'desc': o['words']['d'], 'up': o['words']['up'], 'book': b['name']} for o in new['spells']]}
-    f = save(MADE / f'{b["id"]}.json', {'id': b['id'], 'name': b['name'], 'kind': b['kind'], 'monsters': mons, 'pages': pages, **made, 'thingPages': {k: {**{o['have']: o['page'] for o in T[k] if o['have']}, **A.get('pages_of', {}).get(k, {})} for k in T}})
+    f = save(MADE / f'{b["id"]}.json', {'id': b['id'], 'name': b['name'], 'kind': b['kind'], 'monsters': mons, 'pages': pages, **made, 'pack': {k: A.get('pack', {}).get(k, []) for k in PACK}, 'thingPages': {k: {**{o['have']: o['page'] for o in T[k] if o['have']}, **A.get('pages_of', {}).get(k, {})} for k in T}})
     log(f'{len(mons)} creatures to add, {len(pages)} known ones with their page, ' + ', '.join(f'{len(v)} new {k}' for k, v in made.items()) + f'\n{f}'); return f
 
 

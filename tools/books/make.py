@@ -283,6 +283,7 @@ def packs():
     out = {}
     for f in sorted(DM.glob('*.json')): out['dm-' + f.stem] = f
     if (PRIVATE / 'books.pack.json').exists(): out['books-private'] = PRIVATE / 'books.pack.json'      # spells, feats and items of rule books, for everyone who is signed in
+    if '"filteredByBooks"' in (PRIVATE / 'official-books.pack.json').read_text(encoding='utf8') if (PRIVATE / 'official-books.pack.json').exists() else False: out['official-books-private'] = PRIVATE / 'official-books.pack.json'      # once a book took the place of some of its entries
     return out
 
 

@@ -26,6 +26,15 @@ The owner puts their PDFs in `D:\World Book Books` (the Doomsday Drive) and doub
 
 Once: **SET UP ONCE** signs Claude Code in for the sessions without a window (a program started from inside the app can't use the app's sign-in). The sessions run in the permission mode "auto". A progress page opens by itself (`personal/books/pipeline/progress.html`, again with `pipeline.py show`): every book with its stage and percentage, the one it's on, and about how long is left. What happened: `personal/books/pipeline/REPORT.md`; what only the owner can decide: `QUESTIONS.md` there; each session's output beside them. `pipeline.py status` shows it, `pipeline.py button <folder>` puts the button somewhere else. Test: `tests/test_pipeline.py`.
 
+## Everything else in a book
+
+The owner wants every part of every book somewhere they can reach it. Creatures, magic items, spells and feats come through the sheet above; campaigns through the skill book-campaign. All the rest goes into `personal/books/read/<id>/added.json` under `"pack"`, in the form of a World Book content pack (`docs/worlds/dnd/characters/packs.js`, `tidyPack()`, says exactly what each kind keeps; `personal/official-books.pack.json` and `personal/more-classes.pack.json` show finished ones):
+
+- `classes`, `subclasses` (`cls`, `name`, `blurb`, `features` [{l, n, d}], `spells`), `backgrounds`, `species` (races: `speed`, `darkvision`, `sizes`, `traits`), `feats`, `spells`, `items`, `gear` (weapons, armour, tools, mounts, trade goods)
+- `rules`: everything else that is a rule or a table at the table: conditions, variant and optional rules, downtime, crafting, traps and hazards, chases, madness, siege, ships, random tables, the DM's advice reduced to what is used in play. `{"name", "kind": "rule" | "variant" | "condition" | "counter" | "companion" | "class-rule" | "house-rule" | "skill", "d", "p": page}`. One entry per rule, several sentences each; a table as Markdown in `d`.
+
+Each entry has `"book"` (the book's name, as on the shelf) and its page in `features`/`d` where it helps. Own words for all wording, every number exactly as printed. An option of the 2014 books whose name the 2024 rules use too gets " (2014)" after its name. When nothing is left: `"options": "done"`; `book.py done` waits for that. On building, an entry of the private Official books pack from before, of the same book and with the same name, gives way to the book's own (kept whole in `personal/official-books.full.json`).
+
 ## Creatures, items, spells and feats
 
 For every kind of book, monster books most of all. `book.py new` does steps 1 and 2 for every PDF that was added, and says what each one still needs, quickest first.

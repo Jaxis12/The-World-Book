@@ -22,6 +22,9 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 | A measurement looked far too good, because the answers were in what it was measured with. | Hide the thing's own answer first, and look at a few results by eye before believing a number. |
 | A tool that was only tried on a scan failed on a clean PDF: joined letters, lines run together. | `tests/test_book_sheets.py` uses a clean PDF, `tests/test_books.py` also photos. |
 | A test's stand-in program wrote a file into the project folder, because it cut a path at "C:". | Stand-ins in tests write only inside the test's temporary folder; `git status` after a new test. |
+| College-scanner PDFs (2026-12-21): headings stuck to the paragraph before, split letters ("C LOAK"), "4th.level", "Abjuratian", stat blocks read from the bottom up, "Armor Class" on the size line. The finders took 74 of ~240 items, 38 of ~360 spells, 24 of ~140 Volo creatures. | `things.unglue()` and `facts.blocks()` mend these in place (same length); measure found/known per book before writing starts; the sheet lists pages with an Armor Class line and known names in headings that nothing was taken from. |
+| A regex with a nested repeat (`(?:[A-Z]+ ?){2,}$`) hung on a long line of capitals. | Bounded character classes (`[A-Z ,'-]{3,60}`), never a repeat inside a repeat. |
+| "All content" meant creatures, items, spells and feats only; classes, backgrounds and rules chapters were only listed. | `book.py done` waits for `"options": "done"`; everything else goes into a pack (README, "Everything else in a book"). |
 | Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
 
 ## What a job took before the tools
