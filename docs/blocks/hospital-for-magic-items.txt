@@ -1,0 +1,49 @@
+# The Infirmary (shop)
+Also called: the hospital for magic items
+Tags: magic, repairs, levels 2 to 10
+Colour: teal
+
+Players: A small white hospital with twelve beds. In the first lies a sword with a wet cloth on its hilt.
+
+Read aloud:
+It's very quiet, and it smells of polish and camphor. Twelve white beds stand in two rows, and somebody's gone from one to the next and tucked everything in. A shield. A pair of boots, side by side on one pillow. A rolled-up carpet, trembling. "Visitors' hour," says a nurse, "is *whispering* hour."
+
+DM:
+**Idea:** magic that's been used too hard comes here to get well.
+**Fits:** any city, or a side valley with good air. **Again:** the best place for curses, identifying things and buying from careful hands. An item the party abandoned may be here, and it won't want to see them.
+**What they do**
+- Identify: 20 gp, a day. With a history: who's owned it, and how they treated it.
+- Lift a curse: 200 gp, and somebody has to sit with it overnight and talk (DC 13 Persuasion or Performance, or just let the player talk).
+- Recharge: half the usual rate if you leave it here in the sun.
+**The patients:** a longsword that dreams about its last owner; a flying carpet that's afraid of heights, since that Tuesday; boots that only want to go home; a wand that's lost its confidence; a helmet that's simply old.
+**Now:** the patient in bed nine doesn't sleep, and in the mornings the others are weaker. Two of them have lost their magic altogether.
+**Truth:** bed nine isn't a cloak. It's a creature that eats magic, and it's come where the food lies in rows. The nurse, [[Constance Merriweather]], has noticed, and hasn't said so, because it's so clearly *ill*.
+**Clues:** it's got a pulse; it was brought by nobody; the lamp over its bed's always out.
+**If ignored:** in four nights every bed's empty but one, and that one's too small.
+
+Shop: Discharged, looking for a good home
+- Boots of Elvenkind | 450 gp | 1
+- Broom of Flying | 500 gp | 1
+- Cloak of Protection | 500 gp | 1
+- Gloves of Swimming and Climbing | 400 gp | 1
+- Goggles of Night | 450 gp | 1
+- Wand of Secrets | 350 gp | 1
+- Bag of Holding | 500 gp | 1
+- Potion of Healing | 50 gp | 6
+Note: They ask what happened to your last ones. Whoever's got a broken sword on their conscience pays a tenth more, or writes it a letter.
+
+Fight: Bed nine
+- 1 x Cloaker
+Note: Level 7 or 8. For level 3 to 6 use a Rug of Smothering with 50 Hit Points. It goes for whoever's carrying the most magic. Items it touches don't work until dawn. It can be fed instead: one item of rare quality, given freely, and it goes to sleep for a year, and it's rather sweet then.
+
+Ties:
+- its nurse > Constance Merriweather
+
+## Constance Merriweather (person)
+Players: A nurse with a starched collar and scorched gloves, who speaks to spoons as if they could hear her.
+
+DM:
+**Wants:** that nobody's thrown away. **Fears:** the furnace in the cellar, for hopeless cases. She's never used it.
+**How to play:** asks the item first, then you. "And how does *she* feel about being called 'loot'?"
+**Knows:** what's become of nearly every famous blade in the country.
+**Stats:** Mage. She only knows spells that mend things.

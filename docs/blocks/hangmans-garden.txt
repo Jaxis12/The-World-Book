@@ -1,0 +1,64 @@
+# The Hangman's Garden (place)
+Tags: garden, ghost, mystery, levels 1 to 6
+Colour: red
+
+Players: Behind the last house in town there's a rose garden, the finest for miles. People admire it over the wall. They don't go in.
+
+Read aloud:
+A hundred and thirty-eight roses, in rows, each with a small slate in front of it. They're white, all of them, and every one's been tied up with a knot that's a little too good. An old man's kneeling between them with a can. He gets up when he sees you, takes off his hat, and stands there with it in his hands. He looks like somebody who's waited a long time to be asked.
+
+DM:
+**Idea:** a gentle, serious place. An old man who did something terrible for a living, and looks after what's left.
+**Fits:** the edge of any town with a gallows. **Again:** if your campaign's ever hanged anybody, or nearly, there's a rose for them. Or a gap, with a name on the slate already, and the date open.
+**Now:** the rose in row seven has turned black overnight. It belongs to Silas Wren, hanged 22 years ago for poisoning his family. Black means he didn't do it.
+**Truth:** it was the apothecary, [[Edwin Marl]], who sold the wrong powder and let another man hang for it. He's mayor now. This week he's having the old records burned, "to make room".
+**Clues:** the rose; Wren's last words, which the hangman wrote down, as he always did (*the jar was blue*); a blue jar in the apothecary's window; the page that's been torn out of the court's book, and the torn edge in Marl's fireplace.
+**What can be done:** read the verdict again, in public. Then the rose turns white, and there's one more ghost in the world who can go. Or let it be: next spring there are nine black ones.
+**If ignored:** in three days the hangman goes up to the mayor's house, alone, with a rope. He'd be very sorry for it afterwards.
+
+Map: The Hangman's Garden | 26 x 18 | 5 feet | wild
+- 1 The gate | 11,15 4x2
+- 2 The roses | 5,4 16x10
+- 3 The cottage | 1,1 4x3
+- 4 The shed | 21,1 4x4
+- 1 > 2 trail
+- 2 > 3 trail
+- 2 > 4 trail
+- trees 22,12 4x5
+- water 1,13 3x3
+- statue 13,7 1x1
+Note: Row seven is the middle one, by the statue. In the shed: 138 small books, one for each of them, with their last words, and what they'd liked to eat.
+
+Fight: What comes to the black rose at night
+- 1 x Specter
+- 2 x Shadow
+Note: Level 3. Silas Wren, and he doesn't know any more who he's looking for. He goes for whoever stands nearest to the hangman. Say "the jar was blue", and he stops, and shows you where. Easier, level 1 or 2: only the specter, with 15 Hit Points. Harder, level 6: a Ghost.
+
+Fight: The mayor's friends
+- 1 x Knight
+- 4 x Guard
+Note: Level 4, on the way to the town hall with the proof. They've got orders to bring the box, and not to ask what's in it. DC 14 to make them look. Then two of them go over to your side.
+
+Ties:
+- tends it > Josiah Crook
+- let another man hang > Edwin Marl
+
+## Josiah Crook (person)
+Also called: the hangman
+Players: A broad, gentle old man with earth on his knees. He's always the last to sit down.
+
+DM:
+**Wants:** to have been right, or to be told that he wasn't. **Fears:** that he liked being good at it.
+**Knows:** the last words of 138 people, by heart, and that most of them asked about the weather.
+**How to play:** never touches anybody's neck, not even to help with a scarf. Long pauses. "You'd be surprised what people say. Mostly it's *thank you*."
+**Stats:** Tough.
+**If Wren's cleared:** he plants the hundred and thirty-ninth, and puts his own name on the slate, and then he goes on watering.
+
+## Edwin Marl (person)
+Players: The mayor, once an apothecary: neat, generous, and first to put money in any collecting box.
+
+DM:
+**Wants:** to go on being good. He has been, for 22 years, as hard as he could. **Fears:** blue glass.
+**How to play:** gives you something before you can ask. "I've always believed in *second chances*." He gets a bit short of breath on the word *second*.
+**Without a fight:** he's been waiting for somebody to come. DC 13, alone, in the evening, and he tells it all. In public he'll deny it, for as long as he can stand it, and that's about an hour.
+**Stats:** Noble.
