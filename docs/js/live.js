@@ -3,9 +3,10 @@
 // and both can write it: two changes at once add up. The sheet, the party page and a running fight all show it with panel(). tests/test_live.mjs checks the sums.
 import { esc } from './statblock.js';
 import { ABIL_NAME, signed } from './rules.js';
-import { ask, say, icon } from './ui.js';
-import { book } from './items.js';
+import { ask, say, icon, menu } from './ui.js';
+import { book, newId } from './items.js';
 import { cloud } from './cloud.js';
+import { slug } from './spells.js';
 import { tidy as tidyItem } from './itemrules.js';
 
 export const CONDITIONS = ['Blinded', 'Charmed', 'Deafened', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'];
@@ -66,6 +67,19 @@ export const live = {
   remove: id => { if (book.get(idOf(id))) book.remove(idOf(id), { undo: false }); },
   move(from, to) { const it = book.get(idOf(from)); if (it) { live.put(to, it.d); live.remove(from); } },
 };
+// ---- in a fight, the DM has the last word: what a player wants to do waits in their record until the DM says yes or no (tracker.js)
+/** The fight this character is in, when it's a player who's looking. */
+const gated = id => (book.me() === 0 ? null : book.all('r').find(r => r.d.on && r.d.list.some(x => x.char === id)) || null);
+/** Asks the DM. k: what kind of thing, n and v: which one and how, text: "cast Shield with a level 1 slot". */
+export function request(ch, k, text, n = '', v = '') {
+  const d = live.get(ch.id), was = d.ask || []; if (was.some(x => x.k === k && x.n === n && x.v === String(v) && x.say === text)) return say('You already asked that. Your DM still has to answer.'); if (was.length >= 8) return say('Your DM still has a lot to answer. Wait for that first.');
+  live.put(ch.id, { ...d, ask: [...was, { id: newId(), k, n, v: String(v), say: text }] }); say(`Asked your DM: ${text}.`); book.live(0);
+}
+/** One more or one less of a slot, a use or a charge. */
+export function spend(s, d, k, n, v) {
+  const all = supplies(s), step = (key, top) => ({ ...d, [key]: { ...d[key], [n]: clamp((d[key][n] || 0) + v, 0, top) } });
+  return k === 'slot' ? step('slots', all.slots.find(x => String(x.l) === n)?.n || 0) : k === 'pact' ? { ...d, pact: clamp(d.pact + v, 0, all.pact?.n || 0) } : k === 'use' ? step('used', all.uses.find(u => u.n === n)?.max || 0) : k === 'chg' ? step('chg', all.charges.find(c => c.id === n)?.max || 0) : d;
+}
 /** Damage or healing from anywhere, with what follows from it. */
 export function change(ch, s, kind, n, crit) {
   if (!(n > 0)) return; const d = live.get(ch.id), who = ch.name || 'They'; let said = '', undo; if (kind === 'temp') { undo = live.put(ch.id, { ...d, temp: Math.max(d.temp, n) }); if (d.temp > n) said = `Temporary Hit Points don’t add up, so ${who} keeps the ${d.temp}.`; } else if (kind === 'heal') undo = live.put(ch.id, heal(s, d, n)); else { const h = hurt(s, d, n, crit); undo = live.put(ch.id, h.d); said = h.said || (h.save ? `Concentrating on ${d.conc}: a Constitution save, DC ${h.save}, or it ends.` : ''); }
@@ -87,31 +101,44 @@ export const bar = (s, d) => { const max = maxHp(s, d), at = hpNow(s, d), p = Ma
 
 /**
  * The panel to play from, in host. It keeps itself up to date until host leaves the page.
- * small: for the party page and a fight, where only what matters in a hurry is open. top: extra words above it. Returns { draw }.
+ * small: for the party page, where only what matters in a hurry is open. top: extra words above it.
+ * R: for a fight. Then it also lists the spells to cast and the things to use up, and leaves out the rests. use(x): someone uses one of x from their bag. Returns { draw }.
  */
-export function panel(host, { ch, s, small = false, top = '' }) {
-  const all = supplies(s), get = () => live.get(ch.id), who = ch.name || 'They'; let shown = '';
+export function panel(host, { ch, s, small = false, top = '', R = null, use = null }) {
+  const all = supplies(s), get = () => live.get(ch.id), who = ch.name || 'They', heard = new Set((get().told || []).map(x => x.id)); let shown = '';
   host.classList.add('live'); host.innerHTML = `${top}<div class="lv-hp"><div class="lv-num" aria-live="polite"></div><form class="lv-do" autocomplete="off"><input type="number" name="n" min="0" max="999" inputmode="numeric" placeholder="0" aria-label="How many Hit Points"><button class="btn small hit" value="hurt">Damage</button><button class="btn small" value="heal">Heal</button><button class="btn small" value="temp" title="Temporary Hit Points">Temp</button></form></div><div class="lv-rest"></div>`;
   const num = host.querySelector('.lv-num'), rest = host.querySelector('.lv-rest'), form = host.querySelector('form');
   const row = (n, body, note = '') => `<li><span class="lv-n">${esc(n)}${note ? ` <small>${esc(note)}</small>` : ''}</span>${body}</li>`;
   function draw() {
-    const d = get(), max = maxHp(s, d), at = hpNow(s, d), key = JSON.stringify(d); if (key === shown) return; shown = key;
+    const d = get(), max = maxHp(s, d), at = hpNow(s, d), wait = gated(ch.id), key = JSON.stringify([d, wait?.id]); if (key === shown) return; shown = key;
+    for (const x of d.told || []) if (!heard.has(x.id)) { heard.add(x.id); if (book.me() !== 0) say(`Your DM says ${x.ok ? 'yes' : 'no'}: ${x.say}.${x.why ? ` ${x.why}` : ''}`); }
+    const typed = rest.querySelector('.lv-try input'), kept = typed && { v: typed.value, on: document.activeElement === typed };
     num.innerHTML = `<b>${at}</b><span>of ${max}</span>${d.temp ? `<span class="lv-temp">+${d.temp} temporary</span>` : ''}${d.more ? `<span class="hint">(${d.more > 0 ? '+' : '−'}${Math.abs(d.more)} to the maximum)</span>` : ''}${bar(s, d)}`;
-    const uses = all.uses.map(u => row(u.n, left(u.max, d.used[u.n] || 0, `use:${u.n}`, u.n), small ? '' : u.note)).join('') + all.charges.map(c => row(c.n, count(c.max, Math.min(c.max, d.chg[c.id] || 0), `chg:${c.id}`, `charge of ${c.n}`), small ? 'charges' : `charges${c.back ? `, ${c.back === 'all' ? 'all' : c.back} back ${c.when === 'dawn' ? 'at dawn' : c.when}` : ''}`)).join('');
+    const charges = all.charges.map(c => row(c.n, count(c.max, Math.min(c.max, d.chg[c.id] || 0), `chg:${c.id}`, `charge of ${c.n}`), small ? 'charges' : `charges${c.back ? `, ${c.back === 'all' ? 'all' : c.back} back ${c.when === 'dawn' ? 'at dawn' : c.when}` : ''}`)).join('');
+    const uses = all.uses.map(u => row(u.n, left(u.max, d.used[u.n] || 0, `use:${u.n}`, u.n), small ? '' : u.note)).join('') + (R ? '' : charges);
     const slots = all.slots.map(x => row(`Level ${x.l}`, pips(x.n, Math.min(x.n, d.slots[x.l] || 0), `slot:${x.l}`, `level ${x.l} slot`))).join('') + (all.pact ? row(`Pact, level ${all.pact.l}`, pips(all.pact.n, Math.min(all.pact.n, d.pact), 'pact', 'Pact Magic slot')) : '');
     const fold = (id, n, body) => (!body ? '' : small ? `<details class="lv-fold" data-f="${id}" ${open.has(id) ? 'open' : ''}><summary>${n}</summary><ul class="lv-list">${body}</ul></details>` : `<section><h3>${n}</h3><ul class="lv-list">${body}</ul></section>`);
     const spent = all.slots.reduce((t, x) => t + Math.min(x.n, d.slots[x.l] || 0), 0) + (all.pact ? d.pact : 0), total = all.slots.reduce((t, x) => t + x.n, 0) + (all.pact?.n || 0);
-    rest.innerHTML = `${!at ? `<div class="lv-death"><p><b>${d.bad >= 3 ? `${esc(who)} is dead.` : d.ok >= 3 ? 'Stable, but still unconscious.' : 'Death saves'}</b></p><p>Made it ${pipsUp(d.ok, 'ok', 'Death save made')} Failed ${pipsUp(d.bad, 'bad', 'Death save failed')} <button type="button" class="btn small" data-lv="death" ${d.bad >= 3 || d.ok >= 3 ? 'disabled' : ''}>Roll a death save</button></p></div>` : ''}
+    rest.innerHTML = `${wait ? `<div class="lv-ask"><form class="lv-try" autocomplete="off"><input name="t" maxlength="200" placeholder="What do you want to do?" aria-label="What do you want to do?"><button class="btn small">Ask the DM</button></form>${(d.ask || []).map(x => `<p><span class="wait">Waiting for your DM</span> ${esc(x.say)} <button type="button" class="linklike" data-lv="unask:${x.id}">Take it back</button></p>`).join('')}${(d.told || []).slice(-3).reverse().map(x => `<p><span class="${x.ok ? 'yes' : 'no'}">${x.ok ? 'Yes' : 'No'}</span> ${esc(x.say)}${x.why ? ` <small>${esc(x.why)}</small>` : ''}</p>`).join('')}</div>` : ''}${!at ? `<div class="lv-death"><p><b>${d.bad >= 3 ? `${esc(who)} is dead.` : d.ok >= 3 ? 'Stable, but still unconscious.' : 'Death saves'}</b></p><p>Made it ${pipsUp(d.ok, 'ok', 'Death save made')} Failed ${pipsUp(d.bad, 'bad', 'Death save failed')} <button type="button" class="btn small" data-lv="death" ${d.bad >= 3 || d.ok >= 3 ? 'disabled' : ''}>Roll a death save</button></p></div>` : ''}
       <div class="lv-state"><span class="lv-conds">${d.conds.map(c => `<span class="lv-chip"><span class="lv-cond">${esc(c)}</span><button type="button" data-lv="uncond" data-n="${esc(c)}" aria-label="${esc(c)} is over">${icon('close')}</button></span>`).join('')}${d.tired ? `<span class="lv-chip" title="${tiredText(d.tired)}"><span class="lv-cond">Exhaustion ${d.tired}</span><button type="button" data-lv="tired" data-v="-1" aria-label="One level less">${icon('minus')}</button></span>` : ''}${d.conc ? `<span class="lv-chip conc">Concentrating: ${esc(d.conc)}<button type="button" data-lv="conc" aria-label="Stop concentrating">${icon('close')}</button></span>` : ''}</span>
         <select data-lv-add aria-label="Add a condition to ${esc(who)}"><option value="">Add a condition…</option>${CONDITIONS.filter(c => !d.conds.includes(c)).map(c => `<option>${c}</option>`).join('')}<option value="tired">Exhaustion${d.tired ? ', one more' : ''}</option>${d.conc ? '' : '<option value="conc">Concentrating on…</option>'}</select>
         <button type="button" class="lv-insp${d.insp ? ' on' : ''}" data-lv="insp" aria-pressed="${d.insp}" title="Heroic Inspiration: reroll one die">${d.insp ? '★' : '☆'} Inspiration</button></div>${d.tired && !small ? `<p class="hint">${tiredText(d.tired)}</p>` : ''}
-      <div class="lv-cols">${fold('slots', small ? `Spell slots: ${total - spent} of ${total}` : 'Spell slots', slots)}${fold('uses', small ? `Things to use (${all.uses.length + all.charges.length})` : 'Things you can use', uses)}</div>
-      <p class="lv-rests"><span>Hit Dice ${all.dice.map(x => `<b>${x.n - Math.min(x.n, d.hd[x.d] || 0)}</b> of ${x.n}d${x.d}`).join(', ')}</span> <button type="button" class="btn small" data-lv="short">Short Rest</button> <button type="button" class="btn small" data-lv="long">Long Rest</button> <button type="button" class="linklike" data-lv="fix">Set the numbers</button></p>`;
+      <div class="lv-cols">${R ? inFight(d, fold, slots, uses, charges) : `${fold('slots', small ? `Spell slots: ${total - spent} of ${total}` : 'Spell slots', slots)}${fold('uses', small ? `Things to use (${all.uses.length + all.charges.length})` : 'Things you can use', uses)}`}</div>
+      <p class="lv-rests"><span>Hit Dice ${all.dice.map(x => `<b>${x.n - Math.min(x.n, d.hd[x.d] || 0)}</b> of ${x.n}d${x.d}`).join(', ')}</span> ${R ? '' : '<button type="button" class="btn small" data-lv="short">Short Rest</button> <button type="button" class="btn small" data-lv="long">Long Rest</button> '}<button type="button" class="linklike" data-lv="fix">Set the numbers</button></p>`;
+    if (kept) { const i = rest.querySelector('.lv-try input'); if (i) { i.value = kept.v; if (kept.on) i.focus({ preventScroll: true }); } }
+  }
+  /** What a fight needs: spells with a button to cast them, things that get used up, and abilities. */
+  function inFight(d, fold, slots, uses, charges) {
+    const page = n => `<a href="#/spells/${slug(n)}">${esc(n)}</a>`, zero = s.spells.filter(x => x.l === 0), rest = s.spells.filter(x => x.l > 0).sort((a, b) => a.l - b.l || a.n.localeCompare(b.n)), things = usable(ch);
+    const list = rest.map(x => { const sp = R.spell.get(x.n), can = castWays(R, s, ch.id, x.n).length; return `<li><span class="lv-n">${page(x.n)} <small>level ${x.l}${sp ? esc(`, ${[sp.t.split(',')[0], sp.r, sp.conc && 'Concentration'].filter(Boolean).join(', ')}`) : ''}</small></span><button type="button" class="btn small" data-lv="cast:${esc(x.n)}" ${can ? '' : 'disabled'}>Cast</button></li>`; }).join('');
+    const mine = things.map(x => `<li><span class="lv-n">${esc(x.n)} <small>${x.q} left</small></span><button type="button" class="btn small" data-lv="item:${esc(x.id)}" ${use ? '' : 'disabled'}>Use one</button></li>`).join('');
+    return `${slots || list || zero.length ? fold('spells', 'Spells', `${slots}${list}${zero.length ? `<li><span class="lv-n">${zero.map(x => page(x.n)).join(', ')} <small>cantrips, as often as you like</small></span></li>` : ''}`) : ''}${fold('items', 'Items', charges + mine || '<li class="hint">Nothing with charges, and nothing that gets used up.</li>')}${fold('uses', 'Abilities', uses)}`;
   }
   const open = new Set(), pipsUp = (n, k, said) => `<span class="lv-pips ${k}">${[1, 2, 3].map(i => `<button type="button" data-lv="${k}" data-v="${i <= n ? -1 : 1}" class="${i <= n ? 'on' : ''}" aria-label="${said} ${i}"></button>`).join('')}</span>`;
   const put = d => { const undo = live.put(ch.id, d); draw(); return undo; };
   host.addEventListener('toggle', e => { const f = e.target.dataset?.f; if (f) open[e.target.open ? 'add' : 'delete'](f); }, true);
   form.addEventListener('submit', e => { e.preventDefault(); const n = Math.round(Number(form.n.value)) || 0, k = e.submitter?.value || 'hurt'; if (n <= 0) { form.n.focus(); return say('Type how many first.'); } form.n.value = ''; change(ch, s, k, n); draw(); });
+  host.addEventListener('submit', e => { if (!e.target.matches('.lv-try')) return; e.preventDefault(); const i = e.target.t, t = i.value.trim(); if (!t) return i.focus(); i.value = ''; request(ch, 'say', t); draw(); });
   host.addEventListener('change', async e => {
     if (!('lvAdd' in e.target.dataset)) return; const v = e.target.value, d = get(); e.target.value = ''; if (!v) return;
     if (v === 'tired') return put({ ...d, tired: Math.min(6, d.tired + 1) }); if (v !== 'conc') return put({ ...d, conds: [...d.conds, v] });
@@ -119,8 +146,13 @@ export function panel(host, { ch, s, small = false, top = '' }) {
   });
   host.addEventListener('click', async e => {
     const b = e.target.closest('[data-lv]'); if (!b) return; const [k, ...more] = b.dataset.lv.split(':'), n = more.join(':'), v = Number(b.dataset.v), d = get();
-    const step = (o, key, top) => ({ ...o, [key]: clamp((o[key] || 0) + v, 0, top) });
-    if (k === 'slot') put({ ...d, slots: step(d.slots, n, all.slots.find(x => String(x.l) === n).n) }); if (k === 'pact') put({ ...d, pact: clamp(d.pact + v, 0, all.pact.n) }); if (k === 'use') put({ ...d, used: step(d.used, n, all.uses.find(u => u.n === n).max) }); if (k === 'chg') put({ ...d, chg: step(d.chg, n, all.charges.find(c => c.id === n).max) });
+    if (k === 'unask') { put({ ...d, ask: (d.ask || []).filter(x => x.id !== n) }); return; }
+    if (['slot', 'pact', 'use', 'chg'].includes(k)) {
+      if (!gated(ch.id)) return void put(spend(s, d, k, n, v)); const what = k === 'slot' ? `a level ${n} slot` : k === 'pact' ? 'a pact slot' : k === 'use' ? n : `a charge of ${all.charges.find(c => c.id === n).n}`; request(ch, k, `${v > 0 ? 'use' : 'get back'} ${what}`, n, v); return draw();
+    }
+    if ((k === 'short' || k === 'long') && gated(ch.id)) return say('Resting has to wait until the fight is over.');
+    if (k === 'item') { const x = (ch.bag || []).find(y => y.id === n); if (x) use?.(x); return; }
+    if (k === 'cast') { const w = castWays(R, s, ch.id, n), r = b.getBoundingClientRect(), go = o => { cast(R, ch, s, n, o.k); draw(); }; if (w.length === 1) go(w[0]); else if (w.length) menu(r.left, r.bottom + 4, w.map(o => [o.say, () => go(o)])); return; }
     if (k === 'uncond') put({ ...d, conds: d.conds.filter(c => c !== b.dataset.n) }); if (k === 'tired') put({ ...d, tired: Math.max(0, d.tired - 1) }); if (k === 'conc') put({ ...d, conc: '' }); if (k === 'insp') put({ ...d, insp: !d.insp }); if (k === 'ok' || k === 'bad') put({ ...d, [k]: clamp(d[k] + v, 0, 3) });
     if (k === 'death') { const r = d20(), o = { ...d }; let t = ''; if (r === 20) { Object.assign(o, heal(s, d, 1)); t = 'back up with 1 Hit Point!'; } else if (r >= 10) { o.ok = Math.min(3, d.ok + 1); t = o.ok === 3 ? 'made it, and stable now.' : 'made it.'; } else { o.bad = Math.min(3, d.bad + (r === 1 ? 2 : 1)); t = r === 1 ? 'that’s two failures.' : 'failed.'; } const undo = put(o); say(`${who} rolled ${r}: ${t}`, 'Undo', undo); }
     if (k === 'short') restShort(); if (k === 'long') { const f = await ask(`${who}: Long Rest`, `<p>All Hit Points, Hit Dice, spell slots and uses come back${d.tired ? ', and Exhaustion goes down by one' : ''}.${all.charges.length ? ' Items that recharge at dawn do that too.' : ''}</p>`, { yes: 'Take the rest' }); if (!f) return; const r = longRest(s, get()), undo = put(r.d); say(`${who} is rested.${r.back.length ? ` ${r.back.map(x => `${x.n} got ${many(x.got, 'charge')} back`).join(', ')}.` : ''}`, 'Undo', undo); }
@@ -139,10 +171,25 @@ export function panel(host, { ch, s, small = false, top = '' }) {
 }
 /** Casting from the sheet: buttons for the slots a spell can use. Goes in el, and is wired by castClick. */
 export function castHtml(R, s, id, n) {
-  const sp = R.spell.get(n), x = s.spells.find(y => y.n === n); if (!sp?.l || !x) return ''; const d = live.get(id), free = supplies(s).uses.find(u => u.spell === n), ways = slotsFor(s, d, sp.l);
-  return `${free && free.max > (d.used[free.n] || 0) ? `<button type="button" class="btn small" data-cast="free">Cast it free</button> ` : ''}${ways.map(w => `<button type="button" class="btn small" data-cast="${w.k}">Cast, ${w.k === 'pact' ? 'pact slot, ' : ''}level ${w.l} <small>${w.left} left</small></button>`).join(' ') || (free ? '' : '<span class="hint">No slots left for this one.</span>')}`;
+  if (!R.spell.get(n)?.l || !s.spells.some(y => y.n === n)) return '';
+  return castWays(R, s, id, n).map(w => `<button type="button" class="btn small" data-cast="${w.k}">${w.say}</button>`).join(' ') || '<span class="hint">No slots left for this one.</span>';
 }
-export function cast(R, ch, s, n, k) {
+/** The ways to cast a spell right now: [{ k: 'free', '3' or 'pact', say }]. */
+export function castWays(R, s, id, n) {
+  const sp = R.spell.get(n); if (!sp?.l || !s.spells.some(y => y.n === n)) return []; const d = live.get(id), free = supplies(s).uses.find(u => u.spell === n);
+  return [...(free && free.max > (d.used[free.n] || 0) ? [{ k: 'free', say: 'Cast it free' }] : []), ...slotsFor(s, d, sp.l).map(w => ({ k: w.k, say: `Cast, ${w.k === 'pact' ? 'pact slot, ' : ''}level ${w.l} (${w.left} left)` }))];
+}
+/** What's in someone's bag that's gone once it's used. */
+export const mustAsk = id => !!gated(id);
+export const usable = ch => (ch.bag || []).filter(x => /potion|scroll|poison|ammunition/i.test(x.k || '') || /\b(potions?|scroll|elixir|philter|oil|vial|flask|acid|alchemist.s fire|holy water|antitoxin|arrows?|bolts|bullets|needles|dust of|bead of force)\b/i.test(x.n));
+/** The Hit Points something gives when it's used: { kind: 'heal' | 'temp', dice }, or null. text: what it says. */
+export function mends(x, text = '') {
+  const known = /^potions? of (greater |superior |supreme )?healing(?: \((greater|superior|supreme)\))?$/i.exec(x.n.trim()); if (known) return { kind: 'heal', dice: { greater: '4d4+4', superior: '8d4+8', supreme: '10d4+20' }[(known[1] || known[2] || '').trim().toLowerCase()] || '2d4+2' };
+  const t = `${text} ${x.d || ''}`, a = /\bregains? (\d+d\d+(?: ?\+ ?\d+)?|\d+) hit points/i.exec(t), b = /\bgains? (\d+d\d+(?: ?\+ ?\d+)?|\d+) temporary hit points/i.exec(t); return a ? { kind: 'heal', dice: a[1] } : b ? { kind: 'temp', dice: b[1] } : null;
+}
+/** sure: the DM said yes. */
+export function cast(R, ch, s, n, k, sure = false) {
+  if (!sure && gated(ch.id)) return request(ch, 'cast', `cast ${n} ${k === 'free' ? 'without a slot' : k === 'pact' ? 'with a pact slot' : `with a level ${k} slot`}`, n, k);
   const d = live.get(ch.id), sp = R.spell.get(n); if (k === 'free') d.used[`${n} (free)`] = (d.used[`${n} (free)`] || 0) + 1; else if (k === 'pact') d.pact++; else d.slots[k] = (d.slots[k] || 0) + 1;
   const was = d.conc; if (sp.conc) d.conc = n; const undo = live.put(ch.id, d); say(`${ch.name || 'They'} cast ${n}.${sp.conc ? (was && was !== n ? ` Concentration on ${was} ended.` : ' It needs Concentration.') : ''}`, 'Undo', undo);
 }

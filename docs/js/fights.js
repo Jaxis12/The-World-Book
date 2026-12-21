@@ -39,10 +39,17 @@ function totals(S, fight) {
 }
 const foeLine = f => `${f.n > 1 ? `${f.n} × ` : ''}${f.c ? `<button type="button" class="linklike" data-stat="${f.c.slug}">${esc(f.name)}</button>` : `<b>${esc(f.name)}</b>`} <span>${[f.own && f.c && `use ${esc(f.c.name)}`, f.cr && `CR ${esc(f.cr)}`, f.ac && `AC ${f.ac}`, f.hp ? `${count(f.hp)} HP${f.n > 1 ? ' each' : ''}` : 'HP not known'].filter(Boolean).join(' · ')}</span>`;
 
+/** What this table really takes a turn, from every fight that was run on the site (tracker.js). Null until there's enough to go by. */
+export function tablePace(S) {
+  const c = { foeMs: 0, foeTurns: 0, pcMs: 0, pcTurns: 0 }; let n = 0; for (const b of S.by.values()) for (const f of b.d.fights || []) if (f.real) { n++; for (const k of Object.keys(c)) c[k] += f.real[k]; }
+  return c.foeTurns >= 3 && c.pcTurns >= 3 ? { fights: n, foe: c.foeMs / c.foeTurns / 60000, pc: c.pcMs / c.pcTurns / 60000 } : null;
+}
+const near = m => (m < 10 ? (Math.round(m * 2) / 2).toLocaleString('en') : String(Math.round(m)));
 /** The fights part of the page beside a board. */
 export function fightsBox(S, b, can) {
-  const list = b.d.fights || []; if (!S.dm || !can) return '';
-  return `<section class="fights"><h3>Combat <button type="button" class="linklike" data-fight="new">Add a fight</button></h3>${list.map((f, i) => `<div class="fg${f.done ? ' done' : ''}"><h4>${esc(f.name || 'A fight')}${f.done ? ' <small>over</small>' : ''}</h4>${totals(S, f)}<ul class="fg-foes">${sums(S.DB, f, 1).all.map(x => `<li>${foeLine(x)}</li>`).join('') || '<li class="hint">No monsters yet.</li>'}</ul>${f.note ? `<div class="rich" data-note="${i}"></div>` : ''}<p class="fg-do"><button type="button" class="btn small" data-fight="${i}">${icon('edit')} Change</button> <label class="tick"><input type="checkbox" data-over="${i}" ${f.done ? 'checked' : ''}> It’s over</label></p></div>`).join('') || '<p class="hint">Nothing here to fight yet. Players never see this.</p>'}</section>`;
+  const list = b.d.fights || []; if (!S.dm || !can) return ''; const at = tablePace(S), on = [...S.items.values()].find(i => i.kind === 'r' && i.d.on);
+  const took = f => { if (f.real) { const r = f.real, m = r.ms / 60000; return `<p class="hint">It took ${near(Math.max(0.5, m))} min: ${many(r.rounds, 'round')}.</p>`; } if (!at || f.done) return ''; const t = sums(S.DB, f, playersOf(S)); return `<p class="hint">At your table’s own pace a round is about ${near(Math.max(0.5, t.n * at.foe + t.players * at.pc))} min, going by ${many(at.fights, 'fight')} you ran here.</p>`; };
+  return `<section class="fights"><h3>Combat <button type="button" class="linklike" data-fight="new">Add a fight</button></h3>${list.map((f, i) => `<div class="fg${f.done ? ' done' : ''}"><h4>${esc(f.name || 'A fight')}${f.done ? ' <small>over</small>' : ''}</h4>${totals(S, f)}${took(f)}<ul class="fg-foes">${sums(S.DB, f, 1).all.map(x => `<li>${foeLine(x)}</li>`).join('') || '<li class="hint">No monsters yet.</li>'}</ul>${f.note ? `<div class="rich" data-note="${i}"></div>` : ''}<p class="fg-do">${on?.d.from === b.id && on.d.at === i ? `<b class="fg-on">${icon('swords')} Going on now</b>` : f.done || S.book.demo ? '' : `<button type="button" class="btn small primary" data-run="${i}">${icon('swords')} Start</button>`} <button type="button" class="btn small" data-fight="${i}">${icon('edit')} Change</button> <label class="tick"><input type="checkbox" data-over="${i}" ${f.done ? 'checked' : ''}> It’s over</label></p></div>`).join('') || '<p class="hint">Nothing here to fight yet. Players never see this.</p>'}</section>`;
 }
 /** Wires that part up again after it's drawn. */
 export function fightsReady(S, side, id) {

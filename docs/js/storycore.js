@@ -26,7 +26,7 @@ export class Story {
   refresh() {
     let list = viewFor(this.book.map.values(), this.as); this.all = new Map(list.map(i => [i.id, i])); this.findCamps(list);
     // Only this campaign. Its front level is '' in here, whatever its id: put() turns that back.
-    list = list.filter(i => (i.kind === 'b' || (i.kind === 'p' && i.up !== '~') ? this.where.get(i.id) === this.camp : i.kind !== 's' || (this.where.get(i.d.a) === this.camp && this.where.get(i.d.b) === this.camp))); if (this.camp) for (const i of list) if (i.up === this.camp) i.up = '';
+    list = list.filter(i => (i.kind === 'b' || (i.kind === 'p' && i.up !== '~') ? this.where.get(i.id) === this.camp : i.kind === 'r' ? i.up === this.camp : i.kind !== 's' || (this.where.get(i.d.a) === this.camp && this.where.get(i.d.b) === this.camp))); if (this.camp) for (const i of list) if (i.up === this.camp) i.up = '';
     this.items = new Map(list.map(i => [i.id, i])); this.by = new Map(); this.kids = new Map(); this.pins = new Map(); this.strings = []; this.notes = [];
     const into = (m, k, v) => { if (m.has(k)) m.get(k).push(v); else m.set(k, [v]); };
     for (const it of list) { if (it.kind === 'b') { if (!it.d.name) it.d.name = 'No name'; this.by.set(it.id, it); into(this.kids, it.up, it); } else if (it.kind === 's') this.strings.push(it); }

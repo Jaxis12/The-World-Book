@@ -56,7 +56,14 @@ Where the project stands and what happens next. Personal, non-commercial use.
 | 5 | Design the bases | Owner | 8 mm tall; start the pole hole at about 6.2 x 4.2 mm and tune from the test print |
 | 6 | Repeat 2 and 3 | Owner | Until the queue is empty |
 
-The item library, shops and inventories the owner asked for on 2026-12-20 are done. Later, if wanted: magic bonuses other than weapons and armour counting on the sheet.
+The item library, shops and inventories the owner asked for on 2026-12-20 are done. So are the three that followed: live character sheets with a
+party page, magic items that change the sheet by themselves, and the combat tracker in a bubble's board, where the DM says yes or no to what
+players want to do.
+
+## Possible expansion list (the owner's, 2026-12-20: not now, maybe later)
+
+- **Session page:** plan a session beforehand, and afterwards a recap with loot and quests, filled from bubbles, notes, fights and sent items.
+- **Tap a mini:** the NFC tag opens that monster in the running fight, or adds it (DM). Players see its art and only what the party has learned.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows
 model loading a little, so it doesn't block anything).
@@ -69,7 +76,7 @@ model loading a little, so it doesn't block anything).
 
 ## Parked until asked
 
-DM combat tracker; several sprites per image; drawn back views (backs are mirrored);
+several sprites per image; drawn back views (backs are mirrored);
 legendary action counts (not in the free rules data); different creatures on one plate.
 
 ## Where things are

@@ -19,6 +19,7 @@ const num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)
 const one = (v, from, d) => (Object.hasOwn(from, v) ? v : d);
 const idOk = v => typeof v === 'string' && /^[a-z0-9]{1,24}$/.test(v);
 const list = (v, n, f) => (Array.isArray(v) ? v.slice(0, n).map(f).filter(Boolean) : []);
+const some = (k, l) => (l.length ? { [k]: l } : {});
 export const tagList = v => [...new Set((Array.isArray(v) ? v : String(v || '').split(/[,\n]/)).map(t => String(t).trim().replace(/^#/, '').slice(0, 30)).filter(Boolean))].slice(0, 12);
 /** Only web addresses: no scripts, no files. */
 export const webLink = v => { try { const u = new URL(String(v).trim()); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href.slice(0, 1000) : ''; } catch { return ''; } };
@@ -67,9 +68,10 @@ const SHAPE = {
   s: d => ({ a: idOk(d.a) ? d.a : '', b: idOk(d.b) ? d.b : '', label: str(d.label, 60), color: one(d.color, COLORS, '') }),
   m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
   i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300), ...(d.real && typeof d.real === 'object' && d.real.name ? { real: thing(d.real), known: d.known === true } : {}), ...(d.un ? { un: true } : {}) }),
-  // dmg: Hit Points lost, so a higher maximum counts at once. more: added to the maximum for now. slots, used, chg, hd: how many are spent. init: what they rolled in fight f. end: the turn they say they've finished.
+  // dmg: Hit Points lost, so a higher maximum counts at once. more: added to the maximum for now. slots, used, chg, hd: how many are spent. init: what they rolled in fight f. end: the turn they say they've finished. ask: what they want to do in a fight, until the DM says yes or no; told: the DM's last answers.
   n: d => ({ to: idOk(d.to) ? d.to : '', dmg: whole(d.dmg, 9999), temp: whole(d.temp, 9999), more: Math.round(num(d.more, -999, 999, 0)), pact: whole(d.pact, 20), tired: whole(d.tired, 6), ok: whole(d.ok, 3), bad: whole(d.bad, 3), insp: d.insp === true, conc: str(d.conc, 80), conds: names(d.conds),
-    slots: counts(d.slots, /^[1-9]$/), used: counts(d.used), chg: counts(d.chg, /^[a-z0-9]{1,24}$/), hd: counts(d.hd, /^\d{1,2}$/), ...(d.init && idOk(d.init.f) ? { init: { f: d.init.f, v: Math.round(num(d.init.v, -50, 99, 0)) } } : {}), ...(d.end ? { end: str(d.end, 60) } : {}) }),
+    slots: counts(d.slots, /^[1-9]$/), used: counts(d.used), chg: counts(d.chg, /^[a-z0-9]{1,24}$/), hd: counts(d.hd, /^\d{1,2}$/), ...(d.init && idOk(d.init.f) ? { init: { f: d.init.f, v: Math.round(num(d.init.v, -50, 99, 0)) } } : {}), ...(d.end ? { end: str(d.end, 60) } : {}),
+    ...some('ask', list(d.ask, 8, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, k: one(x.k, { cast: 1, item: 1, slot: 1, pact: 1, use: 1, chg: 1, say: 1 }, 'say'), n: str(x.n, 120), v: str(x.v, 10), say: str(x.say, 200) })), ...some('told', list(d.told, 5, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, ok: x.ok === true, say: str(x.say, 200), why: str(x.why, 200) })) }),
   // as: what players call it, when that isn't its name. hid: players don't know it's there. kin: each creature of that kind, with d Hit Points lost and its conditions c.
   r: d => ({ name: str(d.name, 80), from: idOk(d.from) ? d.from : '', at: whole(d.at, 99), on: d.on === true, round: Math.max(1, whole(d.round, 999)), turn: idOk(d.turn) ? d.turn : '', since: num(d.since, 0, 1e15, 0), began: num(d.began, 0, 1e15, 0), held: num(d.held, 0, 1e15, 0), clock: clock(d.clock || {}),
     list: list(d.list, 120, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, t: one(x.t, { foe: 1, pc: 1 }, 'foe'), name: str(x.name, 80), as: str(x.as, 80), ref: refOk(x.ref), char: idOk(x.char) ? x.char : '', init: Number.isFinite(x.init) ? Math.round(num(x.init, -50, 99, 0)) : null, mod: Math.round(num(x.mod, -20, 50, 0)), hid: x.hid === true, ac: whole(x.ac, 99), hp: whole(x.hp, 99999), xp: whole(x.xp, 1e6), note: str(x.note, 500),
@@ -147,7 +149,7 @@ export function viewFor(items, who, { lite = false } = {}) {
     if (it.kind === 's' && sees(it, who)) { if (shown.has(it.d.a) && shown.has(it.d.b) && it.d.a !== it.d.b) give(it, it.up, whole(it, it.up) ? null : tidy('s', it.d)); }
     if (it.kind === 'i' && sees(it, who)) { const d = whole(it, '~') ? null : tidy('i', it.d); if (d && it.owner !== who && d.real && !d.known) { delete d.real; delete d.known; d.un = true; } give(it, '~', d); }
     if (it.kind === 'n' && (it.owner === who || who === 0)) give(it, '~', whole(it, '~') ? null : tidy('n', it.d));
-    if (it.kind === 'r' && sees(it, who) && (it.owner === who || front(rootOf(it.up)))) give(it, it.up, whole(it, it.up) ? null : it.owner === who ? tidy('r', it.d) : openFight(tidy('r', it.d)));
+    if (it.kind === 'r' && sees(it, who) && (it.owner === who || front(rootOf(it.up)))) give(it, it.up, whole(it, it.up) ? null : it.owner === who ? tidy('r', it.d) : it.d.open ? it.d : openFight(tidy('r', it.d)));      // open: a player's device has it the way they see it already
     if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', whole(it, '') ? null : tidy(it.kind, it.d)); }
     if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? {} : { who: [] }) }); }
     if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who] }); }
@@ -158,7 +160,9 @@ export function viewFor(items, who, { lite = false } = {}) {
 export const looks = (lost, hp) => (!hp ? 0 : lost >= hp ? 3 : lost * 2 >= hp ? 2 : lost ? 1 : 0);
 /** A running fight as players see it: no numbers, no notes, and nothing about what they don't know is there. */
 function openFight(d) {
-  return { name: '', on: d.on, round: d.round, turn: d.list.find(x => x.id === d.turn)?.hid ? '' : d.turn, since: d.since, began: d.began, held: d.held,
+  // while something hidden has its turn, it looks as if the one before it is still busy
+  let i = d.list.findIndex(x => x.id === d.turn), round = d.round, turn = d.turn; if (d.list[i]?.hid) { turn = ''; for (let n = 1; n < d.list.length; n++) { if (--i < 0) { if (round === 1) break; round--; i = d.list.length - 1; } if (!d.list[i].hid && d.list[i].init !== null) { turn = d.list[i].id; break; } } if (!turn) round = 1; }
+  return { open: true, name: '', on: d.on, round, turn, since: d.since, began: d.began, held: d.held,
     list: d.list.filter(x => !x.hid).map(x => ({ id: x.id, t: x.t, name: x.as || x.name, ...(x.t === 'pc' ? { char: x.char } : { ...(x.as && x.as !== x.name ? {} : { ref: x.ref }), kin: x.kin.map(k => ({ how: looks(k.d, x.hp), ...(k.c ? { c: k.c } : {}) })) }), ...(x.init === null ? { wait: true } : {}) })) };
 }
 /** A drawn map as players see it: no names of rooms, except those they have the bubble of, and nothing secret. */
@@ -170,6 +174,7 @@ function openPlan(p, bubble) {
 
 /** The player and the DM both changed what a character has left: both count, so 5 damage here and 3 there is 8. */
 function nowMerge(was, mine, d) {
+  for (const k of ['ask', 'told']) { const old = was[k] || [], own = mine[k] || [], there = d[k] || [], has = (l, x) => l.some(y => y.id === x.id); d[k] = [...there.filter(x => has(own, x) || !has(old, x)), ...own.filter(x => !has(old, x) && !has(there, x))]; }
   const add = (a, b, c) => Math.max(0, (c || 0) + (b || 0) - (a || 0));
   for (const k of ['dmg', 'temp', 'pact', 'tired', 'ok', 'bad']) d[k] = add(was[k], mine[k], d[k]); d.more = (d.more || 0) + (mine.more || 0) - (was.more || 0);
   for (const k of ['slots', 'used', 'chg', 'hd']) d[k] = Object.fromEntries([...new Set([...Object.keys(d[k] || {}), ...Object.keys(mine[k] || {}), ...Object.keys(was[k] || {})])].map(n => [n, add(was[k]?.[n], mine[k]?.[n], d[k]?.[n])]));

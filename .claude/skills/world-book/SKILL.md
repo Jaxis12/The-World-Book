@@ -199,7 +199,6 @@ never rename a slug.
 - The 3MF holds one object per half, one part per colour, parts set to extruders 1–4 via
   `Metadata/model_settings.config` (Bambu Studio's format, checked against its loader source).
   PrusaSlicer's CLI splits such parts into separate objects, so it can't verify part handling.
-- The DM combat tracker is a future idea: don't build it unless asked.
 - Players, Spells, the library and Story need a code: `gate()` in `players.js`. Creatures stay open to everyone.
 - Story, My book and settings are all saved as items. `itemrules.js` says what an item is, tidies it and decides who may see it (`viewFor()`); the site and
   the Worker both use it, so change it there only, and redeploy the Worker when you do. `items.js` keeps items in the browser, in step with the server, with undo.
@@ -263,4 +262,9 @@ https://jaxis12.github.io/The-World-Book/
 - A campaign is an item of kind `g`; its bubbles have it as `up`. The first campaign has no item of its own: its name and players are in the `k` item.
 - Packs whose ids start with `dm-` (format `world-book-dm`) go to the DM only: `dm-index`, `dm-camp-<slug>`, `dm-monsters`. They're made and
   loaded from `personal/`, which is never committed. `viewFor()` takes `read`, `fights`, `loot`, `dm` and names of hidden rooms out for players.
+- `live.js` keeps what a character has left (an item of kind `n`, id `nowis<character>`; two people's changes add up in `nowMerge()`). `party.js` is the DM's
+  party page. `itemfx.js` reads from an item's text what it does; `tests/itemfx.txt` lists it for every open item.
+- `tracker.js` is a running fight (kind `r`, written only by the DM). The DM has it in the bubble's board (`storyboard.js`), players on `#/story/fight`.
+  In a fight a player's action goes in `ask` of their `n` record, and the DM's answer in `told`. `openFight()` decides what players see of it.
+  Tests: `test_live`, `test_itemfx`, `test_tracker`.
 - Publish the Worker (`cloud/`) before the site when `itemrules.js` changes: it tidies every item with the same code, and drops what it doesn't know.

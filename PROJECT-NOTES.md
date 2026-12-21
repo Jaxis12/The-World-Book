@@ -180,9 +180,17 @@ code and every mini follows.
   page still opens for printed tags and links. The list is `docs/data/doubles.json`.
 - Identical minis: 74 creatures share a mini with others in 31 groups (the goblins, for example); their
   pages say so.
-- Future idea, not built: a DM combat tracker (tap a mini's NFC tag to track that copy's HP and
-  conditions), maybe later a player and DM interaction system. Links are stable so this can be added
-  without breaking tags.
+- **Live character sheets** (2026-12-20): Hit Points, slots, uses, charges, conditions, death saves and rests are kept on the sheet, apart from the
+  character, so the DM and the player can both change them at the same time. The DM's **Party** page shows everyone at once.
+- **Magic items work by themselves:** worn or attuned, they count on the sheet. Wands and staffs count charges. The DM can send something
+  unidentified: the player's copy doesn't hold the real name until the DM tells them.
+- **The combat tracker** (2026-12-20): Start on a fight in a bubble. Every character is ticked, and monsters' initiative is rolled or typed. For the DM it
+  runs **inside the bubble's board**, on a desktop, not on a page of its own (the owner's choice). Players get a tracker of their Hit Points,
+  spells, items and abilities, and see monsters as fine, hurt or badly hurt, never numbers. **The DM has the final say:** what a player
+  wants to do (cast, use something, end their turn, or anything they type) waits until the DM says yes. Round times are kept to compare with
+  the reckoning of 2 minutes a monster and 4 a player.
+- Not built, on the possible expansion list in `GAME-PLAN.md`: a session page, and tapping a mini's NFC tag in a fight. Links are stable, so
+  that can be added without breaking tags.
 
 ## 5. Art
 
@@ -261,7 +269,7 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 
 ## 10. Parked until the owner asks
 
-DM combat tracker; several sprites per image; drawn back views (backs are
+Several sprites per image; drawn back views (backs are
 mirrored); legendary action counts; different creatures on one plate.
 
 ---
