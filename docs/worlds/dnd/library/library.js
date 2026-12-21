@@ -5,7 +5,7 @@
 //   #/library/conjuration-1        a spell book (spellbooks.js), #/library/feat-general-magic a feat book, #/library/scroll-the-olympian a scroll (featbooks.js)
 //   #/library/swords               a rack (racks.js says what's on it, furniture.js draws it), #/library/swords/longsword one thing on it
 import { esc } from '../../../js/shared/text.js';
-import { bookRules, gate } from '../characters/players.js';
+import { bookRules, gate, isDM } from '../characters/players.js';
 import { refOf, star } from '../characters/choose.js';
 import { FEAT_TYPES } from '../characters/rules.js';
 import { oldSpells } from '../spells/spells.js';
@@ -17,6 +17,7 @@ import { dmItems } from '../../../js/story/dm.js';
 import { styles } from '../../../js/shared/ui.js';
 import { ROOMS, RACKS, rackOf, inVault } from './racks.js';
 import { furniture } from './furniture.js';
+import { door, guard } from './guard.js';
 import { spellCases, spellPlace, openSpellBook } from './spellbooks.js';
 import { featCases, featPlace, openFeatBook } from './featbooks.js';
 
@@ -42,7 +43,7 @@ export async function libraryRoute([book, at], params, site) {
   const on = stock(L);
   if (book && RACKS.has(book) && on.get(book).length) return rack(RACKS.get(book), on.get(book), at, site);
   if (book && (openSpellBook(R, old, book, at, site) || openFeatBook(R, book, at, site))) return;
-  building(R, L, old, on, params, site);
+  building(R, L, old, on, book === 'locked' ? new URLSearchParams('at=locked') : params, site);
 }
 
 // ---------------------------------------------------------------- the building
@@ -57,7 +58,7 @@ const floor = `<div class="gl-floor" aria-hidden="true"><div class="gl-boards"><
 
 function building(R, L, old, on, params, site) {
   const { view, setTitle } = site; setTitle('The Grand Library');
-  const things = [...on].reduce((n, [id, l]) => n + (id === 'vault' || id === 'locked' ? 0 : l.length), 0), locked = on.get('locked').length;
+  const things = [...on].reduce((n, [id, l]) => n + (id === 'vault' || id === 'locked' ? 0 : l.length), 0), locked = on.get('locked').length, shut = !isDM();
   const rooms = ROOMS.map(r => ({ ...r, has: r.has.filter(([id]) => on.get(id).length) })).filter(r => r.has.length);
   view.innerHTML = `<section class="page library gl"><h1>The Grand Library</h1><p class="lede small">Everything a hero might learn, cast, wear or stumble over, all in one building. Wander around, and open whatever catches your eye.</p>
     <form class="gl-ask" autocomplete="off"><label>Ask the librarian <input type="search" name="q" placeholder="Fireball, cloak, healing, fly…"></label></form>
@@ -67,7 +68,7 @@ function building(R, L, old, on, params, site) {
       ${floor}
       <div class="gl-below"><header class="gl-down">${torch}<div><h2>The cellar</h2><p>${many(things, 'thing')}, each where you’d look for it. Pick a piece of furniture to see what’s on it.</p></div>${torch}</header>
         ${rooms.map(r => `<section class="gl-room gl-${r.id}" id="gl-${r.id}"><h3><span>${esc(r.n)}</span></h3><p>${esc(r.say)}</p><div class="gl-racks" style="--n:${ROW[r.has.length] || 6}">${r.has.map(([id]) => piece(id, many(on.get(id).length, 'thing'))).join('')}</div></section>`).join('')}
-        <section class="gl-room gl-deep" id="gl-deep"><h3><span>${locked ? 'Two last doors' : 'The last door'}</span></h3><p>The deepest part of the building. It’s very quiet here.</p><div class="gl-racks big">${on.get('vault').length ? piece('vault', `${many(on.get('vault').length, 'treasure')}, legendary and beyond`) : ''}${locked ? piece('locked', `${many(locked, 'secret')} · only you see this door`) : ''}</div></section>
+        <section class="gl-room gl-deep" id="gl-deep"><h3><span>${locked || shut ? 'Two last doors' : 'The last door'}</span></h3><p>The deepest part of the building. It’s very quiet here.</p><div class="gl-racks big">${on.get('vault').length ? piece('vault', `${many(on.get('vault').length, 'treasure')}, legendary and beyond`) : ''}${shut ? door() : locked ? piece('locked', `${many(locked, 'secret')} · only you get past the guard`) : ''}</div></section>
         <p class="gl-up"><button type="button" class="btn" data-to="top">Climb back up</button></p></div></div></section>`;
   const root = view.firstElementChild, $ = s => root.querySelector(s), form = $('.gl-ask'), found = $('.gl-found'), all = $('.gl-all'); let index = null, t = 0;
   const go = (el, smooth) => el?.scrollIntoView({ behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant', block: 'center' });
@@ -87,7 +88,8 @@ function building(R, L, old, on, params, site) {
     found.innerHTML = `<p class="count" role="status">${hit.length ? `The librarian points at ${many(hit.length, 'thing')}.` : ''}</p>${part('spells', 'Spells')}${part('feats', 'Feats')}${part('items', 'Items')}` + (hit.length ? '' : '<p class="none">The librarian shakes their head. Try one word, or part of a name.</p>');
   }
   if (params.get('q')) { form.elements.q.value = params.get('q'); ask(); }
-  const last = params.get('at'); if (last) go([...root.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === `#/library/${last}`));
+  const barred = $('.gl-guard'), knock = barred && guard(barred), last = params.get('at');
+  if (last === 'locked' && barred) { go(barred); knock(); } else if (last) go([...root.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === `#/library/${last}`));
 }
 /** Everything the librarian knows: { kind, n, name, hay, line, where, href }. */
 function findable(R, L, on) {

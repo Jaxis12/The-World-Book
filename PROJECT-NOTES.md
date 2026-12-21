@@ -135,7 +135,8 @@ code and every mini follows.
   finer books, and each skill or talent tree as a scroll. Scroll on and a trapdoor opens and you sink through the floor into the cellar,
   where the furniture says what's on it (an armour stand for armour, a wardrobe for cloaks), in six rooms. Every item has one place, by what
   it is, not by what its magic does. The vault shows all legendary items and artifacts together. What only the campaigns hide is behind
-  a door only the DM sees. One search ("Ask the librarian") finds spells, feats and items and says where each is.
+  a door only the DM
+  gets through: players see it too, but a grumpy guard shouts at them when they knock (`guard.js` has the lines). One search ("Ask the librarian") finds spells, feats and items and says where each is.
 - **The spell books** (the owner loved the first book and asked for more decoration on higher levels and a symbol per shelf):
   a shelf for each of the eight schools, and a second bookcase for magic that isn't the wizards' (Divine, Primal, Pact, Bardic,
   Dunamancy), because the owner wanted every kind of magic, not only the classic schools. Those are extra copies, picked by class

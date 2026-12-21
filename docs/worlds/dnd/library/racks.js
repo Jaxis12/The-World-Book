@@ -4,7 +4,7 @@ const low = t => String(t || '').toLowerCase().replace(/[’]/g, "'");
 
 /** The rooms, from the stairs to the back, and what stands in them: [id, name, what's on it]. The drawings are in furniture.js. */
 export const ROOMS = [
-  { id: 'armoury', n: 'The Armoury', say: 'Steel, wood and bowstring. Mind the edges.', has: [
+  { id: 'armoury', n: 'The Armoury', say: 'Mind the pointy bits.', has: [
     ['swords', 'The sword rack', 'Longswords, greatswords, rapiers and everything else with a long blade.'],
     ['daggers', 'The dagger board', 'Daggers, sickles, and small blades to throw.'],
     ['hammers', 'Axes and hammers', 'Axes, hammers, maces, flails and whips.'],
@@ -57,7 +57,7 @@ export const ROOMS = [
 ];
 export const RACKS = new Map(ROOMS.flatMap(r => r.has.map(([id, n, say]) => [id, { id, n, say, room: r.n }])));
 RACKS.set('vault', { id: 'vault', n: 'The vault', say: 'Every legendary item and artifact in the building, together behind one door.', room: 'The Vault' });
-RACKS.set('locked', { id: 'locked', n: 'The Dungeon Master’s room', say: 'What your campaigns hide, one chest for each. Only you can see this door.', room: 'Only for you' });
+RACKS.set('locked', { id: 'locked', n: 'The Dungeon Master’s room', say: 'What your campaigns hide, one chest for each. Only you get past the guard.', room: 'Only for you' });
 
 // Kinds from the rules that already say where a thing belongs.
 const KIND = { ammo: 'ammo', shield: 'shields', potion: 'potions', scroll: 'scrolls', ring: 'rings', rod: 'staffs', staff: 'staffs', wand: 'wands', poison: 'poisons', bomb: 'bombs', tool: 'tools', kit: 'tools', instrument: 'music', game: 'games', pack: 'bags', container: 'bags', clothes: 'cloaks', book: 'books', key: 'keys' };
