@@ -2,13 +2,13 @@
 // No page code in here: the Worker (cloud/worker.js) uses this same file to decide what each person is sent, and Node can test it.
 //
 // Everything is an item: { id, owner, kind, up, see, rev, changed, d }
-//   owner  0 is the DM, otherwise a player's number. Only the owner can change an item.
-//   kind   b bubble   p something pinned to a board   s a string   m bookmark   k colour names and the story's title   c settings   g a campaign (the DM's)   i something sent to a character
+//   owner  0 is the DM, otherwise a player's number. Only the owner can change an item. Kind n is the exception: it belongs to the character's player, and the DM can change it too.
+//   kind   b bubble   p something pinned to a board   s a string   m bookmark   k colour names and the story's title   c settings   g a campaign (the DM's)   i something sent to a character   n how a character is right now (Hit Points, slots…)   r a fight that's running
 //   up     the bubble it's in: '' is the front of the first campaign, a campaign's id the front of that one, '~' a loose note that isn't pinned anywhere
 //   see    'none' the owner only, 'all' everyone in that campaign, 'dm' the owner and the DM, or a list of player numbers
 //   d      the rest, cleaned by tidy()
 // Places: x, y and r of a bubble are fractions of the bubble it's in. x, y, w and h of a pin are in pixels on its board.
-export const KINDS = ['b', 'p', 's', 'm', 'k', 'c', 'g', 'i'];
+export const KINDS = ['b', 'p', 's', 'm', 'k', 'c', 'g', 'i', 'n', 'r'];
 export const TYPES = { place: 'Place', person: 'Person', group: 'Group', event: 'Event', item: 'Item', quest: 'Quest', lore: 'Lore' };
 export const COLORS = { parchment: '#f0dfb8', yellow: '#f7dc6f', orange: '#f3b36b', red: '#e8938a', pink: '#f0b3cf', purple: '#cdb4ea', blue: '#a9c8ef', teal: '#9fd8d0', green: '#b5d99c', grey: '#cfcac0' };
 export const PINS = { note: 'Sticky note', list: 'Checklist', picture: 'Picture or map', sheet: 'Character sheet', creature: 'Monster or NPC', spell: 'Spell', music: 'Music', link: 'Web link', bubble: 'Another bubble' };
@@ -27,7 +27,7 @@ export const webLink = v => { try { const u = new URL(String(v).trim()); return 
 const people = v => (Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n > 0))].slice(0, 100) : null);
 const refOk = v => str(v, 90).toLowerCase().replace(/[^a-z0-9-]/g, '');
 /** A fight that can happen in a bubble. hp, ac and cr are only kept when they differ from the creature's own, or it has no page. */
-const fight = f => f && typeof f === 'object' && { name: str(f.name, 80), note: str(f.note, 4000), party: num(f.party, 0, 30, 0), done: f.done === true,
+const fight = f => f && typeof f === 'object' && { name: str(f.name, 80), note: str(f.note, 4000), party: num(f.party, 0, 30, 0), done: f.done === true, ...(f.real && typeof f.real === 'object' ? { real: clock(f.real) } : {}),
   foes: list(f.foes, 40, x => x && typeof x === 'object' && (x.ref || x.name) && { ref: refOk(x.ref), name: str(x.name, 80), n: Math.round(num(x.n, 1, 500, 1)), hp: Math.round(num(x.hp, 0, 99999, 0)), ac: Math.round(num(x.ac, 0, 99, 0)), cr: str(x.cr, 5) }) };
 /** Something from the item library, or like it. */
 const thing = i => ({ name: str(i.name, 120), kind: str(i.kind, 80), rarity: str(i.rarity, 40), ...(num(i.gp, 0, 1e8, 0) ? { gp: num(i.gp, 0, 1e8, 0) } : {}), ...(i.attune ? { attune: typeof i.attune === 'string' ? i.attune.slice(0, 120) : true } : {}), ...(i.d ? { d: str(i.d, 3000) } : {}) });
@@ -37,6 +37,11 @@ const found = i => i && typeof i === 'object' && i.name && { ...thing(i), how: s
 const shop = s => ({ name: str(s.name, 80), note: str(s.note, 2000), open: s.open === true, stock: list(s.stock, 200, i => i && typeof i === 'object' && i.name && { ...thing(i), n: Math.round(num(i.n, 0, 9999, 0)), ...(i.hid ? { hid: true } : {}), ...(i.out ? { out: true } : {}) }) });
 /** A map the site draws itself, from rooms, ways between them and things, all measured in squares. */
 export const LOOKS = { dungeon: 'Dungeon', building: 'Building', cave: 'Cave', town: 'Town', wild: 'Land' };
+/** How long fights really took, kept on the fight once it's over. */
+const clock = r => Object.fromEntries(['rounds', 'ms', 'foeMs', 'foeTurns', 'pcMs', 'pcTurns'].map(k => [k, Math.round(num(r[k], 0, 1e9, 0))]));
+/** Things that are counted, by name. Nothing is kept for a zero. */
+const counts = (o, ok = /\S/) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => k.length <= 100 && ok.test(k) && Number.isFinite(v) && Math.round(v) > 0).slice(0, 150).map(([k, v]) => [k, Math.min(9999, Math.round(v))]));
+const names = v => [...new Set(list(v, 20, x => str(x, 40)))], whole = (v, hi) => Math.round(num(v, 0, hi, 0));
 const box = (o, w, h) => ({ x: num(o.x, 0, w, 0), y: num(o.y, 0, h, 0), w: num(o.w, 0.2, w, 1), h: num(o.h, 0.2, h, 1) });
 const plan = p => { const w = num(p.w, 6, 120, 30), h = num(p.h, 6, 120, 20);
   return { w, h, scale: str(p.scale, 40), look: one(p.look, LOOKS, 'dungeon'),
@@ -61,7 +66,14 @@ const SHAPE = {
   },
   s: d => ({ a: idOk(d.a) ? d.a : '', b: idOk(d.b) ? d.b : '', label: str(d.label, 60), color: one(d.color, COLORS, '') }),
   m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
-  i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300) }),
+  i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300), ...(d.real && typeof d.real === 'object' && d.real.name ? { real: thing(d.real), known: d.known === true } : {}), ...(d.un ? { un: true } : {}) }),
+  // dmg: Hit Points lost, so a higher maximum counts at once. more: added to the maximum for now. slots, used, chg, hd: how many are spent. init: what they rolled in fight f. end: the turn they say they've finished.
+  n: d => ({ to: idOk(d.to) ? d.to : '', dmg: whole(d.dmg, 9999), temp: whole(d.temp, 9999), more: Math.round(num(d.more, -999, 999, 0)), pact: whole(d.pact, 20), tired: whole(d.tired, 6), ok: whole(d.ok, 3), bad: whole(d.bad, 3), insp: d.insp === true, conc: str(d.conc, 80), conds: names(d.conds),
+    slots: counts(d.slots, /^[1-9]$/), used: counts(d.used), chg: counts(d.chg, /^[a-z0-9]{1,24}$/), hd: counts(d.hd, /^\d{1,2}$/), ...(d.init && idOk(d.init.f) ? { init: { f: d.init.f, v: Math.round(num(d.init.v, -50, 99, 0)) } } : {}), ...(d.end ? { end: str(d.end, 60) } : {}) }),
+  // as: what players call it, when that isn't its name. hid: players don't know it's there. kin: each creature of that kind, with d Hit Points lost and its conditions c.
+  r: d => ({ name: str(d.name, 80), from: idOk(d.from) ? d.from : '', at: whole(d.at, 99), on: d.on === true, round: Math.max(1, whole(d.round, 999)), turn: idOk(d.turn) ? d.turn : '', since: num(d.since, 0, 1e15, 0), began: num(d.began, 0, 1e15, 0), held: num(d.held, 0, 1e15, 0), clock: clock(d.clock || {}),
+    list: list(d.list, 120, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, t: one(x.t, { foe: 1, pc: 1 }, 'foe'), name: str(x.name, 80), as: str(x.as, 80), ref: refOk(x.ref), char: idOk(x.char) ? x.char : '', init: Number.isFinite(x.init) ? Math.round(num(x.init, -50, 99, 0)) : null, mod: Math.round(num(x.mod, -20, 50, 0)), hid: x.hid === true, ac: whole(x.ac, 99), hp: whole(x.hp, 99999), xp: whole(x.xp, 1e6), note: str(x.note, 500),
+      kin: list(x.kin, 500, k => k && typeof k === 'object' && { d: whole(k.d, 99999), ...(k.t ? { t: whole(k.t, 9999) } : {}), ...(k.c?.length ? { c: names(k.c) } : {}) }) }) }),
   g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true }),
   k: d => ({ title: str(d.title, 60), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
   c: d => Object.fromEntries(Object.entries(d).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && (v === null || typeof v === 'string')).map(([k, v]) => [k, v === null ? null : v.slice(0, 30000)])),
@@ -92,6 +104,8 @@ export function spot(sibs, inside = true, want = 0) {
  *  - What's pinned in a hidden bubble stays hidden. Their own pins move out instead, so nobody loses their notes.
  *  - A string needs both its ends. A marker on a map and a card for a bubble need that bubble.
  *  - The owner's private notes, the words to read out, fights, items to find, colour names, bookmarks and settings go to nobody else.
+ *  - What a character has left goes to its player and the DM. A running fight shows players who's there and how they look, never a number.
+ *  - Something sent unidentified only says what it looks like, until the DM says what it is.
  *  - A campaign, and all that's in it, is only for the players in it. The first campaign ('') has everyone, unless the DM chose.
  * items: every item, deleted ones too ({gone}), because they say what was inside what.
  */
@@ -131,12 +145,21 @@ export function viewFor(items, who, { lite = false } = {}) {
   for (const it of by.values()) {
     if (it.gone) continue;
     if (it.kind === 's' && sees(it, who)) { if (shown.has(it.d.a) && shown.has(it.d.b) && it.d.a !== it.d.b) give(it, it.up, whole(it, it.up) ? null : tidy('s', it.d)); }
-    if (it.kind === 'i' && sees(it, who)) give(it, '~', whole(it, '~') ? null : tidy('i', it.d));
+    if (it.kind === 'i' && sees(it, who)) { const d = whole(it, '~') ? null : tidy('i', it.d); if (d && it.owner !== who && d.real && !d.known) { delete d.real; delete d.known; d.un = true; } give(it, '~', d); }
+    if (it.kind === 'n' && (it.owner === who || who === 0)) give(it, '~', whole(it, '~') ? null : tidy('n', it.d));
+    if (it.kind === 'r' && sees(it, who) && (it.owner === who || front(rootOf(it.up)))) give(it, it.up, whole(it, it.up) ? null : it.owner === who ? tidy('r', it.d) : openFight(tidy('r', it.d)));
     if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', whole(it, '') ? null : tidy(it.kind, it.d)); }
     if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? {} : { who: [] }) }); }
     if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who] }); }
   }
   return out;
+}
+/** How hurt something looks: 0 fine, 1 hurt, 2 badly hurt (half its Hit Points or less), 3 down. */
+export const looks = (lost, hp) => (!hp ? 0 : lost >= hp ? 3 : lost * 2 >= hp ? 2 : lost ? 1 : 0);
+/** A running fight as players see it: no numbers, no notes, and nothing about what they don't know is there. */
+function openFight(d) {
+  return { name: '', on: d.on, round: d.round, turn: d.list.find(x => x.id === d.turn)?.hid ? '' : d.turn, since: d.since, began: d.began, held: d.held,
+    list: d.list.filter(x => !x.hid).map(x => ({ id: x.id, t: x.t, name: x.as || x.name, ...(x.t === 'pc' ? { char: x.char } : { ...(x.as && x.as !== x.name ? {} : { ref: x.ref }), kin: x.kin.map(k => ({ how: looks(k.d, x.hp), ...(k.c ? { c: k.c } : {}) })) }), ...(x.init === null ? { wait: true } : {}) })) };
 }
 /** A drawn map as players see it: no names of rooms, except those they have the bubble of, and nothing secret. */
 function openPlan(p, bubble) {
@@ -145,9 +168,19 @@ function openPlan(p, bubble) {
   return { ...p, areas, paths: p.paths.filter(x => x.kind !== 'secret' && has.has(x.a) && has.has(x.b)).map(x => (x.kind === 'locked' ? { ...x, kind: 'door' } : x)), things: p.things.filter(t => t.kind !== 'trap' && !hidden.some(a => inside(t, a))) };
 }
 
+/** The player and the DM both changed what a character has left: both count, so 5 damage here and 3 there is 8. */
+function nowMerge(was, mine, d) {
+  const add = (a, b, c) => Math.max(0, (c || 0) + (b || 0) - (a || 0));
+  for (const k of ['dmg', 'temp', 'pact', 'tired', 'ok', 'bad']) d[k] = add(was[k], mine[k], d[k]); d.more = (d.more || 0) + (mine.more || 0) - (was.more || 0);
+  for (const k of ['slots', 'used', 'chg', 'hd']) d[k] = Object.fromEntries([...new Set([...Object.keys(d[k] || {}), ...Object.keys(mine[k] || {}), ...Object.keys(was[k] || {})])].map(n => [n, add(was[k]?.[n], mine[k]?.[n], d[k]?.[n])]));
+  d.conds = [...(d.conds || []).filter(c => mine.conds.includes(c) || !was.conds.includes(c)), ...mine.conds.filter(c => !was.conds.includes(c) && !d.conds?.includes(c))];
+  for (const k of ['insp', 'conc', 'init', 'end']) if (JSON.stringify(mine[k]) !== JSON.stringify(was[k])) d[k] = mine[k];
+}
+
 /** Two devices changed the same item. Each keeps what it changed; if both rewrote the same text, both texts are kept. */
 export function merge(base, mine, there) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), d = { ...there.d };
+  if (mine.kind === 'n') { nowMerge(base?.d || tidy('n', {}), mine.d, d); return { up: there.up, see: there.see, d: tidy('n', d) }; }
   for (const k of Object.keys(mine.d)) {
     if (same(mine.d[k], base?.d?.[k]) || same(mine.d[k], there.d[k])) continue;
     const both = !same(there.d[k], base?.d?.[k]);

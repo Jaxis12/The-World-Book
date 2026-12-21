@@ -10,6 +10,7 @@ import { builderPage } from './builder.js';
 import { sheetPage, miniPage } from './sheet.js';
 import { bagPage } from './bag.js';
 import { book } from './items.js';
+import { live } from './live.js';
 import { start } from './prefs.js';
 
 const KEY = 'worldbook.characters.v1', PACKS = 'worldbook.packs.v1';
@@ -35,7 +36,7 @@ export const store = {
     if (cloud.get(ch.id) || (cloud.on() && !o[ch.id])) { const pack = R ? ownPieces(ch) : cloud.get(ch.id)?.data.pack; return cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }); }
     o[ch.id] = { ...ch, saved: Date.now() }; return write(KEY, o);
   },
-  remove(id) { if (cloud.get(id)) return cloud.remove(id); const o = read(KEY, {}); delete o[id]; write(KEY, o); },
+  remove(id) { live.remove(id); if (cloud.get(id)) return cloud.remove(id); const o = read(KEY, {}); delete o[id]; write(KEY, o); },
   /** Move a character that's only in this browser online. owner: a player's number, for the DM. */
   goOnline(ch, owner) { const pack = ownPieces(ch); if (cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }, owner)) { const o = read(KEY, {}); delete o[ch.id]; write(KEY, o); } },
   /** Keep characters that couldn't be sent when signing out. */
@@ -102,7 +103,7 @@ const chip = document.createElement('div'); chip.className = 'cloud-state no-pri
 const SAID = { saving: 'Saving…', saved: 'Saved online', offline: 'No connection. Saved in this browser for now.', off: 'Your code stopped working. Sign in again on the Players page.', problem: 'Not saved online: ' };
 cloud.listen({
   state(s, why) { chip.textContent = s === 'problem' ? SAID.problem + why : SAID[s] || ''; chip.dataset.s = s; },
-  moved(from, to) { if (location.hash.includes(`/c/${from}`)) location.replace(location.hash.replace(`/c/${from}`, `/c/${to}`)); },
+  moved(from, to) { live.move(from, to); if (location.hash.includes(`/c/${from}`)) location.replace(location.hash.replace(`/c/${from}`, `/c/${to}`)); },
 });
 // The list stays up to date while it's open.
 let listSite = null;
@@ -232,7 +233,7 @@ function listPage(site, said = '', openCodes = false) {
   const ownerOf = ch => cloud.get(ch.id)?.owner || 0;
   const known = new Set((me?.players || []).map(p => p.id));
   const who = !me ? '' : me.off ? `<div class="card warn"><p><b>The code for ${esc(me.me.name)} stopped working.</b> Type your new code below. Your characters are still in this browser.</p></div>`
-    : `<div class="card who"><p>${dm ? 'Signed in as the <b>DM</b>. You can see and change everyone’s characters.' : `Signed in as <b>${esc(me.me.name)}</b>. Your characters, bookmarks, notes and settings are saved online. Your DM can see your characters, and only the notes you share.`}</p><button class="linklike" data-out>Sign out</button></div>`;
+    : `<div class="card who"><p>${dm ? 'Signed in as the <b>DM</b>. You can see and change everyone’s characters. <a href="#/story/party">The party page</a> shows them all at once, with what they have left.' : `Signed in as <b>${esc(me.me.name)}</b>. Your characters, bookmarks, notes and settings are saved online. Your DM can see your characters, and only the notes you share.`}</p><button class="linklike" data-out>Sign out</button></div>`;
   const row = p => `<form data-player="${p.id}"><label>Name <input name="name" value="${esc(p.name)}" maxlength="40" required></label><label>Code <input name="code" value="${esc(showCode(p.code))}" maxlength="40" autocomplete="off" placeholder="No code: can’t sign in"></label><button class="btn small">Save</button> <button type="button" class="linklike danger" data-drop="${p.id}">Remove</button></form>`;
   const codes = !dm || me.off ? '' : `<details class="card codes" ${openCodes || !me.players.length ? 'open' : ''}><summary>Players and their codes (${me.players.length})</summary>
       <p class="hint">Give each player their own code. They type it on this page. To stop a code working, change it or clear it.</p>

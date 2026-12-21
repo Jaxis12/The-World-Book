@@ -123,6 +123,11 @@ async function catchUp(env) {
 }
 async function getItems(me, req, env) {
   const ask = new URL(req.url).searchParams, seq = await catchUp(env), since = Number(ask.get('since')), lite = ask.get('lite') === '1';
+  if (ask.has('live')) {      // only what characters have left and the fights that are running, asked for every few seconds during a fight
+    const from = Number(ask.get('live')); if (from === seq) return { seq, same: true };
+    const few = viewFor([...held.rows.values()].filter(r => ['n', 'r', 'g', 'k'].includes(r.kind)), me.id).filter(i => i.kind === 'n' || i.kind === 'r');
+    return { seq, items: few.filter(i => from > seq || held.rows.get(i.id).seq > from), ids: few.map(i => i.id) };
+  }
   if (since === seq) return { seq, same: true };
   const items = viewFor(held.rows.values(), me.id, { lite }), whose = new Set(items.map(i => i.owner));
   const names = Object.fromEntries((await env.DB.prepare('SELECT id, name FROM players').all()).results.filter(p => whose.has(p.id)).map(p => [p.id, p.name]));
@@ -145,12 +150,15 @@ async function putItems(me, req, env) {
     if (data.length > MAX.item) throw new Stop(413, 'One of those notes is too long to save online. Split it in two.');
     return { id: i.id, kind: i.kind, up: i.up, see: JSON.stringify(tidySee(i.see, !!dm)), rev: i.rev + 1, gone: i.gone ? 1 : 0, data };
   });
+  // What a character has left belongs to whoever has the character, also when the DM is the first to write it down.
+  const now_ = rows.filter(r => r.kind === 'n' && !r.gone), whose = now_.length ? new Map((await env.DB.prepare(`SELECT id, owner FROM characters WHERE id IN (SELECT j.value FROM json_each(?) AS j)`).bind(JSON.stringify(now_.map(r => JSON.parse(r.data).to))).all()).results.map(c => [c.id, c.owner])) : null;
+  for (const r of now_) { const to = JSON.parse(r.data).to, own = whose.get(to) ?? me.id; if (r.id !== `nowis${to}` || (!dm && own !== me.id)) throw new Stop(403, 'That isn’t your character.'); r.owner = own; r.see = own ? '"dm"' : '"none"'; }
   const before = await catchUp(env);
   if (!dm && rows.some(r => !r.gone)) { let n = 0; for (const r of held.rows.values()) if (r.owner === me.id && !r.gone) n++; if (n + rows.filter(r => !held.rows.has(r.id)).length > MAX.perPlayer) throw new Stop(400, 'That’s as much as one player can save. Delete some old notes first.'); }
   const done = (await env.DB.prepare(`INSERT INTO items (id, owner, kind, up, see, rev, seq, changed, gone, data)
-    SELECT j.value ->> 'id', ?2, j.value ->> 'kind', j.value ->> 'up', j.value ->> 'see', j.value ->> 'rev', (SELECT COALESCE(MAX(seq), 0) + 1 FROM items), ?3, j.value ->> 'gone', j.value ->> 'data' FROM json_each(?1) AS j WHERE true
+    SELECT j.value ->> 'id', COALESCE(j.value ->> 'owner', ?2), j.value ->> 'kind', j.value ->> 'up', j.value ->> 'see', j.value ->> 'rev', (SELECT COALESCE(MAX(seq), 0) + 1 FROM items), ?3, j.value ->> 'gone', j.value ->> 'data' FROM json_each(?1) AS j WHERE true
     ON CONFLICT (id) DO UPDATE SET up = excluded.up, see = CASE WHEN items.owner = ?2 THEN excluded.see ELSE items.see END, rev = items.rev + 1, seq = excluded.seq, changed = excluded.changed, gone = excluded.gone, data = excluded.data
-    WHERE items.rev + 1 = excluded.rev AND items.kind = excluded.kind AND (items.owner = ?2 OR (?4 = 1 AND excluded.gone = 1 AND items.see <> '"none"'))
+    WHERE items.rev + 1 = excluded.rev AND items.kind = excluded.kind AND (items.owner = ?2 OR (?4 = 1 AND items.kind = 'n') OR (?4 = 1 AND excluded.gone = 1 AND items.see <> '"none"'))
     RETURNING id, rev, seq`).bind(JSON.stringify(rows), me.id, now, dm).all()).results;
   const ok = new Set(done.map(r => r.id)), out = { before, seq: done[0]?.seq || before, saved: done.map(({ id, rev }) => ({ id, rev })), changed: now };
   if (ok.size < rows.length) {

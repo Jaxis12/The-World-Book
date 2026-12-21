@@ -564,7 +564,7 @@ export class Rules {
       if (c === 'bard') r('Bardic Inspiration', Math.max(1, m.CHA), `d${row.bardic_inspiration_die}; back on a ${L >= 5 ? 'Short or Long' : 'Long'} Rest`);
       if (row.channel_divinity_charges) r(lv('cleric') >= 2 && lv('paladin') >= 3 ? `Channel Divinity (${cls.name})` : 'Channel Divinity', row.channel_divinity_charges, 'regain one on a Short Rest, all on a Long Rest');
       if (c === 'druid' && L >= 2) r('Wild Shape', row.wild_shape_uses, 'regain one on a Short Rest');
-      if (c === 'fighter') { r('Second Wind', row.second_wind_uses, `heal 1d10 + ${L}`); if (L >= 2) r('Action Surge', L >= 17 ? 2 : 1, 'per Short or Long Rest'); if (L >= 9) r('Indomitable', L >= 17 ? 3 : L >= 13 ? 2 : 1, `per Long Rest: reroll a failed save with +${L}`); }
+      if (c === 'fighter') { r('Second Wind', row.second_wind_uses, `heal 1d10 + ${L}; regain one on a Short Rest`); if (L >= 2) r('Action Surge', L >= 17 ? 2 : 1, 'per Short or Long Rest'); if (L >= 9) r('Indomitable', L >= 17 ? 3 : L >= 13 ? 2 : 1, `per Long Rest: reroll a failed save with +${L}`); }
       if (c === 'cleric' && L >= 10) r('Divine Intervention', 1, 'per Long Rest');
       if (['Divine Strike', 'Primal Strike'].includes(strike)) r(strike, `${L >= (c === 'cleric' ? 14 : 15) ? 2 : 1}d8`, 'once a turn on a weapon hit');
       if (c === 'paladin' && L >= 11) r('Radiant Strikes', '1d8', 'radiant, on every melee hit');
@@ -585,7 +585,7 @@ export class Rules {
       const x = calc(v, b.t), had = typeof x === 'number' && res.find(o => o.n === n && typeof o.v === 'number');
       if (had && b.why === had.of) had.v = x; else if (had) had.v += x; else { r(n, typeof x === 'number' ? Math.max(1, x) : x, fill(note, b.t)); if (R.feats.some(f => f.stages && f.name === b.why)) res[res.length - 1].of = b.why; }     // the same name twice adds up
     }
-    if (sp?.slug === 'dragonborn') r('Breath Weapon', pb, `${L >= 17 ? 4 : L >= 11 ? 3 : L >= 5 ? 2 : 1}d10 ${(lin?.resist || '').toLowerCase()}, DC ${8 + m.CON + pb}`);
+    if (sp?.slug === 'dragonborn') r('Breath Weapon', pb, `${L >= 17 ? 4 : L >= 11 ? 3 : L >= 5 ? 2 : 1}d10 ${(lin?.resist || '').toLowerCase()}, DC ${8 + m.CON + pb}; per Long Rest`);
     if (sp?.slug === 'goliath' && lin) r(lin.n, pb, 'per Long Rest');
     if (sp?.slug === 'orc') r('Adrenaline Rush', pb, 'per Short or Long Rest');
     if (sp?.slug === 'dwarf') r('Stonecunning', pb, 'per Long Rest');

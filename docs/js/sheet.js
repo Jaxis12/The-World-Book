@@ -6,6 +6,9 @@ import { encode } from './share.js';
 import { md, shortTime, spellText, slotText, sourceName } from './builder.js';
 import { treeChart, pageButton } from './trees.js';
 import { linkTermsIn } from './look.js';
+import { panel, watch, castHtml, cast, live, hpNow } from './live.js';
+import { book } from './items.js';
+import { styles } from './ui.js';
 
 const boxes = n => `<span class="boxes" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 20))}</span>`;
 const PRINT = 'worldbook.sheetprint.v1';
@@ -37,11 +40,12 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
         <a class="btn" href="#/players/c/${ch.id}/class">Edit</a> <button class="btn" data-act="save">Save to a file</button></p>
       <p class="chips"><label class="tick"><input type="checkbox" data-opt="features" ${opt.features ? 'checked' : ''}> Print what each feature does</label>${s.spells.length ? `<label class="tick"><input type="checkbox" data-opt="spells" ${opt.spells ? 'checked' : ''}> Print the full spell text</label>` : ''}</p>
     </div>
+    <div class="card play no-print" aria-label="Right now"></div>
     <div class="sheet${opt.features ? '' : ' short-ft'}${opt.spells ? ' long-sp' : ''}">
       <header class="sh-head">${ch.look.mini && DB.art[ch.look.mini] ? thumb(ch.look.mini, 96) : ''}<div><h1>${esc(ch.name || 'No name yet')}</h1><p>${esc(who)}</p></div>
         <dl>${[['Species', [s.lin && ['elf', 'gnome'].includes(s.sp.slug) ? s.lin.n : [s.sp?.name, s.lin?.n].filter(Boolean).join(', '), s.size].filter(Boolean).join(' · ')], ['Background', s.bg?.name], ['Alignment', d.alignment], ['Player', d.player], ['Pronouns', d.pronouns], ['Age', d.age]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></header>
 
-      <div class="sh-top">${stat('Armour Class', s.ac.value, esc(s.ac.name + (s.ac.shield ? ' and Shield' : '')))}${stat('Hit Points', s.hp, 'now ______')}${stat('Initiative', signed(s.init))}${stat('Speed', s.speed, 'feet')}${stat('Proficiency', signed(s.pb))}${stat('Hit Dice', dice, boxes(ch.level))}${stat('Passive Perception', s.passive)}${stat('Death saves', '', `✓ ${boxes(3)}<br>✗ ${boxes(3)}`)}</div>
+      <div class="sh-top">${stat('Armour Class', s.ac.value, esc(s.ac.name + (s.ac.shield ? ' and Shield' : '')))}${stat('Hit Points', s.hp, '<span class="print-only">now ______</span><span class="no-print sh-now"></span>')}${stat('Initiative', signed(s.init))}${stat('Speed', s.speed, 'feet')}${stat('Proficiency', signed(s.pb))}${stat('Hit Dice', dice, boxes(ch.level))}${stat('Passive Perception', s.passive)}${stat('Death saves', '', `✓ ${boxes(3)}<br>✗ ${boxes(3)}`)}</div>
 
       <div class="sh-body">
         <div class="sh-left">
@@ -62,7 +66,7 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
         </div>
       </div>
 
-      ${s.spells.length ? `<section class="sh-spells"><h2>Spells</h2>${levels.map(l => `<h3>${l === 0 ? 'Cantrips' : l === null ? 'Other' : `Level ${l}`}</h3>${s.spells.filter(x => x.l === l).map(x => { const sp = R.spell.get(x.n), ab = x.ab && x.ab !== s.castAb ? `, ${x.ab} (${signed(s.spellNums(x.ab).atk)}, DC ${s.spellNums(x.ab).dc})` : ''; return `<details class="sp"><summary><b>${esc(x.n)}</b> <small>${sp ? esc([shortTime(sp.t), sp.r, sp.d, sp.comp, sp.conc ? 'Concentration' : '', sp.rit ? 'Ritual' : ''].filter(Boolean).join(' · ')) : 'from your subclass’s book'}</small> <small class="why">${esc(x.why)}${x.free ? `, free ${esc(x.free)}` : x.always && x.l ? ', always prepared' : ''}${ab}</small></summary>${sp ? spellText(sp) : '<p>This spell isn’t in the open spell list. Ask your DM for its text.</p>'}</details>`; }).join('')}`).join('')}
+      ${s.spells.length ? `<section class="sh-spells"><h2>Spells</h2>${levels.map(l => `<h3>${l === 0 ? 'Cantrips' : l === null ? 'Other' : `Level ${l}`}</h3>${s.spells.filter(x => x.l === l).map(x => { const sp = R.spell.get(x.n), ab = x.ab && x.ab !== s.castAb ? `, ${x.ab} (${signed(s.spellNums(x.ab).atk)}, DC ${s.spellNums(x.ab).dc})` : ''; return `<details class="sp"><summary><b>${esc(x.n)}</b> <small>${sp ? esc([shortTime(sp.t), sp.r, sp.d, sp.comp, sp.conc ? 'Concentration' : '', sp.rit ? 'Ritual' : ''].filter(Boolean).join(' · ')) : 'from your subclass’s book'}</small> <small class="why">${esc(x.why)}${x.free ? `, free ${esc(x.free)}` : x.always && x.l ? ', always prepared' : ''}${ab}</small></summary>${sp?.l ? `<p class="no-print sh-cast" data-spell="${esc(x.n)}"></p>` : ''}${sp ? spellText(sp) : '<p>This spell isn’t in the open spell list. Ask your DM for its text.</p>'}</details>`; }).join('')}`).join('')}
         ${s.book ? `<p><b>Also in your spellbook:</b> ${esc(s.book.filter(n => !s.spells.some(x => x.n === n)).join(', ') || 'nothing else')}</p>` : ''}</section>` : ''}
 
       ${trees ? `<section class="sh-trees"><h2>${climbed.length > 1 ? 'Trees' : 'Tree'}</h2>${trees}</section>` : ''}
@@ -82,7 +86,13 @@ export function sheetPage({ R, ch, view, setTitle, store, exportCharacter, thumb
   const codeBox = root.querySelector('.code-text'), said = root.querySelector('.sh-code .status');
   let code = '';
   encode(ch, s.choices).then(c => { code = c; codeBox.value = c; }).catch(() => { codeBox.value = 'This browser is too old to make codes. Use "Save to a file" instead.'; });
+  // playing from the sheet: what's left right now, and casting
+  const left = () => { const d = live.get(ch.id), at = hpNow(s, d); root.querySelector('.sh-now').textContent = at === s.hp ? '' : `now ${at}`; for (const p of root.querySelectorAll('details.sp[open] .sh-cast')) p.innerHTML = castHtml(R, s, ch.id, p.dataset.spell); };
+  Promise.all([book.ready(), styles()]).then(() => { if (!root.isConnected) return; panel(root.querySelector('.play'), { ch, s }); left(); watch(root); const off = book.listen(() => { if (root.isConnected) left(); else off(); }); }, () => {});
+  root.addEventListener('toggle', e => { if (e.target.matches?.('details.sp')) left(); }, true);
+  const came = () => { if (!root.isConnected) return window.removeEventListener('bag', came); const now = store.get(ch.id); if (now && !document.querySelector('dialog[open]')) { window.removeEventListener('bag', came); const y = window.scrollY; sheetPage({ R, ch: now, view, setTitle, store, exportCharacter, thumb, DB }); window.scrollTo(0, y); } }; window.addEventListener('bag', came);      // something was sent, or an item turned out to be something else
   root.addEventListener('click', async e => {
+    const c = e.target.closest('[data-cast]'); if (c) { cast(R, ch, s, c.closest('[data-spell]').dataset.spell, c.dataset.cast); left(); return; }
     const a = e.target.closest('[data-act]')?.dataset.act;
     if ((a === 'code' || a === 'link') && code) {
       const text = a === 'link' ? base + code : code;

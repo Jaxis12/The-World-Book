@@ -20,9 +20,9 @@ export class Book {
   put(list, { undo = true } = {}) {
     const before = [];
     for (const n of [list].flat()) {
-      const was = this.map.get(n.id); if (was && was.owner !== this.me()) continue;
+      const was = this.map.get(n.id); if (was && was.owner !== this.me() && !(was.kind === 'n' && this.me() === 0)) continue;
       before.push({ id: n.id, was: was && !was.gone ? copy({ kind: was.kind, up: was.up, see: was.see, d: was.d }) : null });
-      const it = was || { id: n.id, owner: this.me(), kind: n.kind, up: '', see: 'none', rev: 0, d: {} };
+      const it = was || { id: n.id, owner: n.kind === 'n' && this.me() === 0 ? n.owner ?? 0 : this.me(), kind: n.kind, up: '', see: 'none', rev: 0, d: {} };
       if (!it.dirty) it.base = was && !was.gone ? copy({ up: was.up, see: was.see, d: was.d }) : undefined;
       Object.assign(it, { up: n.up ?? it.up, see: n.see ?? it.see, d: tidy(it.kind, { ...(it.gone ? {} : it.d), ...n.d }), gone: false, dirty: true, stuck: '', edit: (it.edit || 0) + 1, changed: Date.now() });
       this.map.set(n.id, it); this.kept(it);
@@ -81,7 +81,7 @@ class OnlineBook extends Book {
   ready() {
     const who = me();
     if (this.loading && this.owner === who) return this.loading;
-    this.owner = who; this.map = new Map(); this.past = []; this.future = []; this.seq = -1; this.last = 0;
+    this.owner = who; this.map = new Map(); this.past = []; this.future = []; this.seq = -1; this.near = -1; this.last = 0;
     return (this.loading = (async () => {
       if (!db) await open();
       const about = await disk('about', 'readonly', s => s.get('me'));
@@ -110,13 +110,13 @@ class OnlineBook extends Book {
         for (const it of this.waiting()) { const n = JSON.stringify(it.d).length * 2 + 200; if (list.length && (list.length >= 250 || size + n > (keepalive ? 50000 : 700000))) break; list.push(it); size += n; }
         if (!list.length) break;
         cloud.say('saving');
-        const edits = new Map(list.map(it => [it.id, it.edit]));
+        const edits = new Map(list.map(it => [it.id, { n: it.edit, was: copy({ up: it.up, see: it.see, d: it.d }) }]));
         let got;
         try { got = await cloud.call('PUT', '/i', { items: list.map(({ id, kind, up, see, rev, gone, d }) => ({ id, kind, up, see, rev, gone: !!gone, d })) }, undefined, keepalive); } catch (e) {
           if (![400, 403, 413].includes(e.status)) throw e;
           // one of them can't be saved: send them one at a time to find it
           if (list.length === 1) { list[0].stuck = e.message; await write('items', list[0].id, copy(list[0])); cloud.trouble(e); }
-          else for (const it of list) { try { const one = await cloud.call('PUT', '/i', { items: [{ id: it.id, kind: it.kind, up: it.up, see: it.see, rev: it.rev, gone: !!it.gone, d: it.d }] }); this.took(one, new Map([[it.id, it.edit]])); } catch (x) { if (![400, 403, 413].includes(x.status)) throw x; it.stuck = x.message; await write('items', it.id, copy(it)); cloud.trouble(x); } }
+          else for (const it of list) { try { const one = await cloud.call('PUT', '/i', { items: [{ id: it.id, kind: it.kind, up: it.up, see: it.see, rev: it.rev, gone: !!it.gone, d: it.d }] }); this.took(one, new Map([[it.id, { n: it.edit, was: copy({ up: it.up, see: it.see, d: it.d }) }]])); } catch (x) { if (![400, 403, 413].includes(x.status)) throw x; it.stuck = x.message; await write('items', it.id, copy(it)); cloud.trouble(x); } }
           continue;
         }
         this.took(got, edits);
@@ -129,12 +129,12 @@ class OnlineBook extends Book {
     const touched = [];
     for (const { id, rev } of got.saved) {
       const it = this.map.get(id); if (!it) continue;
-      it.rev = rev; if (it.edit === edits.get(id)) { it.dirty = false; delete it.base; } else it.base = undefined;
+      it.rev = rev; if (it.edit === edits.get(id)?.n) { it.dirty = false; delete it.base; } else it.base = edits.get(id)?.was;      // changed again while it was on its way
       touched.push(it);
     }
     for (const there of got.clash || []) {
       const it = this.map.get(there.id); if (!it) continue;
-      if (it.owner !== this.me()) { it.dirty = false; if (there.gone) it.gone = true; else Object.assign(it, there, { gone: false }); } else if (there.gone) { if (it.gone || !there.rev) { it.dirty = false; it.gone = true; } else it.rev = there.rev; } else if (it.gone) it.rev = there.rev; else { Object.assign(it, merge(it.base, it, there), { rev: there.rev, base: copy({ up: there.up, see: there.see, d: there.d }) }); it.edit++; }
+      if (it.owner !== this.me() && it.kind !== 'n') { it.dirty = false; if (there.gone) it.gone = true; else Object.assign(it, there, { gone: false }); } else if (there.gone) { if (it.gone || !there.rev) { it.dirty = false; it.gone = true; } else it.rev = there.rev; } else if (it.gone) it.rev = there.rev; else { Object.assign(it, merge(it.base, it, there), { rev: there.rev, base: copy({ up: there.up, see: there.see, d: there.d }) }); it.edit++; }
       touched.push(it);
     }
     for (const it of touched) { if (it.gone && !it.dirty && it.owner !== this.me()) { this.map.delete(it.id); disk('items', 'readwrite', s => s.delete(it.id)); } else write('items', it.id, copy(it)); }
@@ -162,6 +162,19 @@ class OnlineBook extends Book {
         const diff = before !== JSON.stringify([...now.values()].filter(i => !i.gone).map(i => [i.id, i.rev, i.up, i.see, i.owner === this.owner ? 0 : i.d]).sort());
         if (diff) { tabs?.postMessage('all'); this.tell('there'); }
         return diff;
+      } catch (e) { cloud.trouble(e); return false; }
+    });
+  }
+  /** Only what characters have left and the fights that are running, for pages where that has to be up to date within seconds. Resolves true if anything is different. */
+  live(age = 2500) {
+    if (!cloud.available() || !this.signedIn() || !this.loading || this.seq < 0) return this.fresh(age); if (Date.now() - (this.lived || 0) < age) return Promise.resolve(false); this.lived = Date.now();
+    return next(async () => {
+      if (this.waiting().length) await this.sendAll();
+      try {
+        const from = Math.max(this.seq, this.near ?? -1), got = await cloud.call('GET', `/i?live=${from}`); this.near = got.seq; if (got.same || this.owner !== me()) return false; const has = new Set(got.ids); let diff = false;
+        for (const it of got.items) { const mine = this.map.get(it.id); if (mine?.dirty || mine?.rev === it.rev) continue; diff = true; this.map.set(it.id, { ...it, see: it.see ?? 'all', edit: mine?.edit || 0 }); write('items', it.id, copy(this.map.get(it.id))); }
+        for (const it of [...this.map.values()]) if ((it.kind === 'n' || it.kind === 'r') && !it.dirty && !it.gone && !has.has(it.id)) { diff = true; this.map.delete(it.id); disk('items', 'readwrite', s => s.delete(it.id)); }
+        if (diff) { tabs?.postMessage('all'); this.tell('there'); } return diff;
       } catch (e) { cloud.trouble(e); return false; }
     });
   }
