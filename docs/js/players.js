@@ -29,7 +29,7 @@ export const store = {
   get(id) { const it = cloud.get(id), c = it ? it.data.character : read(KEY, {})[id]; return c ? tidy(c, id) : null; },
   put(ch) {
     const o = read(KEY, {});
-    if (cloud.get(ch.id) || (cloud.on() && !o[ch.id])) { const pack = ownPieces(ch); return cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }); }
+    if (cloud.get(ch.id) || (cloud.on() && !o[ch.id])) { const pack = R ? ownPieces(ch) : cloud.get(ch.id)?.data.pack; return cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }); }
     o[ch.id] = { ...ch, saved: Date.now() }; return write(KEY, o);
   },
   remove(id) { if (cloud.get(id)) return cloud.remove(id); const o = read(KEY, {}); delete o[id]; write(KEY, o); },
