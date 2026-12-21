@@ -1,0 +1,191 @@
+# The Wold of Small Kings (place)
+Tags: forest, exploration, fey, levels 2 to 8
+Colour: green
+
+Players: An old forest, three days across. The people round it leave a bowl of milk at the edge of the wood, and call it *the Wold*. They'll tell you that there are nine kings in it, and that you should bow to all of them, even to the hedgehog.
+
+Read aloud:
+The road goes up to the trees and stops, as if it had remembered something. Behind the first trunks it's green, dim and very quiet. Then you notice that it isn't quiet, it's *holding its breath*. A sign's been nailed to an oak, at knee height, in tiny letters: *Kingdom of Brock. Wipe feet. State business. Long live Brock.* And underneath, in different writing: *Boo.*
+
+DM:
+**Idea:** a forest for exploring, as a map with places rather than a plot. Everything's small, proud and quite serious about itself.
+**Fits:** any forest that the party has to go through or into. **Again:** a kingdom's grateful for ever. In another campaign other kings are ruling, but there's a tapestry with the party on it, made of leaves, and their noses are wrong.
+**How to travel:** each day, two places. Whoever leads makes a DC 13 Survival check. On a failure they come to the place that you'd like. **After rain** the paths lie differently: swap two numbers on the map.
+**Rules of the wood:** bow. Pay. Don't pick what's looking at you. Whoever breaks a branch owes somebody a branch.
+**Now:** [[The Twig Crown]] has been without a head to sit on since the Old Stag died. Whoever wears it is High King, and keeps the peace between the nine. In a week it's midsummer. If no one's wearing it then, there's war. It'll be a very small war. It'll be dreadful all the same.
+**Truth:** the crown isn't lost. The Old Stag gave it to someone who didn't want it: [[Hazel Underhill]], a charcoal burner's daughter, nine. She's hidden it, because everybody who asks about it's got such hungry eyes.
+**Three clues:** the birds fall silent when Hazel does; every kingdom's got a scrap of the same red wool; the milk bowl at the Underhills' is always empty and always clean.
+**Who wants it:** King Brock (order), the Owl Queen (knowledge), [[The Winter Fox]] (everything). And a baron outside, who wants the wood for ships.
+**If ignored:** midsummer night. Next morning there's smoke over the Wold, and by autumn there's an army of axes.
+**For one evening:** the edge of the wood, one kingdom, one danger, and Hazel.
+
+Map: The Wold of Small Kings | 44 x 34 | 500 feet | wild
+- 1 The Edge | 18,29 8x4
+- 2 Brock's Kingdom | 9,22 7x5
+- 3 The Mushroom Court | 27,22 7x5
+- 4 The Mere of Reeds | 2,13 8x6
+- 5 The Owl's Oak | 18,15 7x5
+- 6 The Thorn Keep | 34,13 7x6
+- 7 The Charcoal Clearing | 11,6 7x5
+- 8 The Stag's Rest | 21,3 7x5
+- 9 The Winter Hollow | 34,2 7x6
+- 1 > 2 trail
+- 1 > 3 trail
+- 2 > 4 trail
+- 2 > 5 trail
+- 3 > 5 trail
+- 3 > 6 trail
+- 4 > 7 trail
+- 5 > 8 trail
+- 6 > 9 trail
+- 7 > 8 trail
+- 8 > 9 secret
+- water 3,14 6x4
+- trees 0,0 8x8
+- trees 26,10 6x7
+- trees 0,24 7x9
+- rocks 30,9 4x2
+Note: One day's travel is two trails. At night you see lights. The blue ones are friendly. The white ones aren't, and there are more of them than yesterday.
+
+Checklist: Before you play this
+- Nine kings, one line each: badger, owl, frog, mushroom, hedgehog, wren, squirrel, otter, fox
+- Decide whom each of them would accept
+- Have a real twig crown on the table
+
+Note: Wandering in the wood (roll 1d6)
+- 1. A royal procession, eleven inches high. It's got right of way.
+- 2. Somebody's calling one of you by a name that only your mother uses.
+- 3. A door between two birches. Knock and somebody says, "Not today."
+- 4. Tax collectors. They're squirrels. They take buttons.
+- 5. Tracks: your own, from tomorrow.
+- 6. It's raining. Swap two places.
+
+Ties:
+- everybody's looking for > The Twig Crown
+- has got it > Hazel Underhill
+- wants it most > The Winter Fox
+
+## The Edge (inn)
+Players: The last house before the wood is an inn with its back to the trees. There aren't any windows on that side, only a hatch, at knee height.
+
+DM:
+**The Milk Bowl:** bed 4 sp, soup 3 cp. Through the hatch the small people buy ale by the thimble. Landlord: Gregor Tams, who takes payment in acorns, and gives the right change. Stats: Commoner.
+**Hear:** *Bow to the hedgehog. My uncle didn't. / The baron's men have been counting trees. / That little Underhill girl's been buying red wool.*
+**Work:** the baron's surveyor hasn't come back. 50 gp. (He's a guest of King Brock's. He's been sentenced to plant.)
+
+## Brock's Kingdom (place)
+Players: Tidy paths with stones along the edge, little fences, a gatehouse that comes up to your knee. A badger in a sash is coming towards you with a rolled-up parchment.
+
+DM:
+**King Brock the Ninth:** badger, speaks, very strict. Stats: Giant Badger. **Wants:** order in the wood. **How to play:** reads out paragraphs. "Paragraph four! Large persons! *Sideways!*"
+**Do here:** go to court. You've certainly broken something. Penalty: a day's digging (DC 11 Athletics), and you're citizens.
+**He'd accept** anyone who can recite the first paragraph. (*Wipe feet.*)
+
+Fight: Smugglers in the royal potatoes
+- 2 x Giant Weasel
+- 1 x Giant Badger
+Note: Level 2. At night, in tunnels where only Small people can stand up. A coup, he calls it. They're his cousins. They give up if somebody holds them by the scruff of the neck. Harder, level 3: 2 more badgers.
+
+## The Mushroom Court (place)
+Players: A ring of mushrooms as high as chairs. They're talking to each other. Not with words. You can feel it behind your forehead, like humming.
+
+DM:
+**Who:** the Mushroom Prince, who's one mushroom, and also all of them. **Wants:** that nobody treads on anyone. **How to talk to him:** sit down, breathe in the spores (DC 11 Constitution save, on a failure you laugh for an hour), and think.
+**Knows:** all that touches the ground in this wood. He'd say where the crown was last put down: *warm. Smoke. Small hands.*
+
+Fight: What's growing where it shouldn't
+- 3 x Violet Fungus
+- 1 x Shrieker Fungus
+- 1 x Swarm of Insects
+Note: Level 2. Behind the ring, where the rot is. The Prince is ill there. If it's cut out he owes them one. It's done in silence, or the shrieker calls the others. Harder, level 4: a Shambling Mound with 60 Hit Points.
+
+## The Mere of Reeds (place)
+Players: A lake full of reeds and mist. Out there somebody's playing a flute, and playing it well.
+
+DM:
+**Two kings live here,** Frog and Otter, and they've been at war since breakfast. It's about a boat. **Settle it** (DC 12, or have a boat race) and both of them owe you a favour.
+**The flute:** a girl of reeds and water who'd like someone to dance with. Stats: Dryad. An hour's dancing, and she'll take you across. If you say no, she's sad, and it rains.
+
+Fight: The thing the kings don't talk about
+- 1 x Giant Crocodile (HP 60)
+Note: Level 4. In the shallows, in the mist. It's a very old one, and wears the bell of a sunken chapel round its neck: whoever listens hears it coming. For level 2 or 3 use 2 Crocodiles.
+
+## The Owl's Oak (place)
+Players: An oak as thick as a house. In the hollow there's a shelf with 900 tiny books, and in front of it something large with golden eyes.
+
+DM:
+**The Owl Queen, Strix:** Giant Owl, speaks, very well-read. **Wants:** knowledge, all of it, alphabetically. **How to play:** turns only her head. Corrects your grammar. "*Whom*. You're looking for *whom*."
+**Trades:** an answer for a book she hasn't got. Or for a word she doesn't know.
+**Knows:** that the Stag gave it away, and to somebody who said no. She's offended that she wasn't asked.
+
+## The Thorn Keep (dungeon)
+Players: Brambles as thick as arms, grown into walls, towers and a gate. Inside something's glittering, and somebody's crying.
+
+DM:
+**What it is:** the wood's prison. Whoever's done real harm sits here. **At the moment:** the baron's three woodcutters, and one that they've locked in by mistake, or so she says.
+**The one who's crying** is a hag, Nan Bramble. She'd like to be let out. She'd be *so* grateful. (Don't.)
+**The way in:** cut (loud, 1d6 damage for every 5 feet), or ask the wren who's king here. He'd like a song.
+
+Fight: The gardeners of the Thorn Keep
+- 2 x Awakened Tree
+- 4 x Awakened Shrub
+Note: Level 3 or 4. They think that everybody belongs *inside*. They let go of people who hold still, and carry them, very carefully, into a cell. Fire works, and then the whole wood knows who you are. Harder, level 6: a Green Hag, if somebody did let her out.
+
+## The Charcoal Clearing (place)
+Players: A hut, two smoking kilns, and a goat on the roof. A small girl's sitting on the chopping block and is knitting something red, and she isn't doing it very well.
+
+DM:
+**Who lives here:** Hazel, and her father Tom, who coughs, and thinks she plays with badgers. Really she does. Stats: Commoner.
+**It's safe here.** No creature in the wood would ever fight here. (Clue: ask why not.)
+
+### Hazel Underhill (person)
+Players: Nine years old, soot on her nose, red mittens that don't match. The robin on her shoulder's asleep.
+
+DM:
+**Who:** the High King of the wood, and she doesn't want to be. **Wants:** her dad well. **Fears:** that she'll have to go and live in a tree.
+**How to play:** asks more questions than she answers. "Would *you?* Would you want a *crown?* What do you do when they all *look?*"
+**Where it is:** she's wearing it. Under her woolly hat. It's itchy.
+**Stats:** Commoner. If she's afraid, all the birds fly up for a mile around, and it gets dark.
+**What she decides,** if they ask her instead of telling her: that there won't be a High King. There'll be a table, a low one, and she's going to make the tea. It works. For quite some time.
+
+## The Stag's Rest (place)
+Players: A clearing full of light. In the middle, in the grass, lie the bones of a stag, as large as a ship. Flowers are growing through them, and it isn't sad.
+
+DM:
+**What's here:** peace. A long rest here cures every curse and illness. **Who's here at night:** the Old Stag, as a light between his own ribs. One question each. He answers with a picture.
+**What he'd say about Hazel:** *She was the only one who asked if it hurt.*
+
+### The Twig Crown (item)
+Players: A wreath of nine kinds of twigs. It's got buds on it, although it was picked years ago.
+
+DM:
+**What it is:** not a magic item. It's a promise. Every creature in the Wold knows who's wearing it, and may not harm that person. If it's taken by force the buds fall off, and then it's twigs.
+**Midsummer:** it has to be on somebody's head, or be broken by the nine together, by agreement.
+
+## The Winter Hollow (dungeon)
+Players: Between the trees there's snow, in the middle of June. A white track goes down into a hollow where nothing's making a sound.
+
+DM:
+**Why it's cold here:** the ninth king holds court here. He's got the most followers of all, since the spring. He gives them white lamps.
+**What he's offering everybody:** no more hunger, no more being afraid. They only have to sleep. Till he wakes them.
+
+Fight: The white court
+- 1 x Winter Wolf
+- 3 x Wolf
+- 1 x Ice Mephit
+Note: Level 4. On ice: DC 11 Dexterity save if you run. All of them follow him because they were hungry. Food takes one wolf out of the fight each round. Easier, level 3: no winter wolf. Harder, level 6: 3 winter wolves.
+
+### The Winter Fox (person)
+Also called: the ninth king
+Players: A white fox, as slim as a flame, sitting on a frozen pond. He's got the loveliest voice in the whole wood.
+
+DM:
+**Wants:** never to be hungry again. He was a small, hungry fox, in a bad winter, and nobody opened their door. **Fears:** spring.
+**How to play:** agrees with everything, and goes one step further. "Quite right. They *are* ridiculous. Wouldn't it be kinder if somebody..."
+**Stats:** Mage. Speed 50 feet, in snow he can't be seen.
+**Without a fight:** set a place for him. At the low table. It's really as simple as that, but somebody's got to think of it.
+
+Fight: The longest night, in June
+- 1 x The Winter Fox (use Mage)
+- 2 x Winter Wolf
+Note: Level 5 or 6. Midsummer night, at the Stag's Rest, with all nine kingdoms in the bushes. Each kingdom that's been helped joins in once: say how, and it's worth 10 damage, or a lost turn. He goes when the sun comes up: ten rounds. For level 3 or 4 leave out the wolves. For level 7 or 8 add 2 Ettins, whom the baron's paid.

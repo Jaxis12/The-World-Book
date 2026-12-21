@@ -1,0 +1,55 @@
+# The Amalgamated Highway Workers (group)
+Also called: the bandits' union
+Tags: bandits, comedy, intrigue, levels 1 to 5
+Colour: orange
+
+Players: On this road you're robbed by professionals. There's a price list, a receipt, and a number where you can complain.
+
+Read aloud:
+A tree's lying across the road. Next to it there's a folding table, with a cash box, a small bell and four people in masks. One of them stands up. "Good afternoon," he reads out from a card. "This is a *robbery*. You have the right to be frightened. Adults are two silver, children go free, and pack animals by arrangement. Do you have a loyalty card?"
+
+DM:
+**Idea:** robbers with rules. At first a joke, then really useful, and after that a real question: who protects you from those without rules?
+**Fits:** any road. **Again:** they've got a branch on every road, in every campaign, and the loyalty card's good everywhere. (Ten stamps, and the eleventh robbery's free.)
+**The rules:** nobody gets hurt. Nobody loses more than a tenth. Nobody's robbed twice on one day. Doctors, midwives and carts with coffins go free. There's a receipt, and whoever's got a receipt gets through.
+**Now:** they're on strike. A new gang, [[The Unorganised]], works without rules, kills, and undercuts them. The merchants are laughing at the strikers. They'll be laughing for another week or so.
+**What they want from the party:** to negotiate for them. With the merchants (a fixed road fee, instead of robberies: DC 14), or with the Unorganised (see there).
+**Truth:** the Unorganised are paid by a merchant, Cornelius Vabb, whose own carts are never attacked. **Clues:** his drivers don't carry weapons; the knives are new, and all of the same make; there's one name that's missing from the list of the robbed.
+**Reward:** honorary membership. In future they're warned about everything that's going on on the roads.
+**Base:** an old toll house, with a tea urn, minutes, and a banner: *AN HONEST DAY'S ROBBERY.*
+**If ignored:** in two weeks there's nobody left who'd give you a receipt.
+
+Map: The strike at the crossroads | 28 x 16 | 5 feet | wild
+- 1 The barrier | 11,6 6x4
+- 2 The toll house | 3,1 6x4
+- 3 The ditch | 20,10 6x4
+- 1 > 2 trail
+- 1 > 3 road
+- fire 9,8 1x1
+- table 13,7 2x1
+- trees 0,9 7x6
+- trees 19,0 8x6
+Note: The barrier's a tree with wheels on it. It can be pushed aside in a round, if you've paid your dues.
+
+Ties:
+- chaired by > Comrade Dora Flint
+- undercut by > The Unorganised
+
+## Comrade Dora Flint (person)
+Players: The chairwoman: short, square, a mask pushed up on her forehead like spectacles. She opens every conversation by reading the minutes.
+
+DM:
+**Wants:** pensions. Really. Old Ned's seventy, and still has to jump out of bushes. **Fears:** that they're going to elect somebody who'd rather use knives. **How to play:** raises her hand before she speaks. "Point of order. *Is* this a rescue, or are we just having a chat?"
+**Knows:** each cart, each route, each time. **Stats:** Bandit Captain.
+
+## The Unorganised (group)
+Players: No table, no bell. A rope at the height of a rider's neck, and afterwards it's very quiet.
+
+DM:
+**Want:** what's in the cart. **Face:** Jory Skane, who was once a member and got thrown out after an accident that wasn't one. **Weak spot:** half of them are farm boys who'd come over, if somebody gave them a written contract.
+
+Fight: The rope across the road
+- 1 x Tough Boss
+- 1 x Tough
+- 3 x Bandit
+Note: Level 3. At the ditch, at dusk. If the strikers are on your side, there's one of them behind every second bush with a bell and a bad conscience: Advantage for the party in the first round. The three bandits stop, if somebody mentions sick pay. For level 1 or 2 use a Tough and 2 Bandits. Harder, level 5: 2 bosses.

@@ -1,0 +1,45 @@
+# The Three O'Clock Bakery (shop)
+Tags: food, night, gentle, any level
+Colour: orange
+
+Players: A tiny bakery with one lit window in a dark street. It's open for an hour, from three to four in the morning. The bread's very good. Nobody ever tells you how they found it.
+
+Read aloud:
+You couldn't sleep. You don't know why. You went for a walk, and at the end of the street there was a light, and that smell. Inside there are four people at a counter, in coats over their nightshirts, a judge, a burglar, someone who's been crying, and a very small dog. A big man with floury arms puts a plate in front of you before you've said a word. "Cinnamon," he says. "It's that sort of a night, isn't it?"
+
+DM:
+**Idea:** a quiet place for conversations that people don't have in daylight. Ideal for a scene with one or two characters, when the others have gone to bed.
+**Fits:** any town, on any bad night. **Again:** it's in every town. It's always the same baker. Nobody's ever found it by day. In another campaign he asks how the last lot are doing.
+**The rule:** at this counter nobody lies, and nothing's used against anybody. Enemies have sat next to each other here. (No magic. They simply don't.)
+**Who's here tonight** (roll 1d6): 1 a guard who's meant to be on duty. 2 the villain's right hand, who's got doubts, and a cold. 3 a woman with an empty pram. 4 someone who knows what happens tomorrow. 5 a god, a small one. 6 one of them, twenty years older.
+**What he gives you:** it's never what you ordered, and it's always right. Whoever eats it up gets a real night's sleep out of the one hour that's left (a long rest).
+**The price:** 3 cp. Or something that's keeping you awake. You say it aloud, and he kneads it in. It isn't gone then. But it's bread.
+**Now:** he's run out of flour. He's been baking for eleven people who don't come any more: they've been sleeping since last week, and don't wake up. The whole street, one house after another.
+**Truth:** someone's sold them a pillow, wonderfully soft. A thing lives in it that eats what keeps you awake, all of it, and at the end that's what makes you get up in the morning.
+**If ignored:** on the seventh night there's only one customer. It's them.
+
+Shop: The Three O'Clock Bakery
+- Rations | 5 sp | 10
+- Basket | 4 sp | 4
+- Candle | 1 cp | 20
+- Potion of Healing | 50 gp | 2
+- Philter of Love | 90 gp | 1
+Note: Bread's 3 cp and isn't rations, but two loaves will do for a day. The potion comes baked in a bun. He keeps the philter under the counter, and talks everybody out of it.
+
+Fight: What lives in the pillow
+- 1 x Night Hag (HP 70)
+- 2 x Shadow
+Note: Level 5. In the bedroom of a sleeping house, quietly, or the sleepers dream of it. She's the pillow seller, and she's stuffed them herself. Each character may put what *keeps them awake* against her: say it, and their next hit does 2d6 more. For level 1 to 3 use a Specter with 30 Hit Points, which comes out of the feathers.
+
+Ties:
+- bakes there > Anselm Rye
+
+## Anselm Rye (person)
+Players: The baker: big as a wardrobe, quiet, flour up to his elbows. He knows when to talk, and when only to put down a plate.
+
+DM:
+**Wants:** everybody to sleep, and then he could too. **Fears:** half past four. **How to play:** kneads while he listens. Says little, and it's the right thing. "Mm. And what did you *want* to say to her?"
+**Secret:** he hasn't slept for thirty years. He was a sentry once, and shut his eyes. Forty people. (He never sits down. There are forty rolls on the tray, every night, that aren't for sale.)
+**Knows:** what's weighing on everybody in the town.
+**Stats:** Commoner.
+**If someone stays till five** and takes over the oven, he puts his head on the counter. He only sleeps for an hour. He'll never forget it.

@@ -1,0 +1,87 @@
+# The Merry Penance (dungeon)
+Tags: ghost ship, trial, sea, serious, levels 3 to 6
+Colour: blue
+
+Players: A ship with torn sails has come up out of the fog and lies alongside, very close, without the slightest sound. A rope ladder drops down on your side. Somebody's calling, politely: "We need twelve. We've got eight. Would you mind?"
+
+Read aloud:
+The deck's wet, and doesn't creak. Thirty sailors are standing in rows, caps in hand, and you can see the lanterns through them. In the middle there are two stools. On one sits a captain with a rope still round his neck. On the other sits a boy of perhaps sixteen, looking at his feet. "Thank you for coming," says a woman with a big book. "We'd like to be finished by dawn. It's been such a very long time."
+
+DM:
+**Idea:** a ghost ship as a court. The fight's the smaller part: the players have to decide what's just, and there isn't a right answer.
+**Fits:** any sea voyage, any foggy night. **Again:** every seven years, until it's been decided. In another campaign they come back, and the new party hear how the old one judged. Or it's a different case. There are plenty at sea.
+**The case:** eighty years ago there was water for ten days, and the coast was twelve away. Captain [[Hallam Creed]] wanted to put the sick overboard. Eleven people. The cabin boy, [[Wick Tully]], unlocked the arms chest. They hanged the captain. Then the wind dropped, and in the end they all died of thirst.
+**The question:** was it mutiny, or mercy? If the captain had been obeyed, twenty would be alive.
+**The trial, three rounds:** 1 the captain speaks. 2 the boy speaks. 3 the party goes and has a look: there's evidence on board that neither of them knows.
+**The evidence**
+- *In the hold:* a cask, still full. The purser, [[Purser Lydia Grange]], had hidden it, to sell it. There'd have been enough for everybody. **She's the one who's reading out of the book.**
+- *In the captain's cabin:* his own ration, untouched, for four days. A list for "overboard", and the first name on it's his.
+- *In the boy's hammock:* a letter to his mother. *They say I saved eleven. I counted again.*
+**How it ends:** any verdict that the party reaches together sends them to rest, if they say it aloud, and give a reason. **Only one thing doesn't work:** not deciding. Then they'll be back in seven years, and you're on the jury for ever.
+**If ignored:** the ladder stays there. All night.
+
+Map: The Merry Penance | 36 x 14 | 5 feet | building
+- 1 The main deck | 10,4 13x7
+- 2 The captain's cabin | 2,4 7x6
+- 3 The forecastle | 24,4 7x6
+- 4 The hold | 10,12 13x2
+- 1 > 2 door
+- 1 > 3 door
+- 1 > 4 stairs
+- table 4,6 2x1
+- chest 7,8 1x1
+- pillar 13,7 1x1
+- pillar 19,7 1x1
+- bed 25,5 1x2
+- bed 27,5 1x2
+- boat 15,5 3x1
+Note: The hold lies below the main deck. The living are heavy here: every loud step's an answer from below.
+
+Checklist: Before you play this
+- Give each player a slip of paper for a secret vote. Then have them talk
+- Read the captain's list aloud slowly. His name first
+- Don't tell them what you think. Even if they ask
+
+Ties:
+- hanged > Hallam Creed
+- let them out > Wick Tully
+- keeps the book > Purser Lydia Grange
+
+## The hold (room)
+Players: Down here it's black, and the water stands knee-deep. Something's knocking against the planks from the outside, in time with your steps.
+
+DM:
+**The cask** stands behind a false bulkhead: DC 14 Investigation, or knock along it and listen. **Danger:** those who drank seawater towards the end. They're still thirsty.
+
+Fight: The thirsty
+- 3 x Ghoul
+- 1 x Ghast
+Note: Level 3 or 4. In the dark, in water. Whoever gives them something to drink (a waterskin, an action) takes one out of the fight: it drinks, and is a sailor again, and is ashamed. Easier: no ghast. Harder, level 6: 2 Wights, who were the bosun and his mate.
+
+## Hallam Creed (person)
+Players: The captain sits upright, with the rope round his neck like an order. He doesn't try to look better than he was.
+
+DM:
+**Wants:** the truth, even if it hangs him a second time. **Fears:** that he'd do it again. **How to play:** gives numbers, no excuses. "Thirty-one people. Ten days. I'm not a cruel man. I can *divide*."
+**Stats:** Pirate Captain, dead. He won't fight. He's had enough of it.
+**If somebody shows him the cask:** he laughs, for the first time in eighty years, and then he takes off his hat.
+
+## Wick Tully (person)
+Players: The cabin boy looks at his feet, and it's only when somebody speaks to him kindly that he looks up. He's been sixteen for a very long time.
+
+DM:
+**Wants:** for someone to say that he was right. If somebody does, it isn't enough. **Fears:** the eleven. They thanked him. **How to play:** quiet, honest. "I didn't think of the wind. I only thought of *Old Jem*. He'd taught me knots."
+**Stats:** Bandit, dead.
+
+## Purser Lydia Grange (person)
+Players: The woman with the book has a clear voice and very neat writing. She's been reading out the same pages for eighty years.
+
+DM:
+**Wants:** for it never to be over. As long as it's being tried, nobody asks about the third one. **Fears:** the hold. She's suggested that you needn't look there.
+**How to play:** helpful, a bit too fast. She turns over two pages at once. "That's only *lists*."
+**Stats:** Wight.
+
+Fight: She doesn't want it read out
+- 1 x Purser Lydia Grange (use Wraith)
+- 2 x Specter
+Note: Level 5 or 6. On deck, when the cask's brought up. The crew's standing around, and doesn't move. If a character reads her real page out, they step forward, and she has Disadvantage from then on. For level 3 or 4 use Wight for her, without the specters.
