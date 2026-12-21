@@ -191,9 +191,13 @@ code and every mini follows.
   the reckoning of 2 minutes a monster and 4 a player.
 - **Building blocks** (2026-12-20): the owner wanted one standard for turning ideas from well-loved adventures, places and characters into bubbles that
   can be pasted. `docs/blocks/format.txt` is that standard: plain text, `#` for a bubble, `##` for one inside, and labels such as Players, Read aloud, DM,
-  Fight, Items, Shop, Ties and Map. "Paste a block" shows what it becomes and what players could read before anything is added, and one Undo takes it
+  Fight, Items, Shop, Ties and Map. "Add a template" shows what it becomes and what players could read before anything is added, and one Undo takes it
   back. "Copy as a block" does the reverse. Whatever isn't marked for players goes to the DM. Four original samples come with it: a location, a quest, a
   town and an NPC list. `BUILDING-BLOCKS.md` is the reference: how to get from a source to a block, and why the good ones work.
+- **The Templates box** (2026-12-20): the owner wanted a favourite NPC's building or a recurring dungeon to move between campaigns easily. "Make it a template"
+  on a bubble's board puts it and everything inside in the box (Story, Templates), without its strings to things outside it. The box sorts by date made,
+  complexity, size, level and name, and filters by kind, size, level, what's in it and whose it is. The DM's own templates are kept online in a DM-only pack
+  (`dm-my-templates`); the ready-made ones are in `docs/blocks/`. Every template is one bubble that needs nothing from a certain campaign.
 - **Two lanes for content** (2026-12-20): what's on the public site is original, with its own names, plot, map and words. Notes for running a published book
   stay behind the DM's sign-in and are never committed, because rewording alone doesn't make somebody else's story ours.
 - **Campaign tabs on the NPCs page** (2026-12-20): the DM sees a tab for each of their campaigns and each ready-made one, with every character, what they

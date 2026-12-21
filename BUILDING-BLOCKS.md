@@ -3,8 +3,9 @@
 How new places, towns, people, quests and adventures get into The World Book. One standard, so everything looks alike, can be
 pasted into any campaign, and can be checked by a program.
 
-- **The format itself**, with every field: [`docs/blocks/format.txt`](docs/blocks/format.txt). It's also on the site, behind "Paste a block", with a button
+- **The format itself**, with every field: [`docs/blocks/format.txt`](docs/blocks/format.txt). It's also on the site, behind "Add a template", with a button
   that copies it for an AI.
+- **The Templates box** (Story, Templates) lists everything in `docs/blocks/` and what the owner made with "Make it a template".
 - **Four finished samples:** a location ([The Unsettled Bill](docs/blocks/unsettled-bill.txt)), a quest ([The Orchard That Walked](docs/blocks/walking-orchard.txt)),
   a town ([Overhaul](docs/blocks/overhaul.txt)) and an NPC list ([Twelve people](docs/blocks/twelve-people.txt)). All original.
 - **The research** behind it (25 adventures, 29 places and people, with sources) is on the owner's PC in `personal/research/`.
@@ -30,7 +31,8 @@ Other words alone don't make somebody else's story ours. That's why companions s
 6. **Check** with part 4 of the format, then with a program:
    - `node tests/test_blocks.mjs` for blocks on the site: links, creatures, maps, and text for both players and DM.
    - `node personal/campaigns/check.mjs <slug>` for a companion campaign.
-7. **Publish.** A block: add it to `docs/blocks/index.json`. A campaign: `node personal/build_dm.mjs`, then upload the packs (see `PROJECT-NOTES.md`).
+7. **Publish.** A block: put its file in `docs/blocks/`, list it in `docs/blocks/new.json` (`[{file, name, group, levels, blurb}]`), run
+   `node .claude/skills/world-book/scripts/blocks_index.mjs`, then `node tests/test_templates.mjs`. A campaign: `node personal/build_dm.mjs`, then upload the packs (see `PROJECT-NOTES.md`).
    A campaign that's already set up offers the corrections by itself, and keeps what the DM changed.
 
 ## Why the good ones work

@@ -59,11 +59,13 @@ Where the project stands and what happens next. Personal, non-commercial use.
 The item library, shops and inventories the owner asked for on 2026-12-20 are done. So are the three that followed: live character sheets with a
 party page, magic items that change the sheet by themselves, and the combat tracker in a bubble's board, where the DM says yes or no to what
 players want to do. And the content work after that: a standard for pasteable building blocks with four samples, all ready-made campaigns checked and their
-characters completed, and a tab for each campaign on the NPCs page.
+characters completed, and a tab for each campaign on the NPCs page. Now under way: the Templates box, on its way to 100 ready-made templates.
 
 ## Possible expansion list (the owner's, 2026-12-20: not now, maybe later)
 
 - **Session page:** plan a session beforehand, and afterwards a recap with loot and quests, filled from bubbles, notes, fights and sent items.
+- **Table screen** (chosen on 2026-12-20, then put on hold: don't build it until the owner says so): a clean second window for a TV, with the overworld,
+  towns and places, and combat with tokens on the map. Players only see what the DM has shown.
 - **Tap a mini:** the NFC tag opens that monster in the running fight, or adds it (DM). Players see its art and only what the party has learned.
 
 Also on the owner's list: reseat the graphics card (it reads PCIe x4 instead of x16; it only slows

@@ -1,6 +1,6 @@
 [
-  { "file": "unsettled-bill.txt", "name": "The Unsettled Bill", "kind": "a location", "blurb": "An inn in an upturned ship where no guest can be taken away, not even by death. Any level." },
-  { "file": "walking-orchard.txt", "name": "The Orchard That Walked", "kind": "a quest", "blurb": "A frightened village, a walking orchard and a missing stone. One evening, level 3." },
-  { "file": "overhaul.txt", "name": "Overhaul", "kind": "a town", "blurb": "A harbour town without water, with six places, two sides and something singing under the hill. Levels 1 to 6." },
-  { "file": "twelve-people.txt", "name": "Twelve people for anywhere", "kind": "an NPC list", "blurb": "Twelve characters with a wish, a secret and a hook, for any campaign." }
+  {"file":"unsettled-bill.txt","name":"The Unsettled Bill","group":"inn","levels":"any","blurb":"An inn in an upturned ship where no guest can be taken away, not even by death.","made":"2026-12-21T05:42:06.347Z","n":4,"size":"small","fights":1,"shops":0,"maps":1,"items":0,"people":3,"words":1252,"hard":3},
+  {"file":"walking-orchard.txt","name":"The Orchard That Walked","group":"quest","levels":"3","blurb":"A frightened village, a walking orchard and a missing stone.","made":"2026-12-21T05:42:06.347Z","n":4,"size":"small","fights":2,"shops":0,"maps":1,"items":2,"people":2,"words":1338,"hard":3},
+  {"file":"overhaul.txt","name":"Overhaul","group":"town","levels":"1 to 6","blurb":"A harbour town without water, with six places, two sides and something singing under the hill.","made":"2026-12-21T05:42:06.347Z","n":16,"size":"large","fights":3,"shops":1,"maps":2,"items":2,"people":6,"words":2735,"hard":4},
+  {"file":"twelve-people.txt","name":"Twelve people for anywhere","group":"person","levels":"any","blurb":"Twelve characters with a wish, a secret and a hook, for any campaign.","made":"2026-12-21T05:42:06.347Z","n":13,"size":"large","fights":2,"shops":0,"maps":0,"items":0,"people":12,"words":1479,"hard":3}
 ]

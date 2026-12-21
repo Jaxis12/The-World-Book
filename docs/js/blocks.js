@@ -7,6 +7,7 @@ import { TYPES, COLORS, LOOKS, tidy } from './itemrules.js';
 import { fromTemplate } from './dm.js';
 import { newId } from './items.js';
 import { library, take } from './shops.js';
+import { listView } from './templates.js';
 
 const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`, trim = t => t.replace(/^\n+|\s+$/g, ''), plain = t => String(t).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 const KIND = { place: 'place', location: 'place', town: 'place', city: 'place', village: 'place', inn: 'place', shop: 'place', dungeon: 'place', room: 'place', temple: 'place', tavern: 'place', lair: 'place', castle: 'place', house: 'place', district: 'place', region: 'place', hamlet: 'place', camp: 'place', ruin: 'place', wilderness: 'place', ship: 'place', person: 'person', npc: 'person', character: 'person', villain: 'person', ally: 'person', group: 'group', faction: 'group', guild: 'group', cult: 'group', event: 'event', scene: 'event', encounter: 'event', festival: 'event', item: 'item', treasure: 'item', quest: 'quest', mission: 'quest', job: 'quest', adventure: 'quest', lore: 'lore', secret: 'lore', rumour: 'lore', rumor: 'lore', history: 'lore' };
@@ -107,7 +108,7 @@ const coin = gp => (gp >= 1 || !gp ? `${gp} gp` : gp >= 0.1 ? `${Math.round(gp *
 /** Lines that would be read as something else get a mark that hides nothing: headings become bold. */
 const safe = t => String(t || '').split('\n').map(l => l.replace(/^#{1,6}\s+(.*)$/, '**$1**').replace(LINE, (m, k, r) => (FACT[k.toLowerCase()] || PART[k.toLowerCase()] || MINE.test(k) || /^(fight|items?|shop|ties|strings|checklist|map|note|pin)$/i.test(k) ? `**${k}:**${r ? ` ${r}` : ''}` : m))).join('\n');
 /** A bubble, and what's inside it, as text. For a player only what they can see comes along, because that's all they have. */
-export function write(S, id) {
+export function write(S, id, { alone = false } = {}) {      // alone: without the strings to things outside it
   const out = [], in_ = new Set([id, ...S.below(id).map(b => b.id)]), name = x => S.by.get(x)?.d.name;
   const one = (b, level) => {
     const d = b.d, put = (k, t) => t && out.push(`${k}: ${t}`); out.push(`${'#'.repeat(Math.min(6, level))} ${d.name}`); put('Kind', TYPES[d.type].toLowerCase()); put('Also called', d.aka); put('Tags', d.tags?.join(', ')); put('When', d.when); put('Colour', d.color); out.push('');
@@ -115,11 +116,11 @@ export function write(S, id) {
     for (const f of d.fights || []) out.push(`Fight: ${f.name || 'A fight'}`, ...f.foes.map(x => { const c = S.DB.bySlug[x.ref], own = x.name && c && plain(x.name) !== plain(c.name), more = [own && `use ${c.name}`, x.hp && `HP ${x.hp}`, x.ac && `AC ${x.ac}`, x.cr && `CR ${x.cr}`].filter(Boolean).join(', '); return `- ${x.n} x ${x.name || c?.name || 'Something'}${more ? ` (${more})` : ''}`; }), ...(f.note ? [`Note: ${inline(f.note)}`] : []), '');
     if (d.loot?.length) out.push('Items:', ...d.loot.map(x => `- ${x.name}${x.rarity ? ` (${x.rarity})` : ''}${x.how || x.d ? ` | ${inline(x.how)}` : ''}${x.d ? ` | ${inline(x.d)}` : ''}`), '');
     if (d.shop) out.push(`Shop: ${d.shop.name || d.name}`, ...d.shop.stock.map(x => `- ${x.name} | ${coin(x.gp)}${x.n ? ` | ${x.n}` : ''}`), ...(d.shop.note ? [`Note: ${inline(d.shop.note)}`] : []), '');
-    const ties = S.strings.filter(t => t.d.a === b.id && name(t.d.b)); if (ties.length) out.push('Ties:', ...ties.map(t => `- ${t.d.label ? `${t.d.label} ` : ''}> ${name(t.d.b)}`), '');
+    const ties = S.strings.filter(t => t.d.a === b.id && name(t.d.b) && (!alone || in_.has(t.d.b))); if (ties.length) out.push('Ties:', ...ties.map(t => `- ${t.d.label ? `${t.d.label} ` : ''}> ${name(t.d.b)}`), '');
     for (const p of S.pins.get(b.id) || []) {
       if (p.d.t === 'list') out.push(`Checklist: ${p.d.title}`, ...p.d.items.map(i => `- ${i.t}`), ''); if (p.d.t === 'note' && p.d.text) out.push(`Note: ${p.d.title}`, safe(p.d.text), '');
       const as = !p.d.plan && PIN_AS[p.d.t]; if (as) {
-        const d = p.d, c = S.DB.bySlug[d.ref], row = { creature: c && [c.name, br(d.text)], spell: [d.ref, br(d.text)], sheet: [d.char, br(d.title), br(d.text)], bubble: name(d.to) && [br(name(d.to)), br(d.text)], music: [br(d.title) || 'Music', d.url, br(d.text)], link: [br(d.title) || 'Link', d.url, br(d.text)], picture: d.pic && [br(d.title) || 'Picture', d.pic, `${d.pw} x ${d.ph}`, br(d.text)] }[d.t];
+        const d = p.d, c = S.DB.bySlug[d.ref], row = { creature: c && [c.name, br(d.text)], spell: [d.ref, br(d.text)], sheet: [d.char, br(d.title), br(d.text)], bubble: name(d.to) && (!alone || in_.has(d.to)) && [br(name(d.to)), br(d.text)], music: [br(d.title) || 'Music', d.url, br(d.text)], link: [br(d.title) || 'Link', d.url, br(d.text)], picture: d.pic && [br(d.title) || 'Picture', d.pic, `${d.pw} x ${d.ph}`, br(d.text)] }[d.t];
         if (row) { while (!row.at(-1)) row.pop(); out.push(`Pin: ${as} | ${row.join(' | ')}`, ...(d.marks || []).map(m => `- ${+(m.x * 100).toFixed(2)}%,${+(m.y * 100).toFixed(2)}% | ${br(m.label)} | ${m.to && name(m.to) ? br(name(m.to)) : ''}${m.hid ? ' | hidden' : ''}`), ...(d.dm ? [`Note: ${inline(d.dm)}`] : []), ''); }
       }
       if (p.d.plan) { const m = p.d.plan; out.push(`Map: ${inline(p.d.title)} | ${m.w} x ${m.h} | ${m.scale} | ${m.look}`, ...m.areas.map(a => `- ${a.n} ${inline(a.name)} | ${a.x},${a.y} ${a.w}x${a.h}${a.shape === 'rect' ? '' : ` ${a.shape}`}`), ...m.paths.map(w => `- ${w.a} > ${w.b} ${w.kind}`), ...m.things.map(t => `- ${t.kind} ${t.x},${t.y} ${t.w}x${t.h}`), ...(p.d.dm ? [`Note: ${inline(p.d.dm)}`] : []), ''); }
@@ -129,25 +130,24 @@ export function write(S, id) {
   one(S.by.get(id), 1); return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
 }
 
-// ---------------------------------------------------------------- on the page
-let ready = null; const samples = () => (ready ||= fetch('blocks/index.json').then(r => (r.ok ? r.json() : [])).catch(() => { ready = null; return []; }));
+// ---------------------------------------------------------------- on the page. templates.js has the list
 export async function copyBlock(S, id) {
-  const deep = S.below(id).length, t = write(S, id); try { await navigator.clipboard.writeText(t); say(`Copied ${S.by.get(id).d.name}${deep ? ` with the ${many(deep, 'bubble')} inside` : ''}. Paste it anywhere with “Paste a block”.`); } catch { ask('Copy this text', `<textarea rows="14" readonly>${esc(t)}</textarea>`, { yes: '', wide: true }); }
+  const deep = S.below(id).length, t = write(S, id); try { await navigator.clipboard.writeText(t); say(`Copied ${S.by.get(id).d.name}${deep ? ` with the ${many(deep, 'bubble')} inside` : ''}. Paste it anywhere with “Add a template”.`); } catch { ask('Copy this text', `<textarea rows="14" readonly>${esc(t)}</textarea>`, { yes: '', wide: true }); }
 }
 /** Paste text, or pick a ready-made piece, look at what it becomes, and add it. */
-export async function pasteBlock(S, up = '') {
-  const list = await samples(), known = new Map([...S.by.values()].flatMap(b => [b.d.name, ...b.d.aka.split(',')].filter(t => t.trim()).map(t => [plain(t), b.id]))); let F = null;
-  const got = await ask(up ? `Paste into ${S.by.get(up).d.name}` : 'Paste a building block', `${list.length ? `<fieldset class="cp-who"><legend>Ready-made pieces</legend><p class="bl-ready">${list.map((x, i) => `<button type="button" class="btn small" data-ready="${i}" title="${esc(x.blurb)}">${esc(x.name)} <small>${esc(x.kind)}</small></button>`).join(' ')}</p></fieldset>` : ''}
-    <label>Or paste your own <textarea name="t" rows="10" spellcheck="false" placeholder="# The Crooked Kettle (place)&#10;Players: A low inn by the harbour that smells of smoked eel.&#10;DM: The cook owes the smugglers money.&#10;&#10;## Marrow Teague (person)&#10;Wants: to be left alone."></textarea></label>
+export async function pasteBlock(S, up = '', text = '') {
+  const known = new Map([...S.by.values()].flatMap(b => [b.d.name, ...b.d.aka.split(',')].filter(t => t.trim()).map(t => [plain(t), b.id]))); let F = null;
+  const got = await ask(up ? `Add a template to ${S.by.get(up).d.name}` : 'Add a template', `${text ? '' : '<div class="tl"></div>'}
+    <label>${text ? 'The template. You can change it first' : 'Or paste your own'} <textarea name="t" rows="10" spellcheck="false" placeholder="# The Crooked Kettle (place)&#10;Players: A low inn by the harbour that smells of smoked eel.&#10;DM: The cook owes the smugglers money.&#10;&#10;## Marrow Teague (person)&#10;Wants: to be left alone."></textarea></label>
     <p class="hint">Write # for a bubble and ## for one inside it. What you don’t mark for players stays with you. <a href="blocks/format.txt" target="_blank" rel="noopener">The whole format</a>. <button type="button" class="linklike" data-ai>Copy the instructions for an AI</button></p><div class="bl-seen" aria-live="polite"></div>`, { wide: true, yes: 'Add it', ready: form => {
-    const t = form.elements.t, seen = form.querySelector('.bl-seen'), yes = form.querySelector('[value=yes]');
+    const t = form.elements.t; if (text) t.value = text; else listView(form.querySelector('.tl'), text => { t.value = text; t.scrollTop = 0; show(); seen.scrollIntoView({ block: 'nearest' }); }); const seen = form.querySelector('.bl-seen'), yes = form.querySelector('[value=yes]');
     const show = () => {
       F = t.value.trim() ? fit(parse(t.value), S.DB, known) : null; yes.disabled = !F?.bubbles.length; if (!F) { seen.innerHTML = ''; return; } const deep = b => { let n = 0; for (let x = b; x?.up; x = F.bubbles.find(o => o.id === x.up)) n++; return n; };
       const twice = F.bubbles.filter(b => known.has(plain(b.name)));
       seen.innerHTML = `<h3>This becomes ${many(F.bubbles.length, 'bubble')}</h3><ul class="bl-tree">${F.bubbles.map(b => `<li style="--deep:${deep(b)}"><b>${esc(b.name)}</b> <small>${[TYPES[b.type].toLowerCase(), b.text && 'text for players', b.read && 'read aloud', b.secret && 'DM text', b.fights.length && many(b.fights.length, 'fight'), F.items.some(i => i.where[0] === b.id) && many(F.items.filter(i => i.where[0] === b.id).length, 'item'), b.shop && 'a shop', F.maps.some(m => m.up === b.id) && 'a map'].filter(Boolean).join(', ')}</small>${b.text ? `<br><small>Players can read: ${esc(b.text.replace(/\s+/g, ' ').slice(0, 160))}${b.text.length > 160 ? '…' : ''}</small>` : ''}</li>`).join('')}</ul>${[...F.notes, ...(twice.length ? [`Already in this campaign, so you’d have two: ${twice.map(b => b.name).join(', ')}.`] : [])].map(n => `<p class="bl-note">${esc(n)}</p>`).join('')}`;
     };
     t.addEventListener('input', show); show(); form.addEventListener('click', async e => {
-      const b = e.target.closest('button'), d = b?.dataset; if (!d) return; if (d.ready) { try { const r = await fetch(`blocks/${list[d.ready].file}`); if (!r.ok) throw new Error(); t.value = await r.text(); t.scrollTop = 0; show(); } catch { say('Couldn’t get that one. Check your connection.'); } }
+      const b = e.target.closest('button'), d = b?.dataset; if (!d) return; 
       if ('ai' in d) { try { await navigator.clipboard.writeText(await (await fetch('blocks/format.txt')).text()); say('Copied. Paste it to an AI, together with your own notes about the place, quest or person.'); } catch { say('Couldn’t copy it. Open “The whole format” and copy it from there.'); } }
     });
   } });
