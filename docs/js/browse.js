@@ -10,7 +10,7 @@ const cap = x => x[0].toUpperCase() + x.slice(1), plain = t => String(t || '').t
 const pairs = o => Object.entries(o), said = list => list.map(x => [x, cap(x)]);
 const PRICE = [['none', 'No price given', g => !g], ['1', 'Up to 1 GP', g => g > 0 && g <= 1], ['10', '1 to 10 GP', g => g > 1 && g <= 10], ['50', '10 to 50 GP', g => g > 10 && g <= 50], ['500', '50 to 500 GP', g => g > 50 && g <= 500], ['5000', '500 to 5,000 GP', g => g > 500 && g <= 5000], ['more', 'More than 5,000 GP', g => g > 5000]];
 const priceOf = g => PRICE.findIndex(p => p[2](g));
-const band = l => (l >= 19 ? '19' : l >= 16 ? '16' : l >= 12 ? '12' : l >= 8 ? '8' : l >= 4 ? '4' : '1'), letter = n => { const c = (n.match(/[\p{L}\d]/u) || ['#'])[0].toUpperCase(); return [c, c]; }, bookOf = o => o.book || (o.src === 'mine' ? o.pack : '') || 'Basic rules';
+const band = l => (l >= 19 ? '19' : l >= 16 ? '16' : l >= 12 ? '12' : l >= 8 ? '8' : l >= 4 ? '4' : '1'), letter = n => { const c = (n.match(/[\p{L}\d]/u) || ['#'])[0].toUpperCase(); return [c, c]; }, bookOf = o => (o.fan ? 'D&D Beyond, fan-made' : o.book) || (o.src === 'mine' ? o.pack : '') || 'Basic rules';
 
 /** Each filter: name, what it's called, what "no choice" says, the choices, and whether an entry fits a choice. The first few (lead) are always showing.
  *  Each sort: its name, what group an entry goes in as [order, title], whether that's a list of groups, and the order inside a group. */
@@ -52,6 +52,7 @@ const KIND = {
       ['armour', 'Kind of armour', 'Any armour', [['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy'], ['shield', 'Shield']], (f, v) => f.armour === v],
       ['bonus', 'Bonus', 'Any bonus', [['1', '+1'], ['2', '+2'], ['3', '+3']], (f, v) => f.bonus === v],
       ['more', 'Also', 'Anything', [['charges', 'Has charges'], ['once', 'Used up'], ['lasts', 'Not used up'], ['cursed', 'Can be cursed'], ['safe', 'No curse']], (f, v) => ({ charges: f.charges, once: f.once, lasts: !f.once, cursed: f.cursed, safe: !f.cursed })[v]],
+      ...(rows.some(r => r.e.o.fan) ? [['made', 'Official or fan-made', 'Either', [['book', 'From the books'], ['fan', 'Fan-made'], ['top', 'The best-rated and most-used fan-made']], (f, v, o) => (v === 'book' ? !o.fan : v === 'fan' ? o.fan : o.top > 0)]] : []),
       ['book', 'Where it’s from', 'Any book', [...new Set(rows.map(r => bookOf(r.e.o)))].sort(cmp).map(b => [b, b]), (f, v, o) => bookOf(o) === v],
     ],
     sorts: {
