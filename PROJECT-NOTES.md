@@ -230,6 +230,8 @@ code and every mini follows.
 - **One body for a whole kind** (2026-12-21, owner's rule): a special kind of a monster prints as the base monster, told apart by filament colours. `docs/js/bodies.js` lends the body;
   a creature's own approved mini always comes first. A body can be made 2, 3 or 4 times as big for a larger creature, never smaller. A body that's still waiting for review is lent as soon as it's approved.
   So new variants need no art of their own: only draw a creature when nothing of its kind exists.
+  Exception (owner, 2026-12-21): giant and other larger versions get their own art, because their size allows far more detail. Until then an enlarged body stands in, and the page says so.
+- **Art waits for the books** (2026-12-21, owner's decision): no more minis are generated or reviewed until the owner's books are in and the list of creatures is complete.
 ## 5. Art
 
 - **Dungeon Crawl Stone Soup tiles** (public domain, CC0, credited) give 201 of 377 creatures a mini,

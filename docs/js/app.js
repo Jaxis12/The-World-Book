@@ -202,7 +202,7 @@ function listView(kind, params) {
       const anchor = sort === 'name' && letter !== lastLetter ? ` id="az-${letter}"` : '';
       lastLetter = letter;
       return `<li${anchor}><a href="#/m/${c.slug}" class="crow">${thumb(c.slug)}<span class="cname">${esc(c.name)}${c.npc && all ? ' <small class="tag">NPC</small>' : ''}</span>
-        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.same || DB.art[c.slug]?.lent ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
+        <span class="cmeta">${esc(c.size)} ${esc(c.type)}${DB.art[c.slug]?.big ? ' · <span class="shared" title="A smaller creature’s body made bigger, until this one has its own art">stand-in mini</span>' : DB.art[c.slug]?.same || DB.art[c.slug]?.lent ? ' · <span class="shared" title="Prints the same mini as another creature">shared mini</span>' : ''}${c.own ? ` · ${esc(bookOf(c))}` : ''}</span><span class="ccr">CR ${esc(c.crLabel)}</span></a></li>`;
     }).join('') || `<li class="none">${mine && !marked('creature').size ? 'No creatures are bookmarked yet. Click the ribbon on a stat block to add one.' : 'Nothing matches. Try fewer filters.'}</li>`;
     const letters = new Set(rows.map(c => c.name[0].toUpperCase()));
     $('#az').innerHTML = sort === 'name' ? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => letters.has(L)
@@ -265,6 +265,7 @@ function miniCard(c, a) {
   </div>`;
 }
 function sameNote(a) {
+  if (a.big) return `<p class="same"><strong>Stand-in for now:</strong> the <a href="#/m/${a.lent}">${esc(DB.bySlug[a.lent]?.name || a.lent)}</a> made ${a.big} times as big. This one will get more detailed art of its own.</p>`;
   if (a.lent) return `<p class="same"><strong>Same body as</strong> <a href="#/m/${a.lent}">${esc(DB.bySlug[a.lent]?.name || a.lent)}</a>. Print it in another theme to tell them apart.</p>`;
   if (!a.same?.length) return '';
   return `<p class="same"><strong>Same mini as</strong> ${a.same.map(s => `<a href="#/m/${s}">${esc(DB.bySlug[s]?.name || s)}</a>`).join(', ')}. They print identically, so one mini can stand in for all of them.</p>`;
