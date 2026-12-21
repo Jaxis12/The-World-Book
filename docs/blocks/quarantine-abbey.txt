@@ -81,7 +81,7 @@ DM:
 Fight: The robbers have made themselves at home
 - 4 x Bandit
 - 1 x Scout
-Note: Level 3. They're playing cards, with a guard at the door who's coughing. He's got it. They'll surrender for the cure, and all of them will need it. They tell what they know: their boss is in the crypt. Easier: 3 bandits.
+Note: Level 2. They're playing cards, with a guard at the door who's coughing. He's got it. They'll surrender for the cure, and all of them will need it. They tell what they know: their boss is in the crypt. Harder, level 3: a Tough Boss at the head of the table.
 
 ## The church (room)
 Players: A plain church with a wall full of names. There's one candle burning in front of it, and it can't have been there for long.

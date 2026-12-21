@@ -1,0 +1,53 @@
+# Halloway's Lost Luggage (shop)
+Tags: lost property, quests, any level
+Colour: orange
+
+Players: An office with a counter, a bell and eleven miles of shelves. If you've lost it, it's here. You only have to be able to describe it.
+
+Read aloud:
+The bell on the counter says RING ONCE. Behind it the shelves go on and on, with ladders, and small lamps that somebody's left burning in the distance. Umbrellas. One boot. A cage with a parrot that says somebody else's name. A clerk's head comes up from under the counter. "Lost," he says, looking at each of you, "or *looking?*"
+
+DM:
+**Idea:** the best place for starting an adventure. Anything a character's ever lost can turn up here, and so can things belonging to others that you'd like the party to have.
+**Fits:** any town, harbour, coach station. **Again:** there's a branch in every place where people change from one road to another. In another campaign, there's a parcel here for the party, handed in by *their old characters*.
+**How it works:** describe it, and tell one thing about it that only the owner knows. Then it costs 1 sp for storage, for each year. Things lost for longer than 50 years are sold.
+**Ask the players:** "What's the first thing your character ever lost?" Write it down. It's here. Give it to them when you need it.
+**Now:** a suitcase has filled in a form. It's looking for its owner. Brown, two straps, frightened of the dark. It was handed in by a coachman who left again very fast.
+**Truth:** in the case sits a boy of six, Emil, who's better at hiding than anybody ought to be. His mother put him in there and said, "Not until you hear my voice." She's being followed. She's two towns further on by now, and she's lost *him*.
+**The form's in crayon.** That's the clue. The clerk's noticed. He's been putting biscuits beside it.
+**If ignored:** a gentleman in grey gloves comes and describes the case very precisely, right down to the crayon.
+**Three other things on the shelves**
+1. A key, with a label: *For the house I'll build when I'm back.* The address is only a field.
+2. An hour, in a jar, lost by a magistrate while a man was being robbed.
+3. A temper, in a box with holes in it. Don't shake it.
+
+Shop: After fifty years
+- Robe | 1 gp | 6
+- Lantern, Bullseye | 6 gp | 2
+- Spyglass | 700 gp | 1
+- Mirror | 3 gp | 4
+- Playing Cards | 3 sp | 5
+- Magnifying Glass | 70 gp | 1
+- Lock | 6 gp | 5
+- Bag of Tricks | 400 gp | 1
+- Ring of Jumping | 400 gp | 1
+- Potion of Healing | 40 gp | 2
+Note: He doesn't buy. He *accepts*. If something's handed in honestly he writes down who by, and that person always finds their own things again. Nobody knows how he does it.
+
+Fight: The gentleman in grey gloves
+- 1 x Mage (HP 50)
+- 2 x Tough
+Note: Level 5. Among the shelves: ladders on rails, cases that burst open (roll 1d6: 1 feathers, 2 marbles, 3 bees, 4 somebody's trumpet, 5 paint, 6 a goose). He wants the boy alive, and leaves as soon as it's loud. For level 1 to 3 use a Spy with 2 Bandits.
+
+Ties:
+- the clerk > Percival Halloway
+
+## Percival Halloway (person)
+Players: The clerk: small, with ink on his ear, and a pencil on a string. He's never once said *I'm afraid it's gone*.
+
+DM:
+**Wants:** the last empty hook filled. It's number 1. **Fears:** closing time. **How to play:** writes everything down as you say it, and reads it back. "One grandmother's ring. *Slightly* too small. Lost on purpose?"
+**Secret:** he was lost property himself, on this counter, in a basket, sixty years ago. Hook number 1 is for whoever comes to ask for him. (He'll say "Somebody's bound to call.")
+**Knows:** who's looking for what, and that's as good as a map of what people want.
+**Stats:** Commoner.
+**Reward:** a claim ticket, without a number. Good for one lost thing, any one, once.

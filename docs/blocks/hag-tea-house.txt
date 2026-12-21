@@ -1,0 +1,101 @@
+# The Tea House in the Reeds (dungeon)
+Tags: hags, fey, bargain, levels 3 to 6
+Colour: green
+
+Players: Out in the marsh, on stilts, there's a tea house with paper lanterns. The people in the village go there when nothing else helps, and they never talk about what they paid.
+
+Read aloud:
+A plank walk leads out through the reeds to a house on legs. Lanterns, a wind chime, the smell of jasmine and wet earth. Before you can knock a small old woman slides the door open and bows. Behind her there's a low table, with a cup for each of you, already steaming. "Shoes off," she says. "Weapons as you like. *Worries* on the left."
+
+DM:
+**Idea:** a coven of hags who are quite honest about the price. The horror's in how reasonable it all sounds.
+**Fits:** any marsh, lake, or a clearing where there wasn't one yesterday. **Again:** whatever the party's paid, it's in a jar on their shelf, for years. In another campaign, the hags have a jar with a voice in it, and one of the players will know it.
+**The three:** [[Grandmother Reed]] pours. [[Auntie Silt]] listens. Little Sister Moth is never seen, though there's always a cup too many. She's under the floor.
+**The menu.** Each cup's paid for with something you won't miss, they say.
+- *Healing tea* (cures any illness or curse): your sense of taste.
+- *Truth tea* (one question, one true answer): the memory of one face. They choose which.
+- *Courage tea* (Advantage on all saves against fear, for a month): your last tear.
+- *Second-chance tea* (one death, taken back, within a year): the name of your first child. You'll never be able to say it.
+**The village:** eleven people have paid. A mother who can't hear her son's voice any more. A baker without a sense of smell. A bridegroom who's lost his reflection. None of them would've come here if they'd had any other way.
+**Now:** Tilda Marsh, eight, has gone out there by herself. She wants to buy back her mother's hearing, and she's got exactly one thing they'd like: her whole childhood.
+**Clues for a way out:** they never break a contract; each jar has a label, in the *payer's* handwriting; tea that's gone cold doesn't count.
+**If ignored:** tomorrow morning a very polite old woman of eight comes back to the village.
+
+Map: The Tea House in the Reeds | 30 x 22 | 5 feet | building
+- 1 The plank walk | 13,17 3x4
+- 2 The tea room | 9,9 11x7
+- 3 The kitchen | 21,9 6x6
+- 4 The jar room | 9,2 9x6
+- 5 Under the house | 1,8 7x8 cave
+- 1 > 2 door
+- 2 > 3 door
+- 3 > 4 locked
+- 2 > 5 secret
+- 4 > 5 secret
+- table 12,11 4x2
+- fire 24,10 1x1
+- water 2,12 5x3
+Note: The way down (5) is a trapdoor under the table. The house gets up and moves if there's a lot of noise: DC 12 Dexterity save, and the plank walk leads nowhere now.
+
+Ties:
+- pours > Grandmother Reed
+- listens > Auntie Silt
+
+## The jar room (room)
+Players: Shelves up to the ceiling, hundreds of jars, each with a small light in it and a handwritten label.
+
+Read aloud:
+They hum. Each on its own note, very softly, and when you come close with your lamp they get a little brighter, like cats. *Anna, her laugh. J. Marsh, all music. Thomas, the way home.* There's one shelf that's got new labels on it, and nothing on them yet. The labels are already in the right order. It's yours.
+
+DM:
+**What's here:** 340 jars. Break one, and it flies home. All of them at once, and the whole countryside bursts out crying, or laughing, and the hags are here in one round.
+**The honest way:** labels can be crossed out by whoever wrote them. Bring the eleven here, by night, over the planks.
+**The lock:** DC 15, or a secret, whispered through the keyhole. A real one.
+
+Items:
+- Grandmother's own jar | on the top shelf, at the back | Label: *Mercy. Not needed at present.* If it's opened next to her she has to sit down for a while, and lets Tilda go.
+
+## Under the house (room)
+Players: Mud, black water, and the house's legs, all with scales. Between them hang bundles in the reeds, like washing.
+
+DM:
+**What's here:** those who couldn't pay. Three of them are alive, in cocoons of reed: DC 12 to cut them loose, two rounds each.
+**And Little Sister Moth.** She's the youngest and hungriest, and she's never signed anything.
+
+Fight: Little Sister Moth
+- 1 x Little Sister Moth (use Sea Hag)
+- 2 x Giant Toad
+- 1 x Swarm of Insects
+Note: Level 3 or 4. In knee-deep water (Difficult Terrain), in the dark. Loud noise wakes the sisters: after four rounds they look down through the floorboards, and shake their heads *at her*. They won't help her: she's broken the rules of the house. Easier: no toads. Harder, level 6: a Green Hag.
+
+## The tea room (room)
+Players: Straw mats, a low table, cups as thin as eggshell. Tilda's sitting there with her feet dangling, reading a very long piece of paper.
+
+DM:
+**The scene:** she's at the last line, and the pen's as big as her arm. The party may read it too. DC 14 finds the mistake: it says *payable by a child*, and by the time she's paid, she won't be one. The contract eats itself.
+**Other ways:** let the tea go cold (keep them talking for ten minutes, for real, at the table); offer something better; pour Grandmother her own.
+
+Fight: If somebody turns the table over
+- 1 x Grandmother Reed (use Green Hag, HP 90)
+- 1 x Auntie Silt (use Green Hag)
+- 1 x Shambling Mound
+Note: Level 5 or 6. The mound's the garden, and it comes in through the wall. They're offended, and they fight like it: with hot tea (DC 13 Dexterity save, 2d6 fire). They stop if someone apologises properly and pays for the crockery. For level 3 or 4 leave out the mound and one of the sisters.
+
+## Grandmother Reed (person)
+Players: A tiny old lady with a perfectly round bun and sleeves that are always a bit wet.
+
+DM:
+**Wants:** customers who come back. **Fears:** being called unfair. It really hurts her.
+**How to play:** never raises her voice, never lies, refills your cup as soon as you've drunk from it. "Nobody *has* to, dear. Nobody ever has to."
+**Knows:** what each of the characters would pay with. She says so, one at a time, kindly.
+**Stats:** Green Hag.
+**Weak spot:** she's proud of her contracts. Praise one, and she'll show you how it's done, and where they can be broken.
+
+## Auntie Silt (person)
+Players: A big silent woman with her eyes shut who turns her head towards every heartbeat.
+
+DM:
+**Wants:** to hear new things. She collects voices, and has long been tired of her sisters'. **Fears:** silence.
+**How to play:** repeats your last word, in your own voice. "*Voice.*"
+**Trades:** she'd give back a jar for a story that she's never heard. It has to be true, and it has to cost you something to tell it.
+**Stats:** Green Hag.

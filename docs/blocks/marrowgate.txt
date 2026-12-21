@@ -74,7 +74,7 @@ DM:
 Fight: The press gang
 - 1 x Pirate Captain (HP 60)
 - 4 x Pirate
-Note: Level 4. They want strong backs, alive. Behind the net lofts at night, with fishing nets to throw (DC 12 or Restrained). They leave when a lamp's lit. For level 1 or 2 use 3 Bandits and no captain.
+Note: Level 5 or 6. They want strong backs, alive. Behind the net lofts at night, with fishing nets to throw (DC 12 or Restrained). They leave when a lamp's lit. For level 1 or 2 use 3 Bandits and no captain.
 
 ### The Last Molar (inn)
 Players: An inn cut into a tooth. The walls are white and curved, and every table is a little bit crooked.

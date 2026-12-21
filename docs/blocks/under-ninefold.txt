@@ -91,7 +91,7 @@ DM:
 Fight: The props move
 - 1 x Mimic
 - 3 x Giant Rat
-Note: Level 1. In the closed wing. It's been a treasure chest for a month, and business was good. The goblins help if they're asked by name. Easier: the mimic has 30 Hit Points.
+Note: Level 2. In the closed wing. It's been a treasure chest for a month, and business was good. The goblins help if they're asked by name. Easier, level 1: the mimic has 30 Hit Points, and there are no rats.
 
 ### Nobby Threefinger (person)
 Players: A goblin in rubber fangs who's shop steward of the monsters.

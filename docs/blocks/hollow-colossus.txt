@@ -1,0 +1,153 @@
+# The Walking Fortress (dungeon)
+Tags: mega structure, dungeon, exploration, levels 5 to 8
+Colour: grey
+
+Players: A stone figure a thousand feet high is walking across the country. It takes one step an hour. There's a wood growing on its shoulders, and at night there are lights in its chest.
+
+Read aloud:
+First it's a mountain that wasn't there yesterday. Then, at the full hour, the mountain lifts a foot. It takes a long time. Trees slide off it, and a whole field, and the shadow goes over you like evening. When the foot comes down three miles off you see the dust before you hear the sound. And then, small and clear, from somewhere up near its heart, a bell rings for supper.
+
+DM:
+**Idea:** a dungeon that's going somewhere. You climb it, live in it, and have to decide where it goes.
+**Fits:** any country big enough. It comes from beyond the edge of your map. **Again:** if the party win the head, they own a walking castle. If they stop it, there's a new mountain, with a village inside. In another campaign it goes by on the horizon, and someone waves.
+**The clock:** one step an hour, about a mile. Dunmere, 3,000 people, is 40 steps away. Put 40 counters on the table.
+**At every full hour:** whoever's inside makes a DC 12 Dexterity save or falls. Everything that isn't tied down slides. The people who live here simply sit down a moment before. (Whoever watches them, knows.)
+**Truth:** it was built to carry a people away from the end of their country. They got to safety four hundred years ago. Nobody told it. It's been looking for somewhere to put them down ever since, and it's stopped for anybody who said *here*. In the old language. Nobody speaks that any longer, except [[The Pilot]].
+**Who wants what:** [[The Kneefolk]] want to stay aboard. [[General Aurelia Stroud]] wants to walk it over her enemies. The town wants to live.
+**Three ways to stop it**
+- Say the word. The Pilot knows it, and she's lost her voice. Someone must learn it from the carvings in [[The Ribcage]] (three of them, DC 14, one in each storey).
+- Block the heel: [[The Heel Works]], and a DC 17 job with four people. It'll fall on its face. That's a mile long.
+- Turn it: from [[The Head]], both wheels at once, and hold on through two steps.
+**If ignored:** forty hours.
+
+Map: The Walking Fortress, from the front | 26 x 36 | 30 feet | dungeon
+- 1 The Heel Works | 3,31 7x4
+- 2 The Knee Village | 4,23 6x5
+- 3 The Hip Road | 4,18 18x4
+- 4 The Ribcage | 6,9 14x8
+- 5 The Shoulder Wood | 1,4 7x4
+- 6 The Head | 10,1 7x5
+- 1 > 2 stairs
+- 2 > 3 stairs
+- 3 > 4 stairs
+- 4 > 5 stairs
+- 5 > 6 bridge
+- 4 > 6 locked
+- trees 2,5 4x2
+Note: Getting on: as the foot stands, for 50 minutes in the hour, there are rungs behind the heel. Or from the air. Climbing from one part to the next takes about half an hour inside, and twice that outside (DC 13 Athletics, and one long look down).
+
+Checklist: Before you play this
+- Lay out 40 counters. Take one away for each hour in the story
+- Every full hour: everybody at the table lifts their cup
+- Decide who the party knows in Dunmere
+
+Ties:
+- live in it > The Kneefolk
+- wants to use it > General Aurelia Stroud
+- knows the word > The Pilot
+
+## The Heel Works (room)
+Players: A hall full of stone gears, each as big as a mill wheel. They stand still for an hour, and then they all turn at once by one tooth.
+
+DM:
+**What's here:** the ankle's drive. Between the teeth lie things people have dropped, all of them flat. **Danger:** on the hour, anyone who stands on a wheel: DC 14 Dexterity save or 4d10 damage.
+**Useful:** the oil runs in open channels. Fire and oil get along well.
+
+Fight: The oilers
+- 2 x Shield Guardian (HP 100)
+Note: Level 6 or 7. They look after the wheels, and throw out whatever doesn't belong. They never leave the marked paths, and on the full hour they stand still for a round, hands on the wheel. Whoever picks up an oil can and helps is one of them. Easier, level 5: only one.
+
+## The Knee Village (town)
+Players: Forty houses tied to the walls with ropes, chicken coops with nets over them, and a green where children play a ball game with very odd rules.
+
+Read aloud:
+It smells of bread. Somebody's hung washing between two stone tendons. A row of old men sits on a bench outside an inn, and as you come nearer they all, without looking at a clock, put a hand on their hats. The floor tips. A hen slides by you, sitting down, with great dignity. The floor tips back. "New, are you?" says one of the old men.
+
+DM:
+**Ratings:** friendly 3, safe 2, comfortable 2. **Sleep:** the Garter, 5 sp, with a strap across the bed.
+**What they know:** the way up, and that soldiers went by three days ago and didn't pay. **What they don't:** that there's a town ahead. They look out at the *back*. Nobody's ever liked to look where it's going.
+**Trade:** eggs, rope, and stories from countries that aren't there any more.
+
+Shop: The Garter's back room
+- Rope | 1 gp
+- Climber's Kit | 25 gp | 3
+- Grappling Hook | 2 gp | 4
+- Rations | 5 sp
+- Blanket | 5 sp | 10
+- Potion of Healing | 50 gp | 4
+- Ring of Feather Falling | 500 gp | 1
+Note: The ring belonged to someone who only needed it once. Buys tools and anything that can't break.
+
+## The Kneefolk (group)
+Players: The people who live in the giant's knee. They walk a little bow-legged and have no word for *arrive*.
+
+DM:
+**Want:** to go on. **Fear:** standing still. They get ill when the floor's level. **Means:** 200 people who know each stone.
+**Face:** Bettany Hoop, mayor and midwife. Stats: Commoner. **How to play:** taps the wall as she talks, as you'd pat a horse. "She's never hurt anybody. She'd be so *upset*."
+**What wins them:** take Bettany up to the front, and show her the town. **What they'll do then:** all of them pull on one rope, for once.
+
+## The Hip Road (place)
+Players: A gallery as wide as a high street, open on one side. Far below you fields go by, about as fast as a cow walks.
+
+DM:
+**What's here:** the soldiers' camp, 30 men, half of them seasick. **Use it:** a sick guard will do almost anything for a bit of ginger (DC 10).
+
+Fight: The Stroud guard
+- 1 x Knight
+- 1 x Warrior Veteran
+- 4 x Guard
+Note: Level 5. No railing: whoever's pushed over the edge gets one grab (DC 13 Dexterity save), or falls 100 feet onto the thigh. If it's the full hour, everybody slides 10 feet. Prepare that, and time it. Easier: no veteran. Harder, level 7: 2 more knights.
+
+## The Ribcage (dungeon)
+Players: Behind the ribs lies a hall as big as a city square. In the middle something turns, slowly, and shines, and it's too bright to look at.
+
+DM:
+**Three storeys, three carvings:** below, how they loaded it; in the middle, how they said goodbye; on top, a crowd with their hands on the ground and one word over it. Each gives a third of the word.
+**The light:** the heart. Within 10 feet: 1d10 Radiant damage a round. **It hears you.** If somebody sings here, the next step's gentler.
+
+Fight: The things that nest in the warmth
+- 1 x Chimera
+- 2 x Harpy
+Note: Level 6. On the middle storey, over a drop of 90 feet, on beams as wide as a cart. The harpies sing people towards the light. They've got eggs, and they stop if you go round by the other beam. Easier, level 5: a Manticore instead of the chimera. Harder, level 8: 2 chimeras.
+
+## The Shoulder Wood (place)
+Players: A real wood grows on the giant's shoulder, with foxes in it, and a small pond. The clouds go by at eye level.
+
+DM:
+**Who's here:** a dryad called Lark whose tree rooted here three hundred years ago. **Wants:** to see spring in the same place twice. **Stats:** Dryad. **Trades:** the way over the neck, on a bridge of roots. You don't have to pass the soldiers.
+**Clue:** her tree's rings show each time it's stopped. Seven times. Seven villages, and all of them are still there.
+
+## The Head (dungeon)
+Players: Behind the eyes there's a round room with two windows as big as sails. You can see where it's going.
+
+Read aloud:
+Two great wheels of green bronze. Two windows, higher than a house. In the one on the left there's the evening, and in the one on the right, quite small, quite clear, with smoke over its chimneys, lies Dunmere. A woman in armour's standing between them with her hands on her back. "You can see the baker's from here," she says, without turning round. "I was born over the baker's."
+
+DM:
+**The end's here.** The wheels need two people, an action each per round, for two rounds together (DC 15 Athletics). The word needs one, and has to be shouted at the full hour, out of the window, by someone who means it.
+**After the word:** it stops. It kneels, very slowly, and puts its hand flat on the ground, like somebody letting out a bird.
+
+Fight: The general won't turn round
+- 1 x General Aurelia Stroud (use Gladiator, HP 130)
+- 1 x Mage (HP 60)
+- 2 x Knight
+Note: Level 7 or 8. In round 4 it takes a step: everybody's Prone who doesn't hold on to something. She holds on to the wheel, always. The knights give up as soon as the first house in Dunmere's named aloud. For level 5 or 6 leave out the mage.
+
+## General Aurelia Stroud (person)
+Players: A general in a plain breastplate, hair cut short, a voice that's used to wind.
+
+DM:
+**Who:** Dunmere opened its gates to the enemy in the last war. Her company was inside. **Wants:** that it never happened. **Fears:** the moment after.
+**How to play:** answers questions with numbers of men. "Eighty-four. It was a *Tuesday*. They'd paid for the bread."
+**Without a fight:** who opened the gate? A boy of nine, because someone told him his father was outside. He's the baker now. If somebody knows that (Bettany's got a letter, or a character's from there), DC 14.
+**Stats:** Gladiator.
+
+## The Pilot (person)
+Players: An ancient woman of stone sits in a niche behind the left eye. There's moss in her lap. You took her for a statue, until she looked at you.
+
+DM:
+**Who:** the last of the builders. She's turned to stone from the feet up, and has steered for four hundred years without a rest. **Wants:** to put them down. **Fears:** that she's missed it.
+**How to play:** she can only move her eyes and one hand. She writes in the dust. One word each time.
+**Knows:** the word, but can't say it. She can tell you if you've got it right.
+**Stats:** Stone Golem, and she won't fight.
+**When it kneels:** she closes her eyes, for the first time.
