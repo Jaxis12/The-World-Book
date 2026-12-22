@@ -64,6 +64,13 @@ ok(fitsSlot(get('gear', 'w1'), 'open') && !fitsSlot(get('gear', 'c1'), 'open') &
 ok(pay({ exp: 5, scraps: 30 }, { exp: 3, scraps: 30 }).c.exp === 2 && pay({ exp: 1, scraps: 0 }, { exp: 3 }).why, 'paying from a sheet');
 ok(hexArt({ name: 'Calorian Settlement' }, 4)?.id === 'black-settlement' && hexArt({ name: 'Raider', steps: [{ table: 'ring', at: 0 }] }, 2)?.id === 'black-small-planet' && hexArt({ name: 'Explored', hidden: true }, 1) === null, 'the map picks a token from what was found');
 
+// fan cards: found by the gear they show or the table row they stand for (made-up cards)
+const { cardFor, cardHtml } = await import('../docs/worlds/astroprisma/art.js');
+build([{ game: 'astroprisma', book: { id: 'core' }, gear: [{ id: 'zap', name: 'Zap', kind: 'hack' }], tables: [{ id: 'hx', dice: 'd10', rows: [{ roll: '1', name: 'Zap' }] }] },
+  { game: 'astroprisma', book: { id: 'fancards', n: 97, community: true }, art: [{ id: 'card-hacks-zap', set: 'card-hacks', name: 'Zap', gear: 'zap', rolls: ['hx:1', 'mw:1'], credit: 'A Fan', pic: 'data:z', w: 10, h: 7 }, { id: 'card-hacks-back', set: 'card-hacks', name: 'Back', pic: 'data:b' }] }]);
+ok(cardFor({ gear: 'zap' })?.id === 'card-hacks-zap' && cardFor({ table: 'mw', roll: '1' })?.id === 'card-hacks-zap' && !cardFor({ table: 'hx', roll: '2' }) && !cardFor({ gear: 'nope' }), 'fan cards are found by gear or table row');
+ok(cardHtml(cardFor({ gear: 'zap' })).includes('A Fan') && cardHtml(undefined) === '', 'a card shows its maker');
+
 // the market: what a Settlement sells, by who runs it (made-up gear)
 const { soldAt, factionOf, SHOPS } = await import('../docs/worlds/astroprisma/market.js');
 ok(soldAt({ where: 'Any Settlement' }, 'medusa') && soldAt({ where: 'WARG Settlements' }, 'warg') && !soldAt({ where: 'WARG Settlements' }, 'synth') && soldAt({ where: 'ISF Settlements' }, 'federation')

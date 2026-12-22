@@ -6,6 +6,10 @@ import { AP, get } from './data.js';
 /** The cover picture (a pack's art with set 'cover'), once the packs are in; null without one. */
 export async function coverPic() { const { load } = await import('./data.js'); await load(); return AP.art.find(a => a.set === 'cover')?.pic || null; }
 export const art = (set, of) => AP.art.find(a => a.set === set && a.of === of);
+/** A fan-made card (sets 'card-…', each tied to a gear id or to table rows 'table:roll') for a piece of gear or a rolled row, or undefined. */
+export const cardFor = ({ gear, table, roll }) => AP.art.find(a => a.set.startsWith('card-') && ((gear && a.gear === gear) || (table && a.rolls?.includes(`${table}:${roll}`))));
+/** The card as a picture with its maker's name. */
+export const cardHtml = a => (a ? `<figure class="ap-card"><img src="${a.pic}" width="${a.w}" height="${a.h}" alt="${esc(a.name)} card" loading="lazy"><figcaption>Fan card by ${esc(a.credit || 'a fan')}</figcaption></figure>` : '');
 const named = (set, name) => AP.art.find(a => a.set === set && a.name.toLowerCase() === name.toLowerCase());
 export const img = (a, cls = '', alt = '') => (a ? `<img class="${cls}" src="${a.pic}" width="${a.w}" height="${a.h}" alt="${esc(alt)}" loading="lazy">` : '');
 const PLANETS = () => AP.art.filter(a => a.set === 'black' && /planet/i.test(a.name));
@@ -24,7 +28,7 @@ export function hexArt(s, n) {
 export const hexArtSelect = (at, n) => (AP.art.some(a => a.set === 'black') ? `<label class="ap-tokpick">Picture <select data-tok="${n}"><option value="">Chosen from what’s there</option>${AP.art.filter(a => a.set === 'black').map(a => `<option value="${a.id}" ${a.id === at ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>` : '');
 
 // ------------------------------------------------------------------ the Tokens page
-const SETS = { journal: 'Spacefarer’s Journal sheets (A5, one a page)', black: 'Map hexes, black', white: 'Map hexes, white', colour: 'Map hexes, colour', faction: 'Faction badges', banner: 'Faction banners', module: 'Starship modules', part: 'Starship parts (for drawing your ship)', atlantis: 'Atlantis Millennium tokens', casino: 'Cloud IX Casino tiles', map: 'Maps' };
+const SETS = { journal: 'Spacefarer’s Journal sheets (A5, one a page)', black: 'Map hexes, black', white: 'Map hexes, white', colour: 'Map hexes, colour', faction: 'Faction badges', banner: 'Faction banners', module: 'Starship modules', part: 'Starship parts (for drawing your ship)', atlantis: 'Atlantis Millennium tokens', casino: 'Cloud IX Casino tiles', map: 'Maps', 'card-oracle': 'Fan cards: Oracle', 'card-hacks': 'Fan cards: Hacks & Malware', 'card-narco': 'Fan cards: Narcobiotics', 'card-cloud': 'Fan cards: Cloud IX Casino', 'card-neural': 'Fan cards: Neural Hacks', 'card-cyber': 'Fan cards: Cybersphere' };
 const KEY = 'ap.tokens';
 export function tokensView(site) {
   site.setTitle('Tokens'); site.view.innerHTML = '<div class="ap-root"></div>'; const root = site.view.firstElementChild;
@@ -33,7 +37,7 @@ export function tokensView(site) {
   const draw = () => {
     if (!AP.art.length) { root.innerHTML = '<section class="page ap"><h1>Tokens</h1><p>The token art hasn’t been shared with you yet.</p></section>'; return; }
     const list = AP.art.filter(a => a.set === st.set), count = a => st.n[a.id] ?? 0, total = AP.art.reduce((t, a) => t + (st.n[a.id] || 0), 0);
-    root.innerHTML = `<section class="page ap"><h1>Tokens</h1><p class="lede">The official token art. Pick how many of each to print, then print them on card or sticker paper and cut them out. Tokens print at the width you choose; Journal sheets print one to a page at A5 size.</p>
+    root.innerHTML = `<section class="page ap"><h1>Tokens</h1><p class="lede">The official token art, and the fan-made cards. Pick how many of each to print, then print them on card or sticker paper and cut them out. Tokens print at the width you choose (playing cards are 63 mm); Journal sheets print one to a page at A5 size.</p>
       <div class="ap-panel no-print"><p class="ap-add"><label>Set <select data-set>${Object.entries(SETS).filter(([k]) => AP.art.some(a => a.set === k)).map(([k, n]) => `<option value="${k}" ${k === st.set ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
         <label>Width <input type="number" min="10" max="120" step="1" value="${st.mm}" data-mm style="width:5em"> mm</label>
         <button type="button" class="btn small" data-all="1">One of each in this set</button><button type="button" class="btn small" data-all="0">None</button>
@@ -48,5 +52,5 @@ export function tokensView(site) {
     if (x.all !== undefined) { for (const a of AP.art.filter(y => y.set === st.set)) st.n[a.id] = Number(x.all); save(); draw(); }
     if (x.print !== undefined) window.print();
   });
-  root.addEventListener('change', e => { const x = e.target.dataset; if (x.set !== undefined) st.set = e.target.value; if (x.mm !== undefined) st.mm = Math.max(10, Math.min(120, Number(e.target.value) || 30)); save(); draw(); });
+  root.addEventListener('change', e => { const x = e.target.dataset; if (x.set !== undefined) { st.set = e.target.value; if (st.set.startsWith('card-') && st.mm < 50) st.mm = 63; } if (x.mm !== undefined) st.mm = Math.max(10, Math.min(120, Number(e.target.value) || 30)); save(); draw(); });
 }

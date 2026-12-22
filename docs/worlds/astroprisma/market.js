@@ -6,7 +6,7 @@
 import { esc } from '../../js/shared/text.js';
 import { book, newId } from '../../js/shared/saved.js';
 import { AP, get, md, cost, pageTag, brief } from './data.js';
-import { art } from './art.js';
+import { art, cardFor, cardHtml } from './art.js';
 import { one, save, memorySlots } from './crew.js';
 import { crewOf, seeOf, found } from './voyage.js';
 
@@ -76,7 +76,7 @@ export function marketView(id, params, site) {
   }
   function card(s, g, c, live) {
     const ok = soldAt(g, faction), title = s.id === 'net' ? `${g.kind === 'drone' ? 'DRONE' : 'HACK'}_${g.name.replace(/^(hack|drone)[_ ]/i, '').replace(/\s+/g, '_')}` : g.name;
-    return `<article class="ap-ware ${ok ? '' : 'off'}" data-g="${g.id}"><h3><a href="#/ap/gear/${g.id}">${esc(title)}</a>${s.id === 'net' ? '<i aria-hidden="true">_ □ ×</i>' : ''}</h3>
+    return `<article class="ap-ware ${ok ? '' : 'off'}" data-g="${g.id}"><h3><a href="#/ap/gear/${g.id}">${esc(title)}</a>${s.id === 'net' ? '<i aria-hidden="true">_ □ ×</i>' : ''}</h3>${cardHtml(cardFor({ gear: g.id }))}
       <p class="ap-price">${dmg(g)}${g.cost ? `<span>${esc(cost(g.cost))}</span>` : ''}${g.maker ? `<small>${esc(g.maker)}</small>` : ''}</p>
       <p>${esc(brief(g.text, 170))}</p>
       ${g.where && !/^any settlement$/i.test(g.where) ? `<p class="ap-where">${ok ? 'Sold' : 'Only sold'} at ${esc(g.where)}</p>` : ''}

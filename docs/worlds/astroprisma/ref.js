@@ -1,7 +1,7 @@
 // The reference pages: rules, roll tables, gear, enemies, ships, factions, origins and crew roles, and the house rules.
 import { esc } from '../../js/shared/text.js';
 import { AP, get, md, cost, brief, pageTag, pageOf, GEAR, STATS, bookName } from './data.js';
-import { rollChain, chainHtml, rowHtml } from './chain.js';
+import { rollChain, chainHtml, rowHtml, rowCard } from './chain.js';
 import { onTable } from './dice.js';
 
 const page = (title, body, cls = '') => `<section class="page ap ${cls}"><h1>${title}</h1>${body}</section>`;
@@ -63,7 +63,7 @@ function tableView(id, site) {
     <p class="ap-rollbar"><button type="button" class="btn primary" data-roll>Roll ${esc(t.dice)}</button> <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p><div class="ap-result" aria-live="polite"></div>
     <table class="ap-rows"><thead><tr><th>${esc(t.dice)}</th><th>Result</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr data-i="${i}"><td>${esc(String(r.roll))}</td><td>${rowHtml(t, r)}</td></tr>`).join('')}</tbody></table>`);
   const out = site.view.querySelector('.ap-result');
-  site.view.querySelector('[data-roll]').addEventListener('click', () => { const r = onTable(t); mark(r.at); out.innerHTML = `<div class="ap-step"><p class="ap-rolled"><span>${esc(r.roll.text)}</span></p>${rowHtml(t, r.row)}</div>`; });
+  site.view.querySelector('[data-roll]').addEventListener('click', () => { const r = onTable(t); mark(r.at); out.innerHTML = `<div class="ap-step">${rowCard(t, r.row)}<p class="ap-rolled"><span>${esc(r.roll.text)}</span></p>${rowHtml(t, r.row)}</div>`; });
   site.view.querySelector('[data-chain]').addEventListener('click', () => { const s = rollChain(t.id); mark(s[0]?.at); out.innerHTML = chainHtml(s); });
   function mark(i) { for (const tr of site.view.querySelectorAll('.ap-rows tr[data-i]')) tr.classList.toggle('ap-hit', +tr.dataset.i === i); }
 }
@@ -72,7 +72,7 @@ function tableView(id, site) {
 export function gearView(id, site) {
   if (id) { const g = get('gear', id); if (!g) return notFound(site, 'piece of gear'); site.setTitle(g.name);
     const facts = [['Kind', GEAR[g.kind] || g.kind], ['Costs', cost(g.cost)], ['Sells for', cost(g.sell)], ['Damage', g.dmg], ['Needs', g.req], ['Tier', g.tier], ['Slot', g.slot], ['Maker', g.maker], ['Roll', g.roll], ['Where', g.where]].filter(([, v]) => v !== null && v !== undefined && v !== '');
-    site.view.innerHTML = page(esc(g.name), `<p class="ap-crumb"><a href="#/ap/gear">Gear</a> · ${esc(GEAR[g.kind] || g.kind)} ${pageTag(g)}</p><dl class="ap-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl><div class="ap-text">${md(g.text)}</div>`); return; }
+    site.view.innerHTML = page(esc(g.name), `<p class="ap-crumb"><a href="#/ap/gear">Gear</a> · ${esc(GEAR[g.kind] || g.kind)} ${pageTag(g)}</p>${cardHtml(cardFor({ gear: g.id }))}<dl class="ap-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl><div class="ap-text">${md(g.text)}</div>`); return; }
   site.setTitle('Gear'); const kinds = by(AP.gear.map(g => (g.kind === 'armor' && ['accessory', 'shoewear'].includes(g.wear) ? { ...g, kind: g.wear } : g)), 'kind'), sort = localStorage.getItem('ap.gearsort') || 'name', money = g => (g.cost?.serum || 0) + (g.cost?.scraps || 0) / 2 + (g.cost?.exp || 0) * 50;
   const order = l => [...l].sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : sort === 'cheap' ? money(a) - money(b) || a.name.localeCompare(b.name) : money(b) - money(a) || a.name.localeCompare(b.name)));
   site.view.innerHTML = page('Gear', `<p class="lede">Weapons, mods, armor, items, cybertech, hacks, drones and starship modules. To see them for sale as the book shows them, go to the <a href="#/ap/market">Market</a>.</p><div class="ap-tools">${filterBox('Find gear…')}<label>Sort <select class="ap-sort"><option value="name">By name</option><option value="cheap">Cheapest first</option><option value="dear">Most expensive first</option></select></label></div>
@@ -103,7 +103,7 @@ export function foesView(kind, id, site) {
 }
 
 // ------------------------------------------------------------------ factions
-import { art, img } from './art.js';
+import { art, img, cardFor, cardHtml } from './art.js';
 export function factionsView(id, site) {
   if (id) { const f = get('factions', id); if (!f) return notFound(site, 'faction'); site.setTitle(f.name);
     site.view.innerHTML = page(esc(f.name), `<p class="ap-crumb"><a href="#/ap/factions">Factions</a> ${pageTag(f)}</p>${art('banner', f.id) ? `<div class="ap-banner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}${f.short ? `<p class="lede">${esc(f.short)}</p>` : ''}<div class="ap-text">${md(f.text)}</div>

@@ -1,6 +1,7 @@
 // The exploration chain: one roll leads to the next ("then roll on…"), as the tables' rows say. Used by the tables page and the voyages.
 import { AP, get, md, cost } from './data.js';
 import { onTable } from './dice.js';
+import { cardFor, cardHtml } from './art.js';
 import { esc } from '../../js/shared/text.js';
 
 /** Rolls a table and whatever its row says to roll next: [{ table, n, at, row, moved }], at most 12 steps. had(tableId) → row indexes already had. */
@@ -26,6 +27,8 @@ export function rowHtml(t, row, { links = true } = {}) {
   ];
   return `${row.name ? `<h4>${esc(row.name)}</h4>` : ''}${bits.join('')}`;
 }
+/** The fan card for a rolled row (its own, or the one piece of gear it gives), as HTML. */
+export const rowCard = (t, row) => cardHtml(row && (cardFor({ table: t.id, roll: String(row.roll) }) || (row.gear?.length === 1 ? cardFor({ gear: row.gear[0] }) : null)));
 /** A rolled chain as HTML. */
-export const chainHtml = steps => steps.map(s => { const t = get('tables', s.table), row = t.rows[s.at]; return `<div class="ap-step"><p class="ap-rolled"><b>${esc(t.name)}</b> <span>${esc(s.dice)}${s.moved ? ' (already had: next new result)' : ''}</span></p>${rowHtml(t, row)}</div>`; }).join('');
+export const chainHtml = steps => steps.map(s => { const t = get('tables', s.table), row = t.rows[s.at]; return `<div class="ap-step">${rowCard(t, row)}<p class="ap-rolled"><b>${esc(t.name)}</b> <span>${esc(s.dice)}${s.moved ? ' (already had: next new result)' : ''}</span></p>${rowHtml(t, row)}</div>`; }).join('');
 export { AP };

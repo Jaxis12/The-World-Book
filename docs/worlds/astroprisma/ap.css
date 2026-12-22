@@ -347,3 +347,16 @@ body[data-book="astroprisma"] .st-cyber .btn.primary { background: #39d3c2; bord
 body[data-book="astroprisma"] .st-gear .btn.primary { background: #f7b400; border-color: #151515; color: #151515; }
 body[data-book="astroprisma"] .ap-stall .btn { box-shadow: none; }
 .ap-stallhead p { opacity: 1; color: var(--s-ink); }
+
+/* fan-made cards (the fancards packs): beside a rolled result, on a gear page, in a shop */
+.ap .ap-card { float: right; margin: 0 0 .6rem 1rem; max-width: min(240px, 45%); text-align: center; }
+.ap .ap-card img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
+.ap .ap-card figcaption { font-size: .72rem; opacity: .7; margin-top: .25rem; }
+.ap .ap-step::after, .ap .ap-found::after { content: ''; display: block; clear: both; }
+.ap .ap-ware .ap-card { float: none; margin: .4rem auto; max-width: 150px; }
+.ap .ap-ware .ap-card figcaption { display: none; }
+.ap .ap-fan { font-size: .7rem; font-weight: 600; padding: .05rem .4rem; border-radius: 99px; background: rgba(255, 255, 255, .12); vertical-align: middle; }
+@media (max-width: 640px) { .ap .ap-card { float: none; margin: .4rem auto; max-width: 220px; } }
+.ap dl.ap-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25em 1.2em; margin: .6em 0 1em; max-width: 40rem; }
+.ap dl.ap-facts dt { opacity: .7; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; align-self: center; }
+.ap dl.ap-facts dd { margin: 0; font-family: var(--mono); }
