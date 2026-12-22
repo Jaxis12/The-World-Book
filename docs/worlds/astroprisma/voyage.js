@@ -84,7 +84,7 @@ export function voyageView(id, site) {
       <header class="ap-head"><h1>${esc(d.name || 'Voyage')}</h1><span>Cycle ${d.cycle || 0}${d.kind === 'campaign' ? ` · ${esc(sys.name || `System ${s + 1}`)}` : ''}${d.over ? ' · finished' : ''}</span></header>
       ${d.kind === 'campaign' ? `<nav class="ap-tabs">${(d.sys || []).map((x, i) => `<button type="button" class="${i === s ? 'on' : ''}" data-sys="${i}" ${runs ? '' : 'disabled'}>${esc(x.name || `System ${i + 1}`)}${get('systems', x.type) ? `: ${esc(get('systems', x.type).name)}` : ''}</button>`).join('')}</nav>` : ''}
       <div class="ap-two"><div class="ap-mapbox">${mapSvg({ seen, ship: d.at || 0, can, marks, pick })}
-        <p class="hint">${runs ? (d.fight?.on ? 'Finish the fight before moving on.' : (d.at || 0) === 0 ? 'Pick a hex next to the star to start the first cycle.' : 'Pick a lit hex, then press it again or “Move here”: that’s one cycle, and 1 Fuel.') : 'The map shows what the crew knows.'} Click any hex to read about it.</p>${runs ? `<p class="hint">End of each cycle: +3 Energy for anyone at 20 Health, 10 Serum for each hired crewmate, and skills can be used again.</p>` : ''}</div>
+        <p class="hint">${runs ? (d.fight?.on ? 'Finish the fight before moving on.' : (d.at || 0) === 0 ? 'Pick a hex next to the star to start the first cycle.' : 'Pick a lit hex, then press it again or “Move here”: that’s one cycle, and 1 Fuel.') : 'The map shows what the crew knows.'} Click any hex to read about it.</p>${runs ? endOfCycle(d.cycle || 0) : ''}</div>
         <div class="ap-side">${out}${d.fight?.on ? fightPanel(v, runs) : ''}${hexPanel(v, h, here, hid, runs, gm, !!out && h === d.at)}</div></div>
       <div class="ap-cols">${shipPanel(v, ship, runs)}${crewPanel(v, crew, ship, runs)}</div>
       <div class="ap-cols">${journal(v, notes)}${questPanel(v, runs)}</div>
@@ -163,6 +163,11 @@ export function voyageView(id, site) {
   });
 }
 
+/** What the rules ask at the end of each cycle, and the rolls an expansion adds then (tables with cycle: 'every', 'odd' or 'even'). */
+function endOfCycle(c) {
+  const rolls = AP.tables.filter(t => t.cycle === 'every' || (t.cycle === 'odd' && c % 2) || (t.cycle === 'even' && c && !(c % 2)));
+  return `<p class="hint">End of each cycle: +3 Energy for anyone at 20 Health, 10 Serum for each hired crewmate, and skills can be used again.</p>${rolls.length ? `<p class="ap-rollbar"><span class="hint">Cycle ${c}:</span>${rolls.map(t => `<button type="button" class="btn small" data-again="${t.id}">${esc(t.name)}</button>`).join('')}</p>` : ''}`;
+}
 function hexPanel(v, n, here, hid, runs, gm, shown = false) {
   if (!n) return '<div class="ap-panel"><h2>The star</h2><p>The ship starts here. Each cycle it moves one hex.</p></div>';
   const d = v.d, entry = gm && runs ? hid || here : here, fights = [...new Set((entry?.steps || []).flatMap(s => get('tables', s.table)?.rows[s.at]?.fight || []))];
