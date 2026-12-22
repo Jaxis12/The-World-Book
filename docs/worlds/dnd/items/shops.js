@@ -7,10 +7,11 @@ import { md } from '../characters/builder.js';
 import { book, newId } from '../../../js/shared/saved.js';
 import { allEntries, openRules, linkTerms } from '../rules/look.js';
 import { GROUPS, ONE, RARITY, ITEM_DOES, itemFacts } from './itemfacts.js';
+import { coins } from './coins.js';
 export { purseHtml, purseClick } from './purse.js';      // the party's treasure
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, plain = t => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
-export const coins = n => (n < 0 ? `−${coins(-n)}` : n >= 1 || !n ? `${Number(Math.round(n * 100) / 100).toLocaleString('en')} GP` : n >= 0.1 ? `${Math.round(n * 10)} SP` : `${Math.round(n * 100)} CP`);
+export { coins };
 const WORTH = { Common: 100, Uncommon: 400, Rare: 4000, 'Very Rare': 40000, Legendary: 200000 };      // the rules' values for magic items (SRD 5.2)
 /** What something costs: its own price, or what the rules say a magic item of its rarity is worth. */
 export const worth = r => r.f.gp || Math.round((WORTH[r.f.rarity[0]] || 0) / (r.f.once && r.f.group !== 'scroll' ? 2 : 1));

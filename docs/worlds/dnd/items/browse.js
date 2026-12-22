@@ -7,6 +7,7 @@ import { GROUPS, ONE, RARITY, ITEM_DOES, BASES, FEAT_DOES, itemFacts, featFacts 
 import { DAMAGE } from '../spells/spellfacts.js';
 import { marked } from '../../../js/shared/marks.js';
 import { star, refOf } from '../characters/choose.js';
+import { coins } from './coins.js';
 
 const cap = x => x[0].toUpperCase() + x.slice(1), plain = t => String(t || '').toLowerCase().replace(/[’']/g, ''), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, MANY = 300;
 const pairs = o => Object.entries(o), said = list => list.map(x => [x, cap(x)]);
@@ -62,7 +63,7 @@ export const KIND = {
       cheap: ['Cheapest first', f => [priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => a.f.gp - b.f.gp], dear: ['Most expensive first', f => [-priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => b.f.gp - a.f.gp],
       does: ['By what it does', f => (f.does.length ? f.does.map(d => [Object.keys(ITEM_DOES).indexOf(d), ITEM_DOES[d]]) : [[99, 'Something else']]), true], book: ['By book', (f, o) => [bookOf(o), bookOf(o)]], name: ['A to Z', (f, o) => letter(o.n || o.name)],
     },
-    line: (f, o) => [f.magic && o.rarity, o.w && [o.w.dmg, o.w.type.toLowerCase(), ...o.w.props].join(', '), f.group === 'armour' && f.armour && `${f.armour} armour`, f.gp && `${f.gp.toLocaleString()} GP`, f.attune !== 'no' && 'needs attunement', bookOf(o)], tag: f => ONE[f.group],
+    line: (f, o) => [f.magic && o.rarity, o.w && [o.w.dmg, o.w.type.toLowerCase(), ...o.w.props].join(', '), f.group === 'armour' && f.armour && `${f.armour} armour`, f.gp && coins(f.gp), f.attune !== 'no' && 'needs attunement', bookOf(o)], tag: f => ONE[f.group],
   },
 };
 

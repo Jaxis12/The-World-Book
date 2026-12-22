@@ -8,6 +8,7 @@ import { kins, kinOf, KIN_ABOUT, KIND_ABOUT } from './kins.js';
 import { chooser, chooserEvent, chooserFor, canTake, star, refOf } from './choose.js';
 import { marked } from '../../../js/shared/marks.js';
 import { signedIn } from './players.js';
+import { coins } from '../items/coins.js';
 
 // ---------------------------------------------------------------- shared bits
 /** A little markdown: the rules text uses bold, italic, lists, headings and tables. Escaped first. */
@@ -327,7 +328,7 @@ export function slotText(s) {
   return `Spell slots per Long Rest: ${all.map(([n, l]) => `${n} of level ${l}`).join(', ')}.${s.pactSlots ? ` Pact Magic: ${pact(on(s.pactSlots)[0])}` : ''}`;
 }
 
-const money = n => `${n} GP`;
+const money = coins;
 function gearStep({ R, ch }, s) {
   const kit = g => [...g.items.map(([n, q]) => (q > 1 ? `${q} ${n}` : n)), money(g.gp)].join(', ');
   const opt = (key, v, on, label, text) => `<button class="opt${on ? ' on' : ''}" data-do="kit" data-key="${key}" data-v="${v}" data-f="kit${key}${v}" aria-pressed="${on}"><span class="opt-n">${label}</span><span class="opt-d">${esc(text)}</span></button>`;

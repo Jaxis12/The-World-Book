@@ -18,7 +18,7 @@ const MINE = /^(at a glance|idea|now|features?|people|things to do|secrets?|trut
 /** Other things on a board: "Pin: monster | Owlbear | what you wrote under it". */
 const PIN = { monster: 'creature', npc: 'creature', creature: 'creature', spell: 'spell', character: 'sheet', music: 'music', link: 'link', picture: 'picture', bubble: 'bubble' }, PIN_AS = { creature: 'monster', spell: 'spell', sheet: 'character', music: 'music', link: 'link', picture: 'picture', bubble: 'bubble' }, br = t => String(t || '').replace(/\|/g, '/').trim().replace(/\n/g, ' // ');
 const HEAD = /^(#{1,6})\s+(.*?)\s*#*$/, LINE = /^([A-Za-z][A-Za-z’' /-]{0,38}?):(?:\s+(.*)|)$/, BULLET = /^\s*[-*•]\s+(.*)$/;
-const GP = { cp: 0.01, sp: 0.1, ep: 0.5, gp: 1, pp: 10 }, price = t => { const m = /([\d.,]+)\s*(cp|sp|ep|gp|pp)?/i.exec(t || ''); return m ? Math.round(Number(m[1].replace(/,/g, '')) * GP[(m[2] || 'gp').toLowerCase()] * 100) / 100 || 0 : 0; };
+const GP = { cp: 0.01, sp: 0.1, ep: 0.5, gp: 1, pp: 10 }, price = t => { let n = 0; for (const m of String(t || '').matchAll(/([\d.,]+)\s*(cp|sp|ep|gp|pp)?/gi)) n += Number(m[1].replace(/,/g, '')) * GP[(m[2] || 'gp').toLowerCase()] || 0; return Math.round(n * 100) / 100; };      // "1 gp 5 sp" is 1.5
 const box = t => { const m = /(\d+)\s*,\s*(\d+)(?:\s+(\d+)\s*[x×]\s*(\d+))?/.exec(t); return m && { x: Number(m[1]), y: Number(m[2]), w: Number(m[3]) || 1, h: Number(m[4]) || 1 }; };
 
 /** "3 x Goblin Warrior (HP 12, AC 15, CR 1/2)" or "Goblin Warrior x 3". */
@@ -104,7 +104,7 @@ export function build(F, camp, up, sibs = []) {
 }
 
 // ---------------------------------------------------------------- the other way round
-const coin = gp => (gp >= 1 || !gp ? `${gp} gp` : gp >= 0.1 ? `${Math.round(gp * 10)} sp` : `${Math.round(gp * 100)} cp`), inline = t => String(t || '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '/');
+const coin = gp => { const cp = Math.round((Number(gp) || 0) * 100), g = Math.floor(cp / 100), s = Math.floor((cp % 100) / 10), c = cp % 10; return [g && `${g} gp`, s && `${s} sp`, c && `${c} cp`].filter(Boolean).join(' ') || '0 gp'; }, inline = t => String(t || '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '/');
 /** Lines that would be read as something else get a mark that hides nothing: headings become bold. */
 const safe = t => String(t || '').split('\n').map(l => l.replace(/^#{1,6}\s+(.*)$/, '**$1**').replace(LINE, (m, k, r) => (FACT[k.toLowerCase()] || PART[k.toLowerCase()] || MINE.test(k) || /^(fight|items?|shop|ties|strings|checklist|map|note|pin)$/i.test(k) ? `**${k}:**${r ? ` ${r}` : ''}` : m))).join('\n');
 /** A bubble, and what's inside it, as text. For a player only what they can see comes along, because that's all they have. */

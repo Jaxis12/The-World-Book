@@ -11,6 +11,7 @@ import { pageButton } from '../characters/trees.js';
 import { pageLink } from '../../../js/shared/bookpdf.js';
 import { dmItems, dmTables, loadTables } from '../../../js/story/dm.js';
 import { star } from '../characters/choose.js';
+import { coins } from '../items/coins.js';
 
 /** The kinds, in the order they're offered. */
 const KIND = { table: 'Roll tables', creature: 'Creatures', spell: 'Spells', condition: 'Conditions', counter: 'Counters', rule: 'Rules', feat: 'Feats', class: 'Classes', subclass: 'Subclasses', feature: 'Class features', option: 'Class options', species: 'Species', background: 'Backgrounds', gear: 'Gear', item: 'Magic items', companion: 'Companions', house: 'House rules' };
@@ -53,9 +54,9 @@ export function entries(R, O, creatures, all = true) {
   for (const x of R.backgrounds.filter(ok)) add('background', x.name, x.skills.join(', '), x.blurb || '', () => `${md(x.blurb || '')}<p><b>Skills:</b> ${esc(x.skills.join(', '))}${x.tools ? `. <b>Tools:</b> ${esc(x.tools)}` : ''}${x.feat ? `. <b>Feat:</b> ${esc(R.feat.get(x.feat)?.name || '')}` : ''}</p>${x.feature ? `<h4>${esc(x.feature.n)}</h4>${md(x.feature.d)}` : ''}${src(x)}`);
   for (const g of R.gear.filter(ok)) {
     const w = g.w, a = g.a, d = [w ? `**${w.dmg}${w.vers ? ` (${w.vers} in two hands)` : ''} ${w.type}**, ${w.cat} ${w.ranged ? 'ranged' : 'melee'} weapon${w.range ? `, range ${w.range}` : ''}\n${w.props.length ? `**Properties:** ${w.props.join(', ')}\n` : ''}${w.mastery ? `**Mastery:** ${w.mastery}. ${R.data.mastery[w.mastery] || ''}` : ''}` : '', a ? `**${a.kind === 'shield' ? `+${a.base} AC` : `AC ${a.base}${a.kind === 'light' ? ' + Dexterity' : a.dex ? ` + Dexterity (up to ${a.dex})` : ''}`}**, ${a.kind}${a.kind === 'shield' ? '' : ' armour'}${a.str ? `, needs Strength ${a.str}` : ''}` : '', g.has ? `**Holds:** ${g.has.map(([n, q]) => (q > 1 ? `${q} ${n}` : n)).join(', ')}` : '', g.d || O.shop[g.n] || ''].filter(Boolean).join('\n');
-    add('gear', g.n, `${g.gp} GP${w ? ' · weapon' : a ? ' · armour' : g.tool ? ' · tool' : ''}`, d, () => `<p><b>Costs</b> ${g.gp} GP</p>${md(d)}${src(g)}`, { o: g });
+    add('gear', g.n, `${coins(g.gp)}${w ? ' · weapon' : a ? ' · armour' : g.tool ? ' · tool' : ''}`, d, () => `<p><b>Costs</b> ${coins(g.gp)}</p>${md(d)}${src(g)}`, { o: g });
   }
-  for (const p of O.poisons) add('gear', p.n, `${p.gp} GP · poison`, p.d, () => `<p><b>Costs</b> ${p.gp} GP · ${esc(p.t)}</p>${md(p.d)}`, { o: { ...p, poison: true } });
+  for (const p of O.poisons) add('gear', p.n, `${coins(p.gp)} · poison`, p.d, () => `<p><b>Costs</b> ${coins(p.gp)} · ${esc(p.t)}</p>${md(p.d)}`, { o: { ...p, poison: true } });
   const hid = new Map(all ? dmItems().map(i => [plain(i.name), i.where]) : []);      // where the campaigns hide it, for the DM alone
   const item = (n, r, at, k, d, x) => { x = { ...x, where: x.where || hid.get(plain(n)) || '' }; return add('item', n, [r, k].filter(Boolean).join(' · '), x.where ? `${d} ${x.where}` : d, () => `<p class="hint">${esc([k, r, at ? `needs attunement${typeof at === 'string' ? ` ${at}` : ''}` : ''].filter(Boolean).join(', '))}</p>${md(d)}${x.where ? `<div class="dm-note"><small>Only you see this</small>${md(x.where)}</div>` : ''}${x.fan ? `<p class="hint">Made by a fan, not official: ask your DM first.${x.topBy ? ` ${esc(x.topBy)}.` : ''}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">See it on D&amp;D Beyond</a>` : ''}</p>` : ''}${x.sure === false && !x.where ? '<p class="hint">Some of this isn’t confirmed, so check it in your own copy.</p>' : ''}${src(x)}`, { o: { n, rarity: r, attune: at, kind: k, d, magic: !!r || !x.plain, book: x.book || '', ...(x.gp ? { gp: x.gp } : {}), ...(x.fan ? { fan: true, top: x.top || 0 } : {}), ...(x.dm ? { dm: true } : {}) } }); };
   for (const x of O.items) item(x.n, x.r, x.at, x.k, x.d, {}); const have = new Set(O.items.map(x => plain(x.n)));

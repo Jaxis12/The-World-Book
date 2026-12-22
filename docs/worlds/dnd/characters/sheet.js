@@ -11,6 +11,7 @@ import { book } from '../../../js/shared/saved.js';
 import { styles } from '../../../js/shared/ui.js';
 import { honour } from './hall.js';
 import { limitOf, heldTo } from './players.js';
+import { coins } from '../items/coins.js';
 
 const boxes = n => `<span class="boxes" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 20))}</span>`;
 const PRINT = 'worldbook.sheetprint.v1';
@@ -64,7 +65,7 @@ export function sheetPage({ R, ch: full, view, setTitle, store, exportCharacter,
           <table class="sh-atk"><thead><tr><th>Name</th><th>To hit</th><th>Damage</th><th>Notes</th></tr></thead><tbody>${s.attacks.map(a => `<tr><td>${esc(a.n)}${a.q > 1 ? ` ×${a.q}` : ''}</td><td>${esc(a.hit)}</td><td>${esc(a.dmg)}</td><td>${a.mastery ? `<b title="${esc(a.masteryText)}">${esc(a.mastery)}</b>${a.note ? ', ' : ''}` : ''}${esc(a.note)}</td></tr>`).join('')}</tbody></table>
           ${s.resources.length ? `<h3>Things you can use</h3><ul class="sh-res">${s.resources.map(r => `<li><b>${esc(r.n)}</b> ${typeof r.v === 'number' && r.v <= 20 && r.n !== 'Lay On Hands' ? boxes(r.v) : `<em>${esc(r.v)}</em>`} <small>${esc(r.note || '')}</small></li>`).join('')}</ul>` : ''}
           ${s.spells.length ? `<h3>Spellcasting</h3><p>${s.castings.map(c => `${s.castings.length > 1 ? `${esc(c.n)}: ` : ''}<b>${ABIL_NAME[c.ab]}</b> · attack ${signed(c.atk)} · save DC ${c.dc}`).join('<br>')}</p>${s.slots.some(Boolean) ? `<p class="sh-slots">${s.slots.map((n, i) => (n ? `<span>Level ${i + 1} ${boxes(n)}</span>` : '')).join('')}${s.pactSlots ? s.pactSlots.map((n, i) => (n ? `<span>Pact, level ${i + 1} ${boxes(n)}</span>` : '')).join('') : ''}</p><p class="no-print hint">${slotText(s)}</p>` : ''}` : ''}
-          <h3>Equipment <small>${s.gp} GP</small></h3><p class="sh-gear">${[...s.items.map(i => `${i.q > 1 ? `${i.q} ` : ''}${esc(i.n)}${packOf(i)}`), ...s.bag.map(x => `${x.q > 1 ? `${x.q} ` : ''}${esc(x.n)}${x.on ? ' <small>(attuned)</small>' : ''}${x.un ? ' <small>(unidentified)</small>' : ''}`), ...s.itemTexts.map(esc)].join('; ') || 'Nothing yet'}</p>
+          <h3>Equipment <small>${coins(s.gp)}</small></h3><p class="sh-gear">${[...s.items.map(i => `${i.q > 1 ? `${i.q} ` : ''}${esc(i.n)}${packOf(i)}`), ...s.bag.map(x => `${x.q > 1 ? `${x.q} ` : ''}${esc(x.n)}${x.on ? ' <small>(attuned)</small>' : ''}${x.un ? ' <small>(unidentified)</small>' : ''}`), ...s.itemTexts.map(esc)].join('; ') || 'Nothing yet'}</p>
           ${s.effects.length ? `<h3>From your items <small>already counted</small></h3><ul class="sh-fx">${s.effects.map(o => `<li><b>${esc(o.n)}</b> ${esc(o.says.join(', '))}</li>`).join('')}</ul>` : ''}${s.charges.length ? `<div class="print-only"><h3>Charges</h3><ul class="sh-res">${s.charges.map(c => `<li><b>${esc(c.n)}</b> ${c.max <= 20 ? boxes(c.max) : c.max} <small>${c.back ? `${esc(c.back)} back at ${esc(c.when)}` : ''}</small></li>`).join('')}</ul></div>` : ''}
           <h3>Features at a glance</h3><p>${[...s.feats, ...shown].map(f => esc(f.n || f.name)).filter((n, i, a) => a.indexOf(n) === i).join(', ') || 'None yet'}</p>
           <div class="print-only notes"><h3>Notes</h3></div>

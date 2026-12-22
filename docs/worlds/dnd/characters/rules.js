@@ -5,6 +5,7 @@
 
 import { itemFx, readFx, itemKey, MANY } from '../items/itemfx.js';
 import { tidyLegend } from '../../../js/shared/savedrules.js';
+import { coins } from '../items/coins.js';
 
 export const ABIL = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 export const ABIL_NAME = { STR: 'Strength', DEX: 'Dexterity', CON: 'Constitution', INT: 'Intelligence', WIS: 'Wisdom', CHA: 'Charisma' };
@@ -522,7 +523,7 @@ export class Rules {
     for (const [n, q] of ch.gear.found) put(n, q);
     gp += (ch.coins || 0) - (ch.got || []).reduce((t, g) => t + g[1], 0);
     gp = Math.round(gp * 100) / 100;
-    if (gp < 0) need('gear', `You’ve spent ${-gp} GP more than you have`);
+    if (gp < 0) need('gear', `You’ve spent ${coins(-gp)} more than you have`);
     const items = [...inv].map(([n, q]) => ({ n, q, ...(R.item.get(n) || {}) }));
     // from the inventory: weapons count unless they're put away, armour once it's worn
     const bag = ch.bag || [], held = things.filter(({ x, base: p }) => p && (x.use ?? !!p.w)).map(({ x, base: p, fx, on }) => ({ n: x.n, q: x.q, base: p.base, plus: Math.max(p.plus, on ? (p.a ? fx.ac : fx.wpn) : 0), w: p.w, a: p.a })), used = [...items, ...held], bows = gain('bows'); if (bows) for (const i of used) if (['Longbow', 'Shortbow'].includes(i.base || i.n)) i.more = bows;
