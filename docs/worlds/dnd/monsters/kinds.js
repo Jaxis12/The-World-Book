@@ -7,7 +7,9 @@ import { BODIES } from './bodies.js';
 const memo = new Map(), words = t => memo.get(t) || memo.set(t, ` ${t.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(w => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ')} `).get(t);
 /** Its name without the year and without the form: “Werewolf, Wolf Form” is a werewolf. */
 export const kindName = c => called(c).replace(/, [^,]* Form$/, '');
-const APART = new Set(['x-shadow-demon']);      // named after another creature, but no kind of it
+const APART = new Set(['x-shadow-demon']);
+const SUMMON = /^(Steel Defender|Homunculus Servant|Wildfire Spirit|Primal Companion|Drake Companion|Eldritch Cannon|(Aberrant|Bestial|Celestial|Construct|Draconic|Elemental|Fey|Fiendish|Shadow|Undead) Spirit)( \(2014\))?$/;
+export const apart = c => (c.type === 'object' ? 'Objects and vehicles' : SUMMON.test(c.name) ? 'Summons' : '');      // named after another creature, but no kind of it
 /** The year of its rules, or '' for one that only a campaign has. */
 export const yearOf = c => (c.srd === '5.2' ? '2024' : c.srd === '5.1' || c.twin || /\(2014\)/.test(c.book || '') ? '2014' : '');
 const crOf = c => { const m = /^(\d+)(?:\/(\d+))?/.exec(c.crLabel || ''); return m ? m[1] / (m[2] || 1) : 99; };
@@ -48,6 +50,9 @@ export function families(DB, all = everyone(DB)) {
   const titles = new Map([...kinds].filter(([, l]) => !l[0].who).map(([k, l]) => [k, shortest(l)])), names = new Set(titles.values()), big = n => { const x = /^Giant (.+)$/.exec(n)?.[1]; return names.has(x) ? x : ''; }, bases = new Set([...names].map(big).filter(Boolean));
   for (const [k, l] of kinds) { const t = titles.get(k); if (!t) continue; const n = l.map(c => named(kindName(c))).find(Boolean) || big(t) || (bases.has(t) ? t : ''); if (!n) continue; if (first.has(n)) group.join(first.get(n), k); else first.set(n, k); }
   for (const [n, k] of first) label.set(group.top(k), n);
+  // ships, siege engines and the creatures a spell or a class feature calls up: a group of their own (the owner's wish), not mixed in with the monsters
+  const own = new Map(); for (const c of all) { const n = apart(c); if (!n) continue; if (own.has(n)) group.join(own.get(n), c.slug); else own.set(n, c.slug); }
+  for (const [n, s] of own) label.set(group.top(s), n);
   return Object.assign(new Map(all.map(c => [c.slug, group.top(c.slug)])), { kind: new Map(all.map(c => [c.slug, kind.top(c.slug)])), label });
 }
 // Two campaigns can bring the very same creature. The lists show it once (the same page of the same book, with the same numbers); both pages stay.
