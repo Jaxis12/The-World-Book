@@ -13,6 +13,8 @@ export const BOOKS = [
     id: 'astroprisma', name: 'Astroprisma', cover: '#1d1240', trim: '#ff4f9a', back: 'Spacefarers, star maps and old tech.', at: 'ap', enter: '#/ap', story: '#/ap/voyages', locked: true,
     about: 'A star system to map, hex by hex: Spacefarers and their ships, voyages with or without a game master, fights in space and aboard, factions to side with. Only for players the DM has opened it for.',
     world: () => import('../../worlds/astroprisma/pages.js'),
+    // its cover picture is bought art, so it only shows to those who may open the book (from its private packs); others see `art`
+    coverPic: () => import('../../worlds/astroprisma/art.js').then(m => m.coverPic()),
     art: svg('<rect width="200" height="280" fill="#120a2e"/><circle cx="100" cy="118" r="88" fill="#2a1660"/><circle cx="100" cy="118" r="62" fill="#ff4f9a" opacity=".18"/><g fill="none" stroke="#ff4f9a" stroke-width="2"><path d="M100 64l46 26.5v53L100 170l-46-26.5v-53z"/><path d="M100 90l23 13.3v26.4L100 143l-23-13.3v-26.4z" stroke="#5ee0ff"/></g><circle cx="100" cy="117" r="9" fill="#ffd166"/><g fill="#fff"><circle cx="30" cy="40" r="1.6"/><circle cx="170" cy="58" r="1.2"/><circle cx="152" cy="22" r="1.8"/><circle cx="44" cy="214" r="1.3"/><circle cx="176" cy="230" r="1.6"/><circle cx="20" cy="150" r="1"/></g><path d="M0 248h200v32H0z" fill="#ff4f9a"/><text x="100" y="270" text-anchor="middle" font-size="19" font-weight="800" letter-spacing="3" fill="#120a2e" font-family="monospace">ASTROPRISMA</text>'),
   },
   { dark: true }, { dark: true }, { dark: true },

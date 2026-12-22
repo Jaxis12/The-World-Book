@@ -22,6 +22,7 @@ export function shelfPage(said = '') {
   root.addEventListener('pointerover', e => { const c = e.target.closest('.sh-cell'); if (c && e.pointerType === 'mouse' && open < 0) pick(+c.dataset.b); });
   root.addEventListener('focusin', e => { const c = e.target.closest('.sh-book'); if (c && !touch) pick(+c.parentNode.dataset.b); });
   campsOf = {}; camps = null; mark(); load(cur, now);
+  BOOKS.forEach((b, i) => { if (b.coverPic && mayOpen(b, me) && inside()) b.coverPic().then(pic => { const f = now === drawn && pic && $(`.sh-cell[data-b="${i}"] .sh-front`, root); if (f) { f.querySelector('svg')?.remove(); f.insertAdjacentHTML('afterbegin', `<img class="sh-pic" src="${pic}" alt="">`); } }).catch(() => {}); });
 }
 /** The campaigns in book i (for Astroprisma, its voyages), once. Also gets the book's files, so that it opens at once. */
 function load(i, now = drawn) {

@@ -3,6 +3,8 @@
 import { esc } from '../../js/shared/text.js';
 import { AP, get } from './data.js';
 
+/** The cover picture (a pack's art with set 'cover'), once the packs are in; null without one. */
+export async function coverPic() { const { load } = await import('./data.js'); await load(); return AP.art.find(a => a.set === 'cover')?.pic || null; }
 export const art = (set, of) => AP.art.find(a => a.set === set && a.of === of);
 const named = (set, name) => AP.art.find(a => a.set === set && a.name.toLowerCase() === name.toLowerCase());
 export const img = (a, cls = '', alt = '') => (a ? `<img class="${cls}" src="${a.pic}" width="${a.w}" height="${a.h}" alt="${esc(alt)}" loading="lazy">` : '');

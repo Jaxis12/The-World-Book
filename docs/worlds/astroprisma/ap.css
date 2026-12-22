@@ -38,7 +38,7 @@ body[data-book="astroprisma"] th, body[data-book="astroprisma"] td { border-bott
 .ap-cards b, .ap-how b { color: var(--accent); } .ap-cards span, .ap-how span { color: var(--ink-2); font-size: .9rem; }
 .ap-how { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: s; } .ap-how li { counter-increment: s; } .ap-how b::before { content: counter(s) ". "; color: var(--neon); }
 .ap-list li { display: flex; justify-content: space-between; gap: 1em; border-bottom: 1px solid var(--line); padding: .25em 0; } .ap-list small { color: var(--ink-2); text-align: right; }
-.ap-group { margin: 1.2em 0 .4em; color: var(--neon); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+.ap-group { margin: 1.2em 0 .4em; }
 .ap-tabs { display: flex; flex-wrap: wrap; gap: .4em; margin: .4em 0 1em; }
 .ap-tabs button, .ap-tabs a, .ap-tab { background: transparent; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: .25em .8em; cursor: pointer; text-decoration: none; font: inherit; }
 .ap-tabs .on, .ap-tab.on { background: var(--accent); color: #1a0b22; border-color: var(--accent); }
@@ -51,7 +51,7 @@ body[data-book="astroprisma"] th, body[data-book="astroprisma"] td { border-bott
 .ap-facts { display: flex; gap: .4em 1.2em; flex-wrap: wrap; margin: .3em 0; } .ap-facts b { color: var(--neon); }
 .ap-diff { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; padding: .05em .5em; border-radius: 4px; background: #2b1c63; color: var(--warn); }
 .ap-moves, .ap-rows { width: 100%; } .ap-moves td:first-child, .ap-rows td:first-child { white-space: nowrap; color: var(--neon); font-weight: bold; width: 4.5em; }
-.ap-rows tr.hit td { background: rgba(255, 79, 154, .18); } .ap-rows tr.had td { opacity: .55; }
+.ap-rows tr.ap-hit td { background: rgba(255, 79, 154, .18); } .ap-rows tr.had td { opacity: .55; }
 .ap-data { color: var(--ink-2); font-style: italic; }
 .ap-cost { color: var(--warn); white-space: nowrap; }
 .ap-house { border-left: 3px solid var(--warn); padding-left: .7em; margin: .6em 0; } .ap-house b { color: var(--warn); }
@@ -153,3 +153,100 @@ body[data-book="astroprisma"] .dnd-only { display: none; }
 .ap-modpic { background: #d9d0ee; border-radius: 6px; padding: 3px; }
 .ap-mapart img { max-width: 100%; height: auto; border-radius: 8px; }
 .ap-next { display: flex; justify-content: space-between; gap: 1em; margin-top: 1.5em; }
+
+/* ================================================================== the space theme (polish, 2026-12-22): a starfield, a dark glass
+   header, high-contrast text, and tighter tables. Later rules here win over the ones above. */
+body[data-book="astroprisma"] {
+  --paper: #0a0718; --paper-2: #120c2a; --card: rgba(24, 16, 56, .82); --ink: #f3efff; --ink-2: #c9bff0; --ink-3: #9d92c9;
+  --accent: #ff5fa8; --accent-2: #ff9ccb; --rule: #5d4ca8; --line: rgba(129, 110, 230, .32); --neon: #5ce1ff; --focus: #5ce1ff;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  font: 16px/1.6 var(--sans); color: var(--ink);
+  background:
+    radial-gradient(1px 1px at 20px 30px, #fff9, transparent 60%), radial-gradient(1px 1px at 140px 90px, #fff7, transparent 60%),
+    radial-gradient(1.5px 1.5px at 260px 200px, #ffffffb0, transparent 60%), radial-gradient(1px 1px at 330px 40px, #cfe9ff99, transparent 60%),
+    radial-gradient(1px 1px at 90px 250px, #ffd6f099, transparent 60%), radial-gradient(1.5px 1.5px at 400px 300px, #fff8, transparent 60%),
+    radial-gradient(ellipse 60% 45% at 85% 5%, rgba(255, 79, 154, .16), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 5% 35%, rgba(76, 201, 255, .12), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 50% 110%, rgba(140, 80, 255, .22), transparent 70%),
+    #0a0718;
+  background-size: 420px 340px, 420px 340px, 420px 340px, 420px 340px, 420px 340px, 420px 340px, 100% 100%, 100% 100%, 100% 100%, auto;
+  background-attachment: fixed;
+}
+/* header: dark glass with a neon edge */
+body[data-book="astroprisma"] .top { background: rgba(9, 6, 24, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(92, 225, 255, .35), 0 8px 30px rgba(0, 0, 0, .45); border-bottom: 1px solid rgba(255, 95, 168, .45); }
+body[data-book="astroprisma"] .brand { color: #fff; font-family: var(--sans); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 1.05rem; text-shadow: 0 0 14px rgba(255, 95, 168, .6); }
+body[data-book="astroprisma"] .nav a { color: #d9d1fb; font-size: .9rem; letter-spacing: .03em; }
+body[data-book="astroprisma"] .nav a:hover { background: rgba(92, 225, 255, .12); color: #fff; }
+body[data-book="astroprisma"] .nav a.active { background: var(--accent); color: #12061c; font-weight: 700; box-shadow: 0 0 14px rgba(255, 95, 168, .5); }
+body[data-book="astroprisma"] .foot { border-top-color: var(--line); color: var(--ink-3); } body[data-book="astroprisma"] .foot a { color: var(--ink-2); }
+/* type */
+body[data-book="astroprisma"] h1, body[data-book="astroprisma"] h2, body[data-book="astroprisma"] h3, body[data-book="astroprisma"] h4 { font-family: var(--sans); line-height: 1.25; }
+body[data-book="astroprisma"] h1 { font-size: 2rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: linear-gradient(90deg, #ff7ab8, #c69bff 55%, #6ee3ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+body[data-book="astroprisma"] h2 { font-size: 1.2rem; color: var(--accent-2); letter-spacing: .03em; }
+body[data-book="astroprisma"] h3 { font-size: 1.02rem; color: var(--neon); } body[data-book="astroprisma"] h4 { color: var(--neon); font-size: .95rem; }
+body[data-book="astroprisma"] a { color: var(--neon); text-underline-offset: 2px; } body[data-book="astroprisma"] a:hover { color: #b5f1ff; }
+body[data-book="astroprisma"] :focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+body[data-book="astroprisma"] .hint, body[data-book="astroprisma"] small { color: var(--ink-2); }
+body[data-book="astroprisma"] ::selection { background: rgba(255, 95, 168, .45); }
+.ap { padding-bottom: 2em; } .ap .lede { color: var(--ink-2); font: 1.08rem/1.6 var(--sans); }
+/* panels and cards: glass with a thin neon top edge */
+.ap-panel, .ap-block, .ap-new { background: var(--card); border: 1px solid var(--line); border-top: 2px solid rgba(92, 225, 255, .45); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
+.ap-panel h2, .ap-block h2 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .06em; }
+.ap-text { max-width: 52em; } .ap-text p { margin: .5em 0; line-height: 1.6; } .ap-panel .ap-text, .ap-panel p { line-height: 1.55; }
+.ap-cards a, .ap-how a { background: var(--card); border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.ap-cards a:hover, .ap-how a:hover { border-color: var(--accent); box-shadow: 0 0 18px rgba(255, 95, 168, .25); transform: translateY(-1px); }
+.ap-cards span, .ap-how span { color: var(--ink-2); font-size: .92rem; line-height: 1.45; }
+.ap-list li { border-bottom-color: var(--line); padding: .35em 0; } .ap-list li a { font-weight: 600; }
+/* lists of enemies and gear: plain case, readable */
+h2.ap-group, .ap-group > h2 { text-transform: uppercase; letter-spacing: .1em; font-size: .9rem; color: var(--accent-2); border-bottom: 1px solid var(--line); padding-bottom: .25em; margin-top: 1.6em; }
+.ap-list li { align-items: baseline; } .ap-list li a { flex: 0 0 auto; max-width: 40%; } .ap-list small { font-size: .85rem; line-height: 1.4; }
+.ap-page { color: var(--ink-2); border-color: var(--line); font-family: var(--mono); font-size: .72rem; letter-spacing: 0; text-transform: none; }
+/* tables: compact, striped, numbers in a fixed font */
+body[data-book="astroprisma"] table { width: 100%; }
+body[data-book="astroprisma"] th { color: var(--accent-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--rule); }
+body[data-book="astroprisma"] td { border-bottom: 1px solid var(--line); padding: .45em .6em; }
+body[data-book="astroprisma"] tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .025); }
+.ap-rows td:first-child, .ap-moves td:first-child { font-family: var(--mono); color: var(--neon); white-space: nowrap; width: 4.5em; font-weight: 700; }
+.ap-rows td p, .ap-moves td p { margin: .2em 0; } .ap-rows td > p:first-child { margin-top: 0; } .ap-rows tr.ap-hit td { background: rgba(255, 95, 168, .16) !important; }
+/* numbers, stats and costs */
+.ap-cost, .ap-facts b, .ap-num b, .ap-stats b { font-family: var(--mono); }
+.ap-cost { color: var(--warn); }
+/* buttons and fields */
+body[data-book="astroprisma"] .btn { background: rgba(43, 28, 99, .9); border-color: var(--rule); color: var(--ink); border-radius: 8px; }
+body[data-book="astroprisma"] .btn:hover:not(:disabled) { border-color: var(--neon); box-shadow: 0 0 12px rgba(92, 225, 255, .25); }
+body[data-book="astroprisma"] .btn.primary { background: linear-gradient(135deg, #ff5fa8, #c56bff); color: #13061d; border: 0; font-weight: 700; }
+body[data-book="astroprisma"] .btn:disabled { opacity: .45; }
+body[data-book="astroprisma"] input, body[data-book="astroprisma"] select, body[data-book="astroprisma"] textarea { background: rgba(8, 5, 22, .85); border-color: var(--rule); color: var(--ink); }
+body[data-book="astroprisma"] input::placeholder, body[data-book="astroprisma"] textarea::placeholder { color: var(--ink-3); }
+/* the star map: a deeper sky */
+.ap-mapbox { background: radial-gradient(circle at 50% 50%, #1b1146 0%, #07041a 75%); border-radius: 12px; border: 1px solid var(--line); }
+/* the home page cover */
+.ap-cover { position: relative; border-radius: 16px; overflow: hidden; margin: .5em 0 1.2em; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0, 0, 0, .55), 0 0 40px rgba(255, 95, 168, .15); }
+.ap-cover img { display: block; width: 100%; max-height: 520px; object-fit: cover; object-position: 50% 25%; }
+.ap-cover .ap-cover-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.5em 1.2em 1em; background: linear-gradient(transparent, rgba(7, 4, 20, .92)); }
+.ap-cover h1 { margin: 0; font-size: 2.6rem; }
+body[data-book="astroprisma"] ::-webkit-scrollbar { width: 10px; height: 10px; } body[data-book="astroprisma"] ::-webkit-scrollbar-thumb { background: #3b2b7a; border-radius: 6px; } body[data-book="astroprisma"] ::-webkit-scrollbar-track { background: #0a0718; }
+.ap-rows td h4, .ap-chain h4, .ap-step h4 { margin: 0 0 .15em; font-size: 1rem; color: #fff; }
+.ap-bars { display: flex; gap: .6em; flex-wrap: wrap; margin: .5em 0; }
+.ap-bars span { display: inline-flex; align-items: baseline; gap: .35em; padding: .2em .7em; border: 1px solid var(--line); border-radius: 999px; background: rgba(8, 5, 22, .6); color: var(--ink-2); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.ap-bars b { font-family: var(--mono); color: var(--neon); font-size: 1.1rem; letter-spacing: 0; }
+.ap-stats span { background: rgba(8, 5, 22, .55); border-color: var(--line); }
+.ap-pick .ap-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3em; }
+.ap-pick .ap-stats span { min-width: 0; padding: .2em 0; font-size: .68rem; overflow: hidden; }
+.ap-pick .ap-stats b { font-size: 1.1rem; }
+.ap-pick label { line-height: 1.4; } .ap-pick label small { color: var(--ink-2); }
+.ap-opt > .ap-stats { justify-self: stretch; width: 100%; max-width: 16em; }
+/* the Spacefarer sheet: a big name, tiles for the numbers */
+.ap-sheet > fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.ap-sheet .ap-title, .ap-voyage .ap-title:not(.small) { font: 800 1.7rem/1.2 var(--sans) !important; letter-spacing: .03em; background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; padding: .1em 0 !important; color: #fff; }
+.ap-sheet .ap-title:focus { border-bottom-color: var(--neon) !important; outline: 0; }
+.ap-nums { gap: .5em; }
+.ap-num { gap: .25em; padding: .25em .4em .25em .6em; border: 1px solid var(--line); border-radius: 10px; background: rgba(8, 5, 22, .5); }
+.ap-num > span { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-right: .2em; }
+.ap-num button { width: 1.6em; height: 1.6em; background: rgba(43, 28, 99, .9); }
+.ap-num button:hover { border-color: var(--neon); color: #fff; }
+.ap-num input[type=number] { width: 3em; text-align: center; font-family: var(--mono); font-weight: 700; color: var(--neon); background: transparent; border-color: transparent; -moz-appearance: textfield; }
+.ap-num input[type=number]::-webkit-inner-spin-button, .ap-num input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ap-num b { color: var(--neon); }
+.ap-map .hx .hn { paint-order: stroke; stroke: #0b0620; stroke-width: 2px; fill: #e4ddff; }
+.ap-cover h1 { filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .9)); } .ap-cover p { color: #fff; text-shadow: 0 1px 6px #000; margin: .3em 0 0; font-size: 1.05rem; }
