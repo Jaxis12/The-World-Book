@@ -25,6 +25,8 @@ STAGES = [('waiting', 'Waiting its turn', 0), ('copied', 'Copied', 5), ('read', 
 class Progress:
     """What the progress page shows: personal/books/pipeline/progress.html, which reloads itself every few seconds."""
     def __init__(s, S): s.lock = __import__('threading').RLock(); s.S = S; s.P = S.setdefault('progress', {}); s.now, s.wait, s.t0, s.ways = '', '', time.time(), S.setdefault('worked', 0.0)
+        for k, o in s.P.items():
+            if S['books'].get(k, {}).get('online'): o.update(stage='online', part=1.0, detail='')      # sent online by hand after a held check
     def book(s, b, stage, part=0.0, detail=''):
         o = s.P.setdefault(b['id'], {}); s.now = b['id'] if stage != 'writing' or s.now not in s.P or s.P[s.now]['stage'] != 'writing' else s.now; o.update(name=b['name'], kind=b.get('kind', ''), stage=stage, part=round(part, 3), detail=detail); s.write()
     def pct(s, o):
