@@ -38,3 +38,7 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 ## What a job took before the tools
 
 Measured with `log.py`, the first 14 campaigns: about 370,000 tokens written for each one (writing, checking, and putting back). A quarter was putting back. The 100 templates took about 4,000 each. The first campaign made with `tools/books` is the one to compare with that.
+- **Hidden test browsers piled up** (2026-12-22): Edge's launcher starts the real browser and quits, so killing the launcher left
+  2,160 headless Edge processes running since the day before, and the test run got slower each time until browser tests failed.
+  tools/site/browser.mjs now closes every process using the test's own profile folder; run.mjs stops a late test's whole tree.
+  If tests slow down for no reason, count `msedge.exe` processes first.

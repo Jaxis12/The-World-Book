@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 const PLACES = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'];
 export const found = () => PLACES.find(p => fs.existsSync(p)) || null;
@@ -39,5 +39,8 @@ export async function browser() {
     page.shot = async file => fs.writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', {})).data, 'base64'));
     return page;
   };
-  return { tab: ctx, stop: async () => { const gone = new Promise(r => p.once('exit', r)); p.kill(); await Promise.race([gone, wait(3000)]); await wait(300); try { fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* the computer cleans its temporary folder itself */ } } };
+  // Edge's launcher starts the real browser and quits, so the browser is found by its own profile folder and closed with all its helpers.
+  const tree = () => { p.kill(); if (process.platform === 'win32') spawnSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" | Where-Object { $_.CommandLine -like '*${path.basename(home)}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: 'ignore', timeout: 30000 }); };
+  process.once('exit', tree);      // a test that stops early doesn't leave its browser behind
+  return { tab: ctx, stop: async () => { const gone = new Promise(r => p.once('exit', r)); tree(); await Promise.race([gone, wait(3000)]); await wait(300); try { fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* the computer cleans its temporary folder itself */ } } };
 }

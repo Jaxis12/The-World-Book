@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), only = process.argv.slice(2), PARTS = 8, LIMIT = 300_000, AT_ONCE = Math.max(2, Math.min(10, os.cpus().length - 4)), PYTHON = process.platform === 'win32' ? 'python' : 'python3';
@@ -15,7 +15,7 @@ if (!jobs.length) { console.error('No test has that name.'); process.exit(1); }
 
 const run = job => new Promise(done => {
   const t = Date.now(), p = spawn(job.f.endsWith('.py') ? PYTHON : process.execPath, [job.f, ...job.args], { cwd: ROOT }); let out = '', late = false;
-  const clock = setTimeout(() => { late = true; p.kill(); }, LIMIT); p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });
+  const clock = setTimeout(() => { late = true; if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(p.pid), '/T', '/F']); else p.kill(); }, LIMIT);      // the whole tree: a test's hidden browser goes too p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });
   const end = code => { clearTimeout(clock); done({ ...job, ok: code === 0 && !late, late, out: out.trim(), s: (Date.now() - t) / 1000 }); }; p.on('error', e => { out += e.message; end(1); }); p.on('close', end);
 });
 const began = Date.now(), done = []; let next = 0;
