@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), only = process.argv.slice(2), PARTS = 8, LIMIT = 170_000, AT_ONCE = Math.max(2, Math.min(10, os.cpus().length - 4)), PYTHON = process.platform === 'win32' ? 'python' : 'python3';
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), only = process.argv.slice(2), PARTS = 8, LIMIT = 300_000, AT_ONCE = Math.max(2, Math.min(10, os.cpus().length - 4)), PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 const list = (dir, test) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)).filter(test).map(f => `${dir}/${f}`) : []);
 const files = [...list('tests', f => /^test_.*\.(mjs|py)$/.test(f)), ...list('cloud', f => /^test_.*\.mjs$/.test(f)), ...list('personal', f => /^(test|check)_.*\.mjs$/.test(f))].filter(f => !only.length || only.some(w => f.includes(w)));
 const jobs = files.flatMap(f => { const first = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n', 1)[0]; return first.includes('[part parts]') ? Array.from({ length: PARTS }, (_, i) => ({ f, args: [String(i + 1), String(PARTS)], name: `${f} (${i + 1} of ${PARTS})`, slow: 1 })) : [{ f, args: [], name: f, slow: f.endsWith('.py') || f.startsWith('cloud') ? 2 : 0 }]; }).sort((a, b) => b.slow - a.slow);

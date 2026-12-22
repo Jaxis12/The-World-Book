@@ -21,6 +21,7 @@ from wb_common import slugify, world_file  # noqa: E402
 
 MAX = 20
 SRD = 'wizards-of-the-coast/srd-2024/'
+GEAR_FIX = {'Longbow': 50, 'Hand Crossbow': 75, 'Dart': 0.05}      # same list as GEAR_FIX in docs/worlds/dnd/world.js
 # Features the source has no level for, or a misspelt name.
 FEATURE_LEVEL = {('monk', 'Deflect Attacks'): 3}
 FEATURE_NAME = {'Magic Cunning': 'Magical Cunning', 'Studdied Attacks': 'Studied Attacks', 'Unarmoed Movement': 'Unarmored Movement'}
@@ -356,6 +357,7 @@ class Build:
         for e in self.srd('Equipment'):
             cost, cats = e.get('cost') or {}, {c['index'] for c in e['equipment_categories']}
             d = dict(n=e['name'], gp=round(cost.get('quantity', 0) * unit[cost.get('unit', 'gp').lower()], 2))
+            d['gp'] = GEAR_FIX.get(d['n'], d['gp'])      # the downloaded data gets these wrong (2024 rules: Longbow 50 gp, Hand Crossbow 75 gp, Dart 5 cp)
             if 'damage' in e:
                 w, dt = weapons[slugify(e['name'])], detail[slugify(e['name'])]
                 props = [p['name'] for p in e.get('properties', [])]

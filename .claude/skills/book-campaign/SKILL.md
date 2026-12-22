@@ -35,6 +35,13 @@ A script lays out everything that is a fact. You write only what needs words or 
 
 Fights stay exactly as published. Nothing is invented. What the book leaves open stays open.
 
+## Prices
+
+Every item has a cost. Write the price the book prints (in gp: 5 sp is 0.5); without one, the rarity as printed (the site works out
+a magic item's value from it, a spell scroll's from its level, and adds the armour or weapon it's made from). A story object with no
+market value gets `"worth": "none"`. Plain gear named after the rules' gear (a lantern, a chest) gets that price by itself when the
+campaign is built (`personal/price.mjs`). `node personal/test_item_prices.mjs` lists anything left without a price.
+
 ## Templates from a book
 
 `template <book> <from>-<to> --name "..." --group dungeon --levels "3 to 5"` prepares one from some pages, filled in the same way. Finish the words, then `template-done <slug>` and `ship`.

@@ -2,6 +2,11 @@
 // What goes in which folder: docs/worlds/README.md
 export const world = { id: 'dnd', name: 'Dungeons & Dragons' };
 
+/** Prices the downloaded free-rules data gets wrong (the 2024 rules: Longbow 50 GP, Hand Crossbow 75 GP, Dart 5 CP).
+ *  build_players.py applies the same list, so the next rebuild bakes them in; until then they're put right as the data loads. */
+export const GEAR_FIX = { Longbow: 50, 'Hand Crossbow': 75, Dart: 0.05 };
+export const fix = (name, d) => { if (name === 'players' && Array.isArray(d?.gear)) for (const g of d.gear) if (g.n in GEAR_FIX) g.gp = GEAR_FIX[g.n]; return d; };
+
 /** name: file, from this folder. */
 export const DATA = {
   // characters/: everything for building and playing a character

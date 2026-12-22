@@ -11,7 +11,7 @@ import { coins } from './coins.js';
 
 const cap = x => x[0].toUpperCase() + x.slice(1), plain = t => String(t || '').toLowerCase().replace(/[’']/g, ''), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, MANY = 300;
 const pairs = o => Object.entries(o), said = list => list.map(x => [x, cap(x)]);
-const PRICE = [['none', 'No price given', g => !g], ['1', 'Up to 1 GP', g => g > 0 && g <= 1], ['10', '1 to 10 GP', g => g > 1 && g <= 10], ['50', '10 to 50 GP', g => g > 10 && g <= 50], ['500', '50 to 500 GP', g => g > 50 && g <= 500], ['5000', '500 to 5,000 GP', g => g > 500 && g <= 5000], ['more', 'More than 5,000 GP', g => g > 5000]];
+const PRICE = [['none', 'Priceless or not for sale', g => !g], ['1', 'Up to 1 GP', g => g > 0 && g <= 1], ['10', '1 to 10 GP', g => g > 1 && g <= 10], ['50', '10 to 50 GP', g => g > 10 && g <= 50], ['500', '50 to 500 GP', g => g > 50 && g <= 500], ['5000', '500 to 5,000 GP', g => g > 500 && g <= 5000], ['more', 'More than 5,000 GP', g => g > 5000]];
 const priceOf = g => PRICE.findIndex(p => p[2](g));
 const band = l => (l >= 19 ? '19' : l >= 16 ? '16' : l >= 12 ? '12' : l >= 8 ? '8' : l >= 4 ? '4' : '1'), letter = n => { const c = (n.match(/[\p{L}\d]/u) || ['#'])[0].toUpperCase(); return [c, c]; }, bookOf = o => (o.fan ? 'D&D Beyond, fan-made' : o.book) || (o.src === 'mine' ? o.pack : '') || 'Basic rules';
 
@@ -60,10 +60,10 @@ export const KIND = {
     ],
     sorts: {
       kind: ['By kind', f => [Object.keys(GROUPS).indexOf(f.group), GROUPS[f.group]]], rarity: ['By rarity', f => f.rarity.map(r => [RARITY.indexOf(r), r === 'Mundane' ? 'Not magic' : r]), true],
-      cheap: ['Cheapest first', f => [priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => a.f.gp - b.f.gp], dear: ['Most expensive first', f => [-priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => b.f.gp - a.f.gp],
+      cheap: ['Cost: cheapest first', f => [priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => (a.f.gp || 1e12) - (b.f.gp || 1e12)], dear: ['Cost: most expensive first', f => [-priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => b.f.gp - a.f.gp],
       does: ['By what it does', f => (f.does.length ? f.does.map(d => [Object.keys(ITEM_DOES).indexOf(d), ITEM_DOES[d]]) : [[99, 'Something else']]), true], book: ['By book', (f, o) => [bookOf(o), bookOf(o)]], name: ['A to Z', (f, o) => letter(o.n || o.name)],
     },
-    line: (f, o) => [f.magic && o.rarity, o.w && [o.w.dmg, o.w.type.toLowerCase(), ...o.w.props].join(', '), f.group === 'armour' && f.armour && `${f.armour} armour`, f.gp && coins(f.gp), f.attune !== 'no' && 'needs attunement', bookOf(o)], tag: f => ONE[f.group],
+    line: (f, o) => [f.magic && o.rarity, o.w && [o.w.dmg, o.w.type.toLowerCase(), ...o.w.props].join(', '), f.group === 'armour' && f.armour && `${f.armour} armour`, (f.price || (f.gp ? coins(f.gp) : '')), f.attune !== 'no' && 'needs attunement', bookOf(o)], tag: f => ONE[f.group],
   },
 };
 

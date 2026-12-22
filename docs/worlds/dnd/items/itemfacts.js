@@ -36,9 +36,30 @@ function group(x) {
   return x.magic ? 'wondrous' : 'gear';
 }
 function rarities(r) {
-  let t = low(r); if (!t || t === 'none' || t === 'mundane') return []; if (/varies|varied|unknown/.test(t)) return ['Varies'];
+  let t = low(r); if (!t || t === 'none' || t === 'mundane') return []; if (/varies|varied|unknown/.test(t) && !/\b(common|uncommon|rare|legendary)\b/.test(t.replace(/^.*?(varies|varied)/, ''))) return ['Varies'];      // "rarity varies (rare or very rare)" keeps the ones it names
   const got = []; for (const [re, n] of [[/very rare/, 'Very Rare'], [/uncommon/, 'Uncommon'], [/common/, 'Common'], [/rare/, 'Rare'], [/legendary/, 'Legendary'], [/artifact/, 'Artifact']]) if (re.test(t)) { got.push(n); t = t.replace(new RegExp(re.source, 'g'), ''); }
   return got.length ? got : ['Varies'];
+}
+
+// What a thing is worth when the book gives no price, by the rules (SRD 5.2): a magic item by its rarity, half that for one that's
+// used up, plus the armour or weapon it's made from; a spell scroll at twice what scribing it costs; an artifact is priceless.
+export const WORTH = { Common: 100, Uncommon: 400, Rare: 4000, 'Very Rare': 40000, Legendary: 200000 };
+export const SCROLL = [30, 50, 200, 300, 2000, 3000, 20000, 25000, 30000, 100000];      // cantrip to 9th level
+const LEVEL = /\bcantrip\b|\b([1-9])(?:st|nd|rd|th)[- ]level\b|\blevel ([1-9])\b/;
+const gpText = n => `${Math.round(n).toLocaleString('en')} GP`;
+/** { gp: what it's worth in gold (0 when priceless or not for sale), price: how to show it, how: why it costs that }. */
+export function worthOf(o, g, r, once, gear = {}) {
+  const own = Number(o.gp) || 0; if (own) return { gp: own, price: '', how: o.gpFrom ? 'from' : '', from: o.gpFrom || '' };
+  if (o.worth === 'dm') return { gp: 0, price: o.worthWhy || 'No set price in the book: the DM decides', how: 'dm' };
+  if (o.worth === 'none' || /\bunique\b/.test(low(o.rarity)) || r.includes('Artifact')) return { gp: 0, price: r.includes('Artifact') ? 'Priceless (an artifact)' : 'No market value (one of a kind)', how: 'rules' };
+  const plus = (g === 'armour' || g === 'weapon' || g === 'shield') ? (gear.base || 0) : 0, add = plus ? ` (with the ${g === 'shield' ? 'shield' : g} itself)` : g === 'armour' || g === 'weapon' ? `, plus the ${g === 'armour' ? 'armour' : 'weapon'} it’s made from` : '';
+  if (g === 'scroll') { const m = LEVEL.exec(low(`${o.n || o.name} ${o.d || ''}`.slice(0, 400))), lv = m ? (m[1] || m[2] ? Number(m[1] || m[2]) : 0) : -1;
+    return lv >= 0 ? { gp: SCROLL[lv], price: '', how: 'scroll' } : { gp: SCROLL[0], price: SCROLL.map((v, i) => `${gpText(v)} (${i ? `level ${i}` : 'cantrip'})`).join(', '), how: 'scroll' }; }
+  if (r.length === 1 && r[0] === 'Varies' && o.d) r = rarities(String(o.d).slice(0, 4000)).filter(x => x !== 'Artifact');      // "rarity varies": the kinds and their rarities are in its text
+  const vals = r.filter(x => WORTH[x]).map(x => [x, Math.round(WORTH[x] / (once ? 2 : 1)) + plus]).sort((a, b) => a[1] - b[1]);
+  if (vals.length === 1) return { gp: vals[0][1], price: add && !plus ? `${gpText(vals[0][1])}${add}` : '', how: 'rarity' };
+  if (vals.length > 1) return { gp: vals[0][1], price: `${vals.map(([x, v]) => `${gpText(v)} (${x.toLowerCase()})`).join(', ')}${add}`, how: 'rarity' };
+  return { gp: 0, price: '', how: '' };
 }
 
 const hinder = CONDITIONS.filter(c => c !== 'invisible').join('|'), seen = new WeakMap();
@@ -62,11 +83,12 @@ export function itemFacts(o) {
   if (/^(bedroll|tent|rations|waterskin|blanket|tinderbox|torch|.*saddle)/.test(low(n))) does.add('travel'); if (/^(rope|grappling|ladder|spikes|crowbar|climber|pole|lock|ram|block and)/.test(low(n)) || /opens?\b[^.]*(lock|door)|climb/.test(d)) does.add('climb'); if (g === 'container' || g === 'pack') does.add('store');
   const at = o.attune, who = typeof at === 'string' ? uniq(low(at).match(/artificer|barbarian|bard|blood hunter|cleric|druid|fighter|monk|paladin|ranger|rogue|sorcerer|warlock|wizard|gunslinger|pugilist|warlord|illrigger|beastheart|spellcaster/g) || []) : [], named = `${low(o.kind)} ${low(n)}`;
   const f = {
-    group: g, magic: !!(o.magic || r.length), rarity: r.length ? r : [o.magic ? 'Varies' : 'Mundane'], gp: Number(o.gp) || 0, attune: !at ? 'no' : who.length ? 'who' : 'yes', who, does: [...does], hurts,
+    group: g, magic: !!(o.magic || r.length), rarity: r.length ? r : [o.magic ? 'Varies' : 'Mundane'], gp: 0, price: '', how: '', attune: !at ? 'no' : who.length ? 'who' : 'yes', who, does: [...does], hurts,
     base, cat: o.w?.cat || (base ? (MARTIAL.includes(base) ? 'martial' : 'simple') : ''), range: o.w ? (o.w.ranged ? 'ranged' : 'melee') : base ? (/bow|sling|blowgun|dart|musket|pistol/.test(base) ? 'ranged' : 'melee') : '', props: o.w?.props || [], mastery: o.w?.mastery || '',
     armour: o.a?.kind || (g === 'shield' ? 'shield' : g !== 'armour' ? '' : (named.match(/\b(light|medium|heavy)\b/) || [])[0] || (/\b(half plate|scale|breastplate|chain shirt|hide|elven chain)\b/.test(named) ? 'medium' : /\b(plate|splint|ring mail|chain mail)\b/.test(named) ? 'heavy' : /\b(leather|studded|glamoured)\b/.test(named) ? 'light' : '')),
     bonus: (/\+([1-3])/.exec(n) || d.match(/\+([1-3]) bonus/) || d.match(/bonus of \+([1-3])/) || [])[1] || '', charges: /(has|have|regains|with|expend)[^.]*\bcharges?\b/.test(d), cursed: /\bcursed?\b/.test(d) && !/remove curse/.test(d.replace(/(until|unless)[^.]*remove curse/g, '')), once: ['potion', 'scroll', 'poison', 'bomb', 'ammo'].includes(g) || /(is|are) (consumed|destroyed|used up)|can't be used again|becomes nonmagical/.test(d),
   };
+  Object.assign(f, worthOf(o, g, f.rarity, ['potion', 'poison', 'bomb', 'ammo'].includes(g) || /(is|are) (consumed|used up)\b/.test(d), { base: o.baseGp || 0 }));      // half for a thing that's used up (a scroll has its own price)
   seen.set(o, f); return f;
 }
 

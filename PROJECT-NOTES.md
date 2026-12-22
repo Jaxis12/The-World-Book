@@ -320,7 +320,7 @@ researched and not chosen. A sheet of 4 sprites per image was considered and par
   fight** rolls how many and adds a hidden event bubble with that fight inside the place. Ships, vessels
   and boats are not read as their crew. Players never see the tables.
 - **The party's treasure:** kept on the party bubble. The DM adds coins and things, splits the coins evenly
-  onto everyone's sheet (what doesn't split stays in the pot), takes coins out, marks things sold, and gives
+  onto everyone's sheet (an uneven split rounds each share up to the next copper), takes coins out, marks things sold, and gives
   things to a character. Every item sent to a character is logged, except secret ones; unidentified things
   are logged by what the players see. Players see the pot, the things and the log on the party bubble.
 - **Session write-up** (Journal, DM): what changed since the last write-up, from what the DM did: places,
@@ -329,8 +329,19 @@ researched and not chosen. A sheet of 4 sprites per image was considered and par
   then (only notes they share with the DM), sorted by what it's about and by player. No AI, nothing guessed.
 - **Not chosen:** working offline at the table, a print-night planner, tapping a mini at the table,
   fights sized to the table, "new since last time" for players (the table plays with everyone present).
-- **Money is coins:** amounts are kept in gold pieces but always shown as GP, SP and CP ("71 GP, 3 SP, 5 CP"),
-  never as a fraction of a gold piece. Splits are worked out in whole copper; what doesn't split stays in the pot.
+- **Money is copper** (the owner, 2026-12-22): every sum, split and price is worked out in whole copper pieces and only turned
+  into coins for showing ("71 GP, 3 SP, 5 CP"), never a fraction of a gold piece. An uneven split rounds up to the next copper for
+  each share. Platinum and electrum typed in count at 1,000 and 50 copper.
+- **Every item has a cost** (the owner, 2026-12-22): its own price; else a magic item by its rarity, from the rules (Common 100 GP,
+  Uncommon 400, Rare 4,000, Very Rare 40,000, Legendary 200,000; half for one that's used up; plus the armour or weapon it's made
+  from); a spell scroll at twice what scribing it costs (cantrip 30 GP up to level 9 100,000 GP); an artifact is "Priceless", a
+  one-of-a-kind story thing "No market value"; plain campaign things by the rules' gear prices or what they're written on. Where
+  nothing in the books or rules prices it, it says "No set price in the book: the DM decides" (31 campaign things). New books must
+  keep this up (`node personal/test_item_prices.mjs`). The 2024 rules' Longbow 50 GP, Hand Crossbow 75 GP and Dart 5 CP are put
+  right as the gear list loads (the downloaded data has them wrong).
+- **Inventories:** sort by cost either way (remembered), "Set aside for sale" moves a thing into a For sale pile at the bottom with its
+  worth and about half that as a merchant's offer, still carried; the weight carried is shown against 15 × Strength (more for big
+  sizes), coins at 50 to the pound.
 - **Fights and players:** when the DM starts a fight, players aren't moved: every page shows them a bar to
   open the fight (highlighted on their turn), and Story gets a Fight tab.
 
@@ -424,6 +435,11 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 - **Versions and book slips** (the owner, 2026-12-21): one entry per thing; the newest (2024) is shown and older book versions (2014) are inside the same entry, as with the monsters. A book that contradicts itself: the stat block or roster wins, the other reading goes in the DM note. A clear misprint is fixed (errata, then the book's own math) and the print noted. Siege engines, ships and summoned creatures are DM creatures in groups of their own. Every campaign gets a Session 0 note of what it holds. The book is the law over the World Book's older records of that book's things.
 - **All of a book, and tables for the DM** (the owner, 2026-12-21): every part of every book goes somewhere the owner can reach it: player options and rules into the private pack, roll and loot tables into the DM's own pack (Look up, "Roll tables", with a roll button; only the DM gets it). A campaign place links its tables with `[[Table name]]`, and everything a campaign names that the World Book has is linked. What a scan lost is looked up online (three sources that agree, own words, marked, and asked about in QUESTIONS.md), never from a site that puts up the books without leave.
 - **SEND IT** (the owner, 2026-12-21): the owner fills `D:\World Book Books` on the Doomsday Drive with their own PDFs and double-clicks SEND IT there. Nothing starts before that. It copies, names, reads and drafts every book, has Claude finish one after the other, sends each one online when it's done, and waits out usage limits. Once beforehand: SET UP ONCE, to sign Claude Code in. What it couldn't decide is in `personal/books/pipeline/QUESTIONS.md`.
+- **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
+  other work. `tools/books/meter.py` counts every Claude Code session on this PC in the window; no new book session past 80%,
+  running ones stop at 87.5% and go on after the reset. Its scale is learnt from every real limit hit and from the app's meter
+  (`python tools/books/pipeline.py meter <percent> <resets at>`). Until 2027-01-03 usage is doubled: the owner wants every
+  book they own in before then.
 
 ## 9. Open decisions
 

@@ -5,7 +5,7 @@
 
 import { itemFx, readFx, itemKey, MANY } from '../items/itemfx.js';
 import { tidyLegend } from '../../../js/shared/savedrules.js';
-import { coins } from '../items/coins.js';
+import { coins, cp } from '../items/coins.js';
 
 export const ABIL = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 export const ABIL_NAME = { STR: 'Strength', DEX: 'Dexterity', CON: 'Constitution', INT: 'Intelligence', WIS: 'Wisdom', CHA: 'Charisma' };
@@ -77,6 +77,7 @@ export function tidy(raw, id) {
   if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}), ...(x.un ? { un: true } : {}), ...(x.priv ? { priv: true } : {}), ...(Number(x.ch) > 0 ? { ch: Math.min(200, Math.round(Number(x.ch))) } : {}), ...Object.fromEntries(['base', 'pick'].filter(k => typeof x[k] === 'string' && x[k]).map(k => [k, x[k].slice(0, 40)])) }));
   if (Array.isArray(raw.got) && raw.got.length) out.got = raw.got.filter(g => Array.isArray(g) && /^[a-z0-9]{1,24}$/.test(g[0])).slice(-1000).map(([id, paid]) => [id, Math.max(0, Number(paid) || 0)]);
   if (Number.isFinite(raw.coins) && raw.coins) out.coins = Math.max(-1e9, Math.min(1e9, raw.coins));
+  if (Array.isArray(raw.sale) && raw.sale.length) out.sale = raw.sale.filter(x => typeof x === 'string' && x).slice(0, 400).map(x => x.slice(0, 130));      // things set aside for sale: still carried
   const n = Math.round(Number(raw.level)); out.level = n >= 1 && n <= MAX_LEVEL ? n : 1;
   for (const k of ['scores', 'hp', 'gear', 'adj', 'details', 'look']) if (raw[k] && typeof raw[k] === 'object' && !Array.isArray(raw[k])) out[k] = { ...b[k], ...raw[k] };
   out.multi = fitMulti(out.level, out.cls, raw.multi);
@@ -512,17 +513,17 @@ export class Rules {
 
     // ---- gear
     const inv = new Map(), put = (n, q) => inv.set(n, (inv.get(n) || 0) + q), texts = [];
-    let gp = 0;
+    let gp = 0;      // in whole copper until the end
     const kit = cls?.gear[ch.gear.cls] || cls?.gear[0];
-    if (kit) { gp += kit.gp; kit.items.forEach(([n, q]) => put(named(n, ch), q)); }
+    if (kit) { gp += cp(kit.gp); kit.items.forEach(([n, q]) => put(named(n, ch), q)); }
     if (bg) {
-      if (ch.gear.bg === 'G') gp += 50;
-      else { gp += bg.gear?.gp || 0; (bg.gear?.items || []).forEach(([n, q]) => put(named(n, ch), q)); if (bg.gear?.text) texts.push(bg.gear.text); }
+      if (ch.gear.bg === 'G') gp += 5000;
+      else { gp += cp(bg.gear?.gp); (bg.gear?.items || []).forEach(([n, q]) => put(named(n, ch), q)); if (bg.gear?.text) texts.push(bg.gear.text); }
     }
-    for (const [n, q] of ch.gear.bought) { put(n, q); gp -= (R.item.get(n)?.gp || 0) * q; }
+    for (const [n, q] of ch.gear.bought) { put(n, q); gp -= cp(R.item.get(n)?.gp) * q; }
     for (const [n, q] of ch.gear.found) put(n, q);
-    gp += (ch.coins || 0) - (ch.got || []).reduce((t, g) => t + g[1], 0);
-    gp = Math.round(gp * 100) / 100;
+    gp += cp(ch.coins) - (ch.got || []).reduce((t, g) => t + cp(g[1]), 0);
+    gp /= 100;      // back to gold pieces, for the rest of the sheet
     if (gp < 0) need('gear', `You’ve spent ${coins(-gp)} more than you have`);
     const items = [...inv].map(([n, q]) => ({ n, q, ...(R.item.get(n) || {}) }));
     // from the inventory: weapons count unless they're put away, armour once it's worn

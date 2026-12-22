@@ -8,13 +8,16 @@
   python tools/books/pipeline.py button "D:\\World Book Books"         puts the SEND IT button and a short note in that folder
 
 It can be stopped at any time (close the window) and started again: it goes on where it was. When Claude's usage limit is reached it waits for
-the reset and goes on by itself. The computer stays awake while it works. Nothing is deleted or moved in the folder the books come from.
+the reset and goes on by itself. It leaves 12.5% of every 5-hour window free for the owner (meter.py): no new session past
+80%, running ones stop at 87.5% and go on after the reset. The computer stays awake while it works. Nothing is deleted or moved in the folder the books come from.
 Everything about the books stays in personal/ (never uploaded): the state is personal/books/pipeline/.
 """
 import ctypes, datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from common import PDFS, READ, ROOT, load, pdf_of, plain, save, shelf
+import meter      # how much of the 5-hour window is used (tools/books/meter.py)
+def pace(): return os.environ.get('WORLDBOOK_PACE', '1') != '0' and not os.environ.get('WORLDBOOK_CLAUDE')      # off with 0, and with a pretend Claude (the tests)
 
 HERE = PDFS / 'pipeline'; STATE = HERE / 'state.json'; QUESTIONS = HERE / 'QUESTIONS.md'; REPORT = HERE / 'REPORT.md'
 ORDER = {'monsters': 0, 'options': 1, 'core': 2, 'adventures': 3, 'campaign': 4}      # monster books first: their wording makes every later book cheaper
@@ -56,7 +59,7 @@ tr.now td{{background:#2a2117}}tr.now td:first-child:before{{content:"▶ ";colo
 <div>{head}</div>{f'<div class="wait">{esc(s.wait)}</div>' if s.wait else ''}<table>{body}</table>
 <p class="sub" style="margin-top:22px">This page updates itself. Closing it changes nothing. Questions for you: personal/books/pipeline/QUESTIONS.md</p>"""
         tmp = HERE / 'progress.tmp'; tmp.write_text(html, encoding='utf8'); os.replace(tmp, HERE / 'progress.html')
-    def pause(s, until): s.ways += time.time() - s.t0; s.wait = f'Claude’s usage limit is reached. It goes on by itself at {until:%H:%M}.'; s.write()
+    def pause(s, until, why=None): s.ways += time.time() - s.t0; s.wait = why or f'Claude’s usage limit is reached. It goes on by itself at {until:%H:%M}.'; s.write()
     def resume(s): s.t0 = time.time(); s.wait = ''; s.write()
     def keep(s): s.S['worked'] = s.ways + (time.time() - s.t0)
 
@@ -235,19 +238,39 @@ def write(b, S, log=say, sleep=time.sleep, P=None, keep=None):
             log(f'{b["name"]}: a session from before is still writing (process {other}); waiting for it')
             while alive(other): show(); sleep(20)
             st['sessions'] += 1; save(STATE, S); continue
+        hold(log, sleep, P, start=True)      # leave the owner their share of this 5-hour window
         show(); r = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf8', errors='replace'); got = []
-        import threading; th = threading.Thread(target=lambda: got.append(r.stdout.read()), daemon=True); th.start()
-        while r.poll() is None: th.join(20); show()
+        import threading; th = threading.Thread(target=lambda: got.append(r.stdout.read()), daemon=True); th.start(); stopped = False
+        while r.poll() is None:
+            th.join(20); show()
+            if pace() and not stopped and not meter.room():      # the window is nearly used: stop here; what it wrote is kept, the next session goes on from it
+                stopped = True; log(f'{b["name"]}: {meter.KEEP:g}% of this 5-hour window is left for you, so this session stops here'); r.terminate()
         th.join(); out = ''.join(got); save(run_log, out); show()
+        if stopped: continue
         wait = until_reset(out) if r.returncode or len(out) < 2000 else None
         if re.search(r'not logged in|please run /login', out, re.I): raise SystemExit('Claude Code isn’t signed in for this. Run "SET UP ONCE" (or: python tools/books/pipeline.py login), then press SEND IT again.')
         if wait:
+            if pace():
+                try: meter.note(100)      # the limit really was reached: now it knows how much a whole window holds
+                except Exception: pass
             back = dt.datetime.now() + dt.timedelta(seconds=wait); log(f'usage limit reached: waiting until {back:%H:%M}, then going on'); save(STATE, S); P and P.pause(back); sleep(wait); P and P.resume(); continue
         st['sessions'] += 1; save(STATE, S); s = finished(b)
         if s == 'BOOK DONE': return True
         if s == 'MORE NEXT TIME': st['fails'] = 0; continue
         st['fails'] += 1; log(f'{b["name"]}: the session ended without saying how far it got (see {run_log.name})'); save(STATE, S)
     ask(f'{b["name"]}: {TRIES} sessions in a row stopped without finishing. Their output is in personal/books/pipeline/{b["id"]}-*.txt.'); return False
+
+
+def hold(log=say, sleep=time.sleep, P=None, start=False):
+    """Waits while this 5-hour window has too little left: KEEP % of each window stays free for the owner."""
+    if not pace(): return
+    told = False
+    while not meter.room(start):
+        m = meter.now(); back = dt.datetime.fromtimestamp(m['ends'] + 60)
+        if not told: log(f'{m["used"]:.0f}% of this 5-hour window is used: book work waits until {back:%H:%M}, so {meter.KEEP:g}% stays free for you'); told = True
+        if P: P.pause(back, f'Paused so {meter.KEEP:g}% of Claude’s 5-hour window stays free for you. It goes on by itself at {back:%H:%M}.')
+        sleep(max(60, min(600, m['ends'] + 60 - time.time())))
+    if told and P: P.resume()
 
 
 def going(b):
@@ -394,6 +417,9 @@ def login():
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf8'); a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'): print(__doc__)
+    elif a[0] == 'meter':      # pipeline.py meter [percent [resets at]]: show the meter, or write down the app's real reading
+        m = meter.note(float(a[1]), a[2] if len(a) > 2 else None) if len(a) > 1 else meter.now()
+        print(f"{m['used']:.1f}% of this window by this PC's count ({m['units']} of about {m['size']} units); it ends at {dt.datetime.fromtimestamp(m['ends']):%H:%M}. Book work stops at {100 - meter.KEEP:g}%.")
     elif a[0] == 'go': go(a[a.index('--from') + 1] if '--from' in a else None, '--no-write' not in a, parallel=int(a[a.index('--parallel') + 1]) if '--parallel' in a else 1)
     elif a[0] == 'status': status()
     elif a[0] == 'show': os.startfile(HERE / 'progress.html')

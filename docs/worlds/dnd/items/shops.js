@@ -7,14 +7,13 @@ import { md } from '../characters/builder.js';
 import { book, newId } from '../../../js/shared/saved.js';
 import { allEntries, openRules, linkTerms } from '../rules/look.js';
 import { GROUPS, ONE, RARITY, ITEM_DOES, itemFacts } from './itemfacts.js';
-import { coins } from './coins.js';
+import { coins, cp } from './coins.js';
 export { purseHtml, purseClick } from './purse.js';      // the party's treasure
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, plain = t => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
 export { coins };
-const WORTH = { Common: 100, Uncommon: 400, Rare: 4000, 'Very Rare': 40000, Legendary: 200000 };      // the rules' values for magic items (SRD 5.2)
 /** What something costs: its own price, or what the rules say a magic item of its rarity is worth. */
-export const worth = r => r.f.gp || Math.round((WORTH[r.f.rarity[0]] || 0) / (r.f.once && r.f.group !== 'scroll' ? 2 : 1));
+export const worth = r => r.f.gp;      // its own price, or what the rules say it's worth (itemFacts)
 
 /** Names campaigns use for things the rules list another way: "+1 shield", "spell scroll: fly". */
 const usualName = p => (/^spell scroll |^scroll of (?!prot)/.test(p) ? 'spell scroll' : /^(?=.*\+[123]\b)(?=.*\b(shield|ammunition|arrows?|bolts?|armor|mail|plate|leather)\b)/.test(p) && !/ of /.test(p) ? (/shield/.test(p) ? 'shield +1 +2 or +3' : /ammunition|arrow|bolt/.test(p) ? 'ammunition +1 +2 or +3' : 'armor +1 +2 or +3') : /^\+[123] [a-z ]+$|^[a-z ]+ \+[123]$/.test(p) && !/ of /.test(p) ? 'weapon +1 +2 or +3' : p);
@@ -102,7 +101,7 @@ export async function sendItem(S, x, { from = '', left = 0, buy = false } = {}) 
     const check = () => { const cost = (Number(form.elements.paid.value) || 0) * (Number(form.elements.n.value) || 1), poor = cost ? [...form.querySelectorAll('[name=to]:checked')].map(o => party[o.value].ch).filter(ch => { const g = gold(ch); return g !== null && g < cost; }) : []; form.querySelector('.it-poor').textContent = poor.length ? `${poor.map(ch => ch.name || 'No name yet').join(' and ')} can’t afford ${coins(cost)}. You can still send it, or change the price.` : ''; };
     form.addEventListener('input', check); check(); form.elements.un?.addEventListener('change', e => { form.querySelector('.un > div').hidden = !e.target.checked; }); form.addEventListener('submit', e => { if (!form.querySelector('[name=to]:checked')) { e.preventDefault(); say('Tick who gets it.'); } });
   } });
-  if (!f) return 0; const n = Math.max(1, Math.min(999, Math.round(Number(f.get('n')) || 1))), paid = Math.max(0, Number(f.get('paid')) || 0) * n, to = f.getAll('to').map(i => party[i]); if (left && n * to.length > left) { say(`There ${left === 1 ? 'is only 1' : `are only ${left}`} left.`); return 0; }
+  if (!f) return 0; const n = Math.max(1, Math.min(999, Math.round(Number(f.get('n')) || 1))), paid = cp(Math.max(0, Number(f.get('paid')) || 0)) * n / 100, to = f.getAll('to').map(i => party[i]); if (left && n * to.length > left) { say(`There ${left === 1 ? 'is only 1' : `are only ${left}`} left.`); return 0; }
   const un = f.get('un'), real = { name: x.name, kind: x.kind || '', rarity: x.rarity || '', attune: x.attune || false, gp: x.gp || 0, d: x.d || '' }, seen = String(f.get('seen') || '').trim() || looksLike(x), what = un ? { name: seen, kind: plainKind(x, L.R), rarity: '', attune: false, gp: 0, d: String(f.get('look') || '').trim(), un: true, real } : real;
   const sent = to.map(({ ch, owner }) => ({ id: newId(), kind: 'i', up: '~', see: owner ? [owner] : 'none', d: { to: ch.id, ...what, n, from, paid, note: String(f.get('note')).trim(), ...(f.get('priv') ? { priv: true } : {}) } })); book.put(sent, { undo: false });
   const pb = S.dm && S.partyBubble?.(); if (pb && !f.get('priv')) { const p = { gp: 0, items: [], log: [], ...pb.d.purse }; S.put({ id: pb.id, d: { purse: { ...p, log: [`${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: ${to.map(q => q.ch.name || 'No name yet').join(', ')} got ${n > 1 ? `${n} × ` : ''}${un ? seen : x.name}${paid ? ` for ${coins(paid)}` : ''}${from ? ` (${from})` : ''}`, ...p.log].slice(0, 100) } } }); }      // the party's log of who took what
