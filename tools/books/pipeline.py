@@ -31,7 +31,11 @@ class Progress:
         st = {k: v for k, _, v in STAGES}; a = st.get(o['stage'], 0); z = 95 if o['stage'] == 'writing' else a
         return round(a + (z - a) * o.get('part', 0))
     def write(s):
-        with s.lock: s.write_()
+        with s.lock:
+            for i in range(10):
+                try: return s.write_()
+                except PermissionError: time.sleep(0.5)      # the browser is reading the page right now
+            say('the progress page could not be saved just now (it is open somewhere); the books go on')
     def write_(s):
         HERE.mkdir(parents=True, exist_ok=True); rows = sorted(s.P.items(), key=lambda kv: (kv[1]['stage'] in ('online', 'held'), ORDER.get(kv[1].get('kind'), 9), kv[1]['name']))
         all_ = [s.pct(o) for _, o in rows]; total = round(sum(all_) / len(all_)) if all_ else 0; done = sum(o['stage'] in ('online', 'held') for _, o in rows); cur = s.P.get(s.now)
