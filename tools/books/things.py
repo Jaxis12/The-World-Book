@@ -97,11 +97,18 @@ def have():
     return I, S, F
 
 
-RENAMED = {'dancing sword': 'dancing weapon', 'sword of sharpness': 'weapon of sharpness', 'vorpal sword': 'vorpal weapon', 'sword of life stealing': 'weapon of life stealing', "heward's handy haversack": 'handy haversack', "keoghtom's ointment": "restorative ointment (keoghtom's ointment)", 'instrument of the bards': 'instrument of the bards'}     # 2014 names of items the site has under their 2024 name
+RENAMED_ = {'dancing sword': 'dancing weapon', 'sword of sharpness': 'weapon of sharpness', 'vorpal sword': 'vorpal weapon', 'sword of life stealing': 'weapon of life stealing', "heward's handy haversack": 'handy haversack', "keoghtom's ointment": "restorative ointment (keoghtom's ointment)", 'instrument of the bards': 'instrument of the bards'}     # 2014 names of items the site has under their 2024 name
+
+
+RENAMED_.update({"bigby's hand": 'arcane hand', "nystul's magic aura": "arcanist's magic aura", "tasha's hideous laughter": 'hideous laughter', "melf's acid arrow": 'acid arrow', "evard's black tentacles": 'black tentacles',
+                 "leomund's tiny hut": 'tiny hut', "leomund's secret chest": 'secret chest', "mordenkainen's faithful hound": 'faithful hound', "mordenkainen's magnificent mansion": 'magnificent mansion', "mordenkainen's private sanctum": 'private sanctum',
+                 "mordenkainen's sword": 'arcane sword', "otiluke's resilient sphere": 'resilient sphere', "otiluke's freezing sphere": 'freezing sphere', "otto's irresistible dance": 'irresistible dance', "rary's telepathic bond": 'telepathic bond',
+                 "tenser's floating disk": 'floating disk', "drawmij's instant summons": 'instant summons', "tasha's caustic brew": 'caustic brew', "tasha's mind whip": 'mind whip', "melf's minute meteors": 'minute meteors'})
+RENAMED = {plain(k): plain(v) for k, v in RENAMED_.items()}
 
 
 def match(n, D):
-    p = plain(n); p = plain(RENAMED.get(p, p)) if plain(RENAMED.get(p, p)) in D else p
+    p = plain(n); p = RENAMED[p] if p not in D and RENAMED.get(p) in D else p
     if p in D or not p: return D.get(p)
     k = max((k for k in D if k[:1] == p[:1] and abs(len(k) - len(p)) < 3), key=lambda k: SequenceMatcher(None, k, p).ratio(), default='')
     if k and SequenceMatcher(None, k, p).ratio() > .92 and re.findall(r'\d+', k) == re.findall(r'\d+', p): return D[k]
@@ -153,6 +160,7 @@ def gather(bk):
         elif k == 'spells': more, ours, raw = spell(m, n, S, raw)
         else:
             ours = match(n, F); more = {'type': (m[1] or '').lower(), 'need': smooth(m[4] or re.sub(r'^\(Prerequisite: ?|\)$', '', m[2] or ''))}
+            if m[3] and not ours and re.search(r'(?i)\b(?:eldritch )?invocations?\b|\binfusions?\b', T[max(0, m.start() - 4000):m.start()]): continue      # "Prerequisite:" also heads invocations and infusions
             if not ours and not re.search(r'\byou\b', raw[:1500], re.I): continue
         if ours: o['name'] = ours.get('name') or ours.get('n') or n
         o.update(more); o['raw'] = tail(mend(smooth(raw))); o['have'] = (ours or {}).get('name') or (ours or {}).get('n') or ''

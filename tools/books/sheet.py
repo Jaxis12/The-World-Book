@@ -44,6 +44,7 @@ def unnamed(bk, C, T):
 
 def draft(b, log=print):
     bk, F = book_of(b); M = Memory(); C = stats.draft(bk, F, M, pdf=pdf_of(b)); T = things.gather(bk); fix, words = load(bk.dir / 'fixes.json', {}), load(bk.dir / 'words.json', {}); groups, n = {}, Counter()
+    C = [c for c in C if not fix.get(c['slug'], {}).get('skip')]
     for c in C:
         repair(c, fix.get(c['slug'], {}))
         for e in (e for k in stats.KINDS for e in c[k]):
@@ -96,6 +97,7 @@ def order(slug, t, f):
         if not p: continue
         if k == 'ok': f['ok'] = True
         elif k == 'drop' and v: f.setdefault('drop', []).append(v)
+        elif k == 'not' and re.match(r'a creature', v): f['skip'] = True      # "slug: not a creature": a ship, a siege engine; write it into the pack's rules instead
         elif k == 'move' and v.split()[-1:] and v.split()[-1] in stats.KINDS: f.setdefault('move', []).append([v.rsplit(' ', 1)[0], v.split()[-1]])
         elif k in ('hp', 'passive', 'xp') and nums: S[k] = nums[0]
         elif k == 'roll' and v: S['hpRoll'] = v.replace(' ', '')
@@ -157,7 +159,7 @@ def done(b, log=print):
     if open_: left.append(f'{len(open_)} pages without a line in coverage.json saying where their content went (pages {", ".join(map(str, open_[:20]))}{" …" if len(open_) > 20 else ""})')
     if not load(READ / b['id'] / 'added.json', {}).get('options'): left.append('the player options and rules (README, "Everything else in a book"; then "options": "done" in added.json)')
     if left: raise SystemExit(f'{b["name"]} isn’t finished: {", ".join(left)}. See {READ / b["id"] / "to-write.md"}')
-    C, T = load(READ / b['id'] / 'creatures.json')['creatures'], load(READ / b['id'] / 'things.json'); pages = {c['ours']: c['page'] for c in C if c['ours'] and not c['differs']}
+    C, T = load(READ / b['id'] / 'creatures.json')['creatures'], load(READ / b['id'] / 'things.json'); A = load(READ / b['id'] / 'added.json', {}); pages = {**{c['ours']: c['page'] for c in C if c['ours'] and not c['differs']}, **A.get('pages_of', {}).get('creatures', {})}
     mons = [{**{k: c[k] for k in BODY}, **{k: [{'name': e['name'], 'desc': e['desc']} for e in c[k]] for k in stats.KINDS}, 'how': '', 'from': b['name'], 'book': b['name'], 'sure': True, 'page': c['page'], **({'ours': c['ours']} if c['ours'] else {})} for c in C if c['ours'] not in pages]
     A = load(READ / b['id'] / 'added.json', {}); [T[k].extend({**o, 'have': ''} for o in A.get(k, [])) for k in ('items', 'spells', 'feats')]
     mons += [{**{k: c.get(k) for k in BODY if k in c}, **{k: [{'name': e['name'], 'desc': e['desc']} for e in c.get(k, [])] for k in stats.KINDS}, 'how': '', 'from': b['name'], 'book': b['name'], 'sure': True, 'page': c.get('page')} for c in load(READ / b['id'] / 'added.json', {}).get('creatures', [])]

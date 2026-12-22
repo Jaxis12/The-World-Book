@@ -18,7 +18,7 @@ class Line:
 
 def from_text(page):
     """The lines of a page that has text: position, size and whether it's bold. Bold words are marked **like this**."""
-    out = []
+    out = []; M = page.rotation_matrix; seen = lambda bb: tuple(type(page.rect)(bb) * M)       # where it is as the page is shown: a scan may store a page upside down
     for b in page.get_text('dict', flags=1 | 2)['blocks']:      # keep ligatures and spaces
         for l in b.get('lines', []):
             if abs(l['dir'][0]) < 0.9: continue      # text on its side, such as a chapter name on the edge
@@ -27,7 +27,7 @@ def from_text(page):
                 if not s['text'].strip():
                     if bits: bits[-1][1] += ' '
                     continue
-                gap = s['bbox'][0] - last if last is not None else 0; bold = bool(s['flags'] & 16) or bool(re.search(r'bold|black|heavy', s['font'], re.I))
+                s = {**s, 'bbox': seen(s['bbox'])}; gap = s['bbox'][0] - last if last is not None else 0; bold = bool(s['flags'] & 16) or bool(re.search(r'bold|black|heavy', s['font'], re.I))
                 if bits and gap > 2.5 * s['size']: out.append(line_of(bits)); bits = []      # two columns in one line
                 bits.append([bold, s['text'], s['bbox'], s['size']]); last = s['bbox'][2]
             if bits: out.append(line_of(bits))

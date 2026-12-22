@@ -199,7 +199,9 @@ def until_reset(text, now=None):
 
 def prompt(b, k):
     left = sheet_state(b); exists = b.get('campaign') and (ROOT / 'personal' / 'campaigns' / b['campaign'] / 'meta.json').exists()
-    return Path(__file__).with_name('pipeline.md').read_text(encoding='utf8').format(id=b['id'], name=b['name'], kind=b['kind'], left=left, session=k + 1, campaign=b.get('campaign') or '', exists='yes' if exists else 'no', status=(HERE / f'{b["id"]}.status').as_posix(), notes=(HERE / f'{b["id"]}.md').as_posix(), questions=QUESTIONS.as_posix())
+    fill = dict(id=b['id'], name=b['name'], kind=b['kind'], left=left, session=k + 1, campaign=b.get('campaign') or '', exists='yes' if exists else 'no', status=(HERE / f'{b["id"]}.status').as_posix(), notes=(HERE / f'{b["id"]}.md').as_posix(), questions=QUESTIONS.as_posix())
+    t = Path(__file__).with_name('pipeline.md').read_text(encoding='utf8')      # only its own {words} are filled in: an example in braces stays as it is
+    return re.sub(r'\{(\w+)\}', lambda m: str(fill[m[1]]) if m[1] in fill else m[0], t)
 
 
 def sheet_state(b):
@@ -285,7 +287,9 @@ def go(src, write_too=True, log=say, sleep=time.sleep, show=True, parallel=1):
             if st.get('online'): return
             log(f'4. Book {i + 1} of {len(todo)}: {b["name"]} ({b["kind"]})')
             if parallel == 1: sub(['python', 'tools/work/log.py', 'start', f'Book: {b["name"]}', '--kind', 'campaign' if b['kind'] in ('adventures', 'campaign') else 'book'])
-            ok = write(b, S, log, sleep, P, keep)
+            try: ok = write(b, S, log, sleep, P, keep)
+            except SystemExit: raise
+            except Exception as e: ok = False; log(f'{b["name"]}: stopped by an error: {e!r}'); ask(f'{b["name"]}: the pipeline stopped on this book with an error ({e!r}); the other books went on.')
             if parallel == 1: sub(['python', 'tools/work/log.py', 'done', '--made', '1' if ok else '0'])
             with shipping: shipped(b, st, ok)
         def shipped(b, st, ok):

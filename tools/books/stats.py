@@ -37,7 +37,7 @@ def ability_rows(pdf, pages):
     doc, out = pdf_library().open(pdf), {}
     for n in pages:
         if not 0 < n <= len(doc): continue
-        W = [(w[0], w[1], w[2], w[4]) for w in doc[n - 1].get_text('words')]; heads = [w for w in W if re.fullmatch(r'\W*(?:STR|DEX|CON|INT|WIS|CHA)\W*', w[3])]; out[n] = []
+        pg = doc[n - 1]; M = pg.rotation_matrix; W = [(*(lambda r: (r.x0, r.y0, r.x1))(type(pg.rect)(w[:4]) * M), w[4]) for w in pg.get_text('words')]; heads = [w for w in W if re.fullmatch(r'\W*(?:STR|DEX|CON|INT|WIS|CHA)\W*', w[3])]; out[n] = []
         for s in (h for h in heads if 'STR' in h[3]):
             cols = sorted((min((h for h in heads if a in h[3] and abs(h[1] - s[1]) < 5 and 0 < h[0] - s[0] < 330), key=lambda h: h[0], default=None) or (0, 0, 0, '') for a in AB[1:]), key=lambda h: h[0])
             if not all(c[3] for c in cols): continue

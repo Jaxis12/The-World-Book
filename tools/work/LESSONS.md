@@ -25,6 +25,9 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 | College-scanner PDFs (2026-12-21): headings stuck to the paragraph before, split letters ("C LOAK"), "4th.level", "Abjuratian", stat blocks read from the bottom up, "Armor Class" on the size line. The finders took 74 of ~240 items, 38 of ~360 spells, 24 of ~140 Volo creatures. | `things.unglue()` and `facts.blocks()` mend these in place (same length); measure found/known per book before writing starts; the sheet lists pages with an Armor Class line and known names in headings that nothing was taken from. |
 | A regex with a nested repeat (`(?:[A-Z]+ ?){2,}$`) hung on a long line of capitals. | Bounded character classes (`[A-Z ,'-]{3,60}`), never a repeat inside a repeat. |
 | "All content" meant creatures, items, spells and feats only; classes, backgrounds and rules chapters were only listed. | `book.py done` waits for `"options": "done"`; everything else goes into a pack (README, "Everything else in a book"). |
+| Scans can store pages upside down (Volo's: 105 of 226, Yawning Portal: 51): text came out backwards. | `reader.from_text` and `stats.ability_rows` read positions through `page.rotation_matrix`; count `page.rotation` per book when a new scan comes in. |
+| An example in braces in pipeline.md would have crashed the next session start (`str.format`). | The pipeline fills only its own `{words}`; an error in one book holds back that book alone. |
+| The sessions' questions were mostly gaps in the tools (old names, invocations read as feats, ships as creatures, known creatures without a page). | Read QUESTIONS.md early in a run and fix the tools while the other books still benefit. |
 | Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
 
 ## What a job took before the tools
