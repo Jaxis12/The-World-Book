@@ -346,6 +346,26 @@ cat, which the owner approved.</p>
 <p>Earlier routes, now secondary: pasting ChatGPT prompts by hand (prompts are still on every creature
 page), and a Codex queue workflow (<code>AGENTS.md</code>). Paid tools (Retro Diffusion, PixelLab, OpenAI API) were
 researched and not chosen. A sheet of 4 sprites per image was considered and parked.</p>
+<h3 id="player-roles-places-players-know-and-the-story-tutorial-decided-2026-12-22">Player roles, places players know, and the story tutorial (decided 2026-12-22)</h3>
+<ul>
+<li><strong>Full access</strong> is a tick per player (Players page, and Players and access on the shelf): they get the
+  books (races, classes, spells, feats, items, monster stat blocks), never what's only for the DM.</li>
+<li><strong>A player can run a campaign:</strong> tick <strong>DM</strong> next to them in its Settings and players. They see and change
+  all of that campaign, including a ready-made one's secrets, fights, roll tables and items, and nothing of
+  other campaigns. The server enforces it.</li>
+<li><strong>The DM can play in it:</strong> "I play in this one" hides that campaign's DM notes from the DM. Turning it off
+  asks first, and the player running it is told.</li>
+<li><strong>Places players know:</strong> a ready-made campaign starts with the places the characters would already know
+  shown (the starting town, nearby towns, the big cities, the lands everyone has heard of). Name and About
+  page only. Every bubble lists <strong>Places this leads to</strong>: the places it names, the place where someone it
+  names is, and places tied to it by a string. A tick shows that one place on the players' map, never
+  what's inside it. Older campaigns get a "Show the places everyone knows" button.</li>
+<li><strong>Printed minis:</strong> the DM writes how many of each mini they have printed. Each campaign's list then shows
+  what's still to print and the grams of filament, and the front board has the same count.</li>
+<li><strong>Story tutorial:</strong> a Tutorial button on the Story page runs the simple tools in the example story, then
+  asks whether to go on to the advanced ones. Everything in the story can be built by hand, without AI.</li>
+<li><strong>Character builder:</strong> each people shows what they are and what they look like, in our own words.</li>
+</ul>
 <h2 id="6-how-the-code-fits-together">6. How the code fits together</h2>
 <pre><code>image (PNG) → pixelate.py   find the pixel grid, remove the magenta background and painted shadow
             → template.py   detect the outline, cluster into 3 tones, black detail → art/templates/&lt;slug&gt;.json
