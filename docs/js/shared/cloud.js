@@ -11,7 +11,22 @@ const readAll = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); r
 function writeAll(o) {
   try { if (o) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); return true; } catch { alert('This browser couldn’t save that. Its storage may be full or turned off.'); return false; }
 }
-const readShared = () => { try { const o = JSON.parse(localStorage.getItem(SHARED)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
+// The packs the DM shares are kept in IndexedDB: together they are more than the 5 MB a browser gives localStorage, and a pack that
+// doesn't fit there was silently dropped (the book races were missing on a phone). Kept in memory once read.
+const PDB = 'worldbook-packs';
+const idb = () => new Promise((ok, no) => { const r = indexedDB.open(PDB, 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function readPacks() {
+  try { const db = await idb(); const got = await new Promise((ok, no) => { const out = {}, c = db.transaction('p').objectStore('p').openCursor(); c.onsuccess = () => { const x = c.result; if (!x) return ok(out); out[x.key] = x.value; x.continue(); }; c.onerror = () => no(c.error); }); db.close(); return got; } catch { return {}; }
+}
+async function writePacks(now) {
+  try { const db = await idb(); await new Promise((ok, no) => { const t = db.transaction('p', 'readwrite'), s = t.objectStore('p'); s.clear(); for (const [k, v] of Object.entries(now)) s.put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); }); db.close(); } catch { /* kept in memory for this visit */ }
+}
+let packs_ = {};
+const packsReady = typeof indexedDB === 'undefined' ? Promise.resolve() : readPacks().then(got => {
+  let old = {}; try { old = JSON.parse(localStorage.getItem(SHARED)) || {}; } catch { /* none */ }
+  packs_ = Object.keys(got).length ? got : old; if (localStorage.getItem(SHARED) !== null) { localStorage.removeItem(SHARED); if (!Object.keys(got).length && Object.keys(old).length) writePacks(old); }      // the old place, moved
+});
+const noIdb = typeof indexedDB === 'undefined', readShared = () => { if (!noIdb) return packs_; try { return JSON.parse(localStorage.getItem(SHARED)) || {}; } catch { return {}; } };      // without IndexedDB (tests): the old place
 const change = f => { const o = readAll(); if (!o) return false; f(o); return writeAll(o); };
 
 class Failed extends Error { constructor(status, o) { super(o?.error || 'No connection'); this.status = status; this.info = o || {}; } }
@@ -99,13 +114,13 @@ function take(got, code) {
 
 /** Get the content packs the DM shares, only when they've changed. True if anything is different. */
 async function takeShared(list, code) {
-  const had = readShared(), now = {}; let diff = false;
+  await packsReady; const had = readShared(), now = {}; let diff = false;
   for (const { id, name, changed } of list || []) {
     if (had[id]?.changed === changed) { now[id] = had[id]; continue; }
     try { const p = await call('GET', `/s/${id}`, null, code); now[id] = { name: p.name, changed: p.changed, pack: JSON.parse(p.data) }; diff = true; } catch { if (had[id]) now[id] = had[id]; else now[id] = { name, changed: 0 }; }
   }
   if (!diff && Object.keys(had).length === Object.keys(now).length) return false;
-  try { localStorage.setItem(SHARED, JSON.stringify(now)); } catch { /* no room: carry on without it */ }
+  packs_ = now; if (noIdb) { try { localStorage.setItem(SHARED, JSON.stringify(now)); } catch { /* no room */ } } else await writePacks(now);
   return true;
 }
 
@@ -124,6 +139,8 @@ export const cloud = {
   /** For a player: other people's characters in the Hall of Legends, the same way. */
   legends() { const o = URL_ && readAll(); return (o && !o.off && o.legends) || []; },
   /** Packs the DM shares with everyone who has a code: [{id, name, pack}] */
+  /** Resolves once the packs kept in this browser are read: before that, shared() has none. */
+  packsReady: () => packsReady,
   shared() { return URL_ && readAll() ? Object.entries(readShared()).filter(([, p]) => p?.pack).map(([id, p]) => ({ id, name: p.name, changed: p.changed, pack: p.pack })) : []; },
   get(id) { return (URL_ && readAll()?.items[id]) || null; },
   put(id, data, owner) {
@@ -140,12 +157,12 @@ export const cloud = {
     return left;
   },
   /** The DM sees the site as a player: their number, or 'new' for somebody without anything yet (view.js). The page opens again. */
-  async viewAs(id) { const got = await next(() => call('GET', `/all?as=${id}`)); if (got.me.role !== 'player') throw new Error('The online save doesn’t know the player view yet.'); const o = account(got, ''); for (const c of got.characters) keep(o, c); enter(id, o, { [SHARED]: localStorage.getItem(SHARED), 'worldbook.cloudurl': localStorage.getItem('worldbook.cloudurl') }); },
+  async viewAs(id) { const got = await next(() => call('GET', `/all?as=${id}`)); if (got.me.role !== 'player') throw new Error('The online save doesn’t know the player view yet.'); const o = account(got, ''); for (const c of got.characters) keep(o, c); enter(id, o, { 'worldbook.cloudurl': localStorage.getItem('worldbook.cloudurl') }); },
   viewing: () => viewing, leaveView: leave,
   async signOut() {
     clearTimeout(timer); await next(() => sendAll());
     const left = Object.values(readAll()?.items || {}).filter(it => it.dirty).map(it => it.data);
-    writeAll(null); localStorage.removeItem(SHARED); say(''); return left;
+    writeAll(null); packs_ = {}; await writePacks({}); say(''); return left;
   },
   /** Get the latest. Resolves true if something changed. Never waits long, and never throws. */
   fresh(age = 10000) {

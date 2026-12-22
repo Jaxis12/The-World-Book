@@ -164,7 +164,7 @@ export function gate({ view, setTitle }, what, said = '') {
 }
 
 async function loadRules() {
-  [DATA, SPELLS] = await Promise.all(['players', 'spells'].map(data));
+  [DATA, SPELLS] = await Promise.all([...['players', 'spells'].map(data), cloud.packsReady()]);      // the shared packs are read from this browser's IndexedDB
   if (store.all().some(c => c.bag?.length)) await itemTexts(); else setTimeout(itemTexts, 1500); makeRules();      // a character carrying things needs them at once
 }
 let ITEMS = null;
