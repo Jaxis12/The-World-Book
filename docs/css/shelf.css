@@ -103,4 +103,5 @@ body.at-shelf { --wall: #241a2b; --wall2: #34243d; --wood: #7a4a2c; --wood2: #4c
   .sh-book, .sh-cov, .sh-open .sh-b { transition: none; }
   .sh-dark.sh-no .sh-book { animation: none; }
 }
-.sh-front .sh-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.sh-front .sh-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.sh-front.has-pic b { display: none; }   /* the cover picture carries the book's title */

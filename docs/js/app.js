@@ -19,7 +19,7 @@ let world = null;
 async function route() {
   const { parts, params } = parseHash(), at = location.hash;
   document.body.classList.toggle('at-shelf', !parts.length);
-  if (!parts.length) { window.scrollTo(0, 0); return shelfPage(); }
+  if (!parts.length) { window.scrollTo(0, 0); delete document.body.dataset.book; world = null; return shelfPage(); }      // the shelf wears no book's colours
   const b = bookOf(parts);
   if (!mayOpen(b, cloud.who()) && cloud.available()) { location.hash = '#/'; return; }      // a book the DM hasn't opened for them: back to the shelf
   if (!ready.has(b.id)) {
