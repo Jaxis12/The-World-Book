@@ -22,11 +22,23 @@ export const spoilersOn = () => !!given();
 /** Off takes the bosses off the server, so a player's page drops them the next time it looks. */
 export const setSpoilers = (on, DB) => (on ? cloud.share('spoilers', spoilerPack(DB.list)) : cloud.unshare('spoilers'));
 
+let tables_ = [], tablesAt = '';
+const plainT = s => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** The DM's roll and loot tables (the pack dm-tables, which the server gives to nobody else). Empty for everyone but the DM. */
+export async function loadTables() {
+  const w = cloud.mine().find(p => p.id === 'dm-tables'); if (!w || !isDm()) { tables_ = []; tablesAt = ''; return tables_; }
+  if (tablesAt !== w.changed) { tables_ = (await dmPack('dm-tables'))?.tables || []; tablesAt = w.changed; } return tables_;
+}
+export const dmTables = () => tables_;
+/** Where [[Jungle Encounters]] in a bubble goes when no bubble or creature has that name: the DM's table of that name. */
+export const tableLink = n => { const p = plainT(n), t = tables_.find(x => plainT(x.n) === p || (x.alt || []).some(a => plainT(a) === p)); return t ? `#/look?q=${encodeURIComponent(t.n)}&kind=table` : ''; };
+
 let shown = '', mine = [];
 /** Items from the ready-made campaigns, which would give things away to players. */
 export const dmItems = () => mine;
 /** Puts the DM's own monsters in the list of creatures, or a player's spoilers, or takes them out after signing out. True if the list is different now. */
 export async function dmMonsters(DB) {
+  loadTables().catch(() => { /* the next time */ });
   const books = cloud.mine().filter(p => p.id.startsWith('dm-book-')).map(p => p.id).sort(), key = ['dm-monsters', 'dm-items', ...books].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(), see = isDm() ? '' : given()?.changed || ''; if (key + see === shown) return false;
   let list = [], items = [], uses = {}, more = []; if (key !== ',') { try { [[list, uses], items, more] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || []), Promise.all(books.map(dmPack))]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return false; } }      // no connection yet: try again on the next page
   if (see) { const p = given().pack; list = Array.isArray(p.monsters) ? p.monsters : []; uses = p.uses || {}; }

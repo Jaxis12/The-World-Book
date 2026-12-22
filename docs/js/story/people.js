@@ -10,7 +10,7 @@ import { book, newId } from '../shared/saved.js';
 import { storyOf } from './story.js';
 import { colorOf } from './storymap.js';
 import { linkIndex, linkUp } from '../shared/textlinks.js';
-import { dmPack, corrections } from './dm.js';
+import { dmPack, corrections, tableLink } from './dm.js';
 import { isDM } from '../../worlds/dnd/characters/players.js';
 import { planUrl } from './planmap.js';
 import { label, cut, statOf } from './folk.js';
@@ -73,7 +73,7 @@ async function entry(S, slug, id, c, site) {
     ${(b.fights || []).map(f => `<section><h2>${icon('swords')} ${esc(f.name || 'A fight')}</h2><ul>${f.foes.map(foe).join('')}</ul>${f.note ? `<div class="rich">${md(f.note)}</div>` : ''}</section>`).join('')}
     ${loot.length ? `<section><h2>Items</h2><ul>${loot.map(i => `<li><b>${esc(i.name)}</b> ${esc(i.how || '')}</li>`).join('')}</ul></section>` : ''}${maps.map(m => `<section><h2>${esc(m.title)}</h2><img class="np-map" alt="Map of ${esc(m.title)}" src="${planUrl(m)}">${m.note ? `<div class="rich">${md(m.note)}</div>` : ''}</section>`).join('')}
     ${ties.length ? `<section><h2>Strings</h2><ul>${ties.map(s => (s.a === id ? `<li>${esc(s.label || 'tied to')} ${at.has(s.b) ? link(at.get(s.b)) : ''}</li>` : `<li>${at.has(s.a) ? link(at.get(s.a)) : ''} ${esc(s.label || 'is tied to')} this</li>`)).join('')}</ul></section>` : ''}${kids.length ? `<section><h2>Inside</h2><p>${kids.sort((x, y) => cmp(x.name, y.name)).map(link).join(', ')}</p></section>` : ''}</section>`;
-  const index = linkIndex(C.bubbles.map(x => ({ id: x.id, d: { name: x.name, aka: x.aka || '' } }))); for (const r of view.querySelectorAll('.rich')) { linkUp(r, index, { self: id, creature: n => { const m = site.DB.list.find(x => plain(x.name) === plain(n)); return m ? `#/m/${m.slug}` : ''; } }); for (const a of r.querySelectorAll('a[data-wl]')) { a.href = `#/npcs/in/${slug}/${a.dataset.wl}`; delete a.dataset.wl; } }
+  const index = linkIndex(C.bubbles.map(x => ({ id: x.id, d: { name: x.name, aka: x.aka || '' } }))); for (const r of view.querySelectorAll('.rich')) { linkUp(r, index, { self: id, creature: n => { const m = site.DB.list.find(x => plain(x.name) === plain(n)); return m ? `#/m/${m.slug}` : tableLink(n); } }); for (const a of r.querySelectorAll('a[data-wl]')) { a.href = `#/npcs/in/${slug}/${a.dataset.wl}`; delete a.dataset.wl; } }
   view.querySelector('[data-take]').onclick = async () => {
     const f = await ask(`A copy of ${b.name}`, `<label>In <select name="camp">${target}</select></label><p class="hint">It goes on the front of that campaign’s map, hidden from players. You can drag it anywhere.</p>`, { yes: 'Put it there' }); if (!f) return; S.setCamp(f.get('camp')); const nid = newId(), sibs = (S.kids.get('') || []).map(x => x.d);
     S.put({ id: nid, kind: 'b', up: '', see: 'none', d: { type: b.type, name: b.name, aka: b.aka, tags: b.tags, color: b.color, text: b.text, secret: b.secret, read: b.read, fights: b.fights, loot: loot.map(i => ({ name: i.name, kind: i.kind, rarity: i.rarity, ref: i.ref, d: i.d, how: i.how })), ...spot(sibs, false) } }); S.refresh(); say(`${b.name} is in ${S.title || 'your campaign'}.`, 'Open it', () => S.go(nid));

@@ -10,6 +10,7 @@ import { ribbon } from '../shared/marks.js';
 import { slug } from '../../worlds/dnd/spells/spells.js';
 import { cloud } from '../shared/cloud.js';
 import { planUrl, areaAt } from './planmap.js';
+import { tableLink } from './dm.js';
 import { player } from '../shared/music.js';
 
 const lost = new Map(), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
@@ -87,7 +88,7 @@ export class Story {
   // ---- text
   near() { return (hits, it) => { const up = id => { const o = new Set(); while (id) { o.add(id); id = this.by.get(id)?.up; } return o; }, mine = up(it?.kind === 'p' ? it.up : it?.id); let best = hits[0], n = -1; for (const h of hits) { const c = [...up(h.id)].filter(x => mine.has(x)).length; if (c > n) { best = h; n = c; } } return best; }; }
   linked(el, self) {
-    const it = this.by.get(self), near = this.near(); linkUp(el, this.index, { self, near: h => near(h, it), canMake: this.edit, creature: n => { const c = this.DB.list.find(x => x.name.toLowerCase() === n.toLowerCase()); return c ? `#/m/${c.slug}` : ''; } });
+    const it = this.by.get(self), near = this.near(); linkUp(el, this.index, { self, near: h => near(h, it), canMake: this.edit, creature: n => { const c = this.DB.list.find(x => x.name.toLowerCase() === n.toLowerCase()); return c ? `#/m/${c.slug}` : tableLink(n); } });
     if (this.base !== '#/story') for (const a of el.querySelectorAll('a[data-wl]')) a.href = this.href(a.dataset.wl); return el;
   }
   rich(el, text, self = '') {

@@ -35,6 +35,16 @@ The owner wants every part of every book somewhere they can reach it. Creatures,
 
 Each entry has `"book"` (the book's name, as on the shelf) and its page in `features`/`d` where it helps. Own words for all wording, every number exactly as printed. An option of the 2014 books whose name the 2024 rules use too gets " (2014)" after its name. When nothing is left: `"options": "done"`; `book.py done` waits for that. On building, an entry of the private Official books pack from before, of the same book and with the same name, gives way to the book's own (kept whole in `personal/official-books.full.json`).
 
+### Roll tables and loot: the DM's alone
+
+Every random table of a book (encounters, treasure and loot, trinkets, weather, rumours, names, traps, madness, wild magic and so on) goes into added.json under `"tables"`, not into the pack: `{"n": "Jungle Encounters (Chult)", "kind": "encounter" | "loot" | "roll" | "trap" | "weather" | "name" | "rumor" | "other", "dice": "d100", "d": a Markdown table whose first column is the roll ("01–05", "6", "11+"), "page": 192, "places": ["Tomb of Annihilation: the jungle"], "alt": [other names], "note": how to use it}`. Own words in the rows; dice, numbers and item names as printed. They go online in the pack dm-tables, which the server gives to the DM alone; the DM finds them under Look up, "Roll tables", with a button that rolls and marks the row.
+
+A campaign links its tables: write `[[Jungle Encounters (Chult)]]` in the `secret` of every place where the book says to roll on it. A name in `[[ ]]` that is no bubble and no creature opens the table of that name.
+
+### When the scan leaves something out
+
+When a page can't be read, a table or stat block is cut off, or the book refers to something that should be in it but the scan doesn't have it: find out online what is there (the free rules, D&D Beyond's free pages, Wizards' own pages and errata, the wikis of the settings), at least three sources that agree for every number, and write it in own words. Never a site that puts up the books' text without leave. Mark such an entry: `"online": "page 87: the bottom half is missing in the scan"` (tables, pack entries and added creatures alike), and add a line in QUESTIONS.md, so the owner can check it in the printed book.
+
 ## Creatures, items, spells and feats
 
 For every kind of book, monster books most of all. `book.py new` does steps 1 and 2 for every PDF that was added, and says what each one still needs, quickest first.

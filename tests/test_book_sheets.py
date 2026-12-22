@@ -68,8 +68,9 @@ Action: throw it; DC 15 Dexterity save or restrained for 1 minute.
     ok('all taken', no, []); w = common.load(d / 'creatures.json')['creatures'][1]; ok('the second creature has the same words with its own numbers', (w['traits'][0]['desc'], w['passive']), ('Hums in its sleep. End your turn within 5 ft.: DC 10 Wisdom save or forget the last 3 words you said.', 11))
     try: sheet.done(b, lambda *a: None); ok('done without the player options and rules', True, False)
     except SystemExit as e: ok('it asks for the player options and rules', 'player options' in str(e))
-    common.save(d / 'added.json', {'options': 'done', 'pack': {'subclasses': [{'cls': 'rogue', 'name': 'Rope Walker', 'blurb': 'A made-up one.', 'features': [{'l': 3, 'n': 'Rigging', 'd': 'Own words.'}]}], 'rules': [{'name': 'Tides', 'kind': 'rule', 'd': 'Made up.', 'p': 2}]}})
+    common.save(d / 'added.json', {'options': 'done', 'pack': {'subclasses': [{'cls': 'rogue', 'name': 'Rope Walker', 'blurb': 'A made-up one.', 'features': [{'l': 3, 'n': 'Rigging', 'd': 'Own words.'}]}], 'rules': [{'name': 'Tides', 'kind': 'rule', 'd': 'Made up.', 'p': 2}]}, 'tables': [{'n': 'Pier Encounters', 'kind': 'encounter', 'dice': 'd6', 'd': '| d6 | What |\n|---|---|\n| 1-3 | gulls |\n| 4-6 | a crab |', 'page': 2}]})
     P = common.load(sheet.done(b, lambda *a: None))['pack']; ok('they go with the book', ([s['name'] for s in P['subclasses']], [r['name'] for r in P['rules']]), (['Rope Walker'], ['Tides']))
+    ok('and the tables, with the book', [(x['n'], x['book']) for x in common.load(sheet.MADE / 'harbor.json')['tables']], [('Pier Encounters', 'Harbor Beasts')])
     B = common.load(sheet.done(b, lambda *a: None)); ok('the finished book', (len(B['monsters']), [i['name'] for i in B['items']], [(x['n'], x['d'], x['desc'][:18], x['up']) for x in B['spells']], [f['name'] for f in B['feats']], 'look' in B['monsters'][0]), (2, ['Net of Quiet Water'], [('Harbor Lantern', 'Up to 10 minutes', 'A lamp hangs where', '+1d6 per level above 2.')], ['Rope Dancer'], False))
 
     # a campaign's own creatures come from the same draft

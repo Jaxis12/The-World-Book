@@ -8,11 +8,11 @@ import { md, spellText, featText } from '../characters/builder.js';
 import { bookRules, signedIn } from '../characters/players.js';
 import { slug } from '../spells/spells.js';
 import { pageButton } from '../characters/trees.js';
-import { dmItems } from '../../../js/story/dm.js';
+import { dmItems, dmTables, loadTables } from '../../../js/story/dm.js';
 import { star } from '../characters/choose.js';
 
 /** The kinds, in the order they're offered. */
-const KIND = { creature: 'Creatures', spell: 'Spells', condition: 'Conditions', counter: 'Counters', rule: 'Rules', feat: 'Feats', class: 'Classes', subclass: 'Subclasses', feature: 'Class features', option: 'Class options', species: 'Species', background: 'Backgrounds', gear: 'Gear', item: 'Magic items', companion: 'Companions', house: 'House rules' };
+const KIND = { table: 'Roll tables', creature: 'Creatures', spell: 'Spells', condition: 'Conditions', counter: 'Counters', rule: 'Rules', feat: 'Feats', class: 'Classes', subclass: 'Subclasses', feature: 'Class features', option: 'Class options', species: 'Species', background: 'Backgrounds', gear: 'Gear', item: 'Magic items', companion: 'Companions', house: 'House rules' };
 /** What can be bookmarked here, and as what. */
 const MARK = { spell: 'spell', feat: 'feat', class: 'class', subclass: 'subclass', species: 'species', background: 'background', gear: 'item', item: 'item' };
 const PACK_KIND = { condition: 'condition', variant: 'condition', counter: 'counter', companion: 'companion', 'class-rule': 'rule', 'house-rule': 'house', skill: 'rule', rule: 'rule' };
@@ -27,6 +27,7 @@ export function entries(R, O, creatures, all = true) {
   const out = [], ok = x => all || x.src !== 'mine', add = (k, n, s, t, body, more = {}) => out.push({ k, n, s, t, body, ...more }), from = x => (x.src === 'mine' ? x.book || x.pack || '' : ''), src = x => `${from(x) || pageButton(R, x) ? `<p class="hint">${esc(from(x))} ${pageButton(R, x)}</p>` : ''}`;
   for (const c of creatures) add('creature', c.name, `${c.size} ${c.type}, CR ${c.crLabel}`, '', () => `<p>${esc(c.size)} ${esc(c.type)}, challenge ${esc(String(c.crLabel))}.</p>`, { href: `#/m/${c.slug}`, go: 'Open the stat block' });
   if (all) for (const s of R.spells) add('spell', s.n, `${s.l ? `Level ${s.l}` : 'Cantrip'} ${s.s || ''}`, `${s.desc} ${s.up || ''} ${s.c.join(' ')}`, () => spellText(s), { href: `#/spells/${slug(s.n)}`, go: 'Open its page' });
+  for (const t of all ? dmTables() : []) add('table', t.n, [TABLE[t.kind] || 'Table', t.book ? `${t.book}${t.page ? `, page ${t.page}` : ''}` : '', 'only you see it'].filter(Boolean).join(' · '), `${t.d} ${(t.places || []).join(' ')} ${(t.alt || []).join(' ')}`, () => tableBody(t), { alt: t.alt || [] });
   for (const c of O.conditions) add('condition', c.n, '', c.d, () => md(c.d));
   for (const r of O.rules) add('rule', r.n, '', r.d, () => md(r.d));
   for (const [n, d] of Object.entries(R.data.mastery)) add('rule', n, 'Weapon mastery', d, () => md(d));
@@ -63,6 +64,19 @@ export function entries(R, O, creatures, all = true) {
 }
 
 /** The best matches first: the whole name, a name that starts with it, a word in it, another name, then the text. */
+/** The kinds of the DM's tables. */
+const TABLE = { encounter: 'Random encounters', loot: 'Loot and treasure', roll: 'Roll table', trap: 'Traps', weather: 'Weather', name: 'Names', rumor: 'Rumours', other: 'Table' };
+const tableBody = t => `<p><button type="button" class="btn roll-table" data-dice="${esc(t.dice || '')}">Roll ${esc(t.dice || 'd20')}</button> <span class="rolled" aria-live="polite"></span></p>${md(t.d)}${t.note ? md(t.note) : ''}${t.places?.length ? `<p class="hint">Used at: ${esc(t.places.join(', '))}</p>` : ''}${t.online ? `<p class="hint">Filled in from online sources where the scan couldn’t be read: ${esc(t.online)}. Check it against your book.</p>` : ''}`;
+/** Rolls the dice of a table ("d100", "2d6", "1d8+1") and marks the row it lands on: first cells like "7", "2–3", "96–00", "11+". */
+export function rollTable(box, dice, rnd = Math.random) {
+  const m = /(\d*)\s*d\s*(\d+)(?:\s*([+-])\s*(\d+))?/i.exec(dice || '') || [0, 1, 20]; let n = Number(m[3] === '-' ? -(m[4] || 0) : m[4] || 0);
+  for (let i = 0; i < (Number(m[1]) || 1); i++) n += 1 + Math.floor(rnd() * Number(m[2]));
+  const big = Number(m[2]) === 100, num = s => { const x = Number(s); return big && /^0+$/.test(s) ? 100 : x; }, rows = [...box.querySelectorAll('tr')].filter(r => r.querySelector('td'));
+  const hit = rows.find(r => { const c = r.querySelector('td').textContent.trim().replace(/[–—]/g, '-'), a = /^(\d+)\s*(?:-\s*(\d+)|(\+)|\s*or (more|higher|less|lower))?$/i.exec(c); if (!a) return false; const lo = num(a[1]), hi = a[2] ? num(a[2]) : lo;
+    return a[3] || /more|higher/i.test(a[4] || '') ? n >= lo : /less|lower/i.test(a[4] || '') ? n <= lo : n >= lo && n <= (hi < lo ? 100 : hi); });
+  for (const r of rows) r.classList.toggle('hit', r === hit); return { n, row: hit ? [...hit.querySelectorAll('td')].slice(1).map(td => td.textContent.trim()).join(' · ') : '' };
+}
+
 export function search(list, q, kind = '') {
   const t = plain(q), words = t.split(' ').filter(Boolean), pool = kind ? list.filter(e => e.k === kind) : list;
   if (!words.length) return kind ? pool.slice().sort((a, b) => a.n.localeCompare(b.n)) : [];
@@ -98,11 +112,11 @@ export const linkTermsIn = (els, R) => openRules().then(O => els.forEach(el => l
 
 let cache = null;
 /** Every entry for the person looking, worked out once. */
-export const allEntries = (R, O, DB) => { const all = signedIn(); if (cache?.R !== R || cache.all !== all || cache.of !== DB.list || cache.dm !== dmItems()) cache = { R, all, of: DB.list, dm: dmItems(), list: entries(R, O, DB.list, all) }; return cache.list; };
+export const allEntries = (R, O, DB) => { const all = signedIn(); if (cache?.R !== R || cache.all !== all || cache.of !== DB.list || cache.dm !== dmItems() || cache.tables !== dmTables()) cache = { R, all, of: DB.list, dm: dmItems(), tables: dmTables(), list: entries(R, O, DB.list, all) }; return cache.list; };
 export async function lookRoute(params, { view, setTitle, DB }) {
   const at = location.hash; setTitle('Look up');
   let R, O; const wait = () => { view.innerHTML = '<p class="loading">Opening the index…</p>'; }; if (!open_) wait();
-  try { [R, O] = await Promise.all([bookRules(wait), openRules()]); } catch (e) { view.innerHTML = `<p class="error">Could not load the rules: ${esc(e.message)}</p>`; return; }
+  try { [R, O] = await Promise.all([bookRules(wait), openRules(), loadTables().catch(() => [])]); } catch (e) { view.innerHTML = `<p class="error">Could not load the rules: ${esc(e.message)}</p>`; return; }
   if (location.hash !== at) return;
   const all = signedIn(), list = allEntries(R, O, DB), kinds = Object.keys(KIND).filter(k => list.some(e => e.k === k)), STEP = 60; let shown = STEP, found = [], kind = kinds.includes(params.get('kind')) ? params.get('kind') : '';
   view.innerHTML = `<section class="page look"><h1>Look up</h1><p class="lede small">Anything in the book: a monster, a condition, a rule, ${all ? 'a spell, a feat, a class feature, ' : ''}a piece of gear.</p>
@@ -127,7 +141,8 @@ export async function lookRoute(params, { view, setTitle, DB }) {
     const d = e.target; if (!d.matches?.('.srow') || !d.open || d.querySelector('.sbody')) return; const x = found[d.dataset.i];
     d.insertAdjacentHTML('beforeend', `<div class="sbody">${x.body()}${x.href ? `<p><a href="${x.href}">${x.go}</a></p>` : ''}</div>`); linkTerms(d.querySelector('.sbody'), R, O, x.n);
   }, true);
-  root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.kind) { kind = b.dataset.kind === kind ? '' : b.dataset.kind; render(); } if (b.matches('.more-found')) { shown += STEP; more(); } });
+  root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.matches('.roll-table')) { const r = rollTable(b.closest('.sbody'), b.dataset.dice); b.nextElementSibling.textContent = `${r.n}${r.row ? `: ${r.row}` : ''}`; b.closest('.sbody').querySelector('tr.hit')?.scrollIntoView({ block: 'nearest' }); return; } if (b.dataset.kind) { kind = b.dataset.kind === kind ? '' : b.dataset.kind; render(); } if (b.matches('.more-found')) { shown += STEP; more(); } });
   let t = 0; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 90); }); $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); render(); });
   render();
 }

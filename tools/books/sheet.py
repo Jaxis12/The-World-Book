@@ -161,7 +161,7 @@ def done(b, log=print):
     clean = lambda o, *k: {**{q: o[q] for q in ('name', 'page', *k) if q in o}, 'book': b['name'], 'd': o['words']['d']}; new = {k: [o for o in T[k] if not o['have']] for k in T}
     made = {'items': [{**clean(o, 'kind', 'rarity', 'attune'), 'sure': True} for o in new['items']], 'feats': [clean(o, 'type', 'need') for o in new['feats']],
             'spells': [{'n': o['name'], **{k: o.get(k) for k in ('l', 'c', 's', 't', 'r', 'comp', 'mat', 'd', 'conc', 'rit', 'page')}, 'desc': o['words']['d'], 'up': o['words']['up'], 'book': b['name']} for o in new['spells']]}
-    f = save(MADE / f'{b["id"]}.json', {'id': b['id'], 'name': b['name'], 'kind': b['kind'], 'monsters': mons, 'pages': pages, **made, 'pack': {k: A.get('pack', {}).get(k, []) for k in PACK}, 'thingPages': {k: {**{o['have']: o['page'] for o in T[k] if o['have']}, **A.get('pages_of', {}).get(k, {})} for k in T}})
+    f = save(MADE / f'{b["id"]}.json', {'id': b['id'], 'name': b['name'], 'kind': b['kind'], 'monsters': mons, 'pages': pages, **made, 'pack': {k: A.get('pack', {}).get(k, []) for k in PACK}, 'tables': [{**t, 'book': t.get('book') or b['name']} for t in A.get('tables', []) if t.get('n') and t.get('d')], 'thingPages': {k: {**{o['have']: o['page'] for o in T[k] if o['have']}, **A.get('pages_of', {}).get(k, {})} for k in T}})
     log(f'{len(mons)} creatures to add, {len(pages)} known ones with their page, ' + ', '.join(f'{len(v)} new {k}' for k, v in made.items()) + f'\n{f}'); return f
 
 
