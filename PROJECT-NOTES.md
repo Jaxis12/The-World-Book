@@ -448,6 +448,15 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
     replaces the core one, a table with `add: true` adds rows, so an expansion is only a new pack (personal/books/astroprisma/pack/:
     part files, `merge.py`, SCHEMA.md). Spacefarers are characters with `game: 'astroprisma'`; voyages, the GM's hidden rolls,
     crew copies and players' journal lines are saved things of kind `a`.
+  - **All bought content is in (2026-12-22):** the core book, expansions 01 to 07, and the Spacefarer's Journal (its own
+    enemies, ships and d100 tables as the `journal` pack). 165 house rules in all, under Rules → House rules.
+  - **Starships:** `starship.js`. A new ship is three Tier 1 modules and one Tier 2 (with a Control and an Engines), or a
+    ready-made design (`start: true` on a ship); the voyage's Hangar buys and sells modules and whole ships, paid from a
+    Spacefarer's sheet. The Shipyard page (`#/ap/shipyard`) lists every module and ship and plans a ship.
+  - **Tokens:** the official art is in private packs `game-astroprisma-tokens-1..3` (made by `pack/tokens.py`; pictures in a
+    pack's `art` list use `pic`, never `src`, which build() uses for the book). Map hexes show a token picked from what was
+    rolled, faction pages show badges and banners, module cards their pictures, and the Tokens page (`#/ap/tokens`) prints
+    tokens and the Journal's blank sheets. 3D standees of the tokens wait for art to be off hold.
   - **To undo it:** the site before Astroprisma is the git tag `before-astroprisma`, and the database is
     `personal/backups/d1-20261222-before-astroprisma.sql` (and `...-before-astroprisma-deploy.sql`, just before the server update).
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
