@@ -54,7 +54,7 @@ const plan = p => { const w = num(p.w, 6, 120, 30), h = num(p.h, 6, 120, 20);
 
 const SHAPE = {
   b: d => ({ type: one(d.type, TYPES, 'place'), name: str(d.name, 80), aka: str(d.aka, 200), text: str(d.text, LONG), secret: str(d.secret, LONG), color: one(d.color, COLORS, ''), tags: tagList(d.tags), when: str(d.when, 40), face: idOk(d.face) ? d.face : '',
-    ...(d.src ? { src: str(d.src, 60).replace(/[^a-z0-9:-]/g, '') } : {}), ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}), ...(d.shop && typeof d.shop === 'object' ? { shop: shop(d.shop) } : {}), ...(d.party === true ? { party: true } : {}),
+    ...(d.src ? { src: str(d.src, 60).replace(/[^a-z0-9:-]/g, '') } : {}), ...(d.read ? { read: str(d.read, 6000) } : {}), ...(d.tables?.length ? { tables: list(d.tables, 30, s => str(s, 160)) } : {}), ...(d.purse && typeof d.purse === 'object' ? { purse: { gp: Math.round(num(d.purse.gp, 0, 1e9, 0) * 100) / 100, items: list(d.purse.items, 200, x => x && x.n && { n: str(x.n, 120), q: Math.round(num(x.q, 1, 9999, 1)), note: str(x.note, 200) }), log: list(d.purse.log, 100, s => str(s, 300)) } } : {}), ...(d.fights?.length ? { fights: list(d.fights, 20, fight) } : {}), ...(d.loot?.length ? { loot: list(d.loot, 80, found) } : {}), ...(d.shop && typeof d.shop === 'object' ? { shop: shop(d.shop) } : {}), ...(d.party === true ? { party: true } : {}),
     x: num(d.x, -60, 60, 0), y: num(d.y, -60, 60, 0), r: num(d.r, 0.03, 0.9, 0.22) }),
   p: d => {
     const t = one(d.t, PINS, 'note');
@@ -69,7 +69,7 @@ const SHAPE = {
   },
   s: d => ({ a: idOk(d.a) ? d.a : '', b: idOk(d.b) ? d.b : '', label: str(d.label, 60), color: one(d.color, COLORS, '') }),
   m: d => ({ t: one(d.t, { spell: 1, creature: 1, book: 1, bubble: 1, class: 1, subclass: 1, species: 1, background: 1, feat: 1, item: 1 }, 'spell'), ref: str(d.ref, 90), name: str(d.name, 90), folder: str(d.folder, 40), note: str(d.note, 2000) }),
-  i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300), ...(d.real && typeof d.real === 'object' && d.real.name ? { real: thing(d.real), known: d.known === true } : {}), ...(d.un ? { un: true } : {}), ...(d.priv ? { priv: true } : {}) }),
+  i: d => ({ ...thing(d), to: idOk(d.to) ? d.to : '', n: Math.round(num(d.n, 1, 9999, 1)), from: str(d.from, 120), paid: num(d.paid, 0, 1e8, 0), note: str(d.note, 300), ...(num(d.coins, 0, 1e8, 0) ? { coins: Math.round(num(d.coins, 0, 1e8, 0) * 100) / 100 } : {}), ...(d.real && typeof d.real === 'object' && d.real.name ? { real: thing(d.real), known: d.known === true } : {}), ...(d.un ? { un: true } : {}), ...(d.priv ? { priv: true } : {}) }),
   // how: how hurt they look (looks()), the only thing about their health the rest of the party gets. dmg: Hit Points lost, so a higher maximum counts at once. more: added to the maximum for now. slots, used, chg, hd: how many are spent. init: what they rolled in fight f. end: the turn they say they've finished. ask: what they want to do in a fight, until the DM says yes or no; told: the DM's last answers.
   n: d => ({ to: idOk(d.to) ? d.to : '', dmg: whole(d.dmg, 9999), temp: whole(d.temp, 9999), more: Math.round(num(d.more, -999, 999, 0)), pact: whole(d.pact, 20), tired: whole(d.tired, 6), ok: whole(d.ok, 3), bad: whole(d.bad, 3), insp: d.insp === true, ...(d.how ? { how: whole(d.how, 3) } : {}), conc: str(d.conc, 80), conds: names(d.conds),
     slots: counts(d.slots, /^[1-9]$/), used: counts(d.used), chg: counts(d.chg, /^[a-z0-9]{1,24}$/), hd: counts(d.hd, /^\d{1,2}$/), ...(d.init && idOk(d.init.f) ? { init: { f: d.init.f, v: Math.round(num(d.init.v, -50, 99, 0)) } } : {}), ...(d.end ? { end: str(d.end, 60) } : {}),
@@ -78,7 +78,7 @@ const SHAPE = {
   r: d => ({ name: str(d.name, 80), from: idOk(d.from) ? d.from : '', at: whole(d.at, 99), on: d.on === true, round: Math.max(1, whole(d.round, 999)), turn: idOk(d.turn) ? d.turn : '', since: num(d.since, 0, 1e15, 0), began: num(d.began, 0, 1e15, 0), held: num(d.held, 0, 1e15, 0), clock: clock(d.clock || {}),
     list: list(d.list, 120, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, t: one(x.t, { foe: 1, pc: 1 }, 'foe'), name: str(x.name, 80), as: str(x.as, 80), ref: refOk(x.ref), char: idOk(x.char) ? x.char : '', init: Number.isFinite(x.init) ? Math.round(num(x.init, -50, 99, 0)) : null, mod: Math.round(num(x.mod, -20, 50, 0)), hid: x.hid === true, ac: whole(x.ac, 99), hp: whole(x.hp, 99999), xp: whole(x.xp, 1e6), note: str(x.note, 500),
       kin: list(x.kin, 500, k => k && typeof k === 'object' && { d: whole(k.d, 99999), ...(k.t ? { t: whole(k.t, 9999) } : {}), ...(k.c?.length ? { c: names(k.c) } : {}) }) }) }),
-  g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true, ...lv(d), ...(Number.isInteger(d.dm) && d.dm > 0 ? { dm: d.dm, ...(d.seat === true ? { seat: true } : {}) } : {}) }),      // dm: the player who runs it; seat: the DM plays in it
+  g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true, ...lv(d), ...(Number.isInteger(d.dm) && d.dm > 0 ? { dm: d.dm, ...(d.seat === true ? { seat: true } : {}) } : {}), ...(d.snap && typeof d.snap === 'object' ? { snap: { at: num(d.snap.at, 0, 1e15, 0), seen: list(d.snap.seen, 3000, x => (idOk(x) ? x : '')), done: list(d.snap.done, 3000, x => str(x, 40)), lv: Math.round(num(d.snap.lv, 0, 20, 0)), purse: str(d.snap.purse, 300) } } : {}) }),      // snap: where things stood at the last session write-up      // dm: the player who runs it; seat: the DM plays in it
   k: d => ({ title: str(d.title, 60), ...lv(d), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
   c: d => Object.fromEntries(Object.entries(d).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && (v === null || typeof v === 'string')).map(([k, v]) => [k, v === null ? null : v.slice(0, 30000)])),
 };
@@ -87,7 +87,7 @@ export const tidy = (kind, d) => SHAPE[kind](d && typeof d === 'object' ? d : {}
 export const tidySee = (v, dm = true) => (v === 'all' || (!dm && v === 'dm') ? v : dm && Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n > 0))].slice(0, 100) : 'none');
 
 /** Things about a bubble that go to nobody but the one who made it. */
-const PRIVATE = ['secret', 'read', 'fights', 'loot', 'src'];
+const PRIVATE = ['secret', 'read', 'fights', 'loot', 'src', 'tables'];
 export const sees = (it, who) => it.owner === who || it.see === 'all' || (who === 0 && it.see === 'dm') || (Array.isArray(it.see) && it.see.includes(who));
 
 /** A free place for a bubble among the ones already there. inside: it has to fit in a circle. */

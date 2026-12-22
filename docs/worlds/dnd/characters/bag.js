@@ -10,6 +10,7 @@ import { linkTerms } from '../rules/look.js';
 import { GROUPS, RARITY, itemFacts } from '../items/itemfacts.js';
 import { md } from './builder.js';
 import { library, pickHtml, pickReady, coins } from '../items/shops.js';
+export { purseHtml, purseClick } from '../items/purse.js';      // the party's treasure, for the Party page
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, sent = () => book.all('i').filter(p => p.owner === 0);
 /** A piece for the inventory, from something sent or picked. */
@@ -30,7 +31,8 @@ export async function takeIn() {
     const dm = who.me.role === 'dm', waiting = () => sent().filter(p => { const it = cloud.get(p.d.to); return it && (dm ? !it.owner : true) && !it.data.character.got?.some(g => g[0] === p.id); }), shown = () => sent().filter(p => { const it = cloud.get(p.d.to); return p.d.real && p.d.known && it && (dm ? !it.owner : true) && it.data.character.bag?.some(x => x.id === p.id && x.un); });
     if (waiting().length || shown().length) {
       await cloud.fresh(0); await bookRules(() => {}); const news = [];
-      for (const p of waiting()) { const ch = store.get(p.d.to); if (!ch) continue; ch.bag = [...(ch.bag || []), piece(p.id, p.d)]; ch.got = [...(ch.got || []), [p.id, p.d.paid || 0]]; if (store.put(ch)) news.push(`${ch.name || 'Your character'} got ${p.d.n > 1 ? `${p.d.n} × ` : ''}${p.d.name}${p.d.paid ? ` for ${coins(p.d.paid)}` : ''}`); }
+      for (const p of waiting()) { const ch = store.get(p.d.to); if (!ch) continue; if (p.d.coins) { ch.coins = Math.round(((ch.coins || 0) + p.d.coins) * 100) / 100; ch.got = [...(ch.got || []), [p.id, 0]]; if (store.put(ch)) news.push(`${ch.name || 'Your character'} got ${coins(p.d.coins)}`); continue; }      // their share of the party's coins
+        ch.bag = [...(ch.bag || []), piece(p.id, p.d)]; ch.got = [...(ch.got || []), [p.id, p.d.paid || 0]]; if (store.put(ch)) news.push(`${ch.name || 'Your character'} got ${p.d.n > 1 ? `${p.d.n} × ` : ''}${p.d.name}${p.d.paid ? ` for ${coins(p.d.paid)}` : ''}`); }
       for (const p of shown()) { const ch = store.get(p.d.to), i = ch?.bag?.findIndex(x => x.id === p.id && x.un) ?? -1; if (i < 0) continue; const { n, q, note, use, priv } = ch.bag[i]; ch.bag[i] = { ...piece(p.id, p.d), q, ...(priv ? { priv } : {}), ...(note ? { note } : {}), ...(typeof use === 'boolean' ? { use } : {}) }; if (store.put(ch)) news.push(`${n} turns out to be ${p.d.real.name}`); }
       if (news.length) { if (!dm) say(`${news.slice(0, 3).join('. ')}${news.length > 3 ? `, and ${news.length - 3} more` : ''}.`); window.dispatchEvent(new Event('bag')); }
     }

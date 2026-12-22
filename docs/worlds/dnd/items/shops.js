@@ -7,6 +7,7 @@ import { md } from '../characters/builder.js';
 import { book, newId } from '../../../js/shared/saved.js';
 import { allEntries, openRules, linkTerms } from '../rules/look.js';
 import { GROUPS, ONE, RARITY, ITEM_DOES, itemFacts } from './itemfacts.js';
+export { purseHtml, purseClick } from './purse.js';      // the party's treasure
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, plain = t => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
 export const coins = n => (n < 0 ? `−${coins(-n)}` : n >= 1 || !n ? `${Number(Math.round(n * 100) / 100).toLocaleString('en')} GP` : n >= 0.1 ? `${Math.round(n * 10)} SP` : `${Math.round(n * 100)} CP`);
@@ -103,6 +104,7 @@ export async function sendItem(S, x, { from = '', left = 0, buy = false } = {}) 
   if (!f) return 0; const n = Math.max(1, Math.min(999, Math.round(Number(f.get('n')) || 1))), paid = Math.max(0, Number(f.get('paid')) || 0) * n, to = f.getAll('to').map(i => party[i]); if (left && n * to.length > left) { say(`There ${left === 1 ? 'is only 1' : `are only ${left}`} left.`); return 0; }
   const un = f.get('un'), real = { name: x.name, kind: x.kind || '', rarity: x.rarity || '', attune: x.attune || false, gp: x.gp || 0, d: x.d || '' }, seen = String(f.get('seen') || '').trim() || looksLike(x), what = un ? { name: seen, kind: plainKind(x, L.R), rarity: '', attune: false, gp: 0, d: String(f.get('look') || '').trim(), un: true, real } : real;
   const sent = to.map(({ ch, owner }) => ({ id: newId(), kind: 'i', up: '~', see: owner ? [owner] : 'none', d: { to: ch.id, ...what, n, from, paid, note: String(f.get('note')).trim(), ...(f.get('priv') ? { priv: true } : {}) } })); book.put(sent, { undo: false });
+  const pb = S.dm && S.partyBubble?.(); if (pb && !f.get('priv')) { const p = { gp: 0, items: [], log: [], ...pb.d.purse }; S.put({ id: pb.id, d: { purse: { ...p, log: [`${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: ${to.map(q => q.ch.name || 'No name yet').join(', ')} got ${n > 1 ? `${n} × ` : ''}${un ? seen : x.name}${paid ? ` for ${coins(paid)}` : ''}${from ? ` (${from})` : ''}`, ...p.log].slice(0, 100) } } }); }      // the party's log of who took what
   say(`Sent ${n > 1 ? `${n} × ` : ''}${x.name} to ${to.map(p => p.ch.name || 'No name yet').join(', ')}${un ? `, who see${to.length === 1 ? 's' : ''} “${seen}”` : ''}.`); return n * to.length;
 }
 

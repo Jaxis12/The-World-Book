@@ -1,5 +1,6 @@
 // What only the DM gets: ready-made campaigns and the monsters in them. The server gives these packs (their ids start with dm-) to nobody else.
 import { cloud } from '../shared/cloud.js';
+import { setBooks } from '../shared/bookpdf.js';
 import { shelf, newId } from '../shared/saved.js';
 import { spot, tidy } from '../shared/savedrules.js';
 import { planSize } from './planmap.js';
@@ -40,6 +41,7 @@ export const dmItems = () => mine;
 /** Puts the DM's own monsters in the list of creatures, or a player's spoilers, or takes them out after signing out. True if the list is different now. */
 export async function dmMonsters(DB) {
   loadTables().catch(() => { /* the next time */ });
+  if (isDm() && cloud.mine().some(p => p.id === 'dm-pdfs')) await dmPack('dm-pdfs').then(p => setBooks(p?.books)).catch(() => { /* the next time */ }); else setBooks([]);      // the pages of the DM's own PDFs
   const books = cloud.mine().filter(p => (isDm() ? /^dm-(book|full)-/ : /^dm-(book|full|for)-/).test(p.id)).map(p => p.id).sort(),      // book-: the DM's; full-: the rules books, also for players with full access; for-: the creatures of a campaign a player runs
     key = ['dm-monsters', 'dm-items', ...books].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(), see = isDm() ? '' : given()?.changed || ''; if (key + see === shown) return false;
   let list = [], items = [], uses = {}, more = []; if (key !== ',') { try { [[list, uses], items, more] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || []), Promise.all(books.map(dmPack))]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return false; } }      // no connection yet: try again on the next page
@@ -53,6 +55,14 @@ export async function dmMonsters(DB) {
   lend(DB, DB.list.filter(c => c.own));
   if (isDm() && list.length && given()) { const p = spoilerPack(DB.list); if (JSON.stringify(p) !== JSON.stringify(given().pack)) cloud.share('spoilers', p).catch(() => { /* the next time */ }); }      // the bosses were corrected since
   return true;
+}
+
+const campPages = new Map();
+/** The page of the book a ready-made bubble comes from (src: its 'id:mark'), once its campaign has been read; again() when it has. */
+export function bubblePage(slug, src, again) {
+  if (!slug || !src || !isDm()) return 0; const m = campPages.get(slug);
+  if (m === undefined) { campPages.set(slug, null); dmPack(`dm-camp-${slug}`).then(C => { campPages.set(slug, new Map((C?.bubbles || []).filter(b => b.page).map(b => [b.id, b.page]))); again?.(); }).catch(() => campPages.delete(slug)); return 0; }
+  return m?.get(String(src).split(':')[0]) || 0;
 }
 
 /** The ready-made campaigns there are: [{slug, name, levels, from, blurb, bubbles, fights, maps}] */

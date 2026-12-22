@@ -1,5 +1,6 @@
 // Skill and talent trees: the chart of what leads to what, and the button that opens someone's own copy of a book at the right page.
 import { esc } from '../../../js/shared/text.js';
+import { pdfButton, pageLink } from '../../../js/shared/bookpdf.js';
 
 /** Which row each choice sits in: how many steps it is from a start. */
 export function rows(tree) {
@@ -21,32 +22,5 @@ export function treeChart(f, { got = [], open = [], pick = null } = {}) {
   }).join('')).join('')}</div>`;
 }
 
-// ---- a book's PDF, kept in this browser only. It's never sent anywhere.
-const store = (mode, f) => new Promise((done, bad) => {
-  const q = indexedDB.open('worldbook-books', 1); q.onupgradeneeded = () => q.result.createObjectStore('pdf'); q.onerror = () => bad(q.error);
-  q.onsuccess = () => { const db = q.result, t = db.transaction('pdf', mode), r = f(t.objectStore('pdf')); t.oncomplete = () => { db.close(); done(r.result); }; t.onerror = t.onabort = () => { db.close(); bad(t.error); }; };
-});
-const urls = new Map();
-/** "Page 12 of the book", for something from a pack that says which PDF its pages belong to. */
-export function pageButton(R, x) { const b = x?.p && R?.pdf?.get(x.pack); return b ? `<button type="button" class="linklike book-page no-print" data-pdf="${esc(b.name)}" data-page="${x.p}">Open page ${x.p} of ${esc(b.name)}</button>` : ''; }
-
-async function openAt(name, page, tab) {
-  const url = urls.get(name) || URL.createObjectURL(await store('readonly', s => s.get(name))); urls.set(name, url);
-  tab.location.replace(`${url}#page=${page}`);
-}
-if (typeof document !== 'undefined') document.addEventListener('click', async e => {
-  const b = e.target.closest?.('[data-pdf]'); if (!b) return; e.preventDefault();
-  const { pdf, page } = b.dataset, say = t => { let s = b.nextElementSibling; if (!s?.matches('.pdf-said')) { s = document.createElement('span'); s.className = 'pdf-said'; s.setAttribute('role', 'status'); b.after(s); } s.textContent = ` ${t}`; };
-  const tab = window.open('', '_blank'); let have = urls.has(pdf);      // opened straight away, or the browser blocks it
-  if (!have) try { have = !!(await store('readonly', s => s.count(pdf))); } catch { have = false; }
-  if (have) { if (tab) openAt(pdf, page, tab).catch(() => { tab.close(); say('That didn’t open. Choose the file again.'); }); else say('Your browser blocked the new tab. Allow pop-ups for this site.'); return; }
-  tab?.close();
-  const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/pdf,.pdf';
-  say('Choose your PDF of the book once. It stays on this device.');
-  f.addEventListener('change', async () => {
-    const file = f.files[0]; if (!file) return;
-    if (!(await file.slice(0, 1024).text()).includes('%PDF')) { say('That isn’t a PDF.'); return; }
-    try { await store('readwrite', s => s.put(file, pdf)); say('Saved on this device. Press it again to open the page.'); } catch { urls.set(pdf, URL.createObjectURL(file)); say('This browser won’t keep it, so choose it again next time. Press the button to open the page.'); }
-  });
-  f.click();
-});
+/** "Page 12 of the book", for something from a pack that says which PDF its pages belong to; else the DM's own copy of the book it's from. */
+export function pageButton(R, x) { const b = x?.p && R?.pdf?.get(x.pack); return b ? pdfButton(b.name, x.p, `Open page ${x.p} of ${b.name}`) : x?.book ? pageLink(x.book, x.p || x.page) : ''; }

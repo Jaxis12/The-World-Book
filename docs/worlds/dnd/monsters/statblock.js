@@ -1,5 +1,6 @@
 // Renders an SRD creature as a stat block (HTML string).
 import { esc } from '../../../js/shared/text.js';
+import { pageLink } from '../../../js/shared/bookpdf.js';
 export { esc };
 const ABIL = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const sign = n => (n >= 0 ? '+' : '−') + Math.abs(n);
@@ -82,6 +83,6 @@ export function statBlock(c) {
   ${section('Legendary Actions', c.legendary, legend)}
   ${section('Lair Actions', c.lair, c.lair?.length ? 'In its lair, on initiative count 20 (it loses ties), it uses one of these. It can’t use the same one two rounds in a row.' : '')}
   ${section('Around the Lair', c.region)}
-  <div class="sb-src">${c.shared ? `From ${esc(c.boss)}. Your DM has Spoilers on` : c.own ? `Only you see this one${c.boss ? ', unless Spoilers is on' : ''}. From ${esc(c.book || c.from)}${c.page ? `, page ${c.page}` : ''}${c.sure ? '' : '. Some numbers aren’t confirmed: check them in your own copy'}` : `Source: SRD ${esc(c.srd)} (CC-BY-4.0)${c.at ? `. In your ${esc(c.at[0])}: page ${c.at[1]}` : ''}`}</div>
+  <div class="sb-src">${c.shared ? `From ${esc(c.boss)}. Your DM has Spoilers on` : c.own ? `Only you see this one${c.boss ? ', unless Spoilers is on' : ''}. From ${esc(c.book || c.from)}${c.page ? `, ${pageLink(c.book || c.from, c.page) || `page ${c.page}`}` : ''}${c.sure ? '' : '. Some numbers aren’t confirmed: check them in your own copy'}` : `Source: SRD ${esc(c.srd)} (CC-BY-4.0)${c.at ? `. In your ${esc(c.at[0])}: ${pageLink(c.at[0], c.at[1]) || `page ${c.at[1]}`}` : ''}`}</div>
 </article>`;
 }

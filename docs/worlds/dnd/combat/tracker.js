@@ -12,6 +12,7 @@ import { live, seen, panel, watch, bar, hpNow, maxHp, troubles, CONDITIONS, d20,
 import { store } from '../characters/players.js';
 import { crew, toSeveral } from '../../../js/story/party.js';
 import { TURN, foe, hard, called } from './fights.js';
+export { rollsBox, rollsClick } from './rolls.js';      // roll tables in a bubble, and fights from what they roll
 
 const many = (n, one, more = `${one}s`) => `${Number(n).toLocaleString('en')} ${n === 1 ? one : more}`, clone = x => structuredClone(x), whole = v => Math.max(0, Math.round(Number(v)) || 0);
 const HOW = ['fine', 'hurt', 'badly hurt', 'down'], LONGEST = 20 * 60000;      // a turn that took longer was a break, so it counts as this

@@ -8,6 +8,7 @@ import { md, spellText, featText } from '../characters/builder.js';
 import { bookRules, signedIn } from '../characters/players.js';
 import { slug } from '../spells/spells.js';
 import { pageButton } from '../characters/trees.js';
+import { pageLink } from '../../../js/shared/bookpdf.js';
 import { dmItems, dmTables, loadTables } from '../../../js/story/dm.js';
 import { star } from '../characters/choose.js';
 
@@ -70,7 +71,7 @@ export function entries(R, O, creatures, all = true) {
 /** The best matches first: the whole name, a name that starts with it, a word in it, another name, then the text. */
 /** The kinds of the DM's tables. */
 const TABLE = { encounter: 'Random encounters', loot: 'Loot and treasure', roll: 'Roll table', trap: 'Traps', weather: 'Weather', name: 'Names', rumor: 'Rumours', other: 'Table' };
-const tableBody = t => `<p><button type="button" class="btn roll-table" data-dice="${esc(t.dice || '')}">Roll ${esc(t.dice || 'd20')}</button> <span class="rolled" aria-live="polite"></span></p>${md(t.d)}${t.note ? md(t.note) : ''}${t.places?.length ? `<p class="hint">Used at: ${esc(t.places.join(', '))}</p>` : ''}${t.online ? `<p class="hint">Filled in from online sources where the scan couldn’t be read: ${esc(t.online)}. Check it against your book.</p>` : ''}`;
+const tableBody = t => `<p><button type="button" class="btn roll-table" data-dice="${esc(t.dice || '')}">Roll ${esc(t.dice || 'd20')}</button> <span class="rolled" aria-live="polite"></span> ${pageLink(t.book, t.page)}</p>${md(t.d)}${t.note ? md(t.note) : ''}${t.places?.length ? `<p class="hint">Used at: ${esc(t.places.join(', '))}</p>` : ''}${t.online ? `<p class="hint">Filled in from online sources where the scan couldn’t be read: ${esc(t.online)}. Check it against your book.</p>` : ''}`;
 /** Rolls the dice of a table ("d100", "2d6", "1d8+1") and marks the row it lands on: first cells like "7", "2–3", "96–00", "11+". */
 export function rollTable(box, dice, rnd = Math.random) {
   const m = /(\d*)\s*d\s*(\d+)(?:\s*([+-])\s*(\d+))?/i.exec(dice || '') || [0, 1, 20]; let n = Number(m[3] === '-' ? -(m[4] || 0) : m[4] || 0);

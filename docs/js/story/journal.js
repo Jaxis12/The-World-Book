@@ -3,6 +3,7 @@ import { esc } from '../shared/text.js';
 import { TYPES, PINS, COLORS, tagList } from '../shared/savedrules.js';
 import { icon, btn, menu, ask, say } from '../shared/ui.js';
 import { colorOf } from './storymap.js';
+import { writeSession } from './session.js';
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, bare = t => t.replace(/^\s*- /gm, '· ').replace(/[*_#]|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
 const BY = { place: 'Where it is', link: 'How it’s connected', kind: 'Kind', tag: 'Tag', when: 'When it happened', color: 'Colour', see: 'Who can see it', name: 'A to Z', new: 'Newest first' };
@@ -10,7 +11,7 @@ const MANY = 300;
 
 export function journalView(S, host, params) {
   const at = Object.fromEntries(['q', 'kind', 'about', 'tag', 'color', 'by'].map(k => [k, params.get(k) || ''])); let more = false, dead = false;
-  host.innerHTML = `<div class="jr-top"><p class="lede small">Everything in the story, sorted the way you need it right now.</p>${S.edit ? `<button type="button" class="btn primary" data-do="write">${icon('edit')} Write an entry</button>` : ''}</div>
+  host.innerHTML = `<div class="jr-top"><p class="lede small">Everything in the story, sorted the way you need it right now.</p>${S.edit ? `<button type="button" class="btn primary" data-do="write">${icon('edit')} Write an entry</button>` : ''}${S.edit && S.dm ? ` <button type="button" class="btn" data-do="session">${icon('list')} Write up this session</button>` : ''}</div>
     <form class="filters jr-form" autocomplete="off"><input type="search" name="q" placeholder="Search everything…" aria-label="Search">
       <label>About <select name="about"></select></label><label>Show <select name="kind"></select></label><label>Tag <select name="tag"></select></label><label>Colour <select name="color"></select></label><label>Group by <select name="by"></select></label>
       <button type="button" class="linklike" data-do="clear" hidden>Clear</button></form><p class="count" role="status"></p><div class="jr-list"></div>`;
@@ -58,6 +59,7 @@ export function journalView(S, host, params) {
   form.addEventListener('input', e => { const was = at.about; at[e.target.name] = e.target.value; if (at.about !== was) { at.by = ''; choices(); } more = false; address(); draw(); }); form.addEventListener('submit', e => e.preventDefault());
   host.addEventListener('click', async e => {
     const d = e.target.closest('button')?.dataset.do; if (d === 'more') { more = true; draw(); } if (d === 'clear') { for (const k in at) at[k] = ''; choices(); address(); draw(); }
+    if (d === 'session') { await writeSession(S); return; }
     if (d === 'write') {
       const f = await ask('A journal entry', `<label>Title <input name="title" maxlength="120" placeholder="Session 5: the mill" autofocus></label><label>What happened <textarea name="text" rows="8" maxlength="20000" placeholder="Names of bubbles turn into links."></textarea></label>${S.tagBox({ tags: at.tag ? [at.tag] : [], when: '' })}<label>Goes on <select name="up"><option value="">The front board</option>${S.tree()}</select></label>${S.colorBox('yellow', false)}${S.seeBox('none')}`, { yes: 'Save it', wide: true, ready: x => { x.elements.up.value = at.about; S.wireSee(x); S.wireColor(x); S.wireTags(x); } });
       if (!f || (!String(f.get('text')).trim() && !String(f.get('title')).trim())) return; const up = f.get('up'), id = S.newPin(up, 'note', { title: String(f.get('title')).trim(), text: String(f.get('text')).trim(), tags: tagList(f.get('tags')), when: String(f.get('when')).trim(), color: f.get('color'), w: 300, ...S.freePlace(up) }), see = S.readSee(f); if (see !== 'none') S.book.put({ id, see }, { undo: false });

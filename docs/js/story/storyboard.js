@@ -2,11 +2,13 @@
 import { esc } from '../shared/text.js';
 import { PINS, TYPES, COLORS, webLink } from '../shared/savedrules.js';
 import { icon, btn, menu, gestures, say, dots, shrink, calm, trail, ask } from '../shared/ui.js';
+import { pageLink, bookNamed } from '../shared/bookpdf.js';
+import { bubblePage } from './dm.js';
 import { player, play } from '../shared/music.js';
 import { colorOf } from './storymap.js';
-import { startFight, trackerView, runningIn } from '../../worlds/dnd/combat/tracker.js';
+import { startFight, trackerView, runningIn, rollsBox, rollsClick } from '../../worlds/dnd/combat/tracker.js';
 import { fightsBox, fightsReady, editFight, over, showStats } from '../../worlds/dnd/combat/fights.js';
-import { itemsBox, itemsClick } from '../../worlds/dnd/items/shops.js';
+import { itemsBox, itemsClick, purseHtml, purseClick } from '../../worlds/dnd/items/shops.js';
 import { pasteBlock, copyBlock, parse, write as asText } from './blocks.js';
 import { makeTemplate } from './templates.js';
 import { folkRow } from './folk.js';
@@ -61,8 +63,9 @@ export function boardView(S, host, id) {
   function aside() {
     const b = get(), can = b && edit && S.can(b), kids = S.kids.get(id) || [], ties = b ? S.strings.filter(t => (t.d.a === id || t.d.b === id) && S.by.has(t.d.a === id ? t.d.b : t.d.a)) : [], said = b ? (S.mentions().get(id) || []).filter(m => m.it.up !== id || m.it.kind === 'b') : [];
     const text = (k, title, none) => (b.d[k] || can ? `<section class="t-${k}"><h3>${title}${can ? ` <button type="button" class="linklike" data-write="${k}">${b.d[k] ? 'Edit' : 'Write'}</button>` : ''}</h3><div class="rich" data-rich="${k}">${b.d[k] ? '' : `<p class="hint">${none}</p>`}</div></section>` : '');
-    side.innerHTML = `${b && S.dm && S.can(b) ? ownBlocksHtml(b.d, S.DB, esc, s => (S.DB.art?.[s] && S.thumb ? S.thumb(s) : ''), S.pins.get(b.id) || []) : ''}${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}${fightsBox(S, b, can)}` : ''}${b ? text('text', 'About', S.dm ? 'The page players read once you show them this bubble.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}
-      ${b && can && S.dm ? revealBox(b) : ''}${b ? itemsBox(S, b, can) : ''}
+    const from = S.camps.find(c => c.id === S.camp)?.from, pg = b && S.dm && S.edit ? bubblePage(from, b.d.src, () => side.isConnected && aside()) : 0, link = pg ? pageLink(from, pg, `📖 Open your book at page ${pg}`) : '';
+    side.innerHTML = `${link ? `<p class="bd-page">${link}</p>` : ''}${b && S.dm && S.can(b) ? ownBlocksHtml(b.d, S.DB, esc, s => (S.DB.art?.[s] && S.thumb ? S.thumb(s) : ''), S.pins.get(b.id) || []) : ''}${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}${fightsBox(S, b, can)}` : ''}${b ? text('text', 'About', S.dm ? 'The page players read once you show them this bubble.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}
+      ${b?.d.party ? purseHtml(S, b, S.dm && S.edit) : ''}${b && can && S.dm ? revealBox(b) + rollsBox(S, b, bookNamed(from)?.name || '') : ''}${b ? itemsBox(S, b, can) : ''}
       <section><h3>${b ? 'Inside' : 'The biggest bubbles'}${edit ? ' <button type="button" class="linklike" data-do="inside">Add a bubble</button>' + (S.dm ? ' <button type="button" class="linklike" data-do="paste">Add a template</button>' : '') : ''}</h3>${kids.length ? `<div class="chips">${kids.slice().sort((x, y) => sorter(x.d.name, y.d.name)).map(k => `<a class="chip-b${S.can(k) && k.see === 'none' ? ' secret' : ''}" style="--c:${colorOf(k.d)}" href="${S.href(k.id)}" data-wl="${k.id}">${esc(k.d.name)}</a>`).join('')}</div>` : '<p class="hint">Nothing inside yet.</p>'}</section>
       ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#9b3b2a'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
       ${said.length ? `<section><h3>Mentioned in</h3><ul class="said">${said.map(({ it, said: t }) => `<li><a href="${S.hrefOf(it)}">${esc(S.nameOf(it))}</a> <span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}`;
@@ -260,6 +263,8 @@ export function boardView(S, host, id) {
 
   host.addEventListener('click', async e => {
     if (e.target.closest('[data-minis]')) { showPrintList(ask, S.title || 'this campaign', [...S.by.values()].map(x => x.d), S.DB).then(() => head()); return; }
+    if (id && e.target.closest('.purse') && get()?.d.party && S.dm && await purseClick(S, get(), e, S.party(), aside)) return;
+    if (id && e.target.closest('.t-rolls') && get() && await rollsClick(S, get(), bookNamed(S.camps.find(c => c.id === S.camp)?.from)?.name || '', e, aside)) return;
     const b = e.target.closest('button'); if (!b || b.closest('.pins')) return; const d = b.dataset, r = b.getBoundingClientRect();
     if (id && itemsClick(S, id, d)) return; if (d.stat) return showStats(S, d.stat); if (d.run) return startFight(S, id, Number(d.run)); if (d.fight) return editFight(S, id, d.fight === 'new' ? -1 : Number(d.fight)); if (d.write) return editing === d.write ? document.activeElement.blur() : write(d.write); if (d.tie) return S.tieDialog(S.items.get(d.tie)); if (d.share) return S.share(d.share, 'all'); if (d.make) return S.make(d.make, id);
     switch (d.do) {
