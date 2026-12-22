@@ -182,7 +182,7 @@ export function featText(R, f, got = []) {
   const needs = featNeeds(R, f), up = f.plus?.length ? `+1 ${f.plus.length === 6 ? 'to any ability' : f.plus.map(a => ABIL_NAME[a]).join(' or ')}` : raises(f.bump), part = (h, x) => `<h4>${esc(h)}</h4>${x.bump ? `<p class="hint">${esc(raises(x.bump))}</p>` : ''}${md(plainSums(x.d))}`;
   return `${needs ? `<p class="hint"><b>Needs:</b> ${esc(needs)}</p>` : ''}${up ? `<p class="hint"><b>Boost:</b> ${esc(up)}</p>` : ''}${md(plainSums(f.d))}
     ${f.stages ? f.stages.map((x, i) => part(`Level ${i + 1}`, x)).join('') : ''}${f.tree ? `<p class="hint">Start at the top. Every feat you get after this one is the next step in the tree.</p>${treeChart(f, { got })}${f.tree.map(x => part(`${x.n}${x.start ? '' : ` (after ${x.from.join(' or ')})`}`, x)).join('')}` : ''}
-    <p class="hint">${esc([f.src === 'mine' ? f.book || f.pack : f.src === 'srd' ? 'SRD 5.2' : '', f.by ? `made by ${f.by}` : ''].filter(Boolean).join(', '))} ${pageButton(R, f)}</p>`;
+    <p class="hint">${esc([f.src === 'mine' ? f.book || f.pack : f.src === 'srd' ? 'SRD 5.2' : '', f.by ? `made by ${f.by}` : ''].filter(Boolean).join(', '))} ${pageButton(R, f)}</p>${(R.olderOf?.('feats', f) || []).filter(o => o !== f).map(o => `<details class="older"><summary>Older version: ${esc(o.name)}</summary>${featText(R, o)}</details>`).join('')}`;
 }
 const fillFeat = (R, d) => { if (d.querySelector('.feat-t')) return; const f = R.feat.get(d.dataset.feat); if (f) d.insertAdjacentHTML('beforeend', `<div class="feat-t">${featText(R, f)}</div>`); };
 
@@ -267,14 +267,14 @@ function backgroundStep({ R, ch }, s) {
   const bg = (b, top, again) => card('background', 'background', b, top ? 'top' : b.slug === ch.background, `${esc(b.name)}${srcTag(R, b)}`, `<p class="${top ? '' : 'clip'}">${esc((b.blurb || '').replace(/[*_#]/g, '').split('\n')[0])}</p>
     <p class="hint">Skills: ${esc(skills(b))}${b.tools ? ` · Tools: ${esc(b.tools)}` : ''}${b.feat ? ` · Feat: ${esc(R.feat.get(b.feat)?.name || '')}` : ''}${b.abil?.length ? ` · Raises: ${b.abil.map(a => ABIL_NAME[a]).join(', ')}` : ''}${b.old ? ' · You pick the feat and ability boost' : ''}</p>${top && b.feature ? `<details><summary>${esc(b.feature.n)}</summary>${md(b.feature.d)}</details>` : ''}`, again);
   return `<h1>Background</h1><p class="tip">What you did before adventuring. It gives two skills, a feat and some gear.</p>
-    ${picker('background', 'background', ch.background, 'background', R.backgrounds, bg, { R, main: s.cls?.primary, cls: s.cls?.name })}
+    ${picker('background', 'background', ch.background, 'background', R.shown(R.backgrounds), bg, { R, main: s.cls?.primary, cls: s.cls?.name })}
     ${choicesFor(R, s, 'background')}`;
 }
 
 function speciesStep({ R, ch }, s) {
   const sp = (x, top, again) => card('species', 'species', x, top ? 'top' : x.slug === ch.species, `${esc(x.name)}${srcTag(R, x)}`, `<p class="tip">${esc(x.good)}</p><p class="hint">${x.sizes.join(' or ')} · Speed ${x.speed} feet${x.darkvision ? ` · Darkvision ${x.darkvision} feet` : ''}</p>${top ? `<details data-more="sp" ${ui.more.has('sp') ? 'open' : ''}><summary>Traits</summary>${x.traits.map(t => `<h4>${esc(t.n)}${t.l > 1 ? ` (level ${t.l})` : ''}</h4>${md(t.d)}`).join('')}</details>` : ''}`, again);
   const row = (key, label, opts) => `<fieldset class="choice card"><legend>${esc(label)}</legend><div class="opts">${opts.map(([v, n, note]) => `<button class="opt${(key === 'size' ? s.size : ch[key]) === v ? ' on' : ''}" data-do="set" data-key="${key}" data-v="${esc(v)}" data-f="${esc(`${key}:${v}`)}" aria-pressed="${(key === 'size' ? s.size : ch[key]) === v}"><span class="opt-n">${esc(n)}</span>${note ? `<span class="opt-d">${esc(note)}</span>` : ''}</button>`).join('')}</div></fieldset>`;
-  return `<h1>Species</h1>${picker('species', 'species', ch.species, 'species', R.species, sp, { R })}
+  return `<h1>Species</h1>${picker('species', 'species', ch.species, 'species', R.shown(R.species), sp, { R })}
     ${s.sp?.sizes.length > 1 ? row('size', 'Size', s.sp.sizes.map(x => [x, x])) : ''}${s.sp?.lineage ? row('lineage', s.sp.lineage.label, s.sp.lineage.options.map(o => [o.n, o.n, o.note])) : ''}
     ${choicesFor(R, s, 'species')}`;
 }

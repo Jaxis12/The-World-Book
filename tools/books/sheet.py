@@ -10,7 +10,7 @@ from wording import Memory, alike, copied, numbers, plain_name, shape, shorts
 PLURAL = {'items': 'magic items', 'spells': 'spells', 'feats': 'feats'}; MADE = PDFS / 'made'
 key = lambda *x: hashlib.md5('|'.join(x).encode()).hexdigest()[:5]
 HOW = '''Write the answers in a text file and give it back: `book.py words {id} <file>`. An answer starts with its id and a colon and may run over several lines. Own words, all numbers as on the page.
-To put a creature right: `slug: hp 33; roll 6d8+6; ac 15; speed 30 ft., fly 60 ft.; abilities 1 2 3 4 5 6; size Large; type undead; passive 12; saves Dex +5; skills Stealth +4; languages Common; drop <entry>; move <entry> actions; ok`. "ok": looked at, it is as the book has it.'''
+To put a creature right: `slug: hp 33; roll 6d8+6; ac 15; speed 30 ft., fly 60 ft.; abilities 1 2 3 4 5 6; size Large; type undead; passive 12; saves Dex +5; skills Stealth +4; languages Common; drop <entry>; move <entry> actions; say <entry> = <own wording, no semicolons>; ok`. "ok": looked at, it is as the book has it.'''
 
 
 def book_of(b): bk = reader.Book(b); return bk, load(bk.dir / 'facts.json', False) or facts_of(bk)
@@ -86,6 +86,10 @@ def repair(c, f):
     for n, to in f.get('move', []):
         for k in stats.KINDS:
             for e in [e for e in c[k] if plain_name(e['name']) == plain_name(n) and k != to]: c[k].remove(e); c[to].append(e)
+    for n, d in f.get('say', {}).items():      # a script-written entry put right by hand ("say Multiattack = ...")
+        for k in stats.KINDS:
+            for e in c[k]:
+                if plain_name(e['name']) == plain_name(n): e.update(desc=d, via='said')
     if f.get('ok'): c['look'] = []
 
 
@@ -97,6 +101,7 @@ def order(slug, t, f):
         if not p: continue
         if k == 'ok': f['ok'] = True
         elif k == 'drop' and v: f.setdefault('drop', []).append(v)
+        elif k == 'say' and ' = ' in v: n_, _, d_ = v.partition(' = '); f.setdefault('say', {})[n_.strip()] = d_.strip()
         elif k == 'not' and re.match(r'a creature', v): f['skip'] = True      # "slug: not a creature": a ship, a siege engine; write it into the pack's rules instead
         elif k == 'move' and v.split()[-1:] and v.split()[-1] in stats.KINDS: f.setdefault('move', []).append([v.rsplit(' ', 1)[0], v.split()[-1]])
         elif k in ('hp', 'passive', 'xp') and nums: S[k] = nums[0]

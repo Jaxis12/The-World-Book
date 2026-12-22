@@ -95,7 +95,7 @@ function building(R, L, old, on, params, site) {
 function findable(R, L, on) {
   const out = [], place = featPlace(R), add = (kind, n, line, p, more = '') => out.push({ kind, n, name: plain(n), hay: ` ${plain(`${n} ${line} ${p.where} ${more}`).replace(/[^\p{L}\p{N}+]+/gu, ' ')}`, line, ...p });
   for (const s of R.spells) add('spells', s.n, s.l ? `Level ${s.l}` : 'Cantrip', spellPlace(s), `${s.c.join(' ')} ${facts(s).does.join(' ')} ${facts(s).does.includes('healing') ? 'heals' : ''}`);
-  for (const f of R.feats) add('feats', f.name, `${FEAT_TYPES[f.type]} feat`, place(f), featFacts(f).does.map(d => FEAT_DOES[d]).join(' '));
+  for (const f of R.shown(R.feats)) add('feats', f.name, `${FEAT_TYPES[f.type]} feat`, place(f), featFacts(f).does.map(d => FEAT_DOES[d]).join(' '));
   for (const [id, rows] of on) if (id !== 'vault' && id !== 'locked') for (const r of rows) add('items', r.e.n, r.f.magic ? r.f.rarity.map(titleOf).join(', ') : 'Everyday', { href: `#/library/${id}/${refOf(r.e.n)}`, where: RACKS.get(id).n }, r.hay);
   return out;
 }

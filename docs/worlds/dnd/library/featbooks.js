@@ -52,14 +52,14 @@ export function featBooks(R) {
     if (feats.length) out.push({ id: `feat-${type}${BOOKS[b] && LONE.some(l => l.b === b) ? '' : `-${b}`}`, look: `ft-${cls ? `c${[...R.cls.keys()].indexOf(b) % 6}` : b}`, lv, top: cls ? cls.name[0] : top, name, about, sign: sigil(mark), feats: feats.sort(by), type, back });
   };
   for (const s of SHELVES) {
-    const vol = new Map(); for (const f of R.feats) if (f.type === s.type) { const v = volume(f); vol.set(v, [...(vol.get(v) || []), f]); }
+    const vol = new Map(); for (const f of R.shown(R.feats)) if (f.type === s.type) { const v = volume(f); vol.set(v, [...(vol.get(v) || []), f]); }
     const order = [...vol.keys()].sort((a, b) => (s.type === 'origin' ? (a !== 'every') - (b !== 'every') || a.localeCompare(b) : Object.keys(BOOKS).indexOf(a) - Object.keys(BOOKS).indexOf(b)));
     for (const v of order) book(s.type, v, s.lv + (s.type === 'origin' && v !== 'every' ? 1 : 0), s.top, vol.get(v), s.back);
   }
-  for (const l of LONE) book(l.type, l.b, l.lv, l.top, R.feats.filter(f => f.type === l.type), '');
+  for (const l of LONE) book(l.type, l.b, l.lv, l.top, R.shown(R.feats).filter(f => f.type === l.type), '');
   return out;
 }
-export const trees = R => R.feats.filter(f => TREES.includes(f.type)).sort(by);
+export const trees = R => R.shown(R.feats).filter(f => TREES.includes(f.type)).sort(by);
 
 /** The feats' bookcase and the scroll rack. */
 export function featCases(R) {
