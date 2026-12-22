@@ -9,12 +9,13 @@ from wording import ABILITY, DAMAGE, RULE, Memory, copied, mend, numbers, plain_
 
 AB = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']; FULL = dict(zip([a.lower() for a in ABILITY.split('|')], AB)); KINDS = ['traits', 'actions', 'bonus', 'reactions', 'legendary']
 SKILL = dict(acrobatics='DEX', animalhandling='WIS', arcana='INT', athletics='STR', deception='CHA', history='INT', insight='WIS', intimidation='CHA', investigation='INT', medicine='WIS', nature='INT', perception='WIS', performance='CHA', persuasion='CHA', religion='INT', sleightofhand='DEX', stealth='DEX', survival='WIS')
+SKILL.update({'animal handling': 'WIS', 'sleight of hand': 'DEX'})      # as the page and the site write them
 LABEL = {'speed': r'Speed', 'saves': r'Saving\s*Throws', 'skills': r'Skills', 'vulnerable': r'Damage\s*Vulnerabilit(?:y|ies)', 'resist': r'Damage\s*Resistances?', 'immune': r'Damage\s*Immunit(?:y|ies)', 'condImmune': r'Condition\s*Immunit(?:y|ies)', 'senses': r'Senses', 'languages': r'Languages?', 'cr': r'Cha[l1I]{2}enge'}
 FIND = re.compile('|'.join(rf'(?P<{k}>{"" if "s*" in v or k == "cr" else "(?<![a-z] )"}\b{v})' for k, v in LABEL.items()))
 ROW = re.compile(r'^\W*(?:(?:STR|DEX|CON|INT|WIS|CHA)\b\W*)+$|^[\s\dlIOS()+\-−–.,]*\([\s\dlIO+\-−–]+\)[\s\dlIOS()+\-−–.,]*$')
 HEAD = re.compile(r'(?:^|(?<=[.!?)"] )|(?<=\n))\W{0,3}(LEGENDARY\s+ACT\s?IONS|BONUS\s+ACT\s?IONS|REACT\s?IONS?|ACT\s?IONS|(?<=# )(?:Legendary Actions|Bonus Actions|Reactions|Actions))(?=\W|$)')
-NAME = re.compile(r"(?:^|(?<=[.!?)\"'] )|(?<=\n))([A-Za-z][\w'’/-]*(?:,? (?:of|the|and|in|to|with|from|for|a|an|or|by|[A-Z0-9][\w'’/-]*)){0,6}(?: ?\([^()]{2,70}\))?)[.] ?(?=[A-Z\"(])")
-NOT = re.compile(r'^(?:hit|miss|the|it|if|a|an|each|when|while|at|in|on|as|this|until|once|for|one|and|failure|success|first|second|third|dc|ft)\b(?! (?:sight|eye))', re.I)
+NAME = re.compile(r"(?:^|(?<=[.!?)\"'] )|(?<=\n))([A-Za-z][\w'’/-]*(?:,? (?:of|the|and|in|on|to|with|from|for|a|an|or|by|[A-Z0-9][\w'’/-]*)){0,6}(?: ?\([^()]{2,70}\))?)[.] ?(?=[A-Z\"(])")
+NOT = re.compile(r'^(?:hit|miss|the|it|if|a|an|each|when|while|at|in|on|as|this|until|once|for|one|and|failure|success|first|second|third|dc|ft|instead|otherwise|again|too)\b(?! (?:sight|eye))', re.I)
 mod = lambda n: (n - 10) // 2
 
 
@@ -84,7 +85,7 @@ def fields(t):
             if ROW.match(l.strip()) or headings(l + ' ') or not l.strip(): break
             keep.append(l)
         out[k] = smooth(' '.join(keep)).strip(' .;:-')
-    m = re.search(r'Cha[l1I]{2}enge(?:\s*Rating)?\s*[\dlI/ ]+\([^)]*XP[ .]*\)?', top)
+    m = re.search(r'Cha[l1I]{2}enge(?:\s*Rating)?\s*[\dlI/ ]+\([^)]*XP[ .]*\)?(?:[^\S\n]*Proficiency Bonus[^\S\n]*[+−-]?[^\S\n]*\d+)?', top)      # the proficiency bonus after it isn't the start of the first trait
     return out, m.end() if m else (hits[-1][1] if hits else 0)
 
 
@@ -202,23 +203,27 @@ def walk(v):
     return [x for y in v for x in walk(y)] if isinstance(v, list) else []
 
 
-LEVEL = re.compile(r'(Cantrips? ?\(at will\)|At will|\d+/day(?: each)?|(\d)(?:st|nd|rd|th)[ -]level ?\((\d) slots?\)|1st-(\d)th level \((\d) (\d)th-level slots\)) ?: ?', re.I)
+LEVEL = re.compile(r'(Cantrips? ?\(at will\)|At will|\d+/day(?: each)?|(\d)(?:st|nd|rd|th)[ -]level ?\((\d|at will) ?(?:slots?)?\)|1st-(\d)th level \((\d) (\d)th-level slots\)) ?: ?', re.I)
 def spells(t, names):
-    """A spell list: the caster in one line, then the lists. Gives (text, names we don't know)."""
-    s = smooth(t); lv = re.search(r'(\d+)(?:st|nd|rd|th)[- ]?level spellcaster', s); ab = re.search(rf'spellcasting ability is ({ABILITY})', s, re.I) or re.search(rf'using ({ABILITY}) as the spellcasting', s, re.I); dc = re.search(r'save DC (\d+)', s); hit = re.search(r'\+(\d+) to hit', s); L = list(LEVEL.finditer(s))
+    """A spell list: the caster in one line, then the lists. Gives (text, names we don't know). "%" keeps a single star (it marks some spells) past smooth()."""
+    s = smooth(re.sub(r'(?<!\*)\*(?!\*)', '%', t)); lv = re.search(r'(\d+)(?:st|nd|rd|th)[- ]?level spellcaster', s); ab = re.search(rf'spellcasting ability is ({ABILITY})', s, re.I) or re.search(rf'using ({ABILITY}) as the spellcasting', s, re.I); dc = re.search(r'save DC (\d+)', s); hit = re.search(r'\+(\d+) to hit', s); L = list(LEVEL.finditer(s))
     if not ab or not L: return None
-    out, odd = [], []
+    out, odd, foot = [], [], ''
     for i, m in enumerate(L):
-        got = []
-        for x in re.split(r'[,;] ?', s[m.end():L[i + 1].start() if i + 1 < len(L) else len(s)].strip(' .')):
-            x = x.strip(' .'); note = re.search(r'\([^)]*\)', x); p = plain(re.sub(r'\([^)]*\)', '', x).replace('-', '')); n = names.get(p) or names.get(plain(re.sub(r'\([^)]*\)', '', x)))
+        got = []; part = s[m.end():L[i + 1].start() if i + 1 < len(L) else len(s)].strip(' .')
+        f = re.search(r'\s%\s?([A-Z][^%]{5,90})$', part) if i + 1 == len(L) else None      # "*Abjuration spell of 1st level or higher": what the stars mark
+        if f: foot, part = f[1].strip(' .'), part[:f.start()]
+        for x in re.split(r'[,;] ?', part):
+            lead = x.lstrip().startswith('%'); star = '*' if '%' in x.lstrip().lstrip('%') else ''; x = x.replace('%', '').strip(' .'); note = re.search(r'\([^)]*\)', x); p = plain(re.sub(r'\([^)]*\)', '', x).replace('-', '')); n = names.get(p) or names.get(plain(re.sub(r'\([^)]*\)', '', x)))
+            if lead and got and not got[-1].endswith('*'): got[-1] += '*'      # "alarm,* mage armor": the star after the comma is alarm's
             if not n and len(p) > 5: q = max(names, key=lambda k: SequenceMatcher(None, k, p).ratio() if abs(len(k) - len(p)) < 3 else 0); n = names[q] if SequenceMatcher(None, q, p).ratio() > .88 else None
             if not n and len(x.split()) > 4:      # something got stuck to the last one
                 q = next((names[p] for j in range(5, 0, -1) if (p := plain(' '.join(x.split()[:j]))) in names), None)
                 if q: got.append(q.lower()); odd.append(x[:60]); break
             if not n and x: odd.append(x[:60])
-            if x: got.append((n or x[:60]).lower() + (f' {note[0]}' if note else ''))
-        head = 'Cantrips' if 'antrip' in m[1] else m[1].replace('At will', 'At will') if not m[2] else f'Level {m[2]} ({m[3]} slot{"" if m[3] == "1" else "s"})'; out.append(f'{head}: {", ".join(got)}')
+            if x: got.append((n or x[:60]).lower() + (f' {note[0]}' if note else '') + star)
+        head = 'Cantrips' if 'antrip' in m[1] else m[1].replace('At will', 'At will') if not m[2] else f'Level {m[2]} (at will)' if not m[3].isdigit() else f'Level {m[2]} ({m[3]} slot{"" if m[3] == "1" else "s"})'; out.append(f'{head}: {", ".join(got)}')
+    if foot and any('*' in o for o in out): out.append(f'*: {foot}')
     free = ' Needs no material components.' if re.search(r'no material components', s) else ' Needs no components.' if re.search(r'no components', s) else ''
     return f'{f"Level {lv[1]} caster, " if lv else ""}{ab[1].capitalize()}{f" (save DC {dc[1]}" if dc else ""}{f", +{hit[1]} to hit" if hit else ""}{")" if dc else ""}.{free}\n' + '\n'.join(out), odd
 
@@ -229,7 +234,7 @@ def worn(t):
     for m in re.finditer(rf'^(\W*\S{{3,14}}) ({TYPES}) ?(?:\(([^)\n]*)\))?, ?((?:lawful|neutral|chaotic|unaligned|any)[a-z ]*)', t, re.M):
         s = max(('Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'), key=lambda x: SequenceMatcher(None, x.lower(), m[1].lower()).ratio())
         if SequenceMatcher(None, s.lower(), m[1].lower()).ratio() > .55: return [m[0], s, m[2], m[3], m[4]]
-def pairs(t): return {re.sub(r'\W', '', a): int(b.replace(' ', '')) for a, b in re.findall(r'([A-Za-z][A-Za-z ]*?)\W{0,2}([+-] ?\d+)', t or '')}
+def pairs(t): return {re.sub(r'\s+', ' ', re.sub(r'[^\w ]', '', a)).strip(): int(b.replace(' ', '')) for a, b in re.findall(r'([A-Za-z][A-Za-z ]*?)\W{0,2}([+-] ?\d+)', t or '')}
 def split(t): return [re.sub(r'\bft$', 'ft.', x.strip(' .')) for x in re.split(r'[,;] ', t or '') if x.strip(' .-')]
 def damages(t):
     t = re.sub(r'\b(?:damage )?from non ?magical (?:weapons|attacks)', 'from nonmagical attacks', t or ''); out = []

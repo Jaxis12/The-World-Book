@@ -178,7 +178,7 @@ def ocr(doc, jobs, log, keep, dpi=300):
     finally: shutil.rmtree(tmp, ignore_errors=True)
 
 
-def read(b, pdf, only=None, log=print):
+def read(b, pdf, only=None, log=print, pictures=False):
     fitz = pdf_library(); t0 = time.time(); doc = fitz.open(pdf); out = READ / b['id']; fixed = out / 'fixed'; stamp = hashlib.sha256(Path(pdf).read_bytes()).hexdigest()[:16]; keep = out / 'recognised' / stamp
     if doc.needs_pass: raise SystemExit(f'{Path(pdf).name} has a password. Save a copy without one first.')
     leaves, want = [], []
@@ -192,7 +192,7 @@ def read(b, pdf, only=None, log=print):
         for k, (a, z) in enumerate(halves):
             mine = [l for l in lines if a <= (l.x0 + l.x1) / 2 < z] if len(halves) > 1 else lines; n, q = quality(mine)
             leaf = {'pdf': i + 1, 'half': 'lr'[k] if len(halves) > 1 else '', 'lines': mine, 'box': (a, r.y0, z, r.y1), 'words': n, 'score': q, 'how': 'text', 'picture': bool(pg.get_images())}; leaves.append(leaf)
-            if (n < 25 or (q is not None and q < POOR)) and (leaf['picture'] or len(pg.get_drawings()) > 20 or q is not None): want.append(len(leaves) - 1)
+            if (pictures and leaf['picture']) or (n < 25 or (q is not None and q < POOR)) and (leaf['picture'] or len(pg.get_drawings()) > 20 or q is not None): want.append(len(leaves) - 1)      # pictures: the scan's own text is poor everywhere, so every page is read from its picture
     log(f'{len(doc)} PDF pages, {len(leaves)} book pages, {len(want)} to read from the picture')
     # a scan with text in it often lacks the headings, for they're drawn: add what only the picture shows
     scans = [k for k, l in enumerate(leaves) if k not in want and l['words'] >= 25 and any(im[2] * im[3] > .35e6 for im in doc[l['pdf'] - 1].get_images())] if sum(l['picture'] for l in leaves) > .8 * len(leaves) else []
@@ -211,7 +211,7 @@ def read(b, pdf, only=None, log=print):
         jobs = [(k, leaves[k]['pdf'] - 1, fitz.Rect(leaves[k]['box']) if leaves[k]['half'] else None, turn) for k in todo]
         for k, (data, z) in ocr(doc, jobs, log, keep).items():
             l = leaves[k]; got = from_ocr(data, z); n, q = quality(got)
-            if n * (q or 0) > l['words'] * (l['score'] or 0) * 1.05: l.update(lines=got, words=n, score=q, how='picture' + (f', turned {turn}' if turn else ''), turned=turn)
+            if (pictures and turn == 0 and n >= 25) or n * (q or 0) > l['words'] * (l['score'] or 0) * 1.05: l.update(lines=got, words=n, score=q, how='picture' + (f', turned {turn}' if turn else ''), turned=turn)
     for l in leaves:      # a photo of an open book: two pages in one picture
         a, y0, z, y1 = l['box']
         if l['how'].startswith('picture') and not l['half'] and (z - a > 1.2 * (y1 - y0)) != (l.get('turned') in (90, 270)):

@@ -8,7 +8,7 @@ FILE = PDFS / 'wording.json'
 DAMAGE = 'acid|bludgeoning|cold|fire|force|lightning|necrotic|piercing|poison|psychic|radiant|slashing|thunder'
 ABILITY = 'Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma'
 SLOT = re.compile(rf'\d+d\d+|\d+/\d+|\d+|\b(?:{DAMAGE})(?= (?:damage|or|and)\b)|\b(?:{ABILITY})\b', re.I)
-RULE = re.compile(r'[\d#]|\b(?:advantage|disadvantage|saving|attack|damage|target|spells?|action|can\'t|resistan|immun|magic|teleport|invisible|sees?|speed|breathe|climb|indistinguishable|telepath|flammable|ignite)', re.I)      # words that make a sentence a rule and not a story
+RULE = re.compile(r'[\d#]|\b(?:advantage|disadvantage|saving|attack|damage|target|spells?|action|can\'t|resistan|immun|magic|teleport|invisible|sees?|speed|breathe|climb|indistinguishable|telepath|flammable|ignite|transforms? into|strikes?\b)', re.I)      # words that make a sentence a rule and not a story
 SMALL = set('of the or a an and to in on it is its if as by at for be has can that with from'.split())
 JUNK = re.compile(r'[^\w\s.,;:()\'"+/%-]|(?<=\s)[.,\'"](?=\s)')
 

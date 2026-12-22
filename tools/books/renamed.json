@@ -1,0 +1,22 @@
+{
+ "_": "Old (2014) spell names and the name the World Book uses. tools/books/things.py and personal/_book.mjs read it.",
+ "spells": {
+  "bigby's hand": "Arcane Hand",
+  "nystul's magic aura": "Arcanist's Magic Aura",
+  "tasha's hideous laughter": "Hideous Laughter",
+  "melf's acid arrow": "Acid Arrow",
+  "evard's black tentacles": "Black Tentacles",
+  "leomund's tiny hut": "Tiny Hut",
+  "leomund's secret chest": "Secret Chest",
+  "mordenkainen's faithful hound": "Faithful Hound",
+  "mordenkainen's magnificent mansion": "Magnificent Mansion",
+  "mordenkainen's private sanctum": "Private Sanctum",
+  "mordenkainen's sword": "Arcane Sword",
+  "otiluke's resilient sphere": "Resilient Sphere",
+  "otiluke's freezing sphere": "Freezing Sphere",
+  "otto's irresistible dance": "Irresistible Dance",
+  "rary's telepathic bond": "Telepathic Bond",
+  "tenser's floating disk": "Floating Disk",
+  "drawmij's instant summons": "Instant Summons"
+ }
+}

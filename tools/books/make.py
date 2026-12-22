@@ -169,6 +169,19 @@ def place(C, bk, F):
     return out
 
 
+_SP = []
+def SPELLS():
+    """Every word of every spell name, and the words of a spell list ("cantrips at will", "3rd level 2 slots")."""
+    if not _SP:
+        s = set('cantrip cantrips at will level slot slots each day st nd rd th'.split())
+        for f in ('docs/worlds/dnd/spells/spells.json', 'docs/worlds/dnd/spells/oldspells.json'):
+            try: D = json.loads((ROOT / f).read_text(encoding='utf8'))
+            except (OSError, ValueError): continue
+            for o in (D if isinstance(D, list) else D.get('spells', [])): s |= set(re.findall(r"[a-z0-9']+", str(o.get('n') or o.get('name', '')).lower()))
+        _SP.append(s)
+    return _SP[0]
+
+
 def copied(ours, book_text, n=9):
     """Passages of ours that are word for word in the book: [(where, words)]. Game wording such as "makes a DC 15 Wisdom saving throw" doesn't count."""
     W = re.findall(r"[a-z0-9']+", book_text.lower().replace('’', "'")); seen = {hash(tuple(W[i:i + n])) for i in range(len(W) - n + 1)}; out = []
@@ -179,7 +192,8 @@ def copied(ours, book_text, n=9):
             if hash(tuple(w[i:i + n])) in seen:
                 j = i + n
                 while j < len(w) and hash(tuple(w[j - n + 1:j + 1])) in seen: j += 1
-                if sum(x in RULE or x.isdigit() for x in w[i:j]) < .4 * (j - i): out.append((where, ' '.join(w[i:j])))
+                bit = w[i:j]; spells = SPELLS()
+                if sum(x in RULE or x.isdigit() or x in spells for x in bit) < .4 * (j - i): out.append((where, ' '.join(bit)))      # a spell list is game wording too
                 i = j
             else: i += 1
     return out

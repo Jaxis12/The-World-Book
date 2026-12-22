@@ -253,7 +253,7 @@ def write(b, S, log=say, sleep=time.sleep, P=None, keep=None):
 def going(b):
     """The process id of a Claude session already writing this book, or None."""
     if os.name != 'nt' or os.environ.get('WORLDBOOK_CLAUDE'): return None
-    q = "Get-CimInstance Win32_Process -Filter \"Name='claude.exe'\" | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"
+    q = "Get-CimInstance Win32_Process -Filter \"Name='claude.exe'\" | ForEach-Object { [string]$_.ProcessId + ' ' + ($_.CommandLine -replace '\\s+', ' ') }"      # one line each: the prompt in it has line breaks
     try: out = subprocess.run(['powershell', '-NoProfile', '-Command', q], capture_output=True, text=True, encoding='utf8', errors='replace', timeout=60).stdout
     except (OSError, subprocess.SubprocessError): return None
     for l in out.splitlines():

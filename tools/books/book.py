@@ -1,7 +1,7 @@
 """The book tools. Run from the repo root: python tools/books/book.py <command>
 
   shelf                              every known book: is its PDF here, was it read, how much waits for it
-  read <book> [--pages 1-353]        PDF to text, page by page, then the facts. Says which pages came out badly
+  read <book> [--pages 1-353] [--ocr] PDF to text, page by page, then the facts. Says which pages came out badly. --ocr: every page from its picture (a scan whose own text is poor)
   facts <book>                       only the facts again (after correcting a page)
   page <book> <printed page>         the text of a page
   find <book> <words>                where it says that
@@ -32,7 +32,7 @@ def main(argv):
     if not argv or argv[0] in ('-h', '--help', 'help'): print(__doc__); return
     opt, a, it = {}, [], iter(argv[1:])
     for x in it:
-        if x == '--pages' and argv[0] == 'compare' or x == '--online': opt[x[2:]] = True
+        if x == '--pages' and argv[0] == 'compare' or x in ('--online', '--ocr'): opt[x[2:]] = True
         elif x.startswith('--'): opt[x[2:]] = next(it, '')
         else: a.append(x)
     cmd = argv[0]; span = lambda t: tuple(map(int, re.findall(r'\d+', t)[:2]))
@@ -54,7 +54,7 @@ def main(argv):
         import facts, reader
         pdf = pdf_of(b)
         if not pdf: raise SystemExit(f'No PDF of {b["name"]} in personal/books')
-        reader.read(b, pdf, span(opt['pages']) if opt.get('pages') else None); print((READ / b['id'] / 'report.md').read_text(encoding='utf8')); F = facts.gather(reader.Book(b)); print((READ / b['id'] / 'facts.md').read_text(encoding='utf8').split('\n')[2])
+        reader.read(b, pdf, span(opt['pages']) if opt.get('pages') else None, pictures=bool(opt.get('ocr'))); print((READ / b['id'] / 'report.md').read_text(encoding='utf8')); F = facts.gather(reader.Book(b)); print((READ / b['id'] / 'facts.md').read_text(encoding='utf8').split('\n')[2])
         if not F['chapters']: print(f'No chapters found: write them in {READ / b["id"] / "chapters.json"}')
     elif cmd == 'facts':
         import facts, reader
