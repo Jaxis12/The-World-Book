@@ -4,7 +4,7 @@ import { esc } from './shared/text.js';
 import { cloud } from './shared/cloud.js';
 import { start } from './shared/prefs.js';
 import { view, setTitle, $ } from './shared/page.js';
-import { bookOf } from './shelf/books.js';
+import { bookOf, mayOpen } from './shelf/books.js';
 import { shelfPage } from './shelf/shelf.js';
 
 function parseHash() {
@@ -14,17 +14,21 @@ function parseHash() {
 }
 
 const signedIn = () => !cloud.available() || !!(cloud.who() && !cloud.who().off);
-let world = null, ready = false;
+const worlds = new Map(), ready = new Set(), NAV = $('.nav')?.innerHTML;
+let world = null;
 async function route() {
   const { parts, params } = parseHash(), at = location.hash;
   document.body.classList.toggle('at-shelf', !parts.length);
   if (!parts.length) { window.scrollTo(0, 0); return shelfPage(); }
-  if (!ready) {
+  const b = bookOf(parts);
+  if (!mayOpen(b, cloud.who()) && cloud.available()) { location.hash = '#/'; return; }      // a book the DM hasn't opened for them: back to the shelf
+  if (!ready.has(b.id)) {
     view.innerHTML = '<p class="loading">Opening the book…</p>';
-    try { world ||= await bookOf(parts).world(); } catch { window.again?.(); return; }      // a file didn't arrive: index.html tries again
-    try { await world.open(); ready = true; } catch (e) { view.innerHTML = `<p class="error">Could not load the book data: ${esc(e.message)}</p>`; return; }
+    try { if (!worlds.has(b.id)) worlds.set(b.id, await b.world()); } catch { window.again?.(); return; }      // a file didn't arrive: index.html tries again
+    try { await worlds.get(b.id).open(); ready.add(b.id); } catch (e) { view.innerHTML = `<p class="error">Could not load the book data: ${esc(e.message)}</p>`; return; }
     if (location.hash !== at) return;      // somebody turned the page meanwhile, and that page is on its way
   }
+  if (world !== worlds.get(b.id)) { world = worlds.get(b.id); const n = $('.nav'); if (n) n.innerHTML = world.nav || NAV; document.body.dataset.book = b.id; }      // each book has its own sections
   if (!await world.prepare(route)) return;
   const on = world.sectionOf(parts);
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active', el.dataset.nav === on));

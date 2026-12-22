@@ -124,6 +124,17 @@ try {
     ok((await call(MASTER, 'PUT', `/p/${sam}/full`, { full: true })).o.full === true && (await call(MASTER, 'GET', '/all')).o.players.find(p => p.id === sam).full === 1, 'the DM gives Sam full access');
     r = (await call(SAM, 'GET', '/all')).o; ok(list(r) === 'books-private,dm-full-mm,heroes,more-private' && r.me.full === true && (await call(SAM, 'GET', '/s/dm-full-mm')).s === 200 && (await call(SAM, 'GET', '/s/dm-tables')).s === 404, 'with it: the books, never the DM’s tables');
     await call(MASTER, 'PUT', `/p/${sam}/full`, { full: false }); ok(list((await call(SAM, 'GET', '/all')).o) === 'heroes', 'and taken back');
+    // another game's World Book (Astroprisma): its books and its voyages only for the players the DM opens it for
+    await call(MASTER, 'PUT', '/s/game-astroprisma-core', { data: JSON.stringify({ format: 'world-book-pack', game: 'astroprisma', name: 'AP' }) });
+    ok(!list((await call(SAM, 'GET', '/all')).o).includes('game-astroprisma-core') && (await call(SAM, 'GET', '/s/game-astroprisma-core')).s === 404, 'a game’s books stay shut until the DM opens it');
+    ok((await put(SAM, it('apvoy1', 'a', '', [0, sam], { g: 'astroprisma', t: 'voyage' }))).s === 403, 'and so do its voyages');
+    ok((await call(SAM, 'PUT', `/p/${sam}/game`, { game: 'astroprisma', on: true })).s === 403 && (await call(MASTER, 'PUT', `/p/${sam}/game`, { game: 'chess', on: true })).s === 400, 'only the DM opens it, and only a game that’s there');
+    await call(MASTER, 'PUT', `/p/${sam}/game`, { game: 'astroprisma', on: true }); r = (await call(SAM, 'GET', '/all')).o;
+    ok(list(r).includes('game-astroprisma-core') && r.me.games.join() === 'astroprisma' && (await call(MASTER, 'GET', '/all')).o.players.find(p => p.id === sam).games.join() === 'astroprisma', 'the DM opens Astroprisma for Sam');
+    ok((await call(KIT, 'GET', '/all')).o.mates.find(p => p.id === sam)?.games.join() === 'astroprisma', 'Kit sees that Sam has it, so Sam can be asked aboard');
+    ok((await put(SAM, it('apvoy1', 'a', '', [0, sam, kit], { g: 'astroprisma', t: 'voyage', name: 'V', hexes: { '0:3': { name: 'X' } } }))).s === 200, 'Sam starts a voyage with Kit aboard');
+    r = (await call(KIT, 'GET', '/i')).o.items.find(i => i.id === 'apvoy1'); ok(r?.d.hexes['0:3'].name === 'X' && r.see === undefined, 'Kit sees it, not who else does');
+    await call(MASTER, 'PUT', `/p/${sam}/game`, { game: 'astroprisma', on: false }); ok(!list((await call(SAM, 'GET', '/all')).o).includes('game-astroprisma-core'), 'and the DM shuts it again');
     // a player who runs a campaign, and the DM who plays in it
     await call(MASTER, 'PUT', '/s/dm-camp-mine', dmPack('Their adventure')); await call(MASTER, 'PUT', '/s/dm-for-mine', dmPack('Its creatures')); await call(MASTER, 'PUT', '/s/dm-camp-else', dmPack('Another'));
     r = await put(MASTER, it('campcc', 'g', '', 'none', { name: 'Kit runs', who: [sam, kit], dm: kit, from: 'mine' }), it('kitsec', 'b', 'campcc', 'none', { name: 'Lair', secret: 'BOSS' }), it('kitall', 'b', 'campcc', 'all', { name: 'Gate', secret: 'TRAP' }), it('kitstr', 's', '', 'none', { a: 'kitsec', b: 'kitall', label: 'leads to' })); ok(r.o.saved.length === 4, 'Kit is elected to run a campaign');

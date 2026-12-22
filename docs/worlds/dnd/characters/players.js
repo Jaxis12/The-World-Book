@@ -28,7 +28,7 @@ function write(k, v) {
 /** Every character this browser can open: the online ones when signed in, then the ones only kept here. */
 export const store = {
   all() { return [...this.online(), ...this.here()]; },
-  online() { return cloud.items().sort((a, b) => (b.changed || 0) - (a.changed || 0)).map(it => tidy(it.data.character, it.id)); },
+  online() { return cloud.items().filter(it => !it.data.game).sort((a, b) => (b.changed || 0) - (a.changed || 0)).map(it => tidy(it.data.character, it.id)); },
   here() {
     const o = read(KEY, {}), list = Object.values(o && typeof o === 'object' ? o : {});
     return list.filter(c => !cloud.get(c.id)).sort((a, b) => (b.saved || 0) - (a.saved || 0)).map(c => tidy(c, String(c.id)));
@@ -66,7 +66,7 @@ const ids = p => KINDS.flatMap(k => (p[k] || []).map(x => `${k} ${x.slug || x.n}
 function makeRules() {
   const ok = (p, f) => { try { return [f(p)]; } catch { return []; } };      // one bad pack never stops the rest
   shared = cloud.shared().filter(x => x.id !== 'spoilers').flatMap(x => ok(x.pack, tidyPack).map(pack => ({ ...x, pack }))); sharedIds = new Set(shared.flatMap(x => ids(x.pack)));
-  const with_ = cloud.items().flatMap(it => (it.data.pack ? ok(it.data.pack, tidyPack) : []));
+  const with_ = cloud.items().filter(it => !it.data.game).flatMap(it => (it.data.pack ? ok(it.data.pack, tidyPack) : []));
   base = [...shared.map(x => x.pack), ...store.packs().flatMap(p => ok(p, tidyPack)), ...with_]; guests.clear(); R = new Rules(DATA, SPELLS, withoutRepeats(base)).addTexts(ITEMS);
 }
 let base = []; const guests = new Map();

@@ -1,0 +1,31 @@
+// The exploration chain: one roll leads to the next ("then roll on…"), as the tables' rows say. Used by the tables page and the voyages.
+import { AP, get, md, cost } from './data.js';
+import { onTable } from './dice.js';
+import { esc } from '../../js/shared/text.js';
+
+/** Rolls a table and whatever its row says to roll next: [{ table, n, at, row, moved }], at most 12 steps. had(tableId) → row indexes already had. */
+export function rollChain(id, had = () => [], deep = 0, out = []) {
+  const t = get('tables', id); if (!t || !t.rows?.length || out.length >= 12 || deep > 5) return out;
+  const r = onTable(t, had(id)); out.push({ table: t.id, n: r.n, at: r.at, moved: r.moved, dice: r.roll.text });
+  for (const next of r.row?.then || []) rollChain(next, had, deep + 1, out);
+  return out;
+}
+/** One row as words: its name, text, and what it gives, costs or starts. */
+export function rowHtml(t, row, { links = true } = {}) {
+  if (!row) return '<p class="hint">Nothing on the table for that roll.</p>';
+  const name = (list, id, at) => { const x = get(list, id); return links ? `<a href="${at}${id}">${esc(x?.name || id)}</a>` : esc(x?.name || id); };
+  const bits = [
+    row.cells?.length ? `<dl class="ap-cells">${row.cells.map((c, i) => `<dt>${esc(t.cols?.[i] || '')}</dt><dd>${md(c)}</dd>`).join('')}</dl>` : '',
+    row.text ? md(row.text) : '',
+    row.fight?.length ? `<p class="ap-do fight">Fight: ${row.fight.map(id => (get('enemies', id) ? name('enemies', id, '#/ap/e/') : name('ships', id, '#/ap/s/'))).join(', ')}</p>` : '',
+    row.gear?.length ? `<p class="ap-do gear">Gain: ${row.gear.map(id => name('gear', id, '#/ap/gear/')).join(', ')}</p>` : '',
+    row.gain && cost(row.gain) ? `<p class="ap-do gain">Gain: ${esc(cost(row.gain))}</p>` : '',
+    row.costs && cost(row.costs) ? `<p class="ap-do lose">Costs: ${esc(cost(row.costs))}</p>` : '',
+    row.favor && Object.keys(row.favor).length ? `<p class="ap-do favor">Favor: ${Object.entries(row.favor).map(([f, v]) => `${esc(get('factions', f)?.name || f)} ${v > 0 ? '+' : ''}${esc(String(v))}`).join(', ')}</p>` : '',
+    row.then?.length ? `<p class="ap-do then">Then roll: ${row.then.map(id => name('tables', id, '#/ap/tables/')).join(', ')}</p>` : '',
+  ];
+  return `${row.name ? `<h4>${esc(row.name)}</h4>` : ''}${bits.join('')}`;
+}
+/** A rolled chain as HTML. */
+export const chainHtml = steps => steps.map(s => { const t = get('tables', s.table), row = t.rows[s.at]; return `<div class="ap-step"><p class="ap-rolled"><b>${esc(t.name)}</b> <span>${esc(s.dice)}${s.moved ? ' (already had: next new result)' : ''}</span></p>${rowHtml(t, row)}</div>`; }).join('');
+export { AP };

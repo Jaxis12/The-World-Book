@@ -8,7 +8,7 @@
 //   see    'none' the owner only, 'all' everyone in that campaign, 'dm' the owner and the DM, or a list of player numbers
 //   d      the rest, cleaned by tidy()
 // Places: x, y and r of a bubble are fractions of the bubble it's in. x, y, w and h of a pin are in pixels on its board.
-export const KINDS = ['b', 'p', 's', 'm', 'k', 'c', 'g', 'i', 'n', 'r'];
+export const KINDS = ['b', 'p', 's', 'm', 'k', 'c', 'g', 'i', 'n', 'r', 'a'];
 export const TYPES = { place: 'Place', person: 'Person', group: 'Group', event: 'Event', item: 'Item', quest: 'Quest', lore: 'Lore' };
 export const COLORS = { parchment: '#f0dfb8', yellow: '#f7dc6f', orange: '#f3b36b', red: '#e8938a', pink: '#f0b3cf', purple: '#cdb4ea', blue: '#a9c8ef', teal: '#9fd8d0', green: '#b5d99c', grey: '#cfcac0' };
 export const PINS = { note: 'Sticky note', list: 'Checklist', picture: 'Picture or map', sheet: 'Character sheet', creature: 'Monster or NPC', spell: 'Spell', music: 'Music', link: 'Web link', bubble: 'Another bubble' };
@@ -80,10 +80,16 @@ const SHAPE = {
       kin: list(x.kin, 500, k => k && typeof k === 'object' && { d: whole(k.d, 99999), ...(k.t ? { t: whole(k.t, 9999) } : {}), ...(k.c?.length ? { c: names(k.c) } : {}) }) }) }),
   g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true, ...lv(d), ...(Number.isInteger(d.dm) && d.dm > 0 ? { dm: d.dm, ...(d.seat === true ? { seat: true } : {}) } : {}), ...(d.snap && typeof d.snap === 'object' ? { snap: { at: num(d.snap.at, 0, 1e15, 0), seen: list(d.snap.seen, 3000, x => (idOk(x) ? x : '')), done: list(d.snap.done, 3000, x => str(x, 40)), lv: Math.round(num(d.snap.lv, 0, 20, 0)), purse: str(d.snap.purse, 300) } } : {}) }),      // snap: where things stood at the last session write-up      // dm: the player who runs it; seat: the DM plays in it
   k: d => ({ title: str(d.title, 60), ...lv(d), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
+  a: d => ({ ...plain(d, 0), g: str(d.g, 24).replace(/[^a-z0-9-]/g, ''), t: str(d.t, 24).replace(/[^a-z0-9-]/g, '') }),
   c: d => Object.fromEntries(Object.entries(d).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && (v === null || typeof v === 'string')).map(([k, v]) => [k, v === null ? null : v.slice(0, 30000)])),
 };
+/** Another game's saved things (kind 'a': g is the game, t what it is): plain data only, every name and text kept short. Its own pages check the rest. */
+const plain = (v, deep) => (deep > 7 ? null : typeof v === 'string' ? v.slice(0, LONG) : typeof v === 'number' ? (Number.isFinite(v) ? v : 0) : typeof v === 'boolean' || v === null ? v
+  : Array.isArray(v) ? v.slice(0, 600).map(x => plain(x, deep + 1)) : typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => /^[A-Za-z0-9_:-]{1,40}$/.test(k)).slice(0, 300).map(([k, x]) => [k, plain(x, deep + 1)])) : null);
+/** Who sees another game's thing: like tidySee, and anyone may name the people, the DM (0) too. */
+export const seeOf = v => (v === 'all' || v === 'dm' ? v : Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n >= 0))].slice(0, 100) : 'none');
 /** The safe version of what's in an item, whatever was saved. */
-export const tidy = (kind, d) => SHAPE[kind](d && typeof d === 'object' ? d : {});
+export const tidy = (kind, d) => (SHAPE[kind] || (() => ({})))(d && typeof d === 'object' ? d : {});
 export const tidySee = (v, dm = true) => (v === 'all' || (!dm && v === 'dm') ? v : dm && Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n > 0))].slice(0, 100) : 'none');
 
 /** Things about a bubble that go to nobody but the one who made it. */
@@ -153,6 +159,7 @@ export function viewFor(items, who, { lite = false } = {}) {
     if (it.kind === 'i' && sees(it, who)) { const d = whole(it, '~') ? null : tidy('i', it.d); if (d && it.owner !== who && d.real && !d.known) { delete d.real; delete d.known; d.un = true; } give(it, '~', d); }
     if (it.kind === 'n' && (it.owner === who || who === 0)) give(it, '~', whole(it, '~') ? null : tidy('n', it.d));
     if (it.kind === 'r' && sees(it, who) && (it.owner === who || front(rootOf(it.up)))) give(it, it.up, whole(it, it.up) ? null : it.owner === who ? tidy('r', it.d) : it.d.open ? it.d : openFight(tidy('r', it.d)));      // open: a player's device has it the way they see it already
+    if (it.kind === 'a' && sees(it, who)) give(it, '', whole(it, '') ? null : tidy('a', it.d));
     if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', whole(it, '') ? null : tidy(it.kind, it.d)); }
     if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || d.lv || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? lv(d) : { who: [] }) }); }
     if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who], ...lv(d) }); }

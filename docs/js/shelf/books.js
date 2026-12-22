@@ -9,7 +9,15 @@ export const BOOKS = [
     world: () => import('../../worlds/dnd/pages.js'),
     art: svg('<rect width="200" height="280" fill="#6e1514"/><circle cx="100" cy="112" r="92" fill="#a32a20"/><circle cx="100" cy="112" r="70" fill="#d9632f"/><path d="M0 212 40 158 66 188 104 132 146 190 170 164 200 204V280H0z" fill="#3d0d12"/><path d="M0 240 60 206 120 236 200 214V280H0z" fill="#25070c"/><path d="M100 48 154 79V141L100 172 46 141V79z" fill="#fbe3b0"/><path d="M100 48 154 79 100 88z" fill="#fff4d6"/><path d="M100 48 46 79 100 88z" fill="#f3cd85"/><path d="M100 88 138 144H62z" fill="#fff9ea"/><path d="M100 88 154 79 138 144z" fill="#e9b566"/><path d="M100 88 46 79 62 144z" fill="#f6d797"/><path d="M62 144H138L100 172z" fill="#cf8f45"/><path d="M154 79V141L138 144z" fill="#c07f3a"/><path d="M46 79V141L62 144z" fill="#dba85c"/><path d="M62 144 46 141 100 172z" fill="#b87433"/><path d="M138 144 154 141 100 172z" fill="#9d5d27"/><text x="100" y="135" text-anchor="middle" font-size="27" font-weight="700" fill="#6e1514" font-family="Almendra,serif">20</text>'),
   },
-  { dark: true }, { dark: true }, { dark: true }, { dark: true },
+  {
+    id: 'astroprisma', name: 'Astroprisma', cover: '#1d1240', trim: '#ff4f9a', back: 'Spacefarers, star maps and old tech.', at: 'ap', enter: '#/ap', story: '#/ap/voyages', locked: true,
+    about: 'A star system to map, hex by hex: Spacefarers and their ships, voyages with or without a game master, fights in space and aboard, factions to side with. Only for players the DM has opened it for.',
+    world: () => import('../../worlds/astroprisma/pages.js'),
+    art: svg('<rect width="200" height="280" fill="#120a2e"/><circle cx="100" cy="118" r="88" fill="#2a1660"/><circle cx="100" cy="118" r="62" fill="#ff4f9a" opacity=".18"/><g fill="none" stroke="#ff4f9a" stroke-width="2"><path d="M100 64l46 26.5v53L100 170l-46-26.5v-53z"/><path d="M100 90l23 13.3v26.4L100 143l-23-13.3v-26.4z" stroke="#5ee0ff"/></g><circle cx="100" cy="117" r="9" fill="#ffd166"/><g fill="#fff"><circle cx="30" cy="40" r="1.6"/><circle cx="170" cy="58" r="1.2"/><circle cx="152" cy="22" r="1.8"/><circle cx="44" cy="214" r="1.3"/><circle cx="176" cy="230" r="1.6"/><circle cx="20" cy="150" r="1"/></g><path d="M0 248h200v32H0z" fill="#ff4f9a"/><text x="100" y="270" text-anchor="middle" font-size="19" font-weight="800" letter-spacing="3" fill="#120a2e" font-family="monospace">ASTROPRISMA</text>'),
+  },
+  { dark: true }, { dark: true }, { dark: true },
 ];
-/** The book a page belongs to. There's one for now; its pages have no name in front, because #/m/<slug> is on printed minis. */
-export const bookOf = () => BOOKS[0];
+/** The book a page belongs to. D&D's pages have no name in front, because #/m/<slug> is on printed minis; another book's start with its own (#/ap/...). */
+export const bookOf = (parts = []) => BOOKS.find(b => b.at && b.at === parts[0]) || BOOKS[0];
+/** Whether whoever is signed in may open a book: the DM opens each one for each player. who: cloud.who(). */
+export const mayOpen = (b, who) => !b.locked || (!!who && !who.off && (who.me.role === 'dm' || (who.me.games || []).includes(b.id)));
