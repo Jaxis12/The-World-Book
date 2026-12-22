@@ -151,3 +151,5 @@ body[data-book="astroprisma"] .dnd-only { display: none; }
 @media print { .ap-printsheet img.sheet { width: 148mm; break-after: page; display: block; } }
 .ap-module { display: block; } .ap-module small, .ap-module > span:last-child { display: block; } .ap-module .ap-modpic { float: right; }
 .ap-modpic { background: #d9d0ee; border-radius: 6px; padding: 3px; }
+.ap-mapart img { max-width: 100%; height: auto; border-radius: 8px; }
+.ap-next { display: flex; justify-content: space-between; gap: 1em; margin-top: 1.5em; }

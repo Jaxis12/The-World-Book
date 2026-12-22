@@ -11,8 +11,8 @@ export const AP = { books: [], map: null, sheet: null, by: {} };
 for (const k of LISTS) AP[k] = [];
 export const STATS = { vig: 'Vigor', gra: 'Grace', min: 'Mind', tec: 'Tech' };
 export const FACTIONS = ['warg', 'federation', 'medusa', 'corsair', 'synth'];
-export const GEAR = { ranged: 'Ranged weapons', melee: 'Melee weapons', mod: 'Weapon mods', armor: 'Armor sets', item: 'Items', narco: 'Narcobiotics', cyber: 'Cybertech', hack: 'Hacks', master: 'Master hacks', drone: 'Drones', module: 'Starship modules', quest: 'Quest items' };
-export const MONEY = { serum: 'Serum', scraps: 'Scraps', exp: 'EXP', energy: 'Energy', fuel: 'Fuel', health: 'Health', hull: 'Hull' };
+export const GEAR = { ranged: 'Ranged weapons', melee: 'Melee weapons', mod: 'Weapon mods', armor: 'Armor sets', accessory: 'Accessories', shoewear: 'Shoewear', item: 'Items', narco: 'Narcobiotics', cyber: 'Cybertech', hack: 'Hacks', master: 'Master hacks', drone: 'Drones', module: 'Starship modules', quest: 'Quest items' };
+export const MONEY = { serum: 'Serum', scraps: 'Scraps', exp: 'EXP', energy: 'Energy', fuel: 'Fuel', health: 'Health', hull: 'Hull', vyen: 'V-Yen' };
 
 const isPack = p => p && typeof p === 'object' && p.game === 'astroprisma';
 /** Reads the packs this person has. True when there's any content. */

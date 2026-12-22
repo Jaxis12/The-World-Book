@@ -17,7 +17,7 @@ export function rulesView(id, site) {
   if (id === 'house') return houseView(site);
   if (id) { const r = get('rules', id); if (!r) return notFound(site, 'rule');
     const same = AP.rules.filter(x => x.ch === r.ch), i = same.indexOf(r);
-    site.setTitle(r.title); site.view.innerHTML = page(esc(r.title), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · ${esc(r.ch || '')} ${pageTag(r)}</p><div class="ap-text">${md(r.text)}</div>
+    site.setTitle(r.title); site.view.innerHTML = page(esc(r.title), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · ${esc(r.ch || '')} ${pageTag(r)}</p><div class="ap-text">${md(r.text)}</div>${AP.art.filter(a => a.of === r.id).map(a => `<p class="ap-mapart"><a href="${a.pic}" target="_blank" rel="noopener">${img(a, '', a.name)}</a></p>`).join('')}
       <nav class="ap-next">${i > 0 ? `<a href="#/ap/rules/${same[i - 1].id}">← ${esc(same[i - 1].title)}</a>` : '<span></span>'}${i < same.length - 1 ? `<a href="#/ap/rules/${same[i + 1].id}">${esc(same[i + 1].title)} →</a>` : ''}</nav>`); return; }
   site.setTitle('Rules'); const ch = by(AP.rules, 'ch');
   site.view.innerHTML = page('Rules', `<p class="lede">Everything the books say about how to play, in short. ${AP.house.length ? `Where the books are unclear, the World Book uses <a href="#/ap/rules/house">${AP.house.length} house rules</a>.` : ''}</p>${filterBox('Find a rule…')}
@@ -73,7 +73,7 @@ export function gearView(id, site) {
   if (id) { const g = get('gear', id); if (!g) return notFound(site, 'piece of gear'); site.setTitle(g.name);
     const facts = [['Kind', GEAR[g.kind] || g.kind], ['Costs', cost(g.cost)], ['Sells for', cost(g.sell)], ['Damage', g.dmg], ['Needs', g.req], ['Tier', g.tier], ['Slot', g.slot], ['Maker', g.maker], ['Roll', g.roll], ['Where', g.where]].filter(([, v]) => v !== null && v !== undefined && v !== '');
     site.view.innerHTML = page(esc(g.name), `<p class="ap-crumb"><a href="#/ap/gear">Gear</a> · ${esc(GEAR[g.kind] || g.kind)} ${pageTag(g)}</p><dl class="ap-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl><div class="ap-text">${md(g.text)}</div>`); return; }
-  site.setTitle('Gear'); const kinds = by(AP.gear, 'kind'), sort = localStorage.getItem('ap.gearsort') || 'name', money = g => (g.cost?.serum || 0) + (g.cost?.scraps || 0) / 2 + (g.cost?.exp || 0) * 50;
+  site.setTitle('Gear'); const kinds = by(AP.gear.map(g => (g.kind === 'armor' && ['accessory', 'shoewear'].includes(g.wear) ? { ...g, kind: g.wear } : g)), 'kind'), sort = localStorage.getItem('ap.gearsort') || 'name', money = g => (g.cost?.serum || 0) + (g.cost?.scraps || 0) / 2 + (g.cost?.exp || 0) * 50;
   const order = l => [...l].sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : sort === 'cheap' ? money(a) - money(b) || a.name.localeCompare(b.name) : money(b) - money(a) || a.name.localeCompare(b.name)));
   site.view.innerHTML = page('Gear', `<p class="lede">Weapons, mods, armor, items, cybertech, hacks, drones and starship modules.</p><div class="ap-tools">${filterBox('Find gear…')}<label>Sort <select class="ap-sort"><option value="name">By name</option><option value="cheap">Cheapest first</option><option value="dear">Most expensive first</option></select></label></div>
     ${Object.keys(GEAR).concat(Object.keys(kinds).filter(k => !GEAR[k])).filter(k => kinds[k]).map(k => group(GEAR[k] || k, order(kinds[k]).map(g => item(`#/ap/gear/${g.id}`, g.name, [cost(g.cost), g.dmg, brief(g.text, 90)].filter(Boolean).join(' · '), pageTag(g))))).join('')}`);
