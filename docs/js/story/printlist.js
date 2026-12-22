@@ -6,8 +6,8 @@ import { esc } from '../shared/text.js';
 export function printList(bubbles, DB) {
   const by = new Map(), same = s => DB.doubles?.[s] || DB.bySlug[s]?.twin || s;      // the 2014 and 2024 versions of a creature share one mini
   for (const b of bubbles) for (const f of b.fights || []) {
-    const here = new Map(); for (const x of f.foes || []) if (x.ref) { const k = same(x.ref); here.set(k, (here.get(k) || 0) + Math.max(1, Number(x.n) || 1)); }
-    for (const [slug, n] of here) { const o = by.get(slug) || { slug, c: DB.bySlug[slug], most: 0, total: 0, fights: 0, where: '' }; if (n > o.most) { o.most = n; o.where = f.name || b.name; } o.total += n; o.fights++; by.set(slug, o); }
+    const here = new Map(), used = new Map(); for (const x of f.foes || []) if (x.ref) { const k = same(x.ref); here.set(k, (here.get(k) || 0) + Math.max(1, Number(x.n) || 1)); used.set(k, x.ref); }
+    for (const [k, n] of here) { const slug = by.get(k)?.slug || used.get(k), o = by.get(k) || { slug, c: DB.bySlug[slug], most: 0, total: 0, fights: 0, where: '' }; if (n > o.most) { o.most = n; o.where = f.name || b.name; } o.total += n; o.fights++; by.set(k, o); }      // shown and linked as the version the campaign uses
   }
   return [...by.values()].sort((a, b) => b.most - a.most || b.fights - a.fights || String(a.c?.name || a.slug).localeCompare(String(b.c?.name || b.slug)));
 }
@@ -19,6 +19,6 @@ export function printListHtml(name, list, DB) {
   return `<p>${esc(name)}: <b>${n} standees</b> of <b>${list.length} creatures</b> cover every fight in it, ${have === list.length ? 'and all of them have a mini.' : `${have} of the ${list.length} have a mini so far.`}</p>
     <p class="hint">“Print” is the most that fight at once, in its biggest fight; the same standees come back for later fights.</p>
     <div class="table-wrap"><table class="print-list"><thead><tr><th>Print</th><th>Creature</th><th>Size</th><th>Mini</th><th>Fights</th><th>Biggest fight</th></tr></thead><tbody>
-    ${list.map(o => `<tr><td class="num"><b>${o.most}</b></td><td>${o.c ? `<a href="#/m/${o.slug}">${esc(o.c.name)}</a>` : esc(o.slug)}</td><td>${esc(o.c?.size || '')}</td><td>${art(o.slug) ? '✓' : '<span class="hint">not yet</span>'}</td><td class="num">${o.fights}</td><td>${esc(o.where)}</td></tr>`).join('')}
+    ${list.map(o => `<tr><td class="num"><b>${o.most}</b></td><td>${o.c ? `<a href="#/m/${o.slug}">${esc(o.c.name)}</a>` : esc(o.slug)}</td><td>${esc(o.c?.size || '')}</td><td>${art(o.slug) ? '✓' : '<span class="hint nowrap">not yet</span>'}</td><td class="num">${o.fights}</td><td>${esc(o.where)}</td></tr>`).join('')}
     </tbody></table></div><details><summary>As a list to copy</summary><textarea rows="8" readonly>${esc(text)}</textarea></details>`;
 }
