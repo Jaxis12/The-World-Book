@@ -7,9 +7,11 @@ import { AP, load, md, brief } from './data.js';
 import { rulesView, originView, roleView, tablesView, gearView, foesView, factionsView } from './ref.js';
 import { crewView } from './crew.js';
 import { voyagesView, voyageView, voyages } from './voyage.js';
+import { shipyardView } from './starship.js';
+import { tokensView } from './art.js';
 
 /** The sections in the menu while this book is open. */
-export const nav = ['', 'crew', 'voyages', 'rules', 'tables', 'gear', 'enemies', 'factions'].map(k => `<a href="#/ap${k ? `/${k}` : ''}" data-nav="${k || 'ap'}">${{ '': 'Astroprisma', crew: 'Spacefarers', voyages: 'Voyages', rules: 'Rules', tables: 'Roll tables', gear: 'Gear', enemies: 'Enemies', factions: 'Factions' }[k]}</a>`).join('')
+export const nav = ['', 'crew', 'voyages', 'rules', 'tables', 'gear', 'shipyard', 'enemies', 'factions', 'tokens'].map(k => `<a href="#/ap${k ? `/${k}` : ''}" data-nav="${k || 'ap'}">${{ '': 'Astroprisma', crew: 'Spacefarers', voyages: 'Voyages', rules: 'Rules', tables: 'Roll tables', gear: 'Gear', shipyard: 'Shipyard', enemies: 'Enemies', tokens: 'Tokens', factions: 'Factions' }[k]}</a>`).join('')
   + '<a href="#/" data-nav="shelf">The shelf</a>';
 let has = false;
 const PAGES = {
@@ -22,6 +24,8 @@ const PAGES = {
   role: (p, q, site) => roleView(p[2], site),
   tables: (p, q, site) => tablesView(p[2], site),
   gear: (p, q, site) => gearView(p[2], site),
+  shipyard: (p, q, site) => shipyardView(site),
+  tokens: (p, q, site) => tokensView(site),
   enemies: (p, q, site) => foesView('enemies', p[2], site),
   e: (p, q, site) => foesView('enemies', p[2], site),
   ships: (p, q, site) => foesView('ships', p[2], site),
@@ -57,5 +61,5 @@ function home(site) {
     ${has ? `<ol class="ap-how">${steps.map(([t, h, s]) => `<li><a href="${h}"><b>${t}</b><span>${s}</span></a></li>`).join('')}</ol>
       ${intro ? `<div class="ap-panel"><h2>${esc(intro.title)}</h2><div class="ap-text">${md(intro.text)}</div><p><a href="#/ap/rules">All the rules →</a></p></div>` : ''}
       <div class="ap-cols"><div class="ap-panel"><h2>In this World Book</h2><ul class="ap-list">${[['Rules', '#/ap/rules', AP.rules.length], ['Roll tables', '#/ap/tables', AP.tables.length], ['Gear', '#/ap/gear', AP.gear.length], ['Enemies', '#/ap/enemies', AP.enemies.length], ['Starships', '#/ap/ships', AP.ships.length], ['Factions', '#/ap/factions', AP.factions.length], ['House rules', '#/ap/rules/house', AP.house.length]].map(([n, h, c]) => `<li><a href="${h}">${n}</a><small>${c}</small></li>`).join('')}</ul></div>
-        <div class="ap-panel"><h2>Books</h2><ul class="ap-list">${AP.books.map(b => `<li><b>${esc(b.name)}</b><small>${esc(b.text ? brief(b.text, 120) : b.short || '')}</small></li>`).join('')}</ul></div></div>` : none()}</section>`;
+        <div class="ap-panel"><h2>Books</h2><ul class="ap-list">${AP.books.filter(b => b.id !== 'tokens').map(b => `<li><b>${esc(b.name)}</b><small>${esc(b.text ? brief(b.text, 120) : b.short || '')}</small></li>`).join('')}</ul></div></div>` : none()}</section>`;
 }

@@ -1,6 +1,7 @@
 // The star system: 36 hexes in three rings around the star, flat-topped, numbered as the book's map is (pack.map: { hexes: [{ n, q, r, ring }] }).
 import { esc } from '../../js/shared/text.js';
 import { AP } from './data.js';
+import { hexArt } from './art.js';
 
 /** The book's layout, used when a pack has no map: inner 1–6, middle 7–18, outer 19–36, each ring clockwise from north-east. */
 const AXIAL = [[1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -2], [2, -2], [2, -1], [2, 0], [1, 1], [0, 2], [-1, 2], [-2, 2], [-2, 1], [-2, 0], [-1, -1], [0, -2],
@@ -22,7 +23,7 @@ const label = (name, x, y) => { const w = String(name).split(/\s+/), l = ['']; f
   return l.slice(0, 2).map((s, i) => `<text x="${x}" y="${y + 2 + i * 9}" class="hl">${esc(s.length > 11 ? `${s.slice(0, 10)}…` : s)}</text>`).join(''); };
 export function mapSvg({ seen = {}, ship = 0, can = [], marks = {}, pick = null } = {}) {
   const cell = (n, q, r, ring) => { const [x, y] = xy(q, r), s = seen[n], cls = ['hx', `r-${ring}`, s ? `k-${s.kind || 'seen'}` : 'unseen', can.includes(n) ? 'can' : '', n === ship ? 'here' : '', n === pick ? 'pick' : '', marks[n] ? `m-${marks[n]}` : ''].join(' ');
-    return `<g class="${cls}" data-hex="${n}" ${can.includes(n) ? 'tabindex="0" role="button"' : ''} aria-label="Hex ${n}${s ? `: ${esc(s.name || '')}` : ''}"><polygon points="${corners(x, y)}"/><text x="${x}" y="${y - 12}" class="hn">${n}</text>${s ? label(s.name || '', x, y) : ''}${marks[n] ? `<text x="${x}" y="${y + 19}" class="hm">${marks[n] === 'base' ? '◆ Base' : '▲ Barrier'}</text>` : ''}${n === ship ? `<text x="${x}" y="${y + 22}" class="ship">▲</text>` : ''}</g>`; };
+    return `<g class="${cls}" data-hex="${n}" ${can.includes(n) ? 'tabindex="0" role="button"' : ''} aria-label="Hex ${n}${s ? `: ${esc(s.name || '')}` : ''}"><polygon points="${corners(x, y)}"/>${(a => (a ? `<image href="${a.pic}" x="${(x - S).toFixed(1)}" y="${(y - H / 2).toFixed(1)}" width="${W}" height="${H.toFixed(1)}" preserveAspectRatio="none" class="tok"/>` : ''))(hexArt(s, n))}<text x="${x}" y="${y - 12}" class="hn">${n}</text>${s ? label(s.name || '', x, y) : ''}${marks[n] ? `<text x="${x}" y="${y + 19}" class="hm">${marks[n] === 'base' ? '◆ Base' : '▲ Barrier'}</text>` : ''}${n === ship ? `<text x="${x}" y="${y + 22}" class="ship">▲</text>` : ''}</g>`; };
   const [sx, sy] = xy(0, 0);
   return `<svg class="ap-map" viewBox="${-W * 2.6} ${-H * 3.8} ${W * 5.2} ${H * 7.6}" role="img" aria-label="The star system"><g class="hx star ${ship === 0 ? 'here' : ''}"><polygon points="${corners(sx, sy)}"/><text x="${sx}" y="${sy + 4}" class="hl">STAR</text>${ship === 0 ? `<text x="${sx}" y="${sy + 22}" class="ship">▲</text>` : ''}</g>${hexes().map(h => cell(h.n, h.q, h.r, h.ring)).join('')}</svg>`;
 }

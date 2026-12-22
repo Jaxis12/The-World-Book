@@ -49,4 +49,18 @@ ok(kept.g === 'astroprisma' && kept.t === 'voyage' && kept.hexes['0:1'].steps[0]
 ok(JSON.stringify(kept).length < 400, 'very deep data is cut');
 ok(JSON.stringify(seeOf([0, 3, 3, -1, 'x'])) === '[0,3]' && seeOf('all') === 'all' && seeOf({}) === 'none', 'who sees it');
 ok(md('**a** [[g:blaster|the gun]]').includes('#/ap/gear/blaster') && brief('[[t:loot]] text') === 'loot text', 'links in the text');
+
+// starships (made-up modules, not the book's)
+const { slotted, startProblem, actionDice, fitsSlot, pay } = await import('../docs/worlds/astroprisma/starship.js');
+const { hexArt } = await import('../docs/worlds/astroprisma/art.js');
+const mod = (id, slot, tier, text = '') => ({ id, name: id, kind: 'module', slot, tier, text, cost: { exp: tier, scraps: tier * 10 } });
+build([{ game: 'astroprisma', book: { id: 'core' }, gear: [mod('c1', 'control', 1), mod('e1', 'engines', 1, '3 Action Dice per turn.'), mod('w1', 'weapons', 1), mod('s2', 'systems', 2), mod('w3', 'weapons', 3)],
+  tables: [{ id: 'ring', dice: 'd6', rows: [{ roll: '1-6', name: 'Small Planet' }] }] },
+  { game: 'astroprisma', book: { id: 'tokens', n: 98 }, art: [{ id: 'black-small-planet', set: 'black', name: 'Small Planet', pic: 'data:x' }, { id: 'black-settlement', set: 'black', name: 'Settlement', pic: 'data:y' }, { id: 'black-miscellaneous-encounter-a', set: 'black', name: 'Miscellaneous Encounter A', pic: 'data:z' }] }]);
+ok(slotted(['w1', 'e1', 's2', 'c1']).join() === 'c1,e1,w1,s2,,', 'a ship’s modules go to their slots');
+ok(startProblem(['c1', 'e1', 'w1', 's2']) === '' && startProblem(['c1', 'e1', 'w1', 'w3']).includes('Tier') && startProblem(['w1', 'e1', 'w1', 's2']).includes('Control'), 'a new ship is three Tier 1 and one Tier 2, with a Control and Engines');
+ok(actionDice(slotted(['c1', 'e1'])) === 3, 'the Engines set the Action Dice');
+ok(fitsSlot(get('gear', 'w1'), 'open') && !fitsSlot(get('gear', 'c1'), 'open') && fitsSlot(get('gear', 'e1'), 'engines'), 'slot rules');
+ok(pay({ exp: 5, scraps: 30 }, { exp: 3, scraps: 30 }).c.exp === 2 && pay({ exp: 1, scraps: 0 }, { exp: 3 }).why, 'paying from a sheet');
+ok(hexArt({ name: 'Calorian Settlement' }, 4)?.id === 'black-settlement' && hexArt({ name: 'Raider', steps: [{ table: 'ring', at: 0 }] }, 2)?.id === 'black-small-planet' && hexArt({ name: 'Explored', hidden: true }, 1) === null, 'the map picks a token from what was found');
 console.log(bad ? `${bad} failed` : 'ok: Astroprisma packs, dice, map and voyages'); process.exit(bad ? 1 : 0);

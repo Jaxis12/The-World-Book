@@ -6,7 +6,7 @@
 import { cloud } from '../../js/shared/cloud.js';
 import { esc } from '../../js/shared/text.js';
 
-export const LISTS = ['rules', 'origins', 'roles', 'gear', 'statuses', 'tables', 'enemies', 'ships', 'factions', 'services', 'systems', 'achievements', 'house', 'nets'];
+export const LISTS = ['rules', 'origins', 'roles', 'gear', 'statuses', 'tables', 'enemies', 'ships', 'factions', 'services', 'systems', 'achievements', 'house', 'nets', 'art'];
 export const AP = { books: [], map: null, sheet: null, by: {} };
 for (const k of LISTS) AP[k] = [];
 export const STATS = { vig: 'Vigor', gra: 'Grace', min: 'Mind', tec: 'Tech' };

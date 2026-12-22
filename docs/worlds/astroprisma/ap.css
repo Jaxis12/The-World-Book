@@ -123,3 +123,31 @@ body[data-book="astroprisma"] th, body[data-book="astroprisma"] td { border-bott
 .ap-do { display: flex; flex-wrap: wrap; gap: .4em; }
 .ap-pick .ap-stats { flex-wrap: nowrap; gap: .25em; } .ap-pick .ap-stats span { min-width: 0; flex: 1; padding: .15em .2em; }
 body[data-book="astroprisma"] .dnd-only { display: none; }
+
+/* starships */
+.ap-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .5em; margin: .5em 0; }
+.ap-module { display: flex; flex-direction: column; gap: .15em; border: 1px solid var(--rule); border-radius: 8px; padding: .45em .6em; background: #170e38; font-size: .88rem; }
+.ap-module small { color: var(--neon); text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; } .ap-module b a { color: var(--ink); } .ap-module span { color: var(--ink-2); }
+.ap-module.empty { border-style: dashed; opacity: .6; }
+.ap-tier, .ap-req { display: inline-block; font-size: .7rem; padding: 0 .4em; border-radius: 4px; margin-right: .3em; }
+.ap-tier { background: #2b1c63; color: var(--warn); } .ap-req { background: rgba(79, 216, 255, .15); color: var(--neon); }
+.ap-hangar { border: 1px solid var(--line); border-radius: 8px; padding: .4em .7em; margin: .6em 0; } .ap-hangar summary { cursor: pointer; color: var(--accent); font-weight: bold; } .ap-hangar h4 { margin: .7em 0 .3em; color: var(--neon); }
+.ap-build { border: 1px dashed var(--accent); border-radius: 8px; padding: .5em .8em; margin: .6em 0; } .ap-build h3 { margin: .3em 0; }
+
+/* official tokens */
+.ap-map image.tok { opacity: .75; pointer-events: none; } .ap-map .hx:not(.star) .hl { paint-order: stroke; stroke: #0b0620; stroke-width: 2.5px; }
+.ap-modpic { float: right; max-height: 54px; width: auto; margin-left: .4em; }
+.ap-banner { display: flex; align-items: flex-end; gap: 1em; margin: .5em 0 1em; } .ap-banner img { max-height: 220px; width: auto; } .ap-banner img.badge { max-height: 110px; }
+.ap-badge { float: left; width: 44px; height: 44px; margin-right: .6em; }
+.ap-tokpick { display: block; margin: .5em 0; font-size: .85rem; }
+.ap-toks { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .6em; }
+.ap-toks figure { margin: 0; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: .4em; background: #170e38; } .ap-toks img { max-width: 100%; height: 90px; object-fit: contain; } .ap-toks figcaption { font-size: .78rem; margin: .2em 0; }
+.ap-printsheet { display: none; }
+@media print {
+  body[data-book="astroprisma"]:has(.ap-printsheet img) { background: #fff; }
+  body[data-book="astroprisma"]:has(.ap-printsheet img) :is(.top, .foot, .ap-nav, nav, h1, .lede, .no-print) { display: none !important; }
+  .ap-printsheet { display: flex; flex-wrap: wrap; gap: 2mm; } .ap-printsheet img { height: auto; break-inside: avoid; }
+}
+@media print { .ap-printsheet img.sheet { width: 148mm; break-after: page; display: block; } }
+.ap-module { display: block; } .ap-module small, .ap-module > span:last-child { display: block; } .ap-module .ap-modpic { float: right; }
+.ap-modpic { background: #d9d0ee; border-radius: 6px; padding: 3px; }

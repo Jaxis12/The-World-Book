@@ -5,6 +5,7 @@ import { book } from '../../js/shared/saved.js';
 import { AP, get, md } from './data.js';
 import { roll, fits } from './dice.js';
 import { STATUS } from './crew.js';
+import { actionDice } from './starship.js';
 
 const EXP = { easy: 1, medium: 3, hard: 6, boss: 10 };
 const d10 = () => roll('d10').total;
@@ -15,7 +16,7 @@ export function startFight(id, refs, { put, crew = [] }) {
   for (const r of refs) { const e = get('enemies', r), s = get('ships', r);
     if (e) list.push({ id: uid(), k: 'foe', ref: e.id, name: e.name, hp: e.hp, max: e.hp, armor: e.armor || 0, gra: e.stats?.gra || 0, init: d10() + (e.stats?.gra || 0), st: {} });
     if (s) list.push({ id: uid(), k: 'ship', ref: s.id, name: s.name, hp: s.hull ?? 20, max: s.hull ?? 20, armor: 0, gra: 0, init: d10(), st: {} }); }
-  if (space) list.push({ id: uid(), k: 'myship', name: ship.name || 'Your ship', gra: 0, init: d10(), st: {} });
+  if (space) list.push({ id: uid(), k: 'myship', name: ship.name || 'Your ship', gra: 0, init: d10(), st: {}, ad: actionDice(ship.modules) || 2 });
   else { for (const c of crew) list.push({ id: uid(), k: 'pc', ref: c.id, name: c.name || 'A Spacefarer', gra: c.stats?.gra || 0, init: d10() + (c.stats?.gra || 0), st: {} });
     (ship.crew || []).forEach((c, i) => { const r = get('roles', c.role); list.push({ id: uid(), k: 'crew', at: i, name: c.name, gra: r?.stats?.gra || 0, init: d10() + (r?.stats?.gra || 0), st: {} }); }); }
   list.sort((a, b) => b.init - a.init || b.gra - a.gra);

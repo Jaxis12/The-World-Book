@@ -9,6 +9,9 @@ import { AP, get, md, FACTIONS, STATS } from './data.js';
 import { rollChain, chainHtml } from './chain.js';
 import { mapSvg, near, ringOf } from './map.js';
 import { fightPanel, fightEvents, startFight } from './fight.js';
+import { SLOTS, slotted, startProblem, layout, buildHtml, hangarHtml, pay, fitsSlot, actionDice } from './starship.js';
+import { one, save } from './crew.js';
+import { hexArtSelect } from './art.js';
 
 const me = () => cloud.who()?.me.id ?? 0;
 const G = 'astroprisma', mine = v => !!v && book.mine(v);
@@ -23,7 +26,6 @@ export const crewOf = v => book.all('a').filter(x => x.d.g === G && x.d.t === 'p
 const notesOf = v => book.all('a').filter(x => x.d.g === G && x.d.t === 'note' && x.d.v === v.id);
 const key = (s, n) => `${s}:${n}`;
 const SHIP = () => ({ name: '', hull: 20, fuel: 20, shields: 0, modules: ['', '', '', '', '', ''], cargo: [], crew: [] });
-export const MODULE_SLOTS = ['control', 'engines', 'open', 'open', 'open', 'open'];
 
 /** The ring's first exploration table: the encounter table of that ring (a pack can name it with start: true). */
 export const ringTable = ring => AP.tables.find(t => t.start && t.ring === ring) || AP.tables.find(t => t.group === 'encounters' && t.ring === ring && /encounter|exploration/i.test(`${t.id} ${t.name}`)) || AP.tables.find(t => t.group === 'encounters' && t.ring === ring);
@@ -80,6 +82,7 @@ export function voyageView(id, site) {
     const type = get('systems', sys.type), marks = Object.fromEntries([...(type?.bases || []).map(n => [n, 'base']), ...(type?.barriers || []).map(n => [n, 'barrier'])]);
     const can = runs && !d.over && !d.fight?.on ? near(d.at || 0) : [], h = pick ?? d.at, here = h ? (d.hexes?.[key(s, h)] || null) : null, hid = sec?.d.hexes?.[key(s, h)];
     const crew = crewOf(v), notes = notesOf(v), ship = { ...SHIP(), ...d.ship };
+    const opened = [...root.querySelectorAll('details')].map(x => x.open), payer = root.querySelector('[data-sypayer]')?.value;
     root.innerHTML = `<section class="page ap ap-voyage"><p class="ap-crumb"><a href="#/ap/voyages">Voyages</a> · ${gm ? `Game master: ${esc(nameOf(v.owner))}` : `No game master · captain: ${esc(nameOf(v.owner))}`}${d.kind === 'campaign' ? ' · Campaign mode' : ''}</p>
       <header class="ap-head"><h1>${esc(d.name || 'Voyage')}</h1><span>Cycle ${d.cycle || 0}${d.kind === 'campaign' ? ` · ${esc(sys.name || `System ${s + 1}`)}` : ''}${d.over ? ' · finished' : ''}</span></header>
       ${d.kind === 'campaign' ? `<nav class="ap-tabs">${(d.sys || []).map((x, i) => `<button type="button" class="${i === s ? 'on' : ''}" data-sys="${i}" ${runs ? '' : 'disabled'}>${esc(x.name || `System ${i + 1}`)}${get('systems', x.type) ? `: ${esc(get('systems', x.type).name)}` : ''}</button>`).join('')}</nav>` : ''}
@@ -92,6 +95,7 @@ export function voyageView(id, site) {
       ${runs ? `<div class="ap-panel"><h2>Voyage</h2>${gm ? `<p>Game master’s notes, only for you:</p><textarea data-gmnotes rows="3">${esc(sec?.d.notes || '')}</textarea>` : ''}
         ${aboard().length ? `<fieldset><legend>Who’s aboard</legend>${aboard().map(p => `<label class="tick"><input type="checkbox" data-who="${p.id}" ${(d.who || []).includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</fieldset>` : ''}
         <p><label class="tick"><input type="checkbox" data-over ${d.over ? 'checked' : ''}> The voyage is over</label> <button type="button" class="btn danger small" data-delete>Delete the voyage</button></p></div>` : ''}</section>`;
+    root.querySelectorAll('details').forEach((x, i) => { if (opened[i]) x.open = true; }); if (payer && root.querySelector('[data-sypayer]')) root.querySelector('[data-sypayer]').value = payer;
     out = ''; if (keep) root.querySelector(`[data-${keep[0].replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${keep[1]}"]`)?.focus({ preventScroll: true });
   };
   const put = d => { const v = book.get(id), nd = { ...v.d, ...d }; book.put({ id, kind: 'a', see: seeOf({ ...v, d: nd }), d: nd }); };
@@ -135,6 +139,7 @@ export function voyageView(id, site) {
     if (x.addl !== undefined) { const t = root.querySelector('[data-ltext]').value.trim(); if (t) put({ links: [...(d.links || []), { name: t, loc: '', data: '', aff: 0 }] }); }
     if (x.addc !== undefined) { const r = get('roles', root.querySelector('[data-crole]').value), nm = root.querySelector('[data-cname]').value.trim(); if (!r) return; put({ ship: { ...SHIP(), ...d.ship, crew: [...(d.ship?.crew || []), { name: nm || r.name, role: r.id, hp: 20, hired: root.querySelector('[data-chired]').checked }] } }); }
     if (x.dropc !== undefined) { const c = [...(d.ship?.crew || [])]; c.splice(Number(x.dropc), 1); put({ ship: { ...SHIP(), ...d.ship, crew: c } }); }
+    if (Object.keys(x).some(k => k.startsWith('sy'))) return shipyard(v, x);
     if (x.cargo !== undefined) { const gg = get('gear', root.querySelector('[data-cargog]').value), t = root.querySelector('[data-cargon]').value.trim(); if (!gg && !t) return; put({ ship: { ...SHIP(), ...d.ship, cargo: [...(d.ship?.cargo || []), { id: gg?.id || '', name: gg?.name || t, n: 1 }] } }); }
     if (x.dropcargo !== undefined) { const c = [...(d.ship?.cargo || [])]; c.splice(Number(x.dropcargo), 1); put({ ship: { ...SHIP(), ...d.ship, cargo: c } }); }
     if (x.step) {
@@ -147,13 +152,45 @@ export function voyageView(id, site) {
     if (x.note !== undefined) { const t = root.querySelector('[data-notetext]').value.trim(); if (!t) return; if (mine(v)) put({ log: logLine(v, t) }); else book.put({ id: newId(), kind: 'a', see: seeOf(v), d: { g: G, t: 'note', v: id, text: t, c: d.cycle || 0 } }); }
     if (x.delete !== undefined && confirm(`Delete ${d.name || 'this voyage'}? Its map, ship and journal go for good.`)) { book.remove([id, ...(secret(v) ? [`gm${id}`] : [])]); location.hash = '#/ap/voyages'; }
   });
+  /** Building the ship, and the Hangar. */
+  function shipyard(v, x) {
+    const d = v.d, ship = { ...SHIP(), ...d.ship }, mods = [...ship.modules], cargo = [...ship.cargo], who = () => one(root.querySelector('[data-sypayer]')?.value), say = m => alert(m);
+    const done = (text, more = {}) => put({ ship: { ...ship, modules: mods, cargo, ...more }, log: logLine(v, text) });
+    if (x.sytake !== undefined) { const s = get('ships', root.querySelector('input[name=apstarter]:checked')?.value); if (!s) return say('Pick a design first.'); return done(`The crew’s starship: a ${s.name}.`, { modules: slotted(s.modules), name: ship.name || s.name }); }
+    if (x.sybuild !== undefined) { const why = startProblem(own); if (why) return say(why); const m = slotted(own); own = ['', '', '', '']; return done('The crew built their starship.', { modules: m }); }
+    if (x.sybuyit !== undefined) {
+      const g = get('gear', root.querySelector('[data-sybuy]').value), into = root.querySelector('[data-syinto]').value, c = who(); if (!g) return say('Pick a module.'); if (!c) return say('Pick who pays.');
+      let at = into === 'cargo' ? -1 : into === '' ? SLOTS.findIndex((s, i) => !mods[i] && fitsSlot(g, s)) : Number(into);
+      if (into === '' && at < 0) return say(`There’s no free ${g.slot} slot: pick a module to replace, or the Cargo Hold.`);
+      if (at >= 0 && !fitsSlot(g, SLOTS[at])) return say(`${g.name} doesn’t go in that slot.`);
+      const old = at >= 0 ? get('gear', mods[at]) : null; if ((at < 0 || old) && cargo.length >= 6) return say('The Cargo Hold is full.');
+      const r = pay(c, g.cost); if (r.why) return say(r.why); save(r.c, c.owner);
+      if (at < 0) cargo.push({ id: g.id, name: g.name, n: 1 }); else { if (old) cargo.push({ id: old.id, name: old.name, n: 1 }); mods[at] = g.id; }
+      return done(`Bought ${g.name} (${Object.entries(g.cost || {}).map(([k, n]) => `${n} ${k === 'exp' ? 'EXP' : k[0].toUpperCase() + k.slice(1)}`).join(', ')}), paid by ${c.name || 'a Spacefarer'}${old ? `; ${old.name} went to the Cargo Hold` : ''}.`);
+    }
+    if (x.sysell !== undefined) {
+      const i = Number(x.sysell), g = get('gear', mods[i]), c = who(); if (!g) return; if (!c && g.sell) return say('Pick who gets the Scraps.');
+      if (!confirm(`Sell ${g.name}${g.sell ? ` for ${Object.values(g.sell)[0]} Scraps` : ''}?`)) return;
+      if (c && g.sell) { const c2 = { ...c }; for (const [k, n] of Object.entries(g.sell)) c2[k] = (c2[k] || 0) + (Number(n) || 0); save(c2, c.owner); }
+      mods[i] = ''; return done(`Sold ${g.name}${c && g.sell ? ` to the Hangar; ${c.name} got the Scraps` : ''}.`);
+    }
+    if (x.systow !== undefined) { const i = Number(x.systow), g = get('gear', mods[i]); if (!g) return; if (cargo.length >= 6) return say('The Cargo Hold is full.'); cargo.push({ id: g.id, name: g.name, n: 1 }); mods[i] = ''; return done(`${g.name} went to the Cargo Hold.`); }
+    if (x.syfit !== undefined) { const i = Number(x.syfit), g = get('gear', cargo[i]?.id), at = g ? SLOTS.findIndex((s, k) => !mods[k] && fitsSlot(g, s)) : -1; if (at < 0) return say(`There’s no free ${g?.slot || ''} slot.`); mods[at] = g.id; cargo.splice(i, 1); return done(`${g.name} was installed.`); }
+    if (x.sybuyship !== undefined) {
+      const s = get('ships', root.querySelector('[data-syship]').value), c = who(); if (!s) return say('Pick a ship.'); if (!c) return say('Pick who pays.');
+      if (!confirm(`Buy a ${s.name}? Your ship’s modules stay at the Hangar.`)) return; const r = pay(c, s.price); if (r.why) return say(r.why); save(r.c, c.owner);
+      return done(`Bought a ${s.name}, paid by ${c.name || 'a Spacefarer'}.`, { modules: slotted(s.modules), hull: 20 });
+    }
+  }
   root.addEventListener('keydown', e => { const g = e.target.closest?.('[data-hex]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   root.addEventListener('change', e => {
     const v = book.get(id); if (!v || !mine(v)) return; const d = v.d, t = e.target, x = t.dataset;
     if (x.who) put({ who: t.checked ? [...new Set([...(d.who || []), Number(x.who)])] : (d.who || []).filter(w => w !== Number(x.who)) });
     if (x.over !== undefined) put({ over: t.checked });
+    if (x.tok !== undefined) { const k = key(d.s || 0, Number(x.tok)); if (d.hexes?.[k]) put({ hexes: { ...d.hexes, [k]: { ...d.hexes[k], tok: t.value || undefined } } }); }
     if (x.gmnotes !== undefined) putSecret({ notes: t.value });
     if (x.shipname !== undefined) put({ ship: { ...SHIP(), ...d.ship, name: t.value } });
+    if (x.syown !== undefined) { own[Number(x.syown)] = t.value; const p = root.querySelector('[data-syprob]'); if (p) p.textContent = startProblem(own); return; }
     if (x.mod !== undefined) { const m = [...{ ...SHIP(), ...d.ship }.modules]; m[Number(x.mod)] = t.value; put({ ship: { ...SHIP(), ...d.ship, modules: m } }); }
     if (x.q !== undefined) put({ quests: d.quests.map((q, i) => (i === Number(x.q) ? { ...q, done: t.checked } : q)) });
     if (x.lk !== undefined) { const [i, f] = x.lk.split('.'); put({ links: d.links.map((l, j) => (j === Number(i) ? { ...l, [f]: t.value } : l)) }); }
@@ -175,18 +212,25 @@ function hexPanel(v, n, here, hid, runs, gm, shown = false) {
   return `<div class="ap-panel"><h2>Hex ${n} <small>${esc(ringOf(n))} ring</small></h2>
     ${entry?.steps ? `${shown ? '' : chainHtml(entry.steps)}${gm && runs && !here?.steps ? `<p><button type="button" class="btn small primary" data-show="${n}">Show the crew</button></p>` : ''}` : here?.hidden ? '<p>Explored. The game master tells you what’s here.</p>' : '<p>Not explored yet.</p>'}
     ${runs && entry?.steps ? `<p class="ap-rollbar">${fights.length && !d.fight?.on ? `<button type="button" class="btn small primary" data-fight="${esc(JSON.stringify(fights))}">Start the fight</button>` : ''}<button type="button" class="btn small" data-reroll="${n}">Roll this hex again</button></p>` : ''}
+    ${runs && here?.steps ? hexArtSelect(here.tok, n) : ''}
     ${canGo ? `<p><button type="button" class="btn primary" data-move="${n}">Move here (1 Fuel)</button></p>` : ''}</div>`;
 }
 const opts = (kinds, at, slot) => `<option value="">–</option>${AP.gear.filter(g => kinds.includes(g.kind) && (!slot || (slot === 'open' ? !['control', 'engines'].includes(g.slot) : g.slot === slot))).map(g => `<option value="${g.id}" ${g.id === at ? 'selected' : ''}>${esc(g.name)}${g.tier ? ` (tier ${g.tier})` : ''}</option>`).join('')}`;
 export const step = (path, val, label, max) => `<span class="ap-num"><span>${label}</span><button type="button" data-step="${path}" data-by="-1" aria-label="${label} −1">−</button><b>${val}${max ? `/${max}` : ''}</b><button type="button" data-step="${path}" data-by="1" aria-label="${label} +1">+</button></span>`;
+let own = ['', '', '', ''];
+/** The Spacefarers aboard whose sheets this person may change: they pay for modules and ships, and get the Scraps from a sale. */
+const payers = v => crewOf(v).map(c => one(c.id)).filter(Boolean);
 function shipPanel(v, ship, runs) {
-  return `<div class="ap-panel"><h2>Starship</h2><fieldset ${runs ? '' : 'disabled'}><input class="ap-title small" data-shipname value="${esc(ship.name)}" placeholder="The ship’s name">
+  const built = ship.modules.some(Boolean);
+  return `<div class="ap-panel"><h2>Starship ${built ? `<small>${actionDice(ship.modules) || '–'} Action Dice a turn</small>` : ''}</h2><fieldset ${runs ? '' : 'disabled'}><input class="ap-title small" data-shipname value="${esc(ship.name)}" placeholder="The ship’s name" aria-label="The ship’s name">
     <div class="ap-nums">${step('ship.hull', ship.hull, 'Hull', 20)}${step('ship.fuel', ship.fuel, 'Fuel', 20)}${step('ship.shields', ship.shields, 'Shields')}</div>
-    <h3>Modules <small>1 Control, 1 Engines, 4 Weapons or Systems</small></h3><div class="ap-slots">${MODULE_SLOTS.map((sl, i) => `<label><small>${sl === 'open' ? 'Weapons / Systems' : sl[0].toUpperCase() + sl.slice(1)}</small><select data-mod="${i}">${opts(['module'], ship.modules[i], sl)}</select></label>`).join('')}</div>
-    ${ship.modules.filter(Boolean).map(m => get('gear', m)).filter(Boolean).map(m => `<p class="ap-mod"><b>${esc(m.name)}</b> ${md(m.text).replace(/<\/?p>/g, ' ')}</p>`).join('')}
-    <h3>Cargo Hold <small>${ship.cargo.length} of 6</small></h3><ul class="ap-inv">${ship.cargo.map((c, i) => `<li><span>${c.id ? `<a href="#/ap/gear/${c.id}">${esc(c.name)}</a>` : esc(c.name)}</span><button type="button" class="btn small" data-dropcargo="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>
-    ${ship.cargo.length < 6 ? `<p class="ap-add"><select data-cargog aria-label="Gear">${opts(['item', 'narco', 'armor', 'quest', 'ranged', 'melee', 'mod', 'module', 'cyber'], '')}</select><input data-cargon placeholder="…or type a thing" aria-label="Thing"><button type="button" class="btn small" data-cargo>Add</button></p>` : ''}</fieldset></div>`;
+    ${built ? layout(ship.modules) : runs ? buildHtml({ own }) : '<p class="hint">The ship hasn’t been built yet.</p>'}
+    ${built && runs ? hangarHtml(ship.modules, ship.cargo, payers(v)) : ''}
+    ${runs ? `<details class="ap-hangar"><summary>Change the modules by hand</summary><div class="ap-slots">${SLOTS.map((sl, i) => `<label><small>${sl === 'open' ? 'Weapons / Systems' : sl[0].toUpperCase() + sl.slice(1)}</small><select data-mod="${i}">${opts(['module'], ship.modules[i], sl)}</select></label>`).join('')}</div></details>` : ''}
+    <h3>Cargo Hold <small>${ship.cargo.length} of 6</small></h3><ul class="ap-inv">${ship.cargo.map((c, i) => `<li><span>${c.id ? `<a href="#/ap/gear/${c.id}">${esc(c.name)}</a>` : esc(c.name)}</span>${runs ? `<button type="button" class="btn small" data-dropcargo="${i}" aria-label="Remove">×</button>` : ''}</li>`).join('')}</ul>
+    ${runs && ship.cargo.length < 6 ? `<p class="ap-add"><select data-cargog aria-label="Gear">${opts(['item', 'narco', 'armor', 'quest', 'ranged', 'melee', 'mod', 'module', 'cyber'], '')}</select><input data-cargon placeholder="…or type a thing" aria-label="Thing"><button type="button" class="btn small" data-cargo>Add</button></p>` : ''}</fieldset></div>`;
 }
+
 function crewPanel(v, crew, ship, runs) {
   const statLine = s => Object.entries(STATS).map(([k, n]) => `${n.slice(0, 3).toUpperCase()} ${s?.[k] ?? 0}`).join(' ');
   return `<div class="ap-panel"><h2>Crew <small>at most 4, Spacefarers included</small></h2>
