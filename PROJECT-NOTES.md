@@ -310,6 +310,28 @@ researched and not chosen. A sheet of 4 sprites per image was considered and par
   asks whether to go on to the advanced ones. Everything in the story can be built by hand, without AI.
 - **Character builder:** each people shows what they are and what they look like, in our own words.
 
+### The table tools: page links, roll tables in bubbles, the party's treasure, session write-ups (decided 2026-12-22)
+
+- **Your own PDF at the page:** stat blocks, roll tables, bubbles of ready-made campaigns and character
+  options have a "📖 p. N" button. It opens the DM's own PDF (chosen once, kept in that browser only,
+  never uploaded) at the printed page. The page list is a DM-only pack (`dm-pdfs`); players never see it.
+- **Roll tables in a bubble:** a place bubble lists its book's roll tables for that place, and the DM can
+  add any other. Roll marks the row. When the row calls up creatures ("2d4 reef sharks"), **Make it a
+  fight** rolls how many and adds a hidden event bubble with that fight inside the place. Ships, vessels
+  and boats are not read as their crew. Players never see the tables.
+- **The party's treasure:** kept on the party bubble. The DM adds coins and things, splits the coins evenly
+  onto everyone's sheet (what doesn't split stays in the pot), takes coins out, marks things sold, and gives
+  things to a character. Every item sent to a character is logged, except secret ones; unidentified things
+  are logged by what the players see. Players see the pot, the things and the log on the party bubble.
+- **Session write-up** (Journal, DM): what changed since the last write-up, from what the DM did: places,
+  people and other bubbles shown, fights finished, the treasure log, the party's level. The DM edits it and
+  can show it to the players on the front board. Below it, only for the DM, what each player wrote since
+  then (only notes they share with the DM), sorted by what it's about and by player. No AI, nothing guessed.
+- **Not chosen:** working offline at the table, a print-night planner, tapping a mini at the table,
+  fights sized to the table, "new since last time" for players (the table plays with everyone present).
+- **Fights and players:** when the DM starts a fight, players aren't moved: every page shows them a bar to
+  open the fight (highlighted on their turn), and Story gets a Fight tab.
+
 ## 6. How the code fits together
 
 ```
