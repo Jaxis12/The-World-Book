@@ -9,7 +9,7 @@ const memo = new Map(), words = t => memo.get(t) || memo.set(t, ` ${t.toLowerCas
 export const kindName = c => called(c).replace(/, [^,]* Form$/, '');
 const APART = new Set(['x-shadow-demon']);
 const SUMMON = /^(Steel Defender|Homunculus Servant|Wildfire Spirit|Primal Companion|Drake Companion|Eldritch Cannon|(Aberrant|Bestial|Celestial|Construct|Draconic|Elemental|Fey|Fiendish|Shadow|Undead) Spirit)( \(2014\))?$/;
-export const apart = c => (c.type === 'object' ? 'Objects and vehicles' : SUMMON.test(c.name) ? 'Summons' : '');      // named after another creature, but no kind of it
+export const apart = c => (c.group || c.type === 'object' ? c.group || 'Objects and vehicles' : SUMMON.test(c.name) ? 'Summons' : '');      // named after another creature, but no kind of it
 /** The year of its rules, or '' for one that only a campaign has. */
 export const yearOf = c => (c.srd === '5.2' ? '2024' : c.srd === '5.1' || c.twin || /\(2014\)/.test(c.book || '') ? '2014' : '');
 const crOf = c => { const m = /^(\d+)(?:\/(\d+))?/.exec(c.crLabel || ''); return m ? m[1] / (m[2] || 1) : 99; };

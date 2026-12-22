@@ -14,6 +14,7 @@ import { dmPack, corrections, tableLink } from './dm.js';
 import { isDM } from '../../worlds/dnd/characters/players.js';
 import { planUrl } from './planmap.js';
 import { label, cut, statOf } from './folk.js';
+import { ownBlocksHtml } from './statlink.js';
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`, plain = t => String(t || '').toLowerCase().replace(/[’']/g, '');
 /** Every campaign with characters: the DM's own first, then the ready-made ones that aren't set up. Null for anybody but the DM. */
@@ -68,6 +69,7 @@ async function entry(S, slug, id, c, site) {
   const at = new Map(C.bubbles.map(x => [x.id, x])), path = []; for (let u = at.get(b.up); u; u = at.get(u.up)) path.unshift(u); const kids = C.bubbles.filter(x => x.up === id), ties = C.strings.filter(s => s.a === id || s.b === id), loot = C.items.filter(i => i.where?.includes(id)), maps = C.maps.filter(m => m.up === id), link = x => `<a href="#/npcs/in/${slug}/${x.id}">${esc(x.name)}</a>`, back = c && !c.ready ? c.key : slug; setTitle(b.name);
   const foe = x => { const m = site.DB.bySlug[x.ref]; return `<li>${x.n || 1} × ${m ? `<a href="#/m/${x.ref}">${esc(x.name || m.name)}</a>` : esc(x.name || '?')}${x.hp ? ` <span class="hint">HP ${x.hp}</span>` : ''}</li>`; }, part = (h, t, cls = '') => (t ? `<section class="${cls}"><h2>${h}</h2><div class="rich">${md(t)}</div></section>` : ''), target = [...S.camps].map(k => `<option value="${k.id}"${k.id === S.camp ? ' selected' : ''}>${esc(k.name || 'The first campaign')}</option>`).join('');
   view.innerHTML = `<section class="page np np-one"><nav class="crumbs"><a href="#/npcs">NPCs</a> › <a href="#/npcs/in/${back}">${esc(C.name)}</a>${path.map(p => ` › ${link(p)}`).join('')}</nav><h1>${esc(b.name)}</h1><p class="hint">${esc([TYPES[b.type], b.aka && `also ${b.aka}`, ...(b.tags || [])].filter(Boolean).join(' · '))}</p>
+    ${ownBlocksHtml(b, site.DB, esc, s => (site.DB.art?.[s] && site.thumb ? site.thumb(s) : ''))}
     <p><button type="button" class="btn small" data-take>${icon('plus')} Put a copy in one of my campaigns</button></p>
     ${part('Read aloud', b.read, 'read')}${part('What players may know', b.text)}${part('Only you', b.secret, 'secret')}
     ${(b.fights || []).map(f => `<section><h2>${icon('swords')} ${esc(f.name || 'A fight')}</h2><ul>${f.foes.map(foe).join('')}</ul>${f.note ? `<div class="rich">${md(f.note)}</div>` : ''}</section>`).join('')}

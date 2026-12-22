@@ -8,6 +8,8 @@ import { view, setTitle, copy, $ } from '../../../js/shared/page.js';
 import { pal, flatScale } from '../../../js/minis/draw.js';
 import { sameNote } from './thumb.js';
 import { BASE_IN, GEN_WIDTH, GEN_HEIGHT, linkTo } from './sizes.js';
+import { dmPack } from '../../../js/story/dm.js';
+import { cloud } from '../../../js/shared/cloud.js';
 
 let DB, thumb;
 export function creatureView(c, site) {
@@ -21,6 +23,7 @@ export function creatureView(c, site) {
     <nav class="crumbs"><a href="#/${book}">${c.npc ? 'NPCs' : 'Monsters'}</a> › ${esc(c.name)} ${ribbon('creature', c.slug, c.name)}</nav>
     ${DB.bySlug[DB.doubles[c.slug]] ? `<p class="note">This is the 2014 version. The book now uses <a href="#/m/${DB.doubles[c.slug]}">${esc(DB.bySlug[DB.doubles[c.slug]].name)}</a>.</p>` : ''}
     ${DB.bySlug[c.twin] ? `<p class="note">This is the version of 2014. There’s a <a href="#/m/${c.twin}">newer one from 2024</a>.</p>` : DB.bySlug[c.old] ? `<p class="note">Your book has the <a href="#/m/${c.old}">version of 2014</a> of this one.</p>` : ''}
+    <div id="inStory" hidden></div>
     <div class="creature">
       <div class="col-sb">${statBlock(c)}</div>
       <aside class="col-mini">${a ? miniCard(c, a) : noArtCard(c)}</aside>
@@ -29,8 +32,17 @@ export function creatureView(c, site) {
   </section>`;
   if (a) drawFlat($('#front'), a.front, pal(), { scale: flatScale(a, 260) });
   $('#copyLink')?.addEventListener('click', () => copy(linkTo(c.slug), $('#copyLink')));
+  inStory(c);
   $('#copyPrompt')?.addEventListener('click', () => copy($('#prompt').textContent, $('#copyPrompt')));
   $('#copyRedraw')?.addEventListener('click', () => copy($('#redrawPrompt').textContent, $('#copyRedraw')));
+}
+
+/** For the DM: the campaign characters who are this creature, with a link to their page (lore, items, fights). */
+async function inStory(c) {
+  if (!cloud.on?.() || cloud.who?.()?.me?.role !== 'dm') return; const here = location.hash, slugs = new Set([c.slug, c.twin, c.old, DB.doubles?.[c.slug]].filter(Boolean));
+  let P = null; try { P = await dmPack('dm-people'); } catch { return; } if (location.hash !== here) return;
+  const who = (P?.campaigns || []).flatMap(k => k.people.filter(p => slugs.has(p.ref)).map(p => ({ ...p, k }))); const box = $('#inStory'); if (!who.length || !box) return;
+  box.hidden = false; box.innerHTML = `<p class="note in-story"><b>In your campaigns:</b> ${who.slice(0, 12).map(p => `<a href="#/npcs/in/${p.k.slug}/${p.id}">${esc(p.n)}</a> <small>(${esc(p.k.name)})</small>`).join(', ')}${who.length > 12 ? ` and ${who.length - 12} more` : ''}</p>`;
 }
 
 function miniCard(c, a) {

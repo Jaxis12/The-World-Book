@@ -46,7 +46,7 @@ export async function dmMonsters(DB) {
   for (const c of [...list, ...more.flatMap(p => p?.monsters || [])]) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
   for (const c of DB.list) if (c.twin && DB.bySlug[c.twin]) { DB.bySlug[c.twin].old = c.slug; c.npc = DB.bySlug[c.twin].npc; }
   for (const p of more) for (const [s, page] of Object.entries(p?.pages || {})) if (DB.bySlug[s]) DB.bySlug[s].at = [p.name, page];      // where the DM's own copy has a creature of the free rules
-  for (const p of more) for (const [s, lair] of Object.entries(p?.lairs || {})) if (DB.bySlug[s]) DB.bySlug[s].lair = lair;
+  for (const p of more) for (const [s, lair] of Object.entries(p?.lairs || {})) if (DB.bySlug[s]) Object.assign(DB.bySlug[s], Array.isArray(lair) ? { lair } : { lair: lair.lair || [], region: lair.region || [] });      // a list of lair actions, or {lair, region} with the effects around the lair
   lend(DB, DB.list.filter(c => c.own));
   if (isDm() && list.length && given()) { const p = spoilerPack(DB.list); if (JSON.stringify(p) !== JSON.stringify(given().pack)) cloud.share('spoilers', p).catch(() => { /* the next time */ }); }      // the bosses were corrected since
   return true;
