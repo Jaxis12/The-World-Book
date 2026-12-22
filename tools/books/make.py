@@ -169,16 +169,18 @@ def place(C, bk, F):
     return out
 
 
+SMALL_ = set('of the a an and or to in on at for by with from is it its as be that this'.split())
 _SP = []
 def SPELLS():
     """Every word of every spell name, and the words of a spell list ("cantrips at will", "3rd level 2 slots")."""
     if not _SP:
         s = set('cantrip cantrips at will level slot slots each day st nd rd th'.split())
-        for f in ('docs/worlds/dnd/spells/spells.json', 'docs/worlds/dnd/spells/oldspells.json'):
+        s |= set('one two three four five six seven eight multiattack attack attacks makes rapier dagger daggers shortsword longsword scimitar mace club spear javelin bow shortbow longbow crossbow claw claws bite tentacle tentacles slam hand crossbow handaxe greataxe greatsword warhammer trident whip sling'.split())
+        for f in ('docs/worlds/dnd/spells/spells.json', 'docs/worlds/dnd/spells/oldspells.json', 'docs/worlds/dnd/rules/lookup.json'):
             try: D = json.loads((ROOT / f).read_text(encoding='utf8'))
             except (OSError, ValueError): continue
-            for o in (D if isinstance(D, list) else D.get('spells', [])): s |= set(re.findall(r"[a-z0-9']+", str(o.get('n') or o.get('name', '')).lower()))
-        _SP.append(s)
+            for o in (D if isinstance(D, list) else D.get('spells') or D.get('items', [])): s |= set(re.findall(r"[a-z0-9']+", str(o.get('n') or o.get('name', '')).lower()))
+        _SP.append(s - set('of the a an and or to in on at for by with from is it its as be that this'.split()))
     return _SP[0]
 
 
@@ -187,13 +189,15 @@ def copied(ours, book_text, n=9):
     W = re.findall(r"[a-z0-9']+", book_text.lower().replace('’', "'")); seen = {hash(tuple(W[i:i + n])) for i in range(len(W) - n + 1)}; out = []
     RULE = set('dc saving throw check takes damage half hit points feet foot melee ranged weapon attack reach target turn success failed failure advantage disadvantage strength dexterity constitution intelligence wisdom charisma perception investigation magic level spell attuned rest creature creatures action bonus armor class'.split())
     for where, t in ours:
-        w = re.findall(r"[a-z0-9']+", re.sub(r'\*\*|\[\[(?:[^\]|]*\|)?|\]\]', '', str(t or '')).lower().replace('’', "'")); i = 0
+        t = re.sub(r'"([^"\n]{1,140})"|“([^”\n]{1,140})”', lambda m: m[0] if len((m[1] or m[2]).split()) >= 15 else ' ', str(t or ''))      # a short quotation, such as a rhyme the players must say, may stand
+        W0 = re.findall(r"[A-Za-z0-9']+", re.sub(r'\*\*|\[\[(?:[^\]|]*\|)?|\]\]', '', t).replace('’', "'")); w = [x.lower() for x in W0]; i = 0
         while i <= len(w) - n:
             if hash(tuple(w[i:i + n])) in seen:
                 j = i + n
                 while j < len(w) and hash(tuple(w[j - n + 1:j + 1])) in seen: j += 1
                 bit = w[i:j]; spells = SPELLS()
-                if sum(x in RULE or x.isdigit() or x in spells for x in bit) < .4 * (j - i): out.append((where, ' '.join(bit)))      # a spell list is game wording too
+                big = [x for x in W0[i:j] if x.lower() not in SMALL_]; names = sum(x[:1].isupper() or x.isdigit() for x in big) >= .6 * max(1, len(big))      # a list of names or titles ("the Peaks of Flame and the Valley of Lost Honor") is facts, not the book's prose
+                if not names and sum(x in RULE or x.isdigit() or x in spells for x in bit) < .4 * (j - i): out.append((where, ' '.join(bit)))      # a spell list is game wording too
                 i = j
             else: i += 1
     return out
@@ -296,8 +300,27 @@ def packs():
     """Every private pack that goes online: {id: file}."""
     out = {}
     for f in sorted(DM.glob('*.json')): out['dm-' + f.stem] = f
-    if (PRIVATE / 'books.pack.json').exists(): out['books-private'] = PRIVATE / 'books.pack.json'      # spells, feats and items of rule books, for everyone who is signed in
+    if (PRIVATE / 'books.pack.json').exists(): out.update(parts(PRIVATE / 'books.pack.json', 'books-private'))      # spells, feats, items, options and rules of the books, for everyone who is signed in
     if '"filteredByBooks"' in (PRIVATE / 'official-books.pack.json').read_text(encoding='utf8') if (PRIVATE / 'official-books.pack.json').exists() else False: out['official-books-private'] = PRIVATE / 'official-books.pack.json'      # once a book took the place of some of its entries
+    return out
+
+
+def parts(f, id, most=1_500_000, keep=4):
+    """A pack bigger than the database takes in one row (2,000,000 bytes) goes up as several packs: id, id-2, id-3. Each is a whole pack with part of every list,
+    and the character builder reads them all. A part no longer needed goes up empty, so nothing stays twice."""
+    if f.stat().st_size <= most: n = 1
+    else: n = -(-f.stat().st_size // most)
+    if n == 1 and not any((PRIVATE / '.parts' / f'{id}-{i}.json').exists() for i in range(2, keep + 1)): return {id: f}
+    P = json.loads(f.read_text(encoding='utf8')); lists = [k for k, v in P.items() if isinstance(v, list)]; d = PRIVATE / '.parts'; d.mkdir(exist_ok=True); out = {}
+    if n > keep: raise SystemExit(f'{f.name} needs {n} parts, more than {keep}')
+    for i in range(1, keep + 1):
+        part = {k: v for k, v in P.items() if k not in lists}; part['name'] = P.get('name', 'Pack') + ('' if i == 1 else f' ({i})')
+        for k in lists: part[k] = P[k][(i - 1) * len(P[k]) // n:i * len(P[k]) // n] if i <= n else []
+        g = d / (f'{id}.json' if i == 1 else f'{id}-{i}.json')
+        if i > n and not g.exists(): continue
+        t = json.dumps(part, ensure_ascii=False, separators=(',', ':'))
+        if len(t.encode('utf8')) > 1_900_000: raise SystemExit(f'{g.name} is still too big ({len(t.encode()) // 1024} KB)')
+        g.write_text(t, encoding='utf8'); out[id if i == 1 else f'{id}-{i}'] = g
     return out
 
 

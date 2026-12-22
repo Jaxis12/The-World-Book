@@ -29,6 +29,10 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 | An example in braces in pipeline.md would have crashed the next session start (`str.format`). | The pipeline fills only its own `{words}`; an error in one book holds back that book alone. |
 | The sessions' questions were mostly gaps in the tools (old names, invocations read as feats, ships as creatures, known creatures without a page). | Read QUESTIONS.md early in a run and fix the tools while the other books still benefit. |
 | `test | tail -1 && git commit` committed a broken file: the pipe hides the test's failure. | Save the output, keep the exit code (`r=$?`), commit only when it is 0. |
+| Book sessions changed shared tools (reader.py, stats.py) while others ran; one change broke every read. | pipeline.md: tools are not theirs; report gaps in QUESTIONS.md. Run the book tests after every run. |
+| `going()` missed running sessions: a command line holding the prompt spans several lines. | Join each command line onto one line before matching; test it against a live session. |
+| A word list for the copy check took in "of" and "the" from spell names, so almost nothing counted as copied for ten hours: 332 copied passages got in. | Keep small words out of any "game wording" list; test the check with a plain prose sentence that must be caught. |
+| "Too big" checks guessed the limit (750 KB). | Packs go into D1 in pieces (load_pack.mjs), so the real limit is 2,000,000 bytes a row; a bigger pack is split (make.parts). |
 | Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
 
 ## What a job took before the tools
