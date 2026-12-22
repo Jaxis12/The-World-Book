@@ -460,6 +460,12 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
   - **Cover** (the owner): the core book's first page is the book's cover on the shelf (no name label over it, as the cover
     has the title) and on its front page. It is bought art, so it comes from the private art pack (`set: 'cover'`); people
     who may not open the book see the drawn cover. The look is a space theme (ap.css, "the space theme" section).
+  - **Market** (the owner): a shop for each kind of gear (Weapons, Weapon Mods, Hacks and Drones, Cybertech, Equipment),
+    each dressed in its book chapter's colours and title art; the Weapons shop is the book's weapon wall, where pointing at
+    a weapon shows it. From a voyage at a Settlement ("Shop at this Settlement") a Spacefarer buys (Trading Hub), crafts
+    or dismantles (Scrapyard), installs cybertech (Wiredoc) and sells at half price, and only what that Settlement's faction
+    sells; each goes in the journal. The art and the weapons' places are the private pack tokens-4
+    (personal/books/astroprisma/pack/walls.py). A new kind of gear is one more entry in SHOPS (market.js).
   - **To undo it:** the site before Astroprisma is the git tag `before-astroprisma`, and the database is
     `personal/backups/d1-20261222-before-astroprisma.sql` (and `...-before-astroprisma-deploy.sql`, just before the server update).
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
