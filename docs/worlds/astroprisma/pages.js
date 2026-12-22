@@ -9,10 +9,10 @@ import { crewView } from './crew.js';
 import { voyagesView, voyageView, voyages } from './voyage.js';
 import { shipyardView } from './starship.js';
 import { tokensView } from './art.js';
+import { marketView } from './market.js';
 
 /** The sections in the menu while this book is open. */
-export const nav = ['', 'crew', 'voyages', 'rules', 'tables', 'gear', 'shipyard', 'enemies', 'factions', 'tokens'].map(k => `<a href="#/ap${k ? `/${k}` : ''}" data-nav="${k || 'ap'}">${{ '': 'Astroprisma', crew: 'Spacefarers', voyages: 'Voyages', rules: 'Rules', tables: 'Roll tables', gear: 'Gear', shipyard: 'Shipyard', enemies: 'Enemies', tokens: 'Tokens', factions: 'Factions' }[k]}</a>`).join('')
-  + '<a href="#/" data-nav="shelf">The shelf</a>';
+export const nav = ['', 'crew', 'voyages', 'rules', 'tables', 'gear', 'market', 'shipyard', 'enemies', 'factions', 'tokens'].map(k => `<a href="#/ap${k ? `/${k}` : ''}" data-nav="${k || 'ap'}">${{ '': 'Astroprisma', crew: 'Spacefarers', voyages: 'Voyages', rules: 'Rules', tables: 'Roll tables', gear: 'Gear', market: 'Market', shipyard: 'Shipyard', enemies: 'Enemies', tokens: 'Tokens', factions: 'Factions' }[k]}</a>`).join('');
 let has = false;
 const PAGES = {
   '': (p, q, site) => home(site),
@@ -24,6 +24,7 @@ const PAGES = {
   role: (p, q, site) => roleView(p[2], site),
   tables: (p, q, site) => tablesView(p[2], site),
   gear: (p, q, site) => gearView(p[2], site),
+  market: (p, q, site) => marketView(p[2], q, site),
   shipyard: (p, q, site) => shipyardView(site),
   tokens: (p, q, site) => tokensView(site),
   enemies: (p, q, site) => foesView('enemies', p[2], site),

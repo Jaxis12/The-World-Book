@@ -17,7 +17,7 @@ export function fresh(c = {}) {
     stats: Object.fromEntries(Object.keys(STATS).map(k => [k, n(c.stats?.[k], 0)])), hp: n(c.hp, 20), energy: n(c.energy, 20), armor: n(c.armor, 0), hyper: n(c.hyper, 0), exp: n(c.exp, 0), serum: n(c.serum, 0), scraps: n(c.scraps, 50),
     favor: Object.fromEntries(FACTIONS.map(f => [f, n(c.favor?.[f], 0)])), joined: c.joined || '', status: Object.fromEntries(STATUS.map(s => [s, n(c.status?.[s], 0)])),
     weapons: (c.weapons || []).slice(0, LIMIT.weapons).map(w => ({ id: w.id || '', name: w.name || '', mods: (w.mods || []).slice(0, LIMIT.mods) })), cyber: (c.cyber || []).slice(0, LIMIT.cyber), memory: (c.memory || []).slice(0, LIMIT.memory),
-    inv: (c.inv || []).map(x => ({ id: x.id || '', name: x.name || '', n: n(x.n, 1) })), look: String(c.look || ''), story: String(c.story || ''), notes: String(c.notes || ''), voyage: c.voyage || '' };
+    inv: (c.inv || []).map(x => ({ id: x.id || '', name: x.name || '', n: n(x.n, 1) })), look: String(c.look || ''), story: String(c.story || ''), notes: String(c.notes || ''), voyage: c.voyage || '', crafted: Array.isArray(c.crafted) ? c.crafted.filter(x => typeof x === 'string').slice(0, 300) : [] };
 }
 export const list = () => cloud.items().filter(it => it.data?.game === 'astroprisma').map(it => ({ ...fresh(it.data.character), owner: it.owner })).sort((a, b) => a.name.localeCompare(b.name));
 export const one = id => { const it = cloud.get(id); return it?.data?.game === 'astroprisma' ? { ...fresh(it.data.character), owner: it.owner } : null; };

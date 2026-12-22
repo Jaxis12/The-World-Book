@@ -258,3 +258,92 @@ body[data-book="astroprisma"] ::-webkit-scrollbar { width: 10px; height: 10px; }
 @media (max-width: 640px) { .ap-cover { grid-template-columns: 1fr; } .ap-cover img { max-width: 320px; margin: 0 auto; } }
 .ap .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ap-cover { align-items: center; }
+
+/* ------------------------------------------------------------------ the shops (market.js): each dressed like its chapter of the core book */
+.ap-buyer { display: flex; flex-wrap: wrap; gap: .6em 1.4em; align-items: center; padding: .6em .9em; border: 1px solid var(--line); border-radius: 10px; background: rgba(10, 6, 30, .6); }
+.ap-purse b { color: #fff; margin-left: .5em; font-family: var(--mono, monospace); }
+.ap-stalls { display: flex; flex-wrap: wrap; gap: .4em; margin: 1em 0 0; }
+.ap-stalls a { padding: .45em 1em; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; text-decoration: none; border: 2px solid transparent; border-radius: 6px 6px 0 0; opacity: .75; }
+.ap-stalls a.on, .ap-stalls a:hover { opacity: 1; }
+.ap-stalls .st-weapons { background: #e1262c; color: #fff; } .ap-stalls .st-mods { background: repeating-linear-gradient(-45deg, #fff 0 6px, #111 6px 12px); color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.ap-stalls .st-net { background: #0f3a1c; color: #47e46a; border-color: #47e46a; } .ap-stalls .st-cyber { background: #0f2236; color: #39d3c2; border-color: #39d3c2; }
+.ap-stalls .st-gear { background: #f7b400; color: #111; } .ap-stalls .st-hangar { background: transparent; color: var(--ink-2); border-color: var(--line); }
+.ap-stall { --s-bg: #14102c; --s-ink: #f3efff; --s-acc: #ff5fa8; --s-card: #1d1640; --s-line: rgba(255, 255, 255, .15); background: var(--s-bg); color: var(--s-ink); padding: 0 0 1.4em; border-radius: 0 10px 10px 10px; overflow: hidden; }
+.ap-stallhead { position: relative; } .ap-stallhead img { display: block; width: 100%; height: auto; }
+.ap-stallhead h2 { margin: 0; padding: .35em .6em .2em; font: italic 700 3.2rem/1 "Bodoni MT", Didot, "Times New Roman", serif; letter-spacing: -.02em; color: #fff; background: var(--s-acc); }
+.ap-stallhead p { margin: 0; padding: .5em 1.1em; font-size: .95rem; color: var(--s-ink); opacity: .85; border-bottom: 1px solid var(--s-line); }
+.ap-stallbody { padding: 1em 1.1em 0; } .ap-stallbody.has-poster { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 1.2em; align-items: start; }
+.ap-poster { width: 100%; height: auto; border-radius: 6px; position: sticky; top: 1em; }
+@media (max-width: 760px) { .ap-stallbody.has-poster { grid-template-columns: 1fr; } .ap-poster { max-width: 260px; position: static; } }
+.ap-stall h2.ap-group { color: var(--s-acc); border-color: var(--s-line); }
+.ap-wares { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .8em; }
+.ap-ware { background: var(--s-card); border: 1px solid var(--s-line); border-radius: 6px; padding: .7em .85em; display: flex; flex-direction: column; gap: .3em; }
+.ap-ware h3 { margin: 0; font-size: 1.05rem; display: flex; justify-content: space-between; gap: .5em; } .ap-ware h3 a { color: inherit; text-decoration: none; } .ap-ware h3 a:hover { text-decoration: underline; }
+.ap-ware p { margin: 0; font-size: .88rem; line-height: 1.4; } .ap-ware .ap-text { font-size: .92rem; }
+.ap-price { display: flex; flex-wrap: wrap; gap: .3em .8em; align-items: baseline; font-family: var(--mono, monospace); }
+.ap-price span { color: var(--s-acc); font-weight: 700; } .ap-price small { opacity: .7; font-family: var(--sans, sans-serif); }
+.ap-dmg { font-weight: 800; }
+.ap-where { opacity: .75; font-style: italic; } .ap-ware.off { opacity: .45; }
+.ap-buy { margin-top: auto !important; display: flex; flex-wrap: wrap; gap: .4em; align-items: center; padding-top: .3em; }
+.ap-stall .ap-page { margin-left: auto; }
+.ap-sell { margin-top: 1.2em; } .ap-sell ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .35em; }
+.ap-sell li { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; padding: .4em .6em; background: var(--s-card); border: 1px solid var(--s-line); border-radius: 6px; } .ap-sell li span { margin-right: auto; }
+
+/* weapons: the book's red, white and black, and its weapon wall */
+.st-weapons.ap-stall { --s-bg: #efebe3; --s-ink: #1d1c22; --s-acc: #e1262c; --s-card: #fff; --s-line: #d5cfc4; }
+.st-weapons .ap-stallhead h2 { font-size: 3.6rem; padding: .25em .5em .15em; }
+.ap-wall { position: relative; margin: 0 0 1em; border: 1px solid var(--s-line); background: #efebe3; cursor: default; user-select: none; }
+.ap-wall > img { display: block; width: 100%; height: 100%; }
+.ap-wall.pointing { cursor: pointer; }
+.ap-spot { position: absolute; padding: 0; border: 0; background: transparent; pointer-events: none; border-radius: 4px; }
+.ap-spot.on, .ap-spot:focus-visible { outline: 2px dashed #e1262c; outline-offset: 2px; background: rgba(225, 38, 44, .06); }
+.ap-spot.pick { outline: 3px solid #e1262c; outline-offset: 2px; }
+.ap-tip { position: absolute; z-index: 3; width: 250px; pointer-events: none; display: flex; flex-direction: column; gap: .15em; padding: .55em .7em; background: #1d1c22; color: #fff; border-left: 4px solid #e1262c; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); font-size: .85rem; }
+.ap-tip b { font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; color: #ff5a5f; } .ap-tip span { font-family: var(--mono, monospace); } .ap-tip small { opacity: .8; }
+.ap-pinned { margin-bottom: 1em; } .ap-pinned .ap-ware.big { border-left: 6px solid #e1262c; }
+.st-weapons .btn.primary { background: #e1262c; border-color: #e1262c; color: #fff; }
+
+/* weapon mods: black, with white stripes and red tags */
+.st-mods.ap-stall { --s-bg: #111114; --s-ink: #f1f1f1; --s-acc: #e1262c; --s-card: #1b1b20; --s-line: #fff; }
+.st-mods .ap-ware { border: 2px solid #fff; border-radius: 0; } .st-mods .ap-ware h3 { text-transform: uppercase; letter-spacing: .05em; }
+.st-mods .ap-ware .ap-price span { background: #e1262c; color: #fff; padding: 0 .4em; }
+.st-mods .btn.primary { background: #e1262c; border-color: #e1262c; color: #fff; }
+
+/* hacks and drones: greens, black and white, windows like a terminal */
+.st-net.ap-stall { --s-bg: #07110a; --s-ink: #dfffe5; --s-acc: #47e46a; --s-card: #0c1f11; --s-line: #1f5a2c; font-family: var(--mono, monospace); }
+.st-net .ap-ware { padding: 0; border: 2px solid #47e46a; border-radius: 0; background: #0c1f11; } .st-net .ap-ware > *:not(h3) { padding: 0 .7em; } .st-net .ap-ware > :last-child { padding-bottom: .6em; }
+.st-net .ap-ware h3 { background: #47e46a; color: #07110a; padding: .2em .5em; font-size: .9rem; } .st-net .ap-ware h3 i { font-style: normal; letter-spacing: .3em; }
+.st-net .btn { border-radius: 0; } .st-net .btn.primary { background: #47e46a; border-color: #47e46a; color: #07110a; }
+
+/* cybertech: teal and deep blue, from the Wiredoc */
+.st-cyber.ap-stall { --s-bg: #0b1726; --s-ink: #e9fbff; --s-acc: #39d3c2; --s-card: #102236; --s-line: #1f4a5a; }
+.st-cyber .ap-stallhead h2 { font: 900 3.2rem/1 var(--sans, sans-serif); letter-spacing: -.02em; background: linear-gradient(90deg, #39d3c2, #2a8fd6); }
+.st-cyber .ap-ware { border-left: 5px solid #39d3c2; } .st-cyber .ap-price small { background: #39d3c2; color: #0b1726; padding: 0 .4em; font-weight: 700; opacity: 1; }
+.st-cyber .btn.primary { background: #39d3c2; border-color: #39d3c2; color: #0b1726; }
+
+/* equipment: yellow, orange, black and white */
+.st-gear.ap-stall { --s-bg: #fff8e6; --s-ink: #151515; --s-acc: #e07800; --s-card: #fff; --s-line: #f0c040; }
+.st-gear .ap-ware { border: 2px solid #151515; border-radius: 0; box-shadow: 4px 4px 0 #f7b400; } .st-gear .ap-ware h3 { text-transform: uppercase; }
+.st-gear h2.ap-group { background: #151515; color: #f7b400; padding: .3em .6em; }
+.st-gear .btn.primary { background: #f7b400; border-color: #151515; color: #151515; }
+.ap-stall .btn { color: inherit; } .st-weapons .btn:not(.primary), .st-gear .btn:not(.primary) { background: #fff; color: #151515; border-color: #151515; }
+.ap-stall .ap-page { background: transparent; color: inherit; opacity: .7; border-color: currentColor; }
+.ap-stallhead h2 { -webkit-text-fill-color: currentColor; background-clip: border-box; -webkit-background-clip: border-box; text-transform: none; }
+.ap-tip[hidden] { display: none; }
+.ap-stallhead { background: var(--s-head, var(--s-acc)); } .ap-stallhead img { width: auto; max-width: 100%; max-height: 120px; }
+.st-mods.ap-stall, .st-net.ap-stall { --s-head: repeating-linear-gradient(-45deg, #f2efe8 0 22px, #111114 22px 44px); }
+.st-gear.ap-stall { --s-head: #f7b400; } .st-cyber.ap-stall { --s-head: linear-gradient(90deg, #39d3c2, #2a8fd6); }
+.ap-stallhead p { background: var(--s-bg); }
+body[data-book="astroprisma"] .ap-stall .ap-ware h3 a, body[data-book="astroprisma"] .ap-stall .ap-sell a { color: var(--s-ink); }
+body[data-book="astroprisma"] .st-net .ap-ware h3 a { color: #07110a; }
+body[data-book="astroprisma"] .ap-stall .ap-stallhead h2 { color: #fff; }
+.st-weapons.ap-stall { --s-head: #efebe3; }
+.ap-pinned { position: sticky; bottom: 0; z-index: 4; padding-top: .5em; }
+.ap-pinned .ap-ware.big { max-height: 48vh; overflow: auto; box-shadow: 0 -8px 24px rgba(0, 0, 0, .25); }
+.ap-stall { overflow: clip; }
+body[data-book="astroprisma"] .st-weapons .btn.primary, body[data-book="astroprisma"] .st-mods .btn.primary { background: #e1262c; border-color: #e1262c; color: #fff; }
+body[data-book="astroprisma"] .st-net .btn.primary { background: #47e46a; border-color: #47e46a; color: #07110a; }
+body[data-book="astroprisma"] .st-cyber .btn.primary { background: #39d3c2; border-color: #39d3c2; color: #0b1726; }
+body[data-book="astroprisma"] .st-gear .btn.primary { background: #f7b400; border-color: #151515; color: #151515; }
+body[data-book="astroprisma"] .ap-stall .btn { box-shadow: none; }
+.ap-stallhead p { opacity: 1; color: var(--s-ink); }

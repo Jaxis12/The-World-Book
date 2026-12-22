@@ -212,6 +212,7 @@ function hexPanel(v, n, here, hid, runs, gm, shown = false) {
   return `<div class="ap-panel"><h2>Hex ${n} <small>${esc(ringOf(n))} ring</small></h2>
     ${entry?.steps ? `${shown ? '' : chainHtml(entry.steps)}${gm && runs && !here?.steps ? `<p><button type="button" class="btn small primary" data-show="${n}">Show the crew</button></p>` : ''}` : here?.hidden ? '<p>Explored. The game master tells you what’s here.</p>' : '<p>Not explored yet.</p>'}
     ${runs && entry?.steps ? `<p class="ap-rollbar">${fights.length && !d.fight?.on ? `<button type="button" class="btn small primary" data-fight="${esc(JSON.stringify(fights))}">Start the fight</button>` : ''}<button type="button" class="btn small" data-reroll="${n}">Roll this hex again</button></p>` : ''}
+    ${here?.steps && found(here.steps).kind === 'settlement' ? `<p><a class="btn small primary" href="#/ap/market/weapons?v=${v.id}&h=${n}">Shop at this Settlement</a></p>` : ''}
     ${runs && here?.steps ? hexArtSelect(here.tok, n) : ''}
     ${canGo ? `<p><button type="button" class="btn primary" data-move="${n}">Move here (1 Fuel)</button></p>` : ''}</div>`;
 }

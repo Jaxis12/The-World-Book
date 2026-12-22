@@ -63,4 +63,11 @@ ok(actionDice(slotted(['c1', 'e1'])) === 3, 'the Engines set the Action Dice');
 ok(fitsSlot(get('gear', 'w1'), 'open') && !fitsSlot(get('gear', 'c1'), 'open') && fitsSlot(get('gear', 'e1'), 'engines'), 'slot rules');
 ok(pay({ exp: 5, scraps: 30 }, { exp: 3, scraps: 30 }).c.exp === 2 && pay({ exp: 1, scraps: 0 }, { exp: 3 }).why, 'paying from a sheet');
 ok(hexArt({ name: 'Calorian Settlement' }, 4)?.id === 'black-settlement' && hexArt({ name: 'Raider', steps: [{ table: 'ring', at: 0 }] }, 2)?.id === 'black-small-planet' && hexArt({ name: 'Explored', hidden: true }, 1) === null, 'the map picks a token from what was found');
+
+// the market: what a Settlement sells, by who runs it (made-up gear)
+const { soldAt, factionOf, SHOPS } = await import('../docs/worlds/astroprisma/market.js');
+ok(soldAt({ where: 'Any Settlement' }, 'medusa') && soldAt({ where: 'WARG Settlements' }, 'warg') && !soldAt({ where: 'WARG Settlements' }, 'synth') && soldAt({ where: 'ISF Settlements' }, 'federation')
+  && soldAt({ where: 'Corsair Settlements (only place to buy or sell)' }, 'corsair') && !soldAt({ where: 'Cloud IX Casino' }, 'corsair') && soldAt({ where: 'WARG Settlements' }, ''), 'which Settlements sell what');
+ok(factionOf({ name: 'Synth Arch Settlement' }) === 'synth' && factionOf({ name: 'Medusa Sector Settlement' }) === 'medusa' && factionOf({ name: 'Old Port' }) === '', 'the faction running a Settlement, from its name');
+ok(new Set(SHOPS.flatMap(s => s.kinds)).size === SHOPS.flatMap(s => s.kinds).length, 'each kind of gear is sold in one shop');
 console.log(bad ? `${bad} failed` : 'ok: Astroprisma packs, dice, map and voyages'); process.exit(bad ? 1 : 0);
