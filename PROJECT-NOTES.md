@@ -457,6 +457,9 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
     pack's `art` list use `pic`, never `src`, which build() uses for the book). Map hexes show a token picked from what was
     rolled, faction pages show badges and banners, module cards their pictures, and the Tokens page (`#/ap/tokens`) prints
     tokens and the Journal's blank sheets. 3D standees of the tokens wait for art to be off hold.
+  - **Cover** (the owner): the core book's first page is the book's cover on the shelf (no name label over it, as the cover
+    has the title) and on its front page. It is bought art, so it comes from the private art pack (`set: 'cover'`); people
+    who may not open the book see the drawn cover. The look is a space theme (ap.css, "the space theme" section).
   - **To undo it:** the site before Astroprisma is the git tag `before-astroprisma`, and the database is
     `personal/backups/d1-20261222-before-astroprisma.sql` (and `...-before-astroprisma-deploy.sql`, just before the server update).
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
