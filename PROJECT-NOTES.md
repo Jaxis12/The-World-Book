@@ -329,6 +329,8 @@ researched and not chosen. A sheet of 4 sprites per image was considered and par
   then (only notes they share with the DM), sorted by what it's about and by player. No AI, nothing guessed.
 - **Not chosen:** working offline at the table, a print-night planner, tapping a mini at the table,
   fights sized to the table, "new since last time" for players (the table plays with everyone present).
+- **Money is coins:** amounts are kept in gold pieces but always shown as GP, SP and CP ("71 GP, 3 SP, 5 CP"),
+  never as a fraction of a gold piece. Splits are worked out in whole copper; what doesn't split stays in the pot.
 - **Fights and players:** when the DM starts a fight, players aren't moved: every page shows them a bar to
   open the fight (highlighted on their turn), and Story gets a Fight tab.
 
