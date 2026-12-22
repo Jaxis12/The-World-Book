@@ -442,6 +442,14 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
   - **Star map:** an interactive 36-hex star map.
   - **Art:** the official tokens, signed in only.
   - **Book gaps:** a sensible default, marked as a house rule with the page, and listed for the owner.
+  - **Built and online (2026-12-22):** `docs/worlds/astroprisma/` with addresses `#/ap/...`. Its shelf book is locked: the DM
+    opens it per player on the Players page (World Books ticks; server table `game_access`). Content is private packs
+    `game-astroprisma-<book>` (core plus each expansion), which only the DM and those players get; an entry with the same id
+    replaces the core one, a table with `add: true` adds rows, so an expansion is only a new pack (personal/books/astroprisma/pack/:
+    part files, `merge.py`, SCHEMA.md). Spacefarers are characters with `game: 'astroprisma'`; voyages, the GM's hidden rolls,
+    crew copies and players' journal lines are saved things of kind `a`.
+  - **To undo it:** the site before Astroprisma is the git tag `before-astroprisma`, and the database is
+    `personal/backups/d1-20261222-before-astroprisma.sql` (and `...-before-astroprisma-deploy.sql`, just before the server update).
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
   other work. `tools/books/meter.py` counts every Claude Code session on this PC in the window; no new book session past 80%,
   running ones stop at 87.5% and go on after the reset. Its scale is learnt from every real limit hit and from the app's meter

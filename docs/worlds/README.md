@@ -46,6 +46,10 @@ The site has two halves. A **world** is one game with its rules and data. Everyt
 4. Give it a place in `docs/js/shelf/books.js`: turn one of the dark books into a real one, and let `bookOf` tell which addresses are its own. `docs/js/shared/world.js` still always picks D&D; that has to follow the open book. `pages.js` must also give the shelf `signIn`, `signOut`, `campaigns`, `choose` and `putIn`, as D&D's does.
 5. The links in `tests/layout-known.txt` show which shared parts still expect D&D. Move those into the world as the new game needs them.
 
+Astroprisma (`astroprisma/`) is the worked example of a second game: its shelf entry has `at: 'ap'` (its addresses are `#/ap/...`),
+`locked: true` (the DM opens it per player) and `world`, and its `pages.js` gives `nav` (its own menu), `open`, `prepare`, `show`,
+`sectionOf`, `campaigns` and `choose`. Its content arrives as private packs with `game: 'astroprisma'`, merged in `data.js`.
+
 ## Not here
 
 Content from bought books is private: it stays on the owner's computer and in the online database, never in this repo. The tools that work with those books hold no content and are in `tools/books/`.
