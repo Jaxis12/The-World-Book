@@ -28,6 +28,7 @@ Read this before starting on a book, a campaign, templates or the site. A mistak
 | Scans can store pages upside down (Volo's: 105 of 226, Yawning Portal: 51): text came out backwards. | `reader.from_text` and `stats.ability_rows` read positions through `page.rotation_matrix`; count `page.rotation` per book when a new scan comes in. |
 | An example in braces in pipeline.md would have crashed the next session start (`str.format`). | The pipeline fills only its own `{words}`; an error in one book holds back that book alone. |
 | The sessions' questions were mostly gaps in the tools (old names, invocations read as feats, ships as creatures, known creatures without a page). | Read QUESTIONS.md early in a run and fix the tools while the other books still benefit. |
+| `test | tail -1 && git commit` committed a broken file: the pipe hides the test's failure. | Save the output, keep the exit code (`r=$?`), commit only when it is 0. |
 | Time and effort were guessed. | `tools/work/log.py` measures them. Start it before a job and close it after. |
 
 ## What a job took before the tools
