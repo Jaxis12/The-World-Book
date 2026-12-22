@@ -435,6 +435,13 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 - **Versions and book slips** (the owner, 2026-12-21): one entry per thing; the newest (2024) is shown and older book versions (2014) are inside the same entry, as with the monsters. A book that contradicts itself: the stat block or roster wins, the other reading goes in the DM note. A clear misprint is fixed (errata, then the book's own math) and the print noted. Siege engines, ships and summoned creatures are DM creatures in groups of their own. Every campaign gets a Session 0 note of what it holds. The book is the law over the World Book's older records of that book's things.
 - **All of a book, and tables for the DM** (the owner, 2026-12-21): every part of every book goes somewhere the owner can reach it: player options and rules into the private pack, roll and loot tables into the DM's own pack (Look up, "Roll tables", with a roll button; only the DM gets it). A campaign place links its tables with `[[Table name]]`, and everything a campaign names that the World Book has is linked. What a scan lost is looked up online (three sources that agree, own words, marked, and asked about in QUESTIONS.md), never from a site that puts up the books without leave.
 - **SEND IT** (the owner, 2026-12-21): the owner fills `D:\World Book Books` on the Doomsday Drive with their own PDFs and double-clicks SEND IT there. Nothing starts before that. It copies, names, reads and drafts every book, has Claude finish one after the other, sends each one online when it's done, and waits out usage limits. Once beforehand: SET UP ONCE, to sign Claude Code in. What it couldn't decide is in `personal/books/pipeline/QUESTIONS.md`.
+- **Astroprisma** (the owner, 2026-12-22): the second game on the shelf, from the owner's own PDFs (core book 2.0 and
+  expansions; private, in personal/books/astroprisma/, with notes and PLAN.md). Decisions:
+  - **Game modes:** two, chosen per voyage. One has a game master who sees results first; the other is solo or co-op,
+    and everyone sees every roll.
+  - **Star map:** an interactive 36-hex star map.
+  - **Art:** the official tokens, signed in only.
+  - **Book gaps:** a sensible default, marked as a house rule with the page, and listed for the owner.
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
   other work. `tools/books/meter.py` counts every Claude Code session on this PC in the window; no new book session past 80%,
   running ones stop at 87.5% and go on after the reset. Its scale is learnt from every real limit hit and from the app's meter
