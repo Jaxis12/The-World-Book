@@ -290,6 +290,26 @@ Earlier routes, now secondary: pasting ChatGPT prompts by hand (prompts are stil
 page), and a Codex queue workflow (`AGENTS.md`). Paid tools (Retro Diffusion, PixelLab, OpenAI API) were
 researched and not chosen. A sheet of 4 sprites per image was considered and parked.
 
+### Player roles, places players know, and the story tutorial (decided 2026-12-22)
+
+- **Full access** is a tick per player (Players page, and Players and access on the shelf): they get the
+  books (races, classes, spells, feats, items, monster stat blocks), never what's only for the DM.
+- **A player can run a campaign:** tick **DM** next to them in its Settings and players. They see and change
+  all of that campaign, including a ready-made one's secrets, fights, roll tables and items, and nothing of
+  other campaigns. The server enforces it.
+- **The DM can play in it:** "I play in this one" hides that campaign's DM notes from the DM. Turning it off
+  asks first, and the player running it is told.
+- **Places players know:** a ready-made campaign starts with the places the characters would already know
+  shown (the starting town, nearby towns, the big cities, the lands everyone has heard of). Name and About
+  page only. Every bubble lists **Places this leads to**: the places it names, the place where someone it
+  names is, and places tied to it by a string. A tick shows that one place on the players' map, never
+  what's inside it. Older campaigns get a "Show the places everyone knows" button.
+- **Printed minis:** the DM writes how many of each mini they have printed. Each campaign's list then shows
+  what's still to print and the grams of filament, and the front board has the same count.
+- **Story tutorial:** a Tutorial button on the Story page runs the simple tools in the example story, then
+  asks whether to go on to the advanced ones. Everything in the story can be built by hand, without AI.
+- **Character builder:** each people shows what they are and what they look like, in our own words.
+
 ## 6. How the code fits together
 
 ```
