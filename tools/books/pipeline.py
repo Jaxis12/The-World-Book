@@ -67,6 +67,8 @@ def left_now(b):
     try: gone = len(sheet.missed(reader.Book(b), C.get('creatures', []))) if C else 0
     except (OSError, KeyError, ValueError): gone = 0
     n = gone + len(C.get('words', [])) + sum(bool(c.get('look')) for c in C.get('creatures', [])) + sum(1 for k in T for o in T[k] if o.get('id') and o['id'] not in W)
+    A = load(d / 'added.json', {}); cov = load(d / 'coverage.json', {}); pages = [p['printed'] for p in load(d / 'book.json', {}).get('pages', []) if p.get('printed')]
+    n += (0 if A.get('options') else 1) + sum(1 for p in pages if not str(cov.get(str(p), '')).strip())      # the rest of the book: player options, rules, tables, and a line per page
     camp = ROOT / 'personal' / 'campaigns' / (b.get('campaign') or '-')
     if b['kind'] in ('adventures', 'campaign') and camp.exists(): n += sum(f.read_text(encoding='utf8').count('TO WRITE') for f in camp.glob('*.json'))
     return n
@@ -217,11 +219,18 @@ def write(b, S, log=say, sleep=time.sleep, P=None, keep=None):
     keep = keep or __import__('threading').Lock()
     """One session after the other on this book, until it says BOOK DONE. Waits out usage limits. Gives True when done."""
     st = S['books'].setdefault(b['id'], {'sessions': 0, 'fails': 0}); st.setdefault('total', max(1, left_now(b)))
-    show = lambda: P and P.book(b, 'writing', 1 - min(left_now(b), st['total']) / st['total'], f'session {st["sessions"] + 1}, {left_now(b)} of {st["total"]} things left')
+    def show():
+        if not P: return
+        n = left_now(b); st['total'] = max(st['total'], n); P.book(b, 'writing', 1 - n / st['total'], f'session {st["sessions"] + 1}, {n} of {st["total"]} things left')
     while st['fails'] < TRIES:
         if finished(b) == 'BOOK DONE': return True
         k = st['sessions']; log(f'{b["name"]}: Claude session {k + 1} ({sheet_state(b)} left)'); run_log = HERE / f'{b["id"]}-{k + 1}.txt'
         cmd = claude() + ['-p', prompt(b, k), '--permission-mode', 'auto', '--name', f'Book: {b["name"]} ({k + 1})']
+        other = going(b)
+        if other:      # a session started by an earlier run is still on this book: wait for it instead of starting a second one
+            log(f'{b["name"]}: a session from before is still writing (process {other}); waiting for it')
+            while alive(other): show(); sleep(20)
+            st['sessions'] += 1; save(STATE, S); continue
         show(); r = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf8', errors='replace'); got = []
         import threading; th = threading.Thread(target=lambda: got.append(r.stdout.read()), daemon=True); th.start()
         while r.poll() is None: th.join(20); show()
@@ -235,6 +244,18 @@ def write(b, S, log=say, sleep=time.sleep, P=None, keep=None):
         if s == 'MORE NEXT TIME': st['fails'] = 0; continue
         st['fails'] += 1; log(f'{b["name"]}: the session ended without saying how far it got (see {run_log.name})'); save(STATE, S)
     ask(f'{b["name"]}: {TRIES} sessions in a row stopped without finishing. Their output is in personal/books/pipeline/{b["id"]}-*.txt.'); return False
+
+
+def going(b):
+    """The process id of a Claude session already writing this book, or None."""
+    if os.name != 'nt' or os.environ.get('WORLDBOOK_CLAUDE'): return None
+    q = "Get-CimInstance Win32_Process -Filter \"Name='claude.exe'\" | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"
+    try: out = subprocess.run(['powershell', '-NoProfile', '-Command', q], capture_output=True, text=True, encoding='utf8', errors='replace', timeout=60).stdout
+    except (OSError, subprocess.SubprocessError): return None
+    for l in out.splitlines():
+        pid, _, c = l.strip().partition(' ')
+        if f'Book: {b["name"]} (' in c and ' -p ' in c and pid.isdigit(): return int(pid)
+    return None
 
 
 def ship(b, log=say):
