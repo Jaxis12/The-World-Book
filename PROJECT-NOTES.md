@@ -466,6 +466,11 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
     or dismantles (Scrapyard), installs cybertech (Wiredoc) and sells at half price, and only what that Settlement's faction
     sells; each goes in the journal. The art and the weapons' places are the private pack tokens-4
     (personal/books/astroprisma/pack/walls.py). A new kind of gear is one more entry in SHOPS (market.js).
+  - **Fan content** (the owner): free fan-made material is welcome when its licence allows it (the ASTROPRISMA Third Party
+    License does). It goes in its own packs, signed-in only, marked fan-made with its maker's name, never mixed into the
+    bought books. First in: the six card sets by John Tan (fluctuating, itch.io): each card is tied to the gear or table row it
+    shows and appears beside rolled results, on gear pages and in the shops, and prints from the Tokens page
+    (personal/books/astroprisma/pack/cards.py → packs fancards-1…6). Downloads are checked before use; nothing in them is run.
   - **To undo it:** the site before Astroprisma is the git tag `before-astroprisma`, and the database is
     `personal/backups/d1-20261222-before-astroprisma.sql` (and `...-before-astroprisma-deploy.sql`, just before the server update).
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
