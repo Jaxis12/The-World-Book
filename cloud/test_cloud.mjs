@@ -22,7 +22,8 @@ const call = async (code, method, path, body, origin = SITE) => {
 };
 const ch = (id, name) => JSON.stringify({ character: { id, name } });
 try {
-  for (let i = 0; i < 60; i++) { try { await fetch(URL_); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
+  let up = false; for (let i = 0; i < 240 && !up; i++) { try { await fetch(URL_); up = true; } catch { await new Promise(r => setTimeout(r, 500)); } }      // two minutes: with every test running at once, the local server is slow to start
+  if (!up) console.log('FAIL the local server never started');
   if (!keep) {
     let r = await call(MASTER, 'GET', '/all'); ok(r.s === 200 && r.o.me.role === 'dm' && r.allow === SITE, `master: ${JSON.stringify(r)}`);
     ok((await call(MASTER, 'GET', '/all', null, 'https://elsewhere.example')).allow === null, 'other sites are not let in');

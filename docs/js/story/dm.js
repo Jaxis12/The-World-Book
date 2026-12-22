@@ -75,7 +75,7 @@ const mark = d => { let h = 7; for (const c of what(tidy('b', d))) h = (h * 31 +
 export function corrections(C, all, camp) {
   const { items } = fromTemplate(C, { name: '', who: [] }), fresh = new Map(), tid = d => (d.src || '').split(':')[0], g = items[0].id, mine = new Map(), kids = new Map(); for (const x of items) if (x.kind === 'b') fresh.set(tid(x.d), x);
   const live = [...all.values()].filter(x => !x.gone), into = (m, k, v) => { if (m.has(k)) m.get(k).push(v); else m.set(k, [v]); }; for (const x of live) if (x.kind === 'b') into(kids, x.up, x);
-  const here = []; (function walk(up) { for (const b of kids.get(up) || []) { here.push(b); walk(b.id); } })(camp.id); const by = new Map(), old = new Map(Object.entries(C.renamed || {})); for (const b of here) { if (tid(b.d)) mine.set(tid(b.d), b); else into(by, b.d.name.toLowerCase(), b); }
+  const here = []; (function walk(up) { for (const b of kids.get(up) || []) { here.push(b); walk(b.id); } })(camp.id); const by = new Map(), old = new Map(Object.entries(C.renamed || {})); for (const b of here) { if (tid(b.d) && fresh.has(tid(b.d))) mine.set(tid(b.d), b); else into(by, b.d.name.toLowerCase(), b); }      // a mark the newer version no longer has (its ids were renamed): match that bubble by name
   for (const [t, x] of fresh) if (!mine.has(t)) { const hit = [x.d.name, ...[...old].filter(([, to]) => to === t).map(([n]) => n)].map(n => by.get(n.toLowerCase())).find(l => l?.length); if (hit) mine.set(t, hit.shift()); }
   const out = [], add = [], change = [], kept = [], id = new Map([[g, camp.id]]), early = x => (x.rev || 0) <= 1 && Math.abs((x.changed || 0) - (camp.d.made || 0)) < 300000; for (const [t, x] of fresh) id.set(x.id, mine.get(t)?.id || x.id);
   for (const [t, x] of fresh) {
