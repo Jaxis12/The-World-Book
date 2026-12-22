@@ -66,6 +66,9 @@ Action: throw it; DC 15 Dexterity save or restrained for 1 minute.
 {at["Rope Dancer"]}: Rigging doesn't slow you, and you roll Acrobatics for balance with advantage.
 {w["slug"]}: passive 11; ok''')
     ok('all taken', no, []); w = common.load(d / 'creatures.json')['creatures'][1]; ok('the second creature has the same words with its own numbers', (w['traits'][0]['desc'], w['passive']), ('Hums in its sleep. End your turn within 5 ft.: DC 10 Wisdom save or forget the last 3 words you said.', 11))
+    try: sheet.done(b, lambda *a: None); ok('done with pages not accounted for', True, False)
+    except SystemExit as e: ok('it asks where every page went', 'coverage.json' in str(e))
+    common.save(d / 'coverage.json', {str(p['printed']): 'creatures and items' for p in common.load(d / 'book.json')['pages'] if p.get('printed')})
     try: sheet.done(b, lambda *a: None); ok('done without the player options and rules', True, False)
     except SystemExit as e: ok('it asks for the player options and rules', 'player options' in str(e))
     common.save(d / 'added.json', {'options': 'done', 'pack': {'subclasses': [{'cls': 'rogue', 'name': 'Rope Walker', 'blurb': 'A made-up one.', 'features': [{'l': 3, 'n': 'Rigging', 'd': 'Own words.'}]}], 'rules': [{'name': 'Tides', 'kind': 'rule', 'd': 'Made up.', 'p': 2}]}, 'tables': [{'n': 'Pier Encounters', 'kind': 'encounter', 'dice': 'd6', 'd': '| d6 | What |\n|---|---|\n| 1-3 | gulls |\n| 4-6 | a crab |', 'page': 2}]})
@@ -81,6 +84,7 @@ Action: throw it; DC 15 Dexterity save or restrained for 1 minute.
     CRAB = creature('Bell Crab', 'Large beast, unaligned', '16 (natural armor)', '52 (7d10 + 14)', '20 ft.', [17, 10, 14, 2, 11, 5], ['Senses passive Perception 10', 'Languages -', 'Challenge 3 (700 XP)'], ['**Drowsy Hum.** ' + HUM.format('crab', 20, 14, 9), '**Amphibious.** The crab can breathe air and water.', '**ACTIONS**', '**Claw.** <i>Melee Weapon Attack:</i> +5 to hit, reach 5 ft., one target. <i>Hit:</i> 14 (2d10 + 3) piercing damage.'])
     sheet.learn(None, lambda *a: None); pdf('More Harbor Life', [(CRAB, [('b', FILL * 3)])]); sheet.intake(lambda *a: None); c = common.load(TMP / 'books' / 'read' / 'tides' / 'creatures.json'); ok('the second book writes itself', (c['words'], c['creatures'][0]['look'], c['creatures'][0]['traits'][0]['desc'], c['creatures'][0]['traits'][1]['via']), ([], [], 'Hums in its sleep. End your turn within 20 ft.: DC 14 Wisdom save or forget the last 9 words you said.', 'free'))
     common.save(TMP / 'books' / 'read' / 'tides' / 'added.json', {'options': 'done'})
+    common.save(TMP / 'books' / 'read' / 'tides' / 'coverage.json', {str(p['printed']): 'the crab' for p in common.load(TMP / 'books' / 'read' / 'tides' / 'book.json')['pages'] if p.get('printed')})
     common.creatures.cache_clear(); ok('and is done at once', len(common.load(sheet.done(common.book('tides'), lambda *a: None))['monsters']), 1)
 finally: shutil.rmtree(TMP, ignore_errors=True)
 print('\n'.join(bad) if bad else 'ok: creature and rule books by script'); sys.exit(bool(bad))

@@ -152,6 +152,9 @@ PACK = ['classes', 'subclasses', 'backgrounds', 'species', 'feats', 'spells', 'i
 def done(b, log=print):
     """Nothing open any more: the finished things of the book (personal/books/made/<id>.json); personal/build_dm.mjs puts them in the DM's packs."""
     r = draft(b, None); left = [f'{r[k]} {k}' for k in ('creatures to look at', 'pages to look at', 'names to look at', 'wordings to write') if r.get(k)] + ([f'{r["of these to write"]} items, spells or feats to write'] if r['of these to write'] else [])
+    pages = [p['printed'] for p in load(READ / b['id'] / 'book.json', {}).get('pages', []) if p.get('printed')]; cov = load(READ / b['id'] / 'coverage.json', {})
+    open_ = [p for p in pages if not str(cov.get(str(p), '')).strip()]
+    if open_: left.append(f'{len(open_)} pages without a line in coverage.json saying where their content went (pages {", ".join(map(str, open_[:20]))}{" …" if len(open_) > 20 else ""})')
     if not load(READ / b['id'] / 'added.json', {}).get('options'): left.append('the player options and rules (README, "Everything else in a book"; then "options": "done" in added.json)')
     if left: raise SystemExit(f'{b["name"]} isn’t finished: {", ".join(left)}. See {READ / b["id"] / "to-write.md"}')
     C, T = load(READ / b['id'] / 'creatures.json')['creatures'], load(READ / b['id'] / 'things.json'); pages = {c['ours']: c['page'] for c in C if c['ours'] and not c['differs']}

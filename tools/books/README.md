@@ -41,6 +41,10 @@ Every random table of a book (encounters, treasure and loot, trinkets, weather, 
 
 A campaign links its tables: write `[[Jungle Encounters (Chult)]]` in the `secret` of every place where the book says to roll on it. A name in `[[ ]]` that is no bubble and no creature opens the table of that name.
 
+### Every page accounted for
+
+Everything in a book is there for a reason, so all of it comes over. `personal/books/read/<id>/coverage.json` has one line per printed page: `{"87": "creatures Gazer, Boggle; rule Lair actions of beholders; table Beholder Lair Effects", "88": "full-page picture", "2": "credits"}`. Only pictures, credits, the contents, the index and blank pages may say nothing came over; a sidebar, a map key, a piece of advice or a story is written somewhere (the pack's rules, a table, the campaign). `book.py done` waits until every page has its line.
+
 ### When the scan leaves something out
 
 When a page can't be read, a table or stat block is cut off, or the book refers to something that should be in it but the scan doesn't have it: find out online what is there (the free rules, D&D Beyond's free pages, Wizards' own pages and errata, the wikis of the settings), at least three sources that agree for every number, and write it in own words. Never a site that puts up the books' text without leave. Mark such an entry: `"online": "page 87: the bottom half is missing in the scan"` (tables, pack entries and added creatures alike), and add a line in QUESTIONS.md, so the owner can check it in the printed book.
