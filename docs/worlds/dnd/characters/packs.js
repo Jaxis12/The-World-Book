@@ -2,6 +2,7 @@
 // Anything from a file or another player passes through tidyPack() before the builder sees it.
 import { Rules, blank, ABIL, FEAT_TYPES } from './rules.js';
 import { tidyFx } from '../items/itemfx.js';
+import { KIN_CATS } from './kins.js';
 
 export const KINDS = ['classes', 'subclasses', 'backgrounds', 'species', 'feats', 'spells', 'gear', 'items', 'rules'];
 /** Kinds of reference entry in a pack's `rules`, with what they're called. */
@@ -144,7 +145,8 @@ export function tidyPack(p, DATA, SPELLS) {
   });
   const sizes = s => strs(s.sizes).filter(x => ['Small', 'Medium'].includes(x));
   out.species = list('species').map(s => ({ slug: slug(s.name), name: s.name.slice(0, 80), book: str(s.book, 80), good: str(s.good, 200), speed: num(s.speed, 10, 60, 30), darkvision: num(s.darkvision, 0, 300, 0),
-    sizes: sizes(s).length ? sizes(s) : ['Medium'], traits: features(s.traits).map((t, i) => ({ ...t, l: num(s.traits[i]?.l, 1, 20, 1) })) }));
+    sizes: sizes(s).length ? sizes(s) : ['Medium'], traits: features(s.traits).map((t, i) => ({ ...t, l: num(s.traits[i]?.l, 1, 20, 1) })),
+    ...(str(s.kin, 40) ? { kin: str(s.kin, 40) } : {}), ...(KIN_CATS.includes(s.cat) ? { cat: s.cat } : {}) }));      // "kin": the people it's a kind of ("Elf"), "cat": common, magic, beast, monster or other (kins.js)
   out.feats = list('feats').filter(f => FEAT_TYPES[f.type]).map(f => tidyFeat(f, DATA)).filter(Boolean);
   out.items = list('items').map(x => ({ slug: slug(x.name), name: x.name.slice(0, 80), rarity: RARITY.includes(String(x.rarity).toLowerCase()) ? x.rarity.toLowerCase() : '', ...(x.attune ? { attune: typeof x.attune === 'string' ? x.attune.slice(0, 120) : true } : {}), ...(x.kind ? { kind: str(x.kind, 80) } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.plain ? { plain: true } : {}), ...(x.fan ? { fan: true } : {}), ...(x.sure === false ? { sure: false } : {}), ...(/^https:\/\/www\.dndbeyond\.com\/[\w/-]+$/.test(x.url) ? { url: x.url } : {}), ...(Number(x.top) > 0 ? { top: num(x.top, 1, 999, 999), topBy: str(x.topBy, 300) } : {}), book: str(x.book, 80), d: str(x.d), ...(tidyFx(x.fx) ? { fx: tidyFx(x.fx) } : {}) }));
   out.rules = list('rules').map(x => ({ slug: slug(`${x.name} ${x.kind || ''}`), name: x.name.slice(0, 80), kind: RULES[x.kind] ? x.kind : 'rule', d: str(x.d), ...(strs(x.alt).length ? { alt: strs(x.alt) } : {}), ...(x.p ? { p: num(x.p, 1, 2000, 1) } : {}), ...(x.cls ? { cls: str(x.cls, 40) } : {}), ...(x.tag ? { tag: str(x.tag, 60) } : {}), ...(x.book ? { book: str(x.book, 80) } : {}) }));

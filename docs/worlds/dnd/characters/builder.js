@@ -4,6 +4,7 @@ import { esc } from '../../../js/shared/text.js';
 import { spellCreature } from '../spells/spellblock.js';
 import { ABIL, ABIL_NAME, MAX_LEVEL, STANDARD, COST, mod, signed, pointsSpent, cap, plainSums, needsText, fitMulti, FEAT_TYPES } from './rules.js';
 import { treeChart, pageButton } from './trees.js';
+import { kins, kinOf } from './kins.js';
 import { chooser, chooserEvent, chooserFor, canTake, star, refOf } from './choose.js';
 import { marked } from '../../../js/shared/marks.js';
 import { signedIn } from './players.js';
@@ -85,6 +86,7 @@ export function builderPage(ctx, step) {
     const b = e.target.closest('button[data-do]'); if (!b) return;
     const { do: act, v, key } = b.dataset, f = b.dataset.f;
     if (act === 'hints') { setHints(!hints()); return draw('hints'); }
+    if (act === 'kin') { ui.fam = ui.fam === v ? '' : v; return draw(f); }
     if (act === 'level') { ch.level = Number(v); ch.multi = fitMulti(ch.level, ch.cls, ch.multi); return save(f); }
     if (act === 'multi') {           // levels in another class: v is the new number, 0 takes it away
       const had = ch.multi.find(m => m.cls === key), n = Number(v);
@@ -229,6 +231,14 @@ function picker(key, kind, current, label, items, cards, info) {
   return `${now ? `<div class="picked">${cards(now, true)}<button class="btn small" data-do="open" data-key="${key}">${open ? 'Keep this one' : `Change ${label}`}</button></div>` : ''}
     ${open || !now ? chooser(key, kind, rest.map(o => ({ o, n: o.name })), (r, again) => cards(r.o, false, again), { ...info, bookOf: x => bookOf(info.R, x) }) : ''}`;
 }
+/** The species as categories of peoples (kins.js), like the creature list: open a people to see its kinds (Hill, Mountain...) and pick one. */
+function kinPicker(R, ch, cards) {
+  const key = 'species', open = ui.open[key] ?? !ch.species, now = R.sp.get(ch.species), C = kins(R.shown(R.species)), mine = now ? kinOf(now) : '', fam = ui.fam ?? mine;
+  const short = (p, x) => x.name.replace(/\s*\((2014|2024)\)$/, '').replace(new RegExp(`\\s*${p.name}$`, 'i'), ''), tile = p => { const on = p.name === fam, kinds = [...new Set(p.list.map(x => short(p, x)).filter(Boolean))]; return `<button type="button" class="kin${on ? ' on' : ''}${p.name === mine ? ' mine' : ''}" data-do="kin" data-v="${esc(p.name)}" data-f="${esc(`kin:${p.name}`)}" aria-expanded="${on}"><b>${esc(p.name)}</b>${p.list.length > 1 ? `<small>${kinds.length ? esc(kinds.join(' · ')) : `${p.list.length} versions`}</small>` : ''}</button>`; };
+  const kindsOf = p => `<div class="kin-open" role="region" aria-label="${esc(p.name)}"><div class="cards">${p.list.map(x => cards(x, false)).join('')}</div></div>`;
+  return `${now ? `<div class="picked">${cards(now, true)}<button class="btn small" data-do="open" data-key="${key}">${open ? 'Keep this one' : 'Change species'}</button></div>` : ''}
+    ${open || !now ? C.map(c => `<section class="kins" data-group="${esc(c.title)}"><h4 class="ch-g">${esc(c.title)} <small>${c.peoples.length}</small></h4>${c.hint ? `<p class="hint">${esc(c.hint)}</p>` : ''}<div class="kin-row">${c.peoples.map(tile).join('')}</div>${c.peoples.filter(p => p.name === fam).map(kindsOf).join('')}</section>`).join('') : ''}`;
+}
 /** Where something is from, in words. */
 export const STEPS = { class: classStep, background: backgroundStep, species: speciesStep, abilities: abilityStep, skills: plainStep, spells: spellStep, gear: gearStep, details: detailStep };
 export const bookOf = (R, x) => (x.src && x.src !== 'srd' ? sourceName(R, x) : x.book || 'Basic rules');
@@ -274,7 +284,7 @@ function backgroundStep({ R, ch }, s) {
 function speciesStep({ R, ch }, s) {
   const sp = (x, top, again) => card('species', 'species', x, top ? 'top' : x.slug === ch.species, `${esc(x.name)}${srcTag(R, x)}`, `<p class="tip">${esc(x.good)}</p><p class="hint">${x.sizes.join(' or ')} · Speed ${x.speed} feet${x.darkvision ? ` · Darkvision ${x.darkvision} feet` : ''}</p>${top ? `<details data-more="sp" ${ui.more.has('sp') ? 'open' : ''}><summary>Traits</summary>${x.traits.map(t => `<h4>${esc(t.n)}${t.l > 1 ? ` (level ${t.l})` : ''}</h4>${md(t.d)}`).join('')}</details>` : ''}`, again);
   const row = (key, label, opts) => `<fieldset class="choice card"><legend>${esc(label)}</legend><div class="opts">${opts.map(([v, n, note]) => `<button class="opt${(key === 'size' ? s.size : ch[key]) === v ? ' on' : ''}" data-do="set" data-key="${key}" data-v="${esc(v)}" data-f="${esc(`${key}:${v}`)}" aria-pressed="${(key === 'size' ? s.size : ch[key]) === v}"><span class="opt-n">${esc(n)}</span>${note ? `<span class="opt-d">${esc(note)}</span>` : ''}</button>`).join('')}</div></fieldset>`;
-  return `<h1>Species</h1>${picker('species', 'species', ch.species, 'species', R.shown(R.species), sp, { R })}
+  return `<h1>Species</h1>${kinPicker(R, ch, sp)}
     ${s.sp?.sizes.length > 1 ? row('size', 'Size', s.sp.sizes.map(x => [x, x])) : ''}${s.sp?.lineage ? row('lineage', s.sp.lineage.label, s.sp.lineage.options.map(o => [o.n, o.n, o.note])) : ''}
     ${choicesFor(R, s, 'species')}`;
 }
