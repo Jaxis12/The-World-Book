@@ -39,7 +39,7 @@ export function build(packs) {
 export const get = (k, id) => AP.by[k]?.get(id);
 export const bookName = id => AP.books.find(b => b.id === id)?.short || AP.books.find(b => b.id === id)?.name || '';
 /** "Core p.17", for an entry. */
-export const pageOf = x => (x?.page ? `${bookName(x.src) || 'Core'} p.${x.page}` : bookName(x?.src));
+export const pageOf = x => (x?.page ? `${bookName(x.src) || 'Core'} ${/^\d/.test(String(x.page)) ? 'p.' : '· '}${x.page}` : bookName(x?.src));
 export const pageTag = x => (pageOf(x) ? `<span class="ap-page" title="Where it is in the book">${esc(pageOf(x))}</span>` : '');
 
 const LINK = { t: ['tables', '#/ap/tables/'], g: ['gear', '#/ap/gear/'], e: ['enemies', '#/ap/e/'], s: ['ships', '#/ap/s/'], r: ['rules', '#/ap/rules/'] };

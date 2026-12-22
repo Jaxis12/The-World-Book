@@ -84,13 +84,22 @@ export function gearView(id, site) {
 // ------------------------------------------------------------------ enemies and ships
 const DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard', boss: 'Boss' };
 export function block(x, ship = false) {
-  return `<article class="ap-block ${ship ? 'ship' : ''}"><header><h2>${esc(x.name)}</h2><span class="ap-diff ${esc(x.diff || '')}">${esc(DIFF[x.diff] || x.diff || '')}</span></header>
+  return `<article class="ap-block ${ship ? 'ship' : ''}"><header>${img(art('token', x.id) || art('token', x.part_of), 'ap-foetok', '')}<h2>${esc(x.name)}</h2><span class="ap-diff ${esc(x.diff || '')}">${esc(DIFF[x.diff] || x.diff || '')}</span></header>
     <div class="ap-bars">${ship ? `<span><b>${esc(String(x.hull ?? '–'))}</b>Hull</span><span><b>${esc(String(x.actions ?? '–'))}</b>Action Dice</span>` : `<span><b>${esc(String(x.hp ?? '–'))}</b>Health</span><span><b>${esc(String(x.armor ?? 0))}</b>Armor</span>`}</div>
     ${ship ? '' : statRow(x.stats)}
     ${x.skill ? `<div class="ap-move skill"><b>Skill: ${esc(x.skill.name || '')}</b>${md(x.skill.text)}</div>` : ''}
-    <h3>Moves <small>roll d10 each turn</small></h3><table class="ap-moves">${(x.moves || []).map(m => `<tr><td>${esc(String(m.roll))}</td><td><b>${esc(m.name || '')}</b> ${md(m.text).replace(/^<p>|<\/p>$/g, '')}</td></tr>`).join('')}</table>
+    <h3>${x.parts ? 'Compartments <small>each is fought as its own ship</small>' : 'Moves <small>roll d10 each turn</small>'}</h3><table class="ap-moves">${(x.moves || []).map(m => `<tr><td>${esc(String(m.roll))}</td><td><b>${esc(m.name || '')}</b> ${md(m.text).replace(/^<p>|<\/p>$/g, '')}</td></tr>`).join('')}</table>
+    ${partsHtml(x)}
     ${ship && x.modules?.length ? `<p><b>Modules:</b> ${x.modules.map(gearName).join(', ')}</p>` : ''}${ship && x.price && cost(x.price) ? `<p><b>Price:</b> ${esc(cost(x.price))}</p>` : ''}
     ${x.data ? `<p class="ap-data">DATA: ${esc(x.data)}</p>` : ''}<p class="ap-src">${esc(pageOf(x))}</p></article>`;
+}
+/** A ship made of parts (a fan flagship): its compartments, escorts, the ship it belongs to, who boards it. */
+function partsHtml(x) {
+  const link = id => { const s = get('ships', id) || get('enemies', id); return s ? `<a href="#/ap/${get('ships', id) ? 's' : 'e'}/${esc(id)}">${esc(s.name)}</a>` : esc(String(id)); };
+  const ids = v => (Array.isArray(v) ? v : v ? [v] : []).map(p => (typeof p === 'string' ? p : p?.id)).filter(Boolean);
+  return [ids(x.escorts).length ? `<p class="ap-parts"><b>Escorts:</b> ${ids(x.escorts).map(link).join(', ')}</p>` : '',
+    x.part_of ? `<p class="ap-parts"><b>Part of</b> ${link(x.part_of)}</p>` : '',
+    x.crew ? `<div class="ap-parts"><b>Boarding crew:</b> ${md(String(x.crew)).replace(/^<p>|<\/p>$/g, '')}</div>` : ''].join('');
 }
 export function foesView(kind, id, site) {
   const ship = kind === 'ships', list = AP[kind];
