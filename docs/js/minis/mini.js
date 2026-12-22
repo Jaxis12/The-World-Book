@@ -172,3 +172,16 @@ export const OUTLINE_PRESETS = [
   ['Forest', '#1f3322'], ['Oxblood', '#3e1418'], ['White', '#f2f2ee'],
 ];
 export { mix };
+
+// grams of filament per slot: (pixels in that layer x pixel area x thickness) + pole, both halves
+export function filament(a, back, copies) {
+  const P2 = PIXEL_MM * PIXEL_MM, PLA = 1.24 / 1000;
+  return LAYERS.map((L, k) => {
+    let px = 0;
+    for (const rows of [a.front, back]) for (const r of rows) for (const ch of r) if (ch !== '.' && RANK[ch] >= k) px++;
+    const pole = k === 0 ? 2 * (POLE.w * POLE.h + a.w * PIXEL_MM * BAR) * 2 : 0;
+    return (px * P2 * (L.z1 - L.z0) + pole) * PLA * copies;
+  });
+}
+/** Grams of filament for one whole mini, both halves and the pole. */
+export const gramsOf = a => filament(a, backGrid(a), 1).reduce((s, g) => s + g, 0);

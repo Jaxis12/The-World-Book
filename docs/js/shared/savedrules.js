@@ -78,7 +78,7 @@ const SHAPE = {
   r: d => ({ name: str(d.name, 80), from: idOk(d.from) ? d.from : '', at: whole(d.at, 99), on: d.on === true, round: Math.max(1, whole(d.round, 999)), turn: idOk(d.turn) ? d.turn : '', since: num(d.since, 0, 1e15, 0), began: num(d.began, 0, 1e15, 0), held: num(d.held, 0, 1e15, 0), clock: clock(d.clock || {}),
     list: list(d.list, 120, x => x && typeof x === 'object' && idOk(x.id) && { id: x.id, t: one(x.t, { foe: 1, pc: 1 }, 'foe'), name: str(x.name, 80), as: str(x.as, 80), ref: refOk(x.ref), char: idOk(x.char) ? x.char : '', init: Number.isFinite(x.init) ? Math.round(num(x.init, -50, 99, 0)) : null, mod: Math.round(num(x.mod, -20, 50, 0)), hid: x.hid === true, ac: whole(x.ac, 99), hp: whole(x.hp, 99999), xp: whole(x.xp, 1e6), note: str(x.note, 500),
       kin: list(x.kin, 500, k => k && typeof k === 'object' && { d: whole(k.d, 99999), ...(k.t ? { t: whole(k.t, 9999) } : {}), ...(k.c?.length ? { c: names(k.c) } : {}) }) }) }),
-  g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true, ...lv(d) }),
+  g: d => ({ name: str(d.name, 60) || 'A campaign', who: people(d.who) || [], from: str(d.from, 40), made: num(d.made, 0, 1e15, 0), over: d.over === true, ...lv(d), ...(Number.isInteger(d.dm) && d.dm > 0 ? { dm: d.dm, ...(d.seat === true ? { seat: true } : {}) } : {}) }),      // dm: the player who runs it; seat: the DM plays in it
   k: d => ({ title: str(d.title, 60), ...lv(d), ...(people(d.who) ? { who: people(d.who) } : {}), names: Object.fromEntries(Object.keys(COLORS).filter(c => str(d.names?.[c], 40)).map(c => [c, str(d.names[c], 40)])) }),
   c: d => Object.fromEntries(Object.entries(d).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && (v === null || typeof v === 'string')).map(([k, v]) => [k, v === null ? null : v.slice(0, 30000)])),
 };
@@ -159,6 +159,42 @@ export function viewFor(items, who, { lite = false } = {}) {
   }
   return out;
 }
+/** The campaign (its g item's id) each story item is in, following up: '' for the first campaign or none. A string is where the bubble at its first end is. */
+export function rootsOf(items) {
+  const by = new Map(), out = new Map(); for (const it of items) by.set(it.id, it);
+  const find = id => { const path = []; let at = id; while (at && !out.has(at)) { const it = by.get(at); if (!it || it.kind === 'g' || path.includes(at)) break; path.push(at); at = it.up; } const g = out.has(at) ? out.get(at) : by.get(at)?.kind === 'g' ? at : ''; for (const p of path) out.set(p, g); return g; };
+  for (const it of by.values()) if (it.kind !== 'g' && it.kind !== 's') find(it.id);
+  for (const it of by.values()) if (it.kind === 's') { const a = it.d?.a; out.set(it.id, by.get(a)?.kind === 'g' ? a : out.get(a) ?? ''); } return out;
+}
+/**
+ * Who runs which campaign. A campaign's Settings and players name a player as its DM (g.d.dm, who must play in it): they see and change all of it
+ * as the DM would, and nothing of the others. When the DM also ticks that they play in it (g.d.seat), the DM sees it as a player does.
+ * dmOf: the campaigns this player runs. seat: the campaigns the DM plays in.
+ */
+export function rolesOf(items, who) {
+  const dmOf = new Set(), seat = new Set();
+  for (const it of items) if (it.kind === 'g' && it.owner === 0 && !it.gone) { const d = tidy('g', it.d); if (who > 0 && d.dm === who && d.who.includes(who)) dmOf.add(it.id); if (who === 0 && d.dm && d.seat) seat.add(it.id); }
+  return { dmOf, seat };
+}
+/**
+ * viewFor() with the campaign roles. For a player who runs a campaign, what's in it that's the DM's (owner 0) comes as theirs, so they see and
+ * change it whole, and what players shared with the DM comes to them; what characters have left, for those who play there.
+ * For the DM sitting in a campaign as a player, what's in it is nobody's (owner -1): they see only what the players see.
+ */
+export function viewAs(items, who, opts = {}) {
+  const list = [...items], { dmOf, seat } = rolesOf(list, who); if (!dmOf.size && !seat.size) return viewFor(list, who, opts);
+  const root = rootsOf(list), by = new Map(list.map(i => [i.id, i])), plays = new Set([...dmOf].flatMap(g => tidy('g', by.get(g).d).who)), as = (it, o) => Object.create(it, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v, enumerable: true }])));
+  const out = viewFor(list.map(it => {
+    if (it.kind === 'g' || it.gone) return it; const g = root.get(it.id) || '';
+    if (who > 0 && it.kind === 'n') return it.owner !== who && plays.has(it.owner) ? as(it, { owner: who }) : it;
+    if (who > 0 && dmOf.has(g)) return it.owner === 0 ? as(it, { owner: who }) : it.see === 'dm' ? as(it, { see: [who] }) : it;
+    if (who === 0 && seat.has(g)) return it.owner === 0 ? as(it, { owner: -1 }) : it.see === 'dm' ? as(it, { see: 'none' }) : it;
+    return it;
+  }), who, opts);
+  for (const i of out) if (i.kind === 'g' && dmOf.has(i.id)) i.d = tidy('g', by.get(i.id).d);      // its whole settings, to the one who runs it
+  return out;
+}
+
 /** How hurt something looks: 0 fine, 1 hurt, 2 badly hurt (half its Hit Points or less), 3 down. */
 export const looks = (lost, hp) => (!hp ? 0 : lost >= hp ? 3 : lost * 2 >= hp ? 2 : lost ? 1 : 0);
 

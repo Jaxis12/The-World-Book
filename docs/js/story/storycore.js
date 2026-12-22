@@ -2,7 +2,7 @@
 import { esc, crText } from '../../worlds/dnd/monsters/statblock.js';
 import { md } from '../../worlds/dnd/characters/builder.js';
 import { newId } from '../shared/saved.js';
-import { viewFor, spot, TYPES, COLORS, PINS, tagList, webLink, tidySee } from '../shared/savedrules.js';
+import { viewAs, rolesOf, spot, TYPES, COLORS, PINS, tagList, webLink, tidySee } from '../shared/savedrules.js';
 import { linkIndex, linkUp, mentions } from '../shared/textlinks.js';
 import { ask, say, dots, icon, gestures, shrink } from '../shared/ui.js';
 import { store, bookRules, playing, heldTo } from '../../worlds/dnd/characters/players.js';
@@ -28,7 +28,8 @@ export class Story {
   }
   /** Work out again what can be seen. */
   refresh() {
-    let list = viewFor(this.book.map.values(), this.as); this.all = new Map(list.map(i => [i.id, i])); this.findCamps(list);
+    const roles = rolesOf(this.book.map.values(), this.me); this.runs = roles.dmOf; this.sits = roles.seat;
+    let list = viewAs(this.book.map.values(), this.as); this.all = new Map(list.map(i => [i.id, i])); this.findCamps(list); this.dm = this.me === 0 ? !this.sits.has(this.camp) : this.runs.has(this.camp);      // a player the DM elected runs their campaign as its DM; the DM who sits in one plays it
     // Only this campaign. Its front level is '' in here, whatever its id: put() turns that back.
     list = list.filter(i => (i.kind === 'b' || (i.kind === 'p' && i.up !== '~') ? this.where.get(i.id) === this.camp : i.kind === 'r' ? i.up === this.camp : i.kind !== 's' || (this.where.get(i.d.a) === this.camp && this.where.get(i.d.b) === this.camp))); if (this.camp) for (const i of list) if (i.up === this.camp) i.up = '';
     this.items = new Map(list.map(i => [i.id, i])); this.by = new Map(); this.kids = new Map(); this.pins = new Map(); this.strings = []; this.notes = [];
@@ -41,7 +42,7 @@ export class Story {
   findCamps(list) {
     this.where = new Map(); const find = id => { const path = []; let at = id; while (this.all.get(at)?.kind === 'b' && !this.where.has(at)) { path.push(at); at = this.all.get(at).up; } const w = this.where.has(at) ? this.where.get(at) : at || ''; for (const p of path) this.where.set(p, w); return w; };
     for (const i of list) if (i.kind === 'b') find(i.id); for (const i of list) if (i.kind === 'p' && i.up !== '~') this.where.set(i.id, i.up ? this.where.get(i.up) ?? i.up : '');
-    const k = list.find(i => i.kind === 'k' && i.owner === 0), own = list.filter(i => i.kind === 'g').sort((a, b) => a.d.over - b.d.over || a.d.made - b.d.made || cmp(a.d.name, b.d.name)).map(i => ({ id: i.id, name: i.d.name, who: i.d.who, over: i.d.over, from: i.d.from, lv: i.d.lv || 0 }));
+    const k = list.find(i => i.kind === 'k' && i.owner === 0), own = list.filter(i => i.kind === 'g').sort((a, b) => a.d.over - b.d.over || a.d.made - b.d.made || cmp(a.d.name, b.d.name)).map(i => ({ id: i.id, name: i.d.name, who: i.d.who, over: i.d.over, from: i.d.from, lv: i.d.lv || 0, dm: i.d.dm || 0, seat: !!i.d.seat }));
     const out = this.as !== 0 && Array.isArray(k?.d.who) && !k.d.who.includes(this.as), used = [...this.where.values()].includes('');
     this.camps = [...(!own.length || (used && !out) ? [{ id: '', name: k?.d.title || '', who: k?.d.who ?? null, lv: k?.d.lv || 0 }] : []), ...own]; if (!this.camps.some(c => c.id === this.camp)) this.camp = this.camps[0].id;
     const who = this.camps.find(c => c.id === this.camp).who; this.members = who ? this.players.filter(p => who.includes(p.id)) : this.players;
@@ -53,9 +54,11 @@ export class Story {
     return [...at, ...all.filter(x => !x.ch.camp && !at.some(y => y.owner === x.owner))].map(x => ({ ...x, ch: heldTo(x.ch, c?.lv) }));      // at the campaign's level, if it has one
   }
   /** The bubble in this campaign where players look each other up: the DM's, if there is one this person can see. */
-  partyBubble() { return this.book.demo ? null : [...this.by.values()].find(b => b.owner === 0 && b.d.party) || null; }
+  partyBubble() { return this.book.demo ? null : [...this.by.values()].find(b => this.dmsOwn(b) && b.d.party) || null; }
+  /** Whether this is the DM's, also when a player runs the campaign (then it comes as theirs). */
+  dmsOwn(it) { return !!it && (it.owner === 0 || (it.owner === this.me && this.runs?.has(this.camp))); }
   can(it) { return !!it && this.edit && it.owner === this.me; }
-  whose(owner) { return owner === 0 ? 'the DM' : this.players.find(p => p.id === owner)?.name || this.book.names[owner] || 'another player'; }
+  whose(owner) { return owner === 0 || owner === -1 ? 'the DM' : this.players.find(p => p.id === owner)?.name || this.book.names[owner] || 'another player'; }
   who(it) { const s = it.see; if (s === 'all') return 'Everyone'; if (s === 'dm') return 'You and the DM'; return Array.isArray(s) && s.length ? `Only ${s.map(id => this.whose(id)).join(', ')}` : 'Only you'; }
   hiddenBy(b) { return b.see === 'none' && b.owner === this.me ? b : null; }
 

@@ -26,8 +26,9 @@ let tables_ = [], tablesAt = '';
 const plainT = s => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 /** The DM's roll and loot tables (the pack dm-tables, which the server gives to nobody else). Empty for everyone but the DM. */
 export async function loadTables() {
-  const w = cloud.mine().find(p => p.id === 'dm-tables'); if (!w || !isDm()) { tables_ = []; tablesAt = ''; return tables_; }
-  if (tablesAt !== w.changed) { tables_ = (await dmPack('dm-tables'))?.tables || []; tablesAt = w.changed; } return tables_;
+  const w = isDm() ? cloud.mine().filter(p => p.id === 'dm-tables') : cloud.mine().filter(p => p.id.startsWith('dm-for-')), at = w.map(p => p.changed).join();      // a player who runs a campaign: the tables it links to
+  if (!w.length) { tables_ = []; tablesAt = ''; return tables_; }
+  if (tablesAt !== at) { tables_ = (await Promise.all(w.map(p => dmPack(p.id)))).flatMap(p => p?.tables || []); tablesAt = at; } return tables_;
 }
 export const dmTables = () => tables_;
 /** Where [[Jungle Encounters]] in a bubble goes when no bubble or creature has that name: the DM's table of that name. */
@@ -39,9 +40,11 @@ export const dmItems = () => mine;
 /** Puts the DM's own monsters in the list of creatures, or a player's spoilers, or takes them out after signing out. True if the list is different now. */
 export async function dmMonsters(DB) {
   loadTables().catch(() => { /* the next time */ });
-  const books = cloud.mine().filter(p => p.id.startsWith('dm-book-')).map(p => p.id).sort(), key = ['dm-monsters', 'dm-items', ...books].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(), see = isDm() ? '' : given()?.changed || ''; if (key + see === shown) return false;
+  const books = cloud.mine().filter(p => (isDm() ? /^dm-(book|full)-/ : /^dm-(book|full|for)-/).test(p.id)).map(p => p.id).sort(),      // book-: the DM's; full-: the rules books, also for players with full access; for-: the creatures of a campaign a player runs
+    key = ['dm-monsters', 'dm-items', ...books].map(k => cloud.mine().find(p => p.id === k)?.changed || '').join(), see = isDm() ? '' : given()?.changed || ''; if (key + see === shown) return false;
   let list = [], items = [], uses = {}, more = []; if (key !== ',') { try { [[list, uses], items, more] = await Promise.race([Promise.all([dmPack('dm-monsters').then(p => [p?.monsters || [], p?.uses || {}]), dmPack('dm-items').then(p => p?.items || []), Promise.all(books.map(dmPack))]), new Promise((_, no) => setTimeout(no, 6000))]); } catch { return false; } }      // no connection yet: try again on the next page
   if (see) { const p = given().pack; list = Array.isArray(p.monsters) ? p.monsters : []; uses = p.uses || {}; }
+  items = [...items, ...more.flatMap(p => p?.items || [])]; uses = { ...Object.fromEntries(more.flatMap(p => Object.entries(p?.uses || {}))), ...uses };      // a campaign a player runs brings its own items and uses
   shown = key + see; mine = items; DB.uses = uses; for (const c of DB.list) if (c.own) { delete DB.bySlug[c.slug]; if (DB.art?.[c.slug]?.lent) delete DB.art[c.slug]; } DB.list = DB.list.filter(c => !c.own); for (const c of DB.list) { delete c.at; delete c.old; delete c.lair; }
   for (const c of [...list, ...more.flatMap(p => p?.monsters || [])]) if (!DB.bySlug[c.slug]) { c.own = true; DB.bySlug[c.slug] = c; DB.list.push(c); }
   for (const c of DB.list) if (c.twin && DB.bySlug[c.twin]) { DB.bySlug[c.twin].old = c.slug; c.npc = DB.bySlug[c.twin].npc; }
@@ -97,7 +100,7 @@ export function fromTemplate(C, { name, who, into = null, inside = false, sibs =
   const g = into ?? newId(), ids = new Map(C.bubbles.map(b => [b.id, newId()])), to = id => (id ? ids.get(id) || '' : ''), up = id => to(id) || g, out = into === null ? [{ id: g, kind: 'g', up: '', see: 'none', d: { name, who, from: C.slug, made: Date.now() } }] : [], kids = new Map(), pins = new Map(), loot = new Map(), many = [];
   for (const b of C.bubbles) { if (!kids.has(b.up || '')) kids.set(b.up || '', []); kids.get(b.up || '').push(b); }
   for (const i of C.items) { const where = [...new Set(i.where || [])].filter(w => ids.has(w)); if (where.length > 6 || !where.length) { many.push(i); continue; } for (const w of where) { if (!loot.has(w)) loot.set(w, []); loot.get(w).push({ name: i.name, kind: i.kind, rarity: i.rarity, ref: i.ref, ...(i.d ? { d: i.d } : {}), how: [i.how, where.length > 1 && 'It’s in one of several places.'].filter(Boolean).join(' ') }); } }
-  for (const [at, list] of kids) { const taken = [...sibs], spots = at || into === null ? places(list.length, !!at) : list.map(() => { const p = spot(taken, inside); taken.push(p); return p; }); list.forEach((b, i) => out.push({ id: ids.get(b.id), kind: 'b', up: up(b.up), see: 'none', d: { type: b.type, name: b.name, aka: b.aka, when: b.when, tags: b.tags, color: b.color, text: b.text, secret: b.secret, read: b.read, fights: b.fights, loot: loot.get(b.id), shop: b.shop, ...spots[i] } })); }
+  for (const [at, list] of kids) { const taken = [...sibs], spots = at || into === null ? places(list.length, !!at) : list.map(() => { const p = spot(taken, inside); taken.push(p); return p; }); list.forEach((b, i) => out.push({ id: ids.get(b.id), kind: 'b', up: up(b.up), see: b.known && into === null ? 'all' : 'none', d: { type: b.type, name: b.name, aka: b.aka, when: b.when, tags: b.tags, color: b.color, text: b.text, secret: b.secret, read: b.read, fights: b.fights, loot: loot.get(b.id), shop: b.shop, ...spots[i] } })); }
   if (into === null) for (const [tid, id] of ids) { const o = out.find(x => x.id === id); o.d.src = `${tid}:${mark(o.d)}`; }
   const pin = (at, d) => { const p = { id: newId(), kind: 'p', up: up(at), see: 'none', d }; if (!pins.has(p.up)) pins.set(p.up, []); pins.get(p.up).push(p); out.push(p); };
   for (const m of C.maps) pin(m.up, { t: 'picture', title: m.title, dm: m.note, ...planSize(m), plan: { w: m.w, h: m.h, scale: m.scale, look: m.look, areas: m.areas.map(a => ({ ...a, to: to(a.to) })), paths: m.paths, things: m.things } });

@@ -95,7 +95,7 @@ async function sendAll(keepalive = false) {
 }
 const soon = (ms = 1200) => { clearTimeout(timer); timer = setTimeout(() => next(sendAll), ms); };
 
-const account = (got, code) => ({ code, me: got.me, players: got.players || [], mine: got.mine || [], party: got.party || [], legends: got.legends || [], items: {}, gone: {} });
+const account = (got, code) => ({ code, me: got.me, players: got.players || [], mine: got.mine || [], party: got.party || [], legends: got.legends || [], log: got.log || [], items: {}, gone: {} });
 const keep = (o, c) => { try { const data = JSON.parse(c.data); if (data?.character) o.items[c.id] = { rev: c.rev, data, owner: c.owner, changed: c.changed }; } catch { /* not readable: leave it out */ } };
 /** Take in what the server has. Anything changed here and not sent yet is left alone. */
 function take(got, code) {
@@ -138,6 +138,10 @@ export const cloud = {
   party() { const o = URL_ && readAll(); return (o && !o.off && o.party) || []; },
   /** For a player: other people's characters in the Hall of Legends, the same way. */
   legends() { const o = URL_ && readAll(); return (o && !o.off && o.legends) || []; },
+  /** For a player who runs a campaign: what changed about its roles, newest first ([{at, camp, what}]). */
+  log() { const o = URL_ && readAll(); return (o && !o.off && o.log) || []; },
+  /** The DM gives a player full access (the books), or takes it back. */
+  async setFull(id, full) { await next(() => call('PUT', `/p/${id}/full`, { full })); await cloud.fresh(0); },
   /** Packs the DM shares with everyone who has a code: [{id, name, pack}] */
   /** Resolves once the packs kept in this browser are read: before that, shared() has none. */
   packsReady: () => packsReady,

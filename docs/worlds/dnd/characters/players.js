@@ -273,7 +273,7 @@ function listPage(site, said = '', openCodes = false) {
   const known = new Set((me?.players || []).map(p => p.id));
   const who = !me ? '' : me.off ? `<div class="card warn"><p><b>The code for ${esc(me.me.name)} stopped working.</b> Type your new code below. Your characters are still in this browser.</p></div>`
     : `<div class="card who"><p>${dm ? 'Signed in as the <b>DM</b>. You can see and change everyone’s characters. <a href="#/story/party">The party page</a> shows them all at once, with what they have left.' : `Signed in as <b>${esc(me.me.name)}</b>. Your characters, bookmarks, notes and settings are saved online. Your DM can see your characters, and only the notes you share.`}</p><button class="linklike" data-out>Sign out</button></div>`;
-  const row = p => `<form data-player="${p.id}"><label>Name <input name="name" value="${esc(p.name)}" maxlength="40" required></label><label>Code <input name="code" value="${esc(showCode(p.code))}" maxlength="40" autocomplete="off" placeholder="No code: can’t sign in"></label><button class="btn small">Save</button> <button type="button" class="linklike" data-see="${p.id}">See what they see</button> <button type="button" class="linklike danger" data-drop="${p.id}">Remove</button></form>`;
+  const row = p => `<form data-player="${p.id}"><label>Name <input name="name" value="${esc(p.name)}" maxlength="40" required></label><label>Code <input name="code" value="${esc(showCode(p.code))}" maxlength="40" autocomplete="off" placeholder="No code: can’t sign in"></label><button class="btn small">Save</button> <label class="tick full-tick" title="Full access: the books (their races, classes, spells, feats, items and monster stat blocks), never what’s only for you"><input type="checkbox" data-full="${p.id}" ${p.full ? 'checked' : ''}> Full access</label> <button type="button" class="linklike" data-see="${p.id}">See what they see</button> <button type="button" class="linklike danger" data-drop="${p.id}">Remove</button></form>`;
   const codes = !dm || me.off ? '' : `<details class="card codes" ${openCodes || !me.players.length ? 'open' : ''}><summary>Players and their codes (${me.players.length})</summary>
       <p class="hint">Give each player their own code. They type it on this page. To stop a code working, change it or clear it.</p>
       ${me.players.map(row).join('')}
@@ -318,6 +318,10 @@ function listPage(site, said = '', openCodes = false) {
       const p = me.players.find(x => x.id === Number(d.drop));
       if (confirm(`Remove ${p.name}? Their code stops working, and their own notes, bubbles and bookmarks are deleted.`)) { try { await cloud.removePlayer(p.id); again(`Removed ${p.name}.`, true); } catch (x) { status.textContent = x.message; } }
     }
+  });
+  root.addEventListener('change', async e => {      // full access is saved at once
+    const id = Number(e.target.dataset?.full); if (!id) return; const p = me.players.find(x => x.id === id); e.target.disabled = true;
+    try { await cloud.setFull(id, e.target.checked); status.textContent = `${p.name} ${e.target.checked ? 'has full access now: the books, not what’s only for you' : 'sees only the free rules now'}.`; } catch (x) { status.textContent = x.message; e.target.checked = !e.target.checked; } e.target.disabled = false;
   });
   root.addEventListener('submit', async e => {
     e.preventDefault();

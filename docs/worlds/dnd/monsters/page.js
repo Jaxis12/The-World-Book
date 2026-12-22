@@ -10,6 +10,7 @@ import { sameNote } from './thumb.js';
 import { BASE_IN, GEN_WIDTH, GEN_HEIGHT, linkTo } from './sizes.js';
 import { dmPack } from '../../../js/story/dm.js';
 import { cloud } from '../../../js/shared/cloud.js';
+import { printed, setPrinted, miniOf } from '../../../js/story/printlist.js';
 
 let DB, thumb;
 export function creatureView(c, site) {
@@ -33,6 +34,7 @@ export function creatureView(c, site) {
   if (a) drawFlat($('#front'), a.front, pal(), { scale: flatScale(a, 260) });
   $('#copyLink')?.addEventListener('click', () => copy(linkTo(c.slug), $('#copyLink')));
   inStory(c);
+  $('[data-printed]')?.addEventListener('input', e => setPrinted(e.target.dataset.printed, e.target.value));      // the campaigns' "Minis to print" count these
   $('#copyPrompt')?.addEventListener('click', () => copy($('#prompt').textContent, $('#copyPrompt')));
   $('#copyRedraw')?.addEventListener('click', () => copy($('#redrawPrompt').textContent, $('#copyRedraw')));
 }
@@ -51,7 +53,7 @@ function miniCard(c, a) {
     <h2>Mini</h2>
     <div class="iso-wrap flat"><canvas id="front" aria-label="Front of the ${esc(c.name)} mini"></canvas></div>
     <p class="dims">${BASE_IN[size]}" base · ${s.w.toFixed(1)} × ${s.h.toFixed(1)} mm · ${s.d} mm thick<br><small>${a.w} × ${a.h} px, theme “${esc(T.defaultTheme().name)}”</small></p>
-    <a class="btn primary" href="#/m/${c.slug}/print">Print this mini</a>
+    <a class="btn primary" href="#/m/${c.slug}/print">Print this mini</a>${cloud.who?.()?.me?.role === 'dm' ? `<label class="printed-n">Printed so far <input type="number" min="0" max="999" inputmode="numeric" data-printed="${miniOf(DB, c.slug)}" value="${printed()[miniOf(DB, c.slug)] || ''}" placeholder="0"></label>` : ''}
     ${sameNote(a)}
     ${a.upscaled ? redrawBlock(c, a) : ''}
     <p class="src">Art: ${a.source?.url ? `<a href="${esc(a.source.url)}" target="_blank" rel="noopener">${esc(a.source.credit || a.source.kind)}</a>` : esc(a.source?.credit || a.source?.kind || 'unknown')}</p>

@@ -299,7 +299,7 @@ def run(*a, quiet=False, cwd=ROOT):
 def packs():
     """Every private pack that goes online: {id: file}."""
     out = {}
-    for f in sorted(DM.glob('*.json')): out['dm-' + f.stem] = f
+    for f in sorted(DM.glob('*.json')): out[('dm-full-' + f.stem[5:]) if f.stem.startswith('book-') and not (DM / f'camp-{f.stem[5:]}.json').exists() else 'dm-' + f.stem] = f      # the rules and monster books (no campaign of their own) also go to players with full access
     if (PRIVATE / 'books.pack.json').exists(): out.update(parts(PRIVATE / 'books.pack.json', 'books-private'))      # spells, feats, items, options and rules of the books, for everyone who is signed in
     if '"filteredByBooks"' in (PRIVATE / 'official-books.pack.json').read_text(encoding='utf8') if (PRIVATE / 'official-books.pack.json').exists() else False: out['official-books-private'] = PRIVATE / 'official-books.pack.json'      # once a book took the place of some of its entries
     return out

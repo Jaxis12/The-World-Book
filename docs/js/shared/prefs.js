@@ -1,10 +1,10 @@
-// Settings that follow a person's code: hints on or off, what the sheet prints, their mini themes, and the books they switched off.
+// Settings that follow a person's code: hints on or off, what the sheet prints, their mini themes, the books they switched off, and the minis they have printed.
 // The pages that use them still read this browser's storage. This keeps that storage and the saved copy the same.
 import { book } from './saved.js';
 import { cloud } from './cloud.js';
 import * as T from '../minis/themes.js';
 
-const KEYS = { hints: 'worldbook.hints.v1', print: 'worldbook.sheetprint.v1', themes: 'worldbook.themes.v1', books: 'worldbook.books.v1' }, LAST = 'worldbook.prefs.v1';
+const KEYS = { hints: 'worldbook.hints.v1', print: 'worldbook.sheetprint.v1', themes: 'worldbook.themes.v1', books: 'worldbook.books.v1', printed: 'worldbook.printed.v1' }, LAST = 'worldbook.prefs.v1';
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, set = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* it just won't be remembered */ } };
 const on = () => cloud.available() && cloud.who() && !cloud.who().off;
 

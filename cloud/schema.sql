@@ -10,3 +10,7 @@ CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, owner INTEGER NOT NULL, k
 CREATE INDEX IF NOT EXISTS items_seq ON items (seq);
 CREATE TABLE IF NOT EXISTS pictures (id TEXT PRIMARY KEY, owner INTEGER NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, changed INTEGER NOT NULL, data BLOB NOT NULL);
 CREATE INDEX IF NOT EXISTS pictures_owner ON pictures (owner, size);
+-- Players the DM gives full access: the book content (packs named *-private, books-private*, dm-full-*), never what's only for the DM.
+CREATE TABLE IF NOT EXISTS access (player INTEGER PRIMARY KEY, full INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL);
+-- What happened to the campaign roles that a player who runs a campaign should know: the DM stopped sitting in it as a player.
+CREATE TABLE IF NOT EXISTS role_log (n INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, camp TEXT NOT NULL, what TEXT NOT NULL);

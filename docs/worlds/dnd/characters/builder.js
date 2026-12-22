@@ -4,7 +4,7 @@ import { esc } from '../../../js/shared/text.js';
 import { spellCreature } from '../spells/spellblock.js';
 import { ABIL, ABIL_NAME, MAX_LEVEL, STANDARD, COST, mod, signed, pointsSpent, cap, plainSums, needsText, fitMulti, FEAT_TYPES } from './rules.js';
 import { treeChart, pageButton } from './trees.js';
-import { kins, kinOf } from './kins.js';
+import { kins, kinOf, KIN_ABOUT, KIND_ABOUT } from './kins.js';
 import { chooser, chooserEvent, chooserFor, canTake, star, refOf } from './choose.js';
 import { marked } from '../../../js/shared/marks.js';
 import { signedIn } from './players.js';
@@ -235,7 +235,8 @@ function picker(key, kind, current, label, items, cards, info) {
 function kinPicker(R, ch, cards) {
   const key = 'species', open = ui.open[key] ?? !ch.species, now = R.sp.get(ch.species), C = kins(R.shown(R.species)), mine = now ? kinOf(now) : '', fam = ui.fam ?? mine;
   const short = (p, x) => x.name.replace(/\s*\((2014|2024)\)$/, '').replace(new RegExp(`\\s*${p.name}$`, 'i'), ''), tile = p => { const on = p.name === fam, kinds = [...new Set(p.list.map(x => short(p, x)).filter(Boolean))]; return `<button type="button" class="kin${on ? ' on' : ''}${p.name === mine ? ' mine' : ''}" data-do="kin" data-v="${esc(p.name)}" data-f="${esc(`kin:${p.name}`)}" aria-expanded="${on}"><b>${esc(p.name)}</b>${p.list.length > 1 ? `<small>${kinds.length ? esc(kinds.join(' · ')) : `${p.list.length} versions`}</small>` : ''}</button>`; };
-  const kindsOf = p => `<div class="kin-open" role="region" aria-label="${esc(p.name)}"><div class="cards">${p.list.map(x => cards(x, false)).join('')}</div></div>`;
+  const about = p => { const A = KIN_ABOUT[p.name], kinds = p.list.map(x => x.name.replace(/\s*\((2014|2024)\)$/, '')).filter((n, i, l) => KIND_ABOUT[n] && l.indexOf(n) === i); return A || kinds.length ? `<div class="kin-about"><h3>${esc(p.name)}</h3>${A ? `<p>${esc(A[0])}</p><p><b>What they look like:</b> ${esc(A[1])}</p>` : ''}${kinds.length ? `<ul>${kinds.map(n => `<li><b>${esc(n)}:</b> ${esc(KIND_ABOUT[n])}</li>`).join('')}</ul>` : ''}</div>` : ''; };
+  const kindsOf = p => `<div class="kin-open" role="region" aria-label="${esc(p.name)}">${about(p)}<div class="cards">${p.list.map(x => cards(x, false)).join('')}</div></div>`;
   return `${now ? `<div class="picked">${cards(now, true)}<button class="btn small" data-do="open" data-key="${key}">${open ? 'Keep this one' : 'Change species'}</button></div>` : ''}
     ${open || !now ? C.map(c => `<section class="kins" data-group="${esc(c.title)}"><h4 class="ch-g">${esc(c.title)} <small>${c.peoples.length}</small></h4>${c.hint ? `<p class="hint">${esc(c.hint)}</p>` : ''}<div class="kin-row">${c.peoples.map(tile).join('')}</div>${c.peoples.filter(p => p.name === fam).map(kindsOf).join('')}</section>`).join('') : ''}`;
 }
