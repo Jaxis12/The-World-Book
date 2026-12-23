@@ -466,6 +466,10 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
     or dismantles (Scrapyard), installs cybertech (Wiredoc) and sells at half price, and only what that Settlement's faction
     sells; each goes in the journal. The art and the weapons' places are the private pack tokens-4
     (personal/books/astroprisma/pack/walls.py). A new kind of gear is one more entry in SHOPS (market.js).
+  - **Faction stories** (the owner): on a faction's page, each Spacefarer's Favor events are levels seen one at a time; the
+    next appears only once the one before is done, the rest stay "???" behind a Reveal spoilers button; the endings show with
+    the final level. Members roll faction missions there; finishing one pays +1 Favor and 3 EXP, and finishing a level or
+    mission opens a celebration in the faction's colours that unveils what was unlocked (story.js; saved on the sheet as fstory).
   - **Fan content** (the owner): free fan-made material is welcome when its licence allows it (the ASTROPRISMA Third Party
     License does). It goes in its own packs, signed-in only, marked fan-made with its maker's name, never mixed into the
     bought books. First in: the six card sets by John Tan (fluctuating, itch.io): each card is tied to the gear or table row it

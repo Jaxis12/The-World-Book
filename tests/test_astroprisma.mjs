@@ -71,6 +71,11 @@ build([{ game: 'astroprisma', book: { id: 'core' }, gear: [{ id: 'zap', name: 'Z
 ok(cardFor({ gear: 'zap' })?.id === 'card-hacks-zap' && cardFor({ table: 'mw', roll: '1' })?.id === 'card-hacks-zap' && !cardFor({ table: 'hx', roll: '2' }) && !cardFor({ gear: 'nope' }), 'fan cards are found by gear or table row');
 ok(cardHtml(cardFor({ gear: 'zap' })).includes('A Fan') && cardHtml(undefined) === '', 'a card shows its maker');
 
+// a faction story on a sheet: levels done, ending, the mission in hand; junk is dropped
+const { tidyStory } = await import('../docs/worlds/astroprisma/crew.js');
+const st = tidyStory({ warg: { done: '2', ending: 'United', missions: 3, mission: { cells: ['a', 'b', 'c', 'd'], rolls: [1, 2, 3, 4] } }, 'bad key!': { done: 1 }, synth: 'x' });
+ok(st.warg.done === 2 && st.warg.ending === 'United' && st.warg.missions === 3 && st.warg.mission.cells.length === 4 && !st['bad key!'] && !st.synth && tidyStory(null) && !Object.keys(tidyStory(null)).length, 'a faction story keeps only what it should');
+
 // the market: what a Settlement sells, by who runs it (made-up gear)
 const { soldAt, factionOf, SHOPS } = await import('../docs/worlds/astroprisma/market.js');
 ok(soldAt({ where: 'Any Settlement' }, 'medusa') && soldAt({ where: 'WARG Settlements' }, 'warg') && !soldAt({ where: 'WARG Settlements' }, 'synth') && soldAt({ where: 'ISF Settlements' }, 'federation')

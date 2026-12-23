@@ -362,3 +362,32 @@ body[data-book="astroprisma"] .ap-stall .btn { box-shadow: none; }
 .ap dl.ap-facts dd { margin: 0; font-family: var(--mono); }
 .ap .ap-block header .ap-foetok { width: 72px; height: 72px; object-fit: contain; flex: none; margin-right: .6rem; }
 .ap .ap-block > header { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; } .ap .ap-block > header h2 { margin: 0; }
+
+/* a faction's story: levels seen one at a time, missions, and the moment one is finished (story.js) */
+.ap .fac-warg { --fac: #e1262c; } .ap .fac-federation { --fac: #3d8bff; } .ap .fac-medusa { --fac: #47e46a; } .ap .fac-corsair { --fac: #f7b400; } .ap .fac-synth { --fac: #c77dff; }
+.ap .ap-story { --fac: var(--neon); }
+.ap .ap-favor { font-family: var(--mono); margin: 0 .6rem; } .ap .ap-favor b { color: var(--neon); font-size: 1.2em; }
+.ap .ap-levels { display: grid; gap: .7rem; margin: 0 0 1rem; }
+.ap .ap-level { position: relative; padding: .8rem 1rem .8rem 1.1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.ap .ap-level .ap-lvl { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; margin-bottom: .2rem; }
+.ap .ap-level > b { font-size: 1.1rem; }
+.ap .ap-level.done { border-left: 4px solid #47e46a; opacity: .85; }
+.ap .ap-level.next { border: 1px solid var(--neon); box-shadow: 0 0 0 1px rgba(92, 225, 255, .25), 0 0 24px rgba(92, 225, 255, .18); }
+.ap .ap-level.locked { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 10px, transparent 10px 20px), var(--card); border-style: dashed; }
+.ap .ap-level.locked > b { letter-spacing: .3em; opacity: .6; }
+.ap .ap-tick { font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 99px; background: #47e46a; color: #07110a; vertical-align: middle; }
+.ap .ap-ends .ap-move.chosen { border-color: #47e46a; }
+.ap .ap-mission .ap-cells dt small { opacity: .6; font-family: var(--mono); }
+.ap-cheer { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(4, 3, 14, .78); backdrop-filter: blur(4px); animation: apFade .3s ease-out; }
+.ap-cheer-card { --fac: #5ce1ff; position: relative; width: min(92vw, 30rem); text-align: center; padding: 2rem 1.6rem 1.6rem; border-radius: 18px; background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--fac) 35%, transparent), transparent 60%), #120d26;
+  border: 2px solid var(--fac); box-shadow: 0 0 60px color-mix(in srgb, var(--fac) 45%, transparent); animation: apPop .55s cubic-bezier(.2, 1.4, .4, 1); }
+.ap-cheer.fac-warg .ap-cheer-card { --fac: #e1262c; } .ap-cheer.fac-federation .ap-cheer-card { --fac: #3d8bff; } .ap-cheer.fac-medusa .ap-cheer-card { --fac: #47e46a; } .ap-cheer.fac-corsair .ap-cheer-card { --fac: #f7b400; } .ap-cheer.fac-synth .ap-cheer-card { --fac: #c77dff; }
+.ap-cheer-badge { width: 84px; height: 84px; object-fit: contain; animation: apSpin 1s ease-out; }
+.ap-cheer-kicker { margin: .4rem 0 0; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--fac); }
+.ap-cheer-card h2 { margin: .2rem 0 .5rem; font-size: 1.8rem; text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 0 18px var(--fac); }
+.ap-cheer-next { margin: 1rem auto 1.2rem; padding: .7rem 1rem; border-radius: 12px; border: 1px dashed var(--fac); animation: apReveal .9s .45s both cubic-bezier(.2, 1.2, .4, 1); }
+.ap-cheer-next span { display: block; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; opacity: .75; } .ap-cheer-next b { font-size: 1.15rem; }
+@keyframes apFade { from { opacity: 0; } } @keyframes apPop { from { transform: scale(.6); opacity: 0; } }
+@keyframes apSpin { from { transform: rotate(-200deg) scale(.3); opacity: 0; } } @keyframes apReveal { from { transform: rotateX(90deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ap-cheer, .ap-cheer-card, .ap-cheer-badge, .ap-cheer-next { animation: none; } }
+.ap .ap-mission dl.ap-cells { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .45em 1.2em; margin: .4em 0 1em; } .ap .ap-mission dl.ap-cells dt { font-weight: 700; } .ap .ap-mission dl.ap-cells dd { margin: 0; }

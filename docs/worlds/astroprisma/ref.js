@@ -113,14 +113,15 @@ export function foesView(kind, id, site) {
 
 // ------------------------------------------------------------------ factions
 import { art, img, cardFor, cardHtml } from './art.js';
+import { mountStory } from './story.js';
 export function factionsView(id, site) {
   if (id) { const f = get('factions', id); if (!f) return notFound(site, 'faction'); site.setTitle(f.name);
     site.view.innerHTML = page(esc(f.name), `<p class="ap-crumb"><a href="#/ap/factions">Factions</a> ${pageTag(f)}</p>${art('banner', f.id) ? `<div class="ap-banner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}${f.short ? `<p class="lede">${esc(f.short)}</p>` : ''}<div class="ap-text">${md(f.text)}</div>
-      ${f.events?.length ? `<h2>Events</h2>${f.events.map(e => `<div class="ap-move"><b>${esc(e.name)}</b>${e.favor ? ` <span class="ap-cost">at Favor ${esc(String(e.favor))}</span>` : ''}${md(e.text)}</div>`).join('')}` : ''}
-      ${f.endings?.length ? `<h2>Endings</h2>${f.endings.map(e => `<div class="ap-move"><b>${esc(e.name)}</b>${md(e.text)}</div>`).join('')}` : ''}
+      ${f.events?.length || f.endings?.length ? '<div data-fstory></div>' : ''}
       ${f.tables?.length ? `<h2>Their tables</h2><ul class="ap-list">${f.tables.map(t => get('tables', t)).filter(Boolean).map(t => item(`#/ap/tables/${t.id}`, t.name, t.dice)).join('')}</ul>` : ''}
       ${f.roles?.length ? `<h2>Their crew</h2><ul class="ap-list">${f.roles.map(r => get('roles', r)).filter(Boolean).map(r => item(`#/ap/role/${r.id}`, r.name, 'Needs Favor 5')).join('')}</ul>` : ''}
-      ${AP.enemies.some(e => e.faction === id) ? `<h2>Their people</h2><ul class="ap-list">${AP.enemies.filter(e => e.faction === id).map(e => item(`#/ap/e/${e.id}`, e.name, DIFF[e.diff] || '')).join('')}</ul>` : ''}`); return; }
+      ${AP.enemies.some(e => e.faction === id) ? `<h2>Their people</h2><ul class="ap-list">${AP.enemies.filter(e => e.faction === id).map(e => item(`#/ap/e/${e.id}`, e.name, DIFF[e.diff] || '')).join('')}</ul>` : ''}`);
+    const st = site.view.querySelector('[data-fstory]'); if (st) mountStory(st, f); return; }
   site.setTitle('Factions');
   site.view.innerHTML = page('Factions', `<p class="lede">Gain Favor with a faction, join it, and help it reach its final event.</p><ul class="ap-cards">${AP.factions.map(f => `<li class="fac-${esc(f.id)}"><a href="#/ap/factions/${f.id}">${img(art('faction', f.id), 'ap-badge', '')}<b>${esc(f.name)}</b><span>${esc(f.short || brief(f.text, 120))}</span></a></li>`).join('')}</ul>`);
 }
