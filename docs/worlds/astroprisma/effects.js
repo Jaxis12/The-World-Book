@@ -2,7 +2,7 @@
 // of a table row (from its own fields, and from its words where the fields are empty), the stat rolls in it ("ROLL GRACE: success …;
 // failure …") and the choices it offers ("**Help**: …  **Fight them**: …"). Used by the voyage's hex panel, the Roll tables page and fights.
 import { AP, get, FACTIONS, STATS } from './data.js';
-import { addInv } from './crew.js';
+import { addInv, memorySlots } from './crew.js';
 import { roll } from './dice.js';
 
 /** The book's words for a number on the sheet or the ship, as the key it's kept under. */
@@ -124,7 +124,10 @@ export function applyEffect(e0, { c, ship, rng } = {}) {
   for (const kind of e.rand || []) { const id = pickRand(kind); if (id) { e.gear.push(id); rolled.push(`random ${kind}: ${get('gear', id)?.name || id}`); } }
   e.rand = [];
   if (c2) { for (const [f, n] of Object.entries(e.favor)) c2.favor = { ...(c2.favor || {}), [f]: (Number(c2.favor?.[f]) || 0) + n };
-    for (const id of e.gear) { const g = get('gear', id); if (!g || !addInv(c2, { id: g.id, name: g.name })) missed.push(get('gear', id)?.name || id); } }
+    for (const id of e.gear) { const g = get('gear', id); if (!g) { missed.push(id); continue; }
+      // a hack or drone goes straight into a free memory slot (as the market does), else the inventory
+      if (['hack', 'master', 'drone'].includes(g.kind) && Array.isArray(c2.memory) && !c2.memory.includes(g.id) && c2.memory.filter(Boolean).length < memorySlots(c2)) { c2.memory = [...c2.memory.filter(Boolean), g.id]; continue; }
+      if (!addInv(c2, { id: g.id, name: g.name })) missed.push(g.name || id); } }
   else if (e.gear.length) missed.push(...e.gear.map(id => get('gear', id)?.name || id));
   return { c: c2, ship: s2, text: [effectText(e), rolled.length ? `(${rolled.join('; ')})` : ''].filter(Boolean).join(' '), missed };
 }

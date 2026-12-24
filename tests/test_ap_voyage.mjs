@@ -10,7 +10,7 @@ const E = await import('../docs/worlds/astroprisma/effects.js');
 
 build([{ format: 'world-book-pack', game: 'astroprisma', book: { id: 'core', name: 'Core' },
   factions: [{ id: 'medusa', name: 'Jelly Folk' }, { id: 'federation', name: 'Star League' }, { id: 'warg', name: 'Wolf Pack' }, { id: 'corsair', name: 'Sky Thieves' }, { id: 'synth', name: 'Gear Minds' }],
-  gear: [{ id: 'medkit', name: 'Medkit', kind: 'item', text: 'heals' }, { id: 'boom', name: 'Boom Stick', kind: 'item', text: 'pop' }, { id: 'chip', name: 'Brain Chip', kind: 'cyber', text: 'zap' }],
+  gear: [{ id: 'medkit', name: 'Medkit', kind: 'item', text: 'heals' }, { id: 'boom', name: 'Boom Stick', kind: 'item', text: 'pop' }, { id: 'chip', name: 'Brain Chip', kind: 'cyber', text: 'zap' }, { id: 'zap', name: 'Zap', kind: 'hack', text: 'zz' }],
   enemies: [{ id: 'grunt', name: 'Grunt', hp: 5, stats: { vig: 1, gra: 2, min: 0, tec: 0 }, moves: [] }],
   tables: [{ id: 'scars', name: 'Scars', group: 'scars', dice: 'd6', rows: [
     { roll: '1', name: 'Tin Body', text: 'TEC becomes 3 and every other stat 0; you get a random cybertech implant installed.' },
@@ -51,6 +51,10 @@ ok(r1.c.energy === 20 && r1.ship.fuel === 16 && r1.ship.hull === 0 && r1.c.favor
 const r2 = E.applyEffect({ add: { hull: '-d4' }, favor: {}, gear: [], fight: [] }, { c: null, ship: { hull: 20 }, rng: () => 3 });
 ok(r2.ship.hull === 17 && /d4/.test(r2.text), 'a d4 in an effect is rolled');
 
+const r3 = E.applyEffect({ add: {}, favor: {}, gear: [], fight: [], fill: ['energy'], rand: ['cyber'] }, { c: { energy: 4, favor: {}, inv: [], memory: [], cyber: [] }, rng: () => 0 });
+ok(r3.c.energy === 20 && r3.c.inv[0]?.id === 'chip', 'to full, and a random implant');
+const r4 = E.applyEffect({ add: {}, favor: {}, gear: ['zap', 'medkit'], fight: [] }, { c: { favor: {}, inv: [], memory: [], cyber: [] } });
+ok(r4.c.memory[0] === 'zap' && r4.c.inv[0]?.id === 'medkit', 'a rewarded hack goes into a free memory slot');
 // ---- Abyssal Scars
 const sheet = { stats: { vig: 2, gra: 1, min: 3, tec: 0 }, cyber: [], exp: 12, scarList: [] };
 const s1 = E.scarOnSheet(sheet, { text: 'TEC becomes 3 and every other stat 0; you get a random cybertech implant installed.' }, () => 1);
