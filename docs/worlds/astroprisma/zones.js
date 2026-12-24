@@ -32,7 +32,7 @@ export function zonesOf({ seen = {}, hand = {}, str = {}, campaign = false, base
     const c = claims(e, n, str, isfBases); if (c.length) out[n] = c.length > 1 ? 'neutral' : c[0];
   }
   if (campaign && (Number(str.corsair) || 0) >= 3) for (const [n, f] of Object.entries(out)) if (f !== 'corsair' && ringOf(Number(n)) === 'outer' && !bases.includes(Number(n))) out[n] = 'neutral';
-  for (const [n, f] of Object.entries(hand)) { if (f === '' || f == null) continue; if (f === 'none') delete out[n]; else out[n] = f; }
+  for (const [n, f] of Object.entries(hand)) { if (f === 'none') delete out[n]; else if (f === 'neutral' || FACTIONS.includes(f)) out[n] = f; }      // anything else is ignored
   return out;
 }
 /** Turf War counts: { faction: hexes held }. */

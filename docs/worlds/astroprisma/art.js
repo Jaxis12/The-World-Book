@@ -66,7 +66,7 @@ const FACTION_ROW = { 'Corsair Syndicate': 'corsair', 'W.A.R.G.': 'warg', 'Medus
 /** The faction that rules a Settlement hex, from its ruling-faction roll ('' when none was rolled). */
 export function rulerOf(s) { const st = (s?.steps || []).find(x => x.table === 'settlement-faction'), row = st && get('tables', st.table)?.rows?.[st.at]; return (row && FACTION_ROW[row.name]) || s?.faction || ''; }
 function factionHex(s) {
-  const f = rulerOf(s); return (f && AP.art.find(a => a.set === 'hex7' && a.name === 'Faction hex' && a.colour === FACTION_HEX[f])) || null;
+  const f = s.held || rulerOf(s); return (f && AP.art.find(a => a.set === 'hex7' && a.name === 'Faction hex' && a.colour === FACTION_HEX[f])) || null;
 }
 /** For pickers: a style's sample tile. */
 export const styleSample = set => pick(set, 'Settlement', 0) || AP.art.find(a => a.set === set) || null;
@@ -77,6 +77,11 @@ export const hexArtSelect = (at, n) => (AP.art.some(a => a.set === 'black') ? `<
 // ------------------------------------------------------------------ the Tokens page
 const SETS = { journal: 'Spacefarer’s Journal sheets (A5, one a page)', black: 'Map hexes, black', white: 'Map hexes, white', colour: 'Map hexes, colour', hex1: 'Hex sheet: Dark', hex2: 'Hex sheet: Light', hex7: 'Hex sheet: Colour coded', hex3: 'Hex sheet: Neon pink', hex4: 'Hex sheet: Neon green', hex5: 'Hex sheet: Pink by kind', hex6: 'Hex sheet: Teal by kind', faction: 'Faction badges', banner: 'Faction banners', module: 'Starship modules', part: 'Starship parts (for drawing your ship)', atlantis: 'Atlantis Millennium tokens', casino: 'Cloud IX Casino tiles', map: 'Maps', token: 'Enemy and ship tokens', 'card-oracle': 'Fan cards: Oracle', 'card-hacks': 'Fan cards: Hacks & Malware', 'card-narco': 'Fan cards: Narcobiotics', 'card-cloud': 'Fan cards: Cloud IX Casino', 'card-neural': 'Fan cards: Neural Hacks', 'card-cyber': 'Fan cards: Cybersphere' };
 const KEY = 'ap.tokens';
+/** For playing at a real table: free fan-made things to print, linked (not copied) with their makers' names. */
+const TABLE_KIT = [{ name: '3D Printable Astroprisma Tokens', by: 'Halil (Glychee)', what: 'Free STL files: 19 mm tokens for the kinds of encounter, to 3D-print and set on the star map. Scale them to your printed map.', url: 'https://www.myminifactory.com/object/3d-print-399303', tip: 'https://ko-fi.com/glychee' }];
+const tableKit = () => `<details class="ap-panel ap-tablekit no-print"><summary><b>Playing at a real table</b> <span class="hint">print the tokens and sheets below; fan-made 3D prints</span></summary>
+  <p>Print the map hexes, faction badges and Spacefarer's Journal sheets from the sets below on card or sticker paper. Fan-made extras, free from their makers:</p>
+  <ul>${TABLE_KIT.map(k => `<li><a href="${k.url}" target="_blank" rel="noopener noreferrer">${esc(k.name)}</a> by ${esc(k.by)}: ${esc(k.what)}${k.tip ? ` <a class="hint" href="${k.tip}" target="_blank" rel="noopener noreferrer">Support the maker</a>` : ''} <small class="ap-fan">fan-made</small></li>`).join('')}</ul></details>`;
 export function tokensView(site) {
   site.setTitle('Tokens'); site.view.innerHTML = '<div class="ap-root"></div>'; const root = site.view.firstElementChild;
   let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { st = {}; } st = { set: 'black', mm: 30, n: {}, ...st };
@@ -85,7 +90,7 @@ export function tokensView(site) {
     if (!AP.art.length) { root.innerHTML = '<section class="page ap"><h1>Tokens</h1><p>The token art hasn’t been shared with you yet.</p></section>'; return; }
     const list = AP.art.filter(a => a.set === st.set), count = a => st.n[a.id] ?? 0, total = AP.art.reduce((t, a) => t + (st.n[a.id] || 0), 0);
     root.innerHTML = `<section class="page ap"><h1>Tokens</h1><p class="lede">The official token art, and the fan-made cards. Pick how many of each to print, then print them on card or sticker paper and cut them out. Tokens print at the width you choose (playing cards are 63 mm); Journal sheets print one to a page at A5 size.</p>
-      <div class="ap-panel no-print"><p class="ap-add"><label>Set <select data-set>${Object.entries(SETS).filter(([k]) => AP.art.some(a => a.set === k)).map(([k, n]) => `<option value="${k}" ${k === st.set ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      ${tableKit()}<div class="ap-panel no-print"><p class="ap-add"><label>Set <select data-set>${Object.entries(SETS).filter(([k]) => AP.art.some(a => a.set === k)).map(([k, n]) => `<option value="${k}" ${k === st.set ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
         <label>Width <input type="number" min="10" max="120" step="1" value="${st.mm}" data-mm style="width:5em"> mm</label>
         <button type="button" class="btn small" data-all="1">One of each in this set</button><button type="button" class="btn small" data-all="0">None</button>
         <button type="button" class="btn small primary" data-print ${total ? '' : 'disabled'}>Print ${total} token${total === 1 ? '' : 's'}</button></p></div>

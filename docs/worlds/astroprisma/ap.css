@@ -495,3 +495,6 @@ body[data-book="astroprisma"] .ap-stall .btn { box-shadow: none; }
 .ap .ap-zlegend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
 .ap .ap-overlaybar .hint { flex-basis: 100%; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .ap .ap-switch span, .ap .ap-switch span::after { transition: none; } }
+.ap .ap-tablekit summary { cursor: pointer; }
+.ap .ap-tablekit ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.ap .ap-tablekit li { margin: .3rem 0; }

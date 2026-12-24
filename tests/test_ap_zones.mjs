@@ -39,6 +39,7 @@ z = zonesOf({ seen: { ...seen, 22: settle(1) }, campaign: true, str: { corsair: 
 ok(z[22] === 'neutral' && z[19] === 'corsair' && z[2] === 'warg', 'Corsair Strength 3: other factions’ outer ring tiles go neutral');
 z = zonesOf({ seen, hand: { 1: 'synth', 2: 'warg', 20: 'none' } });
 ok(z[1] === 'synth' && z[2] === 'warg' && !z[20], 'set by hand wins, and "nobody’s" clears a hex');
+ok(!zonesOf({ seen, hand: { 2: 'pirates?' } })[2], 'a hand-set owner that isn’t a faction is ignored');
 ok(!zonesOf({ seen }).hasOwnProperty(21), 'a hex the game master hasn’t shared tells nothing');
 ok(JSON.stringify(turf({ 1: 'warg', 2: 'warg', 3: 'neutral', 4: 'synth' })) === '{"warg":2,"synth":1}', 'Turf War counts');
 console.log(bad ? `${bad} failed` : 'zone tests passed'); process.exit(bad ? 1 : 0);

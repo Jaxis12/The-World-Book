@@ -21,7 +21,7 @@ import { zonesOf, turf } from './zones.js';
 import { HEX_RGB, FACTION_HEX } from './art.js';
 /** The faction overlay is each viewer's own choice (kept on this device). */
 const overlayOn = () => { try { return localStorage.getItem('ap.factionOverlay') === '1'; } catch { return false; } };
-const ZONE_COLOR = () => Object.fromEntries([...FACTIONS.flatMap(f => [[f, HEX_RGB[FACTION_HEX[f]]], [`${f}:name`, get('factions', f)?.name || f]]), ['neutral', '#c8ccd6'], ['neutral:name', 'Contested: neutral']]);
+const ZONE_COLOR = (v = null) => Object.fromEntries([...FACTIONS.flatMap(f => [[f, HEX_RGB[FACTION_HEX[f]]], [`${f}:name`, get('factions', f)?.name || f]]), ['neutral', '#c8ccd6'], ['neutral:name', 'Contested: neutral']]);
 /** The map's faction zones for system s of a voyage, from what this viewer sees. */
 function zonesFor(v, seen, s, type) {
   const d = v.d, campaign = d.kind === 'campaign', str = {};
@@ -29,7 +29,7 @@ function zonesFor(v, seen, s, type) {
   const hand = Object.fromEntries(Object.entries(d.claims || {}).filter(([k]) => k.startsWith(`${s}:`)).map(([k, f]) => [Number(k.split(':')[1]), f]));
   return zonesOf({ seen, hand, str, campaign, bases: type?.bases || [], barriers: type?.barriers || [] });
 }
-const overlayBar = (zones, runs) => { const on = overlayOn(), t = turf(zones || {}), colors = ZONE_COLOR();
+const overlayBar = (zones, runs, v) => { const on = overlayOn(), t = turf(zones || {}), colors = ZONE_COLOR(v);
   return `<div class="ap-overlaybar"><button type="button" class="ap-switch ${on ? 'on' : ''}" data-overlay role="switch" aria-checked="${on}"><span></span>Faction overlay</button>
     ${on ? `<span class="ap-zlegend">${FACTIONS.map(f => `<span title="${esc(colors[`${f}:name`])}"><i style="background:${colors[f]}"></i>${esc(colors[`${f}:name`].replace(/ (Sector|Syndicate|Arch)$/, ''))} ${t[f] || 0}</span>`).join('')}${Object.values(zones || {}).includes('neutral') ? `<span><i style="background:${colors.neutral}"></i>Contested</span>` : ''}</span>
       <small class="hint">Each faction’s Settlements${runs ? ', and in Campaign Mode the zones its Strength gives (book p.133). Set any hex by hand on its panel.' : ', and in Campaign Mode the zones its Strength gives.'}</small>` : ''}</div>`; };
@@ -106,6 +106,7 @@ export function voyageView(id, site) {
     site.setTitle(d.name || 'Voyage'); const keep = document.activeElement?.dataset && Object.entries(document.activeElement.dataset)[0];
     const seen = Object.fromEntries(Object.entries(d.hexes || {}).filter(([k]) => k.startsWith(`${s}:`)).map(([k, x]) => [Number(k.split(':')[1]), x]));
     if (sec) for (const [k, x] of Object.entries(sec.d.hexes || {})) { const n = Number(k.split(':')[1]); if (k.startsWith(`${s}:`) && !seen[n]?.steps) seen[n] = { ...found(x.steps || []), kind: 'secret' }; }
+    for (const [k, f] of Object.entries(d.claims || {})) { const n = Number(k.split(':')[1]); if (k.startsWith(`${s}:`) && seen[n] && f && !['neutral', 'none'].includes(f)) seen[n] = { ...seen[n], held: f }; }      // a captured Settlement shows its new owner's colour
     const type = get('systems', sys.type), marks = Object.fromEntries([...(type?.bases || []).map(n => [n, 'base']), ...(type?.barriers || []).map(n => [n, 'barrier'])]);
     const can = runs && !d.over && !d.fight?.on ? near(d.at || 0) : [], h = pick ?? d.at, here = h ? (d.hexes?.[key(s, h)] || null) : null, hid = sec?.d.hexes?.[key(s, h)];
     const crew = crewOf(v), notes = notesOf(v), ship = { ...SHIP(), ...d.ship }, pins = {}, inFight = d.fight?.on && (d.fight.list || []).find(x => x.k === 'myship');
@@ -117,7 +118,7 @@ export function voyageView(id, site) {
       <header class="ap-head"><h1>${esc(d.name || 'Voyage')}</h1><span>Cycle ${d.cycle || 0}${d.kind === 'campaign' ? ` · ${esc(sys.name || `System ${s + 1}`)}` : ''}${d.over ? ' · finished' : ''}</span></header>
       ${d.kind === 'campaign' ? `<nav class="ap-tabs">${(d.sys || []).map((x, i) => `<button type="button" class="${i === s ? 'on' : ''}" data-sys="${i}" ${runs ? '' : 'disabled'}>${esc(x.name || `System ${i + 1}`)}${get('systems', x.type) ? `: ${esc(get('systems', x.type).name)}` : ''}</button>`).join('')}</nav>` : ''}
       ${(d.cycle || 0) < 1 && !d.over ? firstCycle(runs, gm) : ''}${scarPanel(v, ship, crew)}
-      <div class="ap-two"><div class="ap-mapbox">${mapSvg({ seen, ship: d.at || 0, can, marks, pick, pins, style: mapStyle(d.style), zones: overlayOn() ? zonesFor(v, seen, s, type) : null, zoneColor: ZONE_COLOR() })}${hexStyles().length > 1 && runs ? styleBar(d.style) : ''}${overlayBar(overlayOn() ? zonesFor(v, seen, s, type) : null, runs)}
+      <div class="ap-two"><div class="ap-mapbox">${mapSvg({ seen, ship: d.at || 0, can, marks, pick, pins, style: mapStyle(d.style), zones: overlayOn() ? zonesFor(v, seen, s, type) : null, zoneColor: ZONE_COLOR(v) })}${hexStyles().length > 1 && runs ? styleBar(d.style) : ''}${overlayBar(overlayOn() ? zonesFor(v, seen, s, type) : null, runs, v)}
         <p class="hint">${runs ? (d.fight?.on ? 'Finish the fight before moving on.' : (d.at || 0) === 0 ? 'Pick a hex next to the star to start the first cycle.' : 'Pick a lit hex, then press it again or “Move here”: that’s one cycle, and 1 Fuel.') : 'The map shows what the crew knows.'} Click any hex to read about it.</p>${runs ? endOfCycle(d.cycle || 0) : ''}</div>
         <div class="ap-side">${out}${d.fight?.on ? fightPanel(v, runs) : ''}${hexPanel(v, h, here, hid, runs, gm, !!out && h === d.at)}${h && h === d.at && kindOf(here) === 'settlement' ? settlementPanel(v, ship, runs) : ''}</div></div>
       <div class="ap-cols">${shipPanel(v, ship, runs)}${crewPanel(v, crew, ship, runs)}</div>
