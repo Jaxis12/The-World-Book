@@ -36,6 +36,7 @@ export async function browser() {
       const d = JSON.parse(m.data); if (d.id) { const o = open.get(d.id); open.delete(d.id); if (d.error) o.no(new Error(d.error.message)); else o.ok(d.result); return; } const q = d.params;
       if (d.method === 'Runtime.exceptionThrown') page.wrong.push((q.exceptionDetails.exception?.description || q.exceptionDetails.text).split('\n').slice(0, 2).join(' '));
       if (d.method === 'Runtime.consoleAPICalled' && q.type === 'error') page.wrong.push(q.args.map(a => a.value ?? a.description).join(' '));
+      if (d.method === 'Page.javascriptDialogOpening') { page.wrong.push(`pop-up (${q.type}, answered OK): ${q.message}`); send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); }      // a pop-up would freeze the page
       if (d.method === 'Network.responseReceived' && q.response.status >= 400) page.wrong.push(`${q.response.status} ${q.response.url}`);
     };
     for (const x of ['Runtime', 'Network', 'Page']) await send(`${x}.enable`);
