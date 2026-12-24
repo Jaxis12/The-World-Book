@@ -1,4 +1,4 @@
-// The expansions in a voyage: which books are on (per voyage), and what each one makes happen, as steps you can play rather than tables
+// The expansions in a voyage: every expansion is always on (the owner's call), and what each one makes happen, as steps you can play rather than tables
 // to read. Exo-Anomaly's roll at the end of a cycle (its conditions, one roll a cycle, kept and logged); the Atlantis that appears once the
 // map is done, and the walk through its sectors; the Minimas-V signal and the laboratories' rooms; the Cybersphere (network, Memory Clock,
 // Energy); the fan flagships on the map (alerted, roaming, defeated); Wanted contracts and Renown; a "Start this story" for the story books.
@@ -34,20 +34,13 @@ const seenOf = (v, s, hx = v.d.hexes) => Object.fromEntries(Object.entries(hx ||
 const PLAY = ['rules', 'tables', 'enemies', 'ships', 'gear', 'origins', 'roles', 'services', 'systems'];
 /** The expansion books this person has that add something to play (art-only packs aren't listed). */
 export const expansionBooks = () => AP.books.filter(b => b.id !== 'core' && PLAY.some(k => AP[k].some(x => x.src === b.id)));
-/** The books on for this voyage: d.books (the ids on); a book bought after the list was saved (not in d.booksKnown) is on. */
-export function expansions(v) {
-  const all = expansionBooks().map(b => b.id), d = v?.d || {};
-  return Array.isArray(d.books) ? all.filter(id => d.books.includes(id) || !(d.booksKnown || []).includes(id)) : all;
-}
+/** The books in play: every expansion, always (the owner's call: the game plays better with all of it). Older voyages' d.books is ignored. */
+export function expansions() { return expansionBooks().map(b => b.id); }
 /** Is a pack entry's book on for this voyage (core and unknown books always are)? For filtering tables, rows, gear: bookOn(v, x.src). */
 export const bookOn = (v, src) => !src || src === 'core' || !expansionBooks().some(b => b.id === src) || expansions(v).includes(src);
 const on = (v, id) => expansions(v).includes(id);
 /** The switches, for whoever runs the voyage (others see the list). */
-export function expansionToggles(v, runs) {
-  const list = expansionBooks(), now = expansions(v); if (!list.length) return '';
-  return `<details class="ap-expand"><summary>Expansions in this voyage <small>${now.length} of ${list.length} on</small></summary><ul class="ap-books">${list.map(b => `<li><label class="tick"><input type="checkbox" data-ex-book="${esc(b.id)}" ${now.includes(b.id) ? 'checked' : ''} ${runs ? '' : 'disabled'}> ${esc(tcase(b.name))}${b.short ? ` <small>${esc(b.short)}</small>` : ''}</label></li>`).join('')}</ul>
-    <p class="hint">A book switched off adds nothing to this voyage: no rolls, places or stories from it.</p></details>`;
-}
+export function expansionToggles() { return ''; }
 /** Fields for a new voyage: every expansion on. */
 export function onStart() { const all = expansionBooks().map(b => b.id); return { books: all, booksKnown: all }; }
 

@@ -146,9 +146,8 @@ v = voyage({ kind: 'standard', sys: [{ type: '' }] });
 ok(X.expansionBooks().map(x => x.id).join() === 'atlantis-millennium,exo-anomaly,flagship,12gifts', 'expansion books: only the ones that add something to play');
 ok(X.expansions(v).length === 4 && X.bookOn(v, 'exo-anomaly') && X.bookOn(v, 'core'), 'every expansion is on by default');
 let off = voyage({ books: ['flagship'], booksKnown: ['exo-anomaly', 'flagship', 'atlantis-millennium'] });
-ok(X.expansions(off).join() === 'flagship,12gifts' && !X.bookOn(off, 'exo-anomaly'), 'switched off per voyage; a book added later starts on');
-put = null; X.expandChange({ dataset: { exBook: 'exo-anomaly' }, checked: false }, v, ctx);
-ok(put && !put.books.includes('exo-anomaly') && put.booksKnown.length === 4, 'the switch saves the books that are on');
+ok(X.expansions(off).length === 4 && X.bookOn(off, 'exo-anomaly'), 'every expansion is always on, even on a voyage saved with some off');
+ok(X.expansionToggles(v, true) === '', 'no switches');
 
 // the Anomaly Roll
 v = voyage({ kind: 'standard', at: 7, cycle: 3, sys: [{ type: '' }], hexes: { '0:8': ruler(1), '0:9': ruler(2) } });
@@ -161,7 +160,7 @@ ok(a.anomaly.signal?.n !== 7, 'the signal is never the ship’s own hex');
 ok(a.anomaly.colName === 'Under 2 found' && a.anomaly.signal && a.fields.hexes[`0:${a.anomaly.signal.n}`]?.kind === 'settlement', 'the few-Settlements column also places the radio signal’s Settlement');
 ok(X.endOfCycleHtml(voyage({ ...v.d, anomaly: { c: 3, name: 'Odd', text: 'x' } }), 3, true).includes('one roll a cycle') && !X.endOfCycleHtml(voyage({ ...v.d, anomaly: { c: 3, name: 'Odd' } }), 3, true).includes('data-ex-anomaly'), 'one roll a cycle: kept, not rolled again');
 ok(X.endOfCycleHtml(voyage({ ...v.d, anomaly: { c: 2, name: 'Odd', text: 'x' } }), 3, true).includes('In effect this cycle'), 'the active Anomaly is shown');
-ok(X.endOfCycleHtml(off, 3, true) === '', 'with the book off, no roll');
+ok(X.endOfCycleHtml(off, 3, true) !== '', 'the anomaly roll shows even on a voyage saved with the book off');
 ok(X.scaled(1) === 'Easy' && X.scaled(6) === 'Medium' && X.scaled(99) === 'Boss', 'scaled difficulty from the rule');
 ok(X.ownTables().join() === 'anomaly-column', 'tables this file rolls itself');
 
