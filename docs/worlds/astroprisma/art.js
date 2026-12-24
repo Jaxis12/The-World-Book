@@ -22,9 +22,17 @@ const PLACED = { settlement: 'Settlement', planet: 'Medium Planet', hostile: 'Mi
 export function hexArt(s, n, style = '') {
   if (!s || !AP.art.length || s.hidden || s.kind === 'unknown') return null;
   if (s.tok) return AP.art.find(a => a.id === s.tok) || null;
-  const named = (set, name) => styled(style, name, n) || pick(set, name, n);
+  const named = (set, name) => (style === 'hex7' && name === 'Settlement' && factionHex(s)) || styled(style, name, n) || pick(set, name, n);
   if (s.placed) return named('black', PLACED[s.kind] || 'Empty') || null;
   const rows = (s.steps || []).map(x => ({ t: x.table, r: get('tables', x.table)?.rows?.[x.at] })).filter(x => x.r);
+  for (const name of tileNames(s)) { const a = named('black', name); if (a) return a; }      // the last, most specific roll wins (a Planet becomes its shape)
+  const said = [s.name, ...rows.map(x => x.r.name || '')].join(' | ').toLowerCase();
+  const hit = AP.art.filter(a => a.set === 'black' && !/^(empty|miscellaneous)/i.test(a.name)).sort((a, b) => b.name.length - a.name.length).find(a => said.includes(a.name.toLowerCase()));
+  return (hit && named('black', hit.name)) || named('black', 'Miscellaneous Encounter B') || null;
+}
+/** The token names for what was found in a hex, most specific first (a planet's shape before "Planet"); also used for faction zones. */
+export function tileNames(s) {
+  const rows = (s?.steps || []).map(x => ({ t: x.table, r: get('tables', x.table)?.rows?.[x.at] })).filter(x => x.r);
   const tok = [];
   for (const { t, r } of rows) {
     if (SHAPE[t]?.[r.name]) tok.push(SHAPE[t][r.name]);
@@ -33,10 +41,7 @@ export function hexArt(s, n, style = '') {
     else if (/^star-cruiser/.test(t) && /colon(y|ists)/i.test(`${r.name} ${r.text || ''}`)) tok.push('Colony Ship');
     else if (/ring-encounters$/.test(t) && r.name) tok.push(SAME[r.name] || r.name);
   }
-  for (const name of tok.reverse()) { const a = named('black', name); if (a) return a; }      // the last, most specific roll wins (a Planet becomes its shape)
-  const said = [s.name, ...rows.map(x => x.r.name || '')].join(' | ').toLowerCase();
-  const hit = AP.art.filter(a => a.set === 'black' && !/^(empty|miscellaneous)/i.test(a.name)).sort((a, b) => b.name.length - a.name.length).find(a => said.includes(a.name.toLowerCase()));
-  return (hit && named('black', hit.name)) || named('black', 'Miscellaneous Encounter B') || null;
+  return tok.reverse();
 }
 /** The hex token sheet's styles (sets hex1…hex6), as { set, name } for a picker; empty without the sheet. */
 export const hexStyles = () => [...new Map(AP.art.filter(a => /^hex\d$/.test(a.set)).map(a => [a.set, { set: a.set, name: a.style || a.set }])).values()].sort((a, b) => a.set.localeCompare(b.set));
@@ -44,7 +49,25 @@ export const hexStyles = () => [...new Map(AP.art.filter(a => /^hex\d$/.test(a.s
 export const mapStyle = pickd => (hexStyles().some(x => x.set === pickd) ? pickd : hexStyles()[0]?.set || '');
 /** A tile by name, the same variant for the same hex every time (the sheet has a few drawings of some, like Settlements). */
 function pick(set, name, n) { const all = AP.art.filter(a => a.set === set && a.name.toLowerCase() === name.toLowerCase()); return all.length ? all[(Number(n) || 0) % all.length] : null; }
-const styled = (style, name, n) => (style ? pick(style, name, n) : null);
+const styled = (style, name, n) => (style === 'hex7' ? colourCoded(name, n) : style ? pick(style, name, n) : null);
+/** The colour-coded style (page 7 of the sheet): planets in their ring's colour, the ring events coloured, pink encounter ships, and each
+ *  faction's Settlement as a plain hex in the faction's colour. What it has no tile for is drawn from the sheet's first style. */
+const ringN = n => AP.map?.hexes?.find(h => h.n === Number(n))?.ring || (n <= 6 ? 'inner' : n <= 18 ? 'middle' : 'outer');
+function colourCoded(name, n) {
+  const all = AP.art.filter(a => a.set === 'hex7' && a.name.toLowerCase() === name.toLowerCase());
+  if (all.length) return all.find(a => a.ring === ringN(n)) || all.find(a => !a.ring) || all[0];
+  const first = hexStyles().find(x => x.set !== 'hex7')?.set; return first ? pick(first, name, n) : null;
+}
+/** Each faction's colour among the sheet's plain hexes (a house reading: the sheet doesn't name them). */
+export const HEX_RGB = { 'teal-green': '#12b48c', yellow: '#fdc743', 'orange-red': '#ee4435', 'light-blue': '#26c0d2', green: '#42b644', crimson: '#bd2d3d' };
+export const FACTION_HEX = { warg: 'orange-red', synth: 'crimson', corsair: 'yellow', medusa: 'green', federation: 'light-blue' };
+const FACTION_ROW = { 'Corsair Syndicate': 'corsair', 'W.A.R.G.': 'warg', 'Medusa Sector': 'medusa', 'Intersolar Federation': 'federation', 'Synth Arch': 'synth' };
+/** A Settlement's faction, from its ruling-faction roll, as its plain coloured hex; null when it isn't known. */
+/** The faction that rules a Settlement hex, from its ruling-faction roll ('' when none was rolled). */
+export function rulerOf(s) { const st = (s?.steps || []).find(x => x.table === 'settlement-faction'), row = st && get('tables', st.table)?.rows?.[st.at]; return (row && FACTION_ROW[row.name]) || s?.faction || ''; }
+function factionHex(s) {
+  const f = rulerOf(s); return (f && AP.art.find(a => a.set === 'hex7' && a.name === 'Faction hex' && a.colour === FACTION_HEX[f])) || null;
+}
 /** For pickers: a style's sample tile. */
 export const styleSample = set => pick(set, 'Settlement', 0) || AP.art.find(a => a.set === set) || null;
 
@@ -52,7 +75,7 @@ export const styleSample = set => pick(set, 'Settlement', 0) || AP.art.find(a =>
 export const hexArtSelect = (at, n) => (AP.art.some(a => a.set === 'black') ? `<label class="ap-tokpick">Picture <select data-tok="${n}"><option value="">Chosen from what’s there</option>${AP.art.filter(a => a.set === 'black').map(a => `<option value="${a.id}" ${a.id === at ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>` : '');
 
 // ------------------------------------------------------------------ the Tokens page
-const SETS = { journal: 'Spacefarer’s Journal sheets (A5, one a page)', black: 'Map hexes, black', white: 'Map hexes, white', colour: 'Map hexes, colour', hex1: 'Hex sheet: Dark', hex2: 'Hex sheet: Light', hex3: 'Hex sheet: Neon pink', hex4: 'Hex sheet: Neon green', hex5: 'Hex sheet: Pink by kind', hex6: 'Hex sheet: Teal by kind', faction: 'Faction badges', banner: 'Faction banners', module: 'Starship modules', part: 'Starship parts (for drawing your ship)', atlantis: 'Atlantis Millennium tokens', casino: 'Cloud IX Casino tiles', map: 'Maps', token: 'Enemy and ship tokens', 'card-oracle': 'Fan cards: Oracle', 'card-hacks': 'Fan cards: Hacks & Malware', 'card-narco': 'Fan cards: Narcobiotics', 'card-cloud': 'Fan cards: Cloud IX Casino', 'card-neural': 'Fan cards: Neural Hacks', 'card-cyber': 'Fan cards: Cybersphere' };
+const SETS = { journal: 'Spacefarer’s Journal sheets (A5, one a page)', black: 'Map hexes, black', white: 'Map hexes, white', colour: 'Map hexes, colour', hex1: 'Hex sheet: Dark', hex2: 'Hex sheet: Light', hex7: 'Hex sheet: Colour coded', hex3: 'Hex sheet: Neon pink', hex4: 'Hex sheet: Neon green', hex5: 'Hex sheet: Pink by kind', hex6: 'Hex sheet: Teal by kind', faction: 'Faction badges', banner: 'Faction banners', module: 'Starship modules', part: 'Starship parts (for drawing your ship)', atlantis: 'Atlantis Millennium tokens', casino: 'Cloud IX Casino tiles', map: 'Maps', token: 'Enemy and ship tokens', 'card-oracle': 'Fan cards: Oracle', 'card-hacks': 'Fan cards: Hacks & Malware', 'card-narco': 'Fan cards: Narcobiotics', 'card-cloud': 'Fan cards: Cloud IX Casino', 'card-neural': 'Fan cards: Neural Hacks', 'card-cyber': 'Fan cards: Cybersphere' };
 const KEY = 'ap.tokens';
 export function tokensView(site) {
   site.setTitle('Tokens'); site.view.innerHTML = '<div class="ap-root"></div>'; const root = site.view.firstElementChild;

@@ -26,7 +26,10 @@ export function oracleTables(tables) {
   return all.filter(t => !(t.id === 'oracle' && ids.has('oracle-yes-no'))).sort((a, b) => rank(a) - rank(b));
 }
 /** A short label for an Oracle table: its name without "Oracle:", first letter big. */
-export const tableLabel = t => { const s = String(t?.name || t?.id || '').replace(/^oracle\s*:\s*/i, '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+export const tableLabel = t => { if (FEEL[t?.id]) return FEEL[t.id].label; const s = String(t?.name || t?.id || '').replace(/^oracle\s*:\s*/i, '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+/** EXO//ANOMALY's feelings: when its Anomaly column roll drops to 0, roll a feeling and ask the Oracle "Do I feel ___?". Asking one here does both. */
+const FEEL = { 'anomaly-feelings': { label: 'Feelings (Exo-Anomaly)', note: 'From EXO//ANOMALY: when the end-of-cycle Anomaly column roll drops to 0, roll a feeling instead and ask the Oracle "Do I feel ___?". Asking here rolls the feeling and answers it.' },
+  'crew-anomaly-feelings': { label: 'Crew feelings (Exo-Anomaly)', note: 'From EXO//ANOMALY: the same for the Crewmember Anomaly roll (odd cycles, once you have an NPC crewmember): a feeling about your crew, answered by the Oracle.' } };
 const flat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 /** A rolled row as plain words: { name, text, group, lean }. A row with only text uses it as its name; text that just repeats the
  *  name is dropped; "Group 3 (under "No, but…")." becomes group 3 leaning toward "No, but…". */
@@ -80,6 +83,8 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or blocked: the dock still works */ } },
 };
 const myColor = () => safeColor(store.get('ap.dockcolor', ''), COLORS[Math.abs(me()) % COLORS.length][0]);
+/** This person's chat colour (the hologram over the map uses it too). */
+export const dockColor = () => myColor();
 const isVoyage = id => !!id && book.get(id)?.d?.g === G && book.get(id)?.d?.t === 'voyage';
 const hashVoyage = () => (location.hash.match(/^#\/ap\/v\/([a-z0-9]+)/) || [])[1] || '';
 /** The voyage the dock writes to: the one picked in the dock, else the one on screen, else the last one opened. */
@@ -155,6 +160,7 @@ function drawBar() {
 }
 function drawHead() {
   const v = vid(), list = voyages().sort((a, b) => (b.changed || 0) - (a.changed || 0)), col = myColor();
+  document.documentElement.style.setProperty('--ap-me', col);      // the hologram over the map reads it
   const key = JSON.stringify([v, list.map(x => [x.id, x.d.name]), col, S.tab, S.swatch]); if (key === S.headKey) return; S.headKey = key;
   el.querySelector('.apd-head').innerHTML = `<div class="apd-tabs" role="tablist">${[['ask', 'Oracle'], ['dice', 'Dice']].map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="apd-voy">${list.length ? `<label><span class="sr-only">Voyage</span><select data-voy aria-label="Which voyage this goes to"><option value="none" ${v ? '' : 'selected'}>No voyage (only on this device)</option>${list.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.d.name || 'A voyage')}</option>`).join('')}</select></label>` : ''}
@@ -198,7 +204,7 @@ function drawCompose() {
   const pub = !vid() ? '' : `<div class="apd-pub" role="radiogroup" aria-label="Who sees it"><button type="button" role="radio" data-pub="1" aria-checked="${S.pub}" class="${S.pub ? 'on' : ''}">Public</button><button type="button" role="radio" data-pub="0" aria-checked="${!S.pub}" class="${S.pub ? '' : 'on'}">Private</button></div>`;
   if (S.tab === 'ask') {
     box.innerHTML = `<div class="apd-kinds" role="radiogroup" aria-label="Which Oracle">${tabs.map(t => `<button type="button" role="radio" data-table="${t.id}" aria-checked="${t === pick}" class="${t === pick ? 'on' : ''}">${esc(tableLabel(t))}</button>`).join('')}</div>
-      ${pick?.note ? `<p class="apd-hint apd-note" title="${esc(brief(pick.note, 500))}">${esc(brief(pick.note, 500))}</p>` : ''}
+      ${FEEL[pick?.id] || pick?.note ? `<p class="apd-hint apd-note" title="${esc(brief(FEEL[pick.id]?.note || pick.note, 500))}">${esc(brief(FEEL[pick.id]?.note || pick.note, 500))}</p>` : ''}
       <form class="apd-row" data-form="ask"><input data-q maxlength="300" autocomplete="off" placeholder="${pick && /words|open/i.test(pick.id + pick.name) ? 'What do you want to know? (optional)' : 'Your yes-or-no question (optional)'}" aria-label="Your question">${pub}<button class="btn primary apd-go">Ask</button></form>`;
   } else {
     const crew = crewChoices(), sel = crew.find(c => c.id === S.who), statVal = sel ? sel.stats?.[S.stat] ?? 0 : null;
@@ -233,7 +239,12 @@ function ask() {
     const tb = get('tables', s.table), row = tb?.rows?.[s.at], w = wordsOf(row), card = row && cardFor({ table: tb.id, roll: String(row.roll) });
     return { table: s.table, tname: tableLabel(tb), n: s.n, dice: tb?.dice || '', ...w, ...(card ? { card: card.id } : {}) };
   });
-  if (!steps.length) return; const q = el.querySelector('[data-q]')?.value.trim().slice(0, 300) || '';
+  if (!steps.length) return; let q = el.querySelector('[data-q]')?.value.trim().slice(0, 300) || '';
+  if (FEEL[t.id] && get('tables', 'oracle-yes-no')) {      // a feeling: ask the yes/no Oracle "Do I feel ___?" straight away
+    const yn = get('tables', 'oracle-yes-no'), s = rollChain(yn.id)[0], row = s && yn.rows[s.at];
+    if (!q) q = `Do I feel ${steps[0].name.toLowerCase()}?`;
+    if (row && !steps.some(x => x.table === yn.id)) steps.push({ table: yn.id, tname: tableLabel(yn), n: s.n, dice: yn.dice || '', ...wordsOf(row) });      // the book's rows chain into it already
+  }
   post({ k: 'oracle', q, table: t.id, roll: steps[0].n, name: steps[0].name, text: steps[0].text, steps });
 }
 function rollFree(text) {

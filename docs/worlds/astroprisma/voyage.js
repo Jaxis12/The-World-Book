@@ -16,6 +16,23 @@ import { SLOTS, slotted, startProblem, layout, buildHtml, hangarHtml, pay, fitsS
 import { one, save, fresh as sheet, canRecruit } from './crew.js';
 import { hangarOp } from './starship.js';
 import { hexArtSelect, hexStyles, mapStyle, styleSample } from './art.js';
+import { showHolo, placeHolo, hideHolo, holoAt, holoFits } from './holo.js';
+import { zonesOf, turf } from './zones.js';
+import { HEX_RGB, FACTION_HEX } from './art.js';
+/** The faction overlay is each viewer's own choice (kept on this device). */
+const overlayOn = () => { try { return localStorage.getItem('ap.factionOverlay') === '1'; } catch { return false; } };
+const ZONE_COLOR = () => Object.fromEntries([...FACTIONS.flatMap(f => [[f, HEX_RGB[FACTION_HEX[f]]], [`${f}:name`, get('factions', f)?.name || f]]), ['neutral', '#c8ccd6'], ['neutral:name', 'Contested: neutral']]);
+/** The map's faction zones for system s of a voyage, from what this viewer sees. */
+function zonesFor(v, seen, s, type) {
+  const d = v.d, campaign = d.kind === 'campaign', str = {};
+  if (campaign) for (const y of (d.sys || []).slice(0, s + 1)) for (const f of FACTIONS) str[f] = Math.max(str[f] || 0, Number(y.str?.[f]) || 0);
+  const hand = Object.fromEntries(Object.entries(d.claims || {}).filter(([k]) => k.startsWith(`${s}:`)).map(([k, f]) => [Number(k.split(':')[1]), f]));
+  return zonesOf({ seen, hand, str, campaign, bases: type?.bases || [], barriers: type?.barriers || [] });
+}
+const overlayBar = (zones, runs) => { const on = overlayOn(), t = turf(zones || {}), colors = ZONE_COLOR();
+  return `<div class="ap-overlaybar"><button type="button" class="ap-switch ${on ? 'on' : ''}" data-overlay role="switch" aria-checked="${on}"><span></span>Faction overlay</button>
+    ${on ? `<span class="ap-zlegend">${FACTIONS.map(f => `<span title="${esc(colors[`${f}:name`])}"><i style="background:${colors[f]}"></i>${esc(colors[`${f}:name`].replace(/ (Sector|Syndicate|Arch)$/, ''))} ${t[f] || 0}</span>`).join('')}${Object.values(zones || {}).includes('neutral') ? `<span><i style="background:${colors.neutral}"></i>Contested</span>` : ''}</span>
+      <small class="hint">Each faction’s Settlements${runs ? ', and in Campaign Mode the zones its Strength gives (book p.133). Set any hex by hand on its panel.' : ', and in Campaign Mode the zones its Strength gives.'}</small>` : ''}</div>`; };
 
 const me = () => cloud.who()?.me.id ?? 0;
 const G = 'astroprisma', mine = v => !!v && book.mine(v);
@@ -100,7 +117,7 @@ export function voyageView(id, site) {
       <header class="ap-head"><h1>${esc(d.name || 'Voyage')}</h1><span>Cycle ${d.cycle || 0}${d.kind === 'campaign' ? ` · ${esc(sys.name || `System ${s + 1}`)}` : ''}${d.over ? ' · finished' : ''}</span></header>
       ${d.kind === 'campaign' ? `<nav class="ap-tabs">${(d.sys || []).map((x, i) => `<button type="button" class="${i === s ? 'on' : ''}" data-sys="${i}" ${runs ? '' : 'disabled'}>${esc(x.name || `System ${i + 1}`)}${get('systems', x.type) ? `: ${esc(get('systems', x.type).name)}` : ''}</button>`).join('')}</nav>` : ''}
       ${(d.cycle || 0) < 1 && !d.over ? firstCycle(runs, gm) : ''}${scarPanel(v, ship, crew)}
-      <div class="ap-two"><div class="ap-mapbox">${mapSvg({ seen, ship: d.at || 0, can, marks, pick, pins, style: mapStyle(d.style) })}${hexStyles().length > 1 && runs ? styleBar(d.style) : ''}
+      <div class="ap-two"><div class="ap-mapbox">${mapSvg({ seen, ship: d.at || 0, can, marks, pick, pins, style: mapStyle(d.style), zones: overlayOn() ? zonesFor(v, seen, s, type) : null, zoneColor: ZONE_COLOR() })}${hexStyles().length > 1 && runs ? styleBar(d.style) : ''}${overlayBar(overlayOn() ? zonesFor(v, seen, s, type) : null, runs)}
         <p class="hint">${runs ? (d.fight?.on ? 'Finish the fight before moving on.' : (d.at || 0) === 0 ? 'Pick a hex next to the star to start the first cycle.' : 'Pick a lit hex, then press it again or “Move here”: that’s one cycle, and 1 Fuel.') : 'The map shows what the crew knows.'} Click any hex to read about it.</p>${runs ? endOfCycle(d.cycle || 0) : ''}</div>
         <div class="ap-side">${out}${d.fight?.on ? fightPanel(v, runs) : ''}${hexPanel(v, h, here, hid, runs, gm, !!out && h === d.at)}${h && h === d.at && kindOf(here) === 'settlement' ? settlementPanel(v, ship, runs) : ''}</div></div>
       <div class="ap-cols">${shipPanel(v, ship, runs)}${crewPanel(v, crew, ship, runs)}</div>
@@ -111,6 +128,15 @@ export function voyageView(id, site) {
         <p><label class="tick"><input type="checkbox" data-over ${d.over ? 'checked' : ''}> The voyage is over</label> <button type="button" class="btn danger small" data-delete>Delete the voyage</button></p></div>` : ''}</section>`;
     root.querySelectorAll('details').forEach((x, i) => { if (opened[i]) x.open = true; }); if (payer && root.querySelector('[data-sypayer]')) root.querySelector('[data-sypayer]').value = payer;
     out = ''; if (keep) root.querySelector(`[data-${keep[0].replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${keep[1]}"]`)?.focus({ preventScroll: true });
+    if (holoAt()) placeHolo(root.querySelector('.ap-mapbox'));
+  };
+  /** On a computer, a hologram over an explored hex with what was there (this viewer's view: a game master's secret only to them). */
+  const holo = (v, n) => {
+    const d = v.d, s = d.s || 0, k = key(s, n), open = d.hexes?.[k], sec = mine(v) && d.mode === 'gm' ? secret(v)?.d.hexes?.[k] : null, e = open?.steps ? open : sec || open;
+    if (!e || !holoFits()) return hideHolo();
+    const pin = [...(d.pins?.[k] || []).map(x => x.text), ...crewAdds(v, 'pin').filter(x => (x.d.s || 0) === s && x.d.h === n).map(x => x.d.text)].filter(Boolean).join(' · ');
+    const log = (d.log || []).filter(l => (l.s || 0) === s && l.h === n).slice(-2).map(l => l.text);
+    showHolo(root.querySelector('.ap-mapbox'), { n, e: sec && !open?.steps ? { ...sec, kind: sec.kind || 'secret' } : e, ring: ringOf(n), style: mapStyle(d.style), log, pin, fought: !!(e.fought || open?.fought), cycleNow: d.cycle || 0 });
   };
   const put = d => { const v = book.get(id), nd = { ...v.d, ...d }; book.put({ id, kind: 'a', see: seeOf({ ...v, d: nd }), d: nd }); };
   const putSecret = d => { const sv = secret(book.get(id)); book.put({ id: `gm${id}`, kind: 'a', see: 'none', d: { ...(sv?.d || { g: G, t: 'gm', v: id, hexes: {} }), ...d } }, { undo: false }); };
@@ -170,7 +196,7 @@ export function voyageView(id, site) {
 
   root.addEventListener('click', e => {
     const g = e.target.closest('[data-hex]'), b = e.target.closest('button'), v = book.get(id); if (!v) return; const d = v.d, s = d.s || 0;
-    if (g) { const n = Number(g.dataset.hex); if (mine(v) && !d.over && !d.fight?.on && near(d.at || 0).includes(n) && pick === n) return move(n); pick = n; draw(); if (innerWidth < 820) root.querySelector('.ap-side .ap-hex')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (g) { const n = Number(g.dataset.hex); if (mine(v) && !d.over && !d.fight?.on && near(d.at || 0).includes(n) && pick === n) { hideHolo(); return move(n); } pick = n; draw(); holo(v, n); if (innerWidth < 820) root.querySelector('.ap-side .ap-hex')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (!b) return; const x = b.dataset;
     if (x.move) return move(Number(x.move));
     if (x.show) { const k = key(s, Number(x.show)), en = secret(v)?.d.hexes?.[k]; if (!en) return; put({ hexes: { ...d.hexes, [k]: en }, log: logLine(v, `Hex ${x.show}: ${en.name}.`) }); }
@@ -202,6 +228,7 @@ export function voyageView(id, site) {
     if (x.payupkeep !== undefined) { const c = one(root.querySelector('[data-upwho]')?.value), owe = d.owed || 0; if (!c) return alert('Pick who pays.'); if ((c.serum || 0) < owe) return alert(`${c.name || 'They'} need ${owe} Serum. Unpaid crew leave the ship.`); save({ ...c, serum: c.serum - owe }, c.owner); return put({ owed: 0, log: logLine(v, `${c.name} paid the crew’s upkeep: ${owe} Serum.`) }); }
     if (x.scar !== undefined) return scar(v, x.scar);
     if (x.mapstyle !== undefined) return put({ style: x.mapstyle });
+    if (x.overlay !== undefined) { try { localStorage.setItem('ap.factionOverlay', overlayOn() ? '0' : '1'); } catch { /* private mode: it just stays off */ } return draw(); }
     if (x.sys !== undefined) { pick = null; put({ s: Number(x.sys), at: 0 }); }
     if (x.addq !== undefined) { const t = root.querySelector('[data-qtext]').value.trim().slice(0, 300); if (!t) return; if (mine(v)) put({ quests: [...(d.quests || []), { text: t, done: false }] }); else book.put({ id: newId(), kind: 'a', see: seeOf(v), d: { g: G, t: 'note', k: 'quest', v: id, text: t, done: false } }); }
     if (x.addl !== undefined) { const t = root.querySelector('[data-ltext]').value.trim().slice(0, 120); if (!t) return; if (mine(v)) put({ links: [...(d.links || []), { name: t, loc: '', data: '', aff: 0 }] }); else book.put({ id: newId(), kind: 'a', see: seeOf(v), d: { g: G, t: 'note', k: 'link', v: id, name: t, loc: '', data: '' } }); }
@@ -269,6 +296,7 @@ export function voyageView(id, site) {
     const v = book.get(id); if (!v || !mine(v)) return; const d = v.d;
     if (x.who) put({ who: t.checked ? [...new Set([...(d.who || []), Number(x.who)])] : (d.who || []).filter(w => w !== Number(x.who)) });
     if (x.over !== undefined) put({ over: t.checked });
+    if (x.claim !== undefined) { const k = key(d.s || 0, Number(x.claim)), claims = { ...(d.claims || {}) }; if (t.value) claims[k] = t.value; else delete claims[k]; return put({ claims }); }
     if (x.tok !== undefined) { const k = key(d.s || 0, Number(x.tok)); if (d.hexes?.[k]) put({ hexes: { ...d.hexes, [k]: { ...d.hexes[k], tok: t.value || undefined } } }); }
     if (x.gmnotes !== undefined) putSecret({ notes: t.value });
     if (x.shipname !== undefined) put({ ship: { ...SHIP(), ...d.ship, name: t.value } });
@@ -303,6 +331,7 @@ function hexPanel(v, n, here, hid, runs, gm, shown = false) {
     ${said && (here?.steps || (runs && entry?.steps)) ? `<p class="ap-sendto"><span class="hint">Send this to</span><button type="button" class="btn small" data-tojournal="${esc(`Hex ${n}: ${said}`)}">the journal</button><button type="button" class="btn small" data-toquest="${esc(`Hex ${n}: ${(rows.at(-1)?.name || rows[0]?.name || said).replace(/\*\*/g, '').slice(0, 120)}`)}">the quest log</button></p>` : ''}
     ${runs && entry?.steps ? `<p class="ap-rollbar"><button type="button" class="btn small" data-reroll="${n}">Roll this hex again</button></p>` : ''}
     ${kindOf(here) === 'settlement' && n !== d.at ? `<p><a class="btn small" href="#/ap/market/weapons?v=${v.id}&h=${n}">Look at this Settlement’s shops</a></p>` : ''}
+    ${runs && (entry || d.claims?.[k]) ? `<p class="ap-add"><label>Faction space <select data-claim="${n}"><option value="">From the map${d.kind === 'campaign' ? ' and Strength' : ''}</option>${FACTIONS.map(f => `<option value="${f}" ${d.claims?.[k] === f ? 'selected' : ''}>${esc(get('factions', f)?.name || f)}</option>`).join('')}<option value="neutral" ${d.claims?.[k] === 'neutral' ? 'selected' : ''}>Neutral (contested)</option><option value="none" ${d.claims?.[k] === 'none' ? 'selected' : ''}>Nobody’s</option></select></label></p>` : ''}
     <div class="ap-pins"><h3>Notes on this hex</h3>${pinsHere.length ? `<ul>${pinsHere.map(p => `<li>${esc(p.text)} <small>${esc(nameOf(p.by))}</small>${p.rm ? ` <button type="button" class="btn small" data-unpin="${esc(p.rm)}" aria-label="Remove">×</button>` : ''}</li>`).join('')}</ul>` : ''}
       <p class="ap-add"><input data-pintext maxlength="300" placeholder="A rumour, a lead, “treasure here?”" aria-label="Note on hex ${n}"><button type="button" class="btn small" data-pin="${n}">Pin it</button></p></div>
     ${runs && !entry?.steps && !entry?.placed && !here?.hidden ? `<details class="ap-placebox"><summary>Mark a place here</summary><p class="hint">For a place you were told about (“an I.S.F. Settlement 2 tiles south-west”): it goes on the map now, and nothing is rolled when you get there.</p>
