@@ -270,10 +270,39 @@ function nowMerge(was, mine, d) {
   for (const k of ['insp', 'how', 'conc', 'init', 'end']) if (JSON.stringify(mine[k]) !== JSON.stringify(was[k])) d[k] = mine[k];
 }
 
+/** An Astroprisma voyage keeps everything in one item (the map, the ship, the journal), so two people changing different parts of it
+ *  must both keep their change: merged field by field, all the way down. Lists of things with an id (quests, connections, crew) merge
+ *  by id; other lists (the journal's lines) keep the other device's and add this one's new entries. A field both changed: this one's. */
+export function deep(base, mine, there) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), obj = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (same(mine, base)) return there; if (same(there, base) || same(mine, there)) return mine;
+  if (obj(mine) && obj(there)) {
+    const b = obj(base) ? base : {}, out = { ...there };
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(b)])) {
+      if (!(k in mine)) { if (k in there && same(there[k], b[k])) delete out[k]; continue; }      // this device removed it, the other didn't change it
+      out[k] = deep(b[k], mine[k], there[k]);
+    }
+    return out;
+  }
+  if (Array.isArray(mine) && Array.isArray(there)) {
+    const b = Array.isArray(base) ? base : [], key = x => (x && typeof x === 'object' && x.id !== undefined ? `id:${x.id}` : JSON.stringify(x));
+    if ([...mine, ...there].every(x => x && typeof x === 'object' && x.id !== undefined)) {
+      const was = new Map(b.map(x => [key(x), x])), mineBy = new Map(mine.map(x => [key(x), x])), out = [];
+      for (const x of there) { const k = key(x); if (was.has(k) && !mineBy.has(k)) continue; out.push(mineBy.has(k) ? deep(was.get(k), mineBy.get(k), x) : x); }
+      for (const x of mine) if (!was.has(key(x)) && !there.some(y => key(y) === key(x))) out.push(x);
+      return out;
+    }
+    const had = new Set(b.map(key)), gone = new Set(b.map(key).filter(k => !mine.some(x => key(x) === k)));
+    return [...there.filter(x => !gone.has(key(x))), ...mine.filter(x => !had.has(key(x)) && !there.some(y => key(y) === key(x)))];
+  }
+  return mine;
+}
+
 /** Two devices changed the same item. Each keeps what it changed; if both rewrote the same text, both texts are kept. */
 export function merge(base, mine, there) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), d = { ...there.d };
   if (mine.kind === 'n') { nowMerge(base?.d || tidy('n', {}), mine.d, d); return { up: there.up, see: there.see, d: tidy('n', d) }; }
+  if (mine.kind === 'a' && mine.d?.g === 'astroprisma') return { up: same(mine.up, base?.up) ? there.up : mine.up, see: same(mine.see, base?.see) ? there.see : mine.see, d: deep(base?.d || {}, mine.d, there.d || {}) };
   for (const k of Object.keys(mine.d)) {
     if (same(mine.d[k], base?.d?.[k]) || same(mine.d[k], there.d[k])) continue;
     const both = !same(there.d[k], base?.d?.[k]);

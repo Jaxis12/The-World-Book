@@ -1,0 +1,74 @@
+/* Astroprisma: the voyage's play parts (Take it and roll buttons, crew HUD, purse, GM prep) and Campaign Mode and the expansions' trackers. */
+.ap-offers { margin: .6em 0; padding: .5em .7em; border: 1px solid var(--rule); border-radius: 8px; background: rgba(79, 216, 255, .05); }
+.ap-offers h3 { margin: 0 0 .3em; font-size: 1rem; color: var(--neon); }
+.ap .ap-gain { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .6em; margin: .35em 0; }
+.ap .ap-gain small { color: var(--ink-2); }
+.ap .ap-gain.done { opacity: .75; }
+.ap .ap-gain.done b { text-decoration: line-through; text-decoration-color: rgba(236, 230, 255, .4); }
+.ap-choices { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; margin: .4em 0; }
+.ap-choices .btn { text-align: left; } .ap-choices .btn small { display: block; color: var(--ink-2); font-weight: normal; }
+
+.ap-hud { display: flex; flex-wrap: wrap; gap: .3em .8em; margin: .3em 0; }
+.ap-crew.dead, .ap-crew.retired { opacity: .65; }
+.ap-state { display: inline-block; padding: 0 .5em; border-radius: 99px; border: 1px solid var(--bad); color: var(--bad); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.ap-crew.retired .ap-state { border-color: var(--ink-2); color: var(--ink-2); }
+.ap-purse { margin: .8em 0; padding-top: .5em; border-top: 1px solid var(--rule); }
+.ap-purse h3 small { font-weight: normal; color: var(--ink-2); }
+.ap-purse input[type=number] { width: 6em; }
+
+.ap-lineedit { white-space: nowrap; margin-left: .3em; opacity: .55; }
+.ap-journal li:hover .ap-lineedit, .ap-journal li:focus-within .ap-lineedit { opacity: 1; }
+body[data-book="astroprisma"] .btn.tiny { padding: .05em .45em; font-size: .8rem; min-height: 28px; }
+.ap-qedit { display: flex; gap: .4em; align-items: center; }
+.ap-qedit input:not([type=checkbox]) { flex: 1; min-width: 0; }
+
+.ap-preview { position: sticky; top: 0; z-index: 5; padding: .5em .8em; border-radius: 8px; background: #3a2370; border: 1px solid var(--warn); color: var(--ink); }
+.ap-prep summary, .ap-finder summary { cursor: pointer; color: var(--neon); }
+.ap-prep select[multiple] { min-width: 14em; }
+.ap-finder input[type=number] { width: 4.5em; }
+.ap-cycle .ap-rollbar { flex-wrap: wrap; }
+.ap-past > summary { cursor: pointer; margin: 1em 0 .4em; color: var(--ink-2); }
+body[data-book="astroprisma"] .btn.danger { border-color: var(--bad); color: #ffd6d6; }
+body[data-book="astroprisma"] .btn:disabled { opacity: .55; cursor: default; }
+
+/* Campaign Mode */
+.ap-cmsys, .ap-cmstep, .ap-cmcapture { margin: .6em 0; padding: .5em .7em; border: 1px solid var(--rule); border-radius: 8px; }
+.ap-cmstep h3, .ap-cmsys h3, .ap-cmcapture h3 { margin: 0 0 .3em; font-size: 1rem; }
+.ap-strength, .ap-bases, .ap-flags { display: flex; flex-wrap: wrap; gap: .4em .9em; margin: .4em 0; }
+.ap-meter { display: inline-flex; gap: 3px; vertical-align: middle; }
+.ap-meter i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--rule); background: transparent; }
+.ap-meter i.on { background: var(--neon); border-color: var(--neon); }
+.ap-check { list-style: none; padding: 0; margin: .4em 0; }
+.ap-check li { padding: .15em 0 .15em 1.6em; position: relative; }
+.ap-check li::before { content: '○'; position: absolute; left: 0; color: var(--ink-2); }
+.ap-check li.ok::before { content: '✓'; color: var(--good); }
+.ap-minimap { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5em, 1fr)); gap: 4px; margin: .4em 0; }
+
+/* the expansions: books on/off, walk-throughs, the Cybersphere, Exo-Anomaly, Wanted, stories */
+.ap-books { display: flex; flex-wrap: wrap; gap: .3em .9em; margin: .5em 0; }
+.ap-expand, .ap-walk, .ap-cyber, .ap-anomaly, .ap-wanted, .ap-story { margin: .8em 0; padding: .6em .8em; border: 1px solid var(--rule); border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.ap-walk h3, .ap-cyber h3, .ap-anomaly h3, .ap-wanted h3, .ap-story h3 { margin: 0 0 .35em; }
+.ap-anomnow { padding: .4em .6em; border-left: 3px solid #ff4f9a; background: rgba(255, 79, 154, .08); border-radius: 0 6px 6px 0; }
+.ap-clock { display: inline-flex; flex-wrap: wrap; gap: 3px; margin: .3em 0; }
+.ap-clock i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--rule); }
+.ap-clock i.on { background: #ff4f9a; border-color: #ff4f9a; }
+.ap-netrow { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.ap-node { min-width: 2.6em; min-height: 40px; padding: .2em .4em; border-radius: 6px; border: 1px solid var(--rule); background: #120a28; color: var(--ink); text-align: center; }
+.ap-node.here { border-color: var(--neon); box-shadow: 0 0 0 2px rgba(79, 216, 255, .35); }
+.ap-node.done { opacity: .6; }
+
+@media (max-width: 640px) {
+  .ap-gain, .ap-choices { align-items: stretch; }
+  .ap-gain select, .ap-choices select { max-width: 100%; }
+  .ap-prep select[multiple] { min-width: 0; width: 100%; }
+}
+
+/* the journal's tabs: one per person aboard, the Ship's log, Everything */
+.ap-jtabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 .5em; border-bottom: 1px solid var(--rule); }
+.ap-jtabs button { background: transparent; color: var(--ink-2); border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; padding: .3em .7em; min-height: 36px; cursor: pointer; }
+.ap-jtabs button.on { color: var(--ink); border-color: var(--rule); background: rgba(79, 216, 255, .08); box-shadow: inset 0 -2px 0 var(--neon); }
+.ap-journal li.auto { color: var(--ink-2); }
+@media (max-width: 640px) { .ap-jtabs { flex-wrap: nowrap; overflow-x: auto; } .ap-jtabs button { flex: none; } }
+.ap-journal li.said { border-left: 3px solid var(--who, var(--neon)); padding-left: .55em; margin: .3em 0; }
+.ap-journal li.said .ap-who { color: var(--who, var(--neon)); }
+.ap-journal li small time { font-family: var(--mono, monospace); }

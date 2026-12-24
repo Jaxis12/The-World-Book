@@ -12,7 +12,8 @@ import { art, img } from './art.js';
 
 const KEY = 'ap.factionwho', SPOIL = f => `ap.spoil.${f}`;
 const mayEdit = c => { const w = cloud.who(); return !!w && !w.off && (c.owner === w.me.id || w.me.role === 'dm'); };
-const d10 = () => 1 + Math.floor(Math.random() * 10);
+import { die } from './dice.js';
+const d10 = () => die(10);      // through dice.js, so dice typed in by the player count
 const FWORDS = { warg: /^w\.?a\.?r\.?g\.?$/i, federation: /^(isf|intersolar federation)$/i, medusa: /^medusa( sector)?$/i, corsair: /^corsair( syndicate)?$/i, synth: /^synth( arch)?$/i };
 const plain = t => String(t || '').replace(/\[\[[a-z]:([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, id, l) => l || get('gear', id)?.name || get('enemies', id)?.name || get('ships', id)?.name || get('tables', id)?.name || id.replace(/-/g, ' ')).replace(/[*`]/g, '');
 const COUNT = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5 };

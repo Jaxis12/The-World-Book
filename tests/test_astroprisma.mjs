@@ -82,4 +82,33 @@ ok(soldAt({ where: 'Any Settlement' }, 'medusa') && soldAt({ where: 'WARG Settle
   && soldAt({ where: 'Corsair Settlements (only place to buy or sell)' }, 'corsair') && !soldAt({ where: 'Cloud IX Casino' }, 'corsair') && soldAt({ where: 'WARG Settlements' }, ''), 'which Settlements sell what');
 ok(factionOf({ name: 'Synth Arch Settlement' }) === 'synth' && factionOf({ name: 'Medusa Sector Settlement' }) === 'medusa' && factionOf({ name: 'Old Port' }) === '', 'the faction running a Settlement, from its name');
 ok(new Set(SHOPS.flatMap(s => s.kinds)).size === SHOPS.flatMap(s => s.kinds).length, 'each kind of gear is sold in one shop');
+
+// the star map for keyboards and screen readers: every hex a named button, arrows go to the hex on screen that way
+const M2 = await import('../docs/worlds/astroprisma/map.js');
+const svg = M2.mapSvg({ seen: { 2: { name: 'Medusa Base', kind: 'settlement' }, 9: { name: 'Rock', kind: 'planet', placed: true } }, ship: 2, can: [1, 3], marks: { 2: 'base', 20: 'base' } });
+ok(!/role="img" aria-label="The star system"/.test(svg) && /role="group"/.test(svg) && (svg.match(/role="button"/g) || []).length === 36 && (svg.match(/tabindex="0"/g) || []).length === 3, 'all 36 hexes are buttons; Tab reaches the ship’s hex and where it can go');
+ok(/aria-label="Hex 2, inner ring, explored: Medusa Base, a Base, you are here"/.test(svg) && /aria-label="Hex 5, inner ring, not explored"/.test(svg) && /Hex 9, middle ring, explored: Rock \(Planet, marked by hand\)/.test(svg), 'each hex says what it is');
+ok(!/Base<\/text><text[^>]*class="hm"[^>]*>◆ Base/.test(svg) && !svg.includes('◆ 2<') && svg.includes('◆ Base</text>'), 'a Base called “… Base” isn’t labelled Base twice; an empty Base hex still says so');
+ok(M2.hexToward(1, 0, 1) === M2.toward(1, 'S') && M2.hexToward(1, 0, -1) === M2.toward(1, 'N') && M2.hexToward(1, 1, 0) && M2.hexToward(36, 0, -1) === null, 'arrow keys: the hex that way on screen, none off the map');
+
+// the hologram: real names for code names, the age said plainly
+build([{ format: 'world-book-pack', game: 'astroprisma', book: { id: 'core' }, tables: [{ id: 'loot', name: 'Loot', dice: 'd6', rows: [{ roll: '1-3', text: 'A' }, { roll: '4-6', text: 'B' }, { roll: '7', text: 'D' }] }, { id: 'more', name: 'More', dice: 'd6', rows: [{ roll: '1-6', text: 'C' }] }] }]);
+const H2 = await import('../docs/worlds/astroprisma/holo.js');
+ok(H2.named('Then [[t:more]], or [[t:more|that one]]; not-an-id stays.') === 'Then More, or that one; not-an-id stays.', 'table links as names');
+ok(H2.named('Roll on [[t:more]] (loot)') === 'Roll on More (Loot)' && H2.agoText(1, 3) === 'Logged in cycle 1: 2 cycles ago (now cycle 3)' && H2.agoText(3, 3).startsWith('Logged this cycle') && H2.agoText(undefined, 3) === '', 'how long ago, plainly');
+
+// printing: cards 9 to a page, the backs mirrored row by row for a long-edge flip; tile captions
+const A2 = await import('../docs/worlds/astroprisma/art.js');
+const cards = Array.from({ length: 4 }, (_, i) => ({ id: `card-x-${i}`, set: 'card-x', name: `X${i}`, w: 460, h: 644 }));
+AP.art = [...cards, { id: 'card-x-back', set: 'card-x', name: 'X card back', w: 460, h: 644 }, { id: 'h7', set: 'hex7', name: 'Planet', ring: 'outer' }];
+const pages = A2.cardPages(cards, true);
+ok(pages.length === 2 && pages[1].back && pages[1].cells.length === 6 && pages[1].cells[0]?.id === 'card-x-back' && pages[1].cells[2]?.id === 'card-x-back' && pages[1].cells[3] === null && pages[1].cells[5]?.id === 'card-x-back', 'a back behind every front, rows mirrored');
+ok(A2.cardPages(Array(10).fill(cards[0]), false).length === 2 && A2.tileCaption({ name: 'Planet', ring: 'outer' }) === 'Planet · outer ring' && A2.shipToken('Kestrel').includes('Kestrel'), 'pages of 9; a tile’s ring; a ship marker');
+AP.art = [];
+
+// the Roll tables page: a number you rolled picks its row; a row as a journal line, with real names
+const R2 = await import('../docs/worlds/astroprisma/ref.js');
+ok(R2.rowAt(get('tables', 'loot'), 5) === 1 && R2.rowAt(get('tables', 'loot'), 9) === -1 && R2.rowAt(get('tables', 'loot'), 7) === 2, 'your own roll finds its row');
+ok(R2.rowLine(get('tables', 'loot'), { name: 'Cache', text: 'Find **two** crates, then [[t:more]].' }) === 'Loot: Cache: Find two crates, then More.', 'a row as one plain line');
+
 console.log(bad ? `${bad} failed` : 'ok: Astroprisma packs, dice, map and voyages'); process.exit(bad ? 1 : 0);

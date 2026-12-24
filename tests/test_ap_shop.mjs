@@ -6,7 +6,7 @@ globalThis.location = { hash: '', search: '', origin: 'http://x', href: 'http://
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
 const { build, get } = await import('../docs/worlds/astroprisma/data.js');
 const crew = await import('../docs/worlds/astroprisma/crew.js');
-const { soldAt, sellsAt, sellPrice, isGrenade, licence, SHOPS, STALLS } = await import('../docs/worlds/astroprisma/market.js');
+const { soldAt, sellsAt, sellPrice, isGrenade, licence, SHOPS, STALLS, placeOf, isSettlement, factionOf, gearOf, alive, isSim } = await import('../docs/worlds/astroprisma/market.js');
 const { hangarOp, tierTag, startProblem, fuelPrice } = await import('../docs/worlds/astroprisma/starship.js');
 const { rewardOf, missionQuest } = await import('../docs/worlds/astroprisma/story.js');
 const { clean } = await import('../docs/worlds/astroprisma/ref.js');
@@ -84,6 +84,16 @@ ok(licence(lic)?.f === 'federation' && licence(lic).extra === 5 && sellsAt(get('
 ok(!soldAt({ where: 'Salvage only' }, '') && soldAt({ where: 'Settlement Hangar' }, 'warg'), 'special places don’t sell at Settlements');
 ok(isGrenade(get('gear', 'boom')) && !isGrenade(get('gear', 'medkit')) && SHOPS.find(s => s.id === 'gear').craft(get('gear', 'boom')), 'any grenade can be crafted');
 ok(STALLS.map(s => s.id).join() === 'sell,services,hangar' && new Set(SHOPS.flatMap(s => s.kinds)).size === SHOPS.flatMap(s => s.kinds).length, 'the extra stalls');
+
+// a Settlement marked on the map by hand trades like a rolled one; things typed into a sheet by their book name are priced
+const marked = { name: 'Frost ISF Settlement', kind: 'settlement', placed: true, cycle: 2 };
+ok(placeOf(marked).kind === 'settlement' && isSettlement(marked) && factionOf(marked) === 'federation', 'a hand-marked Settlement is a Settlement, run by the faction in its name');
+ok(!isSettlement({ name: 'Rock', kind: 'planet', placed: true }) && !isSettlement({ name: 'Explored', kind: 'unknown', hidden: true }) && !isSettlement(null) && placeOf(null) === null, 'other marked places, and a hex the game master hasn’t shown, aren’t');
+ok(factionOf({ name: 'Somewhere', kind: 'settlement', placed: true, faction: 'corsair' }) === 'corsair' && factionOf({ name: 'Frost ISF Settlement', held: 'medusa' }) === 'medusa', 'a faction given when marking, or a capture’s new owner, wins');
+ok(gearOf({ id: '', name: '  medKIT ' })?.id === 'medkit' && gearOf({ id: 'boom', name: 'whatever' })?.id === 'boom' && !gearOf({ id: '', name: 'Medkit deluxe' }) && !gearOf({ name: '' }), 'a typed-in item is found by its exact name, any case');
+ok(sellsAt(gearOf({ name: 'hot crate' }), 'corsair').price === 90 && sellPrice(gearOf({ name: 'Antiburn' })) === 5, 'and priced like the book’s own');
+ok(alive({}) && alive({ state: 'alive' }) && !alive({ state: 'dead' }) && !alive({ state: 'retired' }) && !alive(null), 'the dead and the retired can’t shop');
+ok(isSim({ id: 'combat-sim', name: 'Combat Sim', text: '' }) && isSim({ id: 'x', name: 'Practice', text: 'fight a simulated enemy' }) && !isSim({ id: 'hire-crew', name: 'Hire crew', text: '' }), 'the Combat Sim service is found');
 
 // the Hangar: refuel at the pack's price, free repair, buying into a slot, selling, a ship
 const ship = { hull: 12, fuel: 15, modules: ['c1', 'e1', '', '', '', ''], cargo: [] }, payer = { name: 'Bo', serum: 30, scraps: 40, exp: 5 };

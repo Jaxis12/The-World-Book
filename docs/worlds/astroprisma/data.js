@@ -47,7 +47,8 @@ const LINK = { t: ['tables', '#/ap/tables/'], g: ['gear', '#/ap/gear/'], e: ['en
 export const cost = c => (c && typeof c === 'object' ? Object.entries(c).filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== 0).map(([k, v]) => `${v} ${MONEY[k] || k}`).join(' + ') : '');
 /** Book text (a little markdown, and [[t:id]] links) as HTML. */
 export function md(t) {
-  const inline = s => esc(s).replace(/\[\[([tgesr]):([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, k, id, label) => { const [list, at] = LINK[k], x = get(list, id); return `<a href="${at}${id}">${label || esc(x?.name || x?.title || id)}</a>`; })
+  const inline = s => esc(s).replace(/\[\[([tgesr]):([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, k, id, label) => { let [list, at] = LINK[k], x = get(list, id); if (!x) for (const o of Object.keys(LINK)) { const [l2, a2] = LINK[o], y = get(l2, id); if (y) { [list, at, x] = [l2, a2, y]; break; } }      // a link to the wrong kind (a rule written as a table) still opens
+    return `<a href="${at}${id}">${label || esc(x?.name || x?.title || id)}</a>`; })
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|\W)\*([^*\s][^*]*)\*(?=\W|$)/g, '$1<i>$2</i>');
   const out = []; let list = null, table = null;
   const close = () => { if (list) { out.push(`<${list.t}>${list.rows.map(r => `<li>${r}</li>`).join('')}</${list.t}>`); list = null; } if (table) { out.push(`<table class="ap-tab">${table.map((r, i) => `<tr>${r.map(c => (i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`)).join('')}</tr>`).join('')}</table>`); table = null; } };

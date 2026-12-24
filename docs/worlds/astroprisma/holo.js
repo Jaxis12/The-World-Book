@@ -3,40 +3,53 @@
 // updates don't replay it; the voyage page calls place() after each draw and hide() when it's done. Phones and tablets keep the side panel.
 import { esc } from '../../js/shared/text.js';
 import { get } from './data.js';
-import { hexArt, hexStyles } from './art.js';
+import { hexArt, hexStyles, rulerOf } from './art.js';
 
 const WIDE = '(min-width: 900px) and (hover: hover) and (pointer: fine)';
 export const holoFits = () => typeof matchMedia === 'function' && matchMedia(WIDE).matches;
 let el = null, beam = null, at = null, root = null;
 const KIND = { settlement: 'Settlement', planet: 'Planet', hostile: 'Hostile encounter', neutral: 'Neutral encounter', event: 'Ring event', secret: 'Only you know', unknown: 'Explored', seen: 'Explored' };
+/** A place marked on the map by hand is called what it was marked as (the voyage page's "Mark a place here" choices). */
+const PLACED = { settlement: 'Settlement', planet: 'Planet', hostile: 'Danger', neutral: 'Encounter', event: 'A marked place' };
 const RING = { inner: 'Inner ring', middle: 'Middle ring', outer: 'Outer ring' };
 const FACTION = { 'Corsair Syndicate': 'Corsair Syndicate', 'W.A.R.G.': 'W.A.R.G.', 'Medusa Sector': 'Medusa Sector', 'Intersolar Federation': 'Intersolar Federation', 'Synth Arch': 'Synth Arch' };
-const clean = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const clean = s => named(String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+const LISTS = ['tables', 'gear', 'enemies', 'ships', 'rules', 'factions'], nameIn = id => { for (const k of LISTS) { const x = get(k, id); if (x) return x.name || x.title || ''; } return ''; };
+/** Book links and code names in a line ("[[t:medusa-sidequests]]", "roll on settlement-faction") as the real names ("Medusa Sector Sidequests"). */
+export function named(t) {
+  return String(t || '').replace(/\[\[[a-z]:([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, id, label) => label || nameIn(id) || id.replace(/-/g, ' '))
+    .replace(/\b[a-z0-9]+(?:-[a-z0-9]+)+\b/g, m => nameIn(m) || m).replace(/\(([a-z]+)\)/g, (m, id) => (get('tables', id) ? `(${get('tables', id).name})` : m));
+}
+/** How long ago a hex was logged, said so nobody has to count: "Logged this cycle (cycle 3)", "Logged in cycle 1: 2 cycles ago (now cycle 3)". */
+export function agoText(logged, now) {
+  if (!Number.isFinite(logged) || !Number.isFinite(now)) return ''; const n = now - logged;
+  return n <= 0 ? `Logged this cycle (cycle ${now})` : `Logged in cycle ${logged}: ${n} cycle${n === 1 ? '' : 's'} ago (now cycle ${now})`;
+}
 
 /** What a found hex shows: the rows that tell the story (not loot, names or NPC rolls), each "Table: row". */
 function rowsOf(e) {
   return (e?.steps || []).map(x => ({ t: get('tables', x.table), r: get('tables', x.table)?.rows?.[x.at] })).filter(x => x.t && x.r && !/^(loot|gear|names|npc)$/.test(x.t.group || ''))
-    .map(x => ({ t: clean(x.t.name).replace(/\s*\(.*\)$/, '').replace(/^(inner|middle|outer) ring /i, ''), r: clean(x.r.name || x.r.text).slice(0, 70) })).filter(x => x.r).slice(-5);
+    .map(x => ({ t: clean(x.t.name).replace(/\s*\(.*\)$/, '').replace(/^(inner|middle|outer) ring /i, ''), r: clean(x.r.name || x.r.text).slice(0, 220) })).filter(x => x.r).slice(-5);
 }
-function factionOf(e) { const st = (e?.steps || []).find(x => x.table === 'settlement-faction'), r = st && get('tables', st.table)?.rows?.[st.at]; return (r && FACTION[r.name]) || ''; }
+function factionOf(e) { const id = e?.held || rulerOf(e); if (id && get('factions', id)) return get('factions', id).name; const st = (e?.steps || []).find(x => x.table === 'settlement-faction'), r = st && get('tables', st.table)?.rows?.[st.at]; return (r && FACTION[r.name]) || ''; }
 
 /** Shows the hologram for hex n of the map inside `box` (the map's box), or moves it there. info: { n, e, ring, style, log, pin, fought, cycleNow } */
 export function showHolo(box, info) {
   hideHolo(); if (!holoFits() || !box || !info?.e) return; root = box; at = info.n;
   const { n, e, ring, style, log = [], pin = '', cycleNow } = info, pic = hexArt(e, n, hexStyles()[0]?.set || '') || hexArt(e, n, style),      // the Dark tiles make the best hologram (their icon glows; the colour-coded plain hexes have none)
-    rows = e.hidden ? [] : rowsOf(e), f = factionOf(e);
-  const ago = Number.isFinite(e.cycle) ? (cycleNow - e.cycle <= 0 ? 'this cycle' : `${cycleNow - e.cycle} cycle${cycleNow - e.cycle === 1 ? '' : 's'} ago`) : '';
+    rows = e.hidden ? [] : rowsOf(e), f = factionOf(e), now = typeof cycleNow === 'function' ? cycleNow() : Number(cycleNow), ago = agoText(Number(e.cycle), now);
+  const kind = e.placed ? `${PLACED[e.kind] || 'A marked place'}, marked on the map by hand` : KIND[e.kind] || 'Explored';
   el = document.createElement('aside'); el.className = 'ap-holo'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Hex ${n}: what was there`);
   el.innerHTML = `<button type="button" class="ap-holo-x" aria-label="Close the hologram">×</button>
     <p class="ap-holo-top"><span>HEX ${n}</span><span>${esc(RING[ring] || '')}</span></p>
     <div class="ap-holo-body">${pic ? `<div class="ap-holo-pic"><img src="${pic.pic}" alt=""></div>` : ''}
       <div><h3 data-text="${esc(clean(e.name) || 'Explored')}">${esc(clean(e.name) || 'Explored')}</h3>
-        <p class="ap-holo-kind">${esc(KIND[e.kind] || 'Explored')}${f ? ` · ${esc(f)}` : ''}${info.fought ? ' · fight won' : ''}</p>
-        ${ago ? `<p class="ap-holo-when">Logged ${esc(ago)}${Number.isFinite(e.cycle) ? ` (cycle ${e.cycle})` : ''}</p>` : ''}</div></div>
+        <p class="ap-holo-kind">${esc(kind)}${f ? ` · ${esc(f)}` : ''}${info.fought ? ' · fight won' : ''}</p>
+        ${ago ? `<p class="ap-holo-when">${esc(ago)}</p>` : ''}</div></div>
     ${e.hidden ? '<p class="ap-holo-line">The game master hasn’t shared what’s here yet.</p>' : ''}
     ${rows.length ? `<ul class="ap-holo-rows">${rows.map(x => `<li><span>${esc(x.t)}</span>${esc(x.r)}</li>`).join('')}</ul>` : ''}
-    ${pin ? `<p class="ap-holo-line"><b>Notes</b> ${esc(clean(pin).slice(0, 160))}</p>` : ''}
-    ${log.length ? `<div class="ap-holo-log"><b>Journal</b>${log.map(l => `<p>${esc(clean(l).slice(0, 140))}</p>`).join('')}</div>` : ''}`;
+    ${pin ? `<p class="ap-holo-line"><b>Notes</b> ${esc(clean(pin).slice(0, 400))}</p>` : ''}
+    ${log.length ? `<div class="ap-holo-log"><b>Journal</b>${log.map(l => `<p>${esc(clean(l).slice(0, 400))}</p>`).join('')}</div>` : ''}`;
   beam = document.createElement('div'); beam.className = 'ap-holo-beam'; beam.setAttribute('aria-hidden', 'true');
   tint(el); tint(beam);
   document.body.append(beam, el);

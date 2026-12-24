@@ -7,17 +7,18 @@
 // the pack) and the Hangar (starship.js). Only while the ship is at the Settlement; a crew member's Hangar change goes to the runner
 // as an act ({ op: 'hangar', do }, applied with starship.js hangarOp), a runner's straight into the voyage.
 import { esc } from '../../js/shared/text.js';
+import { cloud } from '../../js/shared/cloud.js';
 import { book, newId } from '../../js/shared/saved.js';
-import { AP, get, md, cost, pageTag, brief, STATS, MONEY } from './data.js';
+import { AP, get, md, cost, pageTag, brief, STATS, MONEY, FACTIONS } from './data.js';
 import { art, img, cardFor, cardHtml } from './art.js';
 import { one, save, memorySlots, addInv, statOf, toast } from './crew.js';
-import { crewOf, seeOf, found } from './voyage.js';
+import { crewOf, seeOf, found, nameOf } from './voyage.js';
 import { hangarView, hangarOp, hangarAsk } from './starship.js';
 import { challenge } from './dice.js';
 
 /** The shops: which kinds of gear each sells. `craft`: what the Scrapyard can make of them (p.62). */
 export const SHOPS = [
-  { id: 'weapons', name: 'Weapons', kinds: ['ranged', 'melee'], craft: true, blurb: 'Ranged and melee weapons. Point at one on the wall to see it.' },
+  { id: 'weapons', name: 'Weapons', kinds: ['ranged', 'melee'], craft: true, blurb: 'Ranged and melee weapons. Tap or point at one on the wall to see it.' },
   { id: 'mods', name: 'Weapon Mods', kinds: ['mod'], craft: true, blurb: 'Up to 2 unique mods on each weapon; swap them freely outside combat.' },
   { id: 'net', name: 'Hacks and Drones', kinds: ['hack', 'drone'], craft: g => g.kind === 'drone', blurb: 'Programs for your memory slots, and drones to deploy in combat.' },
   { id: 'cyber', name: 'Cybertech', kinds: ['cyber'], blurb: 'Implants from the Wiredoc: buying one installs it; one you carry is installed for its EXP.' },
@@ -59,9 +60,24 @@ export function sellsAt(g, f, c) {
 const GEAR_KIND = { narco: 'narcobiotics', hack: 'hacks', drone: 'drones', mod: 'mods', armor: 'armor', cyber: 'cybertech' };
 /** The faction a Settlement hex belongs to, from what was rolled there. */
 export function factionOf(entry) {
+  if (FACTIONS.includes(entry?.held)) return entry.held; if (FACTIONS.includes(entry?.faction)) return entry.faction;      // captured, or a faction given when it was marked
   const words = [entry?.name, ...(entry?.steps || []).map(s => get('tables', s.table)?.rows[s.at]?.name || get('tables', s.table)?.rows[s.at]?.text)].join(' ');
   return Object.keys(FACTION_WORDS).find(f => FACTION_WORDS[f].test(words)) || '';
 }
+/** What a hex entry is, whether it was rolled (its steps) or marked on the map by hand ({ name, kind, placed }): { name, kind }, or null. */
+export const placeOf = e => (e?.steps?.length ? found(e.steps) : e && (e.placed || e.kind) ? { name: String(e.name || ''), kind: String(e.kind || '') } : null);
+/** Whether a hex entry is a Settlement the crew can trade at (rolled or marked by hand; not one the game master hasn't shown). */
+export const isSettlement = e => !!e && !e.hidden && placeOf(e)?.kind === 'settlement';
+const norm = t => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+/** The book's gear a carried thing is: by its id or, for something typed into a sheet by hand, by its exact name (any case). */
+export function gearOf(x) {
+  if (!x) return null; const g = x.id && get('gear', x.id); if (g) return g;
+  const n = norm(x.name); return n ? AP.gear.find(y => norm(y.name) === n) || null : null;
+}
+/** The Settlement's Combat Sim service (a practice fight). */
+export const isSim = x => /combat[- ]sim/i.test(`${x?.id} ${x?.name}`) || /simulated enemy/i.test(x?.text || '');
+/** Whether a Spacefarer can act (shop, roll, fight): not dead or retired. */
+export const alive = c => !!c && (!c.state || c.state === 'alive');
 const forSale = (shop, all) => AP.gear.filter(g => shop.kinds.includes(g.kind) && (all || g.cost && Object.keys(g.cost).length)).sort((a, b) => (Number(a.cost?.serum) || 0) - (Number(b.cost?.serum) || 0) || a.name.localeCompare(b.name));
 const dmg = g => (g.dmg ? `<b class="ap-dmg">${esc(g.dmg)}</b>` : '');
 
@@ -70,34 +86,46 @@ export function marketView(id, params, site) {
   const shop = SHOPS.find(s => s.id === id) || STALLS.find(s => s.id === id) || SHOPS[0], vid = params?.get?.('v') || '', asked = Number(params?.get?.('h')) || 0;
   const v0 = vid ? book.get(vid) : null, shipAt = v0 ? Number(v0.d.at) || 0 : 0;
   const vNow = () => (vid ? book.get(vid) : null);
-  const entryOf = v => (v ? v.d.hexes?.[`${v.d.s || 0}:${Number(v.d.at) || 0}`] : null);
-  const where = v0 && entryOf(v0) ? found(entryOf(v0).steps || []) : null, at = where?.kind === 'settlement' ? entryOf(v0) : null;
+  /** The hex the ship is in: what the crew sees there (a game master also sees their own secret roll), with a capture's new owner. */
+  const entryOf = v => { if (!v || !Number(v.d.at)) return null; const k = `${v.d.s || 0}:${Number(v.d.at)}`, open = v.d.hexes?.[k], sec = book.mine(v) ? book.get(`gm${v.id}`)?.d?.hexes?.[k] : null;
+    const e = open?.steps || open?.placed ? open : sec || open, held = v.d.claims?.[k]; return e ? { ...e, ...(FACTIONS.includes(held) ? { held } : {}), hidden: e === sec ? false : e.hidden } : null; };
+  const e0 = entryOf(v0), where = placeOf(e0), at = isSettlement(e0) ? e0 : null;
   let faction = (at && factionOf(at)) || '', buyer = sessionStorage.getItem('ap.buyer') || '', pinned = '';
   site.setTitle(`${shop.name} · Market`); site.view.innerHTML = '<div class="ap-root"></div>'; const root = site.view.firstElementChild;
   const v = v0;
-  const buyers = () => (v ? crewOf(vNow() || v).map(ch => one(ch.id)).filter(Boolean) : []);
+  // Who can shop from this device: the crew's sheets this person may change (their own; a DM's: all), and only the living.
+  const mayChange = c => !!c && (cloud.who()?.me?.role === 'dm' || c.owner === cloud.who()?.me?.id);
+  const sheets = () => (v ? crewOf(vNow() || v).map(ch => one(ch.id)).filter(mayChange) : []);
+  const buyers = () => sheets().filter(alive), gone = () => sheets().filter(c => !alive(c));
   const me = () => buyers().find(c => c.id === buyer) || buyers()[0] || null;
+  /** The last thing that happened here, shown in the page (beside the thing it was about) as well as in a toast. */
+  let said = null;
   const q = s => `?${new URLSearchParams(v ? { v: v.id } : {})}`.replace(/^\?$/, '') + (s || '');
   const barred = c => !!(faction && c && (Number(c.favor?.[faction]) || 0) < 0);
   const isLive = () => { const c = me(); return !!(v && at && c && !barred(c)); };
 
   function draw() {
-    const c = me(), live = isLive(), f = AP.factions.find(x => x.id === faction), fname = f?.name;
+    const c = me(), live = isLive(), f = AP.factions.find(x => x.id === faction), fname = f?.name, ae = document.activeElement, keep = root.contains(ae) && ae.dataset ? Object.entries(ae.dataset)[0] : null;
     const stalls = [...SHOPS, ...STALLS].map(s => `<a href="#/ap/market/${s.id}${q()}" class="st-${s.id} ${s === shop ? 'on' : ''}">${esc(s.name)}</a>`).join('');
     root.innerHTML = `<section class="page ap ap-market">
       <p class="ap-crumb">${v ? `<a href="#/ap/v/${v.id}">${esc(v.d.name || 'Voyage')}</a> · ${at ? esc(where.name) : 'not at a Settlement'}` : '<a href="#/ap/gear">Gear</a> · the shops of a Settlement'}</p>
       <header class="ap-markethead">${f && art('banner', f.id) ? `<div class="ap-mbanner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}<h1>Market${fname ? ` <small>run by ${esc(fname)}</small>` : ''}</h1></header>
       ${v ? (at ? `<div class="ap-buyer"><label>Shopping <select data-buyer>${buyers().map(x => `<option value="${x.id}" ${x.id === c?.id ? 'selected' : ''}>${esc(x.name || 'A Spacefarer')}</option>`).join('')}</select></label>
-          ${c ? `<span class="ap-purse"><b>${c.serum}</b> Serum <b>${c.scraps}</b> Scraps <b>${c.exp}</b> EXP</span>` : '<span class="hint">None of the crew’s sheets is yours to spend from.</span>'}
+          ${c ? `<span class="ap-purse"><b>${c.serum}</b> Serum <b>${c.scraps}</b> Scraps <b>${c.exp}</b> EXP <b>${c.energy}</b> Energy</span>` : `<span class="hint">${gone().length ? `${esc(gone().map(x => x.name || 'A Spacefarer').join(', '))} can’t shop any more (${gone().map(x => (x.state === 'retired' ? 'retired' : 'dead')).join(', ')}).` : 'None of the crew’s sheets is yours to spend from.'}</span>`}
           <label>Run by <select data-faction><option value="">–</option>${AP.factions.map(x => `<option value="${x.id}" ${x.id === faction ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
           ${barred(c) ? `<p class="warn">${esc(c.name || 'This Spacefarer')} has Favor ${c.favor[faction]} with ${esc(fname)}: with negative Favor you can’t trade here. Pay off the bounty under <a href="#/ap/market/services${q()}">Services</a>.</p>` : ''}
           <p class="hint">Selling: half the marked cost, rounding up (p.61).${fname ? ` Things only some factions sell are shown for ${esc(fname)}.` : ' Pick who runs this Settlement to see what only they sell.'}</p>`
         : `<p class="hint">The ship isn’t at a Settlement${asked && asked !== shipAt ? ` (it’s at hex ${shipAt})` : ''}. Move to one to buy and sell; until then you can look around.</p>`)
         : '<p class="hint">Looking around. To buy, open the market from a voyage while the ship is at a Settlement.</p>'}
-      <nav class="ap-stalls">${stalls}</nav>
+      <nav class="ap-stalls" aria-label="The Market’s stalls">${stalls}</nav>${said ? saidHtml('top') : ''}
       <div class="ap-stall st-${shop.id}">${shop.id === 'sell' ? sellStall(c, live) : shop.id === 'services' ? servicesStall(c) : shop.id === 'hangar' ? hangarStall(c) : stall(shop, c, live)}</div></section>`;
     if (pinned) pin(pinned);
+    // keyboard users stay where they were: the same button again, else the message about what happened
+    const again = keep && [...root.querySelectorAll(`[data-${keep[0].replace(/[A-Z]/g, x => `-${x.toLowerCase()}`)}]`)].find(el => el.dataset[keep[0]] === keep[1] && !el.disabled);
+    if (again) again.focus({ preventScroll: true }); else if (keep) root.querySelector('.ap-said.top')?.focus({ preventScroll: true });
   }
+  const saidHtml = (where = '') => `<p class="ap-said ${said.bad ? 'bad' : ''} ${where === 'top' ? 'top' : ''}" ${where === 'top' ? 'role="status" tabindex="-1"' : ''}>${esc(said.text)}${said.link && where === 'top' ? ` <a href="${said.link}">${esc(said.linkText || 'Open the voyage')}</a>` : ''}</p>`;
+  const saidAt = key => (said && said.at === key ? saidHtml() : '');
   const head = (s, fallback = true) => { const h = AP.art.find(a => a.set === 'stall' && a.of === s.id && a.role === 'head'); return `<header class="ap-stallhead">${h ? `<img src="${h.pic}" width="${h.w}" height="${h.h}" alt="">` : fallback ? `<h2>${esc(s.name)}</h2>` : ''}<p>${esc(s.blurb)}</p></header>`; };
   function stall(s, c, live) {
     const poster = AP.art.find(a => a.set === 'stall' && a.of === s.id && a.role === 'poster');
@@ -108,7 +136,7 @@ export function marketView(id, params, site) {
       ${walls.map(w => `<figure class="ap-wall" data-wall="${w.id}" style="aspect-ratio:${w.w} / ${w.h}"><img src="${w.pic}" alt="${esc(w.name)}, as the core book shows them">
         ${w.spots.map((p, i) => { const g = get('gear', p.gear); return g ? `<button type="button" class="ap-spot" data-spot="${i}" data-g="${g.id}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" aria-label="${esc(g.name)}"></button>` : ''; }).join('')}
         <div class="ap-tip" hidden></div></figure>`).join('')}
-      ${walls.length ? '<div class="ap-pinned" data-pinned><p class="hint">Click a weapon to buy it or read all of it.</p></div>' : ''}
+      ${walls.length ? '<div class="ap-pinned" data-pinned><p class="hint">Tap a weapon on the wall (or Tab to it) to buy it or read all of it.</p></div>' : ''}
       ${rest.length ? `${walls.length ? '<h2 class="ap-group">More weapons</h2>' : ''}<div class="ap-wares">${rest.map(g => card(s, g, c, live)).join('')}</div>` : ''}
       ${live ? sellHtml(s, c) : ''}</div></div>`;
   }
@@ -118,7 +146,7 @@ export function marketView(id, params, site) {
       <p class="ap-price">${dmg(g)}${g.cost ? `<span>${esc(cost(g.cost))}</span>` : ''}${g.maker ? `<small>${esc(g.maker)}</small>` : ''}</p>
       <p>${esc(brief(g.text, 170))}</p>
       ${g.where && !/^any settlement$/i.test(g.where) ? `<p class="ap-where">${ok ? 'Sold' : 'Only sold'} at ${esc(g.where)}</p>` : ''}
-      <p class="ap-buy">${live && ok ? buttons(s, g, c) : ''}${pageTag(g)}</p></article>`;
+      <p class="ap-buy">${live && ok ? buttons(s, g, c) : ''}${pageTag(g)}</p>${saidAt(`g:${g.id}`)}</article>`;
   }
   const short = (c, price) => !!price && Object.entries(price).some(([k, n]) => (Number(c?.[k]) || 0) < (Number(n) || 0));
   const buttons = (s, g, c) => `${g.cost && Object.keys(g.cost).length ? `<button type="button" class="btn small primary" data-buy="${g.id}" ${short(c, g.cost) ? 'disabled title="Not enough to pay for it"' : ''}>Buy</button>` : ''}${crafts(s, g) ? `<button type="button" class="btn small" data-craft="${g.id}" title="Scrapyard: Scraps equal to its Serum cost" ${short(c, { scraps: g.cost.serum }) ? 'disabled' : ''}>Craft (${g.cost.serum} Scraps)</button>` : ''}`;
@@ -128,37 +156,40 @@ export function marketView(id, params, site) {
       ${x.g.kind === 'cyber' ? `<button type="button" class="btn small primary" data-install="${x.i}" ${short(c, { exp: Number(x.g.cost?.exp) || 0 }) ? 'disabled' : ''}>Install (${Number(x.g.cost?.exp) || 0} EXP)</button>` : ''}
       ${sa.ok ? `<button type="button" class="btn small" data-sell="${x.i}">Sell (${sa.price} Serum${sa.extra ? `, ${sa.extra} of it for the licence` : ''})</button>` : sa.price ? `<small class="hint">sold only at ${esc(sellWords(x.g) || 'other Settlements')}</small>` : '<small class="hint">nobody buys this</small>'}
       ${shopOf && crafts(shopOf, x.g) ? `<button type="button" class="btn small" data-dismantle="${x.i}">Dismantle (${half(x.g.cost)} Scraps)</button>` : ''}</li>`; };
-  const carried = c => c.inv.map((x, i) => ({ ...x, i, g: get('gear', x.id) })).filter(x => x.g);
+  const carried = c => c.inv.map((x, i) => ({ ...x, i, g: gearOf(x) })).filter(x => x.g);
   function sellHtml(s, c) {
     const mine = carried(c).filter(x => s.kinds.includes(x.g.kind));
     return `<div class="ap-sell"><h2 class="ap-group">${esc(c.name || 'Your')}’s things to sell${s.id === 'cyber' ? ' or install' : ''}</h2>${mine.length ? `<ul>${mine.map(x => sellRow(c, x, s)).join('')}</ul>` : `<p class="hint">Nothing of this kind in the inventory. Equipped weapons, slotted hacks and installed cybertech are taken off on the sheet first. <a href="#/ap/market/sell${q()}">Everything you carry</a></p>`}</div>`;
   }
   function sellStall(c, live) {
     const s = STALLS[0]; if (!live) return `${head(s)}<div class="ap-stallbody"><p class="hint">${c && barred(c) ? 'You can’t trade here until the bounty is paid off.' : 'Selling works while the ship is at a Settlement and you shop as one of its crew.'}</p></div>`;
-    const all = carried(c), loose = c.inv.filter(x => !get('gear', x.id));
+    const all = carried(c), loose = c.inv.filter(x => !gearOf(x));
     return `${head(s)}<div class="ap-stallbody"><div class="ap-sell"><h2 class="ap-group">${esc(c.name || 'Your')}’s inventory</h2>${all.length ? `<ul>${all.map(x => sellRow(c, x)).join('')}</ul>` : '<p class="hint">Nothing to sell.</p>'}
-      ${loose.length ? `<p class="hint">Not from the book, so priced at the table: ${esc(loose.map(x => x.name).join(', '))}.</p>` : ''}
+      ${loose.length ? `<p class="hint">Not from the book, so priced at the table: ${esc(loose.map(x => x.name).join(', '))}. (Something typed in by hand is priced when its name is the book’s name exactly.)</p>` : ''}
       <p class="hint">Things in the ship’s Cargo Hold are sold from an inventory: move them back on the voyage page first. Equipped and installed gear comes off on the <a href="#/ap/crew/${c.id}">sheet</a>.</p></div></div>`;
   }
   // ---- services: each of the pack's services, with a button where it changes numbers
+  /** The once-a-cycle mark a service leaves on a Spacefarer's sheet: all Test Flights share one ("one Test Flight exercise per cycle"), per Spacefarer. */
   const svcKey = s => s.name.split(':')[0].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
   function servicesStall(c) {
     const s = STALLS[1], vv = vNow(), cyc = Number(vv?.d.cycle) || 0, f = AP.factions.find(x => x.id === faction);
     const list = AP.services.filter(x => !/^hangar/i.test(x.id) && !/hangar/i.test(x.name) && !/^(trading-hub|scrapyard)/.test(x.id));
     const row = x => {
       const t = String(x.text || ''), once = /once per cycle/i.test(t), usedNow = once && c && c.svc?.[svcKey(x)] === cyc, stat = /ROLL (VIGOR|GRACE|MIND|TECH|VIG|GRA|MIN|TEC)\b/i.exec(t)?.[1];
+      const used = usedNow ? `disabled title="${esc(c.name || 'This Spacefarer')} has used it this cycle"` : '';
       const statK = stat && ({ VIGOR: 'vig', GRACE: 'gra', MIND: 'min', TECH: 'tec' }[stat.toUpperCase()] || stat.toLowerCase().slice(0, 3));
       let btn = '';
       if (!at || !c) btn = '';
       else if (/negative/i.test(t) && /favor/i.test(t) && x.cost?.serum) btn = f && (c.favor[faction] || 0) < 0 ? `<label class="ap-num"><span>Points</span><input type="number" data-bountyn min="1" max="${-c.favor[faction]}" value="${-c.favor[faction]}"></label><button type="button" class="btn small primary" data-svc="${x.id}" data-do="bounty">Pay ${x.cost.serum} Serum a point</button>` : `<small class="hint">${f ? `${esc(c.name || 'You')} has no bounty with ${esc(f.name)}.` : 'Pick who runs this Settlement first.'}</small>`;
       else if (/fully restored/i.test(t) && /health/i.test(t)) btn = c.hp < 20 ? `<button type="button" class="btn small primary" data-svc="${x.id}" data-do="heal">Heal ${esc(c.name || '')} to 20</button>` : '<small class="hint">Health is full.</small>';
-      else if (statK) btn = `<button type="button" class="btn small primary" data-svc="${x.id}" data-do="roll" data-stat="${statK}" ${usedNow ? 'disabled title="Once per cycle"' : ''}>${esc(STATS[statK])} roll${x.cost && cost(x.cost) ? ` (${esc(cost(x.cost))})` : ''}</button>`;
-      else if (x.cost && cost(x.cost) && once) btn = `<button type="button" class="btn small primary" data-svc="${x.id}" data-do="pay" ${usedNow ? 'disabled title="Once per cycle"' : ''}>Use it (${esc(cost(x.cost))})</button>`;
+      else if (isSim(x)) btn = vv?.d.fight?.on ? '<small class="hint">Finish the voyage’s fight first.</small>' : `<label class="ap-simfoe">Enemy <select data-simfoe="${x.id}">${AP.enemies.slice().sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.id}">${esc(e.name)}${e.diff ? ` (${esc(e.diff)})` : ''}</option>`).join('')}</select></label><button type="button" class="btn small primary" data-svc="${x.id}" data-do="sim" ${used}>Start the Combat Sim${x.cost && cost(x.cost) ? ` (${esc(cost(x.cost))})` : ''}</button>`;
+      else if (statK) btn = `<button type="button" class="btn small primary" data-svc="${x.id}" data-do="roll" data-stat="${statK}" ${used}>Roll ${esc(STATS[statK].toUpperCase())}${x.cost && cost(x.cost) ? ` (${esc(cost(x.cost))})` : ''}</button>`;
+      else if (x.cost && cost(x.cost) && once) btn = `<button type="button" class="btn small primary" data-svc="${x.id}" data-do="pay" ${used}>Use it (${esc(cost(x.cost))})</button>`;
       else if (/hire|crew/i.test(`${x.id} ${x.name}`) && v) btn = `<a class="btn small" href="#/ap/v/${v.id}">Hire on the voyage page</a>`;
       else if (/headquarters|mission/i.test(`${x.id} ${t}`) && f) btn = `<a class="btn small" href="#/ap/factions/${f.id}">${esc(f.name)}: missions and events</a>`;
       else if (/cybertech/i.test(`${x.id} ${x.name}`)) btn = `<a class="btn small" href="#/ap/market/cyber${q()}">To the Cybertech stall</a>`;
       else if (/npc generator/i.test(t)) { const npc = AP.tables.filter(y => y.group === 'npc'); btn = npc.length ? `<a class="btn small" href="#/ap/tables/${npc[0].id}">Roll on the NPC tables</a>` : ''; }
-      return `<article class="ap-ware ap-svc"><h3>${esc(x.name)}</h3>${x.cost && cost(x.cost) ? `<p class="ap-price"><span>${esc(cost(x.cost))}</span></p>` : ''}<div class="ap-text">${md(t)}</div>${usedNow ? '<p class="hint">Used this cycle.</p>' : ''}<p class="ap-buy">${btn}${pageTag(x)}</p></article>`;
+      return `<article class="ap-ware ap-svc" data-s="${x.id}"><h3>${esc(x.name)}</h3>${x.cost && cost(x.cost) ? `<p class="ap-price"><span>${esc(cost(x.cost))}</span></p>` : ''}<div class="ap-text">${md(t)}</div>${usedNow ? `<p class="hint">${esc(c.name || 'This Spacefarer')} has used ${/^test flight/i.test(x.name) ? 'a Test Flight' : 'it'} this cycle; the others in the crew still can.</p>` : ''}<p class="ap-buy">${btn}${pageTag(x)}</p>${saidAt(`s:${x.id}`)}</article>`;
     };
     return `${head(s)}<div class="ap-stallbody">${f ? `<p>${img(art('faction', f.id), 'ap-svcbadge', '')} ${esc(f.name)} runs this Settlement.</p>` : ''}${!at ? '<p class="hint">These work while the ship is at a Settlement.</p>' : !c ? '<p class="hint">None of the crew’s sheets is yours to spend from.</p>' : ''}
       <div class="ap-wares">${list.map(row).join('')}</div><p class="hint">Fuel, repairs and modules are at the <a href="#/ap/market/hangar${q()}">Hangar</a>; crafting is at the Scrapyard, under each shop’s Craft buttons.</p></div>`;
@@ -202,15 +233,18 @@ export function marketView(id, params, site) {
     root.querySelectorAll('.ap-spot').forEach(b => b.classList.toggle('pick', b.dataset.g === gid));
     box.innerHTML = `<article class="ap-ware big ${soldAt(g, faction) ? '' : 'off'}"><h3><a href="#/ap/gear/${g.id}">${esc(g.name)}</a></h3><p class="ap-price">${dmg(g)}<span>${esc(cost(g.cost))}</span></p>
       <div class="ap-text">${md(g.text)}</div>${g.where && !/^any settlement$/i.test(g.where) ? `<p class="ap-where">${soldAt(g, faction) ? 'Sold' : 'Only sold'} at ${esc(g.where)}</p>` : ''}
-      <p class="ap-buy">${live && soldAt(g, faction) ? buttons(shop, g, c) : ''}${pageTag(g)}</p></article>`;
+      <p class="ap-buy">${live && soldAt(g, faction) ? buttons(shop, g, c) : ''}${pageTag(g)}</p>${saidAt(`g:${g.id}`)}</article>`;
   }
 
   // buying, crafting, selling, services and the Hangar
-  const say = m => toast(m, true);
+  /** Says what happened, in the page beside the thing it was about (key 'g:<gear>' or 's:<service>') and in a toast. */
+  const tell = (text, bad = false, key = '', link = '', linkText = '') => { said = { text, bad, at: key, link, linkText }; draw(); toast(text, bad); };
+  let key = '';      // the shelf the click was on, for tell()
+  const say = m => tell(m, true, key);
   function journal(text) {
     const vv = book.get(v.id), d = vv.d;
     if (book.mine(vv)) book.put({ id: vv.id, kind: 'a', see: seeOf(vv), d: { ...d, log: [...(d.log || []), { c: d.cycle || 0, s: d.s || 0, h: d.at || 0, text, at: Date.now() }].slice(-400) } });
-    else book.put({ id: newId(), kind: 'a', see: seeOf(vv), d: { g: 'astroprisma', t: 'note', v: vv.id, text, c: d.cycle || 0 } });
+    else book.put({ id: newId(), kind: 'a', see: seeOf(vv), d: { g: 'astroprisma', t: 'note', sys: 1, v: vv.id, text, c: d.cycle || 0 } });
   }
   /** Puts a piece of gear where it belongs: a free weapon, memory or cybertech slot, else the inventory (8 slots; same things stack). */
   function stow(c, g, slot = true) {
@@ -224,17 +258,17 @@ export function marketView(id, params, site) {
     for (const [k, n] of Object.entries(price)) c[k] = (Number(c[k]) || 0) - n; return '';
   }
   function act(x) {
-    const c0 = me(); if (!c0 || !at) return; if (barred(c0)) return say('You can’t trade here until the bounty is paid off.'); const c = JSON.parse(JSON.stringify(c0)), owner = c0.owner;
-    const done = text => { save(c, owner); journal(text); draw(); toast(text); };
+    key = ''; const c0 = me(); if (!c0 || !at) return say(at ? 'Pick who is shopping first.' : 'The ship isn’t at a Settlement.'); if (barred(c0)) return say('You can’t trade here until the bounty is paid off.'); const c = JSON.parse(JSON.stringify(c0)), owner = c0.owner;
+    const done = text => { save(c, owner); journal(text); tell(text, false, key); };
     if (x.buy || x.craft) {
-      const g = get('gear', x.buy || x.craft); if (!g) return; if (!soldAt(g, faction)) return say(`${g.name} is only sold at ${g.where}.`);
+      const g = get('gear', x.buy || x.craft); if (!g) return; key = `g:${g.id}`; if (!soldAt(g, faction)) return say(`${g.name} is only sold at ${g.where}.`);
       const price = x.craft ? { scraps: Number(g.cost.serum) } : Object.fromEntries(Object.entries(g.cost || {}).map(([k, n]) => [k, Number(n) || 0]).filter(([, n]) => n));
       const why = spend(c, price); if (why) return say(why);
       const first = x.craft && !(c.crafted || []).includes(g.id); if (x.craft) { c.crafted = [...(c.crafted || []), g.id]; if (first) c.exp += 1; }
-      const put = stow(c, g); if (!put) return say(`${c0.name || 'That Spacefarer'}’s inventory is full (8 slots): sell or drop something first.`);
+      const put = stow(c, g); if (!put) return say(`Nothing was ${x.craft ? 'crafted' : 'bought'}: ${c0.name || 'that Spacefarer'}’s inventory is full (8 slots). Sell, dismantle or drop something first.`);
       return done(`${c.name || 'A Spacefarer'} ${x.craft ? 'crafted' : 'bought'} ${g.name} (${cost(price)})${first ? ', +1 EXP for crafting it the first time' : ''}: ${put}.`);
     }
-    const i = Number(x.sell ?? x.dismantle ?? x.install), it = c.inv[i], g = it && get('gear', it.id); if (!g) return;
+    const i = Number(x.sell ?? x.dismantle ?? x.install), it = c.inv[i], g = it && gearOf(it); if (!g) return;
     const take = () => { it.n -= 1; if (it.n < 1) c.inv.splice(i, 1); };
     if (x.install !== undefined) {
       if (c.cyber.filter(Boolean).length >= 6) return say('All 6 cybertech slots are taken.'); if (c.cyber.includes(g.id)) return say(`${g.name} is already installed: each implant only once.`);
@@ -246,23 +280,29 @@ export function marketView(id, params, site) {
     return done(`${c.name || 'A Spacefarer'} dismantled ${g.name} for ${n} Scraps.`);
   }
   function service(b) {
-    const c0 = me(), s = get('services', b.dataset.svc); if (!c0 || !at || !s) return; const c = JSON.parse(JSON.stringify(c0)), vv = vNow(), cyc = Number(vv?.d.cycle) || 0, f = AP.factions.find(y => y.id === faction);
-    const done = text => { c.svc = { ...(c.svc || {}) }; if (/once per cycle/i.test(s.text || '')) c.svc[svcKey(s)] = cyc; save(c, c0.owner); journal(text); draw(); toast(text); };
+    const c0 = me(), s = get('services', b.dataset.svc); key = `s:${b.dataset.svc}`; if (!s) return; if (!c0 || !at) return say(at ? 'None of the crew’s sheets is yours to spend from.' : 'The ship isn’t at a Settlement.');
+    const c = JSON.parse(JSON.stringify(c0)), vv = vNow(), cyc = Number(vv?.d.cycle) || 0, f = AP.factions.find(y => y.id === faction);
+    const done = (text, mark = {}, link = '') => { c.svc = { ...(c.svc || {}), ...mark }; if (/once per cycle/i.test(s.text || '')) c.svc[svcKey(s)] = cyc; save(c, c0.owner); journal(text); tell(text, false, key, link, link ? 'Go to the fight on the voyage page' : ''); };
+    if (/once per cycle/i.test(s.text || '') && c.svc?.[svcKey(s)] === cyc) return say(`${c.name || 'This Spacefarer'} has already used ${/^test flight/i.test(s.name) ? 'a Test Flight' : s.name} this cycle.`);
     const price = Object.fromEntries(Object.entries(s.cost || {}).map(([k, n]) => [k, Number(n) || 0]).filter(([, n]) => n));
     if (b.dataset.do === 'bounty') { const pts = Math.max(1, Math.min(-(c.favor[faction] || 0), Number(root.querySelector('[data-bountyn]')?.value) || 0)); const why = spend(c, { serum: pts * (Number(s.cost.serum) || 0) }); if (why) return say(why); c.favor[faction] += pts; return done(`${c.name || 'A Spacefarer'} paid off ${pts} point${pts === 1 ? '' : 's'} of bounty with ${f?.name || 'the Settlement'} (${pts * s.cost.serum} Serum): Favor ${c.favor[faction]}.`); }
     if (b.dataset.do === 'heal') { const was = c.hp; c.hp = 20; return done(`${c.name || 'A Spacefarer'} was healed at the Wiredoc: Health ${was} → 20.`); }
     const why = spend(c, price); if (why) return say(why);
-    if (b.dataset.do === 'roll') { const k = b.dataset.stat, r = challenge(statOf(c, k), 0), after = r.win ? /success[,:]?\s*([^.]*)/i.exec(s.text || '')?.[1] : '';
-      return done(`${c.name || 'A Spacefarer'} tried ${s.name}${cost(price) ? ` (${cost(price)})` : ''}: ${STATS[k]} ${r.a} + ${statOf(c, k)} = ${r.a + statOf(c, k)} against ${r.b}: ${r.win ? `success${after ? `: ${after}` : ''}` : 'failure'}.`); }
+    if (b.dataset.do === 'roll') { const k = b.dataset.stat, mine = statOf(c, k), r = challenge(mine, 0), after = r.win ? /success[,:]?\s*([^.]*)/i.exec(s.text || '')?.[1] : /failure[,:]?\s*([^.]*)/i.exec(s.text || '')?.[1];
+      return done(`${c.name || 'A Spacefarer'} tried ${s.name}${cost(price) ? ` (paid ${cost(price)})` : ''}: ${STATS[k]} roll ${r.a} + ${mine} = ${r.a + mine} against ${r.b}. ${r.win ? `Success${after ? `: ${after.trim()}` : ''}.` : `Failure${after ? `: ${after.trim()}` : r.a + mine === r.b ? ' (a tie fails)' : ''}; nothing gained this time.`}`, r.win ? { [`won-${s.id}`.slice(0, 40)]: cyc } : {}); }
+    if (b.dataset.do === 'sim') {
+      const foe = get('enemies', root.querySelector(`[data-simfoe="${s.id}"]`)?.value); if (!foe) return say('Pick the enemy to fight in the sim.'); if (vv?.d.fight?.on) return say('Finish the voyage’s fight first.');
+      import('./table.js').then(t => t.sendAct(vv, { op: 'fight', do: 'start', refs: [foe.id], sim: true, by: c.id }, `${c.name || 'A Spacefarer'} started a Combat Sim against ${foe.name}.`));
+      return done(`${c.name || 'A Spacefarer'} started a Combat Sim against ${foe.name}${cost(price) ? ` (paid ${cost(price)})` : ''}: a practice fight on the voyage page. Nobody can die in it, items used aren’t spent, and Health and Energy go back to what they were afterwards (${c.hp} Health, ${c.energy} Energy).`, {}, `#/ap/v/${vv.id}`); }
     return done(`${c.name || 'A Spacefarer'} used ${s.name} (${cost(price)}).`);
   }
   function hangar(b) {
     const vv = vNow(), c0 = me(); if (!vv || !at) return; if (c0 && barred(c0)) return say('You can’t use the Hangar until the bounty is paid off.');
-    const op = hangarAsk(b, root), r = hangarOp(vv.d.ship, op, c0); if (r.why) return say(r.why);
+    key = ''; const op = hangarAsk(b, root), r = hangarOp(vv.d.ship, op, c0); if (r.why) return say(r.why);
     if (r.c && c0) save(r.c, c0.owner);
     if (book.mine(vv)) book.put({ id: vv.id, kind: 'a', see: seeOf(vv), d: { ...vv.d, ship: r.ship, log: [...(vv.d.log || []), { c: vv.d.cycle || 0, s: vv.d.s || 0, h: vv.d.at || 0, text: r.text, at: Date.now() }].slice(-400) } });
     else import('./table.js').then(t => t.sendAct(vv, { op: 'hangar', do: op, paid: c0?.id || '' }, r.text));
-    draw(); toast(r.text);
+    tell(book.mine(vv) ? r.text : `${r.text} (sent to ${nameOf(vv.owner)}: the ship changes once their page takes it)`);
   }
 
   root.addEventListener('change', e => {
@@ -273,9 +313,10 @@ export function marketView(id, params, site) {
     const b = e.target.closest('button'); const fig = e.target.closest('.ap-wall');
     if (b?.dataset.spot !== undefined) { pin(b.dataset.g); return; }
     if (fig && !b) { const i = hitAt(fig, e); const s = fig.querySelector(`.ap-spot[data-spot="${i}"]`); if (s) { pin(s.dataset.g); } return; }
-    if (b?.dataset.hg) return hangar(b);
-    if (b?.dataset.svc) return service(b);
-    if (b && (b.dataset.buy || b.dataset.craft || b.dataset.sell !== undefined || b.dataset.dismantle !== undefined || b.dataset.install !== undefined)) act(b.dataset);
+    if (!b || b.disabled) return;
+    const doIt = b.dataset.hg ? () => hangar(b) : b.dataset.svc ? () => service(b) : (b.dataset.buy || b.dataset.craft || b.dataset.sell !== undefined || b.dataset.dismantle !== undefined || b.dataset.install !== undefined) ? () => act(b.dataset) : null;
+    if (!doIt) return; b.disabled = true;      // one tap, one purchase: the page is drawn again after it
+    try { doIt(); } finally { if (b.isConnected) b.disabled = false; }
   });
   root.addEventListener('pointermove', e => { const fig = e.target.closest('.ap-wall'); if (fig) hover(fig, hitAt(fig, e), e); });
   root.addEventListener('pointerleave', e => { if (e.target.matches?.('.ap-wall')) hover(e.target, -1); }, true);

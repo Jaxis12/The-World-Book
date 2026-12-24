@@ -2,6 +2,8 @@
    answers and dice rolls. Dark glass with a neon edge; each player's colour is the stripe on their bubbles. */
 body.apd-on { padding-bottom: calc(var(--apd-h, 48px) + 14px); }
 body.apd-on .cloud-state, body.apd-on .view-as { bottom: calc(var(--apd-h, 48px) + .75rem); }
+/* the page's own sticky bars (a fight's Next turn, pinned rolls) sit just above the dock, never under it */
+body.apd-on .ap-fnext, body.apd-on .ap-pinned { bottom: var(--apd-h, 48px); }
 
 .apd { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 70; width: min(940px, calc(100vw - 24px));
   font: 15px/1.45 var(--sans, system-ui, sans-serif); color: var(--ink, #f3efff);
@@ -9,7 +11,8 @@ body.apd-on .cloud-state, body.apd-on .view-as { bottom: calc(var(--apd-h, 48px)
   border: 1px solid rgba(92, 225, 255, .4); border-bottom: 0; border-radius: 14px 14px 0 0;
   box-shadow: 0 -8px 34px rgba(0, 0, 0, .55), 0 0 22px rgba(92, 225, 255, .14), inset 0 1px 0 rgba(255, 95, 168, .35); }
 .apd button { font: inherit; color: inherit; cursor: pointer; }
-.apd :focus-visible { outline: 2px solid var(--neon, #5ce1ff); outline-offset: 2px; }
+.apd :focus-visible, .apd button:focus-visible, .apd input:focus-visible, .apd select:focus-visible { outline: 2px solid var(--neon, #5ce1ff); outline-offset: 2px; box-shadow: 0 0 0 4px rgba(92, 225, 255, .25); }
+.apd-compose [aria-disabled="true"] { opacity: .55; cursor: wait; }
 .apd .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* the bar */
@@ -36,6 +39,11 @@ body.apd-on .cloud-state, body.apd-on .view-as { bottom: calc(var(--apd-h, 48px)
 .apd-voy { display: flex; align-items: center; gap: .6em; flex: 1; min-width: 0; flex-wrap: wrap; }
 .apd-voy select { max-width: 18em; background: #150d33; color: var(--ink, #f3efff); border: 1px solid var(--line, rgba(129, 110, 230, .4)); border-radius: 8px; padding: .2em .4em; font: inherit; font-size: .9rem; }
 .apd-where { color: var(--ink-3, #9d92c9); font-size: .85rem; }
+.apd-where.solo { color: var(--warn, #ffd25a); }
+.apd-onv { display: flex; align-items: center; gap: .4em; min-width: 0; font-size: .9rem; color: var(--ink-2, #c9bff0); }
+.apd-onv b { color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apd-anom { font-size: .85rem; color: var(--ink-2, #c9bff0); border: 1px solid rgba(255, 95, 168, .5); border-radius: 999px; padding: 0 .6em; }
+.apd-anom b { color: var(--accent, #ff5fa8); }
 .apd-me { display: flex; align-items: center; gap: .4em; }
 .apd-swatch-btn { width: 30px; height: 30px; padding: 4px; border-radius: 50%; background: transparent; border: 1px solid var(--line, rgba(129, 110, 230, .5)); }
 .apd-swatch-btn span { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
@@ -53,6 +61,7 @@ body.apd-on .cloud-state, body.apd-on .view-as { bottom: calc(var(--apd-h, 48px)
 .apd-who { display: flex; align-items: baseline; gap: .6em; }
 .apd-who b { color: var(--c); text-shadow: 0 0 10px color-mix(in srgb, var(--c) 55%, transparent); }
 .apd-who small, .apd-meta { color: var(--ink-3, #9d92c9); font-size: .82rem; }
+.apd-who .apd-by::before { content: "· "; }
 .apd-lock { color: var(--warn, #ffd25a); }
 .apd-q { margin: .15em 0 .35em; font-size: 15px; color: #fff; font-style: italic; }
 .apd-ans { display: flex; flex-direction: column; gap: .4em; padding: .45em .7em; background: rgba(5, 3, 16, .7); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 10px; box-shadow: inset 0 0 14px rgba(0, 0, 0, .6), 0 0 14px color-mix(in srgb, var(--c) 22%, transparent); }
@@ -101,6 +110,22 @@ body.apd-on .cloud-state, body.apd-on .view-as { bottom: calc(var(--apd-h, 48px)
 .apd-chal label { display: flex; align-items: center; gap: .35em; font-size: .9rem; color: var(--ink-2, #c9bff0); }
 .apd-chal input[type="number"] { width: 4.2em; }
 .apd-statval { font: 700 .95rem var(--mono, monospace); color: #fff; }
+.apd-as { flex: none; font-size: .88rem; color: var(--ink-2, #c9bff0); white-space: nowrap; }
+.apd-as b { color: #fff; }
+.apd-as select { max-width: 9em; background: #120b2c; color: #fff; border: 1px solid var(--line, rgba(129, 110, 230, .5)); border-radius: 8px; padding: .3em .4em; font: inherit; font-size: .88rem; }
+
+/* I roll my own dice */
+.apd-own { display: flex; flex-wrap: wrap; align-items: center; gap: .35em .8em; padding: .4em .9em; border-top: 1px solid var(--line, rgba(129, 110, 230, .32)); background: rgba(20, 12, 48, .45); font-size: .9rem; }
+.apd-own[hidden] { display: none; }
+.apd-tick { display: flex; align-items: center; gap: .4em; color: var(--ink-2, #c9bff0); cursor: pointer; }
+.apd-tick input { width: 18px; height: 18px; accent-color: var(--neon, #5ce1ff); }
+.apd-mydice { display: flex; align-items: center; gap: .35em; margin: 0; }
+.apd-mydice label { display: flex; align-items: center; gap: .4em; color: #fff; font-weight: 700; }
+.apd-mydice input { width: 8em; background: #120b2c; color: #fff; border: 1px solid var(--neon, #5ce1ff); border-radius: 8px; padding: .35em .55em; font: 700 15px var(--mono, monospace); }
+.apd-left { color: var(--ink-2, #c9bff0); flex: 1 1 12em; min-width: 0; }
+.apd-rnd { color: var(--warn, #ffd25a); font-weight: 600; }
+.apd-clear { background: transparent; border: 1px solid var(--line, rgba(129, 110, 230, .45)); border-radius: 6px; padding: .1em .6em; font-size: .85rem; color: var(--ink-2, #c9bff0); }
+.apd-clear:disabled { opacity: .4; cursor: default; }
 
 /* a card, bigger */
 .apd-zoom { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8em; background: rgba(4, 2, 12, .82); cursor: zoom-out; }
@@ -113,7 +138,12 @@ body.apd-on .cloud-state, body.apd-on .view-as { bottom: calc(var(--apd-h, 48px)
 
 @media (max-width: 640px) {
   .apd { width: 100vw; border-radius: 12px 12px 0 0; border-left: 0; border-right: 0; }
-  .apd-panel { height: 72vh; min-height: 260px; }
+  /* at most ~45% of a phone's screen with the bar; what doesn't fit scrolls inside it */
+  .apd-panel { height: calc(45vh - 40px); height: calc(45dvh - 40px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .apd-head, .apd-own, .apd-compose { flex: none; }
+  .apd-head { padding: .35em .7em; }
+  .apd-log { flex: 1 0 130px; }
+  .apd-own, .apd-compose { padding-left: .7em; padding-right: .7em; }
   .apd-kinds { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; } .apd-kinds button { white-space: nowrap; flex: none; }
   .apd-dbtn { min-width: 2.9em; }
   .apd-res strong { font-size: 1.2rem; }
@@ -122,8 +152,14 @@ body.apd-on .cloud-state, body.apd-on .view-as { bottom: calc(var(--apd-h, 48px)
   .apd-go { flex: 1; }
   .apd-free { margin-left: 0; }
   .apd-voy select { max-width: 12em; }
-  .apd-where { display: none; }
-  .apd-bar-v { display: none; }
+  .apd-where { display: none; } .apd-where.solo { display: block; flex-basis: 100%; }
+  .apd-onv { font-size: .85rem; }
+  .apd-bar-l b { font-size: .8rem; }
+  .apd-bar-v { font-size: .8rem; }
+}
+@media (pointer: coarse) {
+  .apd-dbtn, .apd-tabs button, .apd-kinds button, .apd-pub button, .apd-acts button, .apd-clear, .apd-x, .apd-mydice .btn, .apd-free .btn, .apd-chal .btn { min-height: 40px; }
+  .apd-swatch-btn { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .apd *, .apd { animation: none !important; transition: none !important; }

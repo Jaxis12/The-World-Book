@@ -143,13 +143,7 @@ body[data-book="astroprisma"] .dnd-only { display: none; }
 .ap-tokpick { display: block; margin: .5em 0; font-size: .85rem; }
 .ap-toks { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .6em; }
 .ap-toks figure { margin: 0; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: .4em; background: #170e38; } .ap-toks img { max-width: 100%; height: 90px; object-fit: contain; } .ap-toks figcaption { font-size: .78rem; margin: .2em 0; }
-.ap-printsheet { display: none; }
-@media print {
-  body[data-book="astroprisma"]:has(.ap-printsheet img) { background: #fff; }
-  body[data-book="astroprisma"]:has(.ap-printsheet img) :is(.top, .foot, .ap-nav, nav, h1, .lede, .no-print) { display: none !important; }
-  .ap-printsheet { display: flex; flex-wrap: wrap; gap: 2mm; } .ap-printsheet img { height: auto; break-inside: avoid; }
-}
-@media print { .ap-printsheet img.sheet { width: 148mm; break-after: page; display: block; } }
+.ap-printsheet { display: none; }      /* what the Tokens page prints: see "printing" near the end */
 .ap-module { display: block; } .ap-module small, .ap-module > span:last-child { display: block; } .ap-module .ap-modpic { float: right; }
 .ap-modpic { background: #d9d0ee; border-radius: 6px; padding: 3px; }
 .ap-mapart img { max-width: 100%; height: auto; border-radius: 8px; }
@@ -498,3 +492,141 @@ body[data-book="astroprisma"] .ap-stall .btn { box-shadow: none; }
 .ap .ap-tablekit summary { cursor: pointer; }
 .ap .ap-tablekit ul { margin: .4rem 0 0; padding-left: 1.2rem; }
 .ap .ap-tablekit li { margin: .3rem 0; }
+
+/* ================================================================== keyboard, screen readers, phones and printing (fix round 2026-12-24) */
+/* "Skip to content" (pages.js): hidden until Tab reaches it */
+.ap-skip { position: fixed; left: .5rem; top: -5rem; z-index: 200; padding: .6rem 1rem; border-radius: 8px; background: #ff5fa8; color: #12061c !important; font-weight: 800; text-decoration: none; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+.ap-skip:focus { top: .5rem; outline: 3px solid #fff; outline-offset: 2px; }
+body:not([data-book="astroprisma"]) .ap-skip { display: none; }
+/* focus rings on everything that can be pressed, and on the Origin and Role cards (their radio buttons are hidden) */
+body[data-book="astroprisma"] :is(button, .btn, a, select, input, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--neon); outline-offset: 2px; }
+body[data-book="astroprisma"] .ap-pick label:has(input:focus-visible), body[data-book="astroprisma"] .ap-opt:has(input:focus-visible) { outline: 3px solid var(--neon); outline-offset: 2px; border-color: var(--neon); }
+body[data-book="astroprisma"] :is(.st-weapons, .st-gear) :focus-visible { outline-color: #111; }
+/* the star map by keyboard (map.js): the hex with the focus glows white */
+.ap-map .hx:focus { outline: none; }
+.ap-map .hx:focus-visible > polygon:first-of-type { stroke: #fff; stroke-width: 4; stroke-dasharray: none; filter: drop-shadow(0 0 4px #5ce1ff); }
+.ap-map .ship { font-size: 12px; }
+.ap-map .hx .hm { font-size: 8px; font-weight: 700; fill: var(--good); } .ap-map .hx.m-barrier .hm { fill: var(--bad); }
+/* the hologram: long names and lines wrap instead of being cut off; a long one scrolls */
+.ap-holo { max-height: min(72vh, 36rem); overflow: auto; overflow-wrap: anywhere; }
+.ap-holo h3::after { right: 0; }
+.ap-holo-rows li { grid-template-columns: minmax(6em, 8.5em) minmax(0, 1fr); }
+/* the front page: back to where you were */
+.ap .ap-continue .ap-cards { margin: .6em 0 0; }
+/* the tables page: what a result offers, your own roll, sending it to a voyage (ref.js) */
+.ap .ap-ownroll { gap: .5em; } .ap .ap-ownroll input { width: 5.5em; } .ap .ap-ownroll small { flex: 1 1 14em; }
+.ap .ap-offers { margin: .6em 0; padding: .6em .8em; border: 1px dashed var(--neon); border-radius: 10px; }
+.ap .ap-offer { display: inline-flex; flex-wrap: wrap; gap: .2em .6em; align-items: baseline; margin: 0 .8em .3em 0; }
+.ap .ap-offers .btn.on { box-shadow: 0 0 0 2px var(--neon); }
+.ap .ap-said-list { margin: .4em 0 0; padding-left: 1.1em; } .ap .ap-said-list li { margin: .2em 0; }
+.ap .ap-sendto { margin: .6em 0 .2em; }
+/* the Tokens page on screen: the ship marker and the filled-in pages */
+.ap-toks svg.ap-shiptok { height: 90px; width: auto; display: block; margin: 0 auto; }
+.ap-toks .ap-shipname { display: flex; flex-direction: column; font-size: .75rem; gap: .1em; margin-top: .3em; } .ap-toks .ap-shipname input { width: 100%; box-sizing: border-box; }
+/* panels the voyage page can fold (markup: <details class="ap-panel ap-fold"><summary><h2>…</h2></summary>…</details>) */
+.ap details.ap-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .5em; min-height: 40px; }
+.ap details.ap-fold > summary::-webkit-details-marker { display: none; }
+.ap details.ap-fold > summary::after { content: '▾'; margin-left: auto; color: var(--neon); transition: transform .15s; }
+.ap details.ap-fold:not([open]) > summary::after { transform: rotate(-90deg); }
+.ap details.ap-fold > summary h2 { margin: 0; }
+
+/* phones and touch screens: no sideways scroll, 40 px targets, a header that shows where you are, a shorter voyage page */
+body[data-book="astroprisma"] main { overflow-x: clip; }
+.ap { overflow-wrap: anywhere; }
+.ap-two > *, .ap-cols > *, .ap-stallbody > * { min-width: 0; }
+@media (pointer: coarse), (max-width: 700px) {
+  body[data-book="astroprisma"] :is(.btn, .ap button, .ap-tabs a, .ap-stalls a, .ap select, .ap summary) { min-height: 40px; }
+  body[data-book="astroprisma"] .btn.small { padding-top: .45em; padding-bottom: .45em; }
+  .ap .ap-num button { width: 40px; height: 40px; }
+  .ap .ap-tabs a, .ap .ap-stalls a { display: inline-flex; align-items: center; }
+  .ap label.tick, .ap .ap-opt { min-height: 40px; }
+  body[data-book="astroprisma"] .ap-holo-x { min-width: 40px; min-height: 40px; }
+}
+@media (max-width: 700px) {
+  /* the header: the book's name on one line, the menu on its own full-width line that scrolls sideways (its scrollbar shows), not stuck to the top */
+  body[data-book="astroprisma"] .top { position: relative; flex-wrap: wrap; gap: .1rem .6rem; padding: .4rem .6rem .25rem; }
+  body[data-book="astroprisma"] .nav { flex: 1 1 100%; order: 3; min-width: 0; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; scrollbar-color: #ff5fa8 rgba(255, 255, 255, .08); mask-image: linear-gradient(90deg, #000 90%, rgba(0, 0, 0, .35)); -webkit-mask-image: linear-gradient(90deg, #000 90%, rgba(0, 0, 0, .35)); }
+  body[data-book="astroprisma"] .nav::-webkit-scrollbar { display: block; height: 4px; } body[data-book="astroprisma"] .nav::-webkit-scrollbar-thumb { background: #ff5fa8; border-radius: 4px; }
+  body[data-book="astroprisma"] .nav a { min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+  .ap .ap-text table, .ap table.ap-tab { display: block; overflow-x: auto; max-width: 100%; }
+  .ap-stallhead h2, .st-weapons .ap-stallhead h2, .st-cyber .ap-stallhead h2 { font-size: 2.1rem !important; }
+  .ap-stallbody { padding: .8em .7em 0; }
+  body[data-book="astroprisma"] h1 { font-size: 1.55rem; }
+}
+@media (max-width: 820px) {
+  /* a shorter voyage page: long lists scroll inside their panel */
+  .ap-voyage .ap-journal ol { max-height: 15em; }
+  .ap-voyage .ap-quests { max-height: 16em; overflow: auto; }
+  .ap-voyage .ap-panel { padding: .7em .8em; }
+  .ap-voyage .ap-first ol { gap: .2rem; }
+}
+
+/* printing from the Tokens page (art.js): only what was picked, on white */
+@page ap-print { size: A4 portrait; margin: 10mm; }
+@media print {
+  body[data-book="astroprisma"]:has(.ap-printsheet.on) { background: #fff !important; color: #000; }
+  body[data-book="astroprisma"]:has(.ap-printsheet.on) :is(.top, .foot, .ap-skip, .ap-toast, .apd) { display: none !important; }
+  body[data-book="astroprisma"]:has(.ap-printsheet.on) .page.ap > :not(.ap-printsheet) { display: none !important; }
+  body[data-book="astroprisma"]:has(.ap-printsheet.on) main { padding: 0; max-width: none; overflow: visible; }
+  .ap-printsheet.on { display: block; page: ap-print; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ap-ptoks { display: flex; flex-wrap: wrap; gap: 2mm; align-items: flex-start; }
+  .ap-ptok { display: block; margin: 0; break-inside: avoid; } .ap-printsheet img.ap-ptok, .ap-ptok img, .ap-ptok svg { display: block; width: 100%; height: auto; }
+  .ap-ptok figcaption { font: 7pt/1.2 Arial, sans-serif; text-align: center; color: #000; margin-top: .6mm; }
+  /* fan cards: 63 × 88 mm, 3 × 3 to a page, cut lines; the backs page mirrors each row */
+  .ap-pcards { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; gap: 0; justify-content: center; align-content: start; break-before: page; break-inside: avoid; }
+  .ap-pcard { position: relative; overflow: hidden; width: 63mm; height: 88mm; box-shadow: inset 0 0 0 .2mm #aaa; }
+  .ap-printsheet .ap-pcard img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ap-printsheet .ap-pcard.land img { position: absolute; width: 88mm; height: 63mm; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
+  .ap-pcard.empty { box-shadow: none; } .ap-pcard.nob { display: grid; place-items: center; font: 8pt Arial, sans-serif; color: #777; }
+  /* Journal sheets: A5, in the middle of the page */
+  .ap-psheet { break-before: page; height: 272mm; display: flex; align-items: center; justify-content: center; }
+  .ap-printsheet .ap-psheet img { width: 148mm; height: auto; max-height: 270mm; object-fit: contain; image-rendering: auto; }
+  .ap-ptoks + .ap-psheet, .ap-printsheet > .ap-psheet:first-child, .ap-printsheet > .ap-pcards:first-child { break-before: auto; }
+  /* the filled-in pages: a Spacefarer, a voyage */
+  .ap-psum { font: 10pt/1.4 Arial, sans-serif; color: #000; }
+  .ap-psum h2 { font: 800 18pt/1.2 Arial, sans-serif; margin: 0; color: #000 !important; -webkit-text-fill-color: #000; background: none !important; text-transform: none; }
+  .ap-psum h3 { font: 700 11pt Arial, sans-serif; color: #000 !important; margin: 4mm 0 1.5mm; border-bottom: .3mm solid #000; }
+  .ap-psum header p { margin: 1mm 0 3mm; }
+  .ap-pnums { display: flex; flex-wrap: wrap; gap: 2mm; margin: 0 0 3mm; }
+  .ap-pnums span { display: flex; flex-direction: column; align-items: center; min-width: 16mm; padding: 1.5mm 2mm; border: .3mm solid #000; border-radius: 2mm; font-size: 8pt; text-transform: uppercase; }
+  .ap-pnums b { font-size: 13pt; }
+  .ap-pfacts { display: grid; grid-template-columns: max-content 1fr; gap: 1.5mm 5mm; margin: 0; } .ap-pfacts dt { font-weight: 700; } .ap-pfacts dd { margin: 0; }
+  .ap-pmap { break-inside: avoid; } .ap-pmap svg { display: block; width: 100%; max-height: 135mm; margin: 0 auto; }
+  .ap-pplaces, .ap-plog { margin: 0; padding-left: 5mm; columns: 2; column-gap: 6mm; } .ap-pplaces li, .ap-plog li { break-inside: avoid; margin: .5mm 0; }
+}
+
+/* ---- sheet (crew.js) ---- */
+.ap-sheet .ap-onvoyage { margin: .2rem 0 .6rem; padding: .45rem .7rem; border: 1px solid var(--line); border-left: 4px solid var(--neon); border-radius: 8px; background: rgba(79, 216, 255, .07); font-weight: 600; overflow-wrap: anywhere; }
+.ap-sheet .ap-onvoyage:empty { display: none; }
+.ap .ap-state { display: inline-block; margin-left: .4em; padding: .05em .55em; border-radius: 999px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; }
+.ap .ap-state.dead { background: rgba(255, 107, 107, .18); color: var(--bad); border: 1px solid var(--bad); }
+.ap .ap-state.retired { background: rgba(255, 210, 90, .14); color: var(--warn); border: 1px solid var(--warn); }
+.ap .ap-cards li.ap-gone a { opacity: .78; border-style: dashed; }
+.ap-sheet .ap-gonebox { padding: .6rem .8rem; border-radius: 10px; border: 1px solid var(--line); background: rgba(8, 5, 22, .6); }
+.ap-sheet .ap-gonebox.dead { border-color: var(--bad); } .ap-sheet .ap-gonebox.retired { border-color: var(--warn); }
+.ap-sheet .ap-gonebox b { color: var(--ink); }
+.ap .ap-help { margin: .4rem 0 .7rem; font-size: .9rem; } .ap .ap-help summary { cursor: pointer; color: var(--neon); min-height: 40px; display: flex; align-items: center; }
+.ap .ap-help ul { margin: .2rem 0 0; padding-left: 1.1rem; } .ap .ap-help li { margin: .25rem 0; color: var(--ink-2); }
+.ap .ap-pickone { display: flex; flex-direction: column; gap: .2em; min-width: 0; } .ap .ap-pickone select { max-width: 100%; }
+.ap .ap-gtext { display: block; color: var(--ink-2); font-size: .8rem; line-height: 1.35; }
+.ap-sheet .ap-give { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.ap-sheet .ap-giverow { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: flex-end; }
+.ap-sheet .ap-giverow label { display: flex; flex-direction: column; gap: .15em; font-size: .85rem; color: var(--ink-2); min-width: 0; }
+.ap-sheet .ap-giverow select { max-width: 100%; } .ap-sheet .ap-giverow input[type=number] { width: 5.5em; }
+.ap-sheet .ap-confirm { margin: .5rem 0; padding: .55rem .7rem; border: 1px solid var(--warn); border-radius: 8px; background: rgba(255, 210, 90, .08); }
+.ap-sheet .ap-confirm p { margin: 0 0 .4rem; font-weight: 600; }
+.ap-sheet .ap-scarlist, .ap-sheet .ap-history { margin: .3rem 0 .6rem; padding-left: 1.2rem; } .ap-sheet .ap-scarlist li, .ap-sheet .ap-history li { margin: .25rem 0; }
+.ap-sheet .ap-history { max-height: 18rem; overflow-y: auto; } .ap-sheet .ap-history small { color: var(--ink-2); }
+.ap-sheet .btn.ap-short { opacity: .7; }
+.ap-sheet .ap-sheetend { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ap-sheet select[data-k="voyage"] { max-width: 100%; }
+.ap-sheet .ap-inv li { flex-wrap: wrap; } .ap-sheet .ap-invbtns { display: flex; flex-wrap: wrap; gap: .3rem; }
+body > .ap-toast { z-index: 96; }
+@media (pointer: coarse) {
+  .ap-sheet .ap-num button { width: 40px; height: 40px; }
+  .ap-sheet .btn.small { min-height: 40px; }
+}
+@media (max-width: 480px) {
+  .ap-sheet .ap-nums { gap: .4rem; } .ap-sheet .ap-num { flex-wrap: wrap; max-width: 100%; }
+  .ap-sheet .ap-giverow > label { flex: 1 1 8rem; } .ap-sheet .ap-giverow select { width: 100%; }
+}

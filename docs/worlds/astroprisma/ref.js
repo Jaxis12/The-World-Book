@@ -2,7 +2,13 @@
 import { esc } from '../../js/shared/text.js';
 import { AP, get, md, cost, brief, pageTag, pageOf, GEAR, STATS, bookName } from './data.js';
 import { rollChain, chainHtml, rowHtml, rowCard } from './chain.js';
-import { onTable } from './dice.js';
+import * as dice from './dice.js';
+import { cloud } from '../../js/shared/cloud.js';
+import { book } from '../../js/shared/saved.js';
+import { rowOffers, effectText, isEmpty } from './effects.js';
+import { currentVoyage, sendAct } from './table.js';
+import { named } from './holo.js';
+const { onTable, challenge, fits } = dice;
 
 /** Book text tidied before it's shown: lines the pack wrapped mid-sentence joined again (so **bold** that spans them works), a
  *  run of "1. …; 2. …" put on lines of its own, internal ids ("(`nets` id `net-6`)") taken out and `code` marks dropped. */
@@ -88,14 +94,93 @@ export function tablesView(id, site) {
     ${Object.keys(GROUPS).concat(Object.keys(g).filter(k => !GROUPS[k])).filter(k => g[k]).map(k => group(GROUPS[k] || k, g[k].map(t => item(`#/ap/tables/${t.id}`, t.name, `${t.dice}${t.ring ? `, ${t.ring} ring` : ''}${t.faction ? `, ${get('factions', t.faction)?.name || t.faction}` : ''}`, pageTag(t))))).join('')}`);
   finder(site.view);
 }
+/** The row a roll you made yourself lands on (dice.js rowFor when it's there), or -1. */
+export const rowAt = (t, n) => (typeof dice.rowFor === 'function' ? dice.rowFor(t, n) : (t?.rows || []).findIndex(x => fits(x.roll, Number(n))));
+/** A row as one plain line for the journal or the quest log: real names for links, no markdown. "Table: Row: what it says" */
+export function rowLine(t, row, n = 400) {
+  const words = named(String(row?.text || (row?.cells || []).join(' · '))).replace(/\*\*|__|[*#|]/g, '').replace(/\s+/g, ' ').trim();
+  const s = [t?.name, row?.name, words].filter(Boolean).join(': '); return s.length > n ? `${s.slice(0, n - 1).replace(/\s\S*$/, '')}…` : s;
+}
+/** The fights a row (or a chain of rows) starts: its own fight list, else the enemies its words fight. */
+export const fightsOf = rows => [...new Set(rows.flatMap(r => { if (r?.fight?.length) return r.fight; try { return rowOffers(r).plain.fight || []; } catch { return []; } }))].filter(id => get('enemies', id) || get('ships', id));
+const STATNAME = k => (STATS[k] || k || '').toUpperCase();
 function tableView(id, site) {
-  const t = get('tables', id); if (!t) return notFound(site, 'table'); site.setTitle(t.name);
+  const t = get('tables', id);
+  if (!t) {      // a link to a table that is really a rule ("[[t:hostile-encounters]]"): open the rule
+    if (get('rules', id)) { if (typeof location !== 'undefined' && location.replace) location.replace(`#/ap/rules/${id}`); else rulesView(id, site); return; }
+    const like = AP.tables.filter(x => x.id.includes(id) || id.includes(x.id) || x.id.split('-').some(w => w.length > 4 && id.includes(w))).slice(0, 8);
+    if (!like.length) return notFound(site, 'table');
+    site.setTitle('Not found'); site.view.innerHTML = page('Not found', `<p>That table isn’t in the Astroprisma book. Did you mean:</p><ul class="ap-list">${like.map(x => item(`#/ap/tables/${x.id}`, x.name, x.dice)).join('')}</ul>`); return;
+  }
+  site.setTitle(t.name);
   site.view.innerHTML = page(esc(t.name), `<p class="ap-crumb"><a href="#/ap/tables">Roll tables</a> · ${esc(GROUPS[t.group] || t.group || '')} · ${esc(t.dice)} ${pageTag(t)}</p>${t.note ? `<div class="ap-text">${tx(t.note)}</div>` : ''}
-    <p class="ap-rollbar">${String(t.dice || '').split('/').map((w, i) => `<button type="button" class="btn primary" data-roll="${i}">Roll ${esc(w.trim())}</button>`).join(' ')} <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p><div class="ap-result" aria-live="polite"></div>
+    <p class="ap-rollbar">${String(t.dice || '').split('/').map((w, i) => `<button type="button" class="btn primary" data-roll="${i}">Roll ${esc(w.trim())}</button>`).join(' ')} <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p>
+    <form class="ap-rollbar ap-ownroll" data-own><label>I rolled <input type="number" inputmode="numeric" min="0" max="1000" data-ownn aria-describedby="ownhint-${esc(t.id)}"></label><button type="submit" class="btn">Show that row</button><small class="hint" id="ownhint-${esc(t.id)}">With your own dice at the table: type the number, and its row is picked.</small></form>
+    <div class="ap-result" aria-live="polite"></div>
     <table class="ap-rows"><thead><tr><th>${esc(t.dice)}</th><th>Result</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr data-i="${i}"><td>${esc(String(r.roll))}</td><td>${rowView(t, r)}</td></tr>`).join('')}</tbody></table>`);
   const out = site.view.querySelector('.ap-result');
-  for (const b of site.view.querySelectorAll('[data-roll]')) b.addEventListener('click', () => { const r = onTable(t, [], undefined, Number(b.dataset.roll) || 0); mark(r.at); out.innerHTML = `<div class="ap-step">${rowCard(t, r.row)}<p class="ap-rolled"><span>${esc(r.roll.text)}</span></p>${rowView(t, r.row)}</div>`; });
-  site.view.querySelector('[data-chain]').addEventListener('click', () => { const s = rollChain(t.id); mark(s[0]?.at); out.innerHTML = chainHtml(s); });
+  // what's shown: one row (rolled, or typed in), or a chain of them; the rolls and choices made on it since, and what was sent
+  let got = null;
+  const mine = () => { const me = cloud.who?.()?.me; return me ? sheets().filter(c => (me.role === 'dm' || c.owner === me.id) && (!c.state || c.state === 'alive')) : []; };
+  let as = '';
+  const who = () => mine().find(c => c.id === as) || null;
+  function show(at, how) { const row = t.rows[at] || null; mark(at); got = { rows: row ? [row] : [], at, how, said: [], pick: -1, sent: {} }; paint(); }
+  function offersHtml(row) {
+    let o; try { o = rowOffers(row); } catch { return ''; }
+    const rollBtn = (r, k) => `<span class="ap-offer"><button type="button" class="btn small primary" data-orl="${k}">Roll ${esc(STATNAME(r.stat))}${r.vs && get('enemies', r.vs) ? ` against ${esc(get('enemies', r.vs).name)}` : ''}</button>${r.success ? ` <small><b>Success:</b> ${esc(named(r.success))}</small>` : ''}${r.failure ? ` <small><b>Failure:</b> ${esc(named(r.failure))}</small>` : ''}</span>`;
+    const ch = o.choices[got.pick];
+    const plain = isEmpty(o.plain) ? '' : effectText(o.plain);
+    if (!o.rolls.length && !o.choices.length && !plain && !got.said.length) return '';
+    return `<div class="ap-offers">${o.rolls.length ? `<p class="ap-rollbar">${o.rolls.map((r, i) => rollBtn(r, `r${i}`)).join('')}</p>` : ''}
+      ${o.choices.length ? `<p class="ap-rollbar" role="group" aria-label="Choose one">${o.choices.map((c, i) => `<button type="button" class="btn small ${i === got.pick ? 'on' : ''}" data-och="${i}" aria-pressed="${i === got.pick}">${esc(c.label)}</button>`).join('')}</p>` : ''}
+      ${ch ? `<div class="ap-choice"><p><b>${esc(ch.label)}:</b> ${esc(named(ch.text))}</p>${ch.rolls.length ? `<p class="ap-rollbar">${ch.rolls.map((r, j) => rollBtn(r, `c${got.pick}:${j}`)).join('')}</p>` : ''}${isEmpty(ch.eff) ? '' : `<p class="ap-do gain">It gives: ${esc(effectText(ch.eff))}</p>`}</div>` : ''}
+      ${plain ? `<p class="ap-do gain">What it gives: ${esc(plain)}</p>` : ''}
+      ${o.rolls.length || o.choices.some(c => c.rolls.length) ? `<p class="ap-rollbar"><label>Rolling as <select data-as><option value="">nobody (+0)</option>${mine().map(c => `<option value="${c.id}" ${c.id === as ? 'selected' : ''}>${esc(c.name || 'A Spacefarer')}</option>`).join('')}</select></label></p>` : ''}
+      ${got.said.length ? `<ul class="ap-said-list">${got.said.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+  }
+  function sendHtml() {
+    const vid = currentVoyage(), v = vid && book.get(vid), fights = fightsOf(got.rows), sent = got.sent;
+    if (!got.rows.length) return '';
+    if (!v) return `<p class="ap-sendto hint">To send this to a voyage’s journal, quest log or a fight, open your voyage first (<a href="#/ap/voyages">Voyages</a>), then come back to this table.</p>`;
+    const b = (k, label) => `<button type="button" class="btn small" data-send="${k}" ${sent[k] ? 'disabled' : ''}>${sent[k] ? 'Sent' : label}</button>`;
+    return `<p class="ap-sendto"><span class="hint">Send to <b>${esc(v.d.name || 'your voyage')}</b>:</span>${b('log', 'To the journal')}${b('quest', 'To the quest log')}${fights.length ? (v.d.fight?.on ? '<small class="hint">The voyage already has a fight on.</small>' : b('fight', `Start the fight (${fights.map(f => get('enemies', f)?.name || get('ships', f)?.name).join(', ')})`)) : ''}</p>
+      ${Object.keys(sent).length ? `<p class="hint" role="status">${esc(sent.last || '')} <a href="#/ap/v/${v.id}">Open the voyage</a></p>` : ''}`;
+  }
+  function paint() {
+    if (!got) return; const one = got.rows.length === 1 ? got.rows[0] : null;
+    out.innerHTML = `${got.chain ? chainHtml(got.chain) : `<div class="ap-step">${rowCard(t, one)}<p class="ap-rolled"><span>${esc(got.how)}</span></p>${rowView(t, one)}</div>`}${one ? offersHtml(one) : ''}${sendHtml()}`;
+  }
+  const keepFocus = sel => { const el = sel && out.querySelector(sel); if (el && !el.disabled) el.focus({ preventScroll: true }); };
+  for (const b of site.view.querySelectorAll('[data-roll]')) b.addEventListener('click', () => { const r = onTable(t, [], undefined, Number(b.dataset.roll) || 0); show(r.at, r.roll.text); });
+  site.view.querySelector('[data-chain]').addEventListener('click', () => { const s = rollChain(t.id); mark(s[0]?.at); got = { chain: s, rows: s.map(x => get('tables', x.table)?.rows[x.at]).filter(Boolean), said: [], pick: -1, sent: {} }; paint(); });
+  site.view.querySelector('[data-own]').addEventListener('submit', e => {
+    e.preventDefault(); const box = site.view.querySelector('[data-ownn]'), n = Number(box.value);
+    if (box.value === '' || !Number.isFinite(n)) { out.innerHTML = '<p class="hint">Type the number your dice show.</p>'; return; }
+    const at = rowAt(t, n); if (at < 0) { mark(-1); got = null; out.innerHTML = `<p class="hint">No row of this table holds ${esc(String(n))} (it rolls ${esc(t.dice)}).</p>`; return; }
+    show(at, `You rolled ${n}`);
+  });
+  out.addEventListener('change', e => { if (e.target.matches('[data-as]')) as = e.target.value; });
+  out.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled || !got) return; const row = got.rows[0], o = row && (() => { try { return rowOffers(row); } catch { return null; } })();
+    if (b.dataset.och !== undefined) { got.pick = Number(b.dataset.och) === got.pick ? -1 : Number(b.dataset.och); const c = o?.choices[got.pick]; if (c) got.said.push(`Chose: ${c.label}`); paint(); return keepFocus(`[data-och="${b.dataset.och}"]`); }
+    if (b.dataset.orl) {
+      const k = b.dataset.orl, r = k.startsWith('r') ? o?.rolls[Number(k.slice(1))] : o?.choices[Number(k.slice(1).split(':')[0])]?.rolls[Number(k.split(':')[1])]; if (!r) return;
+      const c = who(), mineN = c ? statOf(c, r.stat) : 0, foe = r.vs && get('enemies', r.vs), theirs = Number(foe?.stats?.[r.stat]) || 0, x = challenge(mineN, theirs);
+      const then = named(x.win ? r.success : r.failure), eff = effectText(x.win ? r.win : r.lose);
+      got.said.push(`${c ? c.name || 'A Spacefarer' : 'Rolled'} ${STATNAME(r.stat)}: ${x.a} + ${mineN} = ${x.a + mineN} against ${foe ? `${foe.name}’s ` : ''}${x.b}${theirs ? ` + ${theirs} = ${x.b + theirs}` : ''}. ${x.win ? 'Success' : 'Failure'}${then ? `: ${then}` : '.'}${eff && !then.includes(eff) ? ` (${eff})` : ''}`);
+      paint(); return keepFocus(`[data-orl="${k}"]`);
+    }
+    if (b.dataset.send) {
+      const vid = currentVoyage(), v = vid && book.get(vid); if (!v) { paint(); return; } b.disabled = true;
+      const k = b.dataset.send, text = got.chain ? got.chain.map(x => rowLine(get('tables', x.table), get('tables', x.table)?.rows[x.at], 160)).join(' → ') : rowLine(t, row), extra = got.said.length ? ` (${got.said.join('; ')})` : '';
+      if (k === 'log') sendAct(v, { op: 'log', text: `${text}${extra}`.slice(0, 400) }, '');
+      if (k === 'quest') sendAct(v, { op: 'quest', text: text.slice(0, 300) }, '');
+      if (k === 'fight') { const refs = fightsOf(got.rows); if (!refs.length || v.d.fight?.on) { paint(); return; } sendAct(v, { op: 'fight', do: 'start', refs }, `Started a fight from ${t.name}.`); }
+      const runs = book.mine(v);
+      got.sent = { ...got.sent, [k]: true, last: `${k === 'log' ? 'Sent to the journal' : k === 'quest' ? 'Added to the quest log' : 'The fight is set up'}${runs ? ': it shows on the voyage page.' : `: it shows once ${v.d.mode === 'gm' ? 'the game master' : 'the captain'} has the voyage open.`}` };
+      paint(); return keepFocus('[data-send]:not([disabled])');
+    }
+  });
   function mark(i) { for (const tr of site.view.querySelectorAll('.ap-rows tr[data-i]')) tr.classList.toggle('ap-hit', +tr.dataset.i === i); }
 }
 
@@ -145,7 +230,7 @@ export function foesView(kind, id, site) {
 // ------------------------------------------------------------------ factions
 import { art, img, cardFor, cardHtml } from './art.js';
 import { mountStory } from './story.js';
-import { roleFavor } from './crew.js';
+import { roleFavor, list as sheets, statOf } from './crew.js';
 export function factionsView(id, site) {
   if (id) { const f = get('factions', id); if (!f) return notFound(site, 'faction'); site.setTitle(f.name);
     site.view.innerHTML = page(esc(f.name), `<p class="ap-crumb"><a href="#/ap/factions">Factions</a> ${pageTag(f)}</p>${art('banner', f.id) ? `<div class="ap-banner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}${f.short ? `<p class="lede">${esc(f.short)}</p>` : ''}<div class="ap-text">${tx(f.text)}</div>

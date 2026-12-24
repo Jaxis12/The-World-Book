@@ -6,7 +6,7 @@ import { esc } from '../../js/shared/text.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { book, newId } from '../../js/shared/saved.js';
 import { AP, get, STATS, brief } from './data.js';
-import { roll, challenge, fits } from './dice.js';
+import { roll, challenge, fits, ownDice, queueDice, diceLeft, clearDice, randomSince, onDice } from './dice.js';
 import { rollChain } from './chain.js';
 import { cardFor } from './art.js';
 import { currentVoyage, remember } from './table.js';
@@ -16,7 +16,7 @@ import { list as myCrew } from './crew.js';
 const G = 'astroprisma', KEEP = 150, me = () => cloud.who()?.me.id ?? 0;
 /** Legible neon colours a player can appear as. */
 export const COLORS = [['#5ce1ff', 'Cyan'], ['#ff5fa8', 'Pink'], ['#6dffb0', 'Mint'], ['#ffd25a', 'Gold'], ['#b98cff', 'Violet'], ['#ff9a4d', 'Orange'], ['#c6ff5c', 'Lime'], ['#ff7070', 'Coral'], ['#86a8ff', 'Blue'], ['#e9e4ff', 'Silver']];
-export const DICE = ['d6', 'd10', 'd66', 'd100', '2d6', '3d6'];
+export const DICE = ['d4', 'd6', 'd10', 'd20', 'd66', 'd100', '2d6', '3d6'];
 
 // ------------------------------------------------------------------ pure helpers (tested in tests/test_ap_dock.mjs)
 /** The Oracle tables to offer: group 'oracle', one copy of the yes/no table (the one with the full rules wins), yes/no and open questions first. */
@@ -64,20 +64,29 @@ export function challengeOf(mine, theirs, rng) {
 export const facesOf = (dice, n) => (/^d66\b/i.test(String(dice || '')) && n >= 11 && n <= 66 ? String(n).split('').map(Number) : [n]);
 /** One ask as a journal line. */
 export function journalText(a, statName = s => STATS[s] || s) {
-  const q = String(a.q || '').trim();
-  if (a.k === 'dice') return `Rolled ${a.expr}${q ? ` for ${q}` : ''}: ${a.name}.`;
+  const q = String(a.q || '').trim(), sf = String(a.sf || '').trim();
+  if (a.k === 'dice') return `${sf ? `${sf} rolled` : 'Rolled'} ${a.expr}${q ? ` for ${q}` : ''}: ${a.name}.`;
   if (a.k === 'chal') return `${a.who || 'A Spacefarer'} made a ${statName(a.stat) || 'Challenge'} Challenge Roll${q ? ` (${q})` : ''}: ${a.you} against ${a.them}, ${a.win ? 'success' : 'fail'}.`;
   const ans = (a.steps?.length ? a.steps.map(s => s.name) : [a.name]).filter(Boolean).join(', then ');
-  return q ? `Asked the Oracle: "${q}" — ${ans}` : `Asked the Oracle — ${ans}`;
+  const lead = sf ? `${sf} asked the Oracle` : 'Asked the Oracle';
+  return q ? `${lead}: "${q}" — ${ans}` : `${lead} — ${ans}`;
 }
 /** Of a list of asks [{ id, at, own }], the ids of one's own beyond the newest `keep`. */
 export const overflow = (asks, keep = KEEP) => { const own = asks.filter(a => a.own).sort((a, b) => (a.at || 0) - (b.at || 0)); return own.slice(0, Math.max(0, own.length - keep)).map(a => a.id); };
 /** A colour from a saved ask, only if it's a plain #rrggbb (so nothing else gets into the page's style). */
 export const safeColor = (c, fallback = COLORS[0][0]) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : fallback);
+/** One press, one question: run(fn) does fn only when nothing is on its way (returns whether it ran); done() lets the next one through. */
+export function tapGuard() {
+  let busy = false;
+  return { get busy() { return busy; }, run(fn) { if (busy) return false; busy = true; try { fn(); } catch (e) { busy = false; throw e; } return true; }, done() { busy = false; } };
+}
+/** The voyage's Anomaly as words, when the voyage keeps one (a number, a word, or { name | value }). */
+export const anomalyText = x => (x === null || x === undefined || x === '' ? '' : typeof x === 'object' ? String(x.name ?? x.value ?? x.n ?? '') : String(x)).slice(0, 60);
 
 // ------------------------------------------------------------------ what the dock remembers
-const S = { open: false, tab: 'ask', pick: '', hashV: '', table: '', pub: true, zoom: '', swatch: false, stick: true, logHtml: '', lastId: '', headKey: '', who: '', stat: 'min' };
-let el = null, unlisten = null, timer = 0, ro = null, hooked = false;
+const S = { open: false, tab: 'ask', pick: '', hashV: '', table: '', pub: true, zoom: '', swatch: false, stick: true, logHtml: '', lastId: '', headKey: '', who: '', stat: 'min', path: '', openedAt: 0, posted: '', ownKey: '' };
+let el = null, unlisten = null, undice = null, timer = 0, ro = null, hooked = false;
+const tap = tapGuard();
 const store = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or blocked: the dock still works */ } },
@@ -87,11 +96,17 @@ const myColor = () => safeColor(store.get('ap.dockcolor', ''), COLORS[Math.abs(m
 export const dockColor = () => myColor();
 const isVoyage = id => !!id && book.get(id)?.d?.g === G && book.get(id)?.d?.t === 'voyage';
 const hashVoyage = () => (location.hash.match(/^#\/ap\/v\/([a-z0-9]+)/) || [])[1] || '';
-/** The voyage the dock writes to: the one picked in the dock, else the one on screen, else the last one opened. */
+/** Whether the page itself says which voyage it is about (a voyage, a Spacefarer's sheet, a ?v= address): then the dock can't be pointed elsewhere. */
+const tiedPage = () => /^#\/ap\/v\/[a-z0-9]+/.test(location.hash) || /[?&]v=[a-z0-9]+/.test(location.hash) || !['', 'new'].includes((location.hash.match(/^#\/ap\/crew\/([a-z0-9]+)/) || [])[1] || '');
+/** The voyage the dock writes to: the same one as the rest of the site (currentVoyage), or none, kept on this device, when that
+ *  isn't clear or the player picked "No voyage" on a page that isn't about one. */
 function vid() {
-  if (S.pick === 'none') return ''; if (isVoyage(S.pick)) return S.pick;
-  const h = hashVoyage(); if (isVoyage(h)) return h; const c = currentVoyage(); return isVoyage(c) ? c : '';
+  if (S.pick === 'none' && !tiedPage()) return '';
+  const c = currentVoyage(); return isVoyage(c) ? c : '';
 }
+/** The person's own Spacefarers aboard a voyage (not dead or retired), and the one they ask as. */
+const mySpacefarers = v => (v ? book.all('a').filter(x => x.d?.g === G && x.d.t === 'pc' && x.d.v === v && x.d.owner === me() && x.d.ch?.id && !['dead', 'retired'].includes(x.d.ch.state)).map(x => x.d.ch) : []);
+function asWho(v) { const l = mySpacefarers(v), pick = store.get('ap.dockas', {})[v]; return l.find(c => c.id === pick) || l[0] || null; }
 const local = () => (Array.isArray(store.get('ap.docklog', [])) ? store.get('ap.docklog', []) : []);
 function asks(v) {
   if (!v) return local().map(a => ({ ...a, own: true, priv: true, owner: me(), local: true })).sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -108,7 +123,19 @@ const cardBack = () => AP.art.find(a => a.set === 'card-oracle' && /back/i.test(
 /** Puts the dock on the page (once; after that it only catches up with the page). Taken away when the address leaves #/ap. */
 export function mountDock() {
   if (!/^#\/ap(\/|$)/.test(location.hash)) return unmountDock();
-  if (!hooked) { hooked = true; window.addEventListener('hashchange', () => { if (!/^#\/ap(\/|$)/.test(location.hash)) unmountDock(); }); }
+  if (!hooked) {
+    hooked = true; S.path = location.hash.split('?')[0];
+    // another page: the dock closes (unless something opened it a moment ago), and goes away outside Astroprisma
+    window.addEventListener('hashchange', () => {
+      if (!/^#\/ap(\/|$)/.test(location.hash)) return unmountDock();
+      const p = location.hash.split('?')[0]; if (p !== S.path) { S.path = p; if (S.open && el && Date.now() - S.openedAt > 500) setOpen(false); }
+    });
+    // Esc closes the open dock from anywhere on the page (inside the dock its own handler does it)
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !S.open || !el || e.defaultPrevented || el.contains(e.target) || document.querySelector('.apd-zoom')) return;
+      if (e.target?.closest?.('dialog, [role="dialog"]')) return; setOpen(false);
+    });
+  }
   const h = hashVoyage(); if (h !== S.hashV) { S.hashV = h; if (h) S.pick = ''; } if (isVoyage(h)) remember(h);
   if (!el || !el.isConnected) build();
   draw();
@@ -116,13 +143,13 @@ export function mountDock() {
 /** Opens the dock on a tab ('ask' or 'dice') and puts the cursor in its box. */
 export function openDock(tab = 'ask') {
   if (!el || !el.isConnected) { if (!/^#\/ap(\/|$)/.test(location.hash)) return; mountDock(); }
-  if (tab === 'ask' || tab === 'dice') S.tab = tab; setOpen(true);
+  if (tab === 'ask' || tab === 'dice') S.tab = tab; S.openedAt = Date.now(); setOpen(true);
 }
 export function closeDock() { if (el) setOpen(false); }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('ap:dock', e => { const x = e.detail || {}; if (x.open === false) closeDock(); else openDock(x.tab || 'ask'); });
 
 function unmountDock() {
-  unzoom(); if (el) el.remove(); el = null; unlisten?.(); unlisten = null; clearInterval(timer); timer = 0; ro?.disconnect(); ro = null;
+  unzoom(); if (el) el.remove(); el = null; unlisten?.(); unlisten = null; undice?.(); undice = null; clearInterval(timer); timer = 0; ro?.disconnect(); ro = null;
   document.body?.classList.remove('apd-on', 'apd-open'); document.body?.style.removeProperty('--apd-h'); S.logHtml = ''; S.headKey = '';
 }
 function build() {
@@ -134,12 +161,14 @@ function build() {
     <section id="apd-panel" class="apd-panel" aria-label="The Oracle and dice" hidden>
       <header class="apd-head"></header>
       <ol class="apd-log" aria-live="polite" aria-label="Questions and rolls"></ol>
+      <div class="apd-own"></div>
       <div class="apd-compose"></div>
     </section>`;
   document.body.append(el); document.body.classList.add('apd-on');
   el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('submit', onSubmit); el.addEventListener('keydown', onKey);
   el.querySelector('.apd-log').addEventListener('scroll', e => { const l = e.target; S.stick = l.scrollHeight - l.scrollTop - l.clientHeight < 60; });
   unlisten = book.listen(() => { if (el?.isConnected) draw(); });
+  undice = onDice(() => { if (el?.isConnected) drawOwn(); });
   timer = setInterval(() => { if (document.visibilityState !== 'hidden' && vid() && el?.isConnected) book.fresh?.(S.open ? 4000 : 10000); }, 4000);
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(pad); ro.observe(el); } else window.addEventListener('resize', pad);
   drawCompose(); pad();
@@ -149,28 +178,34 @@ function pad() { if (el?.isConnected) document.body.style.setProperty('--apd-h',
 function setOpen(open) {
   S.open = open; el.classList.toggle('open', open); document.body.classList.toggle('apd-open', open);
   el.querySelector('.apd-bar').setAttribute('aria-expanded', String(open)); el.querySelector('.apd-panel').hidden = !open;
-  if (open) { S.stick = true; drawCompose(); draw(); markSeen(vid()); drawBar(); const l = el.querySelector('.apd-log'); l.scrollTop = l.scrollHeight; setTimeout(() => el?.querySelector('[data-q]')?.focus(), 30); } else { S.swatch = false; unzoom(); }
+  if (open) { S.stick = true; S.openedAt = Date.now(); drawCompose(); draw(); markSeen(vid()); drawBar(); const l = el.querySelector('.apd-log'); l.scrollTop = l.scrollHeight; setTimeout(() => el?.querySelector('[data-q]')?.focus(), 30); } else { S.swatch = false; unzoom(); }
   pad();
 }
-function draw() { if (!el) return; if (vid() !== S.composeV) drawCompose(); drawHead(); drawLog(); drawBar(); }
+function draw() { if (!el) return; if (vid() !== S.composeV || JSON.stringify(mySpacefarers(vid()).map(c => [c.id, c.name])) !== S.asKey) drawCompose(); drawHead(); drawLog(); drawBar(); }
 function drawBar() {
   const v = vid(), n = S.open ? 0 : unread(v), u = el.querySelector('.apd-unread');
   u.hidden = !n; u.textContent = n > 9 ? '9+' : String(n); u.setAttribute('aria-label', `${n} new from the crew`);
-  el.querySelector('.apd-bar-v').textContent = v ? `· ${book.get(v)?.d?.name || 'A voyage'}` : '';
+  el.querySelector('.apd-bar-v').textContent = v ? `· ${book.get(v)?.d?.name || 'A voyage'}` : '· private';
 }
 function drawHead() {
-  const v = vid(), list = voyages().sort((a, b) => (b.changed || 0) - (a.changed || 0)), col = myColor();
+  const v = vid(), list = voyages().sort((a, b) => (b.changed || 0) - (a.changed || 0)), col = myColor(), tied = tiedPage();
+  const vname = v ? book.get(v)?.d?.name || 'A voyage' : '', an = v ? anomalyText(book.get(v)?.d?.anomaly) : '';
   document.documentElement.style.setProperty('--ap-me', col);      // the hologram over the map reads it
-  const key = JSON.stringify([v, list.map(x => [x.id, x.d.name]), col, S.tab, S.swatch]); if (key === S.headKey) return; S.headKey = key;
+  const key = JSON.stringify([v, tied, an, list.map(x => [x.id, x.d.name]), col, S.tab, S.swatch]); if (key === S.headKey) return; S.headKey = key;
+  // on a page about one voyage the dock asks there; elsewhere the player can pick (which the rest of the site follows too)
+  const where = tied || !list.length ? `<span class="apd-onv">${v ? `Asking on: <b>${esc(vname)}</b>` : 'Not on a voyage'}</span>`
+    : `<label class="apd-onv">Asking on: <select data-voy aria-label="Which voyage your questions go to"><option value="none" ${v ? '' : 'selected'}>No voyage (only on this device)</option>${list.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.d.name || 'A voyage')}</option>`).join('')}</select></label>`;
   el.querySelector('.apd-head').innerHTML = `<div class="apd-tabs" role="tablist">${[['ask', 'Oracle'], ['dice', 'Dice']].map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="apd-voy">${list.length ? `<label><span class="sr-only">Voyage</span><select data-voy aria-label="Which voyage this goes to"><option value="none" ${v ? '' : 'selected'}>No voyage (only on this device)</option>${list.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.d.name || 'A voyage')}</option>`).join('')}</select></label>` : ''}
-      <small class="apd-where">${v ? 'Public ones are seen by the whole crew.' : 'Not saved to a voyage.'}</small></div>
+    <div class="apd-voy">${where}${an ? `<span class="apd-anom">Anomaly: <b>${esc(an)}</b></span>` : ''}
+      <small class="apd-where${v ? '' : ' solo'}">${v ? 'Public ones are seen by the whole crew.' : 'Your questions stay private, on this device only.'}</small></div>
     <div class="apd-me"><button type="button" class="apd-swatch-btn" data-swatch aria-expanded="${S.swatch}" title="Your colour" aria-label="Your colour: ${esc(COLORS.find(c => c[0] === col)?.[1] || 'custom')}"><span style="background:${col}"></span></button>
       ${S.swatch ? `<div class="apd-swatches" role="radiogroup" aria-label="Pick your colour">${COLORS.map(([c, n]) => `<button type="button" role="radio" aria-checked="${c === col}" data-color="${c}" title="${n}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div>` : ''}
       <button type="button" class="apd-x" data-toggle aria-label="Collapse the Oracle (Esc)" title="Collapse (Esc)">▾</button></div>`;
 }
 const dieChip = n => `<span class="apd-die">${esc(String(n))}</span>`;
 const whoName = a => (a.own ? 'You' : (s => s.charAt(0).toUpperCase() + s.slice(1))(nameOf(a.owner ?? a.by)));
+/** Who asked: the Spacefarer when one was picked (with the player beside it), else the player. */
+const whoHtml = a => (a.sf ? `<b>${esc(a.sf)}</b><small class="apd-by">${esc(a.own ? 'you' : nameOf(a.owner ?? a.by))}</small>` : `<b>${esc(whoName(a))}</b>`);
 function msgHtml(a, v, done) {
   const c = safeColor(a.color), t = a.at ? new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
   let body = '';
@@ -184,7 +219,7 @@ function msgHtml(a, v, done) {
   }).join('')}</div>`;
   const acts = [v && !a.local ? `<button type="button" data-journal="${esc(a.id)}" ${done ? 'disabled' : ''}>${done ? 'In the journal ✓' : 'Add to journal'}</button>` : '', a.own ? `<button type="button" data-del="${esc(a.id)}">Delete</button>` : ''].join('');
   return `<li class="apd-msg${a.own ? ' mine' : ''}${a.priv && !a.local ? ' priv' : ''}" style="--c:${c}" data-id="${esc(a.id)}">
-    <div class="apd-who"><b>${esc(whoName(a))}</b><small>${a.c ? `Cycle ${esc(String(a.c))} · ` : ''}${esc(t)}${a.priv && !a.local ? ' · <span class="apd-lock">private</span>' : ''}</small></div>
+    <div class="apd-who">${whoHtml(a)}<small>${a.c ? `Cycle ${esc(String(a.c))} · ` : ''}${esc(t)}${a.priv && !a.local ? ' · <span class="apd-lock">private</span>' : ''}</small></div>
     ${a.q ? `<p class="apd-q">“${esc(a.q)}”</p>` : ''}${body}${acts ? `<div class="apd-acts">${acts}</div>` : ''}</li>`;
 }
 function drawLog() {
@@ -201,7 +236,10 @@ function crewChoices() {
 function drawCompose() {
   if (!el) return; const box = el.querySelector('.apd-compose'), tabs = oracleTables(AP.tables), pick = tabs.find(t => t.id === S.table) || tabs[0];
   const kept = box.dataset.tab === S.tab ? Object.fromEntries(['q', 'free', 'mine', 'theirs'].map(k => [k, box.querySelector(`[data-${k}]`)?.value])) : {}; box.dataset.tab = S.tab; S.composeV = vid();
-  const pub = !vid() ? '' : `<div class="apd-pub" role="radiogroup" aria-label="Who sees it"><button type="button" role="radio" data-pub="1" aria-checked="${S.pub}" class="${S.pub ? 'on' : ''}">Public</button><button type="button" role="radio" data-pub="0" aria-checked="${!S.pub}" class="${S.pub ? '' : 'on'}">Private</button></div>`;
+  const sfs = mySpacefarers(vid()), as = asWho(vid()); S.asKey = JSON.stringify(sfs.map(c => [c.id, c.name]));
+  const asBox = sfs.length > 1 ? `<label class="apd-as"><span class="sr-only">Asking as</span><select data-as aria-label="Which of your Spacefarers asks">${sfs.map(c => `<option value="${esc(c.id)}" ${c.id === as?.id ? 'selected' : ''}>${esc(c.name || 'A Spacefarer')}</option>`).join('')}</select></label>`
+    : sfs.length ? `<span class="apd-as">as <b>${esc(as.name || 'your Spacefarer')}</b></span>` : '';
+  const pub = !vid() ? '' : `${asBox}<div class="apd-pub" role="radiogroup" aria-label="Who sees it"><button type="button" role="radio" data-pub="1" aria-checked="${S.pub}" class="${S.pub ? 'on' : ''}">Public</button><button type="button" role="radio" data-pub="0" aria-checked="${!S.pub}" class="${S.pub ? '' : 'on'}">Private</button></div>`;
   if (S.tab === 'ask') {
     box.innerHTML = `<div class="apd-kinds" role="radiogroup" aria-label="Which Oracle">${tabs.map(t => `<button type="button" role="radio" data-table="${t.id}" aria-checked="${t === pick}" class="${t === pick ? 'on' : ''}">${esc(tableLabel(t))}</button>`).join('')}</div>
       ${FEEL[pick?.id] || pick?.note ? `<p class="apd-hint apd-note" title="${esc(brief(FEEL[pick.id]?.note || pick.note, 500))}">${esc(brief(FEEL[pick.id]?.note || pick.note, 500))}</p>` : ''}
@@ -219,14 +257,53 @@ function drawCompose() {
         <button class="btn primary small" title="Your d10 + your stat against the Challenge die (a d10) + theirs. Only higher succeeds.">Roll</button><small class="apd-hint">Only higher succeeds; a tie fails.</small></form>`;
   }
   for (const [k, v] of Object.entries(kept)) { const f = box.querySelector(`[data-${k}]`); if (f && v !== undefined) f.value = v; }
+  if (tap.busy) busy(true); S.ownKey = ''; drawOwn();
+}
+/** "I roll my own dice": the tick (on the Dice tab, or anywhere once it's on), the box for the numbers rolled, and what's left. */
+function drawOwn() {
+  if (!el) return; const box = el.querySelector('.apd-own'), on = ownDice(), key = JSON.stringify([on, S.tab]);
+  if (key !== S.ownKey) {
+    S.ownKey = key; const typed = box.querySelector('[data-mydice]')?.value || '';
+    box.hidden = !on && S.tab !== 'dice';
+    box.innerHTML = `<label class="apd-tick"><input type="checkbox" data-owndice ${on ? 'checked' : ''}> I roll my own dice</label>
+      ${on ? `<form class="apd-mydice" data-form="mydice"><label>My dice <input data-mydice inputmode="numeric" autocomplete="off" maxlength="80" placeholder="4 7" aria-describedby="apd-left"></label><button class="btn small">Use</button></form>
+      <span class="apd-left" id="apd-left" aria-live="polite"></span><button type="button" class="apd-clear" data-cleardice>Clear</button>` : ''}`;
+    const f = box.querySelector('[data-mydice]'); if (f) f.value = typed;
+  }
+  const left = on ? diceLeft() : [], st = box.querySelector('.apd-left'), clr = box.querySelector('[data-cleardice]');
+  if (st) st.innerHTML = `${left.length ? `Next: ${left.slice(0, 12).map(dieChip).join('')}${left.length > 12 ? ` +${left.length - 12}` : ''}` : 'Type the numbers you rolled, then press any roll button.'}${randomSince() ? ` <b class="apd-rnd">Rolled for you: no typed dice left.</b>` : ''}`;
+  if (clr) clr.disabled = !left.length;
+}
+function takeTyped() {
+  const f = el?.querySelector('[data-mydice]'); if (!f || !f.value.trim()) return;
+  const n = queueDice(f.value); f.value = '';
+  if (!n) { f.setCustomValidity('Numbers like 4 7 or 3, 10'); f.reportValidity(); setTimeout(() => f.setCustomValidity(''), 1500); }
+}
+/** Ask, Roll and the dice buttons wait while a question is on its way, so a double tap can't ask twice. */
+function busy(on) {      // aria-disabled, not disabled: a pressed button keeps the keyboard focus (the guard is what stops the second tap)
+  el?.querySelectorAll('.apd-compose button:not([type="button"]), .apd-compose [data-roll]').forEach(b => b.setAttribute('aria-disabled', String(on)));
+  el?.querySelector('.apd-compose')?.setAttribute('aria-busy', String(on));
+}
+function send(fn) {
+  const t0 = Date.now();
+  const ran = tap.run(() => { S.posted = ''; busy(true); fn(); });
+  if (!ran) return;
+  if (!S.posted) { tap.done(); busy(false); return; }        // nothing was asked (a bad dice text)
+  const id = S.posted, tick = () => {
+    if (!el) return tap.done(); const it = book.get(id), age = Date.now() - t0;
+    if (age >= 600 && (!it || !it.dirty || age > 4000)) { tap.done(); busy(false); } else setTimeout(tick, 200);
+  };
+  setTimeout(tick, 200);
 }
 
 // ------------------------------------------------------------------ doing things
 function post(d) {
-  const id = vid(), v = book.get(id), at = Date.now(), full = { g: G, t: 'ask', v: id || '', color: myColor(), by: me(), at, c: v?.d?.cycle || 0, ...d };
-  if (!v) { const l = local(); l.push({ ...full, id: newId() }); store.set('ap.docklog', l.slice(-KEEP)); }
+  const id = vid(), v = book.get(id), at = Date.now(), sf = v ? asWho(id) : null;
+  const full = { g: G, t: 'ask', v: id || '', color: myColor(), by: me(), at, c: v?.d?.cycle || 0, ...(sf ? { sf: String(sf.name || 'A Spacefarer').slice(0, 60), sfid: sf.id } : {}), ...d };
+  if (!v) { const l = local(); l.push({ ...full, id: newId() }); store.set('ap.docklog', l.slice(-KEEP)); S.posted = 'here'; }
   else {
-    book.put({ id: newId(), kind: 'a', see: S.pub ? seeOf(v) : 'none', d: full }, { undo: false });
+    const nid = newId(); S.posted = nid;
+    book.put({ id: nid, kind: 'a', see: S.pub ? seeOf(v) : 'none', d: full }, { undo: false });
     const extra = overflow(asks(id)); if (extra.length) book.remove(extra, { undo: false });
   }
   S.stick = true; const q = el.querySelector('[data-q]'); if (q) q.value = ''; drawLog();
@@ -287,7 +364,8 @@ function onClick(e) {
   if (x.color) { store.set('ap.dockcolor', safeColor(x.color)); S.swatch = false; S.headKey = ''; drawHead(); el.querySelector('[data-swatch]')?.focus(); return; }
   if (x.table) { S.table = x.table; store.set('ap.docktable', x.table); const q = el.querySelector('[data-q]')?.value || ''; drawCompose(); const box = el.querySelector('[data-q]'); if (box) { box.value = q; box.focus(); } return; }
   if (x.pub !== undefined) { S.pub = x.pub === '1'; store.set('ap.dockpublic', S.pub); el.querySelectorAll('[data-pub]').forEach(p => { const on = (p.dataset.pub === '1') === S.pub; p.classList.toggle('on', on); p.setAttribute('aria-checked', String(on)); }); return; }
-  if (x.roll) return rollFree(x.roll);
+  if (x.roll) return send(() => rollFree(x.roll));
+  if (x.cleardice !== undefined) { clearDice(); el.querySelector('[data-mydice]')?.focus(); return; }
   if (x.card) return zoom(x.card);
   if (x.journal) return toJournal(x.journal);
   if (x.del) return del(x.del);
@@ -296,11 +374,15 @@ function onChange(e) {
   const x = e.target.dataset;
   if (x.voy !== undefined) { S.pick = e.target.value || 'none'; if (isVoyage(S.pick)) remember(S.pick); S.headKey = ''; S.logHtml = ''; S.stick = true; draw(); drawCompose(); }
   if (x.who !== undefined) { S.who = e.target.value; drawCompose(); }
+  if (x.as !== undefined) { const m = store.get('ap.dockas', {}); m[vid()] = e.target.value; store.set('ap.dockas', m); }
+  if (x.owndice !== undefined) { ownDice(e.target.checked); S.ownKey = ''; drawOwn(); el.querySelector(e.target.checked ? '[data-mydice]' : '[data-owndice]')?.focus(); }
+  if (x.mydice !== undefined) takeTyped();      // typed, then a roll button pressed: the numbers are in before the roll
   if (x.stat !== undefined) { S.stat = e.target.value; drawCompose(); }
 }
 function onSubmit(e) {
   e.preventDefault(); const f = e.target.dataset.form;
-  if (f === 'ask') ask(); else if (f === 'free') rollFree(el.querySelector('[data-free]')?.value); else if (f === 'chal') rollChal();
+  if (f === 'mydice') { takeTyped(); el.querySelector('[data-mydice]')?.focus(); return; }
+  if (f === 'ask') send(ask); else if (f === 'free') send(() => rollFree(el.querySelector('[data-free]')?.value)); else if (f === 'chal') send(rollChal);
 }
 function onKey(e) {
   if (e.key !== 'Escape') return;

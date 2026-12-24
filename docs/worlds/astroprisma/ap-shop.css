@@ -78,3 +78,14 @@
 .ap-net line { stroke: #8f84c0; stroke-width: 2; } .ap-net rect { stroke: #ece6ff; stroke-width: 1.5; }
 .ap-net figcaption { font-size: .8rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: .2em .8em; }
 .ap-net figcaption i { display: inline-block; width: .8em; height: .8em; transform: rotate(45deg); margin-right: .35em; vertical-align: -.05em; }
+
+/* what just happened in the Market: beside the thing it was about, and at the top of the stall (market.js `tell`) */
+.ap-said { margin: .7em 1.1em 0; padding: .5em .8em; border-radius: 8px; border-left: 4px solid var(--good, #6dffb0); background: #15102e; color: #fff; font-size: .92rem; line-height: 1.4; }
+.ap-said.bad { border-left-color: var(--warn, #ffd25a); }
+.ap-said a { color: #9be9ff; }
+.ap-ware .ap-said { margin: .35em 0 0; }
+.ap-said.top:focus { outline: 2px solid var(--neon, #5ce1ff); outline-offset: 2px; }
+.ap-simfoe { display: inline-flex; flex-direction: column; gap: .15em; font-size: .8rem; max-width: 100%; } .ap-simfoe select { max-width: 100%; }
+/* hints and small print in a stall take the stall's own ink, so they read on the light shops (weapons, equipment) as well as the dark ones */
+body[data-book="astroprisma"] .ap-stall .hint, body[data-book="astroprisma"] .ap-stall small { color: var(--s-ink); opacity: .86; }
+body[data-book="astroprisma"] .ap-stall .ap-said, body[data-book="astroprisma"] .ap-stall .ap-said small { color: #fff; opacity: 1; }

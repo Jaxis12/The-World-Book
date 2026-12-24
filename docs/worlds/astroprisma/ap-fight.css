@@ -41,11 +41,13 @@
 .ap-fc-bot { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .8em; } .ap-fc-bot > .ap-rollbar { margin: .2em 0; } .ap-fc-bot > details[open], .ap-fc-bot > .ap-ftools { flex-basis: 100%; }
 .ap-fact summary { cursor: pointer; color: var(--neon); font-size: .88rem; }
 
-/* conditions: tap or hover a chip to read what it does */
-.ap-fc-st { display: flex; flex-wrap: wrap; gap: .3em; }
-.ap-fchip { position: relative; display: inline-flex; align-items: center; gap: .25em; padding: .05em .2em .05em .55em; border-radius: 99px; background: rgba(255, 210, 90, .14); border: 1px solid var(--warn); font-size: .8rem; cursor: help; }
+/* conditions: tap a chip to read what it does (no hover needed) */
+.ap-fc-st { display: flex; flex-wrap: wrap; gap: .3em; align-items: flex-start; }
+.ap-fchip { display: inline-flex; align-items: flex-start; gap: .25em; padding: .05em .2em .05em .55em; border-radius: 12px; background: rgba(255, 210, 90, .14); border: 1px solid var(--warn); font-size: .8rem; max-width: 100%; }
+.ap-fchip details { min-width: 0; } .ap-fchip summary { cursor: pointer; list-style: none; } .ap-fchip summary::-webkit-details-marker { display: none; }
+.ap-fchip summary::after { content: ' ?'; color: var(--ink-2); } .ap-fchip details[open] summary::after { content: ''; }
+.ap-fchiptext { display: block; margin: .2em 0 .1em; color: var(--ink); line-height: 1.35; white-space: normal; }
 .ap-fchip button { border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0 .3em; }
-.ap-fchip[data-tip]:not([data-tip=""]):focus::after, .ap-fchip[data-tip]:not([data-tip=""]):hover::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 5; width: min(18rem, 70vw); padding: .45em .6em; border-radius: 8px; background: #0c0820; border: 1px solid var(--warn); color: var(--ink); font-size: .8rem; line-height: 1.35; white-space: normal; }
 
 /* a Spacefarer's or the ship's own turn */
 .ap-ftools { margin-top: .3em; padding-top: .3em; border-top: 1px dashed var(--line); }
@@ -77,3 +79,25 @@
 .ap-fight .ap-flog { max-height: 16rem; overflow-y: auto; margin: .5em 0 0; padding: .4em .6em .4em 1.6em; border: 1px solid var(--line); border-radius: 8px; background: rgba(8, 5, 22, .5); font-size: .85rem; color: var(--ink-2); }
 .ap-fight .ap-flog li { margin: .15em 0; } .ap-fight .ap-flog li:first-child { color: var(--ink); }
 @media (max-width: 560px) { .ap-fc { grid-template-columns: 2.6rem 1fr; } .ap-ftok { width: 2.4rem; height: 2.4rem; } .ap-fbar { width: 4rem; } }
+
+/* the enemy's stats, help that's always readable, inline asks, sending… */
+.ap-fstats { display: flex; flex-wrap: wrap; gap: .2em .7em; font-size: .78rem; color: var(--ink-2); font-family: var(--mono, monospace); }
+.ap-fstats b { color: var(--ink); }
+.ap-fhelp { font-size: .82rem; color: var(--ink-2); margin: .3em 0; } .ap-fhelp summary { cursor: pointer; color: var(--neon); } .ap-fhelp p { margin: .25em 0; }
+.ap-fask { margin: .4em 0; padding: .5em .7em; border: 1px solid var(--warn); border-radius: 8px; background: rgba(255, 210, 90, .1); }
+.ap-fask p { margin: .2em 0; }
+.ap-ftake { margin: .3em 0; padding-left: 1.1em; } .ap-ftake li { margin: .2em 0; }
+.ap-fboard { margin: .3em 0; padding: .3em .5em; border: 1px dashed var(--neon); border-radius: 8px; }
+.ap-fscale { display: flex; margin: .3em 0; }
+.ap-fight button[aria-busy=true] { opacity: .65; cursor: progress; }
+.ap-fight button[aria-busy=true]::after { content: ' sending…'; font-size: .75em; font-weight: normal; }
+.ap-fight button:focus-visible, .ap-fight summary:focus-visible, .ap-fight select:focus-visible, .ap-fight input:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.ap-fight button:disabled { cursor: not-allowed; }
+
+/* phones: no sticky bar over the buttons, and every button big enough for a thumb */
+@media (max-width: 700px) { .ap-fnext { position: static; background: none; } }
+@media (max-width: 700px), (pointer: coarse) {
+  .ap-fight .btn, .ap-fight .btn.tiny, .ap-fchip button, .ap-fdie button, .ap-fplist button { min-height: 40px; min-width: 40px; }
+  .ap-fdie { height: auto; min-height: 40px; } .ap-fchip summary, .ap-fmore summary, .ap-fhelp summary, .ap-fact summary, .ap-fmoves summary { min-height: 40px; display: flex; align-items: center; }
+  .ap-fmods { grid-template-columns: 1fr; } .ap-fpick input[type=search] { min-width: 0; width: 100%; } .ap-fight select { max-width: 100%; }
+}

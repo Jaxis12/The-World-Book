@@ -59,6 +59,7 @@ export function hangarHtml(ids, cargo, payers) {
     <h4>Buy a module</h4><p class="ap-add"><select data-sybuy aria-label="Module">${opt(modules(), '')}</select><select data-syinto aria-label="Into"><option value="">into a free slot</option>${SLOTS.map((s, i) => `<option value="${i}">instead of slot ${i + 1} (${SLOT_NAME[s]})</option>`).join('')}<option value="cargo">into the Cargo Hold</option></select><button type="button" class="btn small" data-sybuyit>Buy</button></p>
     <h4>The modules aboard</h4><ul class="ap-inv">${ids.map((id, i) => [get('gear', id), i]).filter(([g]) => g).map(([g, i]) => `<li><span>${esc(g.name)} <small>slot ${i + 1}</small></span><span><button type="button" class="btn small" data-sysell="${i}">Sell${g.sell ? ` (${cost(g.sell)})` : ''}</button>${i > 1 ? ` <button type="button" class="btn small" data-systow="${i}">To the Cargo Hold</button>` : ''}</span></li>`).join('')}
       ${inCargo.map(([c, i]) => `<li><span>${esc(c.name)} <small>in the Cargo Hold</small></span><button type="button" class="btn small" data-syfit="${i}">Install</button></li>`).join('')}</ul>
+    ${canHyperlight({ cargo }) ? `<h4>${esc(hyperName())}</h4><p class="ap-add"><button type="button" class="btn small" data-cm-hyper>Upgrade the ${esc(get('gear', warpId())?.name || '')} (${hyperPrice()} Scraps)</button></p>` : ''}
     <h4>Buy a ship</h4><p class="ap-add"><select data-syship aria-label="Ship"><option value="">–</option>${AP.ships.filter(s => s.price).map(s => `<option value="${s.id}">${esc(s.name)} (class ${esc(s.cls || '?')}, ${cost(s.price)})</option>`).join('')}</select><button type="button" class="btn small" data-sybuyship>Buy it</button></p>
     <p class="hint">A new ship comes with its own modules; the old ones are left at the Hangar.</p></details>`;
 }
@@ -68,6 +69,17 @@ export function pay(c, price) {
   const c2 = { ...c }; for (const [k, n] of Object.entries(price || {})) { if (!n) continue; if ((c2[k] ?? 0) < n) return { why: `${c.name || 'That Spacefarer'} has ${c2[k] ?? 0} ${k === 'exp' ? 'EXP' : k[0].toUpperCase() + k.slice(1)}, and it costs ${n}.` }; c2[k] -= n; }
   return { c: c2 };
 }
+
+/** Campaign Mode's jump drive: a Warp Drive kept in the Cargo Hold, upgraded at a Settlement's Hangar for the Scraps its rule names
+ *  (hyperlight-jumps). The upgraded one stays the same item in the hold, marked up: 'hyperlight' and named as the rule names it. */
+const hyperRule = () => get('rules', 'hyperlight-jumps');
+export const hyperPrice = () => Number(/(\d+)\s*Scraps/i.exec(hyperRule()?.text || '')?.[1]) || 0;
+export const hyperName = () => /upgrade it to an?\s+\*\*([^*]+)\*\*/i.exec(hyperRule()?.text || '')?.[1]?.trim() || '';
+const warpId = () => { const n = /find an?\s+\*\*([^*]+)\*\*/i.exec(hyperRule()?.text || '')?.[1]?.trim(); return (n && AP.gear.find(g => g.name === n)?.id) || (get('gear', 'warp-drive') ? 'warp-drive' : ''); };
+/** Is the upgraded drive aboard? */
+export const hasHyperlight = ship => (ship?.cargo || []).some(x => x?.up === 'hyperlight' || (x?.id && get('gear', x.id)?.hyperlight));
+/** Is there a Warp Drive to upgrade (and a rule saying how)? */
+export const canHyperlight = ship => !hasHyperlight(ship) && hyperPrice() > 0 && (ship?.cargo || []).some(x => x?.id && x.id === warpId() && !x.up);
 
 // ------------------------------------------------------------------ the Shipyard page: every module and ready-made ship, and a planner
 const PLAN = 'ap.shipplan';
@@ -105,6 +117,14 @@ export function hangarOp(ship0, op, c0 = null) {
     const n = Math.max(0, Math.min(MAX - (ship.fuel || 0), Math.floor(Number(op.n) || 0))); if (!n) return { why: 'The tank is full.' };
     const r = take(c0, { serum: n * fuelPrice() }); if (r.why) return r; ship.fuel = (ship.fuel || 0) + n;
     return { ship, c: r.c, text: `Refuelled ${n} Fuel at the Hangar${fuelPrice() ? ` (${n * fuelPrice()} Serum${c0 ? `, paid by ${by}` : ''})` : ''}: Fuel ${ship.fuel}/${MAX}.` };
+  }
+  if (op?.k === 'hyperlight') {
+    const i = ship.cargo.findIndex(x => x?.id && x.id === warpId() && !x.up), g = get('gear', ship.cargo[i]?.id);
+    if (hasHyperlight(ship)) return { why: `The ship already has its ${hyperName() || 'upgraded drive'}.` };
+    if (i < 0 || !g) return { why: `There’s no ${get('gear', warpId())?.name || 'drive'} in the Cargo Hold to upgrade.` }; if (!hyperPrice()) return { why: 'The upgrade’s rule isn’t in your books.' };
+    const r = take(c0, { scraps: hyperPrice() }); if (r.why) return r;
+    ship.cargo[i] = { ...ship.cargo[i], up: 'hyperlight', name: hyperName() || `${g.name} (upgraded)` };
+    return { ship, c: r.c, text: `The Hangar upgraded the ${g.name} to a ${hyperName() || 'jump drive'} (${hyperPrice()} Scraps${c0 ? `, paid by ${by}` : ''}).` };
   }
   if (op?.k === 'repair') { if ((ship.hull || 0) >= MAX) return { why: 'The Hull is already at 20.' }; ship.hull = MAX; return { ship, c: c0, text: 'The Hangar repaired the Hull to 20.' }; }
   if (op?.k === 'buy') {
@@ -145,7 +165,8 @@ export function hangarView(v, c) {
     <div class="ap-cols">
       <div class="ap-panel"><h3>Fuel and repairs</h3>
         ${need ? `<p class="ap-add"><label class="ap-num"><span>Fuel</span><input type="number" data-hgn min="1" max="${need}" value="${Math.max(1, afford)}"></label><button type="button" class="btn small primary" data-hg="refuel" ${c ? '' : 'disabled'}>Refuel${fp ? ` (${fp} Serum each)` : ''}</button>${afford < need && c ? ` <span class="hint">${esc(c.name || 'They')} can pay for ${afford}.</span>` : ''}</p>` : '<p class="hint">The tank is full.</p>'}
-        ${ship.hull < MAX ? `<p><button type="button" class="btn small primary" data-hg="repair">Repair the Hull to ${MAX}${freeRepair() ? ' (free here)' : ''}</button></p>` : '<p class="hint">The Hull is at full strength.</p>'}</div>
+        ${ship.hull < MAX ? `<p><button type="button" class="btn small primary" data-hg="repair">Repair the Hull to ${MAX}${freeRepair() ? ' (free here)' : ''}</button></p>` : '<p class="hint">The Hull is at full strength.</p>'}
+        ${canHyperlight(ship) ? `<p><button type="button" class="btn small primary" data-hg="hyperlight" ${c && !pay(c, { scraps: hyperPrice() }).why ? '' : 'disabled'}>Upgrade the ${esc(get('gear', warpId())?.name || '')} to a ${esc(hyperName())} (${hyperPrice()} Scraps)</button></p>` : hasHyperlight(ship) ? `<p class="hint">${esc(hyperName())} aboard: the ship can jump to the next system.</p>` : ''}</div>
       <div class="ap-panel"><h3>The modules aboard</h3>${built ? `<ul class="ap-inv">${ship.modules.map((id, i) => [get('gear', id), i]).filter(([g]) => g).map(([g, i]) => `<li><span>${pic(g)}${esc(g.name)} <small>slot ${i + 1}${tierTag(g) ? `, ${tierTag(g)}` : ''}</small></span><span><button type="button" class="btn small" data-hg="sell" data-hgi="${i}" ${c || !g.sell ? '' : 'disabled'}>Sell${g.sell && cost(g.sell) ? ` (${cost(g.sell)})` : ''}</button>${i > 1 ? ` <button type="button" class="btn small" data-hg="stow" data-hgi="${i}">To the Cargo Hold</button>` : ''}</span></li>`).join('')}
         ${ship.cargo.map((x, i) => [x, i, get('gear', x.id)]).filter(([, , g]) => g?.kind === 'module').map(([x, i, g]) => `<li><span>${pic(g)}${esc(g.name)} <small>in the Cargo Hold</small></span>${g.slot ? `<button type="button" class="btn small" data-hg="fit" data-hgi="${i}">Install</button>` : '<small class="hint">an upgrade: attach it to a module</small>'}</li>`).join('')}</ul>` : '<p class="hint">The ship hasn’t been built yet: build it on the voyage page.</p>'}</div>
     </div>
@@ -160,7 +181,7 @@ export function hangarAsk(b, root) {
   if (k === 'refuel') return { k, n: Number(root.querySelector('[data-hgn]')?.value) || 0 };
   if (k === 'buy') return { k, id: i, into: root.querySelector(`[data-hginto="${i}"]`)?.value ?? '' };
   if (k === 'ship') return { k, id: i };
-  if (k === 'repair') return { k };
+  if (k === 'repair' || k === 'hyperlight') return { k };
   return { k, i: Number(i) };
 }
 export { md };
