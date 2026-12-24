@@ -12,7 +12,8 @@ import { fightPanel, fightEvents, startFight } from './fight.js';
 import * as F from './fight.js';
 import { remember, sendAct, actsFor, tidyActs, crewAdds, holdsVoyage, lease, waiting, latest, successors, idsOf, lastSeen, AWAY, setWait, stillReading, myWait, beat as hereBeat } from './table.js';
 import { roll, challenge } from './dice.js';
-import { SLOTS, slotted, startProblem, layout, buildHtml, hangarHtml, pay, fitsSlot, actionDice, hyperName, hyperPrice, canHyperlight, fuelPrice } from './starship.js';
+import { SLOTS, slotted, startProblem, layout, buildHtml, hangarHtml, pay, fitsSlot, actionDice, hyperName, hyperPrice, canHyperlight, fuelPrice, buildSay, buildPreview, buildTip, intoOpts, buyInfo } from './starship.js';
+import { cardAttrs, cardFace } from './vibe.js';
 import { one, save, fresh as sheet, canRecruit, toast } from './crew.js';
 import * as CR from './crew.js';
 import { dockColor, safeColor, COLORS as CHAT } from './oracle.js';
@@ -385,7 +386,7 @@ export function voyageView(id, site) {
         ${aboard().length ? `<fieldset><legend>Who’s aboard</legend>${aboard().map(p => `<label class="tick"><input type="checkbox" data-who="${p.id}" ${(d.who || []).includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</fieldset>` : ''}
         ${handOverBox(v)}${EX.expansionToggles(v, true)}<p><label class="tick"><input type="checkbox" data-over ${d.over ? 'checked' : ''}> The voyage is over</label> <button type="button" class="btn danger small" data-delete>Delete the voyage</button></p></div>` : !preview && !mine(v) ? crewHelmBox(v) : ''}</section>`;
     { const all = root.querySelectorAll('details'); all.forEach((x, i) => { if (opened.length === all.length) x.open = !!opened[i]; else if (opened[i]) x.open = true; }); } if (payer && root.querySelector('[data-sypayer]')) root.querySelector('[data-sypayer]').value = payer;
-    putPicks(); held = 0;
+    putPicks(); held = 0; if (runs) buyRefresh(v);
     out = ''; if (keep) root.querySelector(`[data-${keep[0].replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${CSS.escape(keep[1])}"]`)?.focus({ preventScroll: true });
     if (holoAt()) placeHolo(root.querySelector('.ap-mapbox'));
     for (const a of armed) { const b = root.querySelector(`[${a.attr}="${CSS.escape(a.val)}"]`); if (b && !b.disabled) { b.dataset.cmArmed = '1'; b.textContent = a.label; b.classList.add('danger'); } }
@@ -882,6 +883,18 @@ export function voyageView(id, site) {
     save({ ...c, scraps: c.scraps - q.scraps }, c.owner); const said = `${c.name || 'The Mechanic'} used ${q.name}: ${q.scraps} Scraps, +${q.hull} Hull.`;
     if (mine(v)) put({ ship: { ...SHIP(), ...v.d.ship, hull: Math.min(20, Math.max(0, v.d.ship?.hull || 0) + q.hull) }, log: logLine(v, said) }); else { sendAct(v, { op: 'ship', field: 'hull', by: q.hull }, said); draw(); }
   }
+  /** The builder's live view: the ship as it would stand in the hangar, and what the rule still asks for (no redraw, so the picks stay put). */
+  function buildRefresh() {
+    const p = root.querySelector('[data-syprob]'); if (p) { p.textContent = buildSay(own); p.classList.remove('warn'); }
+    const pv = root.querySelector('[data-sypreview]'); if (pv) pv.innerHTML = buildPreview({ own, starter, last: buildLast });
+  }
+  /** The Hangar's Buy a module line: only the slots the picked module fits (with what's in each now), and its price and text. */
+  function buyRefresh(v) {
+    const sel = root.querySelector('[data-sybuy]'), into = root.querySelector('[data-syinto]'), info = root.querySelector('[data-sybuyinfo]'); if (!sel || !into) return;
+    const g = get('gear', sel.value), was = into.value, pid = root.querySelector('[data-sypayer]')?.value;
+    into.innerHTML = intoOpts(g, { ...SHIP(), ...v.d.ship }.modules); if ([...into.options].some(o => o.value === was)) into.value = was;
+    if (info) info.textContent = buyInfo(g, pid === 'purse' ? pursePayer(v) : one(pid));
+  }
   /** Building the ship, and the Hangar. */
   function shipyard(v, x) {
     if ((x.sybuyit !== undefined || x.sysell !== undefined || x.sybuyship !== undefined || x.syfit !== undefined) && !atSettlement(v)) return toast(barredWhy(v) || 'Modules and starships are bought, sold and fitted at a Settlement’s Hangar. Fly to a Settlement first.', true);
@@ -890,10 +903,11 @@ export function voyageView(id, site) {
     const who = () => { const id0 = root.querySelector('.ap-hangar [data-sypayer]')?.value || root.querySelector('[data-sypayer]')?.value; return id0 === 'purse' && mine(v) ? pursePayer(v) : one(id0); };
     let top = {}; const paid = c2 => { if (c2.id === 'purse') top = { purse: { ...(d.purse || {}), serum: c2.serum, scraps: c2.scraps } }; else save(c2, c2.owner); };
     const done = (text, more = {}) => put({ ship: { ...ship, modules: mods, cargo, ...more }, ...top, log: logLine(v, text) });
-    if (x.sytake !== undefined) { const s = get('ships', root.querySelector('input[name=apstarter]:checked')?.value); if (!s) return say('Pick a design first.'); return done(`The crew’s starship: a ${s.name}.`, { modules: slotted(s.modules), name: shipName(ship, s) }); }
-    if (x.sybuild !== undefined) { const why = startProblem(own); if (why) return say(why); const m = slotted(own); own = ['', '', '', '']; return done('The crew built their starship.', { modules: m }); }
+    if (x.sytake !== undefined) { const s = get('ships', root.querySelector('input[name=apstarter]:checked')?.value || starter); if (!s) return say('Pick a design first.'); starter = ''; buildLast = ''; return done(`The crew’s starship: a ${s.name}.`, { modules: slotted(s.modules), name: shipName(ship, s) }); }
+    if (x.sybuild !== undefined) { const why = startProblem(own); if (why) { root.querySelector('[data-syprob]')?.classList.add('warn'); return say(why); } const m = slotted(own); own = ['', '', '', '']; buildLast = ''; return done('The crew built their starship.', { modules: m }); }
     if (x.sybuyit !== undefined) {
       const g = get('gear', root.querySelector('[data-sybuy]').value), into = root.querySelector('[data-syinto]').value, c = who(); if (!g) return say('Pick a module.'); if (!c) return say('Pick who pays.');
+      if (!g.cost || !Object.values(g.cost).some(n => Number(n) > 0)) return say(`${g.name} isn’t sold at Hangars${g.where ? `: ${g.where}` : ''}.`);
       let at = into === 'cargo' ? -1 : into === '' ? SLOTS.findIndex((s, i) => !mods[i] && fitsSlot(g, s)) : Number(into);
       if (into === '' && at < 0) return say(`There’s no free ${g.slot} slot: pick a module to replace, or the Cargo Hold.`);
       if (at >= 0 && !fitsSlot(g, SLOTS[at])) return say(`${g.name} doesn’t go in that slot.`);
@@ -924,6 +938,8 @@ export function voyageView(id, site) {
     if (x.nqrun !== undefined) { const v1 = book.get(id), it = book.get(x.nqrun); if (!v1 || !mine(v1) || !it) return; putV(id, { adopt: [...(v1.d.adopt || []), it.id], quests: [...(v1.d.quests || []), { id: newId(), text: it.d.text, done: t.checked, at: Date.now() }], log: logLine(v1, `${t.checked ? 'Done' : 'Kept'}: ${String(it.d.text).slice(0, 200)} (added by ${nameOf(it.owner)}).`) }); return; }
     if (x.nq || x.nl) { const it = book.get(x.nq || x.nl); if (!it || !book.mine(it)) return; book.put({ ...it, d: x.nq ? { ...it.d, done: t.checked } : { ...it.d, [x.f]: t.value.slice(0, 200) } }); return; }
     const v = book.get(id); if (!v || !mine(v)) return; const d = v.d;
+    if (t.name === 'apstarter') { starter = t.value; buildLast = 'starter'; buildRefresh(); return; }
+    if (x.sybuy !== undefined || x.sypayer !== undefined) { buyRefresh(v); return; }
     if (CM.campaignChange(t, v, { put, logLine, runs: mine(v), sheets: payers(v), saveSheet: c2 => save(c2, c2.owner), toast, atSettlement: atSettlement(v), act: (op, said) => sendAct(v, op, said) }) || EX.expandChange(t, v, { put, logLine, runs: mine(v), sheets: payers(v), saveSheet: c2 => save(c2, c2.owner), toast, atSettlement: atSettlement(v), act: (op, said) => sendAct(v, op, said) })) return;
     if (x.who) put({ who: t.checked ? [...new Set([...(d.who || []), Number(x.who)])] : (d.who || []).filter(w => w !== Number(x.who)) });
     if (x.over !== undefined) put({ over: t.checked, log: logLine(v, t.checked ? `The voyage ended after ${d.cycle || 0} cycles.` : 'The voyage goes on.') });
@@ -933,7 +949,7 @@ export function voyageView(id, site) {
     if (x.tok !== undefined) { const k = key(viewS ?? (d.s || 0), Number(x.tok)); if (d.hexes?.[k]) put({ hexes: { ...d.hexes, [k]: { ...d.hexes[k], tok: t.value || undefined } } }); }
     if (x.gmnotes !== undefined) putSecret({ notes: t.value });
     if (x.shipname !== undefined) put({ ship: { ...SHIP(), ...d.ship, name: t.value } });
-    if (x.syown !== undefined) { own[Number(x.syown)] = t.value; const p = root.querySelector('[data-syprob]'); if (p) p.textContent = startProblem(own); return; }
+    if (x.syown !== undefined) { own[Number(x.syown)] = t.value; buildLast = 'own'; const tip = root.querySelector(`[data-sytip="${Number(x.syown)}"]`); if (tip) tip.textContent = buildTip(t.value); buildRefresh(); return; }
     if (x.mod !== undefined) { const m = [...{ ...SHIP(), ...d.ship }.modules]; m[Number(x.mod)] = t.value; put({ ship: { ...SHIP(), ...d.ship, modules: m } }); }
     if (x.qtextedit !== undefined) { const s2 = t.value.trim().slice(0, 300); if (s2) put({ quests: d.quests.map((q, i) => (i === Number(x.qtextedit) ? { ...q, text: s2 } : q)) }); return; }
     if (x.q !== undefined) put({ quests: d.quests.map((q, i) => (i === Number(x.q) ? { ...q, done: t.checked } : q)) });
@@ -1183,6 +1199,8 @@ export function foldAct(p2, acc, v) {
 }
 export const step = (path, val, label, max) => `<span class="ap-num"><span>${label}</span><button type="button" data-step="${path}" data-by="-1" aria-label="${label} −1">−</button><b>${val}${max ? `/${max}` : ''}</b><button type="button" data-step="${path}" data-by="1" aria-label="${label} +1">+</button></span>`;
 let own = ['', '', '', ''];
+/** The ready-made design picked in the builder, and which of the two was touched last (the preview shows that one): kept across redraws. */
+let starter = '', buildLast = '';
 /** How much one press of a + or − moves a number (the crew panel's "Steps of"): kept for the page. */
 let stepBy = 1;
 const stepBar = () => `<p class="ap-add ap-stepby"><label>+ and − in steps of <select data-stepby aria-label="Steps of">${[1, 5, 10, 25, 100].map(n => `<option value="${n}" ${n === stepBy ? 'selected' : ''}>${n}</option>`).join('')}</select></label></p>`;
@@ -1210,11 +1228,11 @@ function shipPanel(v, ship, runs) {
     <div class="ap-nums">${step('ship.hull', ship.hull, 'Hull', 20)}${step('ship.fuel', ship.fuel, 'Fuel', 20)}${step('ship.shields', ship.shields, 'Shields')}</div>
     ${runs ? '' : `<p class="hint">${waiting ? `Sent to ${esc(nameOf(v.owner))}: ${waiting} change${waiting > 1 ? 's' : ''} on the way.` : `Your + and − go to ${esc(nameOf(v.owner))}, who keeps the ship.`}</p>`}
     <fieldset ${runs ? '' : 'disabled'}><input class="ap-title small" data-shipname value="${esc(ship.name)}" placeholder="The ship’s name" aria-label="The ship’s name">
-    ${built ? layout(ship.modules) : runs ? buildHtml({ own }) : '<p class="hint">The ship hasn’t been built yet.</p>'}
+    ${built ? layout(ship.modules, { bay: true }) : runs ? buildHtml({ own, starter, last: buildLast }) : '<p class="hint">The ship hasn’t been built yet.</p>'}
     ${built && runs ? hangarHtml(ship.modules, ship.cargo, [...payers(v), pursePayer(v)]) : ''}
     ${built ? repairBox(v, ship) : ''}
     ${runs ? `<details class="ap-hangar"><summary>Change the modules by hand</summary><div class="ap-slots">${SLOTS.map((sl, i) => `<label><small>${sl === 'open' ? 'Weapons / Systems' : sl[0].toUpperCase() + sl.slice(1)}</small><select data-mod="${i}">${opts(['module'], ship.modules[i], sl)}</select></label>`).join('')}</div></details>` : ''}
-    <h3>Cargo Hold <small>${ship.cargo.length} of ${F.cargoCap ? F.cargoCap(v) : 6}</small></h3><ul class="ap-inv">${ship.cargo.map((c, i) => `<li><span>${c.id ? `<a href="#/ap/gear/${c.id}">${esc(c.name)}</a>` : esc(c.name)}</span>${runs ? `<button type="button" class="btn small" data-dropcargo="${i}" aria-label="Remove">×</button>` : ''}</li>`).join('')}</ul>
+    <h3>Cargo Hold <small>${ship.cargo.length} of ${F.cargoCap ? F.cargoCap(v) : 6}</small></h3><ul class="ap-inv ap-cargo">${ship.cargo.map((c, i) => { const g = get('gear', c.id); return `<li ${cardAttrs(g)}${c.n > 1 ? ` data-holo-n="${Number(c.n) || 1}"` : ''}><span class="ap-icard-name">${c.id ? `<a href="#/ap/gear/${c.id}">${esc(c.name)}</a>` : esc(c.name)}${c.n > 1 ? ` <small>×${Number(c.n) || 1}</small>` : ''}</span>${runs ? `<button type="button" class="btn small" data-dropcargo="${i}" aria-label="Remove ${esc(c.name || 'this')} from the Cargo Hold">×</button>` : ''}${cardFace(g)}</li>`; }).join('')}</ul>
     ${runs && ship.cargo.length < (F.cargoCap ? F.cargoCap(v) : 6) ? `<p class="ap-add"><select data-cargog aria-label="Gear">${opts(['item', 'narco', 'armor', 'quest', 'ranged', 'melee', 'mod', 'module', 'cyber'], '')}</select><input data-cargon placeholder="…or type a thing" aria-label="Thing"><button type="button" class="btn small" data-cargo>Add</button></p>` : ''}</fieldset></div>`;
 }
 

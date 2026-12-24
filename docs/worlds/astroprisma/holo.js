@@ -59,7 +59,7 @@ export function showHolo(box, info) {
   document.addEventListener('pointerdown', away, true); addEventListener('hashchange', hideHolo, { once: true });
 }
 /** The hologram in this person's Oracle chat colour: --holo-rgb, and how far to turn the token's tint (sepia starts at about 35°). */
-function tint(node) {
+export function tint(node) {
   const m = /^#?([0-9a-f]{6})$/i.exec(getComputedStyle(document.documentElement).getPropertyValue('--ap-me').trim()); if (!m) return; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
   let h = !dl ? 0 : mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h = Math.round(h * 60 + 360) % 360;

@@ -12,12 +12,13 @@ import { tokensView } from './art.js';
 import { marketView } from './market.js';
 import { idsOf } from './table.js';
 import { mountDock } from './oracle.js';
+import { installVibe } from './vibe.js';
 
 /** The sections in the menu while this book is open. */
 export const nav = ['', 'crew', 'voyages', 'rules', 'tables', 'gear', 'market', 'shipyard', 'enemies', 'factions', 'tokens'].map(k => `<a href="#/ap${k ? `/${k}` : ''}" data-nav="${k || 'ap'}">${{ '': 'Astroprisma', crew: 'Spacefarers', voyages: 'Voyages', rules: 'Rules', tables: 'Roll tables', gear: 'Gear', market: 'Market', shipyard: 'Shipyard', enemies: 'Enemies', tokens: 'Tokens', factions: 'Factions' }[k]}</a>`).join('');
 let has = false;
-/** The look: ap.css for the book, and one file per part that has much of its own (the Oracle chat, fights, shops). */
-const STYLES = ['ap.css', 'ap-dock.css', 'ap-fight.css', 'ap-shop.css', 'ap-play.css', 'ap-banner.css'];
+/** The look: ap.css for the book, and one file per part that has much of its own (the Oracle chat, fights, shops; ap-vibe.css: the computer's hologram touches). */
+const STYLES = ['ap.css', 'ap-dock.css', 'ap-fight.css', 'ap-shop.css', 'ap-play.css', 'ap-banner.css', 'ap-vibe.css'];
 const PAGES = {
   '': (p, q, site) => home(site),
   crew: (p, q, site) => crewView(p[2], site),
@@ -41,7 +42,7 @@ const PAGES = {
 export async function open() {
   for (const f of STYLES) if (!document.querySelector(`link[href$="astroprisma/${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`./${f}`, import.meta.url).href; document.head.append(l); }
   has = await load(); if (cloud.who() && !cloud.who().off) await book.ready();
-  skipLink();
+  skipLink(); installVibe();
 }
 /** "Skip to content": the first thing Tab reaches on every page of this book, straight past the header to the page itself. (A link
  *  to #view would be read as an address by the site, so it moves the focus instead.) Hidden until it has the focus; only in this book. */

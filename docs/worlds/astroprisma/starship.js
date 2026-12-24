@@ -3,7 +3,7 @@
 // Tier 2, or one of the ready-made designs a pack marks with start: true. Modules cost EXP and Scraps, ships Serum and EXP,
 // paid from a Spacefarer's sheet; a module sells for its `sell` price.
 import { esc } from '../../js/shared/text.js';
-import { AP, get, md, cost, pageTag } from './data.js';
+import { AP, get, md, cost, pageTag, brief } from './data.js';
 import { art, img } from './art.js';
 
 export const SLOTS = ['control', 'engines', 'open', 'open', 'open', 'open'];
@@ -32,32 +32,64 @@ export function startProblem(ids) {
 export const tierTag = g => (Number(g?.tier) > 0 ? `T${g.tier}` : '');
 const opt = (list, at) => `<option value="">–</option>${list.map(g => `<option value="${g.id}" ${g.id === at ? 'selected' : ''}>${esc(g.name)}${tierTag(g) ? ` (${tierTag(g)})` : ''}${g.cost ? '' : g.slot ? ' (salvage)' : ''}</option>`).join('')}`;
 const req = g => (g.req ? `<span class="ap-req">${esc(String(g.req).replace(/^Action Die\s*/i, ''))}</span>` : '');
-export const moduleLine = (g, slot) => (g ? `<div class="ap-module">${img(art('module', g.id), 'ap-modpic', '')}<small>${SLOT_NAME[slot || g.slot]}</small><b><a href="#/ap/gear/${g.id}">${esc(g.name)}</a></b> ${tierTag(g) ? `<span class="ap-tier">${tierTag(g)}</span> ` : ''}${req(g)}<span>${esc(g.text)}</span></div>` : `<div class="ap-module empty"><small>${SLOT_NAME[slot]}</small><span>empty</span></div>`);
+/** A module as a card. bay: its slot's number (0–5) when it's drawn as a bay of the hangar (layout with bay: true). */
+export const moduleLine = (g, slot, bay = null) => { const b = bay === null ? '' : ` bay-s${bay}" data-bay="${bay + 1}`;
+  return g ? `<div class="ap-module${b}" data-holo-g="${esc(g.id)}">${img(art('module', g.id), 'ap-modpic', '')}<small>${SLOT_NAME[slot || g.slot]}</small><b><a href="#/ap/gear/${g.id}">${esc(g.name)}</a></b> ${tierTag(g) ? `<span class="ap-tier">${tierTag(g)}</span> ` : ''}${req(g)}<span>${esc(g.text)}</span></div>` : `<div class="ap-module empty${b}"><small>${SLOT_NAME[slot]}</small><span>empty</span></div>`; };
 
-/** The ship's modules as cards, with its Action Dice. */
-export function layout(ids) {
+/** The ship in the middle of a hangar bay (computers only: ap-vibe.css; hidden on phones): our own outline, a light on each slot that holds a module.
+ *  Slot 1 (Control) by the cockpit, 2 (Engines) at the tail, 3 to 6 on the wings. */
+export const shipArt = ids => { const on = i => (ids?.[i] ? ' on' : ''), hp = [[100, 118], [100, 228], [66, 160], [134, 160], [38, 184], [162, 184]];
+  return `<div class="ap-bayship" aria-hidden="true"><svg viewBox="0 0 200 300" focusable="false"><g class="flames"><path d="M85 262h10l-5 30z"/><path d="M105 262h10l-5 30z"/></g>
+    <path class="hull" d="M100 8l14 36 6 52 12 32 44 32 8 34-48-2-6 40-12 26H82l-12-26-6-40-48 2 8-34 44-32 12-32 6-52z"/>
+    <path class="seam" d="M100 44v210M80 128h40M64 192h72M30 176l38-14M170 176l-38-14"/><rect class="nozzle" x="84" y="254" width="12" height="9" rx="2"/><rect class="nozzle" x="104" y="254" width="12" height="9" rx="2"/>
+    <ellipse class="cockpit" cx="100" cy="80" rx="9" ry="20"/>${hp.map(([x, y], i) => `<circle class="hp${on(i)}" cx="${x}" cy="${y}" r="5"/>`).join('')}</svg></div>`; };
+/** The ship's modules as cards, with its Action Dice. bay: drawn as a hangar bay, the ship in the middle and each slot a bay round it (on a phone: the usual cards). */
+export function layout(ids, { bay = false } = {}) {
   const ad = actionDice(ids);
-  return `<div class="ap-layout">${SLOTS.map((s, i) => moduleLine(get('gear', ids[i]), s)).join('')}</div><p class="ap-facts"><span><b>${ad || '–'}</b> Action Dice a turn</span><span><b>${ids.filter(Boolean).length}</b> of 6 slots used</span></p>`;
+  return `${bay ? '<div class="ap-baywrap">' : ''}<div class="ap-layout${bay ? ' ap-bay' : ''}">${bay ? shipArt(ids) : ''}${SLOTS.map((s, i) => moduleLine(get('gear', ids[i]), s, bay ? i : null)).join('')}</div>${bay ? '</div>' : ''}<p class="ap-facts"><span><b>${ad || '–'}</b> Action Dice a turn</span><span><b>${ids.filter(Boolean).length}</b> of 6 slots used</span></p>`;
 }
 
-/** Building a new ship: a ready-made design, or four modules of your own. */
+/** What a new ship of your own still needs, or that it's ready. */
+export const buildSay = own => startProblem(own || []) || 'Ready: press Build it.';
+/** The ship being built, as it would stand in the hangar: the picked design, or the four modules picked so far (slots 5 and 6 stay free
+ *  for later), with what the rule still asks for (a Control, an Engines, three Tier 1 and one Tier 2). pick: { own, starter, last } */
+export function buildPreview(pick = {}) {
+  const st = pick.last !== 'own' ? get('ships', pick.starter) : null;
+  if (st) return `<p class="ap-buildsay"><b>${esc(st.name)}</b>, the ready-made design: press Take this design to keep it.</p>${layout(slotted(st.modules), { bay: true })}`;
+  const own = [0, 1, 2, 3].map(i => pick.own?.[i] || ''), g = own.map(id => get('gear', id)), t = n => g.filter(x => x && Number(x.tier) === n).length;
+  const chip = (ok, text) => `<span class="ap-chip${ok ? ' ok' : ''}">${ok ? '✓' : '○'} ${esc(text)}</span>`;
+  return `<p class="ap-buildchips">${chip(g[0]?.slot === 'control', 'Control')}${chip(g[1]?.slot === 'engines', 'Engines')}${chip(t(1) === 3, `Tier 1: ${t(1)} of 3`)}${chip(t(2) === 1, `Tier 2: ${t(2)} of 1`)}</p>${layout([...own, '', ''], { bay: true })}`;
+}
+/** Building a new ship: a ready-made design, or four modules of your own. pick: { own, starter, last } (what was picked, kept across redraws). */
 export function buildHtml(pick = {}) {
-  const t12 = s => modules().filter(g => fitsSlot(g, s) && [1, 2].includes(Number(g.tier))), prob = pick.own ? startProblem(pick.own) : '';
-  return `<div class="ap-build"><h3>Build your starship</h3><p class="hint">Hull 20 and Fuel 20. Take a ready-made design, or pick three Tier 1 modules and one Tier 2.</p>
-    ${starters().length ? `<div class="ap-pick">${starters().map(s => `<label><input type="radio" name="apstarter" value="${s.id}"><b>${esc(s.name)}</b><small>${s.modules.map(m => esc(get('gear', m)?.name || m)).join(', ')}</small></label>`).join('')}</div>
+  const t12 = s => modules().filter(g => fitsSlot(g, s) && [1, 2].includes(Number(g.tier)));
+  const optT = (list, at) => `<option value="">–</option>${list.map(g => `<option value="${g.id}" ${g.id === at ? 'selected' : ''} title="${esc(brief(g.text, 200))}">${esc(g.name)}${tierTag(g) ? ` (${tierTag(g)})` : ''}</option>`).join('')}`;
+  return `<div class="ap-build"><h3>Build your starship</h3><p class="hint">Hull 20 and Fuel 20. Take a ready-made design, or pick three Tier 1 modules and one Tier 2. Nothing is paid: the first ship comes with the voyage.</p>
+    ${starters().length ? `<div class="ap-pick">${starters().map(s => `<label><input type="radio" name="apstarter" value="${s.id}" ${pick.starter === s.id ? 'checked' : ''}><b>${esc(s.name)}</b><small>${s.modules.map(m => esc(get('gear', m)?.name || m)).join(', ')}</small></label>`).join('')}</div>
       <p><button type="button" class="btn small primary" data-sytake>Take this design</button></p>` : ''}
-    <h3>…or your own</h3><div class="ap-slots">${['control', 'engines', 'open', 'open'].map((s, i) => `<label><small>${SLOT_NAME[s]}</small><select data-syown="${i}">${opt(t12(s), pick.own?.[i])}</select></label>`).join('')}</div>
-    <p class="ap-rollbar"><button type="button" class="btn small primary" data-sybuild>Build it</button><span class="hint" data-syprob>${esc(prob)}</span></p></div>`;
+    <h3>…or your own</h3><div class="ap-slots">${['control', 'engines', 'open', 'open'].map((s, i) => `<label><small>Slot ${i + 1}: ${SLOT_NAME[s]}</small><select data-syown="${i}">${optT(t12(s), pick.own?.[i])}</select><span class="ap-gtext" data-sytip="${i}">${esc(buildTip(pick.own?.[i]))}</span></label>`).join('')}</div>
+    <div class="ap-buildview" data-sypreview>${buildPreview(pick)}</div>
+    <p class="ap-rollbar"><button type="button" class="btn small primary" data-sybuild>Build it</button><span class="hint" data-syprob role="status">${esc(buildSay(pick.own))}</span></p></div>`;
+}
+/** A module's one-line tip in the builder (its tier and what it does). */
+export const buildTip = id => { const g = get('gear', id); return g ? [tierTag(g), brief(g.text, 70)].filter(Boolean).join(': ') : ''; };
+/** Where a bought module can go: a free slot, a slot it fits (with what's in it now) or the Cargo Hold. Without a module: every slot. */
+export const intoOpts = (g, ids = []) => `<option value="">into a free slot</option>${SLOTS.map((s, i) => { const now = get('gear', ids[i]); return !g || fitsSlot(g, s) ? `<option value="${i}">slot ${i + 1}, ${SLOT_NAME[s]}${now ? `: replaces ${esc(now.name)}` : ' (empty)'}</option>` : ''; }).join('')}<option value="cargo">into the Cargo Hold</option>`;
+/** The module picked at the Hangar, in a line: its slot, tier, price, what it does, and whether the one paying can. */
+export function buyInfo(g, c) {
+  if (!g) return ''; const why = c && g.cost ? pay(c, g.cost).why : '';
+  return `${[SLOT_NAME[g.slot] || 'Upgrade', tierTag(g)].filter(Boolean).join(', ')} · ${cost(g.cost) || 'not sold here'} · ${brief(g.text, 140)}${c ? ` ${why || `${c.name || 'They'} can pay.`}` : ''}`;
 }
 
 /** The Hangar of a Settlement: buy a module (EXP and Scraps), sell one, move one to the Cargo Hold, or buy a whole ship (Serum and EXP). */
 export function hangarHtml(ids, cargo, payers) {
   const who = payers.length ? `<select data-sypayer aria-label="Who pays">${payers.map(c => `<option value="${c.id}">${esc(c.name || 'A Spacefarer')} (${c.exp} EXP, ${c.scraps} Scraps, ${c.serum} Serum)</option>`).join('')}</select>` : '<span class="hint">No Spacefarer aboard whose sheet you can change.</span>';
-  const inCargo = cargo.map((c, i) => [c, i]).filter(([c]) => get('gear', c.id)?.kind === 'module');
+  const inCargo = cargo.map((c, i) => [c, i]).filter(([c]) => get('gear', c.id)?.kind === 'module'), sold = modules().filter(g => g.cost && cost(g.cost));
+  const buyOpt = `<option value="">–</option>${sold.map(g => `<option value="${g.id}">${esc(g.name)} (${[tierTag(g), SLOT_NAME[g.slot], cost(g.cost)].filter(Boolean).join(' · ')})</option>`).join('')}`;
   return `<details class="ap-hangar"><summary>At a Settlement’s Hangar</summary>
     <p class="hint">Hull is fully repaired on arriving. Modules are paid in EXP and Scraps and sell for half their Scraps; whole ships cost Serum and EXP. Who pays: ${who}</p>
-    <h4>Buy a module</h4><p class="ap-add"><select data-sybuy aria-label="Module">${opt(modules(), '')}</select><select data-syinto aria-label="Into"><option value="">into a free slot</option>${SLOTS.map((s, i) => `<option value="${i}">instead of slot ${i + 1} (${SLOT_NAME[s]})</option>`).join('')}<option value="cargo">into the Cargo Hold</option></select><button type="button" class="btn small" data-sybuyit>Buy</button></p>
-    <h4>The modules aboard</h4><ul class="ap-inv">${ids.map((id, i) => [get('gear', id), i]).filter(([g]) => g).map(([g, i]) => `<li><span>${esc(g.name)} <small>slot ${i + 1}</small></span><span><button type="button" class="btn small" data-sysell="${i}">Sell${g.sell ? ` (${cost(g.sell)})` : ''}</button>${i > 1 ? ` <button type="button" class="btn small" data-systow="${i}">To the Cargo Hold</button>` : ''}</span></li>`).join('')}
+    <h4>Buy a module</h4><p class="ap-add"><select data-sybuy aria-label="Module">${buyOpt}</select><select data-syinto aria-label="Into">${intoOpts(null, ids)}</select><button type="button" class="btn small" data-sybuyit>Buy</button></p><p class="hint ap-buyinfo" data-sybuyinfo aria-live="polite"></p>
+    <h4>The modules aboard</h4><ul class="ap-inv">${ids.map((id, i) => [get('gear', id), i]).filter(([g]) => g).map(([g, i]) => `<li data-holo-g="${esc(g.id)}"><span>${esc(g.name)} <small>slot ${i + 1}</small></span><span><button type="button" class="btn small" data-sysell="${i}">Sell${g.sell ? ` (${cost(g.sell)})` : ''}</button>${i > 1 ? ` <button type="button" class="btn small" data-systow="${i}">To the Cargo Hold</button>` : ''}</span></li>`).join('')}
       ${inCargo.map(([c, i]) => `<li><span>${esc(c.name)} <small>in the Cargo Hold</small></span><button type="button" class="btn small" data-syfit="${i}">Install</button></li>`).join('')}</ul>
     ${canHyperlight({ cargo }) ? `<h4>${esc(hyperName())}</h4><p class="ap-add"><button type="button" class="btn small" data-cm-hyper>Upgrade the ${esc(get('gear', warpId())?.name || '')} (${hyperPrice()} Scraps)</button></p>` : ''}
     <h4>Buy a ship</h4><p class="ap-add"><select data-syship aria-label="Ship"><option value="">–</option>${AP.ships.filter(s => s.price).map(s => `<option value="${s.id}">${esc(s.name)} (class ${esc(s.cls || '?')}, ${cost(s.price)})</option>`).join('')}</select><button type="button" class="btn small" data-sybuyship>Buy it</button></p>
@@ -87,9 +119,9 @@ export function shipyardView(site) {
   site.setTitle('Shipyard'); site.view.innerHTML = '<div class="ap-root"></div>'; const root = site.view.firstElementChild; let plan; try { plan = JSON.parse(localStorage.getItem(PLAN)) || []; } catch { plan = []; } plan = SLOTS.map((s, i) => plan[i] || '');
   const total = () => plan.map(id => get('gear', id)?.cost).filter(Boolean).reduce((a, c) => { for (const [k, n] of Object.entries(c)) a[k] = (a[k] || 0) + (Number(n) || 0); return a; }, {});
   const draw = () => {
-    root.innerHTML = `<section class="page ap"><h1>Shipyard</h1><p class="lede">Every starship module and ready-made ship. A ship has 1 Control, 1 Engines and 4 Weapons or Systems modules; the Engines set its Action Dice in space battles. Build a voyage’s ship on its voyage page.</p>
-      <div class="ap-panel"><h2>Plan a ship <small>kept in this browser only</small></h2><div class="ap-slots">${SLOTS.map((s, i) => `<label><small>${SLOT_NAME[s]}</small><select data-plan="${i}">${opt(modules().filter(g => fitsSlot(g, s)), plan[i])}</select></label>`).join('')}</div>
-        ${layout(plan)}<p>Bought new at a Hangar: <span class="ap-cost">${cost(total()) || '–'}</span>. ${startProblem(plan.slice(0, 4).filter(Boolean).length === 4 && plan.slice(4).every(x => !x) ? plan.slice(0, 4) : []) ? '' : '<b>This would do as a new crew’s first ship.</b>'}</p></div>
+    root.innerHTML = `<section class="page ap ap-yard"><h1>Shipyard</h1><p class="lede">Every starship module and ready-made ship. A ship has 1 Control, 1 Engines and 4 Weapons or Systems modules; the Engines set its Action Dice in space battles. Build a voyage’s ship on its voyage page.</p>
+      <div class="ap-panel ap-plan"><h2>Plan a ship <small>kept in this browser only</small></h2><div class="ap-slots">${SLOTS.map((s, i) => `<label><small>Slot ${i + 1}: ${SLOT_NAME[s]}</small><select data-plan="${i}">${opt(modules().filter(g => fitsSlot(g, s)), plan[i])}</select></label>`).join('')}</div>
+        ${layout(plan, { bay: true })}<p>Bought new at a Hangar: <span class="ap-cost">${cost(total()) || '–'}</span>. ${startProblem(plan.slice(0, 4).filter(Boolean).length === 4 && plan.slice(4).every(x => !x) ? plan.slice(0, 4) : []) ? '' : '<b>This would do as a new crew’s first ship.</b>'}</p></div>
       ${['control', 'engines', 'weapons', 'systems'].map(s => `<h2 class="ap-group">${SLOT_NAME[s]}</h2><div class="ap-layout">${modules().filter(g => g.slot === s).sort((a, b) => (Number(a.tier) || 9) - (Number(b.tier) || 9)).map(g => `${moduleLine(g).replace('</div>', ` <span class="ap-cost">${cost(g.cost) || (g.where ? esc(g.where) : '')}</span>${pageTag(g)}</div>`)}`).join('')}</div>`).join('')}
       ${modules().some(g => !g.slot) ? `<h2 class="ap-group">Upgrades <small>attached to a module</small></h2><div class="ap-layout">${modules().filter(g => !g.slot).map(g => `<div class="ap-module">${img(art('module', g.id), 'ap-modpic', '')}<small>Upgrade</small><b><a href="#/ap/gear/${g.id}">${esc(g.name)}</a></b> <span>${esc(g.text)}</span> <span class="ap-cost">${esc(cost(g.cost) || g.where || '')}</span>${pageTag(g)}</div>`).join('')}</div>` : ''}
       <h2 class="ap-group">Ready-made ships</h2><div class="ap-cols">${AP.ships.filter(s => s.modules?.length).map(s => `<div class="ap-panel"><h2><a href="#/ap/s/${s.id}">${esc(s.name)}</a> <small>class ${esc(s.cls || '?')}${s.start ? ' · a starting design' : ''}</small></h2><p><span class="ap-cost">${cost(s.price) || '–'}</span> ${pageTag(s)}</p>${layout(slotted(s.modules))}<p><button type="button" class="btn small" data-plancopy="${s.id}">Plan from this one</button></p></div>`).join('')}</div></section>`;
@@ -162,13 +194,14 @@ export function hangarView(v, c, o = {}) {
   const pic = g => img(art('module', g.id), 'ap-modpic', '');
   return `<div class="ap-hangarview">
     <div class="ap-hgbar"><span class="ap-gauge"><b>${ship.hull}</b>/${MAX} Hull</span><span class="ap-gauge"><b>${ship.fuel}</b>/${MAX} Fuel</span>${c ? `<span class="ap-purse"><b>${c.serum}</b> Serum <b>${c.scraps}</b> Scraps <b>${c.exp}</b> EXP</span>` : ''}</div>
+    ${built ? `<div class="ap-hgbay">${layout(ship.modules, { bay: true })}</div>` : ''}
     <div class="ap-cols">
       <div class="ap-panel"><h3>Fuel and repairs</h3>
         ${need ? `<p class="ap-add"><label class="ap-num"><span>Fuel</span><input type="number" data-hgn min="1" max="${need}" value="${Math.max(1, afford)}"></label><button type="button" class="btn small primary" data-hg="refuel" ${c ? '' : 'disabled'}>Refuel${fp ? ` (${fp} Serum each)` : ''}</button>${afford < need && c ? ` <span class="hint">${esc(c.name || 'They')} can pay for ${afford}.</span>` : ''}</p>` : '<p class="hint">The tank is full.</p>'}
         ${ship.hull < MAX ? `<p><button type="button" class="btn small primary" data-hg="repair">Repair the Hull to ${MAX}${freeRepair() ? ' (free here)' : ''}</button></p>` : '<p class="hint">The Hull is at full strength.</p>'}
         ${canHyperlight(ship) ? (() => { const hp = hyperPrice(), why = c ? pay(c, { scraps: hp }).why : 'None of the crew’s sheets is yours to pay from.', purse = Number(v?.d?.purse?.scraps) || 0, byPurse = o.purse && purse >= hp;      // never greyed out without saying why
           return `<p><button type="button" class="btn small primary" data-hg="hyperlight" ${c && !why ? '' : 'disabled'}>Upgrade the ${esc(get('gear', warpId())?.name || '')} to a ${esc(hyperName())} (${hyperPrice()} Scraps)</button>${byPurse ? ` <button type="button" class="btn small" data-hg="hyperlight" data-hgpurse="1">Pay from the crew purse (${purse} Scraps)</button>` : ''}</p>${why ? `<p class="hint">${esc(why)}${o.purse ? (byPurse ? ' The crew purse can pay.' : ` The crew purse has ${purse} Scraps.`) : ' The captain can pay from the crew purse on the voyage page.'}</p>` : ''}`; })() : hasHyperlight(ship) ? `<p class="hint">${esc(hyperName())} aboard: the ship can jump to the next system.</p>` : ''}</div>
-      <div class="ap-panel"><h3>The modules aboard</h3>${built ? `<ul class="ap-inv">${ship.modules.map((id, i) => [get('gear', id), i]).filter(([g]) => g).map(([g, i]) => `<li><span>${pic(g)}${esc(g.name)} <small>slot ${i + 1}${tierTag(g) ? `, ${tierTag(g)}` : ''}</small></span><span><button type="button" class="btn small" data-hg="sell" data-hgi="${i}" ${c || !g.sell ? '' : 'disabled'}>Sell${g.sell && cost(g.sell) ? ` (${cost(g.sell)})` : ''}</button>${i > 1 ? ` <button type="button" class="btn small" data-hg="stow" data-hgi="${i}">To the Cargo Hold</button>` : ''}</span></li>`).join('')}
+      <div class="ap-panel"><h3>The modules aboard</h3>${built ? `<ul class="ap-inv">${ship.modules.map((id, i) => [get('gear', id), i]).filter(([g]) => g).map(([g, i]) => `<li data-holo-g="${esc(g.id)}"><span>${pic(g)}${esc(g.name)} <small>slot ${i + 1}${tierTag(g) ? `, ${tierTag(g)}` : ''}</small></span><span><button type="button" class="btn small" data-hg="sell" data-hgi="${i}" ${c || !g.sell ? '' : 'disabled'}>Sell${g.sell && cost(g.sell) ? ` (${cost(g.sell)})` : ''}</button>${i > 1 ? ` <button type="button" class="btn small" data-hg="stow" data-hgi="${i}">To the Cargo Hold</button>` : ''}</span></li>`).join('')}
         ${ship.cargo.map((x, i) => [x, i, get('gear', x.id)]).filter(([, , g]) => g?.kind === 'module').map(([x, i, g]) => `<li><span>${pic(g)}${esc(g.name)} <small>in the Cargo Hold</small></span>${g.slot ? `<button type="button" class="btn small" data-hg="fit" data-hgi="${i}">Install</button>` : '<small class="hint">an upgrade: attach it to a module</small>'}</li>`).join('')}</ul>` : '<p class="hint">The ship hasn’t been built yet: build it on the voyage page.</p>'}</div>
     </div>
     <div class="ap-panel"><h3>Buy a module <small>paid in EXP and Scraps</small></h3><div class="ap-modshop">${modules().filter(g => g.cost && cost(g.cost)).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || (Number(a.tier) || 9) - (Number(b.tier) || 9) || a.name.localeCompare(b.name)).map(g => { const ok = c && !pay(c, g.cost).why;
