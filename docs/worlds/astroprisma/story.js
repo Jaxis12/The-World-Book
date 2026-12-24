@@ -13,6 +13,7 @@ import { art, img } from './art.js';
 const KEY = 'ap.factionwho', SPOIL = f => `ap.spoil.${f}`;
 const mayEdit = c => { const w = cloud.who(); return !!w && !w.off && (c.owner === w.me.id || w.me.role === 'dm'); };
 import { die } from './dice.js';
+import { latest } from './table.js';
 const d10 = () => die(10);      // through dice.js, so dice typed in by the player count
 const FWORDS = { warg: /^w\.?a\.?r\.?g\.?$/i, federation: /^(isf|intersolar federation)$/i, medusa: /^medusa( sector)?$/i, corsair: /^corsair( syndicate)?$/i, synth: /^synth( arch)?$/i };
 const plain = t => String(t || '').replace(/\[\[[a-z]:([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, id, l) => l || get('gear', id)?.name || get('enemies', id)?.name || get('ships', id)?.name || get('tables', id)?.name || id.replace(/-/g, ' ')).replace(/[*`]/g, '');
@@ -49,7 +50,7 @@ export function missionQuest(f, c, m, cols = []) {
 }
 /** Puts a mission in (done: marks it done in) the voyage's quest log: straight in for whoever runs the voyage, else as the crew's own quest. */
 export function logMission(q, voyageId, done = false) {
-  const v = voyageId && book.get(voyageId); if (!v || v.d?.t !== 'voyage' || !q?.mid) return;
+  const v = voyageId && book.get(latest(voyageId)); if (!v || v.d?.t !== 'voyage' || !q?.mid) return;
   const see = [...new Set([0, v.owner, ...(v.d.who || [])])];
   if (book.mine(v)) { const qs = v.d.quests || [], i = qs.findIndex(x => x.mid === q.mid); const next = i < 0 ? (done ? qs : [...qs, q]) : qs.map((x, k) => (k === i ? { ...x, done } : x)); if (next !== qs) book.put({ id: v.id, kind: 'a', see, d: { ...v.d, quests: next } }); return; }
   const mine = book.all('a').find(x => x.d.g === 'astroprisma' && x.d.t === 'note' && x.d.k === 'quest' && x.d.mid === q.mid && book.mine(x));
@@ -103,7 +104,7 @@ export function mountStory(el, f) {
         if (x.take === 'm') pending = null; else s.paid = [...new Set([...(s.paid || []), Number(x.take)])];
         el.querySelector('.ap-cheer')?.remove(); cheer = null;
         toast(`${c.name || 'You'}: ${got.join(', ') || 'nothing taken'}.${full.length ? ` No room in the inventory for ${full.join(', ')}.` : ''}`, !!full.length);
-        const v = c.voyage && book.get(c.voyage); if (v && got.length) book.put({ id: newId(), kind: 'a', see: [...new Set([0, v.owner, ...(v.d.who || [])])], d: { g: 'astroprisma', t: 'note', v: v.id, c: v.d.cycle || 0, text: `${c.name || 'A Spacefarer'} took the reward from ${f.name}: ${got.join(', ')}.` } }); }); }
+        const v = c.voyage && book.get(latest(c.voyage)); if (v && got.length) book.put({ id: newId(), kind: 'a', see: [...new Set([0, v.owner, ...(v.d.who || [])])], d: { g: 'astroprisma', t: 'note', v: v.id, c: v.d.cycle || 0, text: `${c.name || 'A Spacefarer'} took the reward from ${f.name}: ${got.join(', ')}.` } }); }); }
     if (x.level !== undefined) return change((c, s) => { const i = Number(x.level), e = events[i]; s.done = i + 1; if (i === 0 && !c.joined) c.joined = f.id;
       const rw = rewardOf(e); celebrate(e.name, i === 0 ? `${c.name || 'You'} joined ${f.name}${/\.$/.test(f.name) ? '' : '.'}` : 'Level complete.', events[i + 1] ? `Level ${i + 2}: ${events[i + 1].name}` : '', 'Unlocked', hasReward(rw) ? rewardBox(rw, i) : ''); });
     if (x.ending !== undefined) return change((c, s) => { s.done = events.length; s.ending = x.ending; celebrate(x.ending, `${c.name || 'You'} chose how the story with ${f.name} ends`, ''); });

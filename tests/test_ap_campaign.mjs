@@ -128,7 +128,8 @@ ok(!C.jumpCheck(voyage({ ...v.d, hexes: { ...v.d.hexes, '0:36': undefined } }), 
 ok(C.mapDone(v, 0).need === 33, 'Barriers and Bases aren’t tiles to explore');
 ok(!C.landing(v, 1).includes(3) && !C.landing(v, 1).includes(7), 'the ship can’t arrive on a Barrier or a Base');
 let html = C.campaignHtml(v, { runs: true, sheets: [{ id: 'a', name: 'Ann', energy: 7 }], players: 3 });
-ok(html.includes('data-cm-jump="1"') && html.includes('+4 Health') && html.includes('Faction warg'), 'the panel: the Jump button once ready, the fight scaling, names from the packs');
+ok(html.includes('data-cm-jump="1"') && !html.includes('+4 Health') && html.includes('Faction warg'), 'the panel: the Jump button once ready, names from the packs; no fight scaling unless the voyage turns it on');
+ok(C.campaignHtml(voyage({ ...v.d, scale: true }), { runs: true, sheets: [{ id: 'a', name: 'Ann', energy: 7 }], players: 3 }).includes('+4 Health'), 'the fight scaling, when it is on');
 ok(!C.campaignHtml(v, { runs: false, sheets: [] }).includes('data-cm-jump') && !C.campaignHtml(v, { runs: false }).includes('data-cm-type'), 'players see it without the buttons');
 ok(C.campaignHtml(voyage({ ...v.d, s: 1 }), { runs: false }).includes('<details class="ap-cmsys">'), 'after the jump the earlier system stays viewable');
 ok(JSON.stringify(C.scaling(2)) === '{"hp":2,"extra":0,"boss":1}', 'fight scaling read from the rule');
@@ -184,21 +185,33 @@ ok(m.fight?.refs.join() === 'flagship-warg' && !m.fields.flagships, 'moving into
 
 // stories
 ok(X.storySteps('12gifts').map(s => s.title).join() === 'How it runs,Day zero,Day one', 'a story’s steps, in order');
-put = null; X.expandClick(button({ exStory: '12gifts' }), voyage({ quests: [] }), ctx);
-ok(put.stories['12gifts'].step === 0 && put.quests[0].text === 'Presents: How it runs', 'Start this story: its first step goes in the quest log');
+put = null; X.expandClick(button({ exTale: JSON.stringify({ id: '12gifts', do: 'start' }) }), voyage({ quests: [] }), ctx);
+ok(put.stories['12gifts'].step === 0 && put.quests[0].text === 'Presents: How it runs' && !put.quests[0].done, 'Start this story: its first step goes in the quest log');
 ok(X.trackerHtml(voyage({ stories: { '12gifts': { step: 0 } }, cycle: 0 }), true).includes('data-ex-tile="19"'), 'the story’s starting tile, from its rule');
 
 // the Cybersphere
 let cv = voyage({ cycle: 4 }); put = null; saved = null;
-X.expandClick(button({ exCyin: '' }, { 'ex-who': 'a' }), cv, { ...ctx, sheets: [{ id: 'a', name: 'Ann', energy: 5 }] });
+X.expandClick(button({ exOp: JSON.stringify({ k: 'cyin' }) }, { 'ex-who': 'a' }), cv, { ...ctx, atSettlement: true, sheets: [{ id: 'a', name: 'Ann', energy: 5 }] });
 ok(put.cyber.net === 'net-1' && put.cyber.clock === 0 && saved.energy === 3, 'logging in costs the rule’s Energy and picks a network');
 cv = voyage({ cycle: 4, cyber: put.cyber });
-X.expandClick(button({ exCygo: 'p1' }), cv, ctx); cv = voyage({ cycle: 4, cyber: put.cyber });
+X.expandClick(button({ exOp: JSON.stringify({ k: 'cygo', node: 'p1' }) }), cv, ctx); cv = voyage({ cycle: 4, cyber: put.cyber });
 ok(cv.d.cyber.at === 'p1' && cv.d.cyber.in === 'p1' && cv.d.cyber.clock === 0, 'log in at an Access Port');
-X.expandClick(button({ exCygo: 'n1' }), cv, ctx); cv = voyage({ cycle: 4, cyber: put.cyber });
+X.expandClick(button({ exOp: JSON.stringify({ k: 'cygo', node: 'n1' }) }), cv, ctx); cv = voyage({ cycle: 4, cyber: put.cyber });
 ok(cv.d.cyber.clock === 2 && cv.d.cyber.seen.n1 === 0, 'a move marks the clock; a new tile rolls an encounter, and its CLOCK +1 counts');
-const sc = X.expandClick(button({ exCygo: 'm1' }), cv, ctx);
-ok(sc?.scar === true && put.cyber.net === undefined, 'the Memory Clock full: memory wiped, the scar is run');
+const sc = X.expandClick(button({ exOp: JSON.stringify({ k: 'cygo', node: 'm1' }) }), cv, ctx);
+ok(sc?.scar === true && put.cyber.net === undefined && put.cyber.wiped?.who === 'a', 'the Memory Clock full: memory wiped, the scar is run');
 ok(X.trackerHtml(voyage({ cyber: { c: 4 }, cycle: 4 }), true, { atSettlement: true }).includes('this cycle already'), 'once a cycle');
+
+// round 4: a refused Anomaly Roll leaves its button pressable; a flagship alerted with the ship at the Star waits next to it; the system type
+// isn't rolled twice by accident
+{ let said = ''; const b0 = button({ exAnomaly: '' }); X.expandClick(b0, voyage({ kind: 'standard', at: 7, cycle: 3, sys: [{ type: '' }] }), { ...ctx, toast: t2 => { said = t2; } });
+  ok(!b0.disabled && /First pick/.test(said), 'the Anomaly Roll without a hex: says why, and the button can be pressed again'); }
+put = null; X.exDo(voyage({ kind: 'standard', sys: [{ type: '' }], at: 0, cycle: 2, hexes: { '0:1': ruler(0) } }), { k: 'flagup', f: 'warg' }, ctx);
+ok(put?.flagships?.warg && put.flagships.warg.n >= 2 && put.flagships.warg.n <= 6, 'alerted at the Star: it takes a hex next to the Star (never the Star, never another faction’s Settlement)');
+ok(X.flagSpots(voyage({ kind: 'standard', sys: [{ type: '' }], hexes: { '0:1': ruler(1) } }), 'warg').includes(1), 'its own faction’s Settlement is no bar');
+{ let said = ''; put = null; const tv = voyage({ sys: [{ name: 'One', type: 'alpha', str: {} }, {}, {}] }); C.campaignClick(button({ cmType: '0' }), tv, { ...ctx, toast: t2 => { said = t2; } });
+  ok(put === null, 'a system that has its type: the first press of Roll it again only asks');
+  const b2 = button({ cmType: '0' }); b2.dataset.cmArmed = '1'; C.campaignClick(b2, tv, { ...ctx, toast: t2 => { said = t2; } });
+  ok(put?.sys?.[0]?.type && /rolled again; it was/.test(JSON.stringify(put.log || [])), 'the second press rolls it again, and the journal says it was rolled again'); }
 
 console.log(bad ? `${bad} failed` : 'campaign and expansion tests passed'); process.exit(bad ? 1 : 0);

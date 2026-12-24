@@ -10,6 +10,7 @@ import { voyagesView, voyageView, voyages } from './voyage.js';
 import { shipyardView } from './starship.js';
 import { tokensView } from './art.js';
 import { marketView } from './market.js';
+import { idsOf } from './table.js';
 import { mountDock } from './oracle.js';
 
 /** The sections in the menu while this book is open. */
@@ -53,7 +54,7 @@ function skipLink() {
 /** The voyages of whoever is signed in, for the shelf: [{ id, name, chars }] */
 export async function campaigns() {
   if (!cloud.who() || cloud.who().off) return []; await book.ready();
-  return voyages().map(v => ({ id: v.id, name: v.d.name || 'A voyage', over: !!v.d.over, chars: book.all('a').filter(x => x.d.t === 'pc' && x.d.v === v.id).map(x => x.d.ch?.name || 'A Spacefarer') }));
+  return voyages().map(v => ({ id: v.id, name: v.d.name || 'A voyage', over: !!v.d.over, chars: book.all('a').filter(x => x.d.t === 'pc' && idsOf(v).includes(x.d.v)).map(x => x.d.ch?.name || 'A Spacefarer') }));
 }
 let chosen = '';
 export const choose = id => { chosen = id; };

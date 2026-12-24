@@ -8,6 +8,7 @@ import { book } from '../../js/shared/saved.js';
 import { rowOffers, effectText, isEmpty } from './effects.js';
 import { currentVoyage, sendAct } from './table.js';
 import { named } from './holo.js';
+import { facesRow, byFaces, facesIn } from './faces.js';
 const { onTable, challenge, fits } = dice;
 
 /** Book text tidied before it's shown: lines the pack wrapped mid-sentence joined again (so **bold** that spans them works), a
@@ -22,7 +23,17 @@ export function clean(t) {
   }
   return out.flatMap(l => (/^\s*1[.)]\s.*;\s*2[.)]\s/.test(l) ? l.trim().split(/;\s*(?=\d+[.)]\s)/) : [l])).join('\n');
 }
-const tx = t => md(clean(t));
+/** A drawing in a rule (a ``` block): kept line by line, never joined. Rows of short symbols ("S W . K") under "Layer" headings are drawn
+ *  as a grid (the Server Map); anything else stays as it was typed. */
+export function drawingHtml(block) {
+  const lines = String(block || '').split('\n').map(l => l.replace(/\s+$/, '')).filter(l => l.trim()), parts = []; let cur = null;
+  for (const l of lines) { const h = /^\s*(Layer\s+\d+.*)$/i.exec(l); if (h) { cur = { name: h[1].trim().replace(/\s{2,}/g, ': '), rows: [] }; parts.push(cur); continue; }
+    const cells = l.trim().split(/\s+/); if (cur && cells.every(c => c.length <= 2)) cur.rows.push(cells); else { cur = null; parts.push({ text: l }); } }
+  if (!parts.some(p => p.rows?.length)) return `<pre class="ap-drawing">${esc(lines.join('\n'))}</pre>`;
+  return parts.map(p => (p.rows ? `<figure class="ap-grid"><figcaption>${esc(p.name)}</figcaption><table class="ap-gridmap" role="grid"><tbody>${p.rows.map(r => `<tr>${r.map(c => `<td class="g-${esc(c === '.' ? 'dot' : c === '?' ? 'q' : c === '-' ? 'none' : c)}">${esc(c === '-' ? '' : c)}</td>`).join('')}</tr>`).join('')}</tbody></table></figure>` : `<p class="hint">${esc(p.text)}</p>`)).join('');
+}
+/** Book text as HTML: md for the words, a drawing for each ``` block (never joined into one line). */
+const tx = t => String(t || '').split(/```[a-z]*\n?/).map((part, i) => (i % 2 ? drawingHtml(part) : md(clean(part)))).join('');
 /** A Cybersphere network (a pack's `nets` entry) drawn as its rows of tiles and the links between them. */
 export function netHtml(id) {
   const n = get('nets', id); if (!n?.nodes?.length) return '';
@@ -151,10 +162,14 @@ function tableView(id, site) {
     out.innerHTML = `${got.chain ? chainHtml(got.chain) : `<div class="ap-step">${rowCard(t, one)}<p class="ap-rolled"><span>${esc(got.how)}</span></p>${rowView(t, one)}</div>`}${one ? offersHtml(one) : ''}${sendHtml()}`;
   }
   const keepFocus = sel => { const el = sel && out.querySelector(sel); if (el && !el.disabled) el.focus({ preventScroll: true }); };
-  for (const b of site.view.querySelectorAll('[data-roll]')) b.addEventListener('click', () => { const r = onTable(t, [], undefined, Number(b.dataset.roll) || 0); show(r.at, r.roll.text); });
+  const faced = byFaces(t), noRow = how => { mark(-1); got = null; out.innerHTML = `<p class="ap-rolled"><span>${esc(how)}</span></p><p class="hint">No pair, triple or run: the stake is lost.</p>`; };
+  for (const b of site.view.querySelectorAll('[data-roll]')) b.addEventListener('click', () => {
+    if (faced) { const f = [dice.die(6), dice.die(6), dice.die(6)], at = facesRow(t, f), how = `Faces ${f.join(' · ')} (read as faces, not added)`; return at < 0 ? noRow(how) : show(at, how); }
+    const r = onTable(t, [], undefined, Number(b.dataset.roll) || 0); show(r.at, r.roll.text); });
   site.view.querySelector('[data-chain]').addEventListener('click', () => { const s = rollChain(t.id); mark(s[0]?.at); got = { chain: s, rows: s.map(x => get('tables', x.table)?.rows[x.at]).filter(Boolean), said: [], pick: -1, sent: {} }; paint(); });
   site.view.querySelector('[data-own]').addEventListener('submit', e => {
     e.preventDefault(); const box = site.view.querySelector('[data-ownn]'), n = Number(box.value);
+    if (faced) { const f = facesIn(box.value); if (!f) { out.innerHTML = '<p class="hint">Type the three faces, like 344.</p>'; return; } const at = facesRow(t, f), how = `You rolled ${f.join(' · ')}`; return at < 0 ? noRow(how) : show(at, how); }
     if (box.value === '' || !Number.isFinite(n)) { out.innerHTML = '<p class="hint">Type the number your dice show.</p>'; return; }
     const at = rowAt(t, n); if (at < 0) { mark(-1); got = null; out.innerHTML = `<p class="hint">No row of this table holds ${esc(String(n))} (it rolls ${esc(t.dice)}).</p>`; return; }
     show(at, `You rolled ${n}`);

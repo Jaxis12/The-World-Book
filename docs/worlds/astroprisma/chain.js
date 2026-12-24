@@ -5,12 +5,21 @@ import { cardFor, cardHtml } from './art.js';
 import { esc } from '../../js/shared/text.js';
 import { rowView } from './ref.js';
 
+/** Whose Favor picks a faction's encounter table: favorOf(faction) → the Favor that counts, or null (no voyage open: the neutral list, as the row says). */
+let favorOf = () => null;
+/** The voyage page says whose Favor counts (book p.95: Favor 0 or higher, that faction's Neutral Encounters; -1 or lower, its Hostile Encounters). */
+export function chainFavor(fn) { favorOf = typeof fn === 'function' ? fn : () => null; }
+/** A faction's Neutral Encounters becomes its Hostile Encounters when the Favor with it is -1 or lower. */
+export function factionTable(next) {
+  const m = /^(.+)-neutral$/.exec(next || ''), t = m && get('tables', next), hostile = m && get('tables', `${m[1]}-hostile`); if (!t || !hostile || !t.faction) return next;
+  const fav = Number(favorOf(t.faction)); return Number.isFinite(fav) && favorOf(t.faction) !== null && fav <= -1 ? hostile.id : next;
+}
 /** Rolls a table and whatever its row says to roll next: [{ table, n, at, row, moved }], at most 12 steps. had(tableId) → row indexes already had. */
 export function rollChain(id, had = () => [], deep = 0, out = [], opt = 0) {
   const t = get('tables', id); if (!t || !t.rows?.length || out.length >= 12 || deep > 5) return out;
   const r = onTable(t, had(id), undefined, opt); out.push({ table: t.id, n: r.n, at: r.at, moved: r.moved, dice: r.roll.text });
   const level = ['easy', 'medium', 'hard'].indexOf(String(r.row?.name || '').trim().toLowerCase());      // a fight's difficulty picks the loot's dice
-  for (const next of r.row?.then || []) rollChain(next, had, deep + 1, out, Math.max(0, level));
+  for (const next of r.row?.then || []) rollChain(factionTable(next), had, deep + 1, out, Math.max(0, level));
   return out;
 }
 /** One row as words: its name, text, and what it gives, costs or starts. */

@@ -101,3 +101,26 @@
   .ap-fdie { height: auto; min-height: 40px; } .ap-fchip summary, .ap-fmore summary, .ap-fhelp summary, .ap-fact summary, .ap-fmoves summary { min-height: 40px; display: flex; align-items: center; }
   .ap-fmods { grid-template-columns: 1fr; } .ap-fpick input[type=search] { min-width: 0; width: 100%; } .ap-fight select { max-width: 100%; }
 }
+
+/* narrow screens: labels with a select wrap as a whole instead of squeezing their words one letter a line, and nothing runs off sideways */
+.ap-fight, .ap-fc-main, .ap-ftools, .ap-fc-bot { min-width: 0; max-width: 100%; }
+.ap-ftools, .ap-fmod > div, .ap-fpend li, .ap-fight .ap-flog li { overflow-wrap: anywhere; }
+.ap-fsmall { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+.ap-fsmall > span, .ap-fpay > span { white-space: nowrap; }
+.ap-fight select { min-width: 0; max-width: 100%; }
+.ap-fpay { display: flex; flex: 1 1 100%; } .ap-fpay select { flex: 1 1 12em; }
+.ap-fmods { grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); }
+.ap-fmod > div { min-width: 0; flex: 1 1 auto; }
+.ap-ftag { white-space: normal; max-width: 100%; }
+.ap-fno { margin: .3em 0; padding: .4em .6em; border: 1px solid var(--bad); border-radius: 8px; background: rgba(255, 107, 107, .1); }
+.ap-flast { display: block; margin: .2em 0; }
+/* actions left this turn, the runner's "allow it anyway", where loot goes */
+.ap-fleft { margin: .2em 0; font-size: .85rem; color: var(--good); }
+.ap-fforce { display: inline-flex; align-items: center; gap: .3em; }
+.ap-ftakebar, .ap-fswap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3em; margin-left: .3em; }
+.ap-fswap { display: flex; margin: .2em 0 0; }
+@media (max-width: 560px) {
+  .ap-fc { padding: .4em; gap: .4em; }
+  .ap-ftools .ap-rollbar, .ap-fc-dmg { flex-wrap: wrap; }
+  .ap-fpick input[type=search] { min-width: 0; width: 100%; }
+}

@@ -393,6 +393,8 @@ body[data-book="astroprisma"] .ap-stall .btn { box-shadow: none; }
 .ap .ap-scar { border: 2px solid #ff4d6d; background: linear-gradient(135deg, rgba(255, 77, 109, .16), transparent 60%), var(--card); }
 .ap .ap-scarroll .ap-bigroll, .ap .ap-bigroll { font-family: var(--mono); font-size: 1.6rem; margin: .2rem 0; } .ap .ap-bigroll b { color: var(--neon); }
 .ap .ap-map .pin circle { fill: #ffd166; stroke: #120d26; stroke-width: 1.5; } .ap .ap-map .pin text { font-size: 7px; text-anchor: middle; fill: #120d26; pointer-events: none; }
+/* an alerted flagship (expand.js mapMarks): a bright flag on a dark disc with a light ring, so it reads on every map style and hex art */
+.ap .ap-map .flag circle { fill: #120d26; stroke: #ff5d73; stroke-width: 2; } .ap .ap-map .flag text { font-size: 9px; font-weight: 700; text-anchor: middle; fill: #ff8a9a; pointer-events: none; }
 .ap .ap-pins h3 { margin: .8rem 0 .3rem; font-size: .95rem; } .ap .ap-pins ul { margin: 0 0 .3rem; padding-left: 1.1rem; } .ap .ap-pins li small, .ap .crewadd small { opacity: .7; }
 .ap .crewadd { border-left: 3px solid #ffd166; padding-left: .5rem; }
 .ap .ap-link.crewadd { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }

@@ -11,7 +11,8 @@ import { onTable, roll, fits } from './dice.js';
 import { mapSvg, hexes } from './map.js';
 import { zonesOf, turf } from './zones.js';
 import { rulerOf } from './art.js';
-import { fightChoices } from './fight.js';
+import { fightChoices, newFight } from './fight.js';
+import * as K from './exkit.js';
 import { hangarOp, hasHyperlight, hyperName } from './starship.js';
 import { scarMarks } from './effects.js';
 
@@ -110,13 +111,27 @@ export function crewFavor(sheets = []) {
 export function canEnter(v, s, n, crewFav = {}, opts = {}) {
   const fav = Array.isArray(crewFav) ? crewFavor(crewFav) : crewFav || {};
   if ((typeOf(v, s)?.barriers || []).includes(Number(n))) return { ok: false, why: `Hex ${n} is a Barrier: no ship can go there.`, fight: '', faction: '' };
-  if (v.d.kind !== 'campaign') return { ok: true, why: '', fight: '', faction: '' };
+  const settle = Array.isArray(crewFav) ? settleEntry(v, s, n, crewFav) : null;      // a known Settlement: who may go in (the ship can still fly there)
+  if (v.d.kind !== 'campaign') return { ok: true, why: '', fight: '', faction: '', settle };
   const f = zonesAt(v, s, opts.seen || seenOf(v, s))[Number(n)];
   if (FACTIONS.includes(f) && (Number(fav[f]) || 0) < 0) {
     const t = factionTable(f, 'starship-fights');
-    return { ok: true, fight: t?.id || '', faction: f, why: `Hex ${n} is held by the ${fname(f)}, and the crew has negative Favor with them: the ship is attacked on sight.` };
+    return { ok: true, fight: t?.id || '', faction: f, why: `Hex ${n} is held by the ${fname(f)}, and the crew has negative Favor with them: the ship is attacked on sight.`, settle };
   }
-  return { ok: true, why: '', fight: '', faction: FACTIONS.includes(f) ? f : '' };
+  return { ok: true, why: '', fight: '', faction: FACTIONS.includes(f) ? f : '', settle };
+}
+/** Entering a Settlement (core book, Settlements): nobody with negative Favor with the faction running it may go in, until the bounty
+ *  is paid off (at its Headquarters' bounty desk). House rule for a crew: the ship docks (Hangar repair, Wiredoc, shops) when at least one
+ *  Spacefarer aboard may go in; the others stay aboard (they can still pay off their bounty). With nobody allowed in, the ship can't dock.
+ *  entry: the hex as explored (default v.d.hexes). { faction, open, barred: [names], why }; open with no faction known. */
+export function settleEntry(v, s, n, sheets = [], entry) {
+  const e = entry || v.d.hexes?.[key(s, n)], f = [e?.faction, ownerAt(v, s, n)].find(x => FACTIONS.includes(x)) || '';
+  if (!f || !(e?.kind === 'settlement' || isBase(v, s, n))) return { faction: f, open: true, barred: [], why: '' };
+  const aboard = sheets.filter(c => c && (!c.state || c.state === 'alive')), barred = aboard.filter(c => (Number(c.favor?.[f]) || 0) < 0).map(c => c.name || 'A Spacefarer');
+  const open = !aboard.length || barred.length < aboard.length;
+  const why = !barred.length ? '' : open ? `${barred.join(', ')} ${barred.length === 1 ? 'has' : 'have'} negative Favor with the ${fname(f)} and can’t go in: they stay aboard until the bounty is paid off (at the Headquarters).`
+    : `Everyone aboard has negative Favor with the ${fname(f)}: the ship can’t dock here until a bounty is paid off.`;
+  return { faction: f, open, barred, why };
 }
 /** Rolls a faction's table ('starship-fights' or 'troops'), adding plus to the roll; a total past the last row uses the last row.
  *  { table, n, at, row, refs, text } or null. */
@@ -238,7 +253,7 @@ function strengthHtml(v, s) {
 /** The Campaign panel, for everyone on the voyage (only whoever runs it gets the buttons). o: { runs, s (the system shown; default the
  *  ship's), sheets (the Spacefarers aboard, for the jump), players (for the fight scaling line), joined (the crew's faction memberships) }. */
 export function campaignHtml(v, o = {}) {
-  const d = v.d, runs = !!o.runs, s = o.s ?? d.s ?? 0, type = typeOf(v, s), tt = typeTable(s), dis = runs ? '' : 'disabled', sheets = o.sheets || [];
+  const d = v.d, runs0 = !!o.runs, s = o.s ?? d.s ?? 0, type = typeOf(v, s), tt = typeTable(s), play = runs0 || (o.sheets || []).some(c => !c.state || c.state === 'alive'), runs = runs0 || (play && d.mode !== 'gm'), crewOk = play, dis = runs ? '' : 'disabled', sheets = sheetsFor(v, o.sheets);
   const head = `<h2>Campaign <small>${esc(sysName(v, s))} of ${(d.sys || []).length}</small></h2><p class="hint">Join a faction and help it to full Strength across the three systems. ${ruleLink('campaign-mode', 'How Campaign Mode works')}</p>`;
   const side = `<p class="ap-add"><label>Our crew fights for <select data-cm-side ${dis}>${factionOpts(d.side, 'Not decided yet')}</select></label>${o.joined?.length && !d.side ? ` <span class="hint">Members aboard: ${o.joined.map(f => esc(fname(f))).join(', ')}</span>` : ''}</p>`;
   // 1. the system's type
@@ -248,9 +263,9 @@ export function campaignHtml(v, o = {}) {
   const cap = d.capture && d.capture.s === s ? d.capture : null;
   const baseRows = (type?.bases || []).map(n => { const f = ownerAt(v, s, n), why = captureProblem(v, s, n);
     return `<li><b>Hex ${n}</b> ${runs ? `<select data-cm-base="${n}" aria-label="Who holds the Base on hex ${n}">${factionOpts(f, 'Not rolled')}</select>` : esc(f ? fname(f) : 'not rolled')}
-      ${runs && !why && !cap ? `<button type="button" class="btn small" data-cm-capture="${n}">Capture it for the ${esc(fname(d.side))}</button>` : ''}</li>`; }).join('');
+      ${crewOk && !why && !cap ? `<button type="button" class="btn small" data-cm-capture="${n}">Capture it for the ${esc(fname(d.side))}</button>` : ''}</li>`; }).join('');
   const capBox = cap ? `<div class="ap-cmcapture" role="status"><h4>Capturing the Base on hex ${cap.n}: ${cap.step === 'ship' ? 'getting in' : 'the defenders'}</h4><p>${esc(cap.text || '')}</p>
-    ${runs ? `<p class="ap-rollbar">${cap.refs?.length && !d.fight?.on ? `<button type="button" class="btn small primary" data-fight='${esc(JSON.stringify(cap.refs))}' data-fhex="${cap.n}">Start the fight</button>` : ''}<button type="button" class="btn small" data-cm-capwon="${cap.n}">We won</button><button type="button" class="btn small" data-cm-caplost="${cap.n}">We lost or fled</button></p>` : ''}
+    ${crewOk ? `<p class="ap-rollbar">${cap.refs?.length && !d.fight?.on ? `<button type="button" class="btn small primary" data-cm-fight='${esc(JSON.stringify({ refs: cap.refs, key: key(s, cap.n) }))}'>Start the fight</button>` : ''}<button type="button" class="btn small" data-cm-capwon="${cap.n}">We won</button><button type="button" class="btn small" data-cm-caplost="${cap.n}">We lost or fled</button></p>` : ''}
     ${AP.books.some(b => b.id === 'flagship') ? `<p class="hint">With the flagships in play, getting in alerts the Base faction’s flagship: ${ruleLink('flagship-campaign')}</p>` : ''}</div>` : '';
   const basesBox = `<div class="ap-cmstep"><h3>2. The Bases</h3>${type?.bases?.length ? `<ul class="ap-bases">${baseRows}</ul>${runs ? `<p><button type="button" class="btn small ${(type.bases || []).every(n => ownerAt(v, s, n)) ? '' : 'primary'}" data-cm-bases="${s}">Roll the owners</button> <span class="hint">On the Settlement faction table; a faction that already holds a Base is rolled again until all of them have one.</span></p>` : ''}${capBox}` : '<p class="hint">Roll the type first: it places the Bases and Barriers.</p>'}
     <p class="hint">Bases work like Settlements, but only for the holding faction’s members. ${ruleLink('capturing-bases', 'Capturing a Base')}</p></div>`;
@@ -263,7 +278,7 @@ export function campaignHtml(v, o = {}) {
   const chk = jumpCheck(v, sheets), last = s >= (d.sys || []).length - 1, nt = typeTable(chk.next), land = last ? [] : landing(v, chk.next);
   const gate = (d.s || 0) !== s ? '' : `<div class="ap-cmstep ap-gate"><h3>4. Jump to the next system</h3>${last ? '<p>This is the campaign’s last system: there is nowhere further to jump.</p>' : `<ul class="ap-check">${chk.items.map(x => tick(x.ok, x.text)).join('')}</ul>
     ${runs && !typeOf(v, chk.next) && nt ? `<p><button type="button" class="btn small" data-cm-type="${chk.next}">Roll ${esc(sysName(v, chk.next))}’s type</button></p>` : ''}
-    ${runs && chk.ok ? `<p class="ap-add"><label>Who jumps (${chk.energy} Energy) <select data-cm-jumper>${opts(chk.able.map(c => [c.id, `${c.name || 'A Spacefarer'} (${c.energy} Energy)`]))}</select></label><label>Arrive on hex <select data-cm-land>${opts(land.map(n => [n, `${n}`]))}</select></label>
+    ${crewOk && chk.ok ? `<p class="ap-add"><label>Who jumps (${chk.energy} Energy) <select data-cm-jumper>${opts(chk.able.map(c => [c.id, `${c.name || 'A Spacefarer'} (${c.energy} Energy)`]))}</select></label><label>Arrive on hex <select data-cm-land>${opts(land.map(n => [n, `${n}`]))}</select></label>
       <button type="button" class="btn primary" data-cm-jump="${chk.next}">Jump to ${esc(sysName(v, chk.next))}</button></p>` : ''}`}
     ${ruleLink('hyperlight-jumps', 'The jump')}</div>`;
   // the other systems: always there to look back at
@@ -273,61 +288,154 @@ export function campaignHtml(v, o = {}) {
     return `<details class="ap-cmsys"><summary>${esc(sysName(v, i))}${t ? `: ${esc(t.name)}` : ''} <small>${mapDone(v, i).have} tiles explored</small></summary>${miniMap(v, i)}
       <p>${(t?.bases || []).map(n => `Base on hex ${n}: ${esc(fname(ownerAt(v, i, n)) || 'nobody')}`).join(' · ')}</p>${tw2 ? `<p>${esc(tw2.text)}</p>` : ''}
       ${back.some(([, j]) => j === i) ? `<p class="ap-add"><label>Arrive on hex <select data-cm-backland="${i}">${opts(hexes().map(h => h.n).filter(n => !(t?.barriers || []).includes(n)).map(n => [n, `${n}`]))}</select></label><button type="button" class="btn small" data-cm-back="${i}">Fly back (${backFuel()} Fuel)</button></p>` : ''}</details>`; }).join('')}</div>` : '';
-  const sc = o.players > 1 ? scaling(o.players) : null;
+  const sc = v.d.scale === true && o.players > 1 ? scaling(o.players) : null;      // group-size scaling is optional and off unless the voyage turns it on (owner's ruling)
   const scale = sc && (sc.hp || sc.extra || sc.boss) ? `<p class="hint">Fights for ${o.players} players: every enemy +${sc.hp} Health${sc.extra ? `, ${sc.extra} more enemies` : ''}${sc.boss ? `, Bosses +${sc.boss} moves a turn` : ''}. ${ruleLink('multiplayer-combat', 'Scaling')}</p>` : '';
   return `<div class="ap-panel ap-campaign">${head}${side}${typeBox}${basesBox}${strengthHtml(v, s)}${turfBox}${gate}${othersBox}${scale}</div>`;
 }
 
+// ------------------------------------------------------------------ arriving at a Base, the Warp Drive
+/** Entering a Base is arriving at the Base (never an Exploration Roll): its entry for the map, and the journal line. joined: the crew's
+ *  faction memberships. { entry, open, why, text } (entry null when hex n isn't a Base). voyage.js's move() puts entry instead of rolling. */
+export function arriveBase(v, s, n, joined = []) {
+  if (!isBase(v, s, n)) return { entry: null, open: true, why: '', text: '' };
+  const b = baseOpen(v, s, n, joined), owner = b.owner, cyc = (v.d.cycle || 0) + 1;
+  const entry = { name: `${owner ? fname(owner) : 'A faction'} Base`.slice(0, 40), kind: 'settlement', ...(owner ? { faction: owner } : {}), base: true, placed: true, cycle: cyc, at: Date.now() };
+  return { entry, open: b.open, why: b.why, text: `Arrived at the ${owner ? `${fname(owner)} ` : ''}Base on hex ${n}. ${b.open ? 'Its members aboard may use it like a Settlement.' : b.why}` };
+}
+/** The hexes next to the ship the ship may enter (never a Barrier). */
+export const enterable = (v, s, list) => (list || []).filter(n => !(typeOf(v, s)?.barriers || []).includes(Number(n)));
+const WARP = () => (get('gear', 'warp-drive') ? 'warp-drive' : AP.gear.find(g => /^warp drive$/i.test(g.name || ''))?.id || '');
+/** The Favor that gives a Warp Drive, read from the Favor rule's table ("| 7 | … Warp Drive …"), or 0. */
+export const warpFavor = () => Number(/\|\s*(\d+)\s*\|[^\n|]*Warp Drive/i.exec(rule('favor')?.text || '')?.[1]) || 0;
+/** Where a Warp Drive comes from: the tables with a row that gives one, and the Favor that does. { favor, tables: [{ id, name }] } */
+export function warpSources() {
+  const id = WARP(); if (!id) return { favor: 0, tables: [] };
+  return { favor: warpFavor(), tables: AP.tables.filter(x => (x.rows || []).some(r => (r.gear || []).includes(id) || String(r.text || '').includes(`[[g:${id}`))).map(x => ({ id: x.id, name: x.name })) };
+}
+/** A Warp Drive is due: someone aboard has the Favor for it and the crew has none yet (in the Cargo Hold, upgraded, or on a sheet).
+ *  sheets: the Spacefarers aboard. { who, name, f, n } or null. */
+export function warpDue(v, sheets = []) {
+  const id = WARP(), need = warpFavor(); if (!id || !need || v.d.warpGot) return null;
+  const ship = v.d.ship || {}; if (hasHyperlight(ship) || (ship.cargo || []).some(x => x?.id === id) || sheets.some(c => (c.inv || []).some(x => x.id === id))) return null;
+  for (const c of sheets.filter(c => !c.state || c.state === 'alive')) for (const f of FACTIONS) if ((Number(c.favor?.[f]) || 0) >= need) return { who: c.id, name: c.name || 'A Spacefarer', f, n: need };
+  return null;
+}
+/** The Warp Drive box (any voyage): the offer when it's due. o: { sheets, play } */
+export function warpHtml(v, o = {}) {
+  const id = WARP(); if (!id || hasHyperlight(v.d.ship) || (v.d.ship?.cargo || []).some(x => x?.id === id)) return '';
+  const due = warpDue(v, sheetsFor(v, o.sheets)); if (!due) return '';
+  return `<div class="ap-walk ap-warp"><h3>${esc(get('gear', id).name)}</h3><p>${esc(due.name)} has ${due.n} Favor with the ${esc(fname(due.f))}: the crew gets a ${esc(get('gear', id).name)} (it works from the Cargo Hold). ${ruleLink('favor', 'Favor')}</p>${o.play ? `<p><button type="button" class="btn small primary" data-cm-warp="${esc(due.f)}">Put it in the Cargo Hold</button></p>` : ''}</div>`;
+}
+/** Words for the Hangar: where a Warp Drive comes from. */
+export function warpHint() {
+  const id = WARP(), src = warpSources(); if (!id) return '';
+  return `Where a ${get('gear', id).name} comes from: ${[src.favor ? `${src.favor} Favor with any faction` : '', ...src.tables.map(x => x.name)].filter(Boolean).join('; ') || 'not in your books'}.`;
+}
+
 // ------------------------------------------------------------------ clicks and changes
-const box = el => el.closest('.ap-campaign') || el.ownerDocument;
-const sheetOf = (ctx, id) => (ctx.sheets || []).find(c => String(c.id) === String(id));
+const box = el => el.closest?.('.ap-campaign, .ap-warp') || el.ownerDocument;
+const q = (btn, sel) => box(btn)?.querySelector?.(sel);
 /** Leaving a system takes any flagship on its map off it (fan flagships, Campaign Mode); defeated ones stay recorded. */
 const leftBehind = d => Object.fromEntries(Object.entries(d.flagships || {}).filter(([, x]) => x && x.down !== undefined));
 const two = (btn, label) => { if (btn.dataset.cmArmed) return true; btn.dataset.cmArmed = '1'; btn.textContent = label; btn.classList.add('danger'); return false; };
-/** Handles a click on a data-cm-… button. ctx: { put, logLine(v, text), runs, sheets, saveSheet(c), atSettlement (optional) }. True when handled. */
-export function campaignClick(btn, v, ctx = {}) {
-  const x = btn?.dataset || {}; if (!Object.keys(x).some(k => k.startsWith('cm'))) return false;
-  if (!ctx.runs) return true; const d = v.d, s = d.s || 0;
-  const done = (fields, text) => { btn.disabled = true; ctx.put({ ...fields, ...(text ? { log: ctx.logLine(v, text) } : {}) }); return true; };
-  if (x.cmType !== undefined) { const r = rollType(v, Number(x.cmType)); if (!r) return true; const { text, type, n, ...f } = r; return done(f, text); }
-  if (x.cmBases !== undefined) { const r = rollBases(v, Number(x.cmBases)); if (!r) return true; const { text, ...f } = r; return done(f, text); }
-  if (x.cmCapture !== undefined) { const r = captureFlow(v, s, Number(x.cmCapture), 'start'); if (!r.ok) { ctx.toast?.(r.why, true); return true; } return done(r.fields, r.text); }
-  if (x.cmCapwon !== undefined) { const r = captureFlow(v, s, Number(x.cmCapwon), 'won'); if (!r.ok) { ctx.toast?.(r.why, true); return true; } return done(r.fields, r.text); }
-  if (x.cmCaplost !== undefined) { const r = captureFlow(v, s, Number(x.cmCaplost), 'lost'); return done(r.fields, r.text); }
-  if (x.cmTurf !== undefined || x.cmReturf !== undefined) {
-    const pick = box(btn).querySelector?.('[data-cm-turfpick]')?.value, r = turfWar(v, s, { pick, seen: ctx.seen }); if (r.choices.length > 1 && !r.base) { ctx.toast?.('Pick the Base the winner takes.', true); return true; }
-    const sys = (r.sys || d.sys || []).map((y, i) => (i === s ? { ...y, turf: { text: r.text, winner: r.winner, loser: r.loser, base: r.base, counts: r.counts, c: d.cycle || 0 } } : y));
-    return done({ sys, ...(r.claims ? { claims: r.claims } : {}) }, r.text);
+/** Campaign steps only a game master takes in a game master's voyage; the crew may still attack a Base, jump, upgrade the drive, take a Warp Drive. */
+const CM_GM = new Set(['type', 'bases', 'settype', 'base', 'turf', 'back', 'side']);
+const CM_OPS = new Set([...CM_GM, 'capture', 'capwon', 'caplost', 'jump', 'hyper', 'warp']);
+/** Everyone aboard as the sheets this page can change, else the copies everyone sees (a game master has no Spacefarer). */
+const sheetsFor = (v, sheets) => ((sheets || []).length ? sheets : K.crewCopies(v));
+/** One campaign step: { why } or { fields, text, sheets: [changed] }. env: { sheets, paid, rng, seen } */
+function cmRun(v, o, env = {}) {
+  const d = v.d, s = d.s || 0, rng = env.rng, paid = new Set((env.paid || []).map(String)), all = [...sheetsFor(v, env.sheets).filter(c => !(env.as || []).some(a => String(a.id) === String(c.id))), ...(env.as || [])], who = id => all.find(c => String(c.id) === String(id)) || null, no = why => ({ why });
+  const ok = (fields, text, sheets = []) => ({ fields, text, sheets: sheets.filter(c => !paid.has(String(c.id))) });
+  switch (o.k) {
+    case 'type': { const was = typeOf(v, Number(o.s)); if (was && !o.again) return no(`${sysName(v, Number(o.s))} is a ${was.name} already: press Roll it again to change it.`);
+      const r = rollType(v, Number(o.s), rng); if (!r) return no('The system type table isn’t in your books.'); const { text, type, n, ...f } = r; return ok(f, was ? `${text.slice(0, -1)} (rolled again; it was ${was.name}).` : text); }
+    case 'bases': { const r = rollBases(v, Number(o.s), rng); if (!r) return no('Roll the type first.'); const { text, ...f } = r; return ok(f, text); }
+    case 'settype': return ok(setType(v, Number(o.s), String(o.id || '')), '');
+    case 'base': { const claims = { ...(d.claims || {}) }, k = key(s, Number(o.n)); if (!isBase(v, s, o.n)) return no('That hex isn’t a Base.'); if (FACTIONS.includes(o.f)) claims[k] = o.f; else delete claims[k]; return ok(withStrength(v, claims), ''); }
+    case 'side': return ok({ side: FACTIONS.includes(o.f) ? o.f : '' }, FACTIONS.includes(o.f) ? `The crew fights for the ${fname(o.f)}.` : 'The crew hasn’t picked a side.');
+    case 'capture': { const r = captureFlow(v, s, Number(o.n), 'start', rng); return r.ok ? ok(r.fields, r.text) : no(r.why); }
+    case 'capwon': { const r = captureFlow(v, s, Number(o.n), 'won', rng); return r.ok ? ok(r.fields, r.text) : no(r.why); }
+    case 'caplost': { const r = captureFlow(v, s, Number(o.n), 'lost', rng); return ok(r.fields, r.text); }
+    case 'turf': { const r = turfWar(v, s, { pick: o.pick, seen: env.seen }); if (r.choices.length > 1 && !r.base) return no('Pick the Base the winner takes.');
+      const sys = (r.sys || d.sys || []).map((y, i) => (i === s ? { ...y, turf: { text: r.text, winner: r.winner, loser: r.loser, base: r.base, counts: r.counts, c: d.cycle || 0 } } : y));
+      return ok({ sys, ...(r.claims ? { claims: r.claims } : {}) }, r.text); }
+    case 'jump': {
+      const chk = jumpCheck(v, all), c = who(o.who) || chk.able[0], spots = landing(v, chk.next), land = Number(o.land) || spots[0];
+      if (!chk.ok) return no(`Not everything on the list is ready yet: ${chk.items.filter(x => !x.ok).map(x => x.text).join('; ')}.`); if (!c) return no('Pick who jumps.'); if (!land || !spots.includes(land)) return no('Pick an empty tile to arrive on.');
+      const en = energyFor(c, chk.energy); if (!paid.has(String(c.id)) && (Number(c.energy) || 0) < en) return no(`${c.name || 'They'} need${c.name ? 's' : ''} ${en} Energy.`);
+      return ok({ s: chk.next, at: land, capture: null, flagships: leftBehind(d), jumps: { ...(d.jumps || {}), [chk.next]: { c: d.cycle || 0, by: c.id, at: Date.now() } } }, `${c.name || 'A Spacefarer'} spent ${en} Energy and the ship jumped to ${sysName(v, chk.next)}, arriving on hex ${land}.`, [{ ...c, energy: (Number(c.energy) || 0) - en }]); }
+    case 'back': {
+      const i = Number(o.i), fuel = backFuel(), ship = { ...(d.ship || {}) }, land = Number(o.land) || 0;
+      if (!hasHyperlight(ship)) return no('The ship needs its upgraded drive for that.'); if ((Number(ship.fuel) || 0) < fuel) return no(`That takes ${fuel} Fuel; the tank has ${ship.fuel || 0}.`);
+      if (land && (typeOf(v, i)?.barriers || []).includes(land)) return no('The ship can’t arrive on a Barrier.');
+      return ok({ s: i, at: land, capture: null, flagships: leftBehind(d), ship: { ...ship, fuel: ship.fuel - fuel } }, `The ship travelled back to ${sysName(v, i)} for ${fuel} Fuel${land ? `, arriving on hex ${land}` : ''}.`); }
+    case 'hyper': {
+      if (o.atSettlement === false) return no('That’s done at a Settlement’s Hangar. Fly to a Settlement first.');
+      const c = who(o.who) || all[0], r = hangarOp(d.ship, { k: 'hyperlight' }, c ? (paid.has(String(c.id)) ? { ...c, scraps: 1e9 } : c) : null); if (r.why) return no(r.why);
+      return ok({ ship: r.ship }, r.text, r.c && c && !paid.has(String(c.id)) ? [r.c] : []); }
+    case 'warp': {
+      const due = warpDue(v, all); if (!due) return no('No Warp Drive is due: it comes once, when someone aboard reaches the Favor for it.'); const id = WARP(), ship = { ...(d.ship || {}), cargo: [...(d.ship?.cargo || [])] };
+      if (ship.cargo.length >= 6) return no('The Cargo Hold is full: make room first.');
+      ship.cargo.push({ id, name: get('gear', id)?.name || id, n: 1 }); return ok({ ship, warpGot: { f: due.f, who: due.who, c: d.cycle || 0 } }, `${due.name} reached ${due.n} Favor with the ${fname(due.f)}: a ${get('gear', id)?.name || 'Warp Drive'} is in the Cargo Hold.`); }
+    default: return no('That button isn’t known here.');
   }
-  if (x.cmJump !== undefined) {
-    const chk = jumpCheck(v, ctx.sheets || []), c = sheetOf(ctx, box(btn).querySelector?.('[data-cm-jumper]')?.value) || chk.able[0], land = Number(box(btn).querySelector?.('[data-cm-land]')?.value) || landing(v, chk.next)[0];
-    if (!chk.ok || !c || !land) { ctx.toast?.('Not everything on the list is ready yet.', true); return true; }
-    const en = energyFor(c, chk.energy); if ((Number(c.energy) || 0) < en) { ctx.toast?.(`${c.name || 'They'} need ${en} Energy.`, true); return true; }
-    if (!two(btn, `Really jump? ${c.name || 'They'} spend${c.name ? 's' : ''} ${en} Energy`)) return true;
-    ctx.saveSheet?.({ ...c, energy: (Number(c.energy) || 0) - en });
-    return done({ s: chk.next, at: land, capture: null, flagships: leftBehind(d), jumps: { ...(d.jumps || {}), [chk.next]: { c: d.cycle || 0, by: c.id, at: Date.now() } } }, `${c.name || 'A Spacefarer'} spent ${en} Energy and the ship jumped to ${sysName(v, chk.next)}, arriving on hex ${land}.`);
-  }
-  if (x.cmBack !== undefined) {
-    const i = Number(x.cmBack), fuel = backFuel(), ship = { ...(d.ship || {}) }, land = Number(box(btn).querySelector?.(`[data-cm-backland="${i}"]`)?.value);
-    if (!hasHyperlight(ship)) { ctx.toast?.('The ship needs its upgraded drive for that.', true); return true; }
-    if ((Number(ship.fuel) || 0) < fuel) { ctx.toast?.(`That takes ${fuel} Fuel; the tank has ${ship.fuel || 0}.`, true); return true; }
-    if (!two(btn, `Really fly back? ${fuel} Fuel`)) return true;
-    return done({ s: i, at: land || 0, capture: null, flagships: leftBehind(d), ship: { ...ship, fuel: ship.fuel - fuel } }, `The ship travelled back to ${sysName(v, i)} for ${fuel} Fuel${land ? `, arriving on hex ${land}` : ''}.`);
-  }
-  if (x.cmHyper !== undefined) {
-    if (ctx.atSettlement === false) { ctx.toast?.('That’s done at a Settlement’s Hangar. Fly to a Settlement first.', true); return true; }
-    const c = sheetOf(ctx, box(btn).querySelector?.('[data-sypayer]')?.value || btn.closest('.ap-hangar')?.querySelector('[data-sypayer]')?.value) || (ctx.sheets || [])[0];
-    const r = hangarOp(d.ship, { k: 'hyperlight' }, c || null); if (r.why) { ctx.toast?.(r.why, true); return true; }
-    if (r.c && c) ctx.saveSheet?.(r.c); return done({ ship: r.ship }, r.text);
-  }
+}
+/** Does a campaign step and saves what it changes: whoever runs the voyage puts it; a crewmate's page saves their own sheet and sends the rest. */
+function cmDo(btn, v, o, ctx) {
+  const runs = !!ctx.runs, say = (t, bad) => ctx.toast?.(t, bad);
+  if (!runs && v.d.mode === 'gm' && CM_GM.has(o.k)) { say('Only the game master can do that.', true); return true; }
+  if (!runs && !ctx.act) { say('Only whoever runs the voyage can do that here.', true); return true; }
+  const rng = K.recorder(), r = cmRun(v, o, { sheets: ctx.sheets, rng, seen: ctx.seen }); if (r.why) { say(r.why, true); return true; }
+  const editable = new Set((ctx.sheets || []).map(c => String(c.id))), saved = [], gifts = [];
+  for (const c2 of r.sheets) { if (editable.has(String(c2.id)) && ctx.saveSheet) { ctx.saveSheet(c2); saved.push(String(c2.id)); } else gifts.push(...K.giftsFor(K.crewCopies(v).find(c => String(c.id) === String(c2.id)), c2, '')); }
+  if (btn) btn.disabled = true;
+  if (runs) ctx.put({ ...r.fields, ...(gifts.length ? { gifts: [...(v.d.gifts || []), ...gifts].slice(-300) } : {}), ...(r.text ? { log: ctx.logLine(v, r.text) } : {}) });
+  else { ctx.act({ op: 'cm', ...o, rolls: rng.log, paid: saved, as: (ctx.sheets || []).slice(0, 6).map(snap) }, r.text); say('Sent to the ship.'); }
   return true;
+}
+/** What the runner's page needs of a crewmate's own sheet to check their step the same way. */
+const snap = c => Object.fromEntries(['id', 'name', 'favor', 'inv', 'energy', 'scraps', 'serum', 'joined', 'state', 'scars', 'scarList'].filter(k => c?.[k] !== undefined).map(k => [k, c[k]]));
+/** On the runner's page: a crewmate's campaign step (o.op 'cm'), with their dice; their own sheet was paid on their page. → { fields, ship, text, gifts } or null. */
+export function applyAct(v, o, { who = '', from = '' } = {}) {
+  if (!o || o.op !== 'cm' || !CM_OPS.has(o.k)) return null; const name = who || 'A crewmate';
+  if (v.d.mode === 'gm' && CM_GM.has(o.k)) return { fields: {}, text: `${name} pressed a game master’s button: nothing changed.` };
+  const as = (Array.isArray(o.as) ? o.as : []).slice(0, 6).filter(c => c && typeof c === 'object' && c.id).map(c => ({ favor: {}, inv: [], ...snap(c) }));
+  const r = cmRun(v, o, { paid: o.paid, rng: K.recorder(o.rolls), as }); if (r.why) return { fields: {}, text: `${name} tried, but: ${r.why}` };
+  const gifts = r.sheets.flatMap(c2 => K.giftsFor(K.crewCopies(v).find(c => String(c.id) === String(c2.id)), c2, from)), { ship, ...rest } = r.fields;
+  return { fields: { ...rest, ...(gifts.length ? { gifts: [...(v.d.gifts || []), ...gifts].slice(-300) } : {}) }, ...(ship ? { ship } : {}), gifts, text: r.text ? `${name}: ${r.text}` : '' };
+}
+/** Handles a click on a data-cm-… button. ctx: { put, logLine(v, text), runs, sheets, saveSheet(c), atSettlement (optional), act, toast }. True when handled. */
+export function campaignClick(btn, v, ctx = {}) {
+  const x = btn?.dataset || {}; if (!Object.keys(x).some(k => /^cm[A-Z]/.test(k))) return false;
+  const d = v.d;
+  if (x.cmFight !== undefined) { let f = null; try { f = JSON.parse(x.cmFight); } catch { /* not ours */ } const refs = (f?.refs || []).filter(r => typeof r === 'string' && (get('enemies', r) || get('ships', r))).slice(0, 20);
+    if (!refs.length) { ctx.toast?.('Those foes aren’t in your books.', true); return true; } if (d.fight?.on) { ctx.toast?.('A fight is on already.', true); return true; }
+    const k = String(f.key || '').slice(0, 120) || undefined;
+    if (ctx.runs) { btn.disabled = true; ctx.put({ fight: newFight(v, refs, sheetsFor(v, ctx.sheets), { key: k }) }); return true; }
+    if (!ctx.act) { ctx.toast?.('Only whoever runs the voyage can start it.', true); return true; }
+    btn.disabled = true; ctx.act({ op: 'fight', do: 'start', refs, key: k }, 'Started a fight.'); ctx.toast?.('Sent to the ship: the fight starts there.'); return true; }
+  let o = null;
+  if (x.cmType !== undefined) { const again = !!typeOf(v, Number(x.cmType)); if (again && !two(btn, 'Really roll it again? The type changes')) return true; o = { k: 'type', s: Number(x.cmType), again }; }
+  else if (x.cmBases !== undefined) o = { k: 'bases', s: Number(x.cmBases) };
+  else if (x.cmCapture !== undefined) o = { k: 'capture', n: Number(x.cmCapture) };
+  else if (x.cmCapwon !== undefined) o = { k: 'capwon', n: Number(x.cmCapwon) };
+  else if (x.cmCaplost !== undefined) o = { k: 'caplost', n: Number(x.cmCaplost) };
+  else if (x.cmTurf !== undefined || x.cmReturf !== undefined) o = { k: 'turf', pick: q(btn, '[data-cm-turfpick]')?.value || '' };
+  else if (x.cmJump !== undefined) { o = { k: 'jump', who: q(btn, '[data-cm-jumper]')?.value || '', land: Number(q(btn, '[data-cm-land]')?.value) || 0 };
+    const r = cmRun(v, o, { sheets: ctx.sheets, rng: () => 1 }); if (r.why) { ctx.toast?.(r.why, true); return true; } const c = sheetsFor(v, ctx.sheets).find(y => String(y.id) === String(o.who)) || jumpCheck(v, sheetsFor(v, ctx.sheets)).able[0];
+    if (!two(btn, `Really jump? ${c?.name || 'They'} spend${c?.name ? 's' : ''} ${energyFor(c, jumpEnergy())} Energy`)) return true; }
+  else if (x.cmBack !== undefined) { o = { k: 'back', i: Number(x.cmBack), land: Number(q(btn, `[data-cm-backland="${x.cmBack}"]`)?.value) || 0 }; if (!two(btn, `Really fly back? ${backFuel()} Fuel`)) return true; }
+  else if (x.cmHyper !== undefined) o = { k: 'hyper', who: q(btn, '[data-sypayer]')?.value || btn.closest?.('.ap-hangar')?.querySelector('[data-sypayer]')?.value || '', atSettlement: ctx.atSettlement };
+  else if (x.cmWarp !== undefined) o = { k: 'warp' };
+  if (!o) return true;
+  return cmDo(btn, v, o, ctx);
 }
 /** Handles a change on a data-cm-… field. True when handled. */
 export function campaignChange(el, v, ctx = {}) {
-  const x = el?.dataset || {}; if (!Object.keys(x).some(k => k.startsWith('cm'))) return false;
-  if (!ctx.runs) return true; const s = v.d.s || 0;
-  if (x.cmSide !== undefined) { ctx.put({ side: el.value || '', log: ctx.logLine(v, el.value ? `The crew fights for the ${fname(el.value)}.` : 'The crew hasn’t picked a side.') }); return true; }
-  if (x.cmSettype !== undefined) { const i = Number(x.cmSettype); ctx.put(setType(v, i, el.value)); return true; }
-  if (x.cmBase !== undefined) { const claims = { ...(v.d.claims || {}) }, k = key(s, Number(x.cmBase)); if (FACTIONS.includes(el.value)) claims[k] = el.value; else delete claims[k]; ctx.put(withStrength(v, claims)); return true; }
+  const x = el?.dataset || {}; if (!Object.keys(x).some(k => /^cm[A-Z]/.test(k))) return false;
+  if (x.cmSide !== undefined) return cmDo(null, v, { k: 'side', f: el.value || '' }, ctx);
+  if (x.cmSettype !== undefined) return cmDo(null, v, { k: 'settype', s: Number(x.cmSettype), id: el.value }, ctx);
+  if (x.cmBase !== undefined) return cmDo(null, v, { k: 'base', n: Number(x.cmBase), f: el.value }, ctx);
   return true;      // the pickers beside a button (who jumps, where to land, which Base) are read when the button is pressed
 }

@@ -9,8 +9,8 @@ import { AP, get, STATS, brief } from './data.js';
 import { roll, challenge, fits, ownDice, queueDice, diceLeft, clearDice, randomSince, onDice } from './dice.js';
 import { rollChain } from './chain.js';
 import { cardFor } from './art.js';
-import { currentVoyage, remember } from './table.js';
-import { voyages, nameOf, seeOf, crewOf } from './voyage.js';
+import { currentVoyage, remember, idsOf } from './table.js';
+import { voyages, nameOf, seeOf, crewOf, everywhere } from './voyage.js';
 import { list as myCrew } from './crew.js';
 
 const G = 'astroprisma', KEEP = 150, me = () => cloud.who()?.me.id ?? 0;
@@ -105,12 +105,13 @@ function vid() {
   const c = currentVoyage(); return isVoyage(c) ? c : '';
 }
 /** The person's own Spacefarers aboard a voyage (not dead or retired), and the one they ask as. */
-const mySpacefarers = v => (v ? book.all('a').filter(x => x.d?.g === G && x.d.t === 'pc' && x.d.v === v && x.d.owner === me() && x.d.ch?.id && !['dead', 'retired'].includes(x.d.ch.state)).map(x => x.d.ch) : []);
+const mySpacefarers = v => (v ? book.all('a').filter(x => x.d?.g === G && x.d.t === 'pc' && (book.get(v) ? idsOf(book.get(v)) : [v]).includes(x.d.v) && x.d.owner === me() && x.d.ch?.id && !['dead', 'retired'].includes(x.d.ch.state)).map(x => x.d.ch) : []);
 function asWho(v) { const l = mySpacefarers(v), pick = store.get('ap.dockas', {})[v]; return l.find(c => c.id === pick) || l[0] || null; }
 const local = () => (Array.isArray(store.get('ap.docklog', [])) ? store.get('ap.docklog', []) : []);
 function asks(v) {
   if (!v) return local().map(a => ({ ...a, own: true, priv: true, owner: me(), local: true })).sort((a, b) => (a.at || 0) - (b.at || 0));
-  return book.all('a').filter(x => x.d?.g === G && x.d.t === 'ask' && x.d.v === v).map(x => ({ ...x.d, id: x.id, own: book.mine(x), owner: x.owner, priv: x.see === 'none' })).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const ids = book.get(v) ? idsOf(book.get(v)) : [v];      // questions asked before a new captain took the voyage over stay with it
+  return book.all('a').filter(x => x.d?.g === G && x.d.t === 'ask' && ids.includes(x.d.v)).map(x => ({ ...x.d, id: x.id, own: book.mine(x), owner: x.owner, priv: x.see === 'none' })).sort((a, b) => (a.at || 0) - (b.at || 0));
 }
 const seenAt = v => store.get('ap.dockseen', {})[v || '-'] || 0;
 const markSeen = v => { const s = store.get('ap.dockseen', {}); s[v || '-'] = Date.now(); store.set('ap.dockseen', s); };
@@ -148,7 +149,22 @@ export function openDock(tab = 'ask') {
 export function closeDock() { if (el) setOpen(false); }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('ap:dock', e => { const x = e.detail || {}; if (x.open === false) closeDock(); else openDock(x.tab || 'ask'); });
 
+// ------------------------------------------------------------------ alerts on every page: a fight on, a scar to roll, the helm
+// voyage.js everywhere() also brings the fight's Health, gifts and the cycle's catch-up to this person's sheets on any page.
+let alertEl = null, alertAt = 0, alertKey = '', alertBusy = false;
+const ALERT_SEEN = 'ap.alertseen';
+function alerts(force = false) {
+  if (!force && Date.now() - alertAt < 2500) return; alertAt = Date.now(); let list = [];
+  try { list = everywhere() || []; } catch (e) { console.warn('Astroprisma alerts:', e); }
+  const seen = store.get(ALERT_SEEN, []), shown = list.filter(a => !seen.includes(a.key)); alertBusy = list.some(a => a.bad);
+  const k = shown.map(a => `${a.key}|${a.text}`).join(','); if (k === alertKey && (alertEl?.isConnected || !shown.length)) return; alertKey = k;
+  if (!shown.length) { alertEl?.remove(); alertEl = null; return; }
+  if (!alertEl || !alertEl.isConnected) { alertEl = document.createElement('div'); alertEl.className = 'ap-alerts'; alertEl.setAttribute('role', 'status'); alertEl.setAttribute('aria-live', 'polite'); document.body.prepend(alertEl);
+    alertEl.addEventListener('click', e => { const b = e.target.closest('[data-alertx]'); if (b) { store.set(ALERT_SEEN, [...store.get(ALERT_SEEN, []), b.dataset.alertx].slice(-60)); alertKey = ''; alerts(true); } }); }
+  alertEl.innerHTML = shown.slice(0, 3).map(a => `<p class="ap-alert ${a.bad ? 'bad' : ''}"><span>${esc(a.text)}</span> <a class="btn small ${a.bad ? 'primary' : ''}" href="${esc(a.href)}">${esc(a.go || 'Open it')}</a><button type="button" class="ap-alert-x" data-alertx="${esc(a.key)}" aria-label="Hide this">×</button></p>`).join('');
+}
 function unmountDock() {
+  alertEl?.remove(); alertEl = null; alertKey = '';
   unzoom(); if (el) el.remove(); el = null; unlisten?.(); unlisten = null; undice?.(); undice = null; clearInterval(timer); timer = 0; ro?.disconnect(); ro = null;
   document.body?.classList.remove('apd-on', 'apd-open'); document.body?.style.removeProperty('--apd-h'); S.logHtml = ''; S.headKey = '';
 }
@@ -167,9 +183,11 @@ function build() {
   document.body.append(el); document.body.classList.add('apd-on');
   el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('submit', onSubmit); el.addEventListener('keydown', onKey);
   el.querySelector('.apd-log').addEventListener('scroll', e => { const l = e.target; S.stick = l.scrollHeight - l.scrollTop - l.clientHeight < 60; });
-  unlisten = book.listen(() => { if (el?.isConnected) draw(); });
+  unlisten = book.listen(() => { if (el?.isConnected) { draw(); alerts(); } });
   undice = onDice(() => { if (el?.isConnected) drawOwn(); });
-  timer = setInterval(() => { if (document.visibilityState !== 'hidden' && vid() && el?.isConnected) book.fresh?.(S.open ? 4000 : 10000); }, 4000);
+  // a fight going on anywhere this person is aboard: look for news every 4 s, else every 10 s (the voyage page has its own, faster beat)
+  timer = setInterval(() => { if (document.visibilityState === 'hidden' || !el?.isConnected) return; if (vid() || alertBusy) book.fresh?.(S.open || alertBusy ? 4000 : 10000); alerts(); }, 4000);
+  setTimeout(() => alerts(true), 300);
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(pad); ro.observe(el); } else window.addEventListener('resize', pad);
   drawCompose(); pad();
 }

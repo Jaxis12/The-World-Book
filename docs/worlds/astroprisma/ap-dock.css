@@ -138,18 +138,22 @@ body.apd-on .ap-fnext, body.apd-on .ap-pinned { bottom: var(--apd-h, 48px); }
 
 @media (max-width: 640px) {
   .apd { width: 100vw; border-radius: 12px 12px 0 0; border-left: 0; border-right: 0; }
-  /* at most ~45% of a phone's screen with the bar; what doesn't fit scrolls inside it */
-  .apd-panel { height: calc(45vh - 40px); height: calc(45dvh - 40px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* about a third of a phone's screen with the bar, so the page stays readable; what doesn't fit scrolls inside it */
+  .apd-panel { height: 32vh; height: 32dvh; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .apd-head, .apd-own, .apd-compose { flex: none; }
   .apd-head { padding: .35em .7em; }
-  .apd-log { flex: 1 0 130px; }
+  .apd-log { flex: 1 0 96px; }
   .apd-own, .apd-compose { padding-left: .7em; padding-right: .7em; }
   .apd-kinds { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; } .apd-kinds button { white-space: nowrap; flex: none; }
   .apd-dbtn { min-width: 2.9em; }
   .apd-res strong { font-size: 1.2rem; }
   .apd-msg { max-width: 100%; }
-  .apd-row { flex-wrap: wrap; } .apd-row input { flex-basis: 100%; }
-  .apd-go { flex: 1; }
+  .apd-row { flex-wrap: wrap; } .apd-row input { flex: 1 1 55%; }
+  .apd-go { flex: none; }
+  /* the question box and its Ask button stay in sight at the foot of the sheet; the answers scroll above them */
+  .apd-compose { position: sticky; bottom: 0; z-index: 2; background: #140c30; box-shadow: 0 -6px 12px rgba(10, 6, 30, .6); }
+  .apd-onv b { white-space: normal; overflow-wrap: anywhere; }
+  .apd-compose .apd-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
   .apd-free { margin-left: 0; }
   .apd-voy select { max-width: 12em; }
   .apd-where { display: none; } .apd-where.solo { display: block; flex-basis: 100%; }

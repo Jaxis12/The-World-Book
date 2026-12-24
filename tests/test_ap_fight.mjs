@@ -161,7 +161,7 @@ F._dice(seq([5])); let q = F.newFight(sv, ['aimer'], [hero('a1')]); q.pend = [];
 F.enemyMove(q, foe(q, 'aimer'), 0, 2); F.enemyMove(q, foe(q, 'aimer'), 1, 8);
 ok(q.pend.length === 1 && q.pend[0].n === 6, 'Lock on: the next attack deals double damage');
 // a roll against the target: resisted, or it works
-F._dice(seq([9, 1])); q = F.newFight(sv, ['shover'], [hero('a1')]); q.pend = [];
+F._dice(seq([9, 1])); q = F.newFight(sv, ['shover'], [hero('a1')]); q.pend = []; q.turn = q.list.indexOf(pcOf(q));   // the Spacefarer's own turn (they act on their turn)
 F._dice(seq([9, 1])); F.enemyMove(q, foe(q, 'shover'), 0, 3); ok(!q.pend.length && /resisted/.test(q.log.at(-1)), 'an enemy’s VIGOR roll the target wins does nothing');
 F._dice(seq([1, 9])); F.enemyMove(q, foe(q, 'shover'), 0, 3); ok(q.pend.length === 1 && q.pend[0].n === 5, 'an enemy’s VIGOR roll that works brings its damage');
 // a grenade must make its Challenge Roll
@@ -172,7 +172,7 @@ ok(foe(q2, 'shover').hp === 4, 'a grenade that wins it hits');
 // own side, Stun, Hyperdrive
 ok(F.fightAct(q, { do: 'attack', by: pcOf(q).id, tgt: pcOf(q).id, dice: 'd6', stats: {} }, sv) === null, 'an attack can’t target your own side');
 const qs = structuredClone(q); qs.turn = qs.list.indexOf(pcOf(qs)); pcOf(qs).skip = true;
-ok(F.fightAct(qs, { do: 'attack', by: pcOf(qs).id, tgt: foe(qs, 'shover').id, dice: 'd6', stats: {} }, sv) === null, 'Stunned on its turn: no attack');
+{ const st = F.fightAct(qs, { do: 'attack', by: pcOf(qs).id, tgt: foe(qs, 'shover').id, dice: 'd6', stats: {} }, sv); ok(st && foe(st, 'shover').hp === foe(qs, 'shover').hp && /Stunned/.test(st.log.at(-1)), 'Stunned on its turn: no attack, and the log says why'); }
 F._dice(seq([1])); q2 = F.fightAct(q, { do: 'attack', by: pcOf(q).id, tgt: foe(q, 'shover').id, dice: 'd6 + GRA', stats: { gra: 3 }, max: true }, sv);
 ok(foe(q2, 'shover').hp === 1, 'Hyperdrive: the attack deals its highest damage');
 // Skip, and Next turn with effects still waiting
@@ -186,7 +186,7 @@ q2 = F.fightAct(qp, { do: 'next', then: 'apply' }, sv); ok(!q2.pend.some(p => p.
 F._dice(seq([9, 1])); q2 = F.fightAct(q, { do: 'hack', by: pcOf(q).id, tgt: foe(q, 'shover').id, label: 'Veil', text: 'Fade from sight; you become Immune until you deal direct damage again.', stats: { min: 2 } }, sv);
 ok(pcOf(q2).st.immunity > 0 && pcOf(q2).immHit, 'a hack can make you Immune until you deal direct damage');
 F.hurt(q2, pcOf(q2), 5); ok(pcOf(q2).hp === 12, 'Immune: no damage');
-F._dice(seq([3])); q2 = F.fightAct(q2, { do: 'attack', by: pcOf(q2).id, tgt: foe(q2, 'shover').id, dice: 'd6', stats: {} }, sv);
+pcOf(q2).eco = null; F._dice(seq([3])); q2 = F.fightAct(q2, { do: 'attack', by: pcOf(q2).id, tgt: foe(q2, 'shover').id, dice: 'd6', stats: {} }, sv);
 ok(!pcOf(q2).st.immunity, 'dealing direct damage ends that Immunity');
 // scars: a symbiote can't escape, a lingering wound hurts on a lost roll
 F._dice(seq([5])); q2 = F.newFight(sv, ['blob'], [hero('s1', { scarList: [{ name: 'Symbiote' }] })]);
@@ -196,13 +196,13 @@ F._dice(seq([1, 9])); q2 = F.fightAct(q2, { do: 'escape', by: pcOf(q2).id }, sv)
 // made-up enemies: EXP and stats by their difficulty; loot only after a win
 F._dice(seq([5])); q2 = F.newFight(sv, [{ name: 'Brute', hp: 5, diff: 'hard', vig: 3, dmg: 'd4' }], [hero('a1')]);
 const br = q2.list.find(x => x.k === 'foe'); ok(br.stats.vig === 3 && br.own.diff === 'hard', 'a made-up enemy keeps its stats and difficulty');
-ok(F.fightAct(q2, { do: 'tookloot', k: '0-0', who: 'a1' }, sv) === null, 'no loot before a win');
+ok(/after a win/.test(F.fightAct(q2, { do: 'tookloot', k: '0-0', to: 'cargo', who: 'a1' }, sv)?.no?.why || ''), 'no loot before a win (and it says why)');
 F.hurt(q2, br, 9); ok(F.state(q2).won && F.state(q2).exp === 7, 'a made-up Hard enemy gives the difficulty table’s EXP');
 F._dice(seq([2])); q2 = F.fightAct(q2, { do: 'loot' }, sv); ok(q2.loot[0].steps[0].dice === '3d6' || /3d6/.test(q2.loot[0].steps[0].dice), 'its loot dice come from the difficulty table');
-q2 = F.fightAct(q2, { do: 'tookloot', k: '0-0', who: 'a1', text: 'Prize' }, sv); ok(q2?.taken?.['0-0'] && F.fightAct(q2, { do: 'tookloot', k: '0-0', who: 'a1' }, sv) === null, 'each part of the loot is taken once, after the win');
-// a Combat Sim: no EXP, no loot
+q2 = F.fightAct(q2, { do: 'tookloot', k: '0-0', to: 'cargo', who: 'a1' }, sv); ok(q2?.taken?.['0-0'] && /already taken/.test(F.fightAct(q2, { do: 'tookloot', k: '0-0', to: 'cargo', who: 'a1' }, sv)?.no?.why || ''), 'each part of the loot is taken once, after the win');
+// a Combat Sim: its EXP (the book's Combat Sim service), but no loot
 F._dice(seq([5])); q2 = F.newFight(sv, ['blob'], [hero('a1')], { sim: true }); F.hurt(q2, q2.list.find(x => x.k === 'foe'), 20);
-ok(q2.sim && F.state(q2).won && F.state(q2).exp === 0 && F.fightAct(q2, { do: 'loot' }, sv) === null, 'a Combat Sim gives no EXP and no loot');
+ok(q2.sim && F.state(q2).won && F.state(q2).exp > 0 && F.fightAct(q2, { do: 'loot' }, sv) === null, 'a Combat Sim win gives EXP but no loot');
 // the player-count guide: off by default, on and off again
 F._dice(seq([5])); q2 = F.newFight(sv, ['blob', 'bossy'], [hero('a1'), hero('a2')]);
 ok(foe(q2, 'blob').hp === 10 && !q2.scaled, 'no scaling unless it’s ticked');

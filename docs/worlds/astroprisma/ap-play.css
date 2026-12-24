@@ -72,3 +72,62 @@ body[data-book="astroprisma"] .btn:disabled { opacity: .55; cursor: default; }
 .ap-journal li.said { border-left: 3px solid var(--who, var(--neon)); padding-left: .55em; margin: .3em 0; }
 .ap-journal li.said .ap-who { color: var(--who, var(--neon)); }
 .ap-journal li small time { font-family: var(--mono, monospace); }
+
+/* ------------------------------------------------------------------ playtest 3: voyage, crew and phone */
+/* each person's colour: a name chip, a tinted line and a coloured tab, not just a thin bar */
+.ap-journal li.said { border-left-width: 5px; background: color-mix(in srgb, var(--who, var(--neon)) 12%, transparent); border-radius: 0 6px 6px 0; padding: .3em .55em; }
+.ap-journal li.said .ap-who { display: inline-block; color: #0b0620; background: var(--who, var(--neon)); border-radius: 999px; padding: 0 .55em; font-weight: 700; }
+.ap-jtabs button.who { border-top: 3px solid var(--who); }
+.ap-jtabs button.who.on { background: color-mix(in srgb, var(--who) 18%, transparent); box-shadow: inset 0 -2px 0 var(--who); }
+/* Everything grows with the page (a phone shouldn't get a small box to scroll inside) */
+.ap-voyage .ap-journal ol.all, .ap-journal ol.all { max-height: none; overflow: visible; }
+/* the ship's and your numbers under the map; on a phone it stays at the top of the screen */
+.ap-two.ap-withstrip { grid-template-areas: "map side" "strip side"; grid-template-rows: auto 1fr; }
+.ap-withstrip > .ap-mapbox { grid-area: map; } .ap-withstrip > .ap-side { grid-area: side; } .ap-withstrip > .ap-strip { grid-area: strip; align-self: start; }
+.ap-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .25em .7em; padding: .35em .6em; border: 1px solid var(--line); border-radius: 10px; background: #120a28; font-size: .9rem; }
+.ap-strip b { color: var(--ink); font-size: 1.05em; } .ap-strip span { color: var(--ink-2); white-space: nowrap; }
+.ap-strip .warn b, .ap-strip .warn { color: var(--bad); }
+.ap-strip-me { color: var(--neon) !important; font-weight: 700; margin-left: .3em; }
+.ap-strip-go { margin-left: auto; white-space: nowrap; }
+@media (max-width: 820px) {
+  .ap-two.ap-withstrip { display: contents; }      /* the strip then sticks for the whole page, not only beside the map */
+  .ap-withstrip > .ap-side { margin-top: .5em; }
+  .ap-withstrip > .ap-strip { position: sticky; top: 0; z-index: 30; margin: .5em 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+  .ap-strip { gap: .15em .55em; font-size: .85rem; }
+}
+.linklike { background: none; border: 0; padding: 0; color: var(--neon); text-decoration: underline; cursor: pointer; font: inherit; min-height: 32px; }
+/* fuel, barriers, another system's map */
+.ap-fuelwarn { margin: .4em 0 0; padding: .3em .6em; border-radius: 8px; border: 1px solid var(--warn); color: var(--warn); }
+.ap-fuelwarn.out { border-color: var(--bad); color: var(--bad); }
+.ap-viewing { margin: .4em 0 0; padding: .3em .6em; border-radius: 8px; border: 1px dashed var(--neon); }
+.ap-barrier { color: var(--warn); }
+.ap-moveto { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .8em; }
+.ap-reading { color: var(--warn); font-size: .9rem; }
+/* wait for me / ready, the helm */
+.ap-waitbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; margin: 0 0 .8em; padding: .4em .6em; border: 1px solid var(--line); border-radius: 10px; }
+.ap-waitbar .hint { flex: 1 1 12em; margin: 0; }
+.ap-helm { border-color: var(--warn); }
+/* Affinity boxes, skills outside a fight, hired crew's gear */
+.ap-aff { display: inline-flex; align-items: center; gap: 2px; } .ap-aff small { margin-right: .3em; color: var(--ink-2); }
+.ap-affbox { min-width: 32px; min-height: 32px; background: transparent; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink-2); cursor: pointer; font-size: 1rem; line-height: 1; }
+.ap-affbox.on { color: var(--neon); border-color: var(--neon); }
+.ap-link textarea { width: 100%; min-height: 2.4em; resize: vertical; }
+.ap-skillbox { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .5em; margin-top: .3em; }
+.ap-skillbox > small { flex: 1 0 100%; color: var(--ink-2); }
+.ap-add .tick { white-space: nowrap; }
+.ap-repair summary { cursor: pointer; }
+/* alerts on every Astroprisma page: a fight on, a scar to roll, the helm */
+.ap-alerts { position: sticky; top: 0; z-index: 60; display: grid; gap: 4px; padding: 4px; }
+.ap-alert { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .7em; margin: 0; padding: .45em .7em; border-radius: 10px; background: #1d1240; border: 1px solid var(--neon); color: var(--ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+.ap-alert.bad { border-color: var(--bad); background: #2a0f2a; }
+.ap-alert > span { flex: 1 1 14em; }
+.ap-alert-x { background: none; border: 0; color: var(--ink-2); font-size: 1.3rem; min-width: 36px; min-height: 36px; cursor: pointer; }
+/* on a phone the × stays on the first line, at the top right, so the banner is no taller than its words and button */
+@media (max-width: 640px) { .ap-alert { position: relative; padding-right: 40px; } .ap-alert-x { position: absolute; top: 2px; right: 2px; } .ap-alert > span { flex-basis: 100%; } }
+/* the voyage page's new lines: the strip during a fight, the coming Quiet, a Base on the map, the game master's Give, the sidequest */
+.ap-strip-live { color: var(--neon); font-size: .75rem; align-self: center; }
+.ap-quiet { margin: .4em 0; padding: .35em .6em; border-left: 3px solid var(--bad, #ff5fa8); background: rgba(255, 95, 168, .08); border-radius: 6px; }
+.ap-basehex { margin: .3em 0; }
+.ap-give select { max-width: 14em; }
+.ap-side-quest { border: 1px solid var(--line, rgba(129, 110, 230, .4)); border-radius: 10px; padding: .4em .7em; margin-bottom: .6em; }
+.ap-board { margin-top: .4em; }
