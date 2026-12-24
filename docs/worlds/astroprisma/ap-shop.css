@@ -1,0 +1,80 @@
+/* The Astroprisma sheet, Market stalls (Sell, Services, Hangar) and faction rewards: what ap.css doesn't already dress. */
+
+/* a short message in place of a browser alert */
+.ap-toast { position: fixed; left: 50%; bottom: 4.6rem; transform: translate(-50%, 1rem); max-width: min(92vw, 36rem); padding: .7em 1.1em; border-radius: 10px; background: #1d1240; color: var(--ink, #ece6ff); border: 1px solid var(--neon, #4fd8ff); box-shadow: 0 6px 30px rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; font-size: .95rem; }
+.ap-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.ap-toast.bad { border-color: var(--warn, #ffd25a); }
+
+/* the Player Sheet */
+.ap-sheethead { position: relative; align-items: center; padding-right: 64px; }
+.ap-papersheet { position: absolute; right: 0; top: -.3em; }
+.ap-papersheet img { display: block; width: 52px !important; height: auto !important; border-radius: 4px; border: 1px solid var(--line); opacity: .85; transform: rotate(-3deg); }
+.ap-papersheet:hover img { opacity: 1; transform: rotate(0); }
+.ap-scars { color: var(--bad, #ff6b6b) !important; font-weight: 700; font-size: .85rem; border: 1px solid currentColor; border-radius: 99px; padding: 0 .6em; }
+.ap-readonly { border-left: 4px solid var(--neon); background: rgba(79, 216, 255, .08); padding: .5em .8em; border-radius: 0 8px 8px 0; }
+.ap-armor b { min-width: 2.2em; text-align: center; font-size: 1.05rem; }
+.ap-armorfrom { display: flex; flex-wrap: wrap; gap: .3em 1em; align-items: center; margin: -.2em 0 .6em; font-size: .85rem; }
+.ap-bonus { color: var(--good, #6dffb0); font-weight: 700; font-family: var(--mono); margin-left: .1em; }
+.ap-favbadge { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: -.3em; margin-right: .25em; }
+.ap-favor .ap-num > span { display: inline-flex; align-items: center; }
+.ap-win { color: var(--good, #6dffb0); } .ap-lose { color: var(--bad, #ff6b6b); }
+.ap-sheet .ap-out { min-height: 1.4em; }
+.ap-sheet h2 small.over { color: var(--bad, #ff6b6b); font-weight: 700; }
+.ap-invbtns { display: inline-flex; flex-wrap: wrap; gap: .3em; margin-left: auto; }
+.ap-sheet .ap-inv li > span:nth-child(2) { flex: 1 1 auto; }
+.ap-sheet .ap-inv input[type=number] { width: 3.6em; flex: none; }
+.ap-choice { border: 1px dashed var(--warn, #ffd25a); border-radius: 8px; padding: .3em .7em; margin: .4em 0; }
+.ap-skill { border: 1px solid var(--line); border-radius: 8px; padding: .4em .7em; margin: .4em 0; }
+.ap-skill.has { border-color: var(--good, #6dffb0); }
+.ap-skill p { margin: .3em 0 0; }
+.ap-sheet textarea { width: 100%; box-sizing: border-box; min-height: 4.5em; }
+.ap-sheet .ap-weapon { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; }
+.ap-sheet select { max-width: 100%; }
+.ap-sheet .ap-slots select { width: 100%; }
+@media (max-width: 600px) {
+  .ap-sheet .ap-weapon select { flex: 1 1 100%; }
+  .ap-sheet .ap-nums { gap: .4em; }
+  .ap-sheet .ap-inv li { flex-wrap: wrap; }
+  .ap-papersheet { display: none; }
+}
+
+/* the Market's header, with the ruling faction's banner */
+.ap-markethead { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
+.ap-markethead h1 small { font-size: .9rem; color: var(--ink-2); font-weight: normal; text-transform: none; }
+.ap-mbanner { display: flex; align-items: flex-end; gap: .4em; } .ap-mbanner img { max-height: 70px; width: auto; } .ap-mbanner img.badge { max-height: 46px; }
+.ap-buy .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* the extra stalls */
+.ap-stalls .st-sell { background: #2a1a55; color: #ffd25a; border-color: #ffd25a; }
+.ap-stalls .st-services { background: #10263f; color: #9be9ff; border-color: #4fd8ff; }
+.ap-stalls .st-hangar { background: #1d1d26; color: #e8e8f0; border-color: #8c8ca0; }
+.st-sell.ap-stall { --s-bg: #170f33; --s-ink: #f6f0ff; --s-acc: #ffd25a; --s-card: #21184a; --s-line: #3d2f72; }
+.st-services.ap-stall { --s-bg: #0b1828; --s-ink: #e9f6ff; --s-acc: #4fd8ff; --s-card: #102236; --s-line: #1f4a5a; }
+.st-hangar.ap-stall { --s-bg: #15151c; --s-ink: #ededf5; --s-acc: #ff9a3c; --s-card: #1f1f29; --s-line: #3a3a4a; }
+.st-sell .ap-stallhead h2, .st-services .ap-stallhead h2, .st-hangar .ap-stallhead h2 { font: 900 2.6rem/1 var(--sans, sans-serif); text-transform: uppercase; letter-spacing: .04em; color: var(--s-bg); }
+.ap-svc .ap-text { font-size: .88rem; } .ap-svc .ap-num input { width: 3.4em; }
+.ap-svcbadge { width: 2.2em; height: 2.2em; object-fit: contain; vertical-align: middle; }
+
+/* the Hangar */
+.ap-hangarview .ap-panel { background: var(--s-card); border-color: var(--s-line); color: var(--s-ink); }
+.ap-hangarview h3 { color: var(--s-acc); margin-top: 0; }
+.ap-hgbar { display: flex; flex-wrap: wrap; gap: .6em 1.4em; align-items: center; margin: 0 0 .8em; }
+.ap-gauge { font-family: var(--mono); font-size: 1.05rem; } .ap-gauge b { color: var(--s-acc); font-size: 1.4rem; }
+.ap-modshop { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6em; }
+.ap-modcard { border: 1px solid var(--s-line); border-radius: 8px; padding: .5em .7em; background: rgba(0, 0, 0, .25); display: flex; flex-direction: column; gap: .2em; font-size: .88rem; }
+.ap-modcard h4 { margin: 0; font-size: 1rem; } .ap-modcard h4 a { color: inherit; } .ap-modcard p { margin: 0; }
+.ap-modcard .ap-buy { display: flex; flex-wrap: wrap; gap: .3em; align-items: center; margin-top: auto; } .ap-modcard select { max-width: 100%; font-size: .8rem; }
+.ap-hangarview .ap-inv .ap-modpic { float: none; max-height: 32px; vertical-align: middle; margin: 0 .4em 0 0; }
+
+/* faction rewards */
+.ap-reward { border: 1px solid var(--good, #6dffb0); border-radius: 10px; padding: .5em .8em; margin: .6em 0; background: rgba(109, 255, 176, .06); text-align: left; }
+.ap-reward h4 { margin: 0 0 .3em; color: var(--good, #6dffb0); }
+.ap-reward .ap-num input { width: 4.2em; }
+.ap-cheer-card .ap-reward { margin: 1rem 0; }
+
+/* tables page: "Bring them" and network maps */
+.ap-do.give { color: var(--warn, #ffd25a); }
+.ap-net { margin: .5em 0; max-width: 320px; } .ap-net svg { width: 100%; height: auto; background: #0b0620; border: 1px solid var(--line); border-radius: 8px; }
+.ap-net line { stroke: #8f84c0; stroke-width: 2; } .ap-net rect { stroke: #ece6ff; stroke-width: 1.5; }
+.ap-net figcaption { font-size: .8rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: .2em .8em; }
+.ap-net figcaption i { display: inline-block; width: .8em; height: .8em; transform: rotate(45deg); margin-right: .35em; vertical-align: -.05em; }

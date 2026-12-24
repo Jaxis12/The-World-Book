@@ -1,0 +1,298 @@
+// The Oracle chat: a dock at the bottom of every Astroprisma page. Ask the Oracle (yes/no, open questions, feelings), roll dice
+// and make Challenge Rolls, and see what everyone on the voyage asked. Each question is its own saved thing (kind 'a', t 'ask'):
+// a public one is seen by everyone on the voyage, a private one only by whoever asked. Without a voyage the log stays on this device.
+// Other pages open it with openDock(tab) or window.dispatchEvent(new CustomEvent('ap:dock', { detail: { open: true, tab: 'ask' } })).
+import { esc } from '../../js/shared/text.js';
+import { cloud } from '../../js/shared/cloud.js';
+import { book, newId } from '../../js/shared/saved.js';
+import { AP, get, STATS, brief } from './data.js';
+import { roll, challenge, fits } from './dice.js';
+import { rollChain } from './chain.js';
+import { cardFor } from './art.js';
+import { currentVoyage, remember } from './table.js';
+import { voyages, nameOf, seeOf, crewOf } from './voyage.js';
+import { list as myCrew } from './crew.js';
+
+const G = 'astroprisma', KEEP = 150, me = () => cloud.who()?.me.id ?? 0;
+/** Legible neon colours a player can appear as. */
+export const COLORS = [['#5ce1ff', 'Cyan'], ['#ff5fa8', 'Pink'], ['#6dffb0', 'Mint'], ['#ffd25a', 'Gold'], ['#b98cff', 'Violet'], ['#ff9a4d', 'Orange'], ['#c6ff5c', 'Lime'], ['#ff7070', 'Coral'], ['#86a8ff', 'Blue'], ['#e9e4ff', 'Silver']];
+export const DICE = ['d6', 'd10', 'd66', 'd100', '2d6', '3d6'];
+
+// ------------------------------------------------------------------ pure helpers (tested in tests/test_ap_dock.mjs)
+/** The Oracle tables to offer: group 'oracle', one copy of the yes/no table (the one with the full rules wins), yes/no and open questions first. */
+export function oracleTables(tables) {
+  const all = (tables || []).filter(t => t && t.group === 'oracle' && t.rows?.length), ids = new Set(all.map(t => t.id));
+  const rank = t => (t.id === 'oracle-yes-no' || t.id === 'oracle' ? 0 : /words|open/.test(`${t.id} ${t.name}`.toLowerCase()) ? 1 : 2);
+  return all.filter(t => !(t.id === 'oracle' && ids.has('oracle-yes-no'))).sort((a, b) => rank(a) - rank(b));
+}
+/** A short label for an Oracle table: its name without "Oracle:", first letter big. */
+export const tableLabel = t => { const s = String(t?.name || t?.id || '').replace(/^oracle\s*:\s*/i, '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const flat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/** A rolled row as plain words: { name, text, group, lean }. A row with only text uses it as its name; text that just repeats the
+ *  name is dropped; "Group 3 (under "No, but…")." becomes group 3 leaning toward "No, but…". */
+export function wordsOf(row) {
+  let name = String(row?.name || '').trim(), text = String(row?.text || '').trim();
+  if (!name) { name = text; text = ''; }
+  const g = text.match(/^group\s+(\d+)\s*\(\s*under\s+["“]?(.+?)["”]?\s*\)\.?$/i);
+  if (g) return { name, text: '', group: Number(g[1]), lean: g[2] };
+  if (flat(text) === flat(name) || flat(text).replace(/\.+$/, '') === flat(name)) text = '';
+  return { name, text, group: 0, lean: '' };
+}
+/** A free dice text like "2d6+1", "d10 + 2", "3d6-1" or "d66", tidied ("2d6+1"), or '' when it isn't dice. At most 30 dice of up to 1000 sides. */
+export function parseDice(text) {
+  const t = String(text || '').toLowerCase().replace(/\s+/g, '');
+  if (t === 'd66' || t === '1d66') return 'd66';
+  if (!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+)){0,5}$/.test(t) || !/d/.test(t)) return '';
+  let n = 0;
+  for (const p of t.match(/[+-]?[^+-]+/g)) { const m = p.match(/^[+-]?(\d*)d(\d+)$/); if (!m) continue; const k = m[1] === '' ? 1 : Number(m[1]), s = Number(m[2]); if (k < 1 || s < 2 || s > 1000) return ''; n += k; }
+  return n >= 1 && n <= 30 ? t.replace(/^\+/, '') : '';
+}
+/** Rolls a tidied dice text: { expr, total, dice: [..], mod }. d66 reads its two d6 as tens and units. */
+export function rollDice(expr, rng) {
+  const r = roll(expr, rng), mod = expr === 'd66' ? 0 : (expr.match(/[+-]\d+(?![d\d])/g) || []).reduce((a, x) => a + Number(x), 0);
+  return { expr, total: r.total, dice: r.dice, mod };
+}
+/** A Challenge Roll the book's way: your d10 + your stat against the Challenge die + theirs; only higher succeeds (a tie fails). */
+export function challengeOf(mine, theirs, rng) {
+  const r = challenge(Number(mine) || 0, Number(theirs) || 0, 'fail', rng), you = r.a + r.mine, them = r.b + r.theirs;
+  return { a: r.a, b: r.b, mine: r.mine, theirs: r.theirs, you, them, win: you > them, tie: you === them };
+}
+/** The die faces to show for a rolled table step: a d66 shows its two dice. */
+export const facesOf = (dice, n) => (/^d66\b/i.test(String(dice || '')) && n >= 11 && n <= 66 ? String(n).split('').map(Number) : [n]);
+/** One ask as a journal line. */
+export function journalText(a, statName = s => STATS[s] || s) {
+  const q = String(a.q || '').trim();
+  if (a.k === 'dice') return `Rolled ${a.expr}${q ? ` for ${q}` : ''}: ${a.name}.`;
+  if (a.k === 'chal') return `${a.who || 'A Spacefarer'} made a ${statName(a.stat) || 'Challenge'} Challenge Roll${q ? ` (${q})` : ''}: ${a.you} against ${a.them}, ${a.win ? 'success' : 'fail'}.`;
+  const ans = (a.steps?.length ? a.steps.map(s => s.name) : [a.name]).filter(Boolean).join(', then ');
+  return q ? `Asked the Oracle: "${q}" — ${ans}` : `Asked the Oracle — ${ans}`;
+}
+/** Of a list of asks [{ id, at, own }], the ids of one's own beyond the newest `keep`. */
+export const overflow = (asks, keep = KEEP) => { const own = asks.filter(a => a.own).sort((a, b) => (a.at || 0) - (b.at || 0)); return own.slice(0, Math.max(0, own.length - keep)).map(a => a.id); };
+/** A colour from a saved ask, only if it's a plain #rrggbb (so nothing else gets into the page's style). */
+export const safeColor = (c, fallback = COLORS[0][0]) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : fallback);
+
+// ------------------------------------------------------------------ what the dock remembers
+const S = { open: false, tab: 'ask', pick: '', hashV: '', table: '', pub: true, zoom: '', swatch: false, stick: true, logHtml: '', lastId: '', headKey: '', who: '', stat: 'min' };
+let el = null, unlisten = null, timer = 0, ro = null, hooked = false;
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or blocked: the dock still works */ } },
+};
+const myColor = () => safeColor(store.get('ap.dockcolor', ''), COLORS[Math.abs(me()) % COLORS.length][0]);
+const isVoyage = id => !!id && book.get(id)?.d?.g === G && book.get(id)?.d?.t === 'voyage';
+const hashVoyage = () => (location.hash.match(/^#\/ap\/v\/([a-z0-9]+)/) || [])[1] || '';
+/** The voyage the dock writes to: the one picked in the dock, else the one on screen, else the last one opened. */
+function vid() {
+  if (S.pick === 'none') return ''; if (isVoyage(S.pick)) return S.pick;
+  const h = hashVoyage(); if (isVoyage(h)) return h; const c = currentVoyage(); return isVoyage(c) ? c : '';
+}
+const local = () => (Array.isArray(store.get('ap.docklog', [])) ? store.get('ap.docklog', []) : []);
+function asks(v) {
+  if (!v) return local().map(a => ({ ...a, own: true, priv: true, owner: me(), local: true })).sort((a, b) => (a.at || 0) - (b.at || 0));
+  return book.all('a').filter(x => x.d?.g === G && x.d.t === 'ask' && x.d.v === v).map(x => ({ ...x.d, id: x.id, own: book.mine(x), owner: x.owner, priv: x.see === 'none' })).sort((a, b) => (a.at || 0) - (b.at || 0));
+}
+const seenAt = v => store.get('ap.dockseen', {})[v || '-'] || 0;
+const markSeen = v => { const s = store.get('ap.dockseen', {}); s[v || '-'] = Date.now(); store.set('ap.dockseen', s); };
+const unread = v => (v ? asks(v).filter(a => !a.own && (a.at || 0) > seenAt(v)).length : 0);
+
+// ------------------------------------------------------------------ the dock
+const ICON_DIE = '<svg class="apd-die-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>';
+const cardBack = () => AP.art.find(a => a.set === 'card-oracle' && /back/i.test(`${a.id} ${a.name}`));
+
+/** Puts the dock on the page (once; after that it only catches up with the page). Taken away when the address leaves #/ap. */
+export function mountDock() {
+  if (!/^#\/ap(\/|$)/.test(location.hash)) return unmountDock();
+  if (!hooked) { hooked = true; window.addEventListener('hashchange', () => { if (!/^#\/ap(\/|$)/.test(location.hash)) unmountDock(); }); }
+  const h = hashVoyage(); if (h !== S.hashV) { S.hashV = h; if (h) S.pick = ''; } if (isVoyage(h)) remember(h);
+  if (!el || !el.isConnected) build();
+  draw();
+}
+/** Opens the dock on a tab ('ask' or 'dice') and puts the cursor in its box. */
+export function openDock(tab = 'ask') {
+  if (!el || !el.isConnected) { if (!/^#\/ap(\/|$)/.test(location.hash)) return; mountDock(); }
+  if (tab === 'ask' || tab === 'dice') S.tab = tab; setOpen(true);
+}
+export function closeDock() { if (el) setOpen(false); }
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('ap:dock', e => { const x = e.detail || {}; if (x.open === false) closeDock(); else openDock(x.tab || 'ask'); });
+
+function unmountDock() {
+  unzoom(); if (el) el.remove(); el = null; unlisten?.(); unlisten = null; clearInterval(timer); timer = 0; ro?.disconnect(); ro = null;
+  document.body?.classList.remove('apd-on', 'apd-open'); document.body?.style.removeProperty('--apd-h'); S.logHtml = ''; S.headKey = '';
+}
+function build() {
+  S.table = store.get('ap.docktable', 'oracle-yes-no'); S.pub = store.get('ap.dockpublic', true) !== false; S.open = false; S.logHtml = ''; S.headKey = '';
+  el = document.createElement('div'); el.id = 'ap-dock'; el.className = 'apd';
+  el.innerHTML = `<button type="button" class="apd-bar" data-toggle aria-expanded="false" aria-controls="apd-panel">
+      <span class="apd-bar-l">${cardBack() ? `<img class="apd-back" src="${cardBack().pic}" alt="" width="18" height="25">` : ''}<b>Ask the Oracle</b>${ICON_DIE}<span class="apd-bar-v"></span></span>
+      <span class="apd-bar-r"><span class="apd-unread" hidden></span><span class="apd-chev" aria-hidden="true">▴</span></span></button>
+    <section id="apd-panel" class="apd-panel" aria-label="The Oracle and dice" hidden>
+      <header class="apd-head"></header>
+      <ol class="apd-log" aria-live="polite" aria-label="Questions and rolls"></ol>
+      <div class="apd-compose"></div>
+    </section>`;
+  document.body.append(el); document.body.classList.add('apd-on');
+  el.addEventListener('click', onClick); el.addEventListener('change', onChange); el.addEventListener('submit', onSubmit); el.addEventListener('keydown', onKey);
+  el.querySelector('.apd-log').addEventListener('scroll', e => { const l = e.target; S.stick = l.scrollHeight - l.scrollTop - l.clientHeight < 60; });
+  unlisten = book.listen(() => { if (el?.isConnected) draw(); });
+  timer = setInterval(() => { if (document.visibilityState !== 'hidden' && vid() && el?.isConnected) book.fresh?.(S.open ? 4000 : 10000); }, 4000);
+  if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(pad); ro.observe(el); } else window.addEventListener('resize', pad);
+  drawCompose(); pad();
+}
+/** The page gets room at the bottom for the dock, so it never covers the last of the page. */
+function pad() { if (el?.isConnected) document.body.style.setProperty('--apd-h', `${Math.ceil(el.getBoundingClientRect().height)}px`); }
+function setOpen(open) {
+  S.open = open; el.classList.toggle('open', open); document.body.classList.toggle('apd-open', open);
+  el.querySelector('.apd-bar').setAttribute('aria-expanded', String(open)); el.querySelector('.apd-panel').hidden = !open;
+  if (open) { S.stick = true; drawCompose(); draw(); markSeen(vid()); drawBar(); const l = el.querySelector('.apd-log'); l.scrollTop = l.scrollHeight; setTimeout(() => el?.querySelector('[data-q]')?.focus(), 30); } else { S.swatch = false; unzoom(); }
+  pad();
+}
+function draw() { if (!el) return; if (vid() !== S.composeV) drawCompose(); drawHead(); drawLog(); drawBar(); }
+function drawBar() {
+  const v = vid(), n = S.open ? 0 : unread(v), u = el.querySelector('.apd-unread');
+  u.hidden = !n; u.textContent = n > 9 ? '9+' : String(n); u.setAttribute('aria-label', `${n} new from the crew`);
+  el.querySelector('.apd-bar-v').textContent = v ? `· ${book.get(v)?.d?.name || 'A voyage'}` : '';
+}
+function drawHead() {
+  const v = vid(), list = voyages().sort((a, b) => (b.changed || 0) - (a.changed || 0)), col = myColor();
+  const key = JSON.stringify([v, list.map(x => [x.id, x.d.name]), col, S.tab, S.swatch]); if (key === S.headKey) return; S.headKey = key;
+  el.querySelector('.apd-head').innerHTML = `<div class="apd-tabs" role="tablist">${[['ask', 'Oracle'], ['dice', 'Dice']].map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab === k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="apd-voy">${list.length ? `<label><span class="sr-only">Voyage</span><select data-voy aria-label="Which voyage this goes to"><option value="none" ${v ? '' : 'selected'}>No voyage (only on this device)</option>${list.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.d.name || 'A voyage')}</option>`).join('')}</select></label>` : ''}
+      <small class="apd-where">${v ? 'Public ones are seen by the whole crew.' : 'Not saved to a voyage.'}</small></div>
+    <div class="apd-me"><button type="button" class="apd-swatch-btn" data-swatch aria-expanded="${S.swatch}" title="Your colour" aria-label="Your colour: ${esc(COLORS.find(c => c[0] === col)?.[1] || 'custom')}"><span style="background:${col}"></span></button>
+      ${S.swatch ? `<div class="apd-swatches" role="radiogroup" aria-label="Pick your colour">${COLORS.map(([c, n]) => `<button type="button" role="radio" aria-checked="${c === col}" data-color="${c}" title="${n}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div>` : ''}
+      <button type="button" class="apd-x" data-toggle aria-label="Collapse the Oracle (Esc)" title="Collapse (Esc)">▾</button></div>`;
+}
+const dieChip = n => `<span class="apd-die">${esc(String(n))}</span>`;
+const whoName = a => (a.own ? 'You' : (s => s.charAt(0).toUpperCase() + s.slice(1))(nameOf(a.owner ?? a.by)));
+function msgHtml(a, v, done) {
+  const c = safeColor(a.color), t = a.at ? new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  let body = '';
+  if (a.k === 'dice') body = `<div class="apd-ans"><div class="apd-res"><span class="apd-meta">${esc(a.expr)} ${(a.dice || []).map(dieChip).join('')}${a.mod ? ` <span class="apd-mod">${a.mod > 0 ? '+' : '−'}${Math.abs(a.mod)}</span>` : ''}</span><strong>${esc(a.name)}</strong></div></div>`;
+  else if (a.k === 'chal') body = `<div class="apd-ans ${a.win ? 'win' : 'fail'}"><div class="apd-res"><span class="apd-meta">Challenge Roll${a.who ? ` · ${esc(a.who)}` : ''} · ${esc(STATS[a.stat] || 'a stat')}</span><strong>${a.win ? 'Success' : 'Fail'}</strong>
+      <small>Your die ${dieChip(a.a)} + ${esc(String(a.mine))} = <b>${esc(String(a.you))}</b> against the Challenge die ${dieChip(a.b)} + ${esc(String(a.theirs))} = <b>${esc(String(a.them))}</b>${a.tie ? '. A tie fails the roller.' : ''}</small></div></div>`;
+  else body = `<div class="apd-ans">${(a.steps?.length ? a.steps : [{ table: a.table, n: a.roll, name: a.name, text: a.text }]).map(s => {
+    const card = s.card && AP.art.find(x => x.id === s.card), tn = get('tables', s.table) ? tableLabel(get('tables', s.table)) : s.tname || 'Oracle';
+    return `<div class="apd-step">${card ? `<button type="button" class="apd-card" data-card="${esc(card.id)}" aria-label="Show the ${esc(card.name)} card bigger" title="Fan card by ${esc(card.credit || 'a fan')}"><img src="${card.pic}" alt="" width="56" height="78" loading="lazy"></button>` : ''}
+      <div class="apd-res"><span class="apd-meta">${esc(tn)} ${facesOf(s.dice || get('tables', s.table)?.dice, s.n).map(dieChip).join('')}</span><strong>${esc(s.name || '?')}</strong>${s.text ? `<small>${esc(s.text)}</small>` : ''}${s.lean ? `<small class="apd-lean">Leans toward “${esc(s.lean)}” (group ${esc(String(s.group))} of the words)</small>` : ''}</div></div>`;
+  }).join('')}</div>`;
+  const acts = [v && !a.local ? `<button type="button" data-journal="${esc(a.id)}" ${done ? 'disabled' : ''}>${done ? 'In the journal ✓' : 'Add to journal'}</button>` : '', a.own ? `<button type="button" data-del="${esc(a.id)}">Delete</button>` : ''].join('');
+  return `<li class="apd-msg${a.own ? ' mine' : ''}${a.priv && !a.local ? ' priv' : ''}" style="--c:${c}" data-id="${esc(a.id)}">
+    <div class="apd-who"><b>${esc(whoName(a))}</b><small>${a.c ? `Cycle ${esc(String(a.c))} · ` : ''}${esc(t)}${a.priv && !a.local ? ' · <span class="apd-lock">private</span>' : ''}</small></div>
+    ${a.q ? `<p class="apd-q">“${esc(a.q)}”</p>` : ''}${body}${acts ? `<div class="apd-acts">${acts}</div>` : ''}</li>`;
+}
+function drawLog() {
+  const v = vid(), list = asks(v), done = new Set(store.get('ap.dockjournal', [])), log = el.querySelector('.apd-log');
+  const html = list.map(a => msgHtml(a, v, done.has(a.id))).join('') || `<li class="apd-empty">${v ? 'Nothing asked on this voyage yet. Type a question below and ask: the answer appears right here.' : 'Type a question below and ask the Oracle. Without a voyage, the questions stay on this device.'}</li>`;
+  if (html !== S.logHtml) { const last = list[list.length - 1]?.id || '', fresh = !!S.logHtml && last && last !== S.lastId; S.logHtml = html; S.lastId = last; const top = log.scrollTop; log.innerHTML = html; if (fresh) log.lastElementChild?.classList.add('new'); if (S.stick) log.scrollTop = log.scrollHeight; else log.scrollTop = top; }
+  if (S.open) markSeen(v);
+}
+function crewChoices() {
+  const v = book.get(vid()), seen = new Set(), out = [];
+  for (const c of [...myCrew(), ...(v ? crewOf(v) : [])]) if (c?.id && !seen.has(c.id)) { seen.add(c.id); out.push(c); }
+  return out;
+}
+function drawCompose() {
+  if (!el) return; const box = el.querySelector('.apd-compose'), tabs = oracleTables(AP.tables), pick = tabs.find(t => t.id === S.table) || tabs[0];
+  const kept = box.dataset.tab === S.tab ? Object.fromEntries(['q', 'free', 'mine', 'theirs'].map(k => [k, box.querySelector(`[data-${k}]`)?.value])) : {}; box.dataset.tab = S.tab; S.composeV = vid();
+  const pub = !vid() ? '' : `<div class="apd-pub" role="radiogroup" aria-label="Who sees it"><button type="button" role="radio" data-pub="1" aria-checked="${S.pub}" class="${S.pub ? 'on' : ''}">Public</button><button type="button" role="radio" data-pub="0" aria-checked="${!S.pub}" class="${S.pub ? '' : 'on'}">Private</button></div>`;
+  if (S.tab === 'ask') {
+    box.innerHTML = `<div class="apd-kinds" role="radiogroup" aria-label="Which Oracle">${tabs.map(t => `<button type="button" role="radio" data-table="${t.id}" aria-checked="${t === pick}" class="${t === pick ? 'on' : ''}">${esc(tableLabel(t))}</button>`).join('')}</div>
+      ${pick?.note ? `<p class="apd-hint apd-note" title="${esc(brief(pick.note, 500))}">${esc(brief(pick.note, 500))}</p>` : ''}
+      <form class="apd-row" data-form="ask"><input data-q maxlength="300" autocomplete="off" placeholder="${pick && /words|open/i.test(pick.id + pick.name) ? 'What do you want to know? (optional)' : 'Your yes-or-no question (optional)'}" aria-label="Your question">${pub}<button class="btn primary apd-go">Ask</button></form>`;
+  } else {
+    const crew = crewChoices(), sel = crew.find(c => c.id === S.who), statVal = sel ? sel.stats?.[S.stat] ?? 0 : null;
+    box.innerHTML = `<form class="apd-row" data-form="for"><input data-q maxlength="200" autocomplete="off" placeholder="What’s the roll for? (optional)" aria-label="What the roll is for">${pub}</form>
+      <div class="apd-dice">${DICE.map(d => `<button type="button" class="apd-dbtn" data-roll="${d}">${d}</button>`).join('')}
+        <form class="apd-free" data-form="free"><input data-free placeholder="2d6+1" aria-label="Any dice, like 2d6+1" autocomplete="off" maxlength="30"><button class="btn small">Roll</button></form></div>
+      <form class="apd-chal" data-form="chal"><b>Challenge Roll</b>
+        <label>Who <select data-who><option value="">Type a stat</option>${crew.map(c => `<option value="${esc(c.id)}" ${c.id === S.who ? 'selected' : ''}>${esc(c.name || 'A Spacefarer')}</option>`).join('')}</select></label>
+        <label>Stat <select data-stat>${Object.entries(STATS).map(([k, n]) => `<option value="${k}" ${k === S.stat ? 'selected' : ''}>${esc(n)}${sel ? ` ${sel.stats?.[k] ?? 0}` : ''}</option>`).join('')}</select></label>
+        ${sel ? `<span class="apd-statval">+${esc(String(statVal))}</span>` : '<label>Yours <input type="number" data-mine value="0" min="-9" max="20" aria-label="Your stat"></label>'}
+        <label title="The opponent's stat; 0 against the environment or when nobody opposes you">Against <input type="number" data-theirs value="0" min="-9" max="20" aria-label="The opponent's stat (0 if nobody)"></label>
+        <button class="btn primary small" title="Your d10 + your stat against the Challenge die (a d10) + theirs. Only higher succeeds.">Roll</button><small class="apd-hint">Only higher succeeds; a tie fails.</small></form>`;
+  }
+  for (const [k, v] of Object.entries(kept)) { const f = box.querySelector(`[data-${k}]`); if (f && v !== undefined) f.value = v; }
+}
+
+// ------------------------------------------------------------------ doing things
+function post(d) {
+  const id = vid(), v = book.get(id), at = Date.now(), full = { g: G, t: 'ask', v: id || '', color: myColor(), by: me(), at, c: v?.d?.cycle || 0, ...d };
+  if (!v) { const l = local(); l.push({ ...full, id: newId() }); store.set('ap.docklog', l.slice(-KEEP)); }
+  else {
+    book.put({ id: newId(), kind: 'a', see: S.pub ? seeOf(v) : 'none', d: full }, { undo: false });
+    const extra = overflow(asks(id)); if (extra.length) book.remove(extra, { undo: false });
+  }
+  S.stick = true; const q = el.querySelector('[data-q]'); if (q) q.value = ''; drawLog();
+}
+function ask() {
+  const t = oracleTables(AP.tables).find(x => x.id === S.table) || oracleTables(AP.tables)[0]; if (!t) return;
+  const steps = rollChain(t.id).map(s => {
+    // a chain that ends on the short yes/no copy reads from the full one (the same d6)
+    const full = s.table === 'oracle' && get('tables', 'oracle-yes-no'), at = full ? full.rows.findIndex(r => fits(r.roll, s.n)) : -1; if (at >= 0) s = { ...s, table: full.id, at };
+    const tb = get('tables', s.table), row = tb?.rows?.[s.at], w = wordsOf(row), card = row && cardFor({ table: tb.id, roll: String(row.roll) });
+    return { table: s.table, tname: tableLabel(tb), n: s.n, dice: tb?.dice || '', ...w, ...(card ? { card: card.id } : {}) };
+  });
+  if (!steps.length) return; const q = el.querySelector('[data-q]')?.value.trim().slice(0, 300) || '';
+  post({ k: 'oracle', q, table: t.id, roll: steps[0].n, name: steps[0].name, text: steps[0].text, steps });
+}
+function rollFree(text) {
+  const expr = parseDice(text); const box = el.querySelector('[data-free]');
+  if (!expr) { if (box) { box.setCustomValidity('Dice like d6, 2d6+1 or d66'); box.reportValidity(); setTimeout(() => box.setCustomValidity(''), 1500); } return; }
+  const r = rollDice(expr), q = el.querySelector('[data-q]')?.value.trim().slice(0, 200) || '';
+  post({ k: 'dice', q, expr, name: String(r.total), dice: r.dice, mod: r.mod }); if (box && box.value) box.value = '';
+}
+function rollChal() {
+  const crew = crewChoices(), c = crew.find(x => x.id === S.who), stat = S.stat;
+  const mine = c ? Number(c.stats?.[stat]) || 0 : Number(el.querySelector('[data-mine]')?.value) || 0, theirs = Number(el.querySelector('[data-theirs]')?.value) || 0;
+  const r = challengeOf(mine, theirs), q = el.querySelector('[data-q]')?.value.trim().slice(0, 200) || '';
+  post({ k: 'chal', q, stat, who: c?.name || '', ...r, name: r.win ? 'Success' : 'Fail' });
+}
+function toJournal(id) {
+  const v = book.get(vid()), a = asks(v?.id).find(x => x.id === id); if (!v || !a) return;
+  book.put({ id: newId(), kind: 'a', see: seeOf(v), d: { g: G, t: 'note', v: v.id, text: journalText({ ...a, who: a.who || (a.owner === me() ? cloud.who()?.me.name : nameOf(a.owner)) }).slice(0, 600), c: v.d.cycle || 0 } });
+  const done = store.get('ap.dockjournal', []); done.push(id); store.set('ap.dockjournal', done.slice(-500)); S.logHtml = ''; drawLog();
+}
+function del(id) {
+  if (!vid()) store.set('ap.docklog', local().filter(a => a.id !== id)); else { const it = book.get(id); if (it && book.mine(it)) book.remove(id, { undo: false }); }
+  S.logHtml = ''; drawLog();
+}
+/** A fan card, big, over the whole page (on the body: the dock's own box would hold it in). Any click or Esc closes it. */
+function zoom(id) {
+  unzoom(); const a = AP.art.find(x => x.id === id); if (!a) return; S.zoom = id;
+  const z = document.createElement('div'); z.className = 'apd-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', a.name);
+  z.innerHTML = `<figure><img src="${a.pic}" width="${a.w}" height="${a.h}" alt="${esc(a.name)} card"><figcaption>Fan card by ${esc(a.credit || 'a fan')}</figcaption></figure><button type="button" class="btn small">Close</button>`;
+  const back = document.activeElement, close = () => { unzoom(); back?.focus?.(); };
+  z.addEventListener('click', close); z.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  document.body.append(z); z.querySelector('button').focus();
+}
+function unzoom() { document.querySelectorAll('.apd-zoom').forEach(z => z.remove()); S.zoom = ''; }
+
+function onClick(e) {
+  const b = e.target.closest('button'); if (!b) return; const x = b.dataset;
+  if (x.toggle !== undefined) return setOpen(!S.open);
+  if (x.tab) { S.tab = x.tab; S.headKey = ''; drawHead(); drawCompose(); el.querySelector('[data-q], [data-free]')?.focus(); return; }
+  if (x.swatch !== undefined) { S.swatch = !S.swatch; S.headKey = ''; drawHead(); if (S.swatch) el.querySelector('[data-color][aria-checked="true"]')?.focus(); return; }
+  if (x.color) { store.set('ap.dockcolor', safeColor(x.color)); S.swatch = false; S.headKey = ''; drawHead(); el.querySelector('[data-swatch]')?.focus(); return; }
+  if (x.table) { S.table = x.table; store.set('ap.docktable', x.table); const q = el.querySelector('[data-q]')?.value || ''; drawCompose(); const box = el.querySelector('[data-q]'); if (box) { box.value = q; box.focus(); } return; }
+  if (x.pub !== undefined) { S.pub = x.pub === '1'; store.set('ap.dockpublic', S.pub); el.querySelectorAll('[data-pub]').forEach(p => { const on = (p.dataset.pub === '1') === S.pub; p.classList.toggle('on', on); p.setAttribute('aria-checked', String(on)); }); return; }
+  if (x.roll) return rollFree(x.roll);
+  if (x.card) return zoom(x.card);
+  if (x.journal) return toJournal(x.journal);
+  if (x.del) return del(x.del);
+}
+function onChange(e) {
+  const x = e.target.dataset;
+  if (x.voy !== undefined) { S.pick = e.target.value || 'none'; if (isVoyage(S.pick)) remember(S.pick); S.headKey = ''; S.logHtml = ''; S.stick = true; draw(); drawCompose(); }
+  if (x.who !== undefined) { S.who = e.target.value; drawCompose(); }
+  if (x.stat !== undefined) { S.stat = e.target.value; drawCompose(); }
+}
+function onSubmit(e) {
+  e.preventDefault(); const f = e.target.dataset.form;
+  if (f === 'ask') ask(); else if (f === 'free') rollFree(el.querySelector('[data-free]')?.value); else if (f === 'chal') rollChal();
+}
+function onKey(e) {
+  if (e.key !== 'Escape') return;
+  if (S.swatch) { S.swatch = false; S.headKey = ''; drawHead(); el.querySelector('[data-swatch]')?.focus(); } else if (S.open) { setOpen(false); el.querySelector('.apd-bar').focus(); }
+  e.stopPropagation();
+}

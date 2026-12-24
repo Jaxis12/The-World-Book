@@ -1,0 +1,79 @@
+/* Fights on the voyage page (fight.js): a card per combatant, whose turn it is lit, the dice and modules of your ship, a scrolling log. */
+.ap-fight { border-color: var(--bad); }
+.ap-fight.space { border-color: var(--neon); }
+.ap-fight h2 small { font-weight: normal; color: var(--ink-2); }
+.ap-fight .btn.tiny { padding: .15em .5em; font-size: .8rem; min-height: 0; line-height: 1.4; }
+.ap-fight .btn.bad { border-color: var(--bad); color: #ffd0d0; } .ap-fight .btn.good { border-color: var(--good); color: #d0ffe6; }
+.ap-fsmall { font-size: .8rem; color: var(--ink-2); display: inline-flex; align-items: center; gap: .3em; }
+.ap-fsmall input[type=number] { width: 3.4em; }
+.ap-fyour { margin: .3em 0 .6em; padding: .5em .7em; border-radius: 8px; background: rgba(109, 255, 176, .12); border: 1px solid var(--good); }
+.ap-fhow { font-size: .88rem; color: var(--ink-2); margin: .2em 0 .5em; } .ap-fhow summary { cursor: pointer; color: var(--neon); }
+
+/* the combatants */
+.ap-fcards { list-style: none; padding: 0; margin: .4em 0; display: grid; gap: .5em; }
+.ap-fc { display: grid; grid-template-columns: 3.4rem 1fr; gap: .6em; padding: .5em .6em; border: 1px solid var(--line); border-radius: 10px; background: rgba(8, 5, 22, .45); }
+.ap-fc.now { border-color: var(--neon); box-shadow: 0 0 0 1px var(--neon), 0 0 18px rgba(79, 216, 255, .25); background: rgba(79, 216, 255, .08); }
+.ap-fc.out { opacity: .5; }
+.ap-fc.mine:not(.now) { border-color: rgba(109, 255, 176, .5); }
+.ap-fc-pic { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2em; }
+.ap-ftok { width: 3.2rem; height: 3.2rem; object-fit: contain; border-radius: 8px; image-rendering: auto; }
+.ap-ftok.none { display: grid; place-items: center; font-size: 1.4rem; font-weight: 700; background: #2b1c63; color: var(--ink); }
+.ap-fc.k-foe .ap-ftok.none, .ap-fc.k-ship .ap-ftok.none { background: #4a1630; }
+.ap-fc .ap-init { font-family: var(--mono, monospace); font-size: .8rem; min-width: 0; color: var(--neon); }
+.ap-fc-main { min-width: 0; }
+.ap-fc-main p { margin: .15em 0; }
+.ap-fc-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .5em; }
+.ap-fc.k-foe .ap-fc-head > b, .ap-fc.k-ship .ap-fc-head > b, .ap-fc.k-foe .ap-fc-head > b a, .ap-fc.k-ship .ap-fc-head > b a { color: var(--bad); }
+.ap-fc.ally .ap-fc-head > b, .ap-fc.ally .ap-fc-head > b a, .ap-fc.k-pc .ap-fc-head > b, .ap-fc.k-crew .ap-fc-head > b, .ap-fc.k-myship .ap-fc-head > b { color: var(--good); }
+.ap-ftag { font-size: .72rem; padding: .05em .45em; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.ap-ftag.now { border-color: var(--neon); color: var(--neon); } .ap-ftag.ally { border-color: var(--good); color: var(--good); }
+.ap-ftag.d-easy { color: #9fe7b9; } .ap-ftag.d-medium { color: var(--warn); } .ap-ftag.d-hard { color: #ff9b6b; } .ap-ftag.d-boss { color: var(--accent-2); border-color: var(--accent); }
+.ap-fc-life { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+.ap-fbar { display: inline-block; width: 6rem; height: .55rem; border-radius: 99px; background: rgba(255, 107, 107, .2); overflow: hidden; }
+.ap-fbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--bad), var(--warn) 50%, var(--good)); background-size: 6rem 100%; }
+.ap-fhp { font-family: var(--mono, monospace); color: var(--ink); }
+.ap-fc-dmg { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+.ap-fc-dmg > input[type=number] { width: 3.6em; text-align: center; }
+.ap-fmore { display: inline-block; } .ap-fmore summary { cursor: pointer; list-style: none; padding: 0 .5em; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-2); }
+.ap-fmore summary::-webkit-details-marker { display: none; }
+.ap-fmore[open] { display: block; width: 100%; }
+.ap-fmoves { font-size: .85rem; } .ap-fmoves summary { cursor: pointer; color: var(--ink-2); } .ap-fmoves ol { margin: .2em 0; padding-left: 1.1em; } .ap-fmoves li { margin: .1em 0; }
+.ap-fc-bot { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .8em; } .ap-fc-bot > .ap-rollbar { margin: .2em 0; } .ap-fc-bot > details[open], .ap-fc-bot > .ap-ftools { flex-basis: 100%; }
+.ap-fact summary { cursor: pointer; color: var(--neon); font-size: .88rem; }
+
+/* conditions: tap or hover a chip to read what it does */
+.ap-fc-st { display: flex; flex-wrap: wrap; gap: .3em; }
+.ap-fchip { position: relative; display: inline-flex; align-items: center; gap: .25em; padding: .05em .2em .05em .55em; border-radius: 99px; background: rgba(255, 210, 90, .14); border: 1px solid var(--warn); font-size: .8rem; cursor: help; }
+.ap-fchip button { border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0 .3em; }
+.ap-fchip[data-tip]:not([data-tip=""]):focus::after, .ap-fchip[data-tip]:not([data-tip=""]):hover::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 5; width: min(18rem, 70vw); padding: .45em .6em; border-radius: 8px; background: #0c0820; border: 1px solid var(--warn); color: var(--ink); font-size: .8rem; line-height: 1.35; white-space: normal; }
+
+/* a Spacefarer's or the ship's own turn */
+.ap-ftools { margin-top: .3em; padding-top: .3em; border-top: 1px dashed var(--line); }
+.ap-ftools .ap-rollbar { margin: .25em 0; }
+.ap-fweap .btn small { opacity: .8; font-family: var(--mono, monospace); }
+.ap-fdie { display: inline-flex; align-items: center; gap: .1em; min-width: 1.9em; height: 1.9em; padding: 0 .25em; justify-content: center; border-radius: 6px; background: #f3efff; color: #140c2c; font-weight: 800; font-family: var(--mono, monospace); }
+.ap-fdie.used { background: transparent; color: var(--ink-2); border: 1px dashed var(--line); text-decoration: line-through; }
+.ap-fdie button { border: 0; background: transparent; cursor: pointer; font-size: .75rem; color: #5b4a9c; padding: 0; }
+.ap-fmods { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .4em; }
+.ap-fmod { display: flex; gap: .4em; padding: .35em; border: 1px solid var(--line); border-radius: 8px; font-size: .85rem; opacity: .7; }
+.ap-fmod.can { opacity: 1; border-color: var(--neon); }
+.ap-fmod small { display: block; color: var(--ink-2); }
+.ap-fmodpic { width: 2.6rem; height: 2.6rem; object-fit: contain; flex: none; }
+
+/* what's waiting, the end, the log */
+.ap-fpend { margin: .4em 0; padding: .4em .6em; border: 1px solid var(--warn); border-radius: 8px; background: rgba(255, 210, 90, .07); }
+.ap-fpend h3 { margin: 0 0 .2em; font-size: .9rem; color: var(--warn); } .ap-fpend ul { margin: 0 0 .3em; padding-left: 1.1em; } .ap-fpend li { margin: .15em 0; }
+.ap-fnext { position: sticky; bottom: 0; z-index: 2; padding: .4em 0; background: linear-gradient(transparent, var(--paper-2, #120c2a) 35%); }
+.ap-froll { display: inline-flex; gap: .3em; align-items: center; }
+.ap-fwin { margin: .4em 0 .6em; padding: .6em .8em; border-radius: 10px; border: 1px solid var(--good); background: rgba(109, 255, 176, .08); }
+.ap-fwin.lost { border-color: var(--bad); background: rgba(255, 107, 107, .08); }
+.ap-fwin h3 { margin: 0 0 .3em; } .ap-funits, .ap-fgiven { margin: .2em 0; padding-left: 1.1em; }
+.ap-floot { margin-top: .5em; } .ap-floot h4 { margin: .3em 0; }
+.ap-fadd summary, .ap-fown summary { cursor: pointer; color: var(--neon); }
+.ap-fpick { margin: .3em 0; } .ap-fpick select { max-width: 100%; } .ap-fpick input[type=search] { min-width: 12em; }
+.ap-fplist { display: flex; flex-wrap: wrap; gap: .3em; list-style: none; padding: 0; margin: .3em 0; }
+.ap-fplist li { padding: .1em .2em .1em .6em; border: 1px solid var(--line); border-radius: 99px; font-size: .85rem; }
+.ap-fplist button { border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.ap-fight .ap-flog { max-height: 16rem; overflow-y: auto; margin: .5em 0 0; padding: .4em .6em .4em 1.6em; border: 1px solid var(--line); border-radius: 8px; background: rgba(8, 5, 22, .5); font-size: .85rem; color: var(--ink-2); }
+.ap-fight .ap-flog li { margin: .15em 0; } .ap-fight .ap-flog li:first-child { color: var(--ink); }
+@media (max-width: 560px) { .ap-fc { grid-template-columns: 2.6rem 1fr; } .ap-ftok { width: 2.4rem; height: 2.4rem; } .ap-fbar { width: 4rem; } }

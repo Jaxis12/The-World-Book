@@ -10,10 +10,13 @@ import { voyagesView, voyageView, voyages } from './voyage.js';
 import { shipyardView } from './starship.js';
 import { tokensView } from './art.js';
 import { marketView } from './market.js';
+import { mountDock } from './oracle.js';
 
 /** The sections in the menu while this book is open. */
 export const nav = ['', 'crew', 'voyages', 'rules', 'tables', 'gear', 'market', 'shipyard', 'enemies', 'factions', 'tokens'].map(k => `<a href="#/ap${k ? `/${k}` : ''}" data-nav="${k || 'ap'}">${{ '': 'Astroprisma', crew: 'Spacefarers', voyages: 'Voyages', rules: 'Rules', tables: 'Roll tables', gear: 'Gear', market: 'Market', shipyard: 'Shipyard', enemies: 'Enemies', tokens: 'Tokens', factions: 'Factions' }[k]}</a>`).join('');
 let has = false;
+/** The look: ap.css for the book, and one file per part that has much of its own (the Oracle chat, fights, shops). */
+const STYLES = ['ap.css', 'ap-dock.css', 'ap-fight.css', 'ap-shop.css'];
 const PAGES = {
   '': (p, q, site) => home(site),
   crew: (p, q, site) => crewView(p[2], site),
@@ -35,7 +38,7 @@ const PAGES = {
 };
 /** Reads the books (packs) and the voyages, once. */
 export async function open() {
-  if (!document.querySelector('link[href$="astroprisma/ap.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ap.css', import.meta.url).href; document.head.append(l); }
+  for (const f of STYLES) if (!document.querySelector(`link[href$="astroprisma/${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`./${f}`, import.meta.url).href; document.head.append(l); }
   has = await load(); if (cloud.who() && !cloud.who().off) await book.ready();
 }
 /** The voyages of whoever is signed in, for the shelf: [{ id, name, chars }] */
@@ -51,13 +54,13 @@ export async function prepare() { if (!has) has = await load(); if (chosen && lo
 export function show(parts, params) {
   const site = { view, setTitle }, [, a = ''] = parts;
   if (!has && a !== '') { setTitle('Astroprisma'); view.innerHTML = `<section class="page ap"><h1>Astroprisma</h1>${none()}</section>`; return true; }
-  if (!Object.hasOwn(PAGES, a)) return false; PAGES[a](parts, params, site); return true;
+  if (!Object.hasOwn(PAGES, a)) return false; PAGES[a](parts, params, site); if (has) mountDock(); return true;
 }
 const none = () => (cloud.who() && !cloud.who().off ? '<p>The Astroprisma books aren’t here yet. When your DM has sent them, they show up here.</p>' : '<p>Sign in with your code on the <a href="#/">shelf</a> to open Astroprisma.</p>');
 
 function home(site) {
   setTitle('Astroprisma'); const intro = AP.rules.find(r => /what|game|intro/i.test(r.id)) || AP.rules[0];
-  const steps = [['Make a Spacefarer', '#/ap/crew/new', 'Pick an origin and a role. Everyone starts with 2 Health Packs and 50 Scraps.'], ['Start a voyage', '#/ap/voyages', 'With a game master, or without one: solo or together. Name the star system.'], ['Explore, one cycle at a time', '#/ap/voyages', 'Move the ship a hex (1 Fuel). A new hex rolls its encounter, and the result goes on the map and in the journal.'], ['Pick a side', '#/ap/factions', 'Gain Favor with a faction, join it, and see it through its final event.']];
+  const steps = [['Make a Spacefarer', '#/ap/crew/new', 'Pick an origin and a role. Everyone starts with 2 Health Packs and 50 Scraps.'], ['Start a voyage', '#/ap/voyages', 'For a group, pick a game master: they see each roll first and decide what the crew learns. Playing alone, or all as equals? Pick “No game master” and the site runs the world with you.'], ['Explore, one cycle at a time', '#/ap/voyages', 'Move the ship a hex (1 Fuel). A new hex rolls its encounter, and the result goes on the map and in the journal. Stuck? Ask the Oracle in the bar at the bottom of every page.'], ['Pick a side', '#/ap/factions', 'Gain Favor with a faction, join it, and see it through its final event.']];
   site.view.innerHTML = `<section class="page ap ap-home">${(c => (c ? `<header class="ap-cover"><img src="${c.pic}" width="${c.w}" height="${c.h}" alt="The Astroprisma core book’s cover"><div class="ap-cover-text"><h1 class="sr-only">Astroprisma</h1><p>Map a star system hex by hex, loot the Old World’s tech, and choose which faction you fly for.</p></div></header>` : '<header class="ap-hero"><h1>Astroprisma</h1><p>Map a star system hex by hex, loot the Old World’s tech, and choose which faction you fly for.</p></header>'))(AP.art.find(a => a.set === 'cover'))}
     ${has ? `<ol class="ap-how">${steps.map(([t, h, s]) => `<li><a href="${h}"><b>${t}</b><span>${s}</span></a></li>`).join('')}</ol>
       ${intro ? `<div class="ap-panel"><h2>${esc(intro.title)}</h2><div class="ap-text">${md(intro.text)}</div><p><a href="#/ap/rules">All the rules →</a></p></div>` : ''}

@@ -4,6 +4,37 @@ import { AP, get, md, cost, brief, pageTag, pageOf, GEAR, STATS, bookName } from
 import { rollChain, chainHtml, rowHtml, rowCard } from './chain.js';
 import { onTable } from './dice.js';
 
+/** Book text tidied before it's shown: lines the pack wrapped mid-sentence joined again (so **bold** that spans them works), a
+ *  run of "1. …; 2. …" put on lines of its own, internal ids ("(`nets` id `net-6`)") taken out and `code` marks dropped. */
+export function clean(t) {
+  const block = l => /^\s*([-*]\s|\d+[.)]\s|\||#{2,4}\s)/.test(l);
+  const out = [];
+  for (const raw of String(t || '').replace(/\s*\(`nets` id `[a-z0-9-]+`\)/g, '').replace(/`([^`\n]+)`/g, '$1').split('\n')) {
+    const l = raw.trimEnd(), prev = out[out.length - 1];
+    if (l.trim() && prev !== undefined && prev.trim() && !block(l) && !/^\s*(\||#{2,4}\s)/.test(prev)) { out[out.length - 1] = `${prev} ${l.trim()}`; continue; }
+    out.push(l);
+  }
+  return out.flatMap(l => (/^\s*1[.)]\s.*;\s*2[.)]\s/.test(l) ? l.trim().split(/;\s*(?=\d+[.)]\s)/) : [l])).join('\n');
+}
+const tx = t => md(clean(t));
+/** A Cybersphere network (a pack's `nets` entry) drawn as its rows of tiles and the links between them. */
+export function netHtml(id) {
+  const n = get('nets', id); if (!n?.nodes?.length) return '';
+  const ROWS = ['top', 'middle', 'bottom'], W = 300, H = 210, rowOf = x => Math.max(0, ROWS.indexOf(x.row)), per = r => n.nodes.filter(x => rowOf(x) === r).length || 1;
+  const at = x => { const r = rowOf(x), k = per(r); return [W / (k + 1) * (Number(x.col) || 1), 35 + r * 70]; }, pos = Object.fromEntries(n.nodes.map(x => [x.id, at(x)]));
+  const KIND = { port: ['Access Port', '#4fd8ff'], node: ['Matrix Node', '#ff4f9a'], normal: ['Tile', '#5b4a9c'] };
+  return `<figure class="ap-net"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(n.name || 'Network map')}">${(n.links || []).map(([a, b]) => (pos[a] && pos[b] ? `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}"/>` : '')).join('')}
+    ${n.nodes.map(x => { const [cx, cy] = pos[x.id], [, col] = KIND[x.kind] || KIND.normal; return `<rect x="${cx - 13}" y="${cy - 13}" width="26" height="26" transform="rotate(45 ${cx} ${cy})" fill="${col}"><title>${esc((KIND[x.kind] || KIND.normal)[0])}</title></rect>`; }).join('')}</svg>
+    <figcaption>${esc(n.name || '')}: ${Object.entries(KIND).filter(([k]) => n.nodes.some(x => (x.kind || 'normal') === k)).map(([k, [w, col]]) => `<span><i style="background:${col}"></i>${w}</span>`).join(' ')}</figcaption></figure>`;
+}
+const netOf = row => /`nets` id `([a-z0-9-]+)`/.exec(String(row?.text || ''))?.[1] || '';
+/** A rolled row as the tables page shows it: tidy text, "Bring them" where the row asks you to bring the gear, and its network map. */
+export function rowView(t, row) {
+  if (!row) return rowHtml(t, row);
+  let h = rowHtml(t, { ...row, text: clean(row.text) });
+  if (/^\s*(bring|deliver|give|hand over|take them)\b/i.test(row.text || '')) h = h.replace('<p class="ap-do gear">Gain: ', '<p class="ap-do gear give">Bring them: ');
+  return h + (netOf(row) ? netHtml(netOf(row)) : '');
+}
 const page = (title, body, cls = '') => `<section class="page ap ${cls}"><h1>${title}</h1>${body}</section>`;
 const filterBox = (ph = 'Find…') => `<input type="search" class="ap-find" placeholder="${ph}" aria-label="${ph}">`;
 function finder(view) { const f = view.querySelector('.ap-find'); if (!f) return; f.addEventListener('input', () => { const q = f.value.trim().toLowerCase(); for (const el of view.querySelectorAll('[data-find]')) el.hidden = !!q && !el.dataset.find.includes(q); for (const g of view.querySelectorAll('.ap-group')) g.hidden = ![...g.querySelectorAll('[data-find]')].some(x => !x.hidden); }); }
@@ -17,7 +48,7 @@ export function rulesView(id, site) {
   if (id === 'house') return houseView(site);
   if (id) { const r = get('rules', id); if (!r) return notFound(site, 'rule');
     const same = AP.rules.filter(x => x.ch === r.ch), i = same.indexOf(r);
-    site.setTitle(r.title); site.view.innerHTML = page(esc(r.title), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · ${esc(r.ch || '')} ${pageTag(r)}</p><div class="ap-text">${md(r.text)}</div>${AP.art.filter(a => a.of === r.id).map(a => `<p class="ap-mapart"><a href="${a.pic}" target="_blank" rel="noopener">${img(a, '', a.name)}</a></p>`).join('')}
+    site.setTitle(r.title); site.view.innerHTML = page(esc(r.title), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · ${esc(r.ch || '')} ${pageTag(r)}</p><div class="ap-text">${tx(r.text)}</div>${AP.art.filter(a => a.of === r.id).map(a => `<p class="ap-mapart"><a href="${a.pic}" target="_blank" rel="noopener">${img(a, '', a.name)}</a></p>`).join('')}
       <nav class="ap-next">${i > 0 ? `<a href="#/ap/rules/${same[i - 1].id}">← ${esc(same[i - 1].title)}</a>` : '<span></span>'}${i < same.length - 1 ? `<a href="#/ap/rules/${same[i + 1].id}">${esc(same[i + 1].title)} →</a>` : ''}</nav>`); return; }
   site.setTitle('Rules'); const ch = by(AP.rules, 'ch');
   site.view.innerHTML = page('Rules', `<p class="lede">Everything the books say about how to play, in short. ${AP.house.length ? `Where the books are unclear, the World Book uses <a href="#/ap/rules/house">${AP.house.length} house rules</a>.` : ''}</p>${filterBox('Find a rule…')}
@@ -37,13 +68,13 @@ function houseView(site) {
 }
 export function originView(id, site) {
   const o = get('origins', id); if (!o) return notFound(site, 'origin'); site.setTitle(o.name);
-  site.view.innerHTML = page(esc(o.name), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · Origin ${pageTag(o)}</p>${statRow(o.stats)}${o.start?.length ? `<p><b>Starts with:</b> ${o.start.map(gearName).join(', ')}</p>` : ''}<div class="ap-text">${md(o.text)}</div>`);
+  site.view.innerHTML = page(esc(o.name), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · Origin ${pageTag(o)}</p>${statRow(o.stats)}${o.start?.length ? `<p><b>Starts with:</b> ${o.start.map(gearName).join(', ')}</p>` : ''}<div class="ap-text">${tx(o.text)}</div>`);
 }
 export function roleView(id, site) {
   const o = get('roles', id); if (!o) return notFound(site, 'crew role'); site.setTitle(o.name);
   site.view.innerHTML = page(esc(o.name), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · Crew role${o.faction ? `, ${esc(get('factions', o.faction)?.name || o.faction)} only` : o.roll ? `, roll ${esc(o.roll)}` : ''} ${pageTag(o)}</p>${statRow(o.stats)}
     ${o.passive ? `<p><b>Passive:</b> ${md(o.passive).replace(/^<p>|<\/p>$/g, '')}</p>` : ''}${(o.skills || []).map(s => `<div class="ap-move"><b>${esc(s.name)}</b>${s.cost && cost(s.cost) ? ` <span class="ap-cost">${esc(cost(s.cost))}</span>` : ''}${md(s.text)}</div>`).join('')}
-    ${o.gear?.length ? `<p><b>Gear:</b> ${o.gear.map(gearName).join(', ')}</p>` : ''}<div class="ap-text">${md(o.text)}</div>`);
+    ${o.gear?.length ? `<p><b>Gear:</b> ${o.gear.map(gearName).join(', ')}</p>` : ''}${o.faction ? `<p class="hint">Recruiting one needs Favor ${roleFavor()} with ${esc(get('factions', o.faction)?.name || o.faction)}.</p>` : ''}<div class="ap-text">${tx(o.text)}</div>`);
 }
 const gearName = g => { const x = get('gear', g); return x ? `<a href="#/ap/gear/${x.id}">${esc(x.name)}</a>` : md(g).replace(/^<p>|<\/p>$/g, ''); };
 export const statRow = s => (s ? `<div class="ap-stats">${Object.entries(STATS).map(([k, n]) => `<span><b>${esc(String(s[k] ?? '–'))}</b>${n}</span>`).join('')}</div>` : '');
@@ -59,11 +90,11 @@ export function tablesView(id, site) {
 }
 function tableView(id, site) {
   const t = get('tables', id); if (!t) return notFound(site, 'table'); site.setTitle(t.name);
-  site.view.innerHTML = page(esc(t.name), `<p class="ap-crumb"><a href="#/ap/tables">Roll tables</a> · ${esc(GROUPS[t.group] || t.group || '')} · ${esc(t.dice)} ${pageTag(t)}</p>${t.note ? `<div class="ap-text">${md(t.note)}</div>` : ''}
-    <p class="ap-rollbar"><button type="button" class="btn primary" data-roll>Roll ${esc(t.dice)}</button> <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p><div class="ap-result" aria-live="polite"></div>
-    <table class="ap-rows"><thead><tr><th>${esc(t.dice)}</th><th>Result</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr data-i="${i}"><td>${esc(String(r.roll))}</td><td>${rowHtml(t, r)}</td></tr>`).join('')}</tbody></table>`);
+  site.view.innerHTML = page(esc(t.name), `<p class="ap-crumb"><a href="#/ap/tables">Roll tables</a> · ${esc(GROUPS[t.group] || t.group || '')} · ${esc(t.dice)} ${pageTag(t)}</p>${t.note ? `<div class="ap-text">${tx(t.note)}</div>` : ''}
+    <p class="ap-rollbar">${String(t.dice || '').split('/').map((w, i) => `<button type="button" class="btn primary" data-roll="${i}">Roll ${esc(w.trim())}</button>`).join(' ')} <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p><div class="ap-result" aria-live="polite"></div>
+    <table class="ap-rows"><thead><tr><th>${esc(t.dice)}</th><th>Result</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr data-i="${i}"><td>${esc(String(r.roll))}</td><td>${rowView(t, r)}</td></tr>`).join('')}</tbody></table>`);
   const out = site.view.querySelector('.ap-result');
-  site.view.querySelector('[data-roll]').addEventListener('click', () => { const r = onTable(t); mark(r.at); out.innerHTML = `<div class="ap-step">${rowCard(t, r.row)}<p class="ap-rolled"><span>${esc(r.roll.text)}</span></p>${rowHtml(t, r.row)}</div>`; });
+  for (const b of site.view.querySelectorAll('[data-roll]')) b.addEventListener('click', () => { const r = onTable(t, [], undefined, Number(b.dataset.roll) || 0); mark(r.at); out.innerHTML = `<div class="ap-step">${rowCard(t, r.row)}<p class="ap-rolled"><span>${esc(r.roll.text)}</span></p>${rowView(t, r.row)}</div>`; });
   site.view.querySelector('[data-chain]').addEventListener('click', () => { const s = rollChain(t.id); mark(s[0]?.at); out.innerHTML = chainHtml(s); });
   function mark(i) { for (const tr of site.view.querySelectorAll('.ap-rows tr[data-i]')) tr.classList.toggle('ap-hit', +tr.dataset.i === i); }
 }
@@ -71,8 +102,8 @@ function tableView(id, site) {
 // ------------------------------------------------------------------ gear
 export function gearView(id, site) {
   if (id) { const g = get('gear', id); if (!g) return notFound(site, 'piece of gear'); site.setTitle(g.name);
-    const facts = [['Kind', GEAR[g.kind] || g.kind], ['Costs', cost(g.cost)], ['Sells for', cost(g.sell)], ['Damage', g.dmg], ['Needs', g.req], ['Tier', g.tier], ['Slot', g.slot], ['Maker', g.maker], ['Roll', g.roll], ['Where', g.where]].filter(([, v]) => v !== null && v !== undefined && v !== '');
-    site.view.innerHTML = page(esc(g.name), `<p class="ap-crumb"><a href="#/ap/gear">Gear</a> · ${esc(GEAR[g.kind] || g.kind)} ${pageTag(g)}</p>${cardHtml(cardFor({ gear: g.id }))}<dl class="ap-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl><div class="ap-text">${md(g.text)}</div>`); return; }
+    const facts = [['Kind', GEAR[g.kind] || g.kind], ['Costs', cost(g.cost)], ['Sells for', cost(g.sell)], ['Damage', g.dmg], ['Needs', g.req], ['Tier', Number(g.tier) > 0 ? g.tier : ''], ['Slot', g.slot], ['Maker', g.maker], ['Roll', g.roll], ['Where', g.where]].filter(([, v]) => v !== null && v !== undefined && v !== '');
+    site.view.innerHTML = page(esc(g.name), `<p class="ap-crumb"><a href="#/ap/gear">Gear</a> · ${esc(GEAR[g.kind] || g.kind)} ${pageTag(g)}</p>${cardHtml(cardFor({ gear: g.id }))}<dl class="ap-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl><div class="ap-text">${tx(g.text)}</div>`); return; }
   site.setTitle('Gear'); const kinds = by(AP.gear.map(g => (g.kind === 'armor' && ['accessory', 'shoewear'].includes(g.wear) ? { ...g, kind: g.wear } : g)), 'kind'), sort = localStorage.getItem('ap.gearsort') || 'name', money = g => (g.cost?.serum || 0) + (g.cost?.scraps || 0) / 2 + (g.cost?.exp || 0) * 50;
   const order = l => [...l].sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : sort === 'cheap' ? money(a) - money(b) || a.name.localeCompare(b.name) : money(b) - money(a) || a.name.localeCompare(b.name)));
   site.view.innerHTML = page('Gear', `<p class="lede">Weapons, mods, armor, items, cybertech, hacks, drones and starship modules. To see them for sale as the book shows them, go to the <a href="#/ap/market">Market</a>.</p><div class="ap-tools">${filterBox('Find gear…')}<label>Sort <select class="ap-sort"><option value="name">By name</option><option value="cheap">Cheapest first</option><option value="dear">Most expensive first</option></select></label></div>
@@ -114,12 +145,13 @@ export function foesView(kind, id, site) {
 // ------------------------------------------------------------------ factions
 import { art, img, cardFor, cardHtml } from './art.js';
 import { mountStory } from './story.js';
+import { roleFavor } from './crew.js';
 export function factionsView(id, site) {
   if (id) { const f = get('factions', id); if (!f) return notFound(site, 'faction'); site.setTitle(f.name);
-    site.view.innerHTML = page(esc(f.name), `<p class="ap-crumb"><a href="#/ap/factions">Factions</a> ${pageTag(f)}</p>${art('banner', f.id) ? `<div class="ap-banner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}${f.short ? `<p class="lede">${esc(f.short)}</p>` : ''}<div class="ap-text">${md(f.text)}</div>
+    site.view.innerHTML = page(esc(f.name), `<p class="ap-crumb"><a href="#/ap/factions">Factions</a> ${pageTag(f)}</p>${art('banner', f.id) ? `<div class="ap-banner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}${f.short ? `<p class="lede">${esc(f.short)}</p>` : ''}<div class="ap-text">${tx(f.text)}</div>
       ${f.events?.length || f.endings?.length ? '<div data-fstory></div>' : ''}
       ${f.tables?.length ? `<h2>Their tables</h2><ul class="ap-list">${f.tables.map(t => get('tables', t)).filter(Boolean).map(t => item(`#/ap/tables/${t.id}`, t.name, t.dice)).join('')}</ul>` : ''}
-      ${f.roles?.length ? `<h2>Their crew</h2><ul class="ap-list">${f.roles.map(r => get('roles', r)).filter(Boolean).map(r => item(`#/ap/role/${r.id}`, r.name, 'Needs Favor 5')).join('')}</ul>` : ''}
+      ${f.roles?.length ? `<h2>Their crew</h2><ul class="ap-list">${f.roles.map(r => get('roles', r)).filter(Boolean).map(r => item(`#/ap/role/${r.id}`, r.name, `Needs Favor ${roleFavor()}`)).join('')}</ul>` : ''}
       ${AP.enemies.some(e => e.faction === id) ? `<h2>Their people</h2><ul class="ap-list">${AP.enemies.filter(e => e.faction === id).map(e => item(`#/ap/e/${e.id}`, e.name, DIFF[e.diff] || '')).join('')}</ul>` : ''}`);
     const st = site.view.querySelector('[data-fstory]'); if (st) mountStory(st, f); return; }
   site.setTitle('Factions');

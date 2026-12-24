@@ -18,8 +18,9 @@ export function fits(rowRoll, n) {
   const m = s.match(/^(\d+)(?:-(\d+))?$/); if (!m) return false; const a = num(m[1]), b = m[2] === undefined ? a : num(m[2]); return n >= a && n <= (b < a ? 100 : b);
 }
 /** Rolls on a table: { n, row, roll }. Rows already had (by index) are skipped the book's way: the first row not had, from the top. */
-export function onTable(table, had = [], rng) {
-  const r = roll(table.dice, rng), i = table.rows.findIndex(x => fits(x.roll, r.total));
+/** opt picks one of a table's dice when it lists several ("d6 / 2d6 / 3d6": Easy, Medium, Hard); the first otherwise. */
+export function onTable(table, had = [], rng, opt = 0) {
+  const ways = String(table.dice || '').split('/').map(s => s.trim()).filter(Boolean), r = roll(ways[Math.max(0, Math.min(ways.length - 1, Number(opt) || 0))] || table.dice, rng), i = table.rows.findIndex(x => fits(x.roll, r.total));
   let at = i; if (at >= 0 && had.includes(at)) { at = table.rows.findIndex((x, k) => !had.includes(k)); if (at < 0) at = i; }
   return { n: r.total, roll: r, at, row: table.rows[at] || null, moved: at !== i };
 }

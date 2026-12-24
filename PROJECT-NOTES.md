@@ -475,6 +475,19 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
     bought books. First in: the six card sets by John Tan (fluctuating, itch.io): each card is tied to the gear or table row it
     shows and appears beside rolled results, on gear pages and in the shops, and prints from the Tokens page
     (personal/books/astroprisma/pack/cards.py → packs fancards-1…6). Downloads are checked before use; nothing in them is run.
+  - **After the playtest** (the owner, 2026-12-23; findings in personal/books/astroprisma/PLAYTEST.md): the Oracle is a chat bar at
+    the bottom of every Astroprisma page (oracle.js): each player picks a colour, asks in public (everyone on the voyage sees the
+    question and the Oracle's answer) or in private, and has dice and a two-sided Challenge Roll. Voyages update live for the whole
+    crew; crew press + and − on the ship, add quests, connections and notes pinned on hexes, and the captain keeps them (table.js
+    "acts"). Anyone can mark a place they were told about, start a fight with any enemy, roll an NPC, take a row's reward, refuel,
+    pay upkeep and roll an Abyssal Scar; a Settlement's Hangar repairs on arrival, +3 Energy at 20 Health is added each cycle, and
+    modules are bought and fitted only at a Settlement. Fights, sheets and shops were reworked to the book's rules (fight.js,
+    crew.js, market.js, starship.js).
+  - **Hex tokens on the map** (the owner): explored hexes fill in by themselves with the book's tile for what was found (art.js
+    hexArt: each ring's planet shape as the book describes it, ring events, Research Outpost = Research Station, the Sleeper Colony
+    = Colony Ship, big ship = hostile, small ship = neutral or faction; a place marked by hand gets its kind's tile). The owner's
+    Hex Tokens sheet gives six styles (packs hexlib-1/2, made by pack/hexlib.py, each tile named by matching it to the named
+    Digital Tokens); the voyage's Map style buttons switch it for everyone. Page 7's colours are not named yet: the owner will say.
   - **To undo it:** the site before Astroprisma is the git tag `before-astroprisma`, and the database is
     `personal/backups/d1-20261222-before-astroprisma.sql` (and `...-before-astroprisma-deploy.sql`, just before the server update).
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's

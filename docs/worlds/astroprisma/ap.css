@@ -391,3 +391,45 @@ body[data-book="astroprisma"] .ap-stall .btn { box-shadow: none; }
 @keyframes apSpin { from { transform: rotate(-200deg) scale(.3); opacity: 0; } } @keyframes apReveal { from { transform: rotateX(90deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ap-cheer, .ap-cheer-card, .ap-cheer-badge, .ap-cheer-next { animation: none; } }
 .ap .ap-mission dl.ap-cells { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .45em 1.2em; margin: .4em 0 1em; } .ap .ap-mission dl.ap-cells dt { font-weight: 700; } .ap .ap-mission dl.ap-cells dd { margin: 0; }
+
+/* voyages after the playtest: first-cycle guide, notes pinned on hexes, things the crew added, the Settlement, scars (voyage.js) */
+.ap .ap-first { border-color: var(--neon); background: linear-gradient(135deg, rgba(92, 225, 255, .10), transparent 60%), var(--card); }
+.ap .ap-first ol { margin: .3rem 0 .4rem 1.2rem; display: grid; gap: .35rem; }
+.ap .ap-scar { border: 2px solid #ff4d6d; background: linear-gradient(135deg, rgba(255, 77, 109, .16), transparent 60%), var(--card); }
+.ap .ap-scarroll .ap-bigroll, .ap .ap-bigroll { font-family: var(--mono); font-size: 1.6rem; margin: .2rem 0; } .ap .ap-bigroll b { color: var(--neon); }
+.ap .ap-map .pin circle { fill: #ffd166; stroke: #120d26; stroke-width: 1.5; } .ap .ap-map .pin text { font-size: 7px; text-anchor: middle; fill: #120d26; pointer-events: none; }
+.ap .ap-pins h3 { margin: .8rem 0 .3rem; font-size: .95rem; } .ap .ap-pins ul { margin: 0 0 .3rem; padding-left: 1.1rem; } .ap .ap-pins li small, .ap .crewadd small { opacity: .7; }
+.ap .crewadd { border-left: 3px solid #ffd166; padding-left: .5rem; }
+.ap .ap-link.crewadd { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.ap .ap-owed { margin: .6rem 0; padding: .5rem .7rem; border-radius: 10px; border: 1px dashed #ffd166; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.ap .ap-gain { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .4rem .6rem; border-radius: 10px; background: rgba(71, 228, 106, .08); border: 1px solid rgba(71, 228, 106, .4); }
+.ap .ap-sendto { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.ap .ap-placed b { font-size: 1.1rem; }
+.ap .ap-placebox, .ap .ap-anyfight { margin: .6rem 0; } .ap .ap-placebox summary, .ap .ap-anyfight summary { cursor: pointer; color: var(--neon); }
+.ap .ap-dock-at { position: relative; overflow: hidden; } .ap .ap-dockart { width: 100%; max-height: 120px; object-fit: cover; object-position: center top; border-radius: 10px; margin-bottom: .4rem; }
+.ap .ap-npc h2 { color: var(--neon); }
+.ap .ap-oraclecall { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: 1rem; }
+.ap button.sent { box-shadow: 0 0 0 2px #47e46a; transition: box-shadow .2s; }
+
+/* phones (playtest): the header is one line that scrolls sideways, pictures never widen the page, and the map sits above what was found */
+.ap .ap-papersheet { flex: none; max-width: 96px; } .ap .ap-papersheet img { width: 100%; height: auto; display: block; }
+.ap img, .ap svg { max-width: 100%; }
+@media (max-width: 700px) {
+  body[data-book="astroprisma"] .top { flex-wrap: nowrap; gap: .4rem; }
+  body[data-book="astroprisma"] .nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  body[data-book="astroprisma"] .nav::-webkit-scrollbar { display: none; }
+  body[data-book="astroprisma"] .nav a { white-space: nowrap; padding: .3rem .5rem; }
+  .ap .ap-papersheet { max-width: 64px; }
+  .ap .ap-mapbox .ap-map { max-height: 62vh; }
+  .ap .ap-nums { flex-wrap: wrap; }
+}
+.ap .ap-add { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; } .ap .ap-add select, .ap .ap-add input:not([type=checkbox]):not([type=number]) { min-width: 0; max-width: 100%; flex: 1 1 10rem; }
+@media (max-width: 700px) { body[data-book="astroprisma"] .brand { flex: none; white-space: nowrap; font-size: 1rem; } body[data-book="astroprisma"] .nav { min-width: 0; flex: 1; } }
+.ap .ap-stylebar { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .5rem 0 0; }
+.ap .ap-stylepick { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .25rem; border-radius: 10px; border: 1px solid var(--line); background: rgba(8, 5, 22, .5); color: inherit; cursor: pointer; width: 4.6rem; }
+.ap .ap-stylepick img { width: 40px; height: auto; } .ap .ap-stylepick small { font-size: .62rem; line-height: 1.1; text-align: center; }
+.ap .ap-stylepick.on { border-color: var(--neon); box-shadow: 0 0 10px rgba(92, 225, 255, .45); }
+/* the hex sheet's tiles are the map now: full strength, the name in a small band at the bottom so the picture shows */
+.ap-map image.tok { opacity: 1; }
+.ap-map .hx:has(image.tok) .hl { font-size: 6.5px; transform: translateY(13px); }
+.ap-map .hx:has(image.tok) .hn { opacity: .85; }

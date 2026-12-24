@@ -3,12 +3,14 @@ import { AP, get, md, cost } from './data.js';
 import { onTable } from './dice.js';
 import { cardFor, cardHtml } from './art.js';
 import { esc } from '../../js/shared/text.js';
+import { rowView } from './ref.js';
 
 /** Rolls a table and whatever its row says to roll next: [{ table, n, at, row, moved }], at most 12 steps. had(tableId) → row indexes already had. */
-export function rollChain(id, had = () => [], deep = 0, out = []) {
+export function rollChain(id, had = () => [], deep = 0, out = [], opt = 0) {
   const t = get('tables', id); if (!t || !t.rows?.length || out.length >= 12 || deep > 5) return out;
-  const r = onTable(t, had(id)); out.push({ table: t.id, n: r.n, at: r.at, moved: r.moved, dice: r.roll.text });
-  for (const next of r.row?.then || []) rollChain(next, had, deep + 1, out);
+  const r = onTable(t, had(id), undefined, opt); out.push({ table: t.id, n: r.n, at: r.at, moved: r.moved, dice: r.roll.text });
+  const level = ['easy', 'medium', 'hard'].indexOf(String(r.row?.name || '').trim().toLowerCase());      // a fight's difficulty picks the loot's dice
+  for (const next of r.row?.then || []) rollChain(next, had, deep + 1, out, Math.max(0, level));
   return out;
 }
 /** One row as words: its name, text, and what it gives, costs or starts. */
@@ -30,5 +32,5 @@ export function rowHtml(t, row, { links = true } = {}) {
 /** The fan card for a rolled row (its own, or the one piece of gear it gives), as HTML. */
 export const rowCard = (t, row) => cardHtml(row && (cardFor({ table: t.id, roll: String(row.roll) }) || (row.gear?.length === 1 ? cardFor({ gear: row.gear[0] }) : null)));
 /** A rolled chain as HTML. */
-export const chainHtml = steps => steps.map(s => { const t = get('tables', s.table), row = t.rows[s.at]; return `<div class="ap-step">${rowCard(t, row)}<p class="ap-rolled"><b>${esc(t.name)}</b> <span>${esc(s.dice)}${s.moved ? ' (already had: next new result)' : ''}</span></p>${rowHtml(t, row)}</div>`; }).join('');
+export const chainHtml = steps => steps.map(s => { const t = get('tables', s.table), row = t.rows[s.at]; return `<div class="ap-step">${rowCard(t, row)}<p class="ap-rolled"><b>${esc(t.name)}</b> <span>${esc(s.dice)}${s.moved ? ' (already had: next new result)' : ''}</span></p>${rowView(t, row)}</div>`; }).join('');
 export { AP };
