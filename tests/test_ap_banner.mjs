@@ -363,7 +363,8 @@ press({ k: 'story', do: 'level', why: 'the Oracle said so' }); ok(BN.dueLevel(v)
 press({ k: 'build', roll: true }); ok(BN.anyHideout(v) && v.d.banner.level === 3 && v.d.ship.cargo.length === 3, 'level 3 by story: the hideout is built where the ship is, with no supplies');
 // stored supplies after level 3
 v.d.at = 5; press({ k: 'haul', src: 'buy', who: 'ann' }); ok(v.d.ship.cargo.filter(x => x.src === 'buy').length === 1, 'after level 3 a supply can still be bought: stored in the Cargo Hold');
-press({ k: 'haul', src: 'buy', who: 'ann' }); ok(/a cycle/.test(lastNo()), 'one bought a cycle (house default)');
+press({ k: 'haul', src: 'buy', who: 'ann' }); ok(/once every 3 cycles/.test(lastNo()), 'each source once every 3 cycles (owner’s ruling)');
+{ const c0 = v.d.cycle; v.d.cycle = (c0 || 0) + 2; press({ k: 'haul', src: 'buy', who: 'ann' }); ok(/again in 1 cycle/.test(lastNo()), 'two cycles later: one more to wait'); v.d.cycle = (c0 || 0) + 3; const n0 = v.d.ship.cargo.length; press({ k: 'haul', src: 'buy', who: 'ann' }); ok(v.d.ship.cargo.length === n0 + 1, 'three cycles later it can be bought again'); v.d.ship.cargo = v.d.ship.cargo.filter(x => !(x.src === 'buy' && x.c === (c0 || 0) + 3)); v.d.cycle = c0; }
 ok(BN.cargoSupplies(v.d.ship) === 1 && BN.handSupplies(v.d.ship) === 3, 'only the sourced one counts');
 v.d.ship.cargo = v.d.ship.cargo.filter(x => x.src); v.d.cycle = 3; v.d.hexes['0:6'] = { ...v.d.hexes['0:6'], steps: [...v.d.hexes['0:6'].steps, { table: 'wreck-x', at: 0, moon: 1 }] }; v.d.at = 6;
 v.d.banner = { ...v.d.banner, sup: { c: 3, kept: {}, x: 0, spent: [] } };

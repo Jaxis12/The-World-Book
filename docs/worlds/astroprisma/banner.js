@@ -912,26 +912,29 @@ export function visitedSettlement(v) {
   return (v.d.log || []).some(l => l.h && kindAt(hx[key(l.s || 0, l.h)]) === 'settlement' && /^Moved to hex/.test(String(l.text || '')));
 }
 
+/** After the hideout, each of the five sources gives a stored supply once every this many cycles (owner's ruling 2026-12-24). */
+export const STORE_EVERY = 3;
 function haulOp(tx, o) {
   const v = tx.v, d = tx.d, s = tx.s, at = d.at || 0, here = hexAt(v, s, at), b = tx.b(), src = String(o.src || ''), srcRow = (T(B()?.haul?.sources)?.rows || []).find(r => r.source === src);
   if (!srcRow) return tx.no('Pick where the supply comes from.');
   // before any hideout: the First Haul (each supply from a different source). After one (owner's ruling 2026-12-24): the same five sources
-  // stock the Cargo Hold with stored supplies, for the Next Haul, takeovers and defence; each source within its own limit (house defaults).
+  // stock the Cargo Hold with stored supplies, for the Next Haul, takeovers and defence; each source once every 3 cycles (owner's ruling 2026-12-24).
   const first = !anyHideout(v), ship = tx.ship(), have = cargoSources(ship), cyc = tx.cyc, h0 = b.haul || {};
   if (first && have.includes(src)) return tx.no(`Each supply of ${HL()} must come from a different source: the Cargo Hold has one ${srcWord(src)} already.`);
   if (first && have.length >= haulNeed(v)) return tx.no(`The Cargo Hold has the ${haulNeed(v)} supplies the hideout needs: build it.`);
   if ((ship.cargo || []).length >= 6) return tx.no('The Cargo Hold is full (6 slots): each supply takes one.');
-  const who = pickWho(tx, o.who), mark = {};
-  if (src === 'buy') { if (!first && (h0.bought || -1) === cyc) return tx.no('One supply bought a cycle (house default): buy the next one next cycle.');
-    if (!(tx.atSettle ?? (kindAt(here) === 'settlement'))) return tx.no(kindAt(here) === 'settlement' ? 'This Settlement won’t trade with you (Favor -1 or lower), so it sells you nothing.' : 'Buy it at a Settlement.'); const w = tx.charge(who, srcRow.cost || { serum: 100 }); if (w) return tx.no(w); mark.bought = cyc; }
+  const who = pickWho(tx, o.who), mark = {}, last = h0.last || {}, wait = !first && last[src] != null ? STORE_EVERY - (cyc - last[src]) : 0;
+  if (wait > 0) return tx.no(`Each source gives a stored supply once every ${STORE_EVERY} cycles (owner's ruling): ${srcWord(src)} again in ${wait} cycle${wait === 1 ? '' : 's'}.`);
+  if (!first) mark.last = { ...last, [src]: cyc };
+  if (src === 'buy') {     if (!(tx.atSettle ?? (kindAt(here) === 'settlement'))) return tx.no(kindAt(here) === 'settlement' ? 'This Settlement won’t trade with you (Favor -1 or lower), so it sells you nothing.' : 'Buy it at a Settlement.'); const w = tx.charge(who, srcRow.cost || { serum: 100 }); if (w) return tx.no(w); mark.bought = cyc; }
   const spaceWon = (d.log || []).some(l => (l.c ?? -1) === cyc && /^A space battle ended: won/.test(String(l.text || ''))) || (d.fight?.space && !d.fight.sim && (d.fight.round ? true : false) && (() => { try { return !!fightState(d.fight)?.won; } catch { return false; } })());
   if (src === 'take') { if (!spaceWon) return tx.no(d.fight?.on && d.fight.space ? 'Win the starship fight first, then strip the wreck.' : 'Win a starship fight this cycle first, then strip the wreck.');
     const wins = (d.log || []).filter(l => (l.c ?? -1) === cyc && /^A space battle ended: won/.test(String(l.text || ''))).length || 1;
-    if (!first && (h0.took?.c === cyc ? h0.took.n : 0) >= wins) return tx.no('One wreck stripped per starship fight won (house default): win another fight first.'); mark.took = { c: cyc, n: (h0.took?.c === cyc ? h0.took.n : 0) + 1 }; }
+    if (!first && (h0.took?.c === cyc ? h0.took.n : 0) >= wins) return tx.no('That wreck is stripped already: win another starship fight first.'); mark.took = { c: cyc, n: (h0.took?.c === cyc ? h0.took.n : 0) + 1 }; }
   if (src === 'find') { if (!(stepsHave(here, srcRow.places || []))) return tx.no('Be at an explored Star Cruiser, Research Outpost, Helios Farm or derelict ship.');
-    if (!first && (h0.found || []).includes(key(s, at))) return tx.no('This hex has been salvaged already (house default: one supply per place).'); mark.found = [...(h0.found || []), key(s, at)]; }
+    mark.found = [...(h0.found || []), key(s, at)]; }
   let side = null; if (src === 'earn') { side = sideDone(v); if (side?.why) return tx.no(side.why); if ((h0.earned || []).includes(side.sq.key)) return tx.no('That sidequest earned its supply already.'); }
-  if (src === 'given') { const f = rulerOf(here || {}) || d.claims?.[key(s, at)]; if (!FACTIONS.includes(f) || kindAt(here) !== 'settlement') return tx.no('Ask at a faction’s Settlement.'); if ((h0.given || []).includes(f)) return tx.no('Each faction gives once.');
+  if (src === 'given') { const f = rulerOf(here || {}) || d.claims?.[key(s, at)]; if (!FACTIONS.includes(f) || kindAt(here) !== 'settlement') return tx.no('Ask at a faction’s Settlement.'); 
     if (favorNow(tx, f) < (srcRow.favorAtLeast || 2)) return tx.no(`The ${fname(f)} give it at Favor ${srcRow.favorAtLeast || 2} or more; the crew has ${favorNow(tx, f)}.`); mark.given = [...(h0.given || []), f]; }
   const earned = side ? [side.sq.key] : [];
   if (side) { // house rule: the supply comes INSTEAD of the sidequest's reward, and a sidequest's reward is its Favor gain: that +Favor doesn't
