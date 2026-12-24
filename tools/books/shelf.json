@@ -1,8 +1,8 @@
 {
   "_": "Every book the tools know. id: its name in commands. name: as shown in the World Book. match: how files and our notes name it (regular expression). kind: core, monsters, options, campaign or adventures. campaign: the folder in personal/campaigns. A new book: add a line.",
   "books": [
-    {"id": "mm2014", "name": "Monster Manual (2014)", "kind": "monsters", "match": "monster manual(?! ?\\(?(2024|2025))", "done": true},
-    {"id": "mm2024", "name": "Monster Manual (2024)", "kind": "monsters", "match": "monster manual ?\\(?(2024|2025)"},
+    {"id": "mm2014", "name": "Monster Manual (2014)", "kind": "monsters", "match": "monster manual(?!.*(2024|2025))", "done": true},
+    {"id": "mm2024", "name": "Monster Manual (2024)", "kind": "monsters", "match": "monster manual.*(2024|2025)|\\bmm ?(2024|2025)"},
     {"id": "dmg2014", "name": "Dungeon Master's Guide (2014)", "kind": "core", "match": "dungeon master.?s guide(?! ?\\(?2024)|\\bdmg(?! ?2024)"},
     {"id": "dmg2024", "name": "Dungeon Master's Guide (2024)", "kind": "core", "match": "dungeon master.?s guide ?\\(?2024|\\bdmg ?2024"},
     {"id": "phb2014", "name": "Player's Handbook (2014)", "kind": "core", "match": "player.?s handbook(?! ?\\(?2024)|\\bphb(?! ?2024)"},
@@ -12,7 +12,9 @@
     {"id": "motm", "name": "Monsters of the Multiverse", "kind": "monsters", "match": "monsters of the multiverse|motm"},
     {"id": "fizban", "name": "Fizban's Treasury of Dragons", "kind": "monsters", "match": "fizban"},
     {"id": "bigby", "name": "Bigby Presents: Glory of the Giants", "kind": "monsters", "match": "bigby|glory of the giants"},
-    {"id": "xanathar", "name": "Xanathar's Guide to Everything", "kind": "options", "match": "xanathar"},
+    {"id": "xanathar", "name": "Xanathar's Guide to Everything", "kind": "options", "match": "xanathar.?s guide|\\bxgt?e\\b"},
+    {"id": "xlostnotes", "name": "Xanathar's Lost Notes to Everything Else (DMs Guild)", "kind": "options", "match": "lost notes to everything"},
+    {"id": "xvault", "name": "Xanathar's Extraordinary Vault (DMs Guild)", "kind": "options", "match": "extraordinary vault"},
     {"id": "tasha", "name": "Tasha's Cauldron of Everything", "kind": "options", "match": "tasha"},
     {"id": "scag", "name": "Sword Coast Adventurer's Guide", "kind": "options", "match": "sword coast adventurer|\\bscag\\b"},
     {"id": "bookofmany", "name": "The Book of Many Things", "kind": "options", "match": "book of many things"},
