@@ -7,7 +7,7 @@
 import { esc } from '../../js/shared/text.js';
 import { book } from '../../js/shared/saved.js';
 import { cloud } from '../../js/shared/cloud.js';
-import { AP, get, md, FACTIONS } from './data.js';
+import { AP, get, md, FACTIONS, STATS } from './data.js';
 import { roll, fits, onTable, challenge } from './dice.js';
 import { rollChain, chainHtml } from './chain.js';
 import { STATUS, one, save } from './crew.js';
@@ -78,6 +78,7 @@ const lootDice = k => /roll\s+(\d*d\d+)\s+for loot/i.exec(diffRow(k)?.text || ''
 
 // ------------------------------------------------------------------ reading numbers out of a move or module's own text
 const DMG = /(?<![+\-−\w])(\d*d\d+|\d+|X)(?:\s*([+×x*])\s*(VIG|GRA|MIN|TEC|\d*d\d+|\d+))?\s+damage\b/i;
+const ENERGY_BACK = /\b(?:restores?|regains?|gets?\s+back)\s+(?:\d*d\d+|\d+)(?:\s*\+\s*(?:VIG|GRA|MIN|TEC))?\s+Energy\b/i;
 const HEAL = /\b(?:heals?|restores?|regains?)\s+(\d*d\d+|\d+)(?:\s*([+×x*])\s*(VIG|GRA|MIN|TEC|\d+))?\s*(?:(?:HP|Hull|Health)\b|(?=[.;,]|$))/i;
 const EQDMG = /\bdamage equal to (?:its|her|his|their|your)\s+(Armor|VIG|GRA|MIN|TEC)(?:\s*([x×*+])\s*(Armor|VIG|GRA|MIN|TEC|\d*d\d+|\d+))?/i;
 const DOT = /\btakes?\s+(\d*d\d+|\d+)\s+damage\s+every\s+turn/i;
@@ -135,7 +136,7 @@ export function effect(text, n = 0, stats = {}) {
   const im = /\bImmune\s+for\s+(\d+|X|VIG|GRA|MIN|TEC)\s+turns?/i.exec(t); if (im) fx.imm = amount(im[1], null, null, n, stats).t; else if (/\bis\s+Immune\s+(?:this turn|until the start of (?:the|its|your) next turn)/i.test(t)) fx.imm = 1;
   fx.immHit = /\bbecomes?\s+Immune\s+until\s+(?:it|you)\s+deals?\s+direct\s+damage/i.test(t);
   fx.st = fx.sts[0] || (fx.imm ? { s: 'immunity', n: fx.imm } : undefined);
-  fx.ignS = /ignor\w*\s+(?:\w+\s+(?:or|and)\s+)?Shields/i.test(t); fx.ignA = /ignor\w*\s+Armor/i.test(t);
+  fx.ignS = /ignor\w*\s+(?:\w+\s+(?:or|and)\s+)?Shields/i.test(t); fx.ignA = /ignor\w*\s+Armor/i.test(fx.dotA ? t.replace(/\bevery turn,?\s+ignoring Armor/ig, '') : t);      // a poison's 'every turn, ignoring Armor' is about its ticks, not the hit
   fx.all = /\b(?:every|all)\s+(?:of\s+you\b|(?:\w+\s+){0,2}?(?:ships?|enem\w*|targets?|crew|allies)\b)/i.test(t) && !/\b(?:every|all)\s+compartments?\b/i.test(t);
   fx.dblNext = /\bnext attack\b[^.]*\bdouble damage/i.test(t); fx.dblTurn = /\bdouble damage next turn/i.test(t); fx.dblAll = /\bevery compartment deals double damage this turn/i.test(t);
   fx.plusAll = Number(/\bevery compartment deals \+(\d+) damage next turn/i.exec(t)?.[1]) || 0;
@@ -250,6 +251,13 @@ export function fightChoices(row) {
     }
     const picks = labels.map(l => { const lose = fk(/-\d+\s+([A-Z][\w.]*)/.exec(l.rest)?.[1]); return { label: l.label, refs: (lose && side[lose]) || [] }; });
     if (picks.length > 1 && picks.every(p => p.refs.length)) return picks;
+    // "A Medusa [[s:a]] … is surrounded by 3 [[s:b]]. **Fight the ambush**: … **Join the attack**: fight the Medusa ship": the option that names
+    // a faction's ship fights that ship; the other fights the rest, with that ship on the crew's side ({ ref, ally: true })
+    const own = {}; let fac = '';
+    for (const m of parts[0].matchAll(/(\b[A-Z][\w.]*)|\[\[[es]:([a-z0-9-]+)(?:\|[^\]]+)?\]\]/g)) { if (m[1]) { fac = words.has(fk(m[1])) ? fk(m[1]) : ''; continue; } if (m[2] && row.fight.includes(m[2])) { if (fac) (own[fac] ||= []).push(m[2]); fac = ''; } }
+    const named = labels.map(l => { const w = fk(/\bfight\s+the\s+([A-Z][\w.]*)\s+(?:ship|starship|ships|fighters?)\b/i.exec(l.rest)?.[1]); return w && own[w] ? own[w] : null; });
+    if (named.filter(Boolean).length === 1) { const theirs = named.find(Boolean), rest = counted.filter(id => !theirs.includes(id));
+      if (rest.length) return labels.map((l, i) => (named[i] ? { label: l.label, refs: [...named[i]] } : { label: l.label, refs: [...rest, ...theirs.map(ref => ({ ref, ally: true }))] })); }
   }
   return [{ label: opts[0]?.label || '', refs: counted }];
 }
@@ -264,6 +272,8 @@ function ownRow(r) {
 export function foeRows(refs) {
   const out = [];
   for (const r of refs || []) {
+    // { ref, ally: true }: that enemy or ship fights on the crew's side (fightChoices: the ship you came to save)
+    if (r && typeof r === 'object' && typeof r.ref === 'string') { const rows = foeRows([r.ref]); for (const y of rows) { if (r.ally) y.ally = true; out.push(y); } continue; }
     if (r && typeof r === 'object') { out.push(ownRow(r)); continue; }
     const e = get('enemies', r), s = get('ships', r);
     if (e) out.push({ id: uid(), k: 'foe', ref: e.id, name: e.name, hp: e.hp, max: e.hp, armor: e.armor || 0, gra: e.stats?.gra || 0, stats: e.stats || {}, st: {} });
@@ -295,7 +305,8 @@ export const simVig = () => Number(/\+(\d+)\s+VIG\b/i.exec(simSvc()?.text || '')
 const simKey = ref => `simvig-${String(ref)}`.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40);
 /** What the place a fight starts in says about its enemies, read from the words of the rows it came from: the hex's rolled rows and the
  * roll results the crew took there (a result that says how many to fight), the Cybersphere tile the crew stands on, and an open
- * Wanted contract's twist. { mods: [{ ids, hp, armor, stats, imm, text }], keep: { id: n }, cyber, crewStun, foeFirst, noEsc }. */
+ * Wanted contract's twist. { mods: [{ ids, hp, armor, stats, imm, text }], keep: { id: n }, cyber, crewStun, foeFirst, noEsc, noEscWhy, noWeap,
+ * gaunt: { order: [{ id, serum }], hp, energy } } (gaunt: "fight in order", one opponent at a time, with a prize and a rest after each win). */
 export function fightContext(v, refs, key) {
   const d = v?.d || {}, ids = new Set((refs || []).filter(r => typeof r === 'string')), out = { mods: [], keep: {} }, rowFor = st => get('tables', st?.table)?.rows?.[st?.at];
   const hits = row => (row?.fight || []).some(id => ids.has(id));
@@ -310,14 +321,22 @@ export function fightContext(v, refs, key) {
       for (const x of s.matchAll(/\+(\d+)\s+(VIG|GRA|MIN|TEC)\b/gi)) st[STAT[x[2].toUpperCase()]] = (st[STAT[x[2].toUpperCase()]] || 0) + Number(x[1]);
       if (Object.keys(st).length) m.stats = st;
       if (twist) { const im = /\bThey are Immune for (\d+) turns?/i.exec(s); if (im) m.imm = Number(im[1]); const cs = /\bYou are Stunned for (\d+) turns?/i.exec(s); if (cs) out.crewStun = Number(cs[1]);
-        if (/\bThey move first\b/i.test(s)) out.foeFirst = true; if (/\bcan'?t escape the fight\b/i.test(s)) out.noEsc = true; }
+        if (/\bThey move first\b/i.test(s)) out.foeFirst = true; if (/\bcan'?t escape the fight\b/i.test(s)) { out.noEsc = true; out.noEscWhy = 'the Wanted twist'; } }
       if (m.hp || m.armor || m.stats || m.imm) out.mods.push(m);
     }
   };
   // logged into the Cybersphere: a fight there is a Cybersphere fight
   const cy = d.cyber; if (cy?.net && cy.at) { out.cyber = true; const r = cy.show && rowFor(cy.show); if (r && hits(r)) read(r.text, r.fight); }
   const sec = safe(() => book.get(`gm${v.id}`)?.d?.hexes?.[key], null), e = d.hexes?.[key]?.steps ? d.hexes[key] : sec || d.hexes?.[key];
-  (e?.steps || []).forEach((st, i) => { const row = rowFor(st); if (!row || !hits(row)) return; read(row.text, row.fight);
+  // what a row's words say about the whole fight: one opponent at a time (with prizes and a rest between), no weapons, no escape
+  const whole = row => { const t = String(row?.text || '').replace(/\*\*/g, '');
+    if (/\bfight\s+(?:them\s+)?(?:in\s+order|one\s+at\s+a\s+time)\b/i.test(t)) { const order = [...t.matchAll(/\[\[e:([a-z0-9-]+)(?:\|[^\]]*)?\]\]\s*(?:\(([^)]*)\))?/gi)].filter(m => ids.has(m[1])).map(m => ({ id: m[1], serum: Number(/(\d+)\s+Serum/i.exec(m[2] || '')?.[1]) || 0 }));
+      const rest = /\brestored\s+after\s+each\b|\bafter\s+each\s+win\b/i.exec(t), head = rest ? t.slice(Math.max(0, rest.index - 80), rest.index) : '';
+      if (order.length > 1) out.gaunt = { order: order.slice(0, 8), hp: !!rest && /\bHealth\b/i.test(head), energy: !!rest && /\bEnergy\b/i.test(head) }; }
+    for (const s of t.split(/(?<=[.!?])\s+/)) { if (!/\[\[[es]:/.test(s) || ![...s.matchAll(/\[\[[es]:([a-z0-9-]+)/gi)].some(m => ids.has(m[1]))) continue;
+      if (/\bwithout\s+(?:your\s+)?weapons\b/i.test(s)) out.noWeap = true;
+      if (/\bescap\w*\s+is\s+hopeless\b|\bno\s+escape\b|\bcan'?t\s+(?:be\s+)?escaped?\b/i.test(s)) { out.noEsc = true; out.noEscWhy = 'the encounter says escaping is hopeless'; } } };
+  (e?.steps || []).forEach((st, i) => { const row = rowFor(st); if (!row || !hits(row)) return; read(row.text, row.fight); whole(row);
     const kinds = [...new Set(row.fight || [])]; if (kinds.length !== 1) return;
     safe(() => EF.rowOffers(row).rolls, []).forEach((r2, j) => { const g = (d.gained || []).find(x => String(x).startsWith(`${key}:${i}:${e.at || 0}:r${j}=`)); if (!g) return;
       const won = /:\s*success\b/i.test(g), said = won ? r2.success : r2.failure, c = /\bfight\s+(?:the\s+other\s+|all\s+|only\s+)?(\d+|one|two|three|four|five|six)\b/i.exec(said || '');
@@ -326,18 +345,49 @@ export function fightContext(v, refs, key) {
   if (tr && hits(tr)) for (const [tid, at] of Object.entries(w.rolls || {})) if (/twist/.test(tid)) { const r = get('tables', tid)?.rows?.[at]; if (r) read(r.text || r.name, tr.fight, true); }
   return out;
 }
+/** The Sixth Banner's standing benefits the site's own fight rolls can add (stored on the faction by banner.js: v.d.banner.results, each
+ *  row's hook). Read here from the voyage data the way banner.js's standing() does (on once a hideout stands and isn't overrun; the
+ *  level 9 result only once its Great Work is paid). { init, initName (turn order), sinit, sinitName (space turn order), alien,
+ *  alienName (+damage against alien creatures) }; {} without them. */
+export function bannerFight(v) {
+  const out = {}; const b = safe(() => v?.d?.banner, null); if (!b?.founded || !Array.isArray(b.results)) return out;
+  const locs = Array.isArray(b.locations) ? b.locations : [], here = locs.find(l => l?.kind === 'hideout' && (l.s || 0) === (v.d.s || 0));
+  if (!locs.some(l => l?.kind === 'hideout') || here?.overrun) return out;
+  for (const r of b.results) { if (!r || (r.level === 9 && !((Number(b.greatWork?.paid) || 0) >= 3))) continue; const row = get('tables', r.table)?.rows?.[r.at], h = row?.hook; if (!h || typeof h !== 'object') continue;
+    const n = Number(h.plus) || 0, nm = String(row.name || 'your faction').slice(0, 40);
+    if (h.when === 'turn-order' && n) { out.init = (out.init || 0) + n; out.initName = nm; }
+    if (h.when === 'space-turn-order' && n) { out.sinit = (out.sinit || 0) + n; out.sinitName = nm; }
+    if (h.when === 'fight' && h.vs === 'alien' && Number(h.damage)) { out.alien = (out.alien || 0) + Number(h.damage); out.alienName = nm; }
+    if (h.when === 'always' && Number(h.cargo)) out.cargo = (out.cargo || 0) + Number(h.cargo);      // the Ark flagship: +2 Cargo Hold slots
+    if (h.when === 'fight-won' && Number(h.gain?.exp)) out.winExp = { n: (out.winExp?.n || 0) + Number(h.gain.exp), diff: Array.isArray(h.diff) ? h.diff.map(String) : [], name: nm }; }
+  return out;
+}
+/** The Cargo Hold's slots: 6, more with the crew's own faction's flagship (The Sixth Banner). */
+export const cargoCap = v => CARGO + (Number(safe(() => bannerFight(v).cargo, 0)) || 0);
+const alienOf = y => y?.k === 'foe' && (data(y)?.tags || []).includes('alien');
 /** A new fight (not saved). refs: enemy or ship ids, or made-up enemies { name, hp, armor, vig, gra, min, tec, dmg, diff, ship }.
  * opts: { first, pilot, key, sim } (sim: a Combat Sim, where nobody dies and nothing is lost: Health and Energy go back, items aren't used up). */
 export function newFight(v, refs, crew0 = [], opts = {}) {
-  const key = opts.key ?? `${v.d.s || 0}:${v.d.at || 0}`, cx = opts.sim ? { mods: [], keep: {} } : fightContext(v, refs, key);
-  const crew = (crew0 || []).filter(alive), ship = v.d.ship || {}, prev = v.d.fight || {}, log = [];
-  let foes = foeRows(refs); const space = foes.some(isShip);
+  // a Combat Sim has no hex key of its own: only a key it was started with (a sidequest's) counts as won by it
+  const key = opts.sim ? str(opts.key || '', 120) : opts.key ?? `${v.d.s || 0}:${v.d.at || 0}`, cx = opts.sim ? { mods: [], keep: {} } : fightContext(v, refs, key);
+  let crew = (crew0 || []).filter(alive); const ship = v.d.ship || {}, prev = v.d.fight || {}, log = [];
+  // a fight in the Cybersphere is the fight of the one logged in: the rest of the crew isn't in the network
+  const netWho = cx.cyber ? v.d.cyber?.who : ''; if (netWho && crew.some(c => c.id === netWho) && crew.length > 1) { crew = crew.filter(c => c.id === netWho); log.push(`Only ${crew[0].name || 'the one logged in'} is in the network: the rest of the crew isn’t in this fight.`); }
+  let foes = foeRows(refs); const space = foes.some(isShip), bnf = opts.sim ? {} : bannerFight(v);
+  // on the crew's side from the start (before anyone's first move): opts.allies, ids of enemies in refs (the Sixth Banner's faction fighters)
+  for (const a of (opts.allies || []).filter(r => typeof r === 'string')) { const y = [...foes].reverse().find(z => z.ref === a && !z.ally); if (y) y.ally = true; }
+  // one opponent at a time (an encounter that says "fight in order"): the first now, the others wait their turn in the ring
+  let queue = [];
+  if (cx.gaunt && !space && !opts.sim) { const order = cx.gaunt.order.filter(o => foes.some(y => y.ref === o.id)); if (order.length > 1) {
+    const first = foes.find(y => y.ref === order[0].id); first.prize = order[0].serum; queue = order.slice(1); const later = new Set(queue.map(o => o.id)); foes = foes.filter(y => y === first || !later.has(y.ref));
+    log.push(`One at a time: ${order.map(o => `${get('enemies', o.id)?.name || o.id}${o.serum ? ` (${o.serum} Serum)` : ''}`).join(', then ')}${cx.gaunt.hp || cx.gaunt.energy ? `, with ${[cx.gaunt.hp && 'Health', cx.gaunt.energy && 'Energy'].filter(Boolean).join(' and ')} fully restored after each win` : ''}.`); } }
   for (const [id, k] of Object.entries(cx.keep)) { let left = k.n; const had = foes.filter(y => y.ref === id).length; foes = foes.filter(y => y.ref !== id || left-- > 0); if (had > k.n) log.push(`Only ${k.n} of the ${had} ${get('enemies', id)?.name || id}s fight (${k.why}).`); }
   for (const m of cx.mods) { const on = foes.filter(y => !m.ids || m.ids.includes(y.ref)); if (!on.length) continue;
     for (const y of on) { if (m.hp) { y.max += m.hp; y.hp += m.hp; } if (m.armor && !isShip(y)) y.armor = (y.armor || 0) + m.armor; if (m.stats) { y.buff = { ...(y.buff || {}) }; for (const [s, n] of Object.entries(m.stats)) { y.buff[s] = (y.buff[s] || 0) + n; if (s === 'gra' && !isShip(y)) y.gra = (y.gra || 0) + n; } } if (m.imm) y.st = { ...(y.st || {}), immunity: m.imm }; }
     log.push(`${[...new Set(on.map(y => y.name))].join(', ')}: ${m.text}`); }
   const f = { id: uid(), on: true, space, round: 1, turn: 0, list: [], log, pend: [], done: prev.done || [], key, first: !!opts.first, exp: { mode: 'split', given: {} }, loot: [],
-    roles: [...new Set([...crew.map(c => c.role), ...(ship.crew || []).map(c => c.role)].filter(Boolean))], sym: crew.filter(c => marks(c).symbiote).map(c => c.id), ...(opts.sim ? { sim: true } : {}), ...(cx.cyber && !opts.sim ? { cyber: true } : {}), ...(cx.noEsc ? { noEsc: true } : {}),
+    roles: [...new Set([...crew.map(c => c.role), ...(ship.crew || []).map(c => c.role)].filter(Boolean))], sym: crew.filter(c => marks(c).symbiote).map(c => c.id), ...(opts.sim ? { sim: true } : {}), ...(cx.cyber && !opts.sim ? { cyber: true } : {}), ...(cx.noEsc ? { noEsc: true, noEscWhy: cx.noEscWhy || 'this fight' } : {}),
+    ...(cx.noWeap && !space ? { noWeap: true } : {}), ...(queue.length ? { queue, gaunt: { hp: !!cx.gaunt.hp, energy: !!cx.gaunt.energy } } : {}), ...(Object.keys(bnf).length ? { bn: bnf } : {}),
     ...(prev.carry ? { carry: prev.carry } : {}), ...(prev.pilotPicked ? { pilotPicked: true } : {}) };
   // a Combat Sim the real fight replaces: a won one still pays out (its EXP and VIG, on each Spacefarer's own page); an unfinished one counts for nothing
   if (prev.sim && !opts.sim && prev.list) { const ps = state(prev), won = prev.on ? ps.won : !!prev.won;
@@ -356,12 +406,15 @@ export function newFight(v, refs, crew0 = [], opts = {}) {
     if (flag) { f.flag = flag;
       for (const x of foes.filter(y => y.of === flag.id)) { const c = prev.carry?.[flag.id]?.[x.pi]; if (c === undefined) continue; if (c <= 0) { x.hp = 0; x.wreck = true; } else x.hp = Math.min(x.max, c + flag.restore); }
       if (flag.restore && prev.carry?.[flag.id]) log.push(`Every active compartment restores ${flag.restore} Hull.`); }
-    const theirs = foes.map((x, i) => ({ ...x, off: -i })).sort((a, b) => (RANK[diffOf(b)] || 0) - (RANK[diffOf(a)] || 0) || b.off - a.off), top = theirs.find(y => !y.wreck) || theirs[0];
+    const theirs = foes.filter(y => !y.ally).map((x, i) => ({ ...x, off: -i })).sort((a, b) => (RANK[diffOf(b)] || 0) - (RANK[diffOf(a)] || 0) || b.off - a.off), top = theirs.find(y => !y.wreck) || theirs[0], pals = foes.filter(y => y.ally);
+    // your ship keeps its own name, told apart from an enemy ship of the same design ("Duskwing" against "Duskwing")
+    if (foes.some(y => (y.name || '') === me.name)) me.name = `Your ${me.name}`; me.base = me.name;
     let first = !!opts.first || !!flag?.first || fl.first;
     if (cx.foeFirst && !opts.first) { first = false; log.push('The enemy goes first (the Wanted twist).'); }
-    else if (!first && top) { const c = ch(gra, top.acts || 1, 'fail'); first = c.win; log.push(`Turn order: ${(pilot?.name || 'the pilot')} rolls d10 ${c.a} + Grace ${gra} = ${c.a + gra} against ${(top.name)}’s d10 ${c.b} + ${top.acts || 1} Actions = ${c.b + (top.acts || 1)}: ${first ? 'your ship goes first' : 'the enemy goes first'}.`); }
+    else if (!first && top) { const bp = (bnf.init || 0) + (bnf.sinit || 0), bw = [bnf.init ? `${bnf.init} ${bnf.initName}` : '', bnf.sinit ? `${bnf.sinit} ${bnf.sinitName}` : ''].filter(Boolean).map(s => ` + ${s}`).join(''), c = ch(gra + bp, top.acts || 1, 'fail'); first = c.win;
+      log.push(`Turn order: ${(pilot?.name || 'the pilot')} rolls d10 ${c.a} + Grace ${gra}${bw} = ${c.a + gra + bp} against ${(top.name)}’s d10 ${c.b} + ${top.acts || 1} Actions = ${c.b + (top.acts || 1)}: ${first ? 'your ship goes first' : 'the enemy goes first'}.`); }
     else log.push(`Your ship goes first${opts.first ? '' : flag?.first ? ' (a flagship fight)' : fl.first ? ' (Speed Race training)' : ''}.`);
-    f.list = names(first ? [me, ...theirs] : [...theirs, me]);
+    f.list = names(first ? [me, ...pals, ...theirs] : [...theirs, me, ...pals]);
     f.list.forEach((x, i) => { x.init = i + 1; if (x.k === 'ship') x.sh = startShields(data(x)?.skill?.text, i === 0); });
     me.sh = startShields(modText(me.mods), f.list[0] === me);
     for (const x of f.list) if (x.sh) log.push(`${(x.name)} starts with ${x.sh} Shield${x.sh > 1 ? 's' : ''}.`);
@@ -370,24 +423,28 @@ export function newFight(v, refs, crew0 = [], opts = {}) {
     (ship.crew || []).forEach((c, i) => list.push(crewRow(c, i)));
     // a Combat Sim win: more VIG the next time that Spacefarer fights that kind of enemy for real (used up by this fight)
     if (!opts.sim) for (const x of pcs) { const c = crew.find(y => y.id === x.ref), got = [...new Set(foes.map(y => y.ref).filter(Boolean))].filter(r => Number(c?.svc?.[simKey(r)]) > 0);
-      for (const r of got) { const n = Number(c.svc[simKey(r)]); x.buff = { ...(x.buff || {}), vig: (x.buff?.vig || 0) + n }; x.simTag = `+${n} VIG from the Combat Sim`; (f.simUsed ||= []).push({ ch: c.id, key: simKey(r) }); log.push(`${x.name}: +${n} VIG against ${get('enemies', r)?.name || r} (won in the Combat Sim).`); } }
+      for (const r of got) { const n = Number(c.svc[simKey(r)]); x.simVs = { ...(x.simVs || {}), [r]: n }; x.simTag = `+${n} VIG against ${get('enemies', r)?.name || r} (Combat Sim)`; (f.simUsed ||= []).push({ ch: c.id, key: simKey(r) }); log.push(`${x.name}: +${n} VIG against ${get('enemies', r)?.name || r} only (won in the Combat Sim).`); } }
     if (cx.crewStun) for (const x of pcs) { x.st = { ...(x.st || {}), stun: (x.st?.stun || 0) + cx.crewStun }; log.push(`${x.name} is Stunned for ${cx.crewStun} turn${cx.crewStun === 1 ? '' : 's'} (the Wanted twist).`); }
-    for (const x of list) { x.d10 = d(10); x.init = x.d10 + (x.gra || 0); }
+    for (const x of list) { x.d10 = d(10); x.init = x.d10 + (x.gra || 0) + ((x.k === 'pc' || x.k === 'crew') && bnf.init ? bnf.init : 0); }
     const tie = x => `${x.init}:${x.gra || 0}`, many = {}; for (const x of list) many[tie(x)] = (many[tie(x)] || 0) + 1; for (const x of list) x.off = many[tie(x)] > 1 ? d(10) : 0;   // a roll-off only for a real tie
     list.sort(byInit); if (opts.first) list.sort((a, b) => ours(b) - ours(a)); else if (cx.foeFirst) list.sort((a, b) => ours(a) - ours(b));
     f.list = names(list);
-    log.push(`Turn order (d10 + Grace)${opts.first ? ', the crew first' : cx.foeFirst ? ', the enemy first (the Wanted twist)' : ''}: ${f.list.map(x => `${(x.name)} ${x.init}`).join(', ')}.`);
+    log.push(`Turn order (d10 + Grace${bnf.init ? `, +${bnf.init} for the crew from ${bnf.initName}` : ''})${opts.first ? ', the crew first' : cx.foeFirst ? ', the enemy first (the Wanted twist)' : ''}: ${f.list.map(x => `${(x.name)} ${x.init}`).join(', ')}.`);
   }
+  if (f.noWeap) log.push('No weapons in this fight (the encounter says so): hacks, cybertech and items still work.');
+  if (f.noEsc && f.noEscWhy !== 'the Wanted twist') log.push(`No escape from this fight (${f.noEscWhy}).`);
   for (const x of f.list) { delete x.off; }
   if (f.cyber) log.push('A fight in the Cybersphere: losing it doesn’t kill or scar you. You are thrown out of the network and lose Energy.');
   log.unshift(`**The ${opts.sim ? 'Combat Sim' : space ? 'space battle' : 'fight'} starts.**${opts.sim ? ' A practice fight: nobody can die, items aren’t used up, and Health and Energy go back to what they were when it ends. A win gives its EXP.' : ''}`);
   // the voyage's optional group-size scaling (off unless the voyage turns it on)
   if (v.d.scale === true && !space && !opts.sim && crew.length > 1) scaleFight(f, true);
+  // opts.wait: the crew sees who they face before anyone moves, and may back off ("Begin the fight" starts it)
+  if (opts.wait && !opts.sim) { f.wait = true; f.log.push('The fight hasn’t begun: look at who you face. “Begin the fight” starts it, or back off by ending it.'); return trim(f); }
   startTurn(f); return trim(f);
 }
 /** Starts a fight and saves it on the voyage. sim: a Combat Sim. */
-export function startFight(id, refs, { put, crew = [], first, pilot, key, sim } = {}) {
-  const v = book.get(id); if (!v || !refs?.length) return; put({ fight: newFight(v, refs, crew, { first, pilot, key, sim }) });
+export function startFight(id, refs, { put, crew = [], first, pilot, key, sim, allies, wait } = {}) {
+  const v = book.get(id); if (!v || !refs?.length) return; put({ fight: newFight(v, refs, crew, { first, pilot, key, sim, allies, wait }) });
 }
 const trim = f => { f.log = f.log.slice(-80); f.pend = (f.pend || []).slice(-30); return f; };
 
@@ -402,6 +459,9 @@ function afterDown(f, x) {
   if (x.cap) { const caps = f.list.filter(y => y.cap === x.cap), s = rowOf(f, x.cap);
     if (caps.every(y => y.hp <= 0) && s && s.hp > 0) { s.hp = 0; s.hv = (s.hv || 0) + 1; f.log.push(`The captain is beaten: **${s.name}** is taken.`); downLine(f, s); afterDown(f, s);
       for (const y of f.list) if (y.board === x.cap && ours(y) && !y.gone) { y.gone = true; y.back = 1; } f.log.push('The boarding party goes back to the ship.'); } }
+  // an enemy captain who boarded your ship: once every one of them is beaten, the crew who fought them aboard go back to their stations
+  if (x.raid) { const raid = f.list.filter(y => y.raid === x.raid);
+    if (raid.every(y => y.hp <= 0 || y.gone)) { for (const y of f.list) if (y.k === 'pc' && y.board && y.board === x.boardOn && !y.gone) { y.gone = true; y.back = 1; } f.log.push('The boarders are beaten: the crew go back to their stations.'); } }
   if (x.of && f.flag?.id === x.of && !x.wreck) {
     if (f.flag.freeBoost) f.freeBoost = true;
     if (f.flag.flee) { const rest = f.list.filter(y => y.of === x.of && y !== x && !y.gone && (y.hp > 0 || y.wreck)); if (rest.length) { for (const y of rest) y.gone = true; f.log.push(`**The flagship flees** (${get('ships', x.of)?.name || 'its compartments'} moves 1 hex away). ${x.name}’s reward is yours.`); } }
@@ -426,13 +486,15 @@ export function hurt(f, x, n, o = {}, why = '') {
   } else { const a = x.st?.shock > 0 ? 0 : x.armor || 0; if (!o.armor && a && n) { left = Math.max(0, n - a); note = ` (${n} − ${a} Armor)`; } }
   const was = x.hp; x.hp = Math.max(0, x.hp - left); x.hv = (x.hv || 0) + 1;
   f.log.push(`${why}**${(x.name)}** takes ${left} damage${note}: ${x.hp}/${x.max}.`);
+  // a skill that hardens with every hit ("+1 Armor every time he takes damage")
+  const ga = left > 0 && x.hp > 0 && !isShip(x) ? /\+(\d+)\s+Armor\s+every\s+time\s+(?:he|she|it|they)\s+takes?\s+damage/i.exec(skillText(x)) : null; if (ga) { x.armor = (x.armor || 0) + Number(ga[1]); f.log.push(`${x.name}’s skill: +${ga[1]} Armor (Armor ${x.armor}).`); }
   if (was > 0 && x.hp === 0 && !x.saved) {
     const sk = skillText(x), ship = /\bfirst time[^.]*would be destroyed[^.]*?(\d+)\s+Hull[^.]*?(\d+)\s+Shield/i.exec(sk), back = /\bfirst time[^.]*drops? to 0 HP[^.]*?(?:heals back to (full)|back to (\d+))/i.exec(sk);
     const to = ship ? Number(ship[1]) : back ? (back[1] ? x.max : Number(back[2])) : x.heart || 0;
     if (to) { x.saved = 1; x.hp = Math.min(x.max, to); f.log.push(`${x.name} isn’t ${isShip(x) ? 'destroyed' : 'down'}: back to ${x.hp}${ship ? ` and +${ship[2]} Shield` : ''} (once a fight).`); if (ship) x.sh = (x.sh || 0) + Number(ship[2]); return left; }
   }
   if (isShip(x) && was > crit() && x.hp > 0 && x.hp <= crit() && !x.wasCrit) { x.wasCrit = 1; const g = Number(/\bfirst time[^.]*(?:goes|drops) into critical condition[^.]*?(\d+)\s+Shields?/i.exec(skillText(x))?.[1]) || 0; if (g) addShields(f, x, g, 'Critical condition: '); }
-  if (was > 0 && x.hp === 0) { downLine(f, x); afterDown(f, x); }
+  if (was > 0 && x.hp === 0) { if (x.k === 'pc') x.downs = (x.downs || 0) + 1; downLine(f, x); afterDown(f, x); }
   return left;
 }
 export function heal(f, x, n, why = '') { const was = x.hp; x.hp = Math.min(x.max, x.hp + Math.max(0, Math.round(n))); if (x.hp === was) { f.log.push(`${why}${x.name} is already at full ${isShip(x) ? 'Hull' : 'Health'}.`); return; } x.hv = (x.hv || 0) + 1; f.log.push(`${why}**${(x.name)}** gets ${x.hp - was} back: ${x.hp}/${x.max}.`); }
@@ -482,6 +544,21 @@ export function enemyMove(f, x, k = 0, n, tag = '') {
   const other = f.list.filter(y => ours(y) !== ours(x) && up(y) && isShip(y) === isShip(x) && (isShip(y) || (y.board || '') === (x.board || '')));
   const t1 = nextAfter(f, x, other, k), to = effect(text, n, stats).all ? other : [t1].filter(Boolean), nm = to.map(y => y.name).join(', ');
   const say = s => { f.log.push(`${head} → ${s}`); };
+  // "If the target ship is in critical condition, this ship's Captain boards it": its captain (its faction's list) comes aboard your ship
+  if (x.k === 'ship' && /\bCaptain\s+boards\b/i.test(text)) {
+    if (!t1 || !isShip(t1)) return say('there’s no ship to board.');
+    if (!isCrit(t1)) { x.last = `${m.name}: nothing`; return say(`${t1.name} isn’t in critical condition, so nothing happens.`); }
+    // a ship on the crew's side: its own captain boards the enemy ship and takes it (the crew doesn't fight anyone aboard)
+    if (ours(x)) { f.pend.push({ id: uid(), kind: 'taken', from: x.id, to: [t1.id], n: 0, r: f.round }); return say(`to apply: its Captain boards ${t1.name} (in critical condition) and takes it.`); }
+    if (f.list.some(y => y.raid === x.id && up(y))) return say(`its captain is already aboard ${t1.name}.`);
+    f.pend.push({ id: uid(), kind: 'boarded', from: x.id, to: [t1.id], n: 0, r: f.round }); return say(`to apply: its Captain boards ${t1.name} (${t1.name} is in critical condition). Fight them aboard.`); }
+  // "Tries to escape the fight": the book doesn't say how an enemy escapes. House reading: like your own Escape turned round, its d10 + Actions
+  // (a ship) or + Grace against the d10 + Grace of the one it would attack (your pilot in space); a tie fails. It leaves, not beaten: no EXP for it
+  if (/\btries\s+to\s+escape\s+the\s+fight\b/i.test(text) && t1) {
+    const mine = isShip(x) ? x.acts || 1 : rowStat(x, 'gra'), theirs = isShip(t1) ? Number(t1.gra) || 0 : rowStat(t1, 'gra'), c = ch(mine, theirs, 'fail');
+    const line = `d10 ${c.a} + ${mine} = ${c.a + mine} against ${t1.name}’s d10 ${c.b} + ${theirs} = ${c.b + theirs}`;
+    if (!c.win) { x.last = `${m.name}: failed`; return say(`${line}: it doesn’t get away (house reading: rolled like your own Escape).`); }
+    x.gone = true; x.last = `${m.name}: got away`; say(`${line}: **it gets away** and leaves the fight, not beaten (house reading: rolled like your own Escape).`); return; }
   let body = text;
   // a move that only works when the compartment is in critical condition
   const critIf = /^\s*If (?:this compartment|this ship|it) is in critical condition,?\s*/i.exec(body);
@@ -583,9 +660,22 @@ function addRows(f, refs, now = false) {
   names(f.list); f.log.push(`${rows.map(y => (y.name)).join(', ')} join${rows.length === 1 ? 's' : ''} the fight${now ? '' : ' from the next round'}${f.space ? '' : ` (turn order ${rows.map(y => y.init).join(', ')})`}.`);
   return rows;
 }
-function applyPend(f, p) {
+/** An enemy ship's captain boards your ship (in critical condition): the captain (its faction's Captains list by difficulty) and the
+ *  Spacefarers aboard fight on foot aboard your ship (book: "you fight that captain aboard your ship"), right after this turn. */
+function boarded(f, from, ship, crew) {
+  if (!from || !ship || !isShip(ship)) return;
+  if (!isCrit(ship)) { f.log.push(`${from.name}’s captain can’t board: ${ship.name} isn’t in critical condition any more.`); return; }
+  const caps = captainOf(from), pcs = (crew || []).filter(alive).filter(c => !f.list.some(y => y.k === 'pc' && y.ref === c.id && up(y) && y.board === ship.id));
+  if (!caps.length) { f.log.push(`${from.name}’s captain boards ${ship.name}, but no captain is listed for it: add one with “Add an enemy”.`); return; }
+  const rows = [...foeRows(caps).map(y => ({ ...y, board: ship.id, raid: from.id, boardOn: ship.id })), ...pcs.map(c => ({ ...pcRow(c), board: ship.id }))];
+  f.list.splice(f.turn + 1, 0, ...rows); names(f.list); f.list.forEach((y, i) => { y.init = i + 1; });
+  f.log.push(`**Boarded:** ${rows.filter(y => y.raid).map(y => y.name).join(', ')} from ${from.name} board${rows.filter(y => y.raid).length === 1 ? 's' : ''} ${ship.name}.${pcs.length ? ` ${pcs.map(c => c.name || 'A Spacefarer').join(', ')} fight${pcs.length === 1 ? 's' : ''} them aboard.` : ' Nobody aboard can fight them: add the crew by hand.'}`);
+}
+function applyPend(f, p, ctx = {}) {
   f.pend = f.pend.filter(y => y.id !== p.id); const from = rowOf(f, p.from), why = from ? `${(from.name)}: ` : '';
   if (p.kind === 'join') { addRows(f, p.refs || []); return; }
+  if (p.kind === 'boarded') { boarded(f, from, rowOf(f, p.to[0]), ctx.crew || []); return; }
+  if (p.kind === 'taken') { const t = rowOf(f, p.to[0]); if (!t || !up(t)) return; t.hp = 0; t.hv = (t.hv || 0) + 1; f.log.push(`${why}its Captain takes **${t.name}**.`); downLine(f, t); afterDown(f, t); return; }
   let dealt = false;
   for (const t of p.to.map(id => rowOf(f, id)).filter(Boolean)) {
     if (p.kind === 'dmg') for (let i = 0; i < (p.hits || 1) && t.hp > 0; i++) if (hurt(f, t, p.n, { shields: p.ignS, armor: p.ignA }, why) > 0) dealt = true;
@@ -608,6 +698,7 @@ function applyPend(f, p) {
 }
 function rollDice(f, x) {
   const c = diceCount(x), n = x.jamTo ? Math.min(c.n, x.jamTo) : c.n; x.dice = Array.from({ length: n }, () => ({ v: d(6), used: false })); x.turns = (x.turns || 0) + 1; x.adj = 0; x.once = {}; x.dbl = false; x.tb = null; x.burn = null;
+  x.rolled = true;      // this turn's dice are rolled (none at all when jammed down to 0): the "Roll" button doesn't come back this turn
   x.rr = bonus(modText(x.mods), /Reroll\s+(one|an?|\d+)\s+Action Dic?e\s+per\s+turn/i);
   const extra = [c.first && `+${c.first} first turn`, c.full && `+${c.full} at full Hull`, c.crit && `+${c.crit} in critical condition`, c.fight && `+${c.fight} from training or skills`, c.adj && `${c.adj > 0 ? '+' : ''}${c.adj} this turn`, x.jamTo && `only ${x.jamTo} this turn`].filter(Boolean);
   if (x.low && x.dice.length) { const hi = x.dice.reduce((a, y) => (y.v > a.v ? y : a)); hi.v = 1; extra.push('the highest counts as a 1'); }
@@ -618,14 +709,35 @@ function rollDice(f, x) {
 function enemyTurn(f, x, extra = false) {
   const cm = isCrit(x) && /critical condition[^.]*\bextra Action per turn/i.test(skillText(x)) ? 1 : 0, n = Math.max(0, (x.acts || 1) + (x.adj || 0) + cm); x.adj = 0; x.used = [];
   if (extra) f.log.push(`${x.name} takes an extra turn.`); else if (n !== (x.acts || 1)) f.log.push(`${(x.name)} has ${n} Action${n === 1 ? '' : 's'} this turn.`);
+  // a ship's Actions one at a time (the book: each in order): the next is rolled once what the last one does is applied or skipped, so it is
+  // judged on the Hull as it is then (a hit that puts your ship in critical condition lets the next move board it)
+  if (isShip(x) && n > 1) { x.aq = { i: 0, n, wait: [] }; shipGoOn(f, x); return; }
   for (let i = 0; i < n && (x.hp > 0 || x.wreck); i++) { x.lastAct = i === n - 1; enemyMove(f, x, i, undefined, n > 1 ? ` (Action ${i + 1} of ${n})` : ''); }
   x.lastAct = false;
 }
+const shipDown = f => f.space && !!myShip(f) && myShip(f).hp <= 0;
+/** An enemy ship's next Actions, while nothing the last one did still waits under "To apply" (all: roll every one left, the turn is ending).
+ *  When the last is rolled, its extra turns follow. */
+function shipGoOn(f, x, all = false) {
+  while (x.aq && x.aq.i < x.aq.n) {
+    if (!all && (f.pend || []).some(p => x.aq.wait.includes(p.id))) return;
+    if (!(x.hp > 0 || x.wreck) || x.gone || (shipDown(f) && !ours(x))) break;
+    const i = x.aq.i++, before = new Set((f.pend || []).map(p => p.id)); x.lastAct = i === x.aq.n - 1;
+    enemyMove(f, x, i, undefined, ` (Action ${i + 1} of ${x.aq.n})`); x.lastAct = false;
+    if (x.aq) x.aq.wait = (f.pend || []).filter(p => !before.has(p.id)).map(p => p.id);
+    if (x.aq && x.aq.i < x.aq.n && x.aq.wait.length && !all) f.log.push(`(${x.name}’s Action ${x.aq.i + 1} is rolled once this is applied or skipped.)`);
+  }
+  delete x.aq;
+  if ((x.moreTurns || 0) > 0 && (x.xt || 0) < 4 && (x.hp > 0 || x.wreck) && !x.gone) { x.moreTurns--; x.xt = (x.xt || 0) + 1; x.inExtra = true; enemyTurn(f, x, true); if (!x.aq) { x.inExtra = false; shipGoOn(f, x, all); } return; }
+  x.moreTurns = 0; x.inExtra = false; x.xt = 0;
+}
+/** After something under "To apply" is applied, skipped or dodged: the enemy ship whose turn it is rolls its next Action. */
+const goOn = f => { const x = f.list?.[f.turn]; if (x?.aq) shipGoOn(f, x); };
 // extra turns a move gives come right after this one; one rolled during an extra turn doesn't add more (house reading: no endless chain)
-const extraTurns = (f, x) => { let k = 0; x.inExtra = true; while ((x.moreTurns || 0) > 0 && k++ < 4 && (x.hp > 0 || x.wreck)) { x.moreTurns--; enemyTurn(f, x, true); } x.moreTurns = 0; x.inExtra = false; };
+const extraTurns = (f, x) => { let k = 0; x.inExtra = true; while ((x.moreTurns || 0) > 0 && k++ < 4 && (x.hp > 0 || x.wreck)) { x.moreTurns--; enemyTurn(f, x, true); if (x.aq) return; } x.moreTurns = 0; x.inExtra = false; };
 /** The start of a combatant's turn: its conditions trigger and lose a turn, then an enemy moves or your ship rolls its Action Dice. */
 function startTurn(f) {
-  const x = f.list[f.turn]; if (!x) return; x.skip = false; x.stunR = 0; const st = x.st || (x.st = {});
+  const x = f.list[f.turn]; if (!x) return; x.skip = false; x.stunR = 0; const st = x.st || (x.st = {}); f.turnAt = Date.now();
   x.weakNow = x.weak || 0; x.weak = 0; x.pinNow = !!x.pin; x.pin = false; if (x.k === 'foe' || x.k === 'ship') x.dbl = false;
   x.turnBuff = x.nextBuff || null; x.nextBuff = null; x.noDirect = !!x.noDirectNext; x.noDirectNext = false;
   if (x.turnBuff) f.log.push(`${x.name} this turn: ${Object.entries(x.turnBuff).map(([s, n]) => `${n > 0 ? '+' : ''}${n} ${s.toUpperCase()}`).join(', ')}.`);
@@ -645,7 +757,8 @@ function startTurn(f) {
   if ((x.hp <= 0 && !x.wreck) || x.skip) return;
   const regen = /\bHeals HP equal to its (VIG|GRA|MIN|TEC) every turn/i.exec(skillText(x)); if (regen && x.hp > 0 && x.hp < x.max) heal(f, x, data(x)?.stats?.[SW[regen[1]]] || 0, 'Its skill: ');
   if (x.k === 'myship') return rollDice(f, x);
-  if (x.k === 'foe' || x.k === 'ship') { if (formNow?.inst) formTurn(f, x, formNow); else { enemyTurn(f, x); extraTurns(f, x); } }
+  if (x.k === 'ship' && !ours(x) && shipDown(f)) return;      // your ship is down: the enemy ships don't go on rolling moves
+  if (x.k === 'foe' || x.k === 'ship') { if (formNow?.inst) formTurn(f, x, formNow); else { enemyTurn(f, x); if (!x.aq) extraTurns(f, x); } }
 }
 /** A turn in a form that attacks instead of rolling a move ("deals d8 + VIG to all enemies"): read from the form's words, with the form's stats. */
 function formTurn(f, x, fm) {
@@ -664,7 +777,11 @@ const dotWords = x => (x.dot || []).map(o => (typeof o === 'string' ? o : `${o.d
 /** Next in the turn order. Your ship's unspent Action Dice are gone when its turn ends (they belong to that turn). */
 function next(f) {
   const n = f.list.length; if (!n) return; let i = f.turn; const cur = f.list[f.turn];
-  if (cur?.k === 'myship') { if ((cur.dice || []).some(y => !y.used)) f.log.push(`${cur.name}’s unspent Action Dice are gone with its turn.`); cur.dice = []; cur.tb = null; cur.burn = null; cur.dbl = false; }
+  if (cur?.aq) shipGoOn(f, cur, true);
+  // what lasted "this turn" ends with it (a −3 damage on your next turn doesn't stay on the card into the next round)
+  if (cur) { cur.weakNow = 0; cur.turnBuff = null; cur.noDirect = false; }
+  if (f.backAsk) delete f.backAsk;      // an old "go back" request isn't answered for a later turn
+  if (cur?.k === 'myship') { if ((cur.dice || []).some(y => !y.used)) f.log.push(`${cur.name}’s unspent Action Dice are gone with its turn.`); cur.dice = []; cur.tb = null; cur.burn = null; cur.dbl = false; cur.rolled = false; }
   for (let k = 0; k < n; k++) { i = (i + 1) % n; if (i === 0) { f.round++; f.log.push(`**Round ${f.round}.**`); } const y = f.list[i]; if (acts(y) && !(y.join > f.round)) break; }
   f.turn = i; startTurn(f);
 }
@@ -679,13 +796,50 @@ export function units(f) {
 /** { won, lost, fled, exp }: won when every enemy is beaten or gone and at least one is beaten. */
 export function state(f) {
   const u = units(f), us = f.list.filter(x => ours(x) && !x.gone);
-  const won = !f.fled && u.length > 0 && u.every(x => x.out) && u.some(x => x.beaten), lost = !won && !f.fled && us.length > 0 && us.every(x => x.hp <= 0);
-  return { won, lost, fled: !!f.fled, exp: u.reduce((n, x) => n + x.exp, 0), units: u, sim: !!f.sim };
+  // in space the battle is lost with your ship (a boarding party still standing doesn't keep it going)
+  const ms = f.space ? us.find(x => x.k === 'myship') : null;
+  // boarders on your ship and every Spacefarer fighting them aboard is down: the crew is down, whatever the ship's Hull
+  const aboard = ms ? us.filter(x => x.k === 'pc' && x.board === ms.id) : [], raided = ms && f.list.some(y => y.raid && y.boardOn === ms.id && up(y));
+  const won = !f.fled && u.length > 0 && u.every(x => x.out) && u.some(x => x.beaten), lost = !won && !f.fled && (ms ? ms.hp <= 0 || (raided && aboard.length > 0 && aboard.every(x => x.hp <= 0)) : us.length > 0 && us.every(x => x.hp <= 0));
+  // the Sixth Banner's "+1 EXP when you win a Hard or Boss fight" (f.bn.winExp, read when the fight began)
+  const we = f.bn?.winExp, bonus = won && we && u.some(x => x.beaten && (!we.diff?.length || we.diff.includes(x.diff))) ? { n: Number(we.n) || 0, name: we.name || '' } : null;
+  return { won, lost, fled: !!f.fled, exp: u.reduce((n, x) => n + x.exp, 0) + (bonus?.n || 0), units: u, sim: !!f.sim, ...(bonus?.n ? { bonus } : {}) };
+}
+/** Every enemy beaten: the win counts at once, even if a scar roll or anything else ends the fight before "End the fight". It is kept as
+ *  fight.result = { won: true, key, at, round } and the fight's key goes into fight.done (what the Sixth Banner's sieges and takeovers,
+ *  the hexes and the sidequests read as "that fight is won"). */
+function markWon(f) {
+  if (!f.on || f.result?.won || f.simWon || (f.queue || []).length) return; const s = state(f); if (!s.won) return;
+  // a won Combat Sim counts for a sidequest: the key it was started with, and "sim:<enemy id>" for each kind beaten (a sim from the Services)
+  if (f.sim) { f.simWon = true; const ks = [str(f.key, 120), ...new Set(s.units.filter(u => u.beaten).flatMap(u => (u.rows || []).map(y => y.ref)).filter(r => typeof r === 'string').map(r => `sim:${r}`.slice(0, 80)))].filter(Boolean);
+    if (ks.length) f.done = [...new Set([...(f.done || []), ...ks])]; f.log.push('**Every enemy in the Combat Sim is beaten: the sim is won.**'); return; }
+  // conditions end with the fight (the book): none stays on the crew's cards once it's won
+  for (const y of f.list) if ((y.k === 'pc' || y.k === 'crew') && y.st && Object.keys(y.st).length) y.st = {};
+  f.result = { won: true, key: str(f.key, 120), at: Date.now(), round: f.round || 1 };
+  if (f.key) f.done = [...new Set([...(f.done || []), f.key])];
+  f.log.push('**Every enemy is beaten: the fight is won.** The win counts now, whatever ends the fight.');
+}
+/** How the voyage's fight came out, for other pages: { won, key, at, ... } once it is won (also while it is still open), or how an ended
+ *  one ended (won false: lost or fled); null while nothing is decided. */
+export function fightResult(v) { const f = v?.d?.fight; if (!f?.list) return null; if (f.result) return f.result; if (f.on && !f.scarred) return null; return { won: !!f.won, lost: !f.won && !f.fled, fled: !!f.fled, key: f.key || '', scarred: !!f.scarred }; }
+/** One opponent at a time (an encounter that says "fight in order"): a beaten one's prize goes on the sheet of the Spacefarer who fought, and
+ *  once nobody in the ring is left standing, Health and Energy come back (as the encounter says) and the next opponent steps in. */
+function ringNext(f, crew) {
+  if (!f.on || f.space) return;
+  for (const y of f.list) if (y.prize && !y.paid && y.hp <= 0 && !ours(y)) { y.paid = 1; const cur = f.list[f.turn], to = cur?.k === 'pc' && cur.ref ? cur : f.list.find(z => z.k === 'pc' && z.ref && up(z)) || f.list.find(z => z.k === 'pc' && z.ref);
+    if (to && !f.sim) { addBill(f, { ch: to.ref, back: { serum: y.prize } }); f.log.push(`${y.name} is beaten: ${y.prize} Serum for ${to.name} (on the sheet).`); } else f.log.push(`${y.name} is beaten: ${y.prize} Serum (no sheet aboard: add it by hand).`); }
+  if (!f.queue?.length) return;
+  const foes = f.list.filter(y => !ours(y) && y.k === 'foe' && !y.gone); if (!foes.length || foes.some(y => y.hp > 0)) return;
+  const nx = f.queue.shift();
+  for (const x of f.list.filter(y => ours(y) && (y.k === 'pc' || y.k === 'crew') && !y.gone)) { if (f.gaunt?.hp && x.hp < x.max) { x.hp = x.max; x.hv = (x.hv || 0) + 1; } if (f.gaunt?.energy && x.k === 'pc' && x.ref && !f.sim) addBill(f, { ch: x.ref, back: { energy: 20 } }); }
+  if (f.gaunt?.hp || f.gaunt?.energy) f.log.push(`Between the fights: ${[f.gaunt.hp && 'Health', f.gaunt.energy && 'Energy'].filter(Boolean).join(' and ')} fully restored.`);
+  const rows = addRows(f, [nx.id], true); for (const y of rows) y.prize = nx.serum;
+  f.log.push(`**Next in the ring: ${rows.map(y => y.name).join(', ') || nx.id}**${nx.serum ? ` (${nx.serum} Serum)` : ''}${f.queue.length ? `, then ${f.queue.length} more` : ', the last one'}.`);
 }
 const topFoe = (f, by, space) => f.list.filter(y => !ours(y) && up(y) && (space ? isShip(y) : !isShip(y)) && (space || (y.board || '') === (by?.board || ''))).sort((a, b) => (RANK[diffOf(b)] || 0) - (RANK[diffOf(a)] || 0))[0];
 function escape(f, by, space) {
   const top = topFoe(f, by, space); if (!top) return false;
-  if (f.noEsc) { f.log.push(`${by.name} can’t escape this fight (the Wanted twist).`); return true; }
+  if (f.noEsc) { f._nopay = true; f.log.push(`${by.name} can’t escape this fight (${f.noEscWhy || 'the Wanted twist'}).`); return true; }
   const mine = space ? by.gra || 0 : rowStat(by, 'gra'), theirs = space ? top.acts || 1 : rowStat(top, 'gra'), line = c => `d10 ${c.a} + Grace ${mine} = ${c.a + mine} against ${(top.name)}’s d10 ${c.b} + ${theirs}${space ? ' Actions' : ''} = ${c.b + theirs}`;
   if (!space && usePass(f, by, 'gra')) { f.log.push(`**${(by.name)}** escapes: **away!** The whole crew gets out.`); f.fled = true; return true; }
   let c = ch(mine, theirs, 'fail'), txt = line(c);
@@ -738,7 +892,9 @@ function captainOf(t) {
 }
 const cleanStats = s => Object.fromEntries(Object.keys(SNAME).map(k => [k, num(s?.[k], -5, 20)]));
 /** What a role's Active Skill does in a fight, read from its words. Returns words for the log, '' (just log its text) or false (it can't now). */
-function skillDo(f, t, { me, by, stats, tgt, p }) {
+function skillDo(f, t, { me, by, stats, tgt: tgt0, p, ally }) {
+  // help (healing, Armor, Immunity) goes to the ally picked for it; an attack's target is only used for help when no ally was picked
+  const tgt = ally && ours(ally) && !isShip(ally) && !ally.gone ? ally : tgt0;
   const val = s => (SW[String(s).toUpperCase()] ? stats[SW[String(s).toUpperCase()]] || 0 : Number(s) || 0);
   const them = f.list.filter(y => !ours(y) && up(y)), ships = them.filter(isShip), mine = f.list.filter(y => ours(y) && up(y));
   const addDice = k => { if (me.dice?.length && f.list[f.turn] === me) { for (let i = 0; i < k; i++) me.dice.push({ v: d(6), used: false }); return `rolls ${k} more Action Di${k === 1 ? 'e' : 'ce'}: ${me.dice.slice(-k).map(y => y.v).join(', ')}`; } me.adj = (me.adj || 0) + k; return `+${k} Action Di${k === 1 ? 'e' : 'ce'} on the ship’s next roll`; };
@@ -758,7 +914,7 @@ function skillDo(f, t, { me, by, stats, tgt, p }) {
   }
   m = /\+(X|\d+)\s+(VIG|GRA|MIN|TEC)\s+for this fight/i.exec(t);
   if (m && by) { const k = /^x$/i.test(m[1]) ? them.filter(y => !isShip(y)).length : Number(m[1]), s = SW[m[2].toUpperCase()]; by.buff = { ...(by.buff || {}), [s]: (by.buff?.[s] || 0) + k }; return `+${k} ${m[2].toUpperCase()} for this fight`; }
-  const h = HEAL.exec(t); if (h && (by || tgt)) { const a = amount(h[1], h[2], h[3], 0, stats), on = tgt && ours(tgt) ? tgt : by; heal(f, on, a.t, `${a.s} = ${a.t}: `); return `heals ${on.name}`; }
+  const h = HEAL.exec(t); if (h && (by || tgt)) { const on = tgt && ours(tgt) && !isShip(tgt) ? tgt : by; if (on && !isShip(on) && on.hp >= on.max) return `FULL:${on.name}`; const a = amount(h[1], h[2], h[3], 0, stats); heal(f, on, a.t, `${a.s} = ${a.t}: `); return `heals ${on.name} (${a.t})`; }
   m = /\+(\d+)\s+Armor\b/i.exec(t); if (m && (tgt || by)) { const on = tgt && ours(tgt) && !isShip(tgt) ? tgt : by; if (on && !isShip(on)) { on.armor = (on.armor || 0) + Number(m[1]); return `${on.name} gets +${m[1]} Armor`; } }
   if (/\bRemove all status conditions from all allies\b/i.test(t)) { for (const y of mine) if (y.st) y.st = Object.fromEntries(Object.entries(y.st).filter(([s]) => s === 'immunity')); return 'every ally’s conditions are gone'; }
   m = /\bbecomes? Immune for (\d+) turns?/i.exec(t); if (m && tgt && ours(tgt)) { addSt(f, tgt, 'immunity', Number(m[1])); return `${tgt.name} is Immune`; }
@@ -779,7 +935,7 @@ function scaleFight(f, on) {
 }
 /** Your ship's dice, modules, repairs and Escape belong to its own turn: false, or true with a line in the log saying so. */
 const notShipTurn = (f, me) => { if (f.list[f.turn] === me) return false; f._nopay = true; f.log.push(`Not ${me.name}’s turn: its Action Dice are rolled and spent on its own turn (Boost Escape works any time).`); return true; };
-const GM_ONLY = ['move', 'beaten', 'gone', 'ally', 'first', 'add', 'loot', 'expmode', 'drop', 'gave', 'scale'];
+const GM_ONLY = ['move', 'beaten', 'gone', 'ally', 'first', 'add', 'loot', 'expmode', 'drop', 'gave', 'scale', 'begin'];
 // ------------------------------------------------------------------ Malware: whoever fails to cast a HACK rolls on the Malware table (read from the packs)
 const malTable = () => get('tables', 'malware') || AP.tables.find(t => /malware/i.test(`${t.id} ${t.name}`) && t.dice);
 /** The cybertech the Malware rule names as stopping it when your Mind beats the enemy's (its [[g:…]] link), or ''. */
@@ -848,7 +1004,7 @@ const lootPart = (f, k) => { const m = /^(\d+)-(\d+)$/.exec(String(k || '')); if
 /** What of a loot part the Cargo Hold can take: its items, money for the crew purse, and the rest (only a Spacefarer can take that). */
 const cargoSplit = e => { const rest = [], purse = {}; for (const [k, n] of Object.entries(e.add || {})) { if ((EF.SHIP_KEYS || []).includes(k)) continue; if ((k === 'serum' || k === 'scraps') && typeof n === 'number' && n > 0) purse[k] = n; else rest.push(`${n} ${k}`); }
   if (Object.keys(e.favor || {}).length || e.stats || e.statPick || (e.fill || []).some(k => !(EF.SHIP_KEYS || []).includes(k))) rest.push('Favor, stats or a refill'); if ((e.rand || []).length) rest.push('a random item'); return { gear: e.gear || [], purse, rest }; };
-const cargoFree = (f, v) => CARGO - (v?.d?.ship?.cargo || []).length - (f.cargoIn || []).length;
+const cargoFree = (f, v) => cargoCap(v) - (v?.d?.ship?.cargo || []).length - (f.cargoIn || []).length;
 function toCargoIn(f, e) { const r = cargoSplit(e), sp = splitShip(e).ship; if (sp) f.shipIn = [...(f.shipIn || []), sp].slice(-20); f.cargoIn = [...(f.cargoIn || []), ...r.gear.map(id => ({ id, name: get('gear', id)?.name || id, n: 1 }))].slice(0, CARGO); for (const [k, n] of Object.entries(r.purse)) f.purseIn = { ...(f.purseIn || {}), [k]: (Number(f.purseIn?.[k]) || 0) + n }; }
 /** Why a loot act can't be done ('' when it can): after a win only, once, and where it fits (a sheet's free slots, as they'll be once what's booked on it is taken). */
 function lootWhy(f, op, v, crew) {
@@ -857,7 +1013,7 @@ function lootWhy(f, op, v, crew) {
   const k = str(op.k, 12), p = lootPart(f, k); if (!p) return 'that part of the loot isn’t there';
   if (f.taken?.[k]) return `it was already taken (${f.taken[k]})`;
   const to = str(op.to, 24);
-  if (to === 'cargo') { const r = cargoSplit(p.e); if (r.rest.length) return `${r.rest.join(', ')} can only go to a Spacefarer: pick one`; if (r.gear.length > cargoFree(f, v)) return `the Cargo Hold is full (${CARGO} slots): give it to a Spacefarer`; return ''; }
+  if (to === 'cargo') { const r = cargoSplit(p.e); if (r.rest.length) return `${r.rest.join(', ')} can only go to a Spacefarer: pick one`; if (r.gear.length > cargoFree(f, v)) return `the Cargo Hold is full (${cargoCap(v)} slots): give it to a Spacefarer`; return ''; }
   const c = (crew || []).find(y => y.id === to); if (!c) return 'pick whose sheet it goes to';
   let s = c; for (const b of f.bill || []) if (!b.done && b.ch === to) s = payBillAll(s, b).c;
   if (op.swap) { const sw = str(op.swap, 60); if (!(s.inv || []).some(y => y.id === sw)) return `${c.name || 'That Spacefarer'} hasn’t got that to swap`; if (cargoFree(f, v) < 1) return 'the Cargo Hold is full, so nothing can be swapped into it'; s = { ...s, inv: (s.inv || []).filter(y => y.id !== sw) }; }
@@ -866,10 +1022,18 @@ function lootWhy(f, op, v, crew) {
 }
 /** Applies one thing done in a fight to f (a copy). Returns false when it changes nothing. v: the voyage (for the mode). ctx.crew: the sheets aboard. */
 export function apply(f, op, v, ctx = {}) {
+  ctx = { ...ctx, v };
   const x = op.id ? rowOf(f, String(op.id)) : null, by = op.by ? rowOf(f, String(op.by)) : null, who = op.name ? `${(str(op.name, 40))}: ` : '';
   if (by && stunnedNow(f, by) && ['attack', 'item', 'hack', 'escape', 'deploy', 'drone', 'skill'].includes(op.do)) { f._nopay = true; f.log.push(`${by.name} is Stunned and loses this turn: nothing done.`); return true; }
   switch (op.do) {
-    case 'next': { if (op.then === 'apply') for (const p of [...(f.pend || [])]) applyPend(f, p); const w = (f.pend || []).length; if (w) f.log.push(`${w} effect${w === 1 ? ' is' : 's are'} still waiting under “To apply”.`); next(f); return true; }
+    case 'next': { if (op.then === 'apply') for (let k = 0; k < 12; k++) { const was = JSON.stringify(f.pend || []); for (const p of [...(f.pend || [])]) if (op.sure || !dodgeHeld(f, p, ctx)) applyPend(f, p, ctx); goOn(f); if (JSON.stringify(f.pend || []) === was) break; }
+      const w = (f.pend || []).length, hd = op.then === 'apply' && !op.sure ? (f.pend || []).filter(p => dodgeHeld(f, p, ctx)).length : 0;
+      if (w) f.log.push(`${w} effect${w === 1 ? ' is' : 's are'} still waiting under “To apply”${hd ? ` (${hd} kept for a Dodge: ${dodgeWho(f, ctx)})` : ''}.`); next(f); return true; }
+    // a wrongly skipped turn: anyone asks, whoever runs the voyage (or a game master) puts the fight back as it was before the last Next turn
+    case 'backask': { if (!f.undo) return false; f.backAsk = { u: str(op.u, 40), nm: str(op.nm || op.name, 40), at: Date.now() }; f.log.push(`${who}asks to go back to ${f.undo.name || 'the last'}’s turn (whoever runs the voyage says yes or no).`); return true; }
+    case 'backno': { if (!f.backAsk) return false; delete f.backAsk; f.log.push(`${who}No going back: the fight goes on from here.`); return true; }
+    case 'back': { const u = f.undo; if (!u?.list) return false; f.round = u.round; f.turn = u.turn; f.list = u.list; f.pend = u.pend || []; f.mal = u.mal || []; delete f.undo; delete f.backAsk;
+      f.turnAt = Date.now(); f.log.push(`**${who}Back to ${u.name || 'the last'}’s turn.** What happened after it was skipped is undone (this log keeps it).`); return true; }
     case 'hit': case 'heal': { if (!x) return false; const n = num(op.n, 0, 999); if (!n) return false; if (op.do === 'heal') heal(f, x, n, who); else hurt(f, x, n, { armor: !!op.pierce, shields: !!op.pierce }, who); return true; }
     case 'beaten': { if (!x) return false; const was = x.hp; x.hp = 0; x.gone = false; downLine(f, x); if (was > 0) afterDown(f, x); return true; }
     case 'gone': if (!x) return false; x.gone = !x.gone; f.log.push(`${(x.name)} ${x.gone ? 'leaves the fight (not beaten)' : 'is back in the fight'}.`); if (x.gone && f.list[f.turn] === x) next(f); return true;
@@ -878,10 +1042,18 @@ export function apply(f, op, v, ctx = {}) {
     case 'st': { if (!x || !/^[a-z-]{2,20}$/.test(op.s || '')) return false; x.st ||= {}; const n = num((x.st[op.s] || 0) + num(op.n, -99, 99), 0, 99); if (n) x.st[op.s] = n; else delete x.st[op.s]; return true; }
     case 'sh': { if (!x || !isShip(x)) return false; const k = num(op.by, -9, 9); if (k > 0) addShields(f, x, k); else x.sh = num((x.sh || 0) + k, 0, 20); return true; }
     case 'max': if (!x) return false; x.max = num(op.n, 1, 999); x.hp = Math.min(x.hp, x.max); return true;
-    case 'apply': { const p = (f.pend || []).find(y => y.id === op.p); if (!p) return false; applyPend(f, p); return true; }
-    case 'applyall': if (!f.pend?.length) return false; for (const p of [...f.pend]) applyPend(f, p); return true;
-    case 'drop': { const p = (f.pend || []).find(y => y.id === op.p); if (!p) return false; f.pend = f.pend.filter(y => y !== p); f.log.push(`${who}skipped, not applied: ${pendWords(f, p)}.`); return true; }
-    case 'first': { const now = f.list[f.turn]; f.list.sort((a, b) => ours(b) - ours(a)); if (f.space) f.list.forEach((y, i) => { y.init = i + 1; }); f.turn = 0; f.pend = []; f.first = true; f.log.push('The crew moves first.'); if (f.list[0] !== now) startTurn(f); return true; }
+    case 'apply': { const p = (f.pend || []).find(y => y.id === op.p); if (!p) return false; applyPend(f, p, ctx); goOn(f); return true; }
+    case 'applyall': { if (!f.pend?.length) return false; const held = []; for (const p of [...f.pend]) { if (!op.sure && dodgeHeld(f, p, ctx)) held.push(p); else applyPend(f, p, ctx); }
+      if (held.length) f.log.push(`${held.length} hit${held.length === 1 ? '' : 's'} kept waiting: ${dodgeWho(f, ctx)} can still Dodge ${held.length === 1 ? 'it' : 'them'}. Press its own Apply to take ${held.length === 1 ? 'it' : 'them'} without a dodge.`); goOn(f); return true; }
+    case 'drop': { const p = (f.pend || []).find(y => y.id === op.p); if (!p) return false; f.pend = f.pend.filter(y => y !== p); f.log.push(`${who}skipped, not applied: ${pendWords(f, p)}.`); goOn(f); return true; }
+    case 'first': { const now = f.list[f.turn]; f.list.sort((a, b) => ours(b) - ours(a)); if (f.space) f.list.forEach((y, i) => { y.init = i + 1; }); f.turn = 0; f.pend = []; f.first = true; f.log.push('The crew moves first.'); if (f.list[0] !== now && !f.wait) startTurn(f); return true; }
+    case 'begin': { if (!f.wait) return false; delete f.wait; f.log.push(`${who}**The fight begins.**`); startTurn(f); return true; }
+    // a Spacefarer who came aboard (or left the fight) joins it: d10 + Grace for the turn order, acting from the next round (house reading)
+    case 'join': { if (f.space || f.cyber || f.sim) return false; const c = (ctx.crew || []).find(y => y.id === str(op.ch, 24)); if (!c || !alive(c)) return false;
+      const old = f.list.find(y => y.k === 'pc' && y.ref === c.id && !y.board); if (old && !old.gone) return false;
+      if (old) { old.gone = false; old.back = 0; old.join = f.round + 1; f.log.push(`${who}**${old.name}** is back in the fight (from the next round).`); return true; }
+      const y = pcRow(c); y.d10 = d(10); y.init = y.d10 + (y.gra || 0); y.join = f.round + 1; const at = f.list.findIndex(z => (z.init || 0) < y.init), i = at < 0 ? f.list.length : at; f.list.splice(i, 0, y); if (i <= f.turn) f.turn++; names(f.list);
+      f.log.push(`${who}**${y.name}** joins the fight: d10 ${y.d10} + Grace ${y.gra || 0} = ${y.init} in the turn order, acting from the next round (house reading: the book doesn't say).`); return true; }
     case 'attack': case 'item': case 'hack': {
       if (!by) return false; const tgt = rowOf(f, String(op.tgt || '')), label = (str(op.label, 60)), weak = by.weakNow || 0, plus = num(op.plus, -20, 50) - weak, stats = Object.fromEntries(Object.keys(STAT).map(k => [STAT[k], num(op.stats?.[STAT[k]], -5, 20) + (Number(by.buff?.[STAT[k]]) || 0) + (Number(by.turnBuff?.[STAT[k]]) || 0)]));
       if (op.cyber && by.st?.silence > 0) { f._nopay = true; f.log.push(`${by.name} is Silenced: cybertech is switched off.`); return true; }
@@ -897,15 +1069,18 @@ export function apply(f, op, v, ctx = {}) {
         if (fx.sts.length) { const to = fx.all || /\b(?:every|all)\b/i.test(text) ? them : [foe].filter(Boolean), got = []; for (const s of fx.sts) for (const y of to) if (addSt(f, y, s.s, s.n)) got.push(`${y.name}: ${stName(s.s)} for ${s.n} turn${s.n === 1 ? '' : 's'}`); if (got.length) f.log.push(`${got.join('; ')}.`);
           if (/\bswitch off (?:their|its|the enemy'?s?) passive SKILL/i.test(text)) for (const y of to) if (y.st?.silence > 0) { y.noSkill = true; f.log.push(`${y.name}’s skill is switched off while it is Silenced.`); } }
         if (foe && okDice(op.dice)) { if (fx.breachOnly && !(foe.st?.breach > 0)) f.log.push(`${foe.name} isn’t Breached: no damage.`); else if (noHit) f.log.push(`${noHit}: no damage.`);
-          else { const r = calc(op.dice, stats, plus, !!op.max); if (r) { const two = fx.breachDbl && foe.st?.breach > 0 && !fx.breachOnly, n2 = two ? r.t * 2 : r.t; f.log.push(`Damage: ${(r.s)} = ${r.t}${two ? `, doubled against a Breached target = ${n2}` : ''}${op.max ? ' (1 Hyperdrive: at its highest)' : ''}${weakWords}.`); if (hurt(f, foe, n2) > 0) dealtDirect(f, by); } } }
+          else { const ab = f.bn?.alien && alienOf(foe) ? f.bn.alien : 0, r = calc(op.dice, stats, plus + ab, !!op.max); if (ab) f.log.push(`${f.bn.alienName}: +${ab} damage against ${foe.name} (an alien creature).`); if (r) { const two = fx.breachDbl && foe.st?.breach > 0 && !fx.breachOnly, n2 = two ? r.t * 2 : r.t; f.log.push(`Damage: ${(r.s)} = ${r.t}${two ? `, doubled against a Breached target = ${n2}` : ''}${op.max ? ' (1 Hyperdrive: at its highest)' : ''}${weakWords}.`); if (hurt(f, foe, n2) > 0) dealtDirect(f, by); } } }
         return true; }
       if (op.do === 'item') { const t = str(op.text, 400), rs = /\b(VIGOR|GRACE|MIND|TECH|VIG|GRA|MIN|TEC)\s+Challenge\s+Roll\s+against/i.exec(t);
+        // healing and Energy go to the ally picked for it (never the attack's target); a heal on someone at full Health uses nothing up
+        const al = op.ally ? rowOf(f, String(op.ally)) : null, mate = al && ours(al) && !isShip(al) && !al.gone ? al : null;
+        if (!rs && HEAL.exec(t) && !ENERGY_BACK.test(t)) { const on = mate || (tgt && ours(tgt) && !isShip(tgt) ? tgt : by); if (on.hp >= on.max) { f._nopay = true; f.log.push(`${on.name} is already at full Health: ${label} isn’t used.`); return true; } }
         f.log.push(`**${(by.name)}** uses **${label}**${t ? `: ${(t)}` : '.'}`);
         if (rs) { const k = SW[rs[1].toUpperCase()], top = topFoe(f, by, isShip(by)); if (top) { const mine = stats[k] || 0, theirs = rowStat(top, k), free = usePass(f, by, k), c = free ? { a: 0, b: 0, win: true } : ch(mine, theirs, 'fail');
           if (!free) f.log.push(`${SNAME[k]} roll against ${top.name}: d10 ${c.a} + ${mine} = ${c.a + mine} against d10 ${c.b} + ${theirs} = ${c.b + theirs}: ${c.win ? 'a success.' : 'it misses.'}`); if (!c.win) { woundHit(f, by); return true; } } }
         // Energy back ("restores d6 + TEC Energy"): it goes on the sheet of the one it's for (that sheet's page adds it, up to full Energy)
         const en = /\b(?:restores?|regains?|gets?\s+back)\s+(\d*d\d+|\d+)(?:\s*\+\s*(VIG|GRA|MIN|TEC))?\s+Energy\b/i.exec(t);
-        if (en) { const a = amount(en[1], en[2] ? '+' : null, en[2], 0, stats), on = tgt && ours(tgt) && tgt.k === 'pc' ? tgt : by;
+        if (en) { const a = amount(en[1], en[2] ? '+' : null, en[2], 0, stats), on = (mate?.k === 'pc' ? mate : null) || (tgt && ours(tgt) && tgt.k === 'pc' ? tgt : by);
           if (f.sim) f.log.push(`Energy: ${a.s} = ${a.t} (only a Combat Sim: Energy goes back to what it was anyway).`);
           else if (on.k !== 'pc') f.log.push(`Energy: ${a.s} = ${a.t}. ${on.name} has no sheet: add it by hand.`);
           else { addBill(f, { ch: on.ref, back: { energy: a.t } }); f.log.push(`Energy: ${a.s} = ${a.t}, back on ${on.name}’s sheet (up to full Energy).`); }
@@ -915,56 +1090,66 @@ export function apply(f, op, v, ctx = {}) {
         // passing a Challenge Roll without rolling ("pass one VIG or GRA Challenge Roll"): the next such roll in this fight is a success
         const ps = /\bpass\s+one\s+(VIG|GRA|MIN|TEC)(?:\s+or\s+(VIG|GRA|MIN|TEC))?\s+Challenge\s+Roll/i.exec(t);
         if (ps && !/\boutside\s+combat\b/i.test(t)) { by.pass = [ps[1], ps[2]].filter(Boolean).map(s => STAT[s.toUpperCase()]); f.log.push(`${by.name}’s next ${[ps[1], ps[2]].filter(Boolean).join(' or ')} Challenge Roll in this fight is a success without rolling.`); return true; }
-        const h = HEAL.exec(t); if (h) { const a = amount(h[1], h[2], h[3], 0, stats), on = tgt && ours(tgt) ? tgt : by; f.log.push(`Healing: ${(a.s)} = ${a.t}.`); heal(f, on, a.t); return true; }
+        const h = HEAL.exec(t); if (h) { const a = amount(h[1], h[2], h[3], 0, stats), on = mate || (tgt && ours(tgt) && !isShip(tgt) ? tgt : by); f.log.push(`Healing${on !== by ? ` ${on.name}` : ''}: ${(a.s)} = ${a.t}.`); heal(f, on, a.t); return true; }
         const fx = effect(t, 0, stats), to = fx.all ? them : [tgt && !ours(tgt) ? tgt : them[0]].filter(Boolean);
         if (fx.dmg && noHit) f.log.push(`${noHit}: no damage.`);
         else if (fx.dmg) { const dn = Math.max(0, fx.dmg.t - weak); if (rs) { f.log.push(`Damage: ${(fx.dmg.s)} = ${fx.dmg.t}${weak ? ` − ${weak} = ${dn}` : ''}.`); let any = false; for (const y of to) if (hurt(f, y, dn, { armor: fx.ignA }) > 0) any = true; if (any) dealtDirect(f, by); }
           else { f.pend.push({ id: uid(), kind: 'dmg', from: by.id, to: to.map(y => y.id), n: dn, hits: 1, ignA: fx.ignA, r: f.round }); f.log.push(`Rolled ${(fx.dmg.s)} = ${fx.dmg.t}${weak ? ` − ${weak} = ${dn}` : ''} damage for ${to.map(y => (y.name)).join(', ') || 'no one'} (apply it below, if it hits).`); } }
         const got = []; for (const s of fx.sts) for (const y of to) if (addSt(f, y, s.s, s.n)) got.push(`${y.name}: ${stName(s.s)} for ${s.n} turn${s.n === 1 ? '' : 's'}`); if (got.length) f.log.push(`${got.join('; ')}.`);
         return true; }
-      if (!okDice(op.dice) || !tgt || ours(tgt) === ours(by) || !up(tgt)) return false; if (noHit) { f.log.push(`${noHit}: ${label} does nothing.`); return true; }
+      if (f.noWeap && !op.cyber) { f._nopay = true; f.log.push(`No weapons in this fight: ${label} can’t be used (hacks, cybertech and items can).`); return true; }
+      if (!okDice(op.dice) || (tgt && ours(tgt) === ours(by))) return false;
+      // the target picked is down or gone (or none was picked): the attack goes at the next enemy standing, and the log says so
+      let tg = tgt; if (!tg || !up(tg)) { tg = them[0]; if (!tg) { f._nopay = true; f.log.push(`${by.name}: there’s no enemy left to attack.`); return true; } f.log.push(`(${tgt ? `${tgt.name} is down` : 'No target picked'}: ${label} goes at ${tg.name}.)`); }
+      if (noHit) { f.log.push(`${noHit}: ${label} does nothing.`); return true; }
+      const ab = f.bn?.alien && alienOf(tg) ? f.bn.alien : 0; if (ab) f.log.push(`${f.bn.alienName}: +${ab} damage against ${tg.name} (an alien creature).`);
+      const sv = Number(by.simVs?.[tg.ref]) || 0; if (sv) { stats.vig = (stats.vig || 0) + sv; f.log.push(`${by.name}: +${sv} VIG against ${tg.name} (won in the Combat Sim).`); }
       const mods = op.cyber ? [] : weaponMods(op.mods);
-      if (!mods.length) { const r = calc(op.dice, stats, plus, !!op.max); if (!r) return false;
-        f.log.push(`**${(by.name)}** attacks ${(tgt.name)} with **${label}**: ${(r.s)} = ${r.t}${op.max ? ' (1 Hyperdrive: at its highest)' : ''}${weakWords}.`); if (hurt(f, tgt, r.t) > 0) dealtDirect(f, by); return true; }
-      return modAttack(f, op, by, tgt, label, stats, mods, weak);
+      if (!mods.length) { const r = calc(op.dice, stats, plus + ab, !!op.max); if (!r) return false;
+        f.log.push(`**${(by.name)}** attacks ${(tg.name)} with **${label}**: ${(r.s)} = ${r.t}${op.max ? ' (1 Hyperdrive: at its highest)' : ''}${weakWords}.`); if (hurt(f, tg, r.t) > 0) dealtDirect(f, by); return true; }
+      return modAttack(f, { ...op, plus: num(op.plus, -20, 50) + ab }, by, tg, label, stats, mods, weak);
     }
     case 'deploy': { const g = get('gear', str(op.g, 60)); if (!by || g?.kind !== 'drone') return false; if (by.st?.breach > 0) { f.log.push(`${by.name} is Breached: no drones.`); return true; } by.drones ||= []; if (by.drones.includes(g.id)) return false; by.drones.push(g.id);
       const pas = /Passive\s*\(([^)]*)\):\s*([^.]*\.)/i.exec(g.text || ''); f.log.push(`**${by.name}** deploys **${g.name}**${pas ? ` (${pas[1]}: ${pas[2]})` : '.'}`);
       const tb = pas && /\+(\d+)\s+(VIG|GRA|MIN|TEC)\s+for this fight/i.exec(pas[2]); if (tb) by.buff = { ...(by.buff || {}), [SW[tb[2]]]: (by.buff?.[SW[tb[2]]] || 0) + Number(tb[1]) }; return true; }
     case 'drone': { const g = get('gear', str(op.g, 60)), ab = droneAbilities(g)[num(op.k, 0, 9)]; if (!by || !ab || !(by.drones || []).includes(g.id)) return false; if (by.st?.breach > 0) { f.log.push(`${by.name} is Breached: no drones.`); return true; }
-      const stats = cleanStats(op.stats), fx = effect(ab.text, 0, stats), tgt = rowOf(f, String(op.tgt || '')), them = f.list.filter(y => !ours(y) && up(y) && !isShip(y)), to = fx.all ? them : [tgt && !ours(tgt) && up(tgt) ? tgt : them[0]].filter(Boolean);
+      const stats = Object.fromEntries(Object.entries(cleanStats(op.stats)).map(([k, n]) => [k, n + (Number(by.buff?.[k]) || 0) + (Number(by.turnBuff?.[k]) || 0)])), fx = effect(ab.text, 0, stats), tgt = rowOf(f, String(op.tgt || '')), them = f.list.filter(y => !ours(y) && up(y) && !isShip(y)), to = fx.all ? them : [tgt && !ours(tgt) && up(tgt) ? tgt : them[0]].filter(Boolean);
       f.log.push(`**${by.name}**’s **${g.name}**: ${ab.name}: ${ab.text}${op.paid ? ` (${str(op.paid, 60)})` : ''}`);
       if (fx.dmg) { f.log.push(`Damage: ${fx.dmg.s} = ${fx.dmg.t} (not direct damage).`); for (const y of to) for (let i = 0; i < (fx.hits || 1); i++) hurt(f, y, fx.dmg.t, { direct: false, armor: fx.ignA }); }
       for (const s of fx.sts) for (const y of to) if (addSt(f, y, s.s, s.n)) f.log.push(`${y.name}: ${stName(s.s)} for ${s.n} turn${s.n === 1 ? '' : 's'}.`);
-      if (fx.heal) heal(f, tgt && ours(tgt) ? tgt : by, fx.heal.t); return true; }
+      if (fx.heal) { const al = op.ally ? rowOf(f, String(op.ally)) : null; heal(f, al && ours(al) && !isShip(al) ? al : tgt && ours(tgt) ? tgt : by, fx.heal.t); } return true; }
     case 'skill': {
       const r = get('roles', str(op.role, 40)), k = num(op.k, 0, 9), s = r?.skills?.[k]; if (!s || !(f.roles || []).includes(r.id)) return false;
       const key = `${str(op.who, 24)}.${r.id}.${k}`.replace(/[^A-Za-z0-9_:-]/g, '-'); f.usedSk ||= {}; if (f.usedSk[key]) return false;
       const t = String(s.text || ''), fuel = Number(s.cost?.fuel) || Number(/\bSpend (\d+) Fuel\b/i.exec(t)?.[1]) || 0, me = f.space ? myShip(f) : null;
       if (fuel && (Number(v?.d?.ship?.fuel ?? 20) - (f.fuel || 0)) < fuel) { f.log.push(`${s.name} needs ${fuel} Fuel, and the ship hasn’t got it.`); return true; }
-      const did = skillDo(f, t, { me, by, stats: cleanStats(op.stats), tgt: rowOf(f, String(op.tgt || '')), p: str(op.p, 20) }); if (did === false) return false;
+      const did = skillDo(f, t, { me, by, stats: cleanStats(op.stats), tgt: rowOf(f, String(op.tgt || '')), p: str(op.p, 20), ally: op.ally ? rowOf(f, String(op.ally)) : null }); if (did === false) return false;
+      if (String(did).startsWith('FULL:')) { f._nopay = true; f.log.push(`${String(did).slice(5)} is already at full Health: ${s.name} isn’t used.`); return true; }
       if (did === 'NOTNOW') { f._nopay = true; f.log.push(`${s.name} works on your ship’s own turn: wait for it.`); return true; }
       f.usedSk[key] = 1; if (fuel) f.fuel = (f.fuel || 0) + fuel;
-      f.log.push(`**${str(op.name, 40) || r.name}** uses **${s.name}**${fuel ? ` (${fuel} Fuel)` : ''}${op.paid ? ` (${str(op.paid, 60)})` : ''}: ${did || t}`); return true; }
+      f.log.push(`**${str(op.name, 40) || r.name}** uses **${s.name}**${fuel ? ` (${fuel} Fuel)` : ''}${op.paid ? ` (${str(op.paid, 60)})` : ''}: ${did || t}`); goOn(f); return true; }
     case 'note': { const t = str(op.text, 300).trim(); if (!t) return false; f.log.push(`${by ? `**${(by.name)}**: ` : who}${(t)}`); return true; }
     case 'roll': { if (!okDice(op.dice)) return false; const r = R(String(op.dice).replace(/[×x*]/g, '')); f.log.push(`${who}rolls ${(r.text)}.`); return true; }
     case 'escape': if (!by) return false; if (f.list[f.turn] !== by && !ctx.force) { f.log.push(`Escape is a Main action: ${by.name} tries it on their own turn.`); return true; } if (by.sym) { f.log.push(`${by.name} can never escape (an Abyssal Scar).`); return true; } return escape(f, by, false);
     case 'pilot': { const me = myShip(f); if (!me) return false; f.pilot = str(op.ch, 20); f.pilotPicked = true; me.gra = num(op.gra, 0, 20); f.log.push(`${(str(op.name, 40))} is the pilot.`); return true; }
-    case 'dice': { const me = myShip(f); if (!me) return false; if (notShipTurn(f, me)) return true; if (me.dice?.length) return false; rollDice(f, me); return true; }
+    case 'dice': { const me = myShip(f); if (!me) return false; if (notShipTurn(f, me)) return true; if (me.dice?.length) return false;
+      if (me.skip) { f._nopay = true; f.log.push(`${me.name} skips this turn: no Action Dice.`); return true; }
+      if (me.rolled) { f._nopay = true; f.log.push(`${me.name} has rolled its Action Dice this turn already (none left: jammed or spent).`); return true; } rollDice(f, me); return true; }
     case 'reroll': { const me = myShip(f), dv = me?.dice?.[num(op.i, 0, 20)]; if (me && notShipTurn(f, me)) return true; if (!dv || dv.used) return false;
       if (op.src === 'hyper') { if (!op.paid) return false; } else if ((me.rr || 0) > 0) me.rr--; else return false;
-      const was = dv.v; dv.v = d(6); f.log.push(`${who}rerolls a ${was}${op.src === 'hyper' ? ` (1 Hyperdrive from ${str(op.paid, 40)})` : ' (the Engines’ reroll this turn)'}: ${dv.v}.`); return true; }
+      const was = dv.v; dv.v = d(6); f.log.push(`${me.name} rerolls a ${was}${op.src === 'hyper' ? ` (1 Hyperdrive from ${str(op.paid, 40)})` : ' (the Engines’ reroll this turn)'}: ${dv.v}.`); return true; }
     case 'adj': { const me = myShip(f); if (!me) return false; me.adj = num((me.adj || 0) + num(op.by, -3, 3), -6, 6); return true; }
     case 'plus': { const me = myShip(f); if (!me) return false; me.plus = num(op.n, 0, 20); return true; }
     case 'mod': { const me = myShip(f); if (me && notShipTurn(f, me)) return true; return !!me && useModule(f, me, String(op.mod || ''), num(op.i, 0, 20), String(op.tgt || ''), str(op.paid, 80)); }
     case 'sescape': { const me = myShip(f); if (me && notShipTurn(f, me)) return true; const free = (me?.dice || []).map((y, i) => [y, i]).filter(([y]) => !y.used).sort((a, b) => a[0].v - b[0].v); if (free.length < 2) { f._nopay = true; if (me) f.log.push('Escape takes 2 of your ship’s Action Dice, on its own turn: not enough left.'); return !!me; } if (f.flag?.boostOnly) return false;
-      if (me.pinNow) { f.log.push(`${me.name} can’t escape this turn.`); return true; } if ((f.sym || []).includes(f.pilot)) { f.log.push('The pilot can never escape (an Abyssal Scar).'); return true; } if (f.noEsc) { f.log.push('No escape from this fight (the Wanted twist).'); return true; }
+      if (me.pinNow) { f.log.push(`${me.name} can’t escape this turn.`); return true; } if ((f.sym || []).includes(f.pilot)) { f.log.push('The pilot can never escape (an Abyssal Scar).'); return true; } if (f.noEsc) { f._nopay = true; f.log.push(`No escape from this fight (${f.noEscWhy || 'the Wanted twist'}).`); return true; }
       free[0][0].used = free[1][0].used = true; return escape(f, me, true); }
-    case 'boost': { const me = myShip(f); if (!me) return false; if ((f.sym || []).includes(f.pilot)) { f.log.push('The pilot can never escape (an Abyssal Scar).'); return true; } if (f.noEsc) { f.log.push('No escape from this fight (the Wanted twist).'); return true; }
+    case 'boost': { const me = myShip(f); if (!me) return false; if ((f.sym || []).includes(f.pilot)) { f.log.push('The pilot can never escape (an Abyssal Scar).'); return true; } if (f.noEsc) { f._nopay = true; f.log.push(`No escape from this fight (${f.noEscWhy || 'the Wanted twist'}).`); return true; }
       const cost = f.freeBoost ? 0 : boostCost(); f.fled = true; f.boost = true; f.boostFuel = cost; me.sh = 0; f.log.push(`**Boost Escape:** ${cost ? `${cost} Fuel burned` : 'no Fuel needed'}, and the ship is gone.`); return true; }
     case 'repair': { const me = myShip(f), dv = me?.dice?.[num(op.i, 0, 20)]; if (me && notShipTurn(f, me)) return true; if (!dv || dv.used || me.once?.repair) return false; dv.used = true; (me.once ||= {}).repair = true;
       const big = /d10\s*\+\s*TEC/i.test(rolesText(f)) || !!op.big, tec = me.stats ? rowStat(me, 'tec') : num(op.tec, 0, 20), r = calc(`${big ? 'd10' : 'd6'} + TEC`, { tec });
-      f.log.push(`${who}repairs with the ${dv.v} (${repairCost()} Scraps${op.paid ? ` from ${str(op.paid, 40)}` : ': take them from a sheet'}): ${(r.s)} = ${r.t}.`); heal(f, me, r.t); return true; }
+      // the ship is who acts (the log never names a player's account, which may share a name with a Spacefarer who is gone)
+      f.log.push(`**${me.name}** repairs with the ${dv.v} (${repairCost()} Scraps${op.paid ? ` from ${str(op.paid, 40)}` : ': take them from a sheet'}): ${(r.s)} = ${r.t}.`); heal(f, me, r.t); return true; }
     case 'board': { const me = myShip(f), t = rowOf(f, str(op.ship, 20)); if (!me?.boardOk || !t || t.k !== 'ship' || !isCrit(t)) return false;
       if (/\bcan'?t be boarded|cannot be boarded/i.test(`${skillText(t)} ${data(t)?.data || ''}`)) { f.log.push(`${t.name} can’t be boarded.`); return true; }
       const caps = captainOf(t), crew = ctx.crew || [], n = 1 + bonus(rolesText(f), /\bbring\s+(\d+)\s+all(?:y|ies)\b/i), pcs = (op.pcs || []).slice(0, n).map(id => crew.find(c => c.id === id)).filter(alive);
@@ -1000,15 +1185,26 @@ export function apply(f, op, v, ctx = {}) {
     case 'lootcargo': { const ids = (Array.isArray(op.ids) ? op.ids : []).slice(0, 6).map(id => str(id, 60)).filter(id => get('gear', id)); if (!ids.length) return false; const room = cargoFree(f, v), put = ids.slice(0, Math.max(0, room));
       f.cargoIn = [...(f.cargoIn || []), ...put.map(id => ({ id, name: get('gear', id).name, n: 1 }))]; f.log.push(`${put.length ? `${put.map(id => get('gear', id).name).join(', ')} go${put.length === 1 ? 'es' : ''} into the Cargo Hold (no room on ${str(op.who, 40) || 'the sheet'}).` : ''}${ids.length > put.length ? ` No room in the Cargo Hold either: ${ids.slice(put.length).map(id => get('gear', id).name).join(', ')} is left behind.` : ''}`); return true; }
     case 'expmode': f.exp = { ...(f.exp || {}), mode: op.mode === 'all' ? 'all' : 'split' }; return true;
-    case 'gave': f.exp = { ...(f.exp || {}), shared: true, each: num(op.each), total: num(op.total), given: { ...(f.exp?.given || {}), ...Object.fromEntries(Object.entries(op.given || {}).map(([k, n]) => [str(k, 20), num(n)])) } }; f.log.push(`EXP shared: ${num(op.each)} each.`); return true;
+    case 'gave': { const per = Object.fromEntries(Object.entries(op.per && typeof op.per === 'object' ? op.per : {}).slice(0, 12).map(([k, n]) => [str(k, 20), num(n)])), odd = Object.values(per).some(n => n !== num(op.each));
+      f.exp = { ...(f.exp || {}), shared: true, each: num(op.each), total: num(op.total), ...(Object.keys(per).length ? { per } : {}), given: { ...(f.exp?.given || {}), ...Object.fromEntries(Object.entries(op.given || {}).map(([k, n]) => [str(k, 20), num(n)])) } };
+      f.log.push(`EXP shared: ${odd ? Object.entries(per).map(([k, n]) => `${(ctx.crew || []).find(c => c.id === k)?.name || rowOf(f, k)?.name || 'a Spacefarer'} +${n}`).join(', ') : `${num(op.each)} each`}.`); return true; }
     case 'took': { const c = str(op.ch, 20); if (!c || f.exp?.given?.[c] !== undefined) return false; f.exp = { ...(f.exp || {}), given: { ...(f.exp?.given || {}), [c]: num(op.n) } }; return true; }
   }
   return false;
 }
+/** The Dodge skills (a role skill that dodges an enemy ship's attack) the crew aboard still have in this fight: [{ s, k, r, p }]. */
+function dodgeSkills(f, v, crew) {
+  if (!f?.space || !myShip(f)) return [];
+  return aboardOf(crew || [], v?.d?.ship || {}).flatMap(p => skillsOf(p.pc ? (crew || []).find(c => c.id === p.id) : null, p.role).filter(o => DODGE.test(o.s.text || '') && (f.roles || []).includes(o.r.id) && !f.usedSk?.[skKey(p.id, o.r.id, o.k)]).map(o => ({ ...o, p })));
+}
+/** A hit on your ship that a Dodge skill could still stop: "Apply them all" and "Apply them, then next turn" keep it waiting unless told to. */
+const dodgeable = (f, p) => { const ms = myShip(f); return !!ms && p.kind === 'dmg' && p.to.includes(ms.id); };
+const dodgeHeld = (f, p, ctx) => dodgeable(f, p) && dodgeSkills(f, ctx.v, ctx.crew).length > 0;
+const dodgeWho = (f, ctx) => [...new Set(dodgeSkills(f, ctx.v, ctx.crew).map(o => `${o.p.name} (${o.s.name})`))].join(', ');
 const pendWords = (f, p) => { const to = p.to.map(id => rowOf(f, id)?.name).filter(Boolean).join(', ');
   return p.kind === 'dmg' ? `${p.n} damage${p.hits > 1 ? ` × ${p.hits}` : ''} to ${to}${p.ignS ? ' (ignores Shields)' : ''}${p.ignA ? ' (ignores Armor)' : ''}` : p.kind === 'heal' ? `heals ${p.n}` : p.kind === 'shield' ? `+${p.n} Shield` : p.kind === 'st' ? `${stName(p.s)} ${p.n} turn${p.n === 1 ? '' : 's'} on ${to}`
     : p.kind === 'jam' ? `${p.n} Action Di${p.n === 1 ? 'e' : 'ce'} less next turn for ${to}` : p.kind === 'jamto' ? `only ${p.n} Action Di${p.n === 1 ? 'e' : 'ce'} next turn for ${to}` : p.kind === 'low' ? `${to}: the highest Action Die counts as a 1 next turn`
-    : p.kind === 'skip' ? `${to} skips the next turn` : p.kind === 'pin' ? `${to} can’t escape next turn` : p.kind === 'weak' ? `${to} deals ${p.n} less damage next turn` : p.kind === 'join' ? `${(p.refs || []).map(id => get('enemies', id)?.name || id).join(', ')} joins the fight` : p.kind === 'stat' ? `${to}: ${p.n > 0 ? '+' : ''}${p.n} ${String(p.s || '').toUpperCase()} on the next turn` : p.kind === 'nodirect' ? `${to} can’t deal direct damage next turn` : p.kind === 'dot' ? `${to} take${p.to.length > 1 ? '' : 's'} ${p.die} damage every turn until the fight ends${p.ignA ? ' (ignoring Armor)' : ''}` : p.kind === 'self' ? `${to}: ${gainWords(p.self || {})} for the rest of the fight` : `Shields gone on ${to}`; };
+    : p.kind === 'skip' ? `${to} skips the next turn` : p.kind === 'pin' ? `${to} can’t escape next turn` : p.kind === 'weak' ? `${to} deals ${p.n} less damage next turn` : p.kind === 'join' ? `${(p.refs || []).map(id => get('enemies', id)?.name || id).join(', ')} joins the fight` : p.kind === 'stat' ? `${to}: ${p.n > 0 ? '+' : ''}${p.n} ${String(p.s || '').toUpperCase()} on the next turn` : p.kind === 'nodirect' ? `${to} can’t deal direct damage next turn` : p.kind === 'dot' ? `${to} take${p.to.length > 1 ? '' : 's'} ${p.die} damage every turn until the fight ends${p.ignA ? ' (ignoring Armor)' : ''}` : p.kind === 'self' ? `${to}: ${gainWords(p.self || {})} for the rest of the fight` : p.kind === 'boarded' ? `its Captain boards ${to}` : p.kind === 'taken' ? `its Captain boards ${to} and takes it` : `Shields gone on ${to}`; };
 /** Takes Spacefarers out of the fight whose sheet says dead or retired, or is gone. look(id): the sheet, null when it's gone, undefined when unknown. */
 export function pruneCrew(f, look) {
   let any = false;
@@ -1019,18 +1215,36 @@ const prune = (f, v) => { if (!v?.id || !cloud.who() || !(safe(() => cloud.items
 /** Where the page that sent an act was: the round and whose turn, and (in space) the ship's dice. An act from a page that is behind is refused. */
 export const stampOf = f => `${f?.round || 0}.${f?.turn || 0}`;
 const diceSig = f => { const me = myShip(f); return me ? `${me.turns || 0}:${(me.dice || []).map(y => `${y.v}${y.used ? 'u' : ''}`).join('')}` : ''; };
-const TURN_OPS = ['next', 'attack', 'item', 'hack', 'deploy', 'drone', 'skill', 'escape', 'mod', 'sescape', 'reroll', 'repair', 'dice', 'board', 'move'], DICE_OPS = ['mod', 'sescape', 'reroll', 'repair', 'skill', 'dice'];
+/** What waits under "To apply", as the page saw it ("Apply them all" from a page that is behind is refused). */
+const pendSig = f => (f?.pend || []).map(p => p.id).join('.').slice(0, 400);
+const TURN_OPS = ['back', 'next', 'attack', 'item', 'hack', 'deploy', 'drone', 'skill', 'escape', 'mod', 'sescape', 'reroll', 'repair', 'dice', 'board', 'move'], DICE_OPS = ['mod', 'sescape', 'reroll', 'repair', 'skill', 'dice'];
 /** What an act does, in a few words for a refusal ("Repair with the 3", "Next turn"). */
 const actWords = op => ({ next: 'Next turn', attack: str(op.label, 40) || 'an attack', item: str(op.label, 40) || 'an item', hack: str(op.label, 40) || 'a hack', skill: 'a skill', escape: 'Escape', mod: 'a module', sescape: 'Escape', reroll: 'a reroll', repair: 'Repair', dice: 'the Action Dice', board: 'boarding', move: 'a move', deploy: 'a drone', drone: 'a drone' }[op.do] || op.do);
 /** Who acts for whom: a Spacefarer's buttons are its player's (the one who runs the voyage, or a game master, may act for anyone); hired crew are
  * the runner's. '' when it may, or why not. u: the sender's account. */
+/** A bill with something on it (an empty one, a skill that costs nothing, isn't shown as waiting). */
+const billReal = b => !!b.item || Object.values(b.cost || {}).some(n => Number(n) > 0);
 function ownerWhy(f, op, crew) {
   if (!op.u || op.dm) return '';
+  if (awayFor(f, op, crew)) return '';      // the player whose turn it is has been away a while: anyone in the fight may end it, or Escape for them
+  if (op.do === 'next') { const cur = f.list?.[f.turn], c = cur?.k === 'pc' ? (crew || []).find(y => y.id === cur.ref) : null; return c?.owner && c.owner !== op.u ? `it’s ${c.name || 'another Spacefarer'}’s turn: only their player (or whoever runs the voyage) ends it. If their player is away, “Skip their turn” works once it has lasted ${Math.round(AWAY / 60e3)} minutes` : ''; }      // two presses can't end two turns
   const row = op.by ? rowOf(f, String(op.by)) : null, wr = op.do === 'skill' && op.who ? rowOf(f, String(op.who)) : null;
   const sid = op.do !== 'skill' ? (row?.k === 'pc' ? row.ref : '') : wr ? (wr.k === 'pc' ? wr.ref : wr.k === 'crew' ? 'npc:' : '') : String(op.who || (row?.k === 'pc' ? row.ref : '') || '');
   if (row?.k === 'crew' || sid.startsWith('npc:')) return `${(wr || row)?.name || 'Hired crew'} is hired crew, run by whoever runs the voyage`;
   const c = sid ? (crew || []).find(y => y.id === sid) : null; return c?.owner && c.owner !== op.u ? `only ${c.name || 'that Spacefarer'}’s player (or whoever runs the voyage) acts for them` : '';
 }
+/** How long a turn may sit before anyone in the fight may end it (or Escape) for a Spacefarer whose player has left. */
+const AWAY = 120e3;
+const awayNow = f => Number(f?.turnAt) > 0 && Date.now() - Number(f.turnAt) >= AWAY;
+/** The name of the Spacefarer whose turn it is when this act is someone else's doing for them because their player is away ('' otherwise):
+ *  Next turn, or Escape and Leaves the fight on their card, once their turn has lasted AWAY. */
+function awayFor(f, op, crew) {
+  if (!op?.u || !['next', 'escape', 'gone'].includes(op.do) || !awayNow(f)) return '';
+  const cur = f.list?.[f.turn]; if (cur?.k !== 'pc') return ''; if (op.do === 'escape' && String(op.by) !== cur.id) return ''; if (op.do === 'gone' && String(op.id) !== cur.id) return '';
+  const c = (crew || []).find(y => y.id === cur.ref); return c?.owner && c.owner !== op.u ? c.name || cur.name || 'a Spacefarer' : '';
+}
+/** "Leaves the fight" with a game master: your own Spacefarer's card, or the one whose turn it is when their player is away. */
+const mayLeave = (f, op, crew) => { const x = op.id ? rowOf(f, String(op.id)) : null; if (x?.k !== 'pc') return false; const c = (crew || []).find(y => y.id === x.ref); return !!c && (!op.u || !c.owner || c.owner === op.u || !!awayFor(f, op, crew)); };
 /** A cost the act brings ({ ch: a sheet's id or 'purse', cost: { energy, scraps, hyper }, item }): '' when it can be paid, or why not. */
 function billWhy(f, b, v, crew) {
   if (!b) return ''; const cost = Object.fromEntries(Object.entries(b.cost || {}).filter(([k, n]) => WORD[k] && num(n, 0, 99) > 0).map(([k, n]) => [k, num(n, 0, 99)]));
@@ -1065,13 +1279,25 @@ export function fightAct(fight, op, v, o = {}) {
   if (!op || typeof op !== 'object') return null;
   if (op.do === 'start') { if ((fight?.on && !fight.sim) || !v) return null; const refs = (op.refs || []).slice(0, 20).filter(r => typeof r === 'string' || (r && typeof r === 'object')); const crew = o.crew || crewOf(v), solo = op.sim && op.by ? crew.filter(c => c.id === op.by) : []; const key = typeof op.key === 'string' ? op.key.replace(/[\u0000-\u001f<>"'`]/g, '').trim().slice(0, 120) : ''; return refs.length ? newFight(v, refs, solo.length ? solo : crew, { sim: !!op.sim, ...(key ? { key } : {}) }) : null; }
   if (!fight?.list || (!fight.on && !['took', 'paid'].includes(op.do))) return null;
-  if (v?.d?.mode === 'gm' && !o.runner && GM_ONLY.includes(op.do)) return null;
   const crew = o.crew || (v?.id ? crewOf(v) : []), who = str(op.nm || op.name, 40) || 'Someone';
+  // with a game master, the GM's buttons are the GM's; "Leaves the fight" on your own Spacefarer's card (or for one whose player is away) is yours
+  if (v?.d?.mode === 'gm' && !o.runner && GM_ONLY.includes(op.do) && !(op.do === 'gone' && mayLeave(fight, op, crew))) return null;
   const no = why => { const f = structuredClone(fight); f.log.push(`${who}: ${actWords(op)} wasn’t done: ${why}.`); f.no = { t: Date.now(), why: `${actWords(op)}: ${why}`, u: str(op.u, 40) }; return trim(f); };
   if (TURN_OPS.includes(op.do) && op.at !== undefined && String(op.at) !== stampOf(fight)) return no('the page was behind and the turn had already passed. Look again and press it again if it still makes sense');
   if (fight.space && DICE_OPS.includes(op.do) && op.dv !== undefined && String(op.dv) !== diceSig(fight)) return no('the ship’s Action Dice changed meanwhile. Look at them again');
+  // two pages pressing at once: an effect already applied or skipped isn't applied again, a Dodge on it says so, "Apply them all" sees the same list
+  if (['apply', 'drop'].includes(op.do) && op.p && !(fight.pend || []).some(y => y.id === str(op.p, 20))) return no('it was already applied or skipped (another page was quicker)');
+  if (op.do === 'skill' && op.p && !(fight.pend || []).some(y => y.id === str(op.p, 20))) return no('that hit was already applied or skipped, so there is nothing to dodge (the Dodge is still unused)');
+  if (op.do === 'applyall' && op.pv !== undefined && String(op.pv) !== pendSig(fight)) return no('what waits under “To apply” changed meanwhile. Look again');
+  if (fight.wait && !['begin', 'note', 'roll', 'gone', 'ally', 'beaten', 'add', 'pilot', 'first', 'join', 'hit', 'heal', 'st', 'max', 'sh'].includes(op.do)) return no('the fight hasn’t begun: press “Begin the fight” first (or end it to back off)');
+  // with a game master, the enemies' turns are the GM's: a crew page's Next turn doesn't roll their moves
+  if (op.do === 'next' && v?.d?.mode === 'gm' && !o.runner && !op.dm) { const cur = fight.list?.[fight.turn]; if (cur && !ours(cur)) return no(`it’s ${cur.name}’s turn: the game master ends the enemies’ turns`); }
+  if (op.do === 'join' && !o.runner && !op.dm) { const c = crew.find(y => y.id === str(op.ch, 24)); if (op.u && c?.owner && c.owner !== op.u) return no(`only ${c.name || 'that Spacefarer'}’s player (or whoever runs the voyage) brings them into the fight`); }
   if (!o.runner) { const ow = ownerWhy(fight, op, crew); if (ow) return no(ow); }
-  const boss = !!o.runner || !!op.dm, force = boss && !!op.force;
+  const boss = !!o.runner || !!op.dm, force = boss && !!op.force, away = !boss && awayFor(fight, op, crew);
+  // going back a turn: whoever runs the voyage (or a game master) decides; anyone in the fight may ask
+  if (['back', 'backno'].includes(op.do) && !boss) return no('only whoever runs the voyage (or a game master) goes back a turn: ask them with “Ask to go back”');
+  if (op.do === 'next') { const m = (fight.mal || []).find(y => !y.done && rowOf(fight, y.by) && !rowOf(fight, y.by).gone); if (m) return no(`${rowOf(fight, m.by).name}’s Malware roll is still waiting: roll it first (under “Malware”)`); }
   // Hit, Heal, conditions and the max on your side's cards: the card's own player, whoever runs the voyage, or a game master
   if (!boss && HAND_OPS.includes(op.do)) { const x = rowOf(fight, String(op.id || '')); if (x && ours(x)) { if (x.k !== 'pc') return no(`only whoever runs the voyage (or a game master) changes ${x.name}’s card`); const c = crew.find(y => y.id === x.ref); if (op.u && c?.owner && c.owner !== op.u) return no(`only ${c.name || 'that Spacefarer'}’s player (or whoever runs the voyage) changes their card`); } }
   // an extra enemy move rolled by hand: whoever runs the voyage (each enemy's own moves are rolled when its turn starts)
@@ -1082,12 +1308,26 @@ export function fightAct(fight, op, v, o = {}) {
   if (eco.why && !force) return no(eco.why);
   if (op.do === 'tookloot' || op.do === 'lootrest') { const lw = lootWhy(fight, op, v, crew); if (lw) return no(lw); }
   const bw = billWhy(fight, op.bill, v, crew); if (bw) return no(bw);
-  const f = structuredClone(fight), pr = prune(f, v), did = apply(f, op, v, { crew, force }); if (did && op.bill && !f._nopay) addBill(f, op.bill);
+  const f = structuredClone(fight), fresh = freshStats(f, crew), pr = prune(f, v) || fresh;
+  // the turn before Next turn, kept once so a wrongly skipped turn can be undone (whoever runs the voyage says yes)
+  if (op.do === 'next') f.undo = { at: stampOf(fight), round: fight.round, turn: fight.turn, list: structuredClone(fight.list), pend: structuredClone(fight.pend || []), mal: structuredClone(fight.mal || []), name: fight.list[fight.turn]?.name || '' };
+  const did = apply(f, op, v, { crew, force }); if (did && op.bill && !f._nopay) addBill(f, op.bill);
+  if (did && away) f.log.push(`(${who} did it for ${away}: their player was away for ${Math.round(AWAY / 60e3)} minutes or more.)`);
+  if (did) { ringNext(f, crew); markWon(f); }
   // the action it took this turn (none when it was refused: Stunned, Silenced, Breached)
   if (did && !f._nopay && eco.kind && by0) { const b = rowOf(f, by0.id);
     if (b) { if (eco.why) f.log.push(`(${who} allowed it: ${eco.out ? 'out of turn' : 'one more action this turn'}.)`); else if (eco.kind === 'grip') b.grip = true; else { const e = b.eco?.r === f.round ? b.eco : (b.eco = { r: f.round, main: 0, side: 0, extra: Number(b.eco?.extra) || 0 }); e[eco.kind] = (e[eco.kind] || 0) + 1; } } }
   delete f._nopay;
   return did || pr ? trim(f) : null;
+}
+/** A Spacefarer's stats, Armor and most Health on the fight card follow the sheet when the sheet changes mid-fight (an item that adds to
+ *  a stat, a hand edit): the card isn't stuck with the numbers from when the fight began. true when a card changed (it's logged). */
+function freshStats(f, crew) {
+  let any = false; for (const x of f.list || []) { if (x.k !== 'pc') continue; const c = (crew || []).find(y => y.id === x.ref); if (!c) continue;
+    const full = Array.isArray(c.inv), st = allStats(c), ar = full ? armorOf(c) : x.armor, mx = full ? maxOf(c) : x.max, was = JSON.stringify([x.stats, x.armor, x.max]); if (JSON.stringify([st, ar, mx]) === was) continue;
+    const dif = Object.keys(st).filter(k => (Number(x.stats?.[k]) || 0) !== (Number(st[k]) || 0)).map(k => `${String(STATS[k] || k).slice(0, 3).toUpperCase()} ${st[k]}`);
+    x.stats = st; x.gra = st.gra; x.armor = ar; x.max = mx; any = true; f.log.push(`${x.name}’s card follows the sheet: ${[...dif, ar !== undefined ? `Armor ${ar}` : ''].filter(Boolean).join(', ')}.`); }      // the sheet's own copy
+  return any;
 }
 const HAND_OPS = ['hit', 'heal', 'st', 'max', 'sh'], ECO_OPS = ['attack', 'item', 'hack', 'deploy', 'drone', 'skill', 'escape'];
 /** A role skill that only works in a space battle: it pays Fuel, or it talks about Action Dice, ships, Hull, Shields, turrets, missiles or modules
@@ -1135,7 +1375,7 @@ const meId = () => cloud.who()?.me?.id;
 const ownSheet = id => { const it = cloud.get(id); return !!it && it.owner === meId(); };
 const mayEdit = id => { const it = cloud.get(id), w = cloud.who(); return !!it && !!w && !w.off && (it.owner === w.me.id || w.me.role === 'dm'); };
 const sheet = (v, id) => one(id) || crewAll(v).find(c => c.id === id) || null;
-let ACT = null; const SEEN = 'ap.fightsync';
+let ACT = null, PUT = null, PID = ''; const SEEN = 'ap.fightsync';
 const sendFight = (v, op) => (ACT || (o => TB.sendAct(v, o)))({ op: 'fight', ...op });
 const readSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || {}; } catch { return {}; } };
 /** The Health the fight last put on this sheet (or found there when it started): a sheet that changed since then keeps its own number. */
@@ -1156,26 +1396,44 @@ export function fightSync(v) {
   const flush = () => { const all = { ...readSeen(), ...seen }, ks = Object.keys(all), keep = ks.length > 3000 ? Object.fromEntries(ks.slice(-3000).map(k => [k, all[k]])) : all; localStorage.setItem(SEEN, JSON.stringify(keep)); };
   const saveSeen = (...a) => { flush(); return save(...a); };
   if (!f.sim) for (const x of f.list || []) if (x.k === 'pc' && x.hv && ownSheet(x.ref) && seen[`${f.id}.${x.id}`] !== x.hv) { const c = one(x.ref), was = lastKnown(seen, f, x); seen[`${f.id}.${x.id}`] = x.hv; changed = true; if (!c) continue;
-    if (c.hp === x.hp) seen[`${f.id}.${x.id}.hp`] = x.hp; else if (was === undefined || c.hp === was) { saveSeen({ ...c, hp: Math.max(Math.min(floor, maxOf(c)), Math.min(maxOf(c), x.hp)) }, c.owner); seen[`${f.id}.${x.id}.hp`] = x.hp; } }
+    // going down is never lost: each time the card drops to 0 the sheet goes to 0 too (so the Abyssal Scar box comes up, the second time as well)
+    const down = x.hp === 0 && x.downs > 0 && seen[`${f.id}.${x.id}.down`] !== x.downs; if (down) seen[`${f.id}.${x.id}.down`] = x.downs;
+    if (c.hp === x.hp) seen[`${f.id}.${x.id}.hp`] = x.hp; else if (down || was === undefined || c.hp === was) { saveSeen({ ...c, hp: Math.max(Math.min(floor, maxOf(c)), Math.min(maxOf(c), x.hp)) }, c.owner); seen[`${f.id}.${x.id}.hp`] = x.hp; } }
   if (f.sim && !f.on) for (const x of f.list || []) if (x.k === 'pc' && ownSheet(x.ref) && !seen[`${f.id}.sim.${x.id}`]) { const c = one(x.ref); if (!c) continue; seen[`${f.id}.sim.${x.id}`] = 1; changed = true;
     const won = f.won && !f.simPaid?.[x.ref] ? simGain(c, f, x.ref) : c, back = { ...won, hp: x.h0 ?? c.hp, energy: x.e0 ?? c.energy };
     if (JSON.stringify(back) !== JSON.stringify(c)) saveSeen(back, c.owner); if (won !== c) CR.toast?.(`${c.name || 'Your Spacefarer'}: +${f.simExp?.[x.ref] || 0} EXP from the Combat Sim${Object.keys(f.simVig || {}).length ? `, +${Object.values(f.simVig)[0]} VIG the next time against that enemy` : ''}.`); }
-  if (f.exp?.shared && !book.mine(v)) for (const c of crewOf(v)) if (f.exp.given?.[c.id] === undefined && ownSheet(c.id) && !seen[`${f.id}.exp.${c.id}`]) { const s = one(c.id); if (!s) continue; seen[`${f.id}.exp.${c.id}`] = 1; changed = true; saveSeen({ ...s, exp: s.exp + (f.exp.each || 0) }, s.owner); sendFight(v, { do: 'took', ch: c.id, n: f.exp.each || 0 }); }
+  if (f.exp?.shared && !book.mine(v)) for (const c of expCrew(v, f)) if (f.exp.given?.[c.id] === undefined && ownSheet(c.id) && !seen[`${f.id}.exp.${c.id}`]) { const s = one(c.id); if (!s) continue; seen[`${f.id}.exp.${c.id}`] = 1; changed = true; const n = expFor(f, c.id); saveSeen({ ...s, exp: s.exp + n }, s.owner); sendFight(v, { do: 'took', ch: c.id, n }); }
   for (const u of f.svcUsed || []) if (ownSheet(u.ch) && !seen[`${f.id}.svc.${u.ch}.${u.id}`]) { const c = one(u.ch); if (!c) continue; seen[`${f.id}.svc.${u.ch}.${u.id}`] = 1; changed = true;
     saveSeen({ ...c, svc: { ...(c.svc || {}), [svcKey('seen', { id: u.id })]: u.won, [svcKey('left', { id: u.id })]: Math.max(0, u.left - 1) } }, c.owner); }
   for (const u of f.simUsed || []) if (ownSheet(u.ch) && !seen[`${f.id}.simvig.${u.ch}.${u.key}`]) { const c = one(u.ch); if (!c) continue; seen[`${f.id}.simvig.${u.ch}.${u.key}`] = 1; changed = true; const svc = { ...(c.svc || {}) }; delete svc[u.key]; saveSeen({ ...c, svc }, c.owner); }
-  const runner = book.mine(v);
+  const runner = book.mine(v), paidHere = [];
   for (const b of f.bill || []) if (!b.done && !seen[`${b.fid || f.id}.bill.${b.id}`] && ((b.pay === 'r' && runner && mayEdit(b.ch)) || (b.pay === 'o' && ownSheet(b.ch)))) { const c = one(b.ch); if (!c) continue; seen[`${b.fid || f.id}.bill.${b.id}`] = 1; changed = true;
-    const r = payBillAll(c, b); saveSeen(r.c, cloud.get(b.ch)?.owner || c.owner); if (b.pay === 'o') sendFight(v, { do: 'paid', b: b.id });
+    const r = payBillAll(c, b); saveSeen(r.c, cloud.get(b.ch)?.owner || c.owner); if (b.pay === 'o') sendFight(v, { do: 'paid', b: b.id }); else paidHere.push(b.id);
     // loot that didn't fit after all (the inventory filled up meanwhile): it goes to the Cargo Hold while the fight is on
     if (r.missed.length) { const ids = [...(b.loot?.gear || []), ...(b.gain || [])].filter(id => r.missed.includes(get('gear', id)?.name)); if (ids.length && f.on) sendFight(v, { do: 'lootcargo', ids, who: c.name || '' }); CR.toast?.(`No room on ${c.name || 'your sheet'} for ${r.missed.join(', ')}${ids.length && f.on ? ': it goes to the Cargo Hold if there is room' : ''}.`, true); } }
   // a won Combat Sim that a real fight replaced before this page paid it out: its EXP and VIG, once (the same record as the sim's own)
   const sp = f.simPay; if (sp?.id) for (const x of sp.rows || []) if (ownSheet(x.ref) && !seen[`${sp.id}.sim.${x.id}`] && !sp.paid?.[x.ref]) { const c = one(x.ref); if (!c) continue; seen[`${sp.id}.sim.${x.id}`] = 1; changed = true;
     const won = simGain(c, sp, x.ref); if (won !== c) { saveSeen(won, c.owner); CR.toast?.(`${c.name || 'Your Spacefarer'}: +${sp.simExp?.[x.ref] || 0} EXP from the Combat Sim won before this fight.`); } }
   if (f.lostCargo) for (const c of crewOf(v)) if (ownSheet(c.id) && !seen[`${f.id}.cargo.${c.id}`]) { const s = one(c.id); if (!s) continue; seen[`${f.id}.cargo.${c.id}`] = 1; changed = true; const r = dropContraband(s); if (r.lost.length) { saveSeen(r.c, s.owner); CR.toast?.(`Lost with the space battle: ${r.lost.join(', ')}.`, true); } }
+  // conditions end with the fight (house reading: they count turns in a fight): an ended fight clears them on your own sheets, once
+  if (!f.on && !f.sim && (f.scarred || Date.now() - (Number(f.endedAt) || 0) < 6 * 3600e3)) for (const x of f.list || []) if (x.k === 'pc' && x.ref && ownSheet(x.ref) && !seen[`${f.id}.st.${x.ref}`]) { const c = one(x.ref); seen[`${f.id}.st.${x.ref}`] = 1; changed = true; if (c && hasStatus(c)) saveSeen(noStatus(c), c.owner); }
   if (changed) flush();
+  if (paidHere.length && runner && PUT && PID === v.id) setTimeout(() => markPaid(v.id, paidHere), 0);
   } finally { syncing = false; }
 }
+const hasStatus = c => Object.values(c?.status || {}).some(n => Number(n) > 0);
+const noStatus = c => ({ ...c, status: Object.fromEntries(Object.keys(c.status || {}).map(k => [k, 0])) });
+/** Bills this runner's page paid (fightSync): marked paid in the fight too, so no page counts them as still owed (a stale Scraps count). */
+function markPaid(id, ids) {
+  const v = book.get(id); let f = v?.d?.fight; if (!f?.bill || !PUT || !book.mine(v)) return; const was = f;
+  for (const b of ids) { const g = fightAct(f, { do: 'paid', b }, v, { runner: true }); if (g) f = g; }
+  if (f !== was) PUT({ fight: f });
+}
+/** A Spacefarer's share of a fight's EXP once it's handed out: its own number (the odd points go to the first in turn order), else the even share. */
+const expFor = (f, id) => Number(f.exp?.per ? f.exp.per[id] : f.exp?.each) || 0;
+/** Who shares a fight's EXP: the Spacefarers aboard who were in it and didn't leave it (in space, everyone aboard: the ship fought). */
+export const inFight = (f, crew) => (crew || []).filter(c => { const rows = (f?.list || []).filter(x => x.k === 'pc' && x.ref === c.id); return rows.length ? rows.some(x => !x.gone || x.back) : !!f?.space; });
+const expCrew = (v, f) => inFight(f, crewOf(v));
 /** A sheet after paying a bill: its Energy, Scraps or Hyperdrive, and one of the item used. */
 export const payBill = (c, b) => payBillAll(c, b).c;
 /** The same, and what didn't fit on the sheet ({ c, missed: [names] }): Energy and the rest given back stop at their tracks (the sheet keeps its limits). */
@@ -1209,7 +1467,7 @@ function billFor(v, f, ch, cost, item = '') {
   return { bill: { ch, cost: need, ...(item ? { item } : {}) }, words: Object.keys(need).length ? `${costWords(need)} from ${c.name || 'a sheet'}` : '', name: c.name || '' };
 }
 /** What a sheet still owes this fight: costs booked but not yet taken off it. */
-const owing = (f, ch) => { const o = {}; for (const b of f?.bill || []) if (b.ch === ch && !b.done) for (const [k, n] of Object.entries(b.cost || {})) o[k] = (o[k] || 0) + n; return o; };
+const owing = (f, ch) => { const o = {}, seen = readSeen(); for (const b of f?.bill || []) if (b.ch === ch && !b.done && !seen[`${b.fid || f.id}.bill.${b.id}`]) for (const [k, n] of Object.entries(b.cost || {})) o[k] = (o[k] || 0) + n; return o; };
 
 // ------------------------------------------------------------------ the picker: a fight with anyone
 let PICKS = []; const MEM = {};
@@ -1253,7 +1511,8 @@ function pic(x) {
 const energyOf = t => Number(/(\d+)\s+Energy/i.exec(t || '')?.[1]) || 0;
 const costWords = o => Object.entries(o || {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${WORD[k] || k[0].toUpperCase() + k.slice(1)}`).join(' + ');
 const skKey = (who, role, k) => `${String(who).slice(0, 24)}.${role}.${k}`.replace(/[^A-Za-z0-9_:-]/g, '-');
-const skillsOf = (c, roleId) => { const r = get('roles', roleId); if (!r?.skills?.length) return []; const known = c?.skills?.length ? c.skills : null; return r.skills.map((s, k) => ({ s, k, r })).filter(o => !known || known.includes(o.s.name)); };
+const outside = s => /\bwhile\s+(?:docked\s+)?at\s+a\s+Settlement\b|\btravel\s+to\s+any\b|\boutside\s+(?:of\s+)?(?:combat|a\s+fight|fights?)\b/i.test(String(s?.text || ''));
+const skillsOf = (c, roleId) => { const r = get('roles', roleId); if (!r?.skills?.length) return []; const known = c?.skills?.length ? c.skills : null; return r.skills.map((s, k) => ({ s, k, r })).filter(o => (!known || known.includes(o.s.name)) && !outside(o.s)); };
 /** A sheet's things that can be used in a fight (items and narcobiotics, and things without a page), and how a pick names one. */
 const fightItems = c => (c?.inv || []).filter(it => Number(it.n) > 0 && (!get('gear', it.id) || ['item', 'narco'].includes(get('gear', it.id).kind)));
 const itemKey = it => (it.id ? it.id : `name:${String(it.name || '').slice(0, 40)}`);
@@ -1268,12 +1527,20 @@ function payerBox(v, k = 'payer') {
   return `<label class="ap-fsmall ap-fpay"><span>${loot ? 'It goes to' : 'Costs paid by'}</span><select data-fk="${k}">${list.map(c => opt(c.id, loot ? c.name || 'A Spacefarer' : `${c.name || 'A Spacefarer'}: ${Number(c.energy) || 0} Energy, ${Number(c.scraps) || 0} Scraps, ${Number(c.hyper) || 0} Hyperdrive`)).join('')}${loot ? '' : opt('purse', `Crew purse: ${Number(v.d.purse?.scraps) || 0} Scraps`)}</select></label>`;
 }
 /** May this person press a Spacefarer's buttons: its own player, whoever runs the voyage, or a game master. Hired crew: the runner. */
-const mayAct = (x, runs) => { const w = cloud.who()?.me; if (runs || w?.role === 'dm') return true; if (x.k === 'crew') return false; if (x.k !== 'pc') return true; const o = cloud.get(x.ref)?.owner; return !o || o === w?.id; };
-const skillBtn = (f, o, who, by, name) => { const used = f.usedSk?.[skKey(who, o.r.id, o.k)], cw = costWords(o.s.cost);
+const mayAct = (x, runs, v = null) => { const w = cloud.who()?.me; if (runs || w?.role === 'dm') return true; if (x.k === 'crew') return false; if (x.k !== 'pc') return true; const o = ownerOf(v, x.ref); return !o || o === w?.id; };
+/** Whose a sheet is: the cloud's record, or (a crewmate's sheet this device hasn't loaded) the voyage's copy of it. */
+const ownerOf = (v, id) => cloud.get(id)?.owner ?? (v ? safe(() => crewAll(v).find(c => c.id === id)?.owner, undefined) : undefined);
+/** What a cost really is for this sheet: Corrupted (an Abyssal Scar) makes every Energy cost 1 more (billFor charges it). */
+const realCost = (cost, c) => { const o = { ...(cost || {}) }; if (Number(o.energy) > 0 && c && marks(c).corrupted) o.energy = Number(o.energy) + 1; return o; };
+const eCost = (n, c) => (n > 0 && c && marks(c).corrupted ? n + 1 : n);
+const skillBtn = (f, o, who, by, name, c = null) => { const used = f.usedSk?.[skKey(who, o.r.id, o.k)], cw = costWords(realCost(o.s.cost, c));
   return `<button type="button" class="btn small" data-fdo="skill" data-role="${o.r.id}" data-k="${o.k}" data-who="${esc(who)}" ${by ? `data-by="${by}"` : ''} data-name="${esc(name)}" ${used ? 'disabled' : ''} aria-label="${esc(`${name}: ${o.s.name}${cw ? `, ${cw}` : ''}${used ? ', used this fight' : ''}`)}">${esc(o.s.name)}${cw ? ` <small>${esc(cw)}</small>` : ''}${used ? ' <small>used</small>' : ''}</button>`; };
 function pcTools(v, x, f) {
   const c = x.k === 'pc' ? sheet(v, x.ref) : null, role = get('roles', c?.role || x.role), stats = c ? allStats(c) : x.stats || {};
-  const them = f.list.filter(y => !ours(y) && up(y) && !isShip(y) && (y.board || '') === (x.board || '')), tk = `tgt.${x.id}`, tgt = mem(tk, them[0]?.id || ''), pals = f.list.filter(y => ours(y) && up(y) && !isShip(y));
+  const them = f.list.filter(y => !ours(y) && up(y) && !isShip(y) && (y.board || '') === (x.board || '')), tk = `tgt.${x.id}`, pals = f.list.filter(y => ours(y) && !y.gone && !isShip(y) && (y.board || '') === (x.board || ''));
+  // the attack target is always an enemy still standing (a picked one that went down falls back to the next); help has its own picker
+  if (!them.some(y => y.id === MEM[tk])) MEM[tk] = them[0]?.id || ''; const tgt = MEM[tk], ak = `ally.${x.id}`; if (!pals.some(y => y.id === MEM[ak])) MEM[ak] = x.id; const ally = MEM[ak];
+  const own = x.k === 'pc' && ownerOf(v, x.ref) === meId(), whose = own ? '' : `${x.name}’s `;
   const weapons = c ? (c.weapons || []).map((w, i) => ({ i, id: w.id, g: get('gear', w.id), name: w.name || get('gear', w.id)?.name, mods: w.mods })).filter(w => w.id || w.name) : (role?.gear || []).map((id, i) => ({ i, g: get('gear', id), name: get('gear', id)?.name })).filter(w => w.g?.dmg);
   const hacks = c ? (c.memory || []).map(id => get('gear', id)).filter(g => g && (g.kind === 'hack' || g.kind === 'master')) : [];
   const cyber = c ? (c.cyber || []).map(id => get('gear', id)).filter(g => g && /\b(?:Main|Side) Action,\s*\d+\s+Energy/i.test(g.text || '')) : [];
@@ -1285,30 +1552,33 @@ function pcTools(v, x, f) {
   const skills = skillsOf(c, role?.id).filter(o => f.space || !spaceOnly(o.s)), hy = c && Number(c.hyper) > 0, silenced = x.st?.silence > 0, br = x.st?.breach > 0, left = actionsLeft(f, x);
   const modNames = w => (w.mods || []).map(id => get('gear', id)?.name).filter(Boolean);
   return `<div class="ap-ftools">${left ? `<p class="ap-fleft">${esc(left)}</p>` : ''}
-    <p class="ap-rollbar"><label class="ap-fsmall">Target <select data-fk="${tk}">${them.map(y => `<option value="${y.id}" ${y.id === tgt ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}${pals.length ? `<optgroup label="Your side (healing, help)">${pals.map(y => `<option value="${y.id}" ${y.id === tgt ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</optgroup>` : ''}</select></label>
+    ${own ? '' : `<p class="ap-fwho">You act for <b>${esc(x.name)}</b>: these are ${esc(whose)}weapons, items and skills.</p>`}
+    <p class="ap-rollbar">${them.length ? `<label class="ap-fsmall">Attack <select data-fk="${tk}" aria-label="Who ${esc(x.name)} attacks">${them.map(y => `<option value="${y.id}" ${y.id === tgt ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</select></label>` : '<span class="hint">No enemy standing.</span>'}
+      ${pals.length > 1 ? `<label class="ap-fsmall">Help or heal <select data-fk="${ak}" aria-label="Who ${esc(x.name)}’s healing and help go to">${pals.map(y => `<option value="${y.id}" ${y.id === ally ? 'selected' : ''}>${esc(y.name)}${y.id === x.id ? ' (self)' : ''} ${y.hp}/${y.max}</option>`).join('')}</select></label>` : ''}
       <label class="ap-fsmall">Flat bonus + <input type="number" data-fk="plus.${x.id}" value="${esc(mem(`plus.${x.id}`, 0))}" style="width:3.2em"></label>
       ${hy ? `<label class="ap-fsmall"><input type="checkbox" data-fk="hyp.${x.id}" ${mem(`hyp.${x.id}`) ? 'checked' : ''}> Spend 1 Hyperdrive: highest damage, or no Energy</label>` : ''}</p>
-    <p class="ap-rollbar ap-fweap">${weapons.map(w => `<button type="button" class="btn small primary" data-fdo="attack" data-by="${x.id}" data-w="${w.i}">${esc(w.name || 'Weapon')} <small>${esc(dmgOf(w.g) || '?')}${modNames(w).length ? ` + ${esc(modNames(w).join(', '))}` : ''}</small></button>`).join('') || '<span class="hint">No weapon with damage on the sheet.</span>'}
-      ${hacks.map(g => `<button type="button" class="btn small" data-fdo="hack" data-by="${x.id}" data-g="${g.id}">${esc(g.name)}${energyOf(g.req) ? ` <small>${energyOf(g.req)} Energy</small>` : ''}</button>`).join('')}
-      ${silenced ? '' : cyber.map(g => `<button type="button" class="btn small" data-fdo="cyber" data-by="${x.id}" data-g="${g.id}">${esc(g.name)} <small>${g.dmg ? `${esc(dmgOf(g))}, ` : ''}${energyOf(g.text)} Energy</small></button>`).join('')}</p>
-    ${drones.length ? `<p class="ap-rollbar">${br ? '<span class="hint">Breached: no drones.</span>' : drones.map(g => (x.drones || []).includes(g.id) ? droneAbilities(g).map((a, k) => `<button type="button" class="btn small" data-fdo="drone" data-by="${x.id}" data-g="${g.id}" data-k="${k}">${esc(g.name)}: ${esc(a.name)} <small>${a.cost} Energy</small></button>`).join('') : `<button type="button" class="btn small" data-fdo="deploy" data-by="${x.id}" data-g="${g.id}">Deploy ${esc(g.name)}</button>`).join('')}</p>` : ''}
-    ${items.length ? `<p class="ap-rollbar"><label class="ap-fsmall">Item <select data-fk="item.${x.id}">${items.map(it => `<option value="${esc(it.key)}" ${it.key === String(mem(`item.${x.id}`)) ? 'selected' : ''}>${esc(it.name)}${it.n > 1 ? ` ×${it.n}` : ''}</option>`).join('')}</select></label><button type="button" class="btn small" data-fdo="item" data-by="${x.id}">Use it</button></p>` : ''}
-    ${skills.length ? `<p class="ap-rollbar"><span class="ap-fsmall">${esc(role.name)} skills</span>${skills.map(o => skillBtn(f, o, x.id, x.id, x.name)).join('')}</p>` : ''}
-    <p class="ap-rollbar"><input data-fk="note.${x.id}" value="${esc(mem(`note.${x.id}`))}" placeholder="Anything else you do" aria-label="What ${esc(x.name)} does"><button type="button" class="btn small" data-fdo="note" data-by="${x.id}">Log it</button>${x.k === 'pc' && !x.sym ? `<button type="button" class="btn small" data-fdo="escape" data-by="${x.id}">Escape</button>` : ''}</p>
+    <p class="ap-rollbar ap-fweap">${f.noWeap ? '<span class="hint">No weapons in this fight (the encounter says so).</span>' : weapons.map(w => `<button type="button" class="btn small primary" data-fdo="attack" data-by="${x.id}" data-w="${w.i}">${esc(w.name || 'Weapon')} <small>${esc(dmgOf(w.g) || '?')}${modNames(w).length ? ` + ${esc(modNames(w).join(', '))}` : ''}</small></button>`).join('') || '<span class="hint">No weapon with damage on the sheet.</span>'}
+      ${hacks.map(g => `<button type="button" class="btn small" data-fdo="hack" data-by="${x.id}" data-g="${g.id}">${esc(g.name)}${energyOf(g.req) ? ` <small>${eCost(energyOf(g.req), c)} Energy</small>` : ''}</button>`).join('')}
+      ${silenced ? '' : cyber.map(g => `<button type="button" class="btn small" data-fdo="cyber" data-by="${x.id}" data-g="${g.id}">${esc(g.name)} <small>${g.dmg ? `${esc(dmgOf(g))}, ` : ''}${eCost(energyOf(g.text), c)} Energy</small></button>`).join('')}</p>
+    ${drones.length ? `<p class="ap-rollbar">${br ? '<span class="hint">Breached: no drones.</span>' : drones.map(g => (x.drones || []).includes(g.id) ? droneAbilities(g).map((a, k) => `<button type="button" class="btn small" data-fdo="drone" data-by="${x.id}" data-g="${g.id}" data-k="${k}">${esc(g.name)}: ${esc(a.name)} <small>${eCost(a.cost, c)} Energy</small></button>`).join('') : `<button type="button" class="btn small" data-fdo="deploy" data-by="${x.id}" data-g="${g.id}">Deploy ${esc(g.name)}</button>`).join('')}</p>` : ''}
+    ${items.length ? `<p class="ap-rollbar"><label class="ap-fsmall">Item <select data-fk="item.${x.id}">${items.map(it => `<option value="${esc(it.key)}" ${it.key === String(mem(`item.${x.id}`)) ? 'selected' : ''}>${esc(it.name)}${it.n > 1 ? ` ×${it.n}` : ''}</option>`).join('')}</select></label><button type="button" class="btn small" data-fdo="item" data-by="${x.id}" aria-label="${esc(`Use ${whose || 'your '}item`)}">${own ? 'Use it' : `Use ${esc(whose)}item`}</button>${pals.length > 1 ? '<span class="hint">Healing goes to “Help or heal”.</span>' : ''}</p>` : ''}
+    ${skills.length ? `<p class="ap-rollbar"><span class="ap-fsmall">${esc(own ? role.name : `${whose}${role.name}`)} skills</span>${skills.map(o => skillBtn(f, o, x.id, x.id, x.name, c)).join('')}</p>` : ''}
+    <p class="ap-rollbar"><input data-fk="note.${x.id}" value="${esc(mem(`note.${x.id}`))}" placeholder="Anything else you do" aria-label="What ${esc(x.name)} does"><button type="button" class="btn small" data-fdo="note" data-by="${x.id}">Log it</button>${x.k === 'pc' && !x.sym ? (f.noEsc ? `<span class="hint">No escape from this fight (${esc(f.noEscWhy || 'the Wanted twist')}).</span>` : `<button type="button" class="btn small" data-fdo="escape" data-by="${x.id}">Escape</button>`) : ''}</p>
     ${help('What these do', `<p>A weapon’s damage is rolled for you; the target’s Armor comes off. A hack is a Mind Challenge Roll against the target first. Energy, Hyperdrive and items come off ${c ? `${esc(c.name || 'the')}’s own sheet` : 'the sheet'}, whoever presses them${f.sim ? ' (not in a Combat Sim: nothing is used up there)' : ''}.</p>${x.k === 'pc' ? `<p>${x.sym ? 'An Abyssal Scar: this Spacefarer can never escape.' : 'Escape: a Grace Challenge Roll against the toughest enemy. On a success the whole crew gets out.'}</p>` : ''}${[...weapons.map(w => w.g), ...hacks, ...cyber, ...drones].filter(Boolean).map(g => `<p><b>${esc(g.name)}</b> ${md(g.text || '').replace(/<\/?p>/g, '')}</p>`).join('')}${skills.map(o => `<p><b>${esc(o.s.name)}</b> ${md(o.s.text || '').replace(/<\/?p>/g, '')}</p>`).join('')}`)}</div>`;
 }
 function shipTools(v, x, f, now = true, runs = false) {
   const them = f.list.filter(y => !ours(y) && up(y) && isShip(y)), tgt = mem(`tgt.${x.id}`, them[0]?.id || ''), mods = (x.mods || []).map(id => get('gear', id)).filter(g => g && ['weapons', 'systems'].includes(g.slot));
   const free = (x.dice || []).filter(y => !y.used).length, crew = crewOf(v), c = diceCount(x), aboard = aboardOf(crew, v.d.ship || {}), canPay = crew.some(p => mayEdit(p.id));
-  const fuelLeft = Number(v.d.ship?.fuel ?? 20) - (f.fuel || 0), boost = f.freeBoost ? 0 : boostCost(), noEsc = (f.sym || []).includes(f.pilot), crits = them.filter(isCrit).filter(y => y.k === 'ship');
+  const fuelLeft = Number(v.d.ship?.fuel ?? 20) - (f.fuel || 0), boost = f.freeBoost ? 0 : boostCost(), noEsc = (f.sym || []).includes(f.pilot) || !!f.noEsc, crits = them.filter(isCrit).filter(y => y.k === 'ship');
   const dieBtns = (y, i) => (y.used ? '' : `${x.rr > 0 ? `<button type="button" data-fdo="reroll" data-src="free" data-i="${i}" aria-label="Reroll the ${y.v} (the Engines’ free reroll)">↻</button>` : ''}${canPay ? `<button type="button" data-fdo="reroll" data-src="hyper" data-i="${i}" aria-label="Reroll the ${y.v} for 1 Hyperdrive">H</button>` : ''}`);
-  const skills0 = aboard.flatMap(p => skillsOf(p.pc ? crew.find(cc => cc.id === p.id) : null, p.role).map(o => ({ ...o, p }))).filter(o => !DODGE.test(o.s.text || '')), skills = skills0.filter(o => mayAct(o.p.pc ? { k: 'pc', ref: o.p.id } : { k: 'crew' }, runs)), others = skills0.length - skills.length;
+  const skills0 = aboard.flatMap(p => skillsOf(p.pc ? crew.find(cc => cc.id === p.id) : null, p.role).map(o => ({ ...o, p }))).filter(o => !DODGE.test(o.s.text || '')), skills = skills0.filter(o => mayAct(o.p.pc ? { k: 'pc', ref: o.p.id } : { k: 'crew' }, runs, v)), others = skills0.length - skills.length;
   const pilotSel = aboard.length ? `<label class="ap-fsmall">Pilot <select data-fk="pilot" data-fdo-change="pilot">${aboard.map(p => `<option value="${esc(p.id)}" data-gra="${p.stats?.gra || 0}" ${p.id === f.pilot ? 'selected' : ''}>${esc(p.name)} (Grace ${p.stats?.gra || 0})</option>`).join('')}</select></label>` : '';
   // out of its turn: only what works any moment (Boost Escape), and the pilot
-  if (!now) return `<div class="ap-ftools"><p class="hint">Its Action Dice are rolled and spent on its own turn.</p><p class="ap-rollbar ap-fesc">${noEsc ? '<span class="hint">The pilot can never escape (an Abyssal Scar): pick another pilot.</span>' : `${boostBtn(boost, fuelLeft)}`}${pilotSel}</p></div>`;
+  const noEscWords = f.noEsc ? `<span class="hint">No escape from this fight (${esc(f.noEscWhy || 'the Wanted twist')}).</span>` : '<span class="hint">The pilot can never escape (an Abyssal Scar): pick another pilot.</span>';
+  if (!now) return `<div class="ap-ftools"><p class="hint">Its Action Dice are rolled and spent on its own turn.</p><p class="ap-rollbar ap-fesc">${noEsc ? noEscWords : `${boostBtn(boost, fuelLeft)}`}${pilotSel}</p></div>`;
   return `<div class="ap-ftools">
     <p class="ap-rollbar"><span class="ap-fsmall">Action Dice</span>${(x.dice || []).map((y, i) => `<span class="ap-fdie ${y.used ? 'used' : ''}">${y.v}${dieBtns(y, i)}</span>`).join('') || '<span class="hint">none rolled yet</span>'}
-      ${x.dice?.length ? '' : `<button type="button" class="btn small" data-fdo="dice">Roll ${c.n} Action Dice</button>`}
+      ${x.dice?.length ? '' : x.rolled ? '<span class="hint">No Action Dice this turn (jammed or all spent).</span>' : x.skip ? '<span class="hint">It skips this turn.</span>' : `<button type="button" class="btn small" data-fdo="dice">Roll ${c.n} Action Dice</button>`}
       <span class="ap-fsmall">Next roll <button type="button" class="btn tiny" data-fdo="adj" data-by="-1" aria-label="One die fewer next roll">−</button><b>${x.adj > 0 ? '+' : ''}${x.adj || 0}</b><button type="button" class="btn tiny" data-fdo="adj" data-by="1" aria-label="One die more next roll">+</button></span></p>
     <p class="hint ap-fsmall">${c.base} from the Engines${c.first ? `, +${c.first} first turn` : ''}${c.crit ? `, +${c.crit} in critical condition` : ''}${c.fight ? `, +${c.fight} from training or skills` : ''}.${x.rr > 0 ? ` ↻: ${x.rr} free reroll${x.rr === 1 ? '' : 's'} left this turn.` : ''}${canPay ? ' H: reroll a die for 1 Hyperdrive.' : ''}</p>
     <p class="ap-rollbar"><label class="ap-fsmall">Target <select data-fk="tgt.${x.id}">${them.map(y => `<option value="${y.id}" ${y.id === tgt ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</select></label>
@@ -1317,29 +1587,37 @@ function shipTools(v, x, f, now = true, runs = false) {
       return `<div class="ap-fmod ${fitsAny.length && !once ? 'can' : ''}">${img(art('module', g.id), 'ap-fmodpic', '')}<div><b>${esc(g.name)}</b>${g.req ? ` <span class="ap-req">${esc(String(g.req).replace(/^Action Die\s*/i, ''))}</span>` : ''}<small>${esc(g.text)}</small>
         <span class="ap-rollbar">${once ? '<span class="hint">used this turn</span>' : fitsAny.map(([y, i]) => `<button type="button" class="btn tiny primary" data-fdo="mod" data-g="${g.id}" data-i="${i}" aria-label="${esc(g.name)}: spend the ${y.v}">Spend the ${y.v}</button>`).join('')}</span></div></div>`; }).join('') || '<p class="hint">No Weapons or Systems modules on the ship.</p>'}</div>
     <p class="ap-rollbar">${free && !x.once?.repair ? (x.dice || []).map((y, i) => (y.used ? '' : `<button type="button" class="btn small" data-fdo="repair" data-i="${i}">Repair with the ${y.v} <small>${repairCost()} Scraps</small></button>`)).join('') : x.once?.repair ? '<span class="hint">Repaired this turn.</span>' : ''}</p>
-    <p class="ap-rollbar ap-fesc">${noEsc ? '<span class="hint">The pilot can never escape (an Abyssal Scar): pick another pilot.</span>' : `${!f.flag?.boostOnly ? (free >= 2 ? `<button type="button" class="btn small" data-fdo="sescape" ${x.pinNow || f.noEsc ? 'disabled' : ''}>Escape <small>2 dice</small></button>` : '<span class="hint">Escape needs 2 unspent Action Dice.</span>') : ''}${boostBtn(boost, fuelLeft)}`}
+    <p class="ap-rollbar ap-fesc">${noEsc ? noEscWords : `${!f.flag?.boostOnly ? (free >= 2 ? `<button type="button" class="btn small" data-fdo="sescape" ${x.pinNow || f.noEsc ? 'disabled' : ''}>Escape <small>2 dice</small></button>` : '<span class="hint">Escape needs 2 unspent Action Dice.</span>') : ''}${boostBtn(boost, fuelLeft)}`}
       ${pilotSel}</p>
-    ${skills.length ? `<p class="ap-rollbar ap-fcrew"><span class="ap-fsmall">The crew’s skills</span>${skills.map(o => skillBtn(f, o, o.p.id, '', o.p.name)).join('')}</p>` : ''}${others ? `<p class="hint">${others} more skill${others === 1 ? '' : 's'} of other Spacefarers: their players press them on their own pages.</p>` : ''}
+    ${skills.length ? `<p class="ap-rollbar ap-fcrew"><span class="ap-fsmall">The crew’s skills</span>${skills.map(o => skillBtn(f, o, o.p.id, '', o.p.name, o.p.pc ? crew.find(cc => cc.id === o.p.id) : null)).join('')}</p>` : ''}${others ? `<p class="hint">${others} more skill${others === 1 ? '' : 's'} of other Spacefarers: their players press them on their own pages.</p>` : ''}
     ${x.boardOk && crits.length ? `<div class="ap-fboard"><p class="ap-rollbar"><label class="ap-fsmall">Board <select data-fk="bship">${crits.map(y => `<option value="${y.id}">${esc(y.name)}</option>`).join('')}</select></label>${crew.map(p => `<label class="ap-fsmall"><input type="checkbox" data-fk="bpc.${p.id}" ${mem(`bpc.${p.id}`) ? 'checked' : ''}> ${esc(p.name || 'A Spacefarer')}</label>`).join('')}<button type="button" class="btn small primary" data-fdo="board">Board it</button></p></div>` : ''}
     ${help('What these do', `<p>Each module takes a die with the number shown on it. Escape: 2 dice, and the pilot’s Grace Challenge Roll against the toughest ship’s Actions${/\breroll\b[^.]*\bescap/i.test(rolesText(f)) ? ' (the Pilot rerolls a failed try once)' : ''}. Boost Escape: no roll, ${boost ? `${boost} Fuel come off when the fight ends` : 'no Fuel needed'}${f.flag?.boostOnly ? ' (the only way out of this fight)' : ''}. Repair: once a turn, one die and ${repairCost()} Scraps for ${/d10\s*\+\s*TEC/i.test(rolesText(f)) ? 'd10' : 'd6'} + Tech Hull. Each Shield stops the next hit that comes in (the book’s order: apply the hits under “To apply” in the order they came).</p>${skills.map(o => `<p><b>${esc(o.s.name)}</b> (${esc(o.p.name)}) ${md(o.s.text || '').replace(/<\/?p>/g, '')}</p>`).join('')}`)}</div>`;
 }
 const statLine = (x, e) => { const s = x.k === 'foe' ? foeStats(x) : x.own?.stats || e?.stats || x.stats; if (!s || isShip(x)) return ''; return `<p class="ap-fstats">${Object.entries(SNAME).map(([k, n]) => `<span>${n.slice(0, 3).toUpperCase()} <b>${Number(s[k]) || 0}</b></span>`).join('')}<span>Armor <b>${x.armor || 0}</b></span><span>Health <b>${x.max}</b></span></p>`; };
 function card(v, f, x, i, runs, gm, done) {
-  const now = i === f.turn && !done, e = data(x), me = meId(), mineRow = x.k === 'pc' && cloud.get(x.ref)?.owner === me, enemyCtl = runs || !gm, side = ours(x), boss = runs || cloud.who()?.me?.role === 'dm';
+  const now = i === f.turn && !done && !f.wait, e = data(x), me = meId(), mineRow = x.k === 'pc' && ownerOf(v, x.ref) === me, enemyCtl = runs || !gm, side = ours(x), boss = runs || cloud.who()?.me?.role === 'dm';
+  // another player's Spacefarer, seen by whoever runs a voyage without a game master: their buttons are folded away (pressed only when asked)
+  const other = x.k === 'pc' && !mineRow && !!ownerOf(v, x.ref) && !gm && cloud.who()?.me?.role !== 'dm';
   // Hit, Heal and the rest on a card of your side: its own player, whoever runs the voyage, or a game master (the runner checks it too)
   const hand = x.k === 'pc' ? boss || mineRow || !x.ref || !cloud.get(x.ref) && !cloud.who() : side ? boss : enemyCtl;
   const link = e && x.ref ? `<a href="#/ap/${x.k === 'ship' ? 's' : 'e'}/${x.of || x.ref}">${esc(x.name)}</a>` : esc(x.name), diff = diffOf(x), turnTag = x.k === 'myship' || mineRow ? 'Your turn' : x.k === 'crew' ? 'The crew’s turn' : 'Their turn';
   const st = Object.entries(x.st || {}).filter(([, n]) => n > 0), canSt = !done;
   const life = `${bar(x)}<b class="ap-fhp">${x.hp}/${x.max}</b> <span class="ap-fsmall">${isShip(x) ? `Hull${isCrit(x) ? ' (critical)' : ''}` : 'Health'}</span>${!isShip(x) ? ` · <span class="ap-fsmall">Armor ${x.st?.shock > 0 ? '0 (Shocked)' : x.armor || 0}</span>` : ''}
     ${isShip(x) ? ` · <span class="ap-fsmall">Shields</span> ${canSt ? `<button type="button" class="btn tiny" data-fdo="sh" data-id="${x.id}" data-by="-1" aria-label="${esc(x.name)}: one Shield less">−</button>` : ''}<b>${x.sh || 0}</b>${canSt ? `<button type="button" class="btn tiny" data-fdo="sh" data-id="${x.id}" data-by="1" aria-label="${esc(x.name)}: one Shield more">+</button>` : ''}` : ''}
-    ${x.k === 'ship' ? ` · <span class="ap-fsmall">${x.acts || 1} Action${(x.acts || 1) === 1 ? '' : 's'}${x.adj ? ` (${x.adj > 0 ? '+' : ''}${x.adj} next turn)` : ''}</span>` : ''}${x.k === 'myship' ? (() => { const lv = liveNumbers(v); return lv ? ` · <span class="ap-fsmall">Fuel</span> <b>${lv.fuel}</b>${lv.fuelDue ? ` <small>(${lv.fuelDue} comes off when the fight ends)</small>` : ''}` : ''; })() : ''}`;
+    ${x.k === 'ship' ? ` · <span class="ap-fsmall">${x.acts || 1} Action${(x.acts || 1) === 1 ? '' : 's'}${x.adj ? ` (${x.adj > 0 ? '+' : ''}${x.adj} next turn)` : ''}</span>` : ''}${x.k === 'myship' ? (() => { const lv = liveNumbers(v); return lv ? ` · <span class="ap-fsmall">Fuel</span> <b>${lv.fuel}</b>${lv.fuelDue ? ` <small>(${lv.fuelDue} spent already counted here; the ship’s own Fuel is changed once, when the fight ends)</small>` : ''}` : ''; })() : ''}`;
   const moves = e?.moves?.length ? `<details class="ap-fmoves" ${open(`mv.${x.id}`)}><summary>Moves${e.skill ? ` · ${esc(e.skill.name)}` : ''}</summary>${e.skill ? `<p><b>${esc(e.skill.name)}</b> ${md(e.skill.text).replace(/<\/?p>/g, '')}</p>` : ''}<ol>${e.moves.map(m => `<li><b>${esc(m.roll)}</b> ${esc(m.name || '')} <small>${md(m.text).replace(/<\/?p>/g, '')}</small></li>`).join('')}</ol></details>` : '';
-  const stunned = i === f.turn && x.skip, may = mayAct(x, runs);
+  const stunned = i === f.turn && x.skip, may = mayAct(x, runs, v);
   const acting = done || stunned ? '' : (x.k === 'pc' || x.k === 'crew') && !may ? `<p class="hint">${x.k === 'crew' ? `${esc(x.name)} is hired crew: whoever runs the voyage acts for them.` : `${esc(x.name)}’s player acts for them on their own page.`}</p>` : x.k === 'pc' || x.k === 'crew' ? pcTools(v, x, f) : x.k === 'myship' ? shipTools(v, x, f, now, runs) : '';
   const last = e && x.last && !done ? `<p class="ap-fsmall ap-flast">Last move: ${esc(x.last)}</p>` : '';
   // out of its turn a Spacefarer waits (the book: you act on your own turn); whoever runs the voyage may still let them act, and the log says so
   const outOfTurn = boss ? `<details class="ap-fact" data-force ${open(`act.${x.id}`)}><summary>Act out of turn (you allow it: it’s logged)</summary>${acting}</details>` : `<p class="hint">${mineRow ? 'Not your turn yet: you act when it comes round.' : `${esc(x.name)} acts on their own turn.`}</p>`;
-  const tools = done ? '' : stunned ? `<p class="hint">${esc(x.name)} is Stunned and skips this turn${x.stunR ? ' (rolled a 1)' : ''}.</p>` : !up(x) ? '' : acting ? (now || x.k === 'myship' || !may || f.space ? acting : outOfTurn) : last;
+  const forThem = `<details class="ap-fact ap-ffor"${now ? '' : ' data-force'}><summary>Act for ${esc(x.name)}${now ? '' : ' out of turn'} (their player’s buttons: only if they ask you to; it’s logged)</summary>${acting}</details>`;
+  const tools0 = done ? '' : stunned ? `<p class="hint">${esc(x.name)} is Stunned and skips this turn${x.stunR ? ' (rolled a 1)' : ''}.</p>` : !up(x) ? '' : acting && other && may && (x.k === 'pc') ? `${now ? `<p class="hint">${esc(x.name)}’s turn: their player acts on their own page.</p>` : ''}${forThem}` : acting ? (now || x.k === 'myship' || !may || f.space ? acting : outOfTurn) : last;
+  // another player's Spacefarer whose turn it is: if their player has left, anyone in the fight can end the turn, Escape or take them out of it
+  const left = Math.max(0, Math.ceil((AWAY - (Date.now() - (Number(f.turnAt) || Date.now()))) / 1000));
+  const awayBox = now && x.k === 'pc' && !may && !boss && up(x) ? `<details class="ap-faway" ${open(`away.${x.id}`)}><summary>Is ${esc(x.name)}’s player away?</summary><p class="hint">${left ? `These work once the turn has lasted ${Math.round(AWAY / 60e3)} minutes (in ${left} s): a player who is still there takes their own turn.` : 'Their turn has lasted long enough: anyone in the fight may do this for them (it’s logged).'}</p>
+    <p class="ap-rollbar"><button type="button" class="btn small" data-fdo="next" data-away="1">Skip their turn</button>${x.sym || f.noEsc ? '' : `<button type="button" class="btn small" data-fdo="escape" data-by="${x.id}">Escape for them</button>`}<button type="button" class="btn small" data-fdo="gone" data-id="${x.id}">They leave the fight</button></p></details>` : '';
+  const tools = `${tools0}${awayBox}`;
   const ctl = enemyCtl || side;
   const more = done ? '' : `<details class="ap-fmore" ${open(`more.${x.id}`)}><summary aria-label="More for ${esc(x.name)}: conditions, beaten, leaves">More</summary><p class="ap-rollbar">${ctl && (x.k === 'foe' || x.k === 'ship') ? `<button type="button" class="btn tiny" data-fdo="beaten" data-id="${x.id}">Beaten</button><button type="button" class="btn tiny" data-fdo="ally" data-id="${x.id}">${x.ally ? 'Make it an enemy' : 'On our side'}</button>` : ''}${boss && e?.moves?.length && up(x) ? `<button type="button" class="btn tiny" data-fdo="move" data-id="${x.id}" title="Its moves are rolled by themselves when its turn starts">Roll an extra move (logged)</button>` : ''}
     ${ctl ? `<button type="button" class="btn tiny" data-fdo="gone" data-id="${x.id}">${x.gone ? 'Back in the fight' : 'Leaves the fight'}</button>` : ''}
@@ -1370,13 +1648,22 @@ function lootBox(v, f, l, li) {
 }
 /** Whether a loot part doesn't fit on a sheet (as the sheet will be once what's booked on it is taken). */
 const noRoom = (f, c, e) => { const part = splitShip(e).sheet; if (!part) return false; let s = c; for (const b of f.bill || []) if (!b.done && b.ch === c.id) s = payBillAll(s, b).c; return (safe(() => EF.applyEffect(part, { c: s, rng: () => 0.5 }).missed, []) || []).length > 0; };
+/** The EXP each Spacefarer gets: all of it each, or split evenly with the odd points going one each to the first in the turn order (so 1 EXP
+ *  for two isn't "+0 each"). { id: n } */
+export function expShares(f, crew, total, mode = f?.exp?.mode || 'split') {
+  const at = id => { const i = (f?.list || []).findIndex(x => x.k === 'pc' && x.ref === id); return i < 0 ? 1e3 : i; };
+  const order = [...(crew || [])].sort((a, b) => at(a.id) - at(b.id)), n = order.length; if (!n) return {};
+  if (mode === 'all') return Object.fromEntries(order.map(c => [c.id, total]));
+  const each = Math.floor(total / n), odd = total - each * n; return Object.fromEntries(order.map((c, i) => [c.id, each + (i < odd ? 1 : 0)]));
+}
 function winBox(v, f, runs, s) {
-  const crew = crewOf(v), n = crew.length, mode = f.exp?.mode || 'split', each = mode === 'all' ? s.exp : Math.floor(s.exp / Math.max(1, n)), rest = mode === 'all' ? 0 : s.exp - each * n, given = f.exp?.given || {};
+  const crew = expCrew(v, f), n = crew.length, mode = f.exp?.mode || 'split', per = expShares(f, crew, s.exp, mode), each = mode === 'all' ? s.exp : Math.floor(s.exp / Math.max(1, n)), rest = 0, given = f.exp?.given || {};
   if (f.sim) { const r = simResult(f), vig = Object.values(r.simVig)[0], pcs = f.list.filter(x => x.k === 'pc' && !x.gone), foes = [...new Set(s.units.filter(u => u.beaten).map(u => u.name.replace(/\s+\d+$/, '')))].join(', ');
     return `<div class="ap-fwin"><h3>Won the Combat Sim!</h3><p>The win counts: <b>${s.exp} EXP</b>${pcs.length > 1 ? `, ${Object.values(r.simExp)[0] || 0} each` : ''}${vig ? `, and <b>+${vig} VIG</b> the next time ${pcs.length > 1 ? 'they fight' : `${esc(pcs[0]?.name || 'they')} fights`} ${esc(foes)} for real` : ''}. No loot, and Health and Energy go back to what they were.${simSvc() ? ' (the Settlement’s Combat Sim)' : ''}</p>${simEnd(f, runs)}</div>`; }
   return `<div class="ap-fwin"><h3>Won!</h3><ul class="ap-funits">${s.units.map(u => `<li>${esc(u.name)} <span class="ap-ftag d-${u.diff}">${DIFF[u.diff] || '?'}</span> ${u.beaten ? `<b>+${u.exp} EXP</b>` : '<small>left, not beaten: no EXP</small>'}</li>`).join('')}</ul>
-    <p><b>${s.exp} EXP</b> for the crew.${n > 1 ? ` <label class="ap-fsmall">Share <select data-fk="expmode" data-fdo-change="expmode" ${runs ? '' : 'disabled'}><option value="split" ${mode === 'split' ? 'selected' : ''}>Split it: ${Math.floor(s.exp / n)} each</option><option value="all" ${mode === 'all' ? 'selected' : ''}>Everyone gets all ${s.exp}</option></select></label>` : ''}${rest ? ` <small>${rest} left over: give it to someone by hand.</small>` : ''}</p>
-    ${n ? `<ul class="ap-fgiven">${crew.map(c => `<li>${esc(c.name)}: ${given[c.id] !== undefined ? `+${given[c.id]} added to the sheet ✓` : f.exp?.shared ? `+${f.exp.each} waiting (it’s added when they open the voyage, or add it on the sheet)` : `+${each}`}</li>`).join('')}</ul>` : '<p class="hint">No Spacefarer is aboard: add the EXP on a sheet by hand.</p>'}
+    ${s.bonus ? `<p class="hint">+${s.bonus.n} EXP from ${esc(s.bonus.name || 'your faction')} (a Hard or Boss fight won): counted in the ${s.exp}.</p>` : ''}${crewOf(v).length > n ? `<p class="hint">Only those who were in the fight share it: ${esc(crew.map(c => c.name).join(', ') || 'nobody')}.</p>` : ''}
+    <p><b>${s.exp} EXP</b> for the crew.${n > 1 ? ` <label class="ap-fsmall">Share <select data-fk="expmode" data-fdo-change="expmode" ${runs ? '' : 'disabled'}><option value="split" ${mode === 'split' ? 'selected' : ''}>Split it: ${Math.floor(s.exp / n)} each${s.exp % n ? ` (the odd ${s.exp % n === 1 ? 'point goes' : 'points go'} to the first in turn order)` : ''}</option><option value="all" ${mode === 'all' ? 'selected' : ''}>Everyone gets all ${s.exp}</option></select></label>` : ''}${rest ? ` <small>${rest} left over: give it to someone by hand.</small>` : ''}</p>
+    ${n ? `<ul class="ap-fgiven">${crew.map(c => `<li>${esc(c.name)}: ${given[c.id] !== undefined ? `+${given[c.id]} added to the sheet ✓` : f.exp?.shared ? `+${expFor(f, c.id)} waiting (it’s added when they open the voyage, or add it on the sheet)` : `+${per[c.id] ?? each}`}</li>`).join('')}</ul>` : '<p class="hint">No Spacefarer is aboard: add the EXP on a sheet by hand.</p>'}
     <p class="ap-rollbar">${runs && n && !f.exp?.shared ? '<button type="button" class="btn primary" data-fdo="share">Share the EXP</button>' : ''}${(runs || v.d.mode !== 'gm') && s.units.some(u => u.beaten && !(f.looted || []).includes(u.key)) ? '<button type="button" class="btn" data-fdo="loot">Roll the loot</button>' : ''}</p>
     ${(f.loot || []).map((l, li) => lootBox(v, f, l, li)).join('')}${endBox(f, runs, v, s)}</div>`;
 }
@@ -1384,7 +1671,7 @@ function winBox(v, f, runs, s) {
 const lootLeft = f => (f.loot || []).reduce((n, l, li) => n + l.steps.filter((st, si) => !!lootPart(f, `${li}-${si}`) && !f.taken?.[`${li}-${si}`]).length, 0);
 /** "End the fight", asked inline first, with what's still to do: EXP not shared, loot not rolled or not taken (with a button to do it first). */
 function endBox(f, runs, v, s) {
-  if (!runs) return ''; const crew = v ? crewOf(v) : [], warn = [];
+  if (!runs) return `<p class="hint">Whoever runs the voyage${v?.d?.mode === 'gm' ? ' (the game master)' : ''} ends the fight for everyone: until then it stays open here.</p>`; const crew = v ? expCrew(v, f) : [], warn = [];
   if (s?.won && !f.sim) { if (s.exp && crew.length && !f.exp?.shared) warn.push({ op: 'share', t: `the ${s.exp} EXP isn’t shared yet`, b: 'Share the EXP first' });
     if (s.units.some(u => u.beaten && !(f.looted || []).includes(u.key))) warn.push({ op: 'loot', t: 'the loot isn’t rolled yet', b: 'Roll the loot first' });
     const left = lootLeft(f); if (left) warn.push({ op: 'lootrest', t: `${left} part${left === 1 ? '' : 's'} of the loot ${left === 1 ? 'is' : 'are'} not taken (give ${left === 1 ? 'it' : 'them'} above)`, b: 'Put the rest in the Cargo Hold' }); }
@@ -1404,7 +1691,10 @@ function cyLost(v, runs) {
 /** Buttons whose act is on the way to the runner: "sending…". */
 function markBusy(html, v) {
   let ops = []; try { ops = (TB.waiting?.(v) || []).map(a => a.d?.op).filter(o => o?.op === 'fight'); } catch { ops = []; } if (!ops.length) return html;
-  const keys = ['p', 'i', 'id', 'g', 'by', 'k', 'role', 'who'];
+  const keys = ['p', 'i', 'id', 'g', 'by', 'k', 'role', 'who', 'ch'];
+  // a sign until the runner's page has put it on: what was sent, and that it's on its way
+  const sent = [...new Set(ops.map(o => actWords(o)))].slice(0, 4).join(', '), sign = `<p class="ap-fsent" role="status">Sent: ${esc(sent)}. Waiting for the page of whoever runs the voyage to put it on${ops.length > 1 ? ` (${ops.length} presses)` : ''}.</p>`;
+  html = html.replace('</h2>', `</h2>${sign}`);
   return html.replace(/<button([^>]*?)data-fdo="([a-z]+)"([^>]*)>/g, (all, a, op, b) => {
     const attrs = `${a} ${b}`, get1 = k => new RegExp(`data-${k}="([^"]*)"`).exec(attrs)?.[1];
     const hit = ops.some(o => o.do === op && keys.every(k => { const mine = get1(k); return mine === undefined || o[k] === undefined || String(o[k]) === mine; }));
@@ -1415,26 +1705,42 @@ function markBusy(html, v) {
 export function fightPanel(v, runs) {
   const f = v.d.fight; if (!f?.list) return '';
   setTimeout(() => fightSync(v), 0);
-  const gm = v.d.mode === 'gm', now = f.list[f.turn], s = state(f), me = meId(), simMine = f.sim && !!me && f.list.some(x => x.k === 'pc' && cloud.get(x.ref)?.owner === me), mine = now?.k === 'pc' && cloud.get(now.ref)?.owner === me, done = s.won || s.fled || s.lost, ctl = runs || !gm;
-  const dodges = f.space ? aboardOf(crewOf(v), v.d.ship || {}).flatMap(p => skillsOf(p.pc ? crewOf(v).find(c => c.id === p.id) : null, p.role).filter(o => DODGE.test(o.s.text || '') && !f.usedSk?.[skKey(p.id, o.r.id, o.k)]).map(o => ({ ...o, p }))) : [], ms = myShip(f);
+  const gm = v.d.mode === 'gm', now = f.wait ? null : f.list[f.turn], s = state(f), me = meId(), simMine = f.sim && !!me && f.list.some(x => x.k === 'pc' && cloud.get(x.ref)?.owner === me), mine = now?.k === 'pc' && cloud.get(now.ref)?.owner === me, done = s.won || s.fled || s.lost, ctl = runs || !gm;
+  // your ship's turn is the whole crew's: everyone aboard with a Spacefarer of their own sees the sign
+  const shipMine = now?.k === 'myship' && !done && (runs || crewOf(v).some(c => ownSheet(c.id))), unspent = now?.k === 'myship' ? (now.dice || []).filter(y => !y.used).map(y => y.v) : [];
+  // a Spacefarer aboard who isn't in this fight on foot (came aboard later, or left it): "Join the fight"
+  const joiners = !f.space && !f.cyber && !f.sim && !done ? crewOf(v).filter(c => (runs || ownSheet(c.id) || cloud.who()?.me?.role === 'dm') && !f.list.some(y => y.k === 'pc' && y.ref === c.id && !y.gone && !y.board)) : [];
+  const enemyTurn = gm && !runs && cloud.who()?.me?.role !== 'dm' && now && !ours(now);
+  // Dodge skills: every one still open holds a hit on your ship back from "Apply them all"; the buttons only for whoever may press them
+  const dodgeAll = f.space && !done ? dodgeSkills(f, v, crewOf(v)) : [], dodges = dodgeAll.filter(o => mayAct(o.p.pc ? { k: 'pc', ref: o.p.id } : { k: 'crew' }, runs, v)), ms = myShip(f);
+  const heldN = dodgeAll.length ? (f.pend || []).filter(p => dodgeable(f, p)).length : 0, dodgeNames = [...new Set(dodgeAll.map(o => `${o.p.name} (${o.s.name})`))].join(', ');
   const shLeft = Object.fromEntries(f.list.filter(isShip).map(y => [y.id, y.sh || 0])), stops = new Set();
   for (const p of f.pend || []) if (p.kind === 'dmg' && !p.ignS) for (const id of p.to) if (shLeft[id] > 0) { shLeft[id] -= Math.min(shLeft[id], p.hits || 1); stops.add(p.id); }
-  const pend = (f.pend || []).map(p => `<li>${esc(rowOf(f, p.from)?.name || '')}: ${esc(pendWords(f, p))}${stops.has(p.id) ? ' <span class="ap-ftag">a Shield stops this hit</span>' : ''}
-      ${ctl ? `<button type="button" class="btn tiny primary" data-fdo="apply" data-p="${p.id}">Apply</button><button type="button" class="btn tiny" data-fdo="drop" data-p="${p.id}">Skip it</button>` : ''}${p.kind === 'dmg' && ms && p.to.includes(ms.id) ? dodges.map(o => `<button type="button" class="btn tiny" data-fdo="skill" data-role="${o.r.id}" data-k="${o.k}" data-who="${esc(o.p.id)}" data-name="${esc(o.p.name)}" data-p="${p.id}">Dodge: ${esc(o.s.name)} <small>${esc(costWords(o.s.cost))}</small></button>`).join('') : ''}</li>`).join('');
+  const pend = (f.pend || []).map(p => { const dg = dodgeAll.length && dodgeable(f, p), mine = dg ? dodges : [];
+    return `<li${dg ? ' class="ap-fdodgeable"' : ''}><span class="ap-fpw">${esc(rowOf(f, p.from)?.name || '')}: ${esc(pendWords(f, p))}${stops.has(p.id) ? ' <span class="ap-ftag">a Shield stops this hit</span>' : ''}${dg && !mine.length ? ` <span class="ap-ftag">Dodge waiting: ${esc(dodgeNames)}</span>` : ''}</span>
+      ${mine.length ? `<span class="ap-fdodge">${mine.map(o => { const cc = o.p.pc ? crewOf(v).find(y => y.id === o.p.id) : null; return `<button type="button" class="btn tiny good" data-fdo="skill" data-role="${o.r.id}" data-k="${o.k}" data-who="${esc(o.p.id)}" data-name="${esc(o.p.name)}" data-p="${p.id}">Dodge: ${esc(o.s.name)}${dodges.length > 1 || !o.p.pc || ownerOf(v, o.p.id) !== me ? ` (${esc(o.p.name)})` : ''} <small>${esc(costWords(realCost(o.s.cost, cc)))}</small></button>`; }).join('')}</span>` : ''}
+      ${ctl ? `<span class="ap-fpbtns"><button type="button" class="btn tiny primary" data-fdo="apply" data-p="${p.id}">${dg ? 'Apply (no dodge)' : 'Apply'}</button><button type="button" class="btn tiny" data-fdo="drop" data-p="${p.id}">Skip it</button></span>` : ''}</li>`; }).join('');
   const scale = runs && !f.space && !f.sim && f.round === 1 && !done && get('rules', 'multiplayer-combat') ? `<label class="ap-fsmall ap-fscale"><input type="checkbox" data-fk="scale" data-fdo-change="scale" ${f.scaled ? 'checked' : ''}> Optional: scale the enemies for ${f.list.filter(y => y.k === 'pc' && !y.gone).length} players (the book’s guide; off unless ticked)</label>` : '';
   const waits = (f.pend || []).length;
-  const mal = (f.mal || []).filter(m => !m.done).map(m => ({ m, x: rowOf(f, m.by) })).filter(o => o.x).map(({ m, x }) => `<li>${esc(x.name)}’s HACK failed: Malware. ${mayAct(x, runs) ? `<button type="button" class="btn tiny primary" data-fdo="malware" data-p="${m.id}" data-by="${x.id}">Roll on the Malware table</button>` : '<span class="hint">their player rolls it</span>'}</li>`).join('');
-  const html = `<div class="ap-panel ap-fight${f.space ? ' space' : ''}"><h2>${f.sim ? 'Combat Sim' : f.space ? 'Space battle' : 'Fight'} <small>round ${f.round}${now && !done ? ` · ${esc(now.name)}’s turn` : ''}</small></h2>
+  const mal = (f.mal || []).filter(m => !m.done).map(m => ({ m, x: rowOf(f, m.by) })).filter(o => o.x).map(({ m, x }) => `<li>${esc(x.name)}’s HACK failed: Malware. ${mayAct(x, runs, v) ? `<button type="button" class="btn tiny primary" data-fdo="malware" data-p="${m.id}" data-by="${x.id}">Roll on the Malware table</button>` : '<span class="hint">their player rolls it</span>'}</li>`).join('');
+  const html = `<div class="ap-panel ap-fight${f.space ? ' space' : ''}${mine || shipMine ? ' ap-fmine' : ''}" data-fat="${esc(stampOf(f))}" data-fdv="${esc(f.space ? diceSig(f) : '')}" data-fpv="${esc(pendSig(f))}"><h2>${f.sim ? 'Combat Sim' : f.space ? 'Space battle' : 'Fight'} <small>round ${f.round}${now && !done ? ` · ${esc(now.name)}’s turn` : ''}</small></h2>
     ${f.sim ? '<p class="hint">A Combat Sim: a practice fight that doesn’t hold up the voyage. Nobody dies, no loot, nothing is used up, and Health and Energy go back when it ends. A win gives its EXP and a VIG bonus for the next real fight against that enemy.</p>' : ''}${f.cyber ? '<p class="hint">A fight in the Cybersphere: losing it doesn’t kill or scar. You are thrown out of the network and lose Energy.</p>' : ''}
-    ${f.no?.u && f.no.u === me && Date.now() - (f.no.t || 0) < 120e3 ? `<p class="ap-fno" role="alert">Not done: ${esc(f.no.why)}</p>` : ''}${(f.bill || []).some(b => !b.done && b.pay === 'o') ? `<p class="hint">Costs waiting to come off a sheet (its player’s page takes them off): ${esc((f.bill || []).filter(b => !b.done && b.pay === 'o').map(b => `${sheet(v, b.ch)?.name || 'a Spacefarer'}: ${[costWords(b.cost), b.item ? get('gear', b.item)?.name || 'an item' : ''].filter(Boolean).join(' + ')}`).join('; '))}.</p>` : ''}${f.purse?.scraps ? `<p class="hint">${f.purse.scraps} Scraps from the crew purse, taken when the fight ends.</p>` : ''}
+    ${f.no?.u && f.no.u === me && Date.now() - (f.no.t || 0) < 120e3 ? `<p class="ap-fno" role="alert">Not done: ${esc(f.no.why)}</p>` : ''}${(f.bill || []).some(b => !b.done && b.pay === 'o' && billReal(b)) ? `<p class="hint">Costs waiting to come off a sheet (its player’s page takes them off): ${esc((f.bill || []).filter(b => !b.done && b.pay === 'o' && billReal(b)).map(b => `${sheet(v, b.ch)?.name || 'a Spacefarer'}: ${[costWords(b.cost), b.item ? get('gear', b.item)?.name || 'an item' : ''].filter(Boolean).join(' + ')}`).join('; '))}.</p>` : ''}${f.purse?.scraps ? `<p class="hint">${f.purse.scraps} Scraps from the crew purse, taken when the fight ends.</p>` : ''}
+    ${heldN && dodges.length ? `<p class="ap-fdodgewait" role="alert"><b>Dodge waiting:</b> ${esc([...new Set(dodges.map(o => `${o.p.name} (${o.s.name})`))].join(', '))} can stop ${heldN === 1 ? 'a hit' : `one of ${heldN} hits`} on ${esc(ms?.name || 'the ship')}. Press “Dodge” under “To apply” below.</p>` : ''}
+    ${f.backAsk && (runs || cloud.who()?.me?.role === 'dm') && f.undo && !done ? `<div class="ap-fback" role="alert"><p><b>${esc(f.backAsk.nm || 'A crewmate')} asks to go back to ${esc(f.undo.name || 'the last')}’s turn</b> (a turn skipped by mistake). What happened since would be undone.</p><p class="ap-rollbar"><button type="button" class="btn primary" data-fdo="back">Yes, go back</button><button type="button" class="btn" data-fdo="backno">No</button></p></div>` : ''}
+    ${f.wait ? `<div class="ap-fwait" role="alert"><p><b>The fight hasn’t begun.</b> Look at who you face below. ${ctl ? 'Begin it, or back off by ending it.' : 'The game master begins it.'}</p>${ctl ? `<p class="ap-rollbar"><button type="button" class="btn primary" data-fdo="begin">Begin the fight</button>${runs ? '<button type="button" class="btn" data-fask="end">Back off (end it)</button>' : ''}</p>` : ''}</div>` : ''}
+    ${shipMine ? `<p class="ap-fyour" role="status">It’s your ship’s turn: ${now.dice?.length ? `${unspent.length} Action Di${unspent.length === 1 ? 'e' : 'ce'} left to spend${unspent.length ? ` (${unspent.join(', ')})` : ''}` : 'roll the Action Dice'}, then press <b>Next turn</b>.</p>` : ''}
+    ${joiners.length ? `<p class="ap-rollbar ap-fjoin"><span class="hint">Aboard but not in this fight:</span>${joiners.map(c => `<button type="button" class="btn small" data-fdo="join" data-ch="${esc(c.id)}">Join the fight: ${esc(c.name || 'a Spacefarer')}</button>`).join('')}</p>` : ''}
     ${mine && !done ? `<p class="ap-fyour">It’s your turn${f.space ? '' : ' (one Main and one Side Action, or two Side Actions)'}: attack, use something, or Escape, then press <b>Next turn</b>.${actionsLeft(f, now) ? ` ${esc(actionsLeft(f, now))}` : ''}</p>` : ''}
     <details class="ap-fhow" ${open('how')}><summary>How a turn works</summary>${f.space ? '<p>Your ship rolls its Action Dice at the start of its turn. Spend each die on a module that takes that number (shown on each module), escape with 2 dice, or repair with 1. Each Shield stops one whole hit. Enemy ships roll a move for each of their Actions. Everyone aboard can use their role’s skills from the ship’s card.</p>' : '<p>On your turn: one Main action (a weapon attack, a hack, cybertech or Escape) and one Side action (an item, a drone), or two Side actions. Hits always land: roll the damage, the target’s Armor comes off. Enemies roll a d10 on their move list and go for the next of you in the turn order.</p>'}<p>Damage and conditions waiting under “To apply” are only put on when someone presses Apply, so a dodge or a resisted move can be skipped. Conditions count down at the start of each one’s own turn.</p></details>
-    ${s.won ? winBox(v, f, runs, s) : s.fled ? `<div class="ap-fwin"><h3>You got away.</h3><p>${f.boost ? (f.boostFuel ?? boostCost()) ? `Boost Escape: ${f.boostFuel ?? boostCost()} Fuel come off when the fight ends. ` : 'Boost Escape, no Fuel needed. ' : ''}${f.space ? 'Shields go back to 0. ' : ''}${f.sim ? 'Only a Combat Sim: nothing won, nothing lost.' : 'The hex you flee from stays unexplored.'}</p>${f.sim ? simEnd(f, runs) : endBox(f, runs, v, s)}</div>` : s.lost ? `<div class="ap-fwin lost"><h3>The crew is down.</h3>${f.sim ? `<p>Only a Combat Sim: nobody dies and there are no scars.</p>${simEnd(f, runs)}` : f.cyber ? cyLost(v, runs) : `<p>Roll for an Abyssal Scar${scarTable() ? ` on ${md(`[[t:${scarTable().id}]]`).replace(/<\/?p>/g, '')}` : ''}.${f.space && f.list.some(y => y.k === 'myship') ? ' Contraband in the Cargo Hold and on the sheets is lost when it ends.' : ''}</p>${endBox(f, runs, v, s)}`}</div>` : ''}
+    ${s.won ? winBox(v, f, runs, s) : s.fled ? `<div class="ap-fwin"><h3>You got away.</h3><p>${f.boost ? (f.boostFuel ?? boostCost()) ? `Boost Escape: ${f.boostFuel ?? boostCost()} Fuel (taken once, when the fight ends). ` : 'Boost Escape, no Fuel needed. ' : ''}${f.space ? 'Shields go back to 0. ' : ''}${f.sim ? 'Only a Combat Sim: nothing won, nothing lost.' : f.cyber ? 'Out of the fight; you are still in the network.' : 'A hex explored this cycle stays unexplored when you flee it (book p.30); one explored before stays as it is.'}</p>${f.sim ? simEnd(f, runs) : endBox(f, runs, v, s)}</div>` : s.lost ? `<div class="ap-fwin lost"><h3>The crew is down.</h3>${f.sim ? `<p>Only a Combat Sim: nobody dies and there are no scars.</p>${simEnd(f, runs)}` : f.cyber ? cyLost(v, runs) : `<p>Roll for an Abyssal Scar${scarTable() ? ` on ${md(`[[t:${scarTable().id}]]`).replace(/<\/?p>/g, '')}` : ''}.${f.space && f.list.some(y => y.k === 'myship') ? ' Contraband in the Cargo Hold and on the sheets is lost when it ends.' : ''}</p>${endBox(f, runs, v, s)}`}</div>` : ''}
     <ol class="ap-fcards" aria-label="Who is in the fight, in turn order">${f.list.map((x, i) => card(v, f, x, i, runs, gm, done)).join('')}</ol>
-    ${mal ? `<div class="ap-fpend ap-fmal"><h3>Malware</h3><ul>${mal}</ul></div>` : ''}${pend ? `<div class="ap-fpend"><h3>To apply</h3><ul>${pend}</ul>${ctl && waits > 1 ? '<button type="button" class="btn small" data-fdo="applyall">Apply them all</button>' : ''}</div>` : ''}
-    ${!done ? `<div class="ap-fask" data-fasked="next" hidden><p><b>${waits} effect${waits === 1 ? ' is' : 's are'} still waiting under “To apply”.</b></p><p class="ap-rollbar"><button type="button" class="btn primary" data-fdo="next" data-then="apply">Apply them, then next turn</button><button type="button" class="btn" data-fdo="next" data-then="keep">Keep them waiting, next turn</button><button type="button" class="btn" data-fback>Back</button></p></div>
-      <p class="ap-rollbar ap-fnext"><button type="button" class="btn primary" ${waits ? 'data-fask="next"' : 'data-fdo="next"'}>Next turn</button>${f.round === 1 && !f.first && ctl ? '<button type="button" class="btn small" data-fdo="first">Crew moves first</button>' : ''}
+    ${mal ? `<div class="ap-fpend ap-fmal"><h3>Malware</h3><ul>${mal}</ul><p class="hint">Roll it before Next turn.</p></div>` : ''}${pend && !done ? `<div class="ap-fpend"><h3>To apply</h3><ul>${pend}</ul>${ctl && waits > 1 ? `<p class="ap-rollbar ap-fapplyall">${heldN ? '<button type="button" class="btn small" data-fask="applyall">Apply them all</button>' : '<button type="button" class="btn small" data-fdo="applyall">Apply them all</button>'}</p>${heldN ? `<div class="ap-fask" data-fasked="applyall" hidden><p><b>${heldN === 1 ? 'A hit' : `${heldN} hits`} on ${esc(ms?.name || 'the ship')} can still be dodged</b> by ${esc(dodgeNames)}.</p><p class="ap-rollbar"><button type="button" class="btn primary" data-fdo="applyall">Apply the others, keep ${heldN === 1 ? 'that one' : 'those'} for a Dodge</button><button type="button" class="btn bad" data-fdo="applyall" data-sure="1">Apply all, no dodge</button><button type="button" class="btn" data-fback>Back</button></p></div>` : ''}` : ''}</div>` : ''}
+    ${!done && unspent.length ? `<div class="ap-fask" data-fasked="nextdice" hidden><p><b>${esc(now.name)} still has ${unspent.length} unspent Action Di${unspent.length === 1 ? 'e' : 'ce'} (${unspent.join(', ')}).</b> They are gone when its turn ends.</p><p class="ap-rollbar"><button type="button" class="btn bad" data-fdo="next" data-then="keep">Next turn anyway</button><button type="button" class="btn" data-fback>Back</button></p></div>` : ''}
+    ${!done ? `<div class="ap-fask" data-fasked="next" hidden><p><b>${waits} effect${waits === 1 ? ' is' : 's are'} still waiting under “To apply”.</b></p>${unspent.length ? `<p>${esc(now.name)} also has ${unspent.length} unspent Action Di${unspent.length === 1 ? 'e' : 'ce'} (${unspent.join(', ')}): gone when its turn ends.</p>` : ''}${heldN ? `<p>${heldN === 1 ? 'A hit' : `${heldN} hits`} on ${esc(ms?.name || 'the ship')} can still be dodged by ${esc(dodgeNames)}: “Apply them” keeps ${heldN === 1 ? 'it' : 'them'} waiting for the Dodge.</p>` : ''}<p class="ap-rollbar"><button type="button" class="btn primary" data-fdo="next" data-then="apply">Apply them${heldN ? ' (not the dodgeable hits)' : ''}, then next turn</button>${heldN ? '<button type="button" class="btn bad" data-fdo="next" data-then="apply" data-sure="1">Apply all, no dodge, then next turn</button>' : ''}<button type="button" class="btn" data-fdo="next" data-then="keep">Keep them waiting, next turn</button><button type="button" class="btn" data-fback>Back</button></p></div>
+      <p class="ap-rollbar ap-fnext">${f.wait ? '' : enemyTurn ? `<span class="hint">${esc(now.name)}’s turn: the game master ends it.</span>` : `<button type="button" class="btn primary" ${waits ? 'data-fask="next"' : unspent.length ? 'data-fask="nextdice"' : 'data-fdo="next"'}>Next turn</button>`}${f.undo ? (runs || cloud.who()?.me?.role === 'dm' ? `<button type="button" class="btn small" data-fask="back">Back one turn</button>` : f.backAsk ? '<span class="hint">Asked to go back: waiting for whoever runs the voyage.</span>' : `<button type="button" class="btn small" data-fdo="backask">Ask to go back to ${esc(f.undo.name || 'the last')}’s turn</button>`) : ''}${f.round === 1 && !f.first && ctl ? '<button type="button" class="btn small" data-fdo="first">Crew moves first</button>' : ''}
       <span class="ap-froll"><label class="ap-fsmall">Dice <input data-fk="roll" value="${esc(mem('roll', '2d6'))}" style="width:5em"></label><button type="button" class="btn small" data-fdo="roll">Roll</button></span>${(runs || cloud.who()?.me?.role === 'dm') && !f.space ? `<label class="ap-fsmall ap-fforce"><input type="checkbox" data-fk="force" ${mem('force') ? 'checked' : ''}> Allow the next action anyway (out of turn, or one more this turn; it’s logged)</label>` : ''}${runs || simMine ? `<button type="button" class="btn small" data-fask="end">${f.sim ? 'Stop the Combat Sim' : 'End the fight'}</button>` : ''}</p>
+      ${f.undo && (runs || cloud.who()?.me?.role === 'dm') ? `<div class="ap-fask" data-fasked="back" hidden><p><b>Go back to ${esc(f.undo.name || 'the last')}’s turn?</b> Everything since the last Next turn is undone (the log keeps it). For a turn skipped by mistake.</p><p class="ap-rollbar"><button type="button" class="btn primary" data-fdo="back">Yes, go back</button><button type="button" class="btn" data-fback>Back</button></p></div>` : ''}
       ${runs || simMine ? `<div class="ap-fask" data-fasked="end" hidden><p><b>${f.sim ? 'Stop the Combat Sim?' : 'End the fight for everyone?'}</b> Nobody has won yet${waits ? `, and ${waits} effect${waits === 1 ? ' is' : 's are'} still waiting under “To apply”` : ''}. It can’t be undone.</p><p class="ap-rollbar"><button type="button" class="btn primary" data-fdo="${runs ? 'end' : 'endsim'}">Yes, ${f.sim ? 'stop it' : 'end it'}</button><button type="button" class="btn" data-fback>Back</button></p></div>` : ''}
       ${scale}${runs ? `<details class="ap-fadd" ${open('add')}><summary>Add an enemy or ship</summary>${fightPicker('add')}</details>` : ''}` : ''}
     <ol class="ap-flog" reversed aria-label="Fight log">${[...f.log].reverse().map(l => `<li>${md(l).replace(/<\/?p>/g, '')}</li>`).join('')}</ol></div>`;
@@ -1442,13 +1748,15 @@ export function fightPanel(v, runs) {
 }
 
 // ------------------------------------------------------------------ the buttons
-let TAP = { k: '', t: 0 };
+let TAP = { k: '', t: 0 }, CLICK = null;
 /** The fight's buttons (and the picker's), for the voyage page. put saves the voyage (the runner); act sends a crew member's request. */
 export function fightEvents(root, id, { put, act } = {}) {
-  ACT = act || null;
+  ACT = act || null; PUT = put || null; PID = id;
   const voyage = () => book.get(id);
   // every act says where its page was (the turn, the ship's dice) and who sent it, so the runner can refuse one from a page that is behind
-  const stamp = (v, op) => { const f = v?.d?.fight, w = cloud.who()?.me; return f?.list ? { ...op, at: stampOf(f), ...(f.space ? { dv: diceSig(f) } : {}), ...(w?.id ? { u: w.id } : {}), ...(w?.role === 'dm' ? { dm: true } : {}), nm: w?.name || '' } : op; };
+  // the turn and the dice are read from the panel the button was on (what this person saw), not from the data, which may be newer than the screen
+  const stamp = (v, op) => { const f = v?.d?.fight, w = cloud.who()?.me, ds = CLICK?.closest?.('.ap-fight')?.dataset; CLICK = null; if (!f?.list) return op;
+    return { ...op, at: ds?.fat ?? stampOf(f), ...(f.space ? { dv: ds?.fdv ?? diceSig(f) } : {}), ...(op.do === 'applyall' ? { pv: ds?.fpv ?? pendSig(f) } : {}), ...(w?.id ? { u: w.id } : {}), ...(w?.role === 'dm' ? { dm: true } : {}), nm: w?.name || '' }; };
   const send = op0 => { const v = voyage(); if (!v) return false; const op = stamp(v, op0); if (book.mine(v)) { if (!v.d.fight?.list) return false; const f = fightAct(v.d.fight, op, v, { runner: true, crew: crewOf(v) }); if (f) put({ fight: f }); return false; } (act || (o => TB.sendAct(v, o)))({ op: 'fight', ...op }); return true; };
   const myName = () => cloud.who()?.me?.name || '';
   const bad = t => { CR.toast?.(t, true); };
@@ -1464,7 +1772,7 @@ export function fightEvents(root, id, { put, act } = {}) {
   });
   root.addEventListener('click', e => {
     const sm = e.target.closest('summary'), dt = sm?.parentElement; if (dt?.dataset?.fo) MEM[`open.${dt.dataset.fo}`] = !dt.open;
-    const b = e.target.closest('button'); if (!b || !root.contains(b) || b.disabled) return; const x = b.dataset, v = voyage(); if (!v) return;
+    const b = e.target.closest('button'); if (!b || !root.contains(b) || b.disabled) return; const x = b.dataset, v = voyage(); if (!v) return; CLICK = b;
     if (x.fask !== undefined) { const box = root.querySelector(`[data-fasked="${x.fask}"]`); if (box) { for (const o of root.querySelectorAll('[data-fasked]')) o.hidden = o !== box; box.hidden = false; box.querySelector('button')?.focus(); } return; }
     if (x.fback !== undefined) { const box = b.closest('[data-fasked]'); if (box) box.hidden = true; return; }
     const tap = `${x.fdo || ''}|${x.id || ''}|${x.i || ''}|${x.p || ''}|${x.g || ''}|${x.k || ''}|${x.by || ''}`, nowT = Date.now(); if (x.fdo && !['sh', 'adj', 'st'].includes(x.fdo) && TAP.k === tap && nowT - TAP.t < 700) return; TAP = { k: tap, t: nowT };
@@ -1483,8 +1791,9 @@ export function fightEvents(root, id, { put, act } = {}) {
     if (op === 'hit' || op === 'heal') { go({ do: op, id: x.id, n: Number(val(`n.${x.id}`)) || 0, pierce: !!mem(`pierce.${x.id}`), name: myName() }); MEM[`n.${x.id}`] = ''; return; }
     if (op === 'st') { if (x.s) return go({ do: 'st', id: x.id, s: x.s, n: Number(x.n) || -1 }); const s = val(`sts.${x.id}`) || STATUS[0]; return go({ do: 'st', id: x.id, s, n: Number(val(`stn.${x.id}`)) || 1 }); }
     if (op === 'max') return go({ do: 'max', id: x.id, n: Number(val(`max.${x.id}`)) || 1 });
-    if (op === 'next') { for (const o of root.querySelectorAll('[data-fasked]')) o.hidden = true; return go({ do: 'next', then: x.then || 'keep', name: myName() }); }
-    if (['first', 'applyall', 'dice', 'boost', 'sescape', 'loot', 'endsim', 'lootrest'].includes(op)) { for (const o of root.querySelectorAll('[data-fasked]')) o.hidden = true; return go({ do: op, name: myName() }); }
+    if (op === 'next') { for (const o of root.querySelectorAll('[data-fasked]')) o.hidden = true; return go({ do: 'next', then: x.then || 'keep', ...(x.sure ? { sure: true } : {}), name: myName() }); }
+    if (op === 'join') return go({ do: 'join', ch: x.ch, name: myName() });
+    if (['first', 'applyall', 'dice', 'boost', 'sescape', 'loot', 'endsim', 'lootrest', 'back', 'backask', 'backno', 'begin'].includes(op)) { for (const o of root.querySelectorAll('[data-fasked]')) o.hidden = true; return go({ do: op, ...(x.sure ? { sure: true } : {}), name: myName() }); }
     if (['beaten', 'gone', 'ally', 'move'].includes(op)) return go({ do: op, id: x.id });
     if (op === 'malware') return go({ do: 'malware', p: x.p, by: x.by, name: myName() });
     if (op === 'sh') return go({ do: 'sh', id: x.id, by: Number(x.by) });
@@ -1503,11 +1812,11 @@ export function fightEvents(root, id, { put, act } = {}) {
     // a Spacefarer's costs come off that Spacefarer's own sheet (a hired crew member's, off the one picked under "Costs paid by")
     if (op === 'skill') { const r = get('roles', x.role), s = r?.skills?.[Number(x.k)]; if (!s) return; const cost = { energy: Number(s.cost?.energy) || 0, scraps: Number(s.cost?.scraps) || 0 }, who = crewOf(v).find(cc => cc.id === x.who);
       const sh = who || c, st = sh ? allStats(sh) : get('roles', r.id)?.stats || {}; const pr = billed(sh ? sh.id : payer(), cost); if (!pr) return;
-      return go({ do: 'skill', role: r.id, k: Number(x.k), who: x.who, by: x.by || '', name: x.name || myName(), stats: st, tgt: by ? val(`tgt.${by.id}`) : '', p: x.p || '', paid: pr.words, bill: pr.bill }); }
+      return go({ do: 'skill', role: r.id, k: Number(x.k), who: x.who, by: x.by || '', name: x.name || myName(), stats: st, tgt: by ? val(`tgt.${by.id}`) : '', ...(by ? { ally: val(`ally.${by.id}`) || by.id } : {}), p: x.p || '', paid: pr.words, bill: pr.bill }); }
     if (op === 'escape' && by) return go({ do: 'escape', by: by.id });
     if (op === 'note' && by) { const t = val(`note.${by.id}`); if (!t.trim()) return; MEM[`note.${by.id}`] = ''; return go({ do: 'note', by: by.id, text: t }); }
     if (!by) { if (op === 'share' && book.mine(v)) return share(v, f, send); if (op === 'end' && book.mine(v)) return endFight(v, put); return; }
-    const hyp = !!mem(`hyp.${by.id}`), base = { by: by.id, tgt: val(`tgt.${by.id}`), plus: Number(val(`plus.${by.id}`)) || 0, stats };
+    const hyp = !!mem(`hyp.${by.id}`), base = { by: by.id, tgt: val(`tgt.${by.id}`), ally: val(`ally.${by.id}`) || by.id, plus: Number(val(`plus.${by.id}`)) || 0, stats };
     const spend = energy => { if (!c) return { words: '', bill: null }; if (hyp) { const r = billed(c.id, { hyper: 1 }); if (!r) return null; MEM[`hyp.${by.id}`] = false; return { ...r, words: `1 Hyperdrive instead of Energy${r.name ? ` from ${r.name}` : ''}` }; } return billed(c.id, { energy }); };
     if (op === 'attack') { const w = c ? c.weapons[Number(x.w)] : null, g = c ? get('gear', w?.id) : get('gear', get('roles', by.role)?.gear?.[Number(x.w)]); if (!g?.dmg) return;
       let max = false, bill = null, side = false; const mods = (w?.mods || []).filter(Boolean).slice(0, 4);
@@ -1522,7 +1831,7 @@ export function fightEvents(root, id, { put, act } = {}) {
       if (g.dmg) return go({ do: 'attack', ...base, dice: String(g.dmg).replace(/\bArmor\b/i, String(by.armor || 0)), label: g.name, cyber: true, g: g.id, bill: r.bill });
       return go({ do: 'item', ...base, label: g.name, text: after, cyber: true, g: g.id, bill: r.bill }); }
     if (op === 'deploy') return go({ do: 'deploy', by: by.id, g: x.g });
-    if (op === 'drone') { const g = get('gear', x.g), a = droneAbilities(g)[Number(x.k)]; if (!a) return; const r = spend(a.cost); if (!r) return; return go({ do: 'drone', by: by.id, g: x.g, k: Number(x.k), tgt: base.tgt, stats, paid: r.words || '', bill: r.bill }); }
+    if (op === 'drone') { const g = get('gear', x.g), a = droneAbilities(g)[Number(x.k)]; if (!a) return; const r = spend(a.cost); if (!r) return; return go({ do: 'drone', by: by.id, g: x.g, k: Number(x.k), tgt: base.tgt, ally: base.ally, stats, paid: r.words || '', bill: r.bill }); }
     if (op === 'item' && c) { const key = String(val(`item.${by.id}`) || ''), list = fightItems(c), it = key ? list.find(y => itemKey(y) === key) : list[0];
       if (!it) { MEM[`item.${by.id}`] = ''; return bad(`${c.name || 'Your Spacefarer'} hasn’t got that any more: pick the item again.`); }
       const g = get('gear', it.id), r = billed(c.id, {}, it.id); if (!r) return;
@@ -1530,9 +1839,9 @@ export function fightEvents(root, id, { put, act } = {}) {
   });
 }
 function share(v, f, send) {
-  const s = state(f), crew = crewOf(v), n = crew.length; if (!s.won || !n || f.sim) return; const each = f.exp?.mode === 'all' ? s.exp : Math.floor(s.exp / n), given = {};
-  for (const c of crew) if (f.exp?.given?.[c.id] === undefined && mayEdit(c.id)) { const sh = one(c.id); if (sh) { save({ ...sh, exp: sh.exp + each }, cloud.get(c.id)?.owner); given[c.id] = each; } }
-  send({ do: 'gave', given, each, total: s.exp });
+  const s = state(f), crew = expCrew(v, f), n = crew.length; if (!s.won || !n || f.sim) return; const each = f.exp?.mode === 'all' ? s.exp : Math.floor(s.exp / n), given = {}, per = expShares(f, crew, s.exp);
+  for (const c of crew) if (f.exp?.given?.[c.id] === undefined && mayEdit(c.id)) { const sh = one(c.id); if (sh) { save({ ...sh, exp: sh.exp + per[c.id] }, cloud.get(c.id)?.owner); given[c.id] = per[c.id]; } }
+  send({ do: 'gave', given, each, per, total: s.exp });
 }
 /** While a real fight is on, the numbers it holds until it ends, for the voyage's strip: the ship's Hull and Shields, its Fuel with what's still to come off
  *  (Boost Escape, skills), and each Spacefarer's Health. null when no real fight is on. */
@@ -1546,10 +1855,20 @@ export function turnOf(v) {
   const f = v?.d?.fight; if (!f?.on || !Array.isArray(f.list)) return null; const s = state(f), round = f.round || 1;
   if (s.won || s.lost || s.fled) return { on: true, done: true, mine: false, who: '', round, key: `${round}.end`, sim: !!f.sim, space: !!f.space };
   const x = f.list[f.turn]; if (!x) return null; const me = meId(), runs = !!v && safe(() => book.mine(v), false);
-  const mine = x.k === 'pc' ? !!me && cloud.get(x.ref)?.owner === me : x.k === 'myship' || x.k === 'crew' ? runs : false;
-  return { on: true, done: false, mine, who: x.name || '', ship: x.k === 'myship', round, key: `${round}.${f.turn || 0}`, sim: !!f.sim, space: !!f.space };
+  const mine = x.k === 'pc' ? !!me && cloud.get(x.ref)?.owner === me : x.k === 'myship' ? runs || safe(() => crewOf(v).some(c => ownSheet(c.id)), false) : x.k === 'crew' ? runs : false;
+  const dw = dodgesWaiting(v), dodge = dw.length ? { n: dw.length, who: [...new Set(dw.flatMap(o => o.who))], mine: dw.some(o => o.mine), key: `${round}.${f.turn || 0}.d${dw.map(o => o.p).join('.')}` } : null;
+  return { on: true, done: false, mine, who: x.name || '', ship: x.k === 'myship', round, key: `${round}.${f.turn || 0}`, sim: !!f.sim, space: !!f.space, ...(dodge ? { dodge } : {}) };
+}
+/** Hits on your ship still waiting for a Dodge, for the crew pages (a "Dodge waiting" signal): [{ p (the hit's id), n (damage), who: names
+ *  that can dodge it, mine: this person may press one of those Dodges }]. [] when none (or no Dodge skill is left). */
+export function dodgesWaiting(v) {
+  const f = v?.d?.fight; if (!f?.on || !f.space || !Array.isArray(f.pend)) return []; const crew = safe(() => crewOf(v), []), ds = dodgeSkills(f, v, crew); if (!ds.length) return [];
+  const me = meId(), runs = !!v && safe(() => book.mine(v), false), mine = ds.some(o => (o.p.pc ? ownerOf(v, o.p.id) === me || !ownerOf(v, o.p.id) || runs : runs));
+  return f.pend.filter(p => dodgeable(f, p)).map(p => ({ p: p.id, n: p.n, who: [...new Set(ds.map(o => o.p.name))], mine }));
 }
 export const _end = (v, put) => endFight(v, put);
+/** A fight other than a Combat Sim is on (a sim never holds up the voyage: a real fight replaces it, the Cybersphere goes on). */
+export const realFight = v => !!(v?.d?.fight?.on && !v.d.fight.sim);
 const rerender = (root, b) => { const box = b.closest('[data-fpicker]'); if (box) box.outerHTML = fightPicker(box.dataset.fpicker); };
 /** Ends the fight: the journal says what happened, your ship's Hull goes back on the starship (Shields to 0), hired crew keep their Health,
  * Fuel spent (Boost Escape, skills) comes off, a lost space battle loses the contraband, and fleeing leaves the hex unexplored
@@ -1557,30 +1876,34 @@ const rerender = (root, b) => { const box = b.closest('[data-fpicker]'); if (box
  * come off. A Combat Sim puts Health and Energy back; a win there adds its EXP and the next real fight's VIG. A lost Cybersphere fight
  * leaves everyone at 1 Health or more (no scar). */
 export function endFight(v, put) {
-  const f = structuredClone(v.d.fight), s = state(f), crew = crewOf(v), me = myShip(f), d = v.d, seen = readSeen(), floor = f.cyber ? 1 : 0;
+  const f = structuredClone(v.d.fight), s = state(f), crew = expCrew(v, v.d.fight), me = myShip(f), d = v.d, seen = readSeen(), floor = f.cyber ? 1 : 0;
   for (const b of f.bill || []) if (!b.done && !seen[`${b.fid || f.id}.bill.${b.id}`] && mayEdit(b.ch)) { const c = one(b.ch); if (!c) continue; seen[`${b.fid || f.id}.bill.${b.id}`] = 1; b.done = true; safe(() => localStorage.setItem(SEEN, JSON.stringify({ ...readSeen(), ...seen })), null); save(payBill(c, b), cloud.get(b.ch)?.owner || c.owner); }   // written down before the save: the save may run the catch-up at once
   safe(() => localStorage.setItem(SEEN, JSON.stringify({ ...readSeen(), ...seen })), null);
   if (f.sim) { Object.assign(f, simResult(f)); const paid = {};
     for (const x of f.list) if (x.k === 'pc' && mayEdit(x.ref)) { const c = one(x.ref); if (!c) continue; const won = s.won ? simGain(c, f, x.ref) : c; if (won !== c) paid[x.ref] = 1; const back = { ...won, hp: x.h0 ?? c.hp, energy: x.e0 ?? c.energy }; if (JSON.stringify(back) !== JSON.stringify(c)) save(back, cloud.get(x.ref)?.owner); }
     const gain = s.won ? ` The win gives ${s.exp} EXP${Object.keys(f.simVig).length ? ` and +${Object.values(f.simVig)[0]} VIG for the next real fight against ${[...new Set(s.units.filter(u => u.beaten).map(u => u.name.replace(/\s+\d+$/, '')))].join(', ')}` : ''}.` : '';
     put({ fight: { ...f, on: false, won: s.won, fled: s.fled, pend: [], simPaid: paid }, log: [...(d.log || []), { c: d.cycle || 0, s: d.s || 0, h: d.at || 0, text: `A Combat Sim ended${s.won ? ': won' : s.lost ? ': lost' : ''}. Health and Energy went back to what they were.${gain}`, at: Date.now() }].slice(-400) }); return; }
-  for (const x of f.list) if (x.k === 'pc' && x.hv && mayEdit(x.ref)) { const c = one(x.ref), was = lastKnown(seen, f, x); if (c && c.hp !== x.hp && (was === undefined || c.hp === was)) save({ ...c, hp: Math.max(Math.min(floor, maxOf(c)), Math.min(maxOf(c), x.hp)) }, cloud.get(x.ref)?.owner); }
+  for (const x of f.list) if (x.k === 'pc' && x.hv && mayEdit(x.ref)) { const c = one(x.ref), was = lastKnown(seen, f, x); if (c && c.hp !== x.hp && (was === undefined || c.hp === was || (x.hp === 0 && x.downs > 0))) save({ ...c, hp: Math.max(Math.min(floor, maxOf(c)), Math.min(maxOf(c), x.hp)) }, cloud.get(x.ref)?.owner); }
+  // conditions end with the fight: none carries over into the next one (house reading)
+  for (const x of f.list) if (x.k === 'pc' && x.ref && mayEdit(x.ref) && !seen[`${f.id}.st.${x.ref}`]) { seen[`${f.id}.st.${x.ref}`] = 1; const c = one(x.ref); if (c && hasStatus(c)) save(noStatus(c), cloud.get(x.ref)?.owner); }
+  safe(() => localStorage.setItem(SEEN, JSON.stringify({ ...readSeen(), ...seen })), null);
   const given = f.exp?.given || {}, lootNames = (f.loot || []).flatMap(l => l.steps.map(st => { const row = get('tables', st.table)?.rows?.[st.at]; return row?.name || row?.text || ''; })).filter(Boolean);
   const ship = { ...(d.ship || {}) }; let shipChanged = false; const fuel = (f.boost ? f.boostFuel ?? boostCost() : 0) + (f.fuel || 0), lost = [];
   if (me && !f.scarred) { ship.hull = me.hp; ship.shields = 0; shipChanged = true; }      // after an Abyssal Scar the ship already went back to 10 Hull
   if (fuel) { ship.fuel = Math.max(0, (ship.fuel ?? 20) - fuel); shipChanged = true; }
   if (s.lost && f.space) { const keep = (ship.cargo || []).filter(x => { const g = get('gear', x.id); if (illegal(g) || /contraband/i.test(x.name || '')) { lost.push(x.name || g?.name || x.id); return false; } return true; }); if (lost.length) { ship.cargo = keep; shipChanged = true; }
-    for (const c of crew) if (mayEdit(c.id)) { const sh = one(c.id); if (!sh) continue; const r = dropContraband(sh); if (r.lost.length) { save(r.c, cloud.get(c.id)?.owner); lost.push(...r.lost.map(n => `${n} (${sh.name || 'a sheet'})`)); } } }
+    for (const c of crewOf(v)) if (mayEdit(c.id)) { const sh = one(c.id); if (!sh) continue; const r = dropContraband(sh); if (r.lost.length) { save(r.c, cloud.get(c.id)?.owner); lost.push(...r.lost.map(n => `${n} (${sh.name || 'a sheet'})`)); } } }
   for (const x of f.list) if (x.k === 'crew' && ship.crew?.[x.at]) { ship.crew = ship.crew.map((c, i) => (i === x.at ? { ...c, hp: x.hp } : c)); shipChanged = true; }
   const carry = f.flag ? { ...(f.carry || {}), [f.flag.id]: Object.fromEntries(f.list.filter(y => y.of === f.flag.id).map(y => [y.pi, y.hp])) } : f.carry;
   // loot for the ship (Fuel, Hull, Shields, named cargo), then what was put into the Cargo Hold during the fight, and the money from it into the crew purse
   for (const e of f.shipIn || []) { const r = safe(() => EF.applyEffect({ add: {}, favor: {}, gear: [], rand: [], drop: [], ...e }, { ship, rng: TEST || undefined }), null); if (r?.ship) { Object.assign(ship, r.ship); shipChanged = true; } }
-  const into = (f.cargoIn || []).filter(x => x?.id && get('gear', x.id)), room = Math.max(0, CARGO - (ship.cargo || []).length), stowed = into.slice(0, room), leftBehind = into.slice(room).map(x => x.name);
+  const into = (f.cargoIn || []).filter(x => x?.id && get('gear', x.id)), room = Math.max(0, cargoCap(v) - (ship.cargo || []).length), stowed = into.slice(0, room), leftBehind = into.slice(room).map(x => x.name);
   if (stowed.length) { ship.cargo = [...(ship.cargo || []), ...stowed.map(x => ({ id: x.id, name: x.name || get('gear', x.id).name, n: Number(x.n) || 1 }))]; shipChanged = true; }
   const pIn = f.purseIn || {}, purse = f.purse?.scraps || pIn.serum || pIn.scraps ? { ...(d.purse || {}), scraps: Math.max(0, (Number(d.purse?.scraps) || 0) - (Number(f.purse?.scraps) || 0) + (Number(pIn.scraps) || 0)), serum: Math.max(0, (Number(d.purse?.serum) || 0) + (Number(pIn.serum) || 0)) } : null;
   const text = [`A ${f.cyber ? 'Cybersphere fight' : f.space ? 'space battle' : 'fight'} ended${s.won ? ': won' : s.fled ? ': the crew got away' : s.lost ? (f.cyber ? ': lost, thrown out of the network' : ': the crew went down') : ''}.`, `${s.units.map(u => `${u.name}${u.beaten ? ' (beaten)' : ''}`).join(', ')}.`,
     s.won && s.exp ? `${s.exp} EXP${crew.length ? `: ${crew.map(c => `${c.name} ${given[c.id] !== undefined ? `+${given[c.id]}` : 'still to add'}`).join(', ')}` : ' to add by hand'}.` : '',
-    lootNames.length ? `Loot: ${lootNames.join(', ')}.` : s.won ? 'Loot not rolled.' : '', stowed.length ? `Into the Cargo Hold: ${stowed.map(x => x.name).join(', ')}.` : '', leftBehind.length ? `No room in the Cargo Hold for ${leftBehind.join(', ')}: left behind.` : '', fuel ? `${fuel} Fuel spent${f.boost ? ' (Boost Escape' : ' ('}${f.fuel ? `${f.boost ? ', ' : ''}skills` : ''}).` : '', lost.length ? `Contraband lost: ${lost.join(', ')}.` : '', f.purse?.scraps ? `${f.purse.scraps} Scraps from the crew purse.` : '', pIn.serum || pIn.scraps ? `Into the crew purse: ${costWords(pIn)}.` : '', s.fled ? 'The hex stays unexplored.' : ''].filter(Boolean).join(' ');
-  const doneKeys = s.won && f.key ? [...new Set([...(f.done || []), f.key])] : f.done || [];
-  put({ fight: { ...f, on: false, won: s.won, fled: s.fled, done: doneKeys, pend: [], ...(carry ? { carry } : {}), ...(s.fled && f.key ? { unexplored: f.key } : {}), ...(s.lost && f.space ? { lostCargo: true } : {}) }, ...(shipChanged ? { ship } : {}), ...(purse ? { purse } : {}), log: [...(d.log || []), { c: d.cycle || 0, s: d.s || 0, h: d.at || 0, text, at: Date.now() }].slice(-400) });
+    lootNames.length ? `Loot: ${lootNames.join(', ')}.` : s.won ? 'Loot not rolled.' : '', stowed.length ? `Into the Cargo Hold: ${stowed.map(x => x.name).join(', ')}.` : '', leftBehind.length ? `No room in the Cargo Hold for ${leftBehind.join(', ')}: left behind.` : '', fuel ? `${fuel} Fuel spent${f.boost ? ' (Boost Escape' : ' ('}${f.fuel ? `${f.boost ? ', ' : ''}skills` : ''}).` : '', lost.length ? `Contraband lost: ${lost.join(', ')}.` : '', f.purse?.scraps ? `${f.purse.scraps} Scraps from the crew purse.` : '', pIn.serum || pIn.scraps ? `Into the crew purse: ${costWords(pIn)}.` : '', s.fled && !f.cyber && !f.sim ? 'If the hex was explored this cycle, it stays unexplored.' : ''].filter(Boolean).join(' ');
+  const doneKeys = (s.won || f.result?.won) && f.key ? [...new Set([...(f.done || []), f.key])] : f.done || [];
+  const result = f.result?.won ? f.result : { won: s.won, ...(s.won ? {} : { lost: s.lost, fled: s.fled }), key: str(f.key, 120), at: Date.now(), round: f.round || 1 };
+  put({ fight: { ...f, on: false, won: s.won || !!f.result?.won, fled: s.fled, done: doneKeys, pend: [], result, endedAt: Date.now(), ...(carry ? { carry } : {}), ...(s.fled && f.key ? { unexplored: f.key } : {}), ...(s.lost && f.space ? { lostCargo: true } : {}) }, ...(shipChanged ? { ship } : {}), ...(purse ? { purse } : {}), log: [...(d.log || []), { c: d.cycle || 0, s: d.s || 0, h: d.at || 0, text, at: Date.now() }].slice(-400) });
 }

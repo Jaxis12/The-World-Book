@@ -136,6 +136,12 @@ body.apd-on .ap-fnext, body.apd-on .ap-pinned { bottom: var(--apd-h, 48px); }
 @keyframes apd-in { from { opacity: 0; transform: translateY(6px) scale(.98); box-shadow: 0 0 30px var(--c); } to { opacity: 1; transform: none; } }
 @keyframes apd-pulse { 50% { box-shadow: 0 0 4px rgba(255, 95, 168, .4); } }
 
+/* a wide screen (1280×900 and up): the open dock sits at the right edge, narrower and lower, so the star map on the left stays in sight */
+@media (min-width: 1100px) {
+  .apd.open { left: auto; right: 12px; transform: none; width: min(480px, 38vw); }
+  .apd.open .apd-panel { height: min(40vh, 460px); min-height: 300px; }
+  body.apd-open .ap-mapbox { scroll-margin-bottom: 0; }
+}
 @media (max-width: 640px) {
   .apd { width: 100vw; border-radius: 12px 12px 0 0; border-left: 0; border-right: 0; }
   /* about a third of a phone's screen with the bar, so the page stays readable; what doesn't fit scrolls inside it */

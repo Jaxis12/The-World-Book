@@ -38,6 +38,10 @@ export const on = id => expansionBooks().some(b => b.id === id);
 export function crewCopies(v) {
   try { return book.all('a').filter(x => x.d?.g === 'astroprisma' && x.d.t === 'pc' && idsOf(v).includes(x.d.v) && x.d.ch).map(x => ({ ...fresh(x.d.ch), owner: x.d.owner })).filter(alive); } catch { return []; }
 }
+/** Every Spacefarer on the voyage, the dead too (The Sixth Banner sees a full death from this). */
+export function crewAll(v) {
+  try { return book.all('a').filter(x => x.d?.g === 'astroprisma' && x.d.t === 'pc' && idsOf(v).includes(x.d.v) && x.d.ch).map(x => ({ ...fresh(x.d.ch), owner: x.d.owner })); } catch { return []; }
+}
 /** Who may be picked for a button: the Spacefarers this person can change; a game master (who has none) picks anyone aboard. */
 export const whoList = (v, sheets, runs) => ((sheets || []).filter(alive).length ? (sheets || []).filter(alive) : runs ? crewCopies(v) : []);
 export const whoSel = (list, name = 'who', at = '') => (list?.length ? `<select data-ex-${name} aria-label="Who">${opts(list.map(c => [c.id, c.name || 'A Spacefarer']), at)}</select>` : '<span class="hint">(no Spacefarer of yours aboard)</span>');

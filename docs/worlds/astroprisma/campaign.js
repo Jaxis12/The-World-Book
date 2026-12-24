@@ -125,7 +125,7 @@ export function canEnter(v, s, n, crewFav = {}, opts = {}) {
  *  Spacefarer aboard may go in; the others stay aboard (they can still pay off their bounty). With nobody allowed in, the ship can't dock.
  *  entry: the hex as explored (default v.d.hexes). { faction, open, barred: [names], why }; open with no faction known. */
 export function settleEntry(v, s, n, sheets = [], entry) {
-  const e = entry || v.d.hexes?.[key(s, n)], f = [e?.faction, ownerAt(v, s, n)].find(x => FACTIONS.includes(x)) || '';
+  const e = entry || v.d.hexes?.[key(s, n)], f = [e?.faction, ownerAt(v, s, n), e?.steps ? rulerOf(e) : ''].find(x => FACTIONS.includes(x)) || '';      // a rolled Settlement's faction is its ruler (the same as the Market's)
   if (!f || !(e?.kind === 'settlement' || isBase(v, s, n))) return { faction: f, open: true, barred: [], why: '' };
   const aboard = sheets.filter(c => c && (!c.state || c.state === 'alive')), barred = aboard.filter(c => (Number(c.favor?.[f]) || 0) < 0).map(c => c.name || 'A Spacefarer');
   const open = !aboard.length || barred.length < aboard.length;
@@ -135,9 +135,11 @@ export function settleEntry(v, s, n, sheets = [], entry) {
 }
 /** Rolls a faction's table ('starship-fights' or 'troops'), adding plus to the roll; a total past the last row uses the last row.
  *  { table, n, at, row, refs, text } or null. */
-export function factionFight(f, kind = 'starship-fights', plus = 0, rng) {
+export function factionFight(f, kind = 'starship-fights', plus = 0, rng, only = null) {
   const t = factionTable(f, kind); if (!t) return null;
-  const r = roll(t.dice || 'd6', rng), total = r.total + (Number(plus) || 0); let at = t.rows.findIndex(x => fits(x.roll, total));
+  // only: [lo, hi], the results this roll may give (The Sixth Banner's sieges scale their defenders by threat): one even roll among them
+  const lo = only ? Math.max(1, Number(only[0]) || 1) : 0, hi = only ? Math.max(lo, Number(only[1]) || lo) : 0, pick = n => (rng ? rng(n) : Math.floor(Math.random() * n) + 1);
+  const r = only ? { total: lo - 1 + pick(hi - lo + 1) } : roll(t.dice || 'd6', rng), total = r.total + (Number(plus) || 0); let at = t.rows.findIndex(x => fits(x.roll, total));
   if (at < 0) at = total > 0 ? t.rows.length - 1 : 0; const row = t.rows[at];
   const refs = fightChoices(row)[0]?.refs || row?.fight || [];
   return { table: t.id, n: total, at, row, refs, text: `${t.name}: ${r.total}${plus ? ` + ${plus} = ${total}` : ''}: ${row?.name || String(row?.text || '').replace(/\[\[[a-z]:([^\]|]+)(\|[^\]]*)?\]\]/g, (m, id, l) => (l ? l.slice(1) : get('enemies', id)?.name || get('ships', id)?.name || id))}.` };

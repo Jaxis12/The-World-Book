@@ -101,7 +101,7 @@ r = F.fightAct(f, { do: 'escape', by: A.id, at: stamp, u: 'u2', dm: true }, v(),
 r = F.fightAct(f, { do: 'escape', by: A.id, at: stamp, u: 'u2' }, v(), { crew, runner: true }); ok(r && !/player \(or/.test(lastLog(r)), 'so may whoever runs the voyage');
 r = F.fightAct(f, { do: 'skill', role: 'x', k: 0, who: A.id, by: A.id, at: stamp, u: 'u2' }, v(), { crew }); ok(r && /player/.test(lastLog(r)), 'someone else’s Spacefarer’s skill: refused');
 r = F.fightAct(f, { do: 'skill', role: 'x', k: 0, who: 'npc:0', at: stamp, u: 'u1' }, v(), { crew }); ok(r && /hired crew/.test(lastLog(r)), 'hired crew are run by whoever runs the voyage');
-f.turn = f.list.indexOf(A);
+f.turn = f.list.indexOf(A); A.hp = 10;      // the Tonic heals: a heal on someone at full Health uses nothing up
 r = F.fightAct(f, { do: 'item', by: A.id, label: 'Tonic', text: 'Heals 2.', stats: {}, at: F.stampOf(f), u: 'u1', bill: { ch: 'a', cost: { energy: 3 }, item: 'tonic' } }, v(), { crew });
 ok(r?.bill?.length === 1 && r.bill[0].ch === 'a' && r.bill[0].cost.energy === 3 && r.bill[0].item === 'tonic', 'the cost is booked on the Spacefarer it was for');
 r = F.fightAct(f, { do: 'item', by: A.id, label: 'Tonic', text: 'Heals 2.', stats: {}, bill: { ch: 'a', cost: { energy: 30 } } }, v(), { crew }); ok(r && !r.bill?.length && /costs 30/.test(lastLog(r)), 'a cost the sheet can’t pay is refused');
@@ -116,7 +116,7 @@ F._dice(seq([5])); let sim = F.newFight(v(), ['buzz'], [pc('a')], { sim: true })
 let se = F.fightAct(sim, { do: 'endsim' }, v()); ok(se && !se.on && se.won && se.simExp?.a > 0 && se.simVig?.['simvig-buzz'] === 3, 'a won Combat Sim: its EXP, and the service’s VIG against that enemy');
 ok(F.simVig() === 3, 'the VIG is read from the Combat Sim service');
 ok(F.fightAct(sim, { do: 'start', refs: ['goo'] }, v({ fight: sim })) !== null, 'an open Combat Sim doesn’t block a real fight');
-F._dice(seq([5])); let real = F.newFight(v(), ['buzz'], [pc('a', { svc: { 'simvig-buzz': 3 } })]); ok(me(real).buff?.vig === 3 && real.simUsed?.[0]?.key === 'simvig-buzz', 'the next real fight against it: +3 VIG, used up by that fight');
+F._dice(seq([5])); let real = F.newFight(v(), ['buzz'], [pc('a', { svc: { 'simvig-buzz': 3 } })]); ok(me(real).simVs?.buzz === 3 && !me(real).buff?.vig && real.simUsed?.[0]?.key === 'simvig-buzz', 'the next real fight against it: +3 VIG, used up by that fight');
 F._dice(seq([5])); real = F.newFight(v(), ['goo'], [pc('a', { svc: { 'simvig-buzz': 3 } })]); ok(!me(real).buff?.vig, 'not against another enemy');
 r = F.fightAct(sim, { do: 'item', by: me(sim).id, label: 'x', text: 'Heals 2.', stats: {}, bill: { ch: 'a', cost: { energy: 3 }, item: 'tonic' } }, v()); ok(r && !r.bill?.length, 'nothing is used up in a Combat Sim');
 

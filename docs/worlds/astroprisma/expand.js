@@ -12,16 +12,17 @@
 // d.atlantis, d.genesis, d.stories { book: {...} }, d.wanted, d.renown, d.exdone { row key: { t, ok } }. All objects keyed by id, so two devices' changes merge.
 import { esc } from '../../js/shared/text.js';
 import { newId } from '../../js/shared/saved.js';
-import { AP, get, md, FACTIONS } from './data.js';
+import { AP, get, md, FACTIONS, STATS } from './data.js';
 import { onTable, roll, challenge } from './dice.js';
 import { hexes, near, ringOf, toward } from './map.js';
 import { rulerOf } from './art.js';
 import { fightChoices, newFight } from './fight.js';
-import { fieldEffect, effectText, isEmpty, scarMarks, empty } from './effects.js';
+import { fieldEffect, effectText, isEmpty, scarMarks, empty, rowOffers, both } from './effects.js';
 import { statOf } from './crew.js';
 import { typeOf, mapDone, isBase, warpHtml } from './campaign.js';
 import * as K from './exkit.js';
 import * as T from './tales.js';
+import * as BN from './banner.js';
 
 const { key, fname, bookTitle, rule, ruleText, ruleNum, ruleLink, unlink, opts } = K;
 const whoSel = (list, name = 'who') => K.whoSel(list, name);
@@ -252,6 +253,28 @@ const CLOCK = () => ruleNum('cybersphere', /(\d+)-cell/i, 0);
 const linked = (net, a) => (net?.links || []).filter(l => l.includes(a)).map(l => (l[0] === a ? l[1] : l[0]));
 const KIND = { port: 'Access Port', node: 'Matrix Node', normal: 'Tile' };
 const unmarkers = () => AP.gear.map(g => ({ g, n: Number(/Unmark (\d+) cells? of your Cybersphere Memory Clock/i.exec(g.text || '')?.[1]) || 0 })).filter(x => x.n);
+/** How many of a piece of gear a reward's words give: "3 [[g:x]]", "2 x or 3 y", "Data Shards equal to your MIN" (that stat), else 1. */
+function gearCount(text, id, c) {
+  const t = String(text || ''), m = new RegExp(String.raw`\b(\d+)\s+\[\[g:${id}(?:\|[^\]]*)?\]\]`).exec(t); if (m) return Math.max(1, Math.min(20, Number(m[1])));
+  const eq = /equal to your (VIGOR|GRACE|MIND|TECH|VIG|GRA|MIN|TEC)\b/i.exec(t), name = String(get('gear', id)?.name || '').replace(/s$/i, '');
+  if (eq && (!name || new RegExp(String.raw`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\s+equal`, 'i').test(t))) { const k = { VIGOR: 'vig', GRACE: 'gra', MIND: 'min', TECH: 'tec' }[eq[1].toUpperCase()] || eq[1].toLowerCase().slice(0, 3); return Math.max(0, Math.min(20, Number(statOf(c, k)) || 0)); }
+  return 1;
+}
+/** A Cybersphere tile's event as it is entered: its roll is made for whoever is logged in (the book rolls it on entering), and its
+ *  CLOCK change and what it costs follow the outcome ("ROLL MIND: failure … CLOCK +1"); "CLOCK +1 if your MIN is below 2" checks the stat.
+ *  → { ck: the clock change, said, rolled: the roll's words (the tile's buttons then show it as done) }. */
+function cyEvent(tx, row, c) {
+  const t = String(row?.text || ''), clockIn = s0 => Number(/CLOCK\s*([+-]\s*\d+)/i.exec(s0 || '')?.[1]?.replace(/\s/g, '')) || 0;
+  const iff = /CLOCK\s*([+-]\s*\d+)\s+if your (VIGOR|GRACE|MIND|TECH|VIG|GRA|MIN|TEC) is below (\d+)/i.exec(t);
+  if (iff) { const k = { VIGOR: 'vig', GRACE: 'gra', MIND: 'min', TECH: 'tec' }[iff[2].toUpperCase()] || iff[2].toLowerCase().slice(0, 3), st = c ? Number(statOf(c, k)) || 0 : 0, hit = !!c && st < Number(iff[3]);
+    return { ck: hit ? Number(iff[1].replace(/\s/g, '')) : 0, said: c ? `${STATS[k] || k} ${st}${hit ? '' : ', no mark'}` : '', rolled: '' }; }
+  const ro = rowOffers(row).rolls[0]; if (!ro) return { ck: clockIn(t), said: '', rolled: '' };
+  if (!c) return { ck: 0, said: 'roll it below', rolled: '' };
+  const mine = Number(statOf(c, ro.stat)) || 0, r = challenge(mine, 0, 'fail', tx.rng), side = r.win ? ro.success : ro.failure, eff = r.win ? ro.win : ro.lose;
+  const marks = scarMarks(c); let e = eff; if (!r.win && marks?.wound) e = both(e || {}, { add: { hp: -1 }, favor: {}, gear: [], fight: [] });
+  const got = e && !isEmpty(e) ? tx.give(e, c) : '', rolled = `${STATS[ro.stat] || ro.stat} ${r.a} + ${mine} against ${r.b}: ${r.win ? 'success' : 'failure'}${got ? ` (${got})` : ''}${!r.win && marks?.wound ? ', Lingering Wound: 1 damage' : ''}`;
+  return { ck: clockIn(side), said: rolled, rolled };
+}
 const choicesIn = r => { const e = fieldEffect(r); return e.gear.length > 1 && / or /i.test(r?.text || '') ? e.gear : []; };
 function cyberHtml(v, o) {
   const d = v.d, cy = d.cyber, net = netOf(cy?.net), max = CLOCK(), cost = ruleNum('cybersphere', /spend (\d+) Energy/i, 0), r = rule('cybersphere'), play = o.play; if (!r) return '';
@@ -263,7 +286,7 @@ function cyberHtml(v, o) {
     return `<div class="ap-cyber"><h3>The Cybersphere ${ruleLink('cybersphere', 'The rules')}</h3>${scarBox}${o.atSettlement ? (used ? '<p class="hint">The crew has been in the network this cycle already.</p>' : play ? `<p class="ap-add">${whoSel(o.who)}${exBtn({ k: 'cyin' }, `Log in at the terminal (${cost} Energy)`, 'small primary')}</p>` : '') : '<p class="hint">Log in once a cycle at a Settlement’s terminal.</p>'}</div>`;
   }
   const row = name => (net.nodes || []).filter(x => x.row === name).sort((a, b) => a.col - b.col), can = cy.at ? linked(net, cy.at) : (net.nodes || []).filter(x => x.kind === 'port').map(x => x.id);
-  const cell = x => { const me = cy.at === x.id, ok = play && can.includes(x.id) && !d.fight?.on, label = `${KIND[x.kind] || x.kind}${cy.seen?.[x.id] !== undefined || cy.got?.[x.id] ? ' ✓' : ''}`;
+  const cell = x => { const me = cy.at === x.id, ok = play && can.includes(x.id) && !(d.fight?.on && !d.fight.sim), label = `${KIND[x.kind] || x.kind}${cy.seen?.[x.id] !== undefined || cy.got?.[x.id] ? ' ✓' : ''}`;
     return `<button type="button" class="ap-node k-${esc(x.kind)} ${me ? 'here' : ''}" data-ex-op='${esc(JSON.stringify({ k: 'cygo', node: x.id }))}' ${ok ? '' : 'disabled'} aria-label="${esc(label)}${me ? ', you are here' : ''}">${esc(label)}${me ? ' ▲' : ''}</button>`; };
   const enc = cy.show ? get('tables', cy.show.table)?.rows?.[cy.show.at] : null, pend = cy.pend ? get('tables', 'matrix-node-rewards')?.rows?.[cy.pend.at] : null, ek = cy.show ? `cyber:${cy.c}:${cy.at}` : '';
   const who = K.crewCopies(v).find(c => String(c.id) === String(cy.who)), nl = unmarkers().filter(x => K.holds(o.who, x.g.id)), pick = pend ? choicesIn(pend) : [];
@@ -271,11 +294,11 @@ function cyberHtml(v, o) {
     <p class="ap-clock" role="img" aria-label="Memory Clock ${cy.clock} of ${max}">Memory Clock ${Array.from({ length: max }, (_, i) => `<i class="${i < cy.clock ? 'on' : ''}"></i>`).join('')} <b>${cy.clock}</b>/${max}</p>
     <div class="ap-net">${['top', 'middle', 'bottom'].map(n => `<div class="ap-netrow r-${n}">${row(n).map(cell).join('')}</div>`).join('')}</div>
     ${cy.at ? '' : '<p class="hint">Pick the Access Port to log in at.</p>'}
-    ${enc ? `<div class="ap-found"><p><b>${esc(enc.name || '')}</b></p>${md(enc.text || '')}${K.rowPlayHtml(v, ek, `t|${cy.show.table}|${cy.show.at}`, { who: o.who, play, fk: ek })}</div>` : ''}
+    ${enc ? `<div class="ap-found"><p><b>${esc(enc.name || '')}</b></p>${md(enc.text || '')}${cy.show.rolled ? `<p class="ap-gain done">Rolled on entering: <span class="hint">${esc(cy.show.rolled)}</span></p>` : K.rowPlayHtml(v, ek, `t|${cy.show.table}|${cy.show.at}`, { who: o.who, play, fk: ek })}</div>` : ''}
     ${pend ? `<div class="ap-found"><p><b>A Matrix Node</b></p>${md(pend.text || '')}${play ? `<p class="ap-gain">${whoSel(o.who)}${pick.length ? pick.map((g, i) => exBtn({ k: 'cytake', pick: i }, `Take ${get('gear', g)?.name || g}`, 'small primary')).join('') : exBtn({ k: 'cytake' }, 'Take it', 'small primary')}${exBtn({ k: 'cyskip' }, 'Turn it down')}</p>` : ''}</div>` : ''}
     ${play ? `<p class="ap-rollbar">${cy.at && (net.nodes || []).find(x => x.id === cy.at)?.kind === 'port' && cy.at !== cy.in ? exBtn({ k: 'cyout' }, 'Log out here', 'small primary') : ''}${exBtn({ k: 'cyclock', by: -1 }, 'Clock −1', 'small', 'aria-label="Clear one cell of the Memory Clock"')}${exBtn({ k: 'cyclock', by: 1 }, 'Clock +1', 'small', 'aria-label="Mark one cell of the Memory Clock"')}${exBtn({ k: 'cylost' }, 'Lost a fight here')}</p>
       ${nl.length ? `<p class="ap-add">${whoSel(nl.length ? o.who.filter(c => nl.some(x => K.carries(c, x.g.id))) : o.who)}${nl.map(x => exBtn({ k: 'netlink', g: x.g.id }, `Use ${x.g.name}: unmark ${x.n} cells`)).join('')}</p>` : ''}` : ''}
-    <p class="hint">Every move marks the clock. Log out through a different Access Port than the one you came in by.</p></div>`;
+    <p class="hint">Every move to a new tile marks the clock (going back over explored tiles doesn’t). Log out through a different Access Port than the one you came in by.</p></div>`;
 }
 
 // ------------------------------------------------------------------ the flagships (fan)
@@ -287,7 +310,7 @@ function flagHtml(v, o) {
     const steps = here ? near(x.n).filter(n => !(typeOf(v, s)?.barriers || []).includes(n)) : [], at = here && x.n === d.at;
     return `<li><b>${esc(ship.name)}</b> <small>${esc(fname(f))}</small> ${down ? `defeated in system ${x.down + 1}.${salv && play ? ` ${rollBtn([salv.id])}` : ''}` : here ? `on hex ${x.n}${at ? ', here' : ''}.` : 'hidden.'}
       ${boss && !down && !here ? `${mission ? ruleLink(mission.id, 'Sabotage mission') : ''} ${exBtn({ k: 'flagup', f }, 'Alerted: it appears here')}` : ''}
-      ${here ? `<span class="ap-rollbar">${play ? (at ? fightBtn([ship.id], key(s, x.n), 'Fight it', !!d.fight?.on) : `<span class="hint">Fly to hex ${x.n} to fight it.</span>`) : ''}${boss ? `<label>It flees to <select data-ex-flagto="${f}">${opts(steps.map(n => [n, `hex ${n}`]))}</select></label>${exBtn({ k: 'flagmove', f }, 'Move it')}${exBtn({ k: 'flagdown', f }, 'Defeated')}` : ''}</span>` : ''}</li>`; }).join('')}</ul>
+      ${here ? `<span class="ap-rollbar">${play ? (at ? fightBtn([ship.id], key(s, x.n), 'Fight it', !!(d.fight?.on && !d.fight.sim)) : `<span class="hint">Fly to hex ${x.n} to fight it.</span>`) : ''}${boss ? `<label>It flees to <select data-ex-flagto="${f}">${opts(steps.map(n => [n, `hex ${n}`]))}</select></label>${exBtn({ k: 'flagmove', f }, 'Move it')}${exBtn({ k: 'flagdown', f }, 'Defeated')}` : ''}</span>` : ''}</li>`; }).join('')}</ul>
     <p class="hint">Outside a fight, a flagship on the map moves 1 hex toward the ship at the end of every 2 cycles. ${ruleLink('flagship-roaming', 'Roaming')}</p></div>`;
 }
 
@@ -377,7 +400,8 @@ function runOp(tx, o) {
   const d = tx.d, s = tx.s, cyc = tx.cyc, walk = (id, w) => tx.set('walk', { ...(tx.get('walk') || {}), [id]: w });
   switch (o.k) {
     case 'anomaly': {
-      if (d.anomaly?.c === cyc) return tx.no('This cycle’s Anomaly has been rolled already.'); if (!Number(o.dest)) return tx.no('First pick the hex you mean to go to.');
+      if (d.anomaly?.c === cyc) return tx.no('This cycle’s Anomaly has been rolled already.');
+      { let ok = true; try { ok = typeof BN.bannerStepsDone !== 'function' || BN.bannerStepsDone(tx.v); } catch { ok = true; } if (!ok) return tx.no('First finish your faction’s Banner steps for this cycle (the Banner panel), then roll the Anomaly.'); } if (!Number(o.dest)) return tx.no('First pick the hex you mean to go to.');
       const r = anomalyRoll(tx.v, anomalyConditions(tx.v, { sheets: tx.all(), dest: Number(o.dest), cond: o.cond || {} }), tx.rng); if (!r) return tx.no('The Anomaly tables aren’t in your books.');
       Object.assign(tx.fields, r.fields); return tx.say(r.text); }
     case 'feel': { const a = d.anomaly, t = yesNo(); if (!a?.feeling) return tx.no('There’s no feeling to ask about.'); if (a.ask) return tx.no('The Oracle has answered already.'); if (!t) return tx.no('The Oracle isn’t in your books.');
@@ -414,23 +438,25 @@ function runOp(tx, o) {
       const cost = ruleNum('cybersphere', /spend (\d+) Energy/i, 0) + (scarMarks(c)?.corrupted ? 1 : 0); if (!t) return tx.no('The network table isn’t in your books.');
       const r = onTable(t, [], tx.rng), nid = /`?(net-\d+)`?/.exec(r.row?.text || '')?.[1], net = netOf(nid) || (AP.nets || [])[r.at]; if (!net) return tx.no('The network maps aren’t in your books.');
       const why = tx.charge(c, { energy: cost }); if (why) return tx.no(why);
-      tx.set('cyber', { net: net.id, at: '', in: '', clock: 0, seen: {}, got: {}, c: cyc, who: c.id }); return tx.say(`${c.name || 'A Spacefarer'} logged into the Cybersphere (${cost} Energy): ${net.name}.`); }
+      tx.set('cyber', { net: net.id, at: '', in: '', clock: 0, seen: {}, got: {}, vis: {}, c: cyc, who: c.id }); return tx.say(`${c.name || 'A Spacefarer'} logged into the Cybersphere (${cost} Energy): ${net.name}.`); }
     case 'cygo': {
       const cy = d.cyber, net = netOf(cy?.net), node = (net?.nodes || []).find(z => z.id === o.node); if (!node) return tx.no('Not in the network.'); const max = CLOCK();
-      if (d.fight?.on) return tx.no('Finish the fight first.');
-      if (!cy.at) { if (node.kind !== 'port') return tx.no('Start at an Access Port.'); tx.set('cyber', { ...cy, at: node.id, in: node.id, show: null, pend: null }); return tx.say('Logged in at an Access Port.'); }
+      if (d.fight?.on && !d.fight.sim) return tx.no('Finish the fight first.');
+      if (!cy.at) { if (node.kind !== 'port') return tx.no('Start at an Access Port.'); tx.set('cyber', { ...cy, at: node.id, in: node.id, show: null, pend: null, vis: { ...(cy.vis || {}), [node.id]: 1 } }); return tx.say('Logged in at an Access Port.'); }
       if (!linked(net, cy.at).includes(node.id)) return tx.no('That isn’t linked to where you are.');
-      let clock = cy.clock + 1, show = null, pend = null, text = `Moved to a${node.kind === 'port' ? 'n Access Port' : node.kind === 'node' ? ' Matrix Node' : ' Tile'} (Memory Clock ${clock}/${max}).`;
-      const seen = { ...(cy.seen || {}) }, got = { ...(cy.got || {}) };
-      if (node.kind === 'normal' && seen[node.id] === undefined) { const t = get('tables', 'cybersphere-encounters'), r = t ? onTable(t, [], tx.rng) : null; if (r) { seen[node.id] = r.at; show = { table: t.id, at: r.at }; const ck = Number(/CLOCK\s*([+-]\s*\d+)/i.exec(r.row?.text || '')?.[1]?.replace(/\s/g, '')) || 0; clock = Math.max(0, clock + ck); text += ` ${unlink(r.row?.name || '')}${ck ? ` (Clock ${ck > 0 ? '+' : ''}${ck})` : ''}.`; } }
+      // the book marks one cell per move to a NEW tile (and whenever an event says CLOCK +1): walking back over explored tiles is free
+      const seen = { ...(cy.seen || {}) }, got = { ...(cy.got || {}) }, vis = { ...(cy.vis || {}), ...(cy.in ? { [cy.in]: 1 } : {}), ...Object.fromEntries(Object.keys(cy.seen || {}).map(k2 => [k2, 1])), ...Object.fromEntries(Object.keys(cy.got || {}).map(k2 => [k2, 1])) }, isNew = !vis[node.id]; vis[node.id] = 1;
+      let clock = cy.clock + (isNew ? 1 : 0), show = null, pend = null, text = `Moved to a${node.kind === 'port' ? 'n Access Port' : node.kind === 'node' ? ' Matrix Node' : ' Tile'} (${isNew ? '' : 'explored already, no mark: '}Memory Clock ${clock}/${max}).`;
+      if (node.kind === 'normal' && seen[node.id] === undefined) { const t = get('tables', 'cybersphere-encounters'), r = t ? onTable(t, [], tx.rng) : null; if (r) { seen[node.id] = r.at; show = { table: t.id, at: r.at }; const ev = cyEvent(tx, r.row, tx.who(cy.who)); clock = Math.max(0, clock + ev.ck); if (ev.rolled) show.rolled = ev.rolled; text += ` ${unlink(r.row?.name || '')}${ev.said ? `: ${ev.said}` : ''}${ev.ck ? ` (Clock ${ev.ck > 0 ? '+' : ''}${ev.ck})` : ''}.`; } }
       if (node.kind === 'node' && !got[node.id]) { const t = get('tables', 'matrix-node-rewards'), r = t ? onTable(t, [], tx.rng) : null; if (r) pend = { node: node.id, at: r.at }; }
       if (max && clock >= max) return wipe(tx, cy, `${text} The Memory Clock is full: memory wiped, an Abyssal Scar.`);
-      tx.set('cyber', { ...cy, at: node.id, clock, seen, got, show, pend }); return tx.say(text); }
+      tx.set('cyber', { ...cy, at: node.id, clock, seen, got, vis, show, pend }); return tx.say(text); }
     case 'cytake': case 'cyskip': {
       const cy = d.cyber, r = get('tables', 'matrix-node-rewards')?.rows?.[cy?.pend?.at]; if (!r) return tx.no('There’s nothing to take.'); const got = { ...(cy.got || {}), [cy.pend.node]: true };
       if (o.k === 'cyskip') { tx.set('cyber', { ...cy, got, pend: null }); return tx.say('Turned down the Matrix Node’s reward.'); }
       const c = tx.who(o.who), ck = Number(/CLOCK\s*\+\s*(\d+)/i.exec(r.text || '')?.[1]) || 0, max = CLOCK(); if (!c) return tx.no('Pick who takes it.');
       const e = fieldEffect(r), alt = choicesIn(r); if (alt.length) e.gear = [alt[Math.min(alt.length - 1, Math.max(0, Number(o.pick) || 0))]];
+      e.gear = [...new Set(e.gear)].flatMap(id => Array(gearCount(r.text, id, c)).fill(id));
       const said = tx.give(e, c), clock = cy.clock + ck;
       if (max && clock >= max) return wipe(tx, cy, `${c.name || 'A Spacefarer'} took ${said}; the Memory Clock is full: memory wiped, an Abyssal Scar.`);
       tx.set('cyber', { ...cy, got, pend: null, clock }); return tx.say(`${c.name || 'A Spacefarer'} took ${said || 'the reward'}${ck ? ` (Clock +${ck})` : ''}.`); }
@@ -536,7 +562,7 @@ export function exDo(v, o, ctx = {}) {
   const editable = new Set((ctx.sheets || []).map(c => String(c.id))), st = settleSheets(tx, editable, ctx.saveSheet, '');
   if (runs) {
     const after = { ...v, d: { ...v.d, ...tx.fields } };
-    ctx.put({ ...tx.fields, ...(st.gifts.length ? { gifts: [...(v.d.gifts || []), ...st.gifts].slice(-300) } : {}), ...(tx.fight && !v.d.fight?.on ? { fight: newFight(after, tx.fight.refs, fightCrew(v, ctx.sheets), { key: tx.fight.key }) } : {}), ...(tx.said.length ? { log: ctx.logLine(v, lineOf(tx)) } : {}) });
+    ctx.put({ ...tx.fields, ...(st.gifts.length ? { gifts: [...(v.d.gifts || []), ...st.gifts].slice(-300) } : {}), ...(tx.fight && !(v.d.fight?.on && !v.d.fight.sim) ? { fight: newFight(after, tx.fight.refs, fightCrew(v, ctx.sheets), { key: tx.fight.key }) } : {}), ...(tx.said.length ? { log: (ctx.logLine || ((v2, t2) => [...(v2.d.log || []), { c: v2.d.cycle || 0, s: v2.d.s || 0, h: v2.d.at || 0, text: t2, at: Date.now() }].slice(-400)))(v, lineOf(tx)) } : {}) });
   } else {
     ctx.act({ op: 'ex', ...o, rolls: rng.log, paid: st.saved, as: st.saved.map(id => snap(tx.base.get(id))).filter(Boolean) }, lineOf(tx)); say('Sent to the ship.');
   }
@@ -572,11 +598,11 @@ export function expandClick(btn, v, ctx = {}) {
   // a lost Cybersphere fight's "End it" (fight.js ends the fight itself): thrown out of the network, the Energy the rule names; no scar
   if (x.exCylost !== undefined) { if (d.cyber?.net) exDo(v, { k: 'cylost' }, ctx); return true; }
   // a fight a story or room calls for: started here by whoever runs the voyage, else asked of the ship
-  if (x.exFight !== undefined) { const f = parse(x.exFight); if (!f?.refs?.length) return true; if (d.fight?.on) { say('A fight is on already.', true); return true; }
+  if (x.exFight !== undefined) { const f = parse(x.exFight); if (!f?.refs?.length) return true; if (d.fight?.on && !d.fight.sim) { say('A fight is on already.', true); return true; }
     const refs = f.refs.filter(r => typeof r === 'string' && (get('enemies', r) || get('ships', r))).slice(0, 20); if (!refs.length) { say('Those foes aren’t in your books.', true); return true; }
-    if (ctx.runs) { btn.disabled = true; ctx.put({ fight: newFight(v, refs, fightCrew(v, ctx.sheets), { key: String(f.key || '').slice(0, 120) || undefined }) }); return true; }
+    if (ctx.runs) { btn.disabled = true; ctx.put({ fight: newFight(v, refs, fightCrew(v, ctx.sheets), { key: String(f.key || '').slice(0, 120) || undefined, ...(f.sim ? { sim: true } : {}) }) }); return true; }
     if (!ctx.act) { say('Only whoever runs the voyage can start it.', true); return true; }
-    btn.disabled = true; ctx.act({ op: 'fight', do: 'start', refs, key: String(f.key || '').slice(0, 120) }, 'Started a fight.'); say('Sent to the ship: the fight starts there.'); return true; }
+    btn.disabled = true; ctx.act({ op: 'fight', do: 'start', refs, key: String(f.key || '').slice(0, 120), ...(f.sim ? { sim: true } : {}) }, f.sim ? 'Started a Combat Sim.' : 'Started a fight.'); say('Sent to the ship: the fight starts there.'); return true; }
   if (x.exWrandom !== undefined) { const t = targets(), sel = pickIn(btn, 'wtarget'); if (!t || !sel) return true; const r = onTable(t, Object.keys(d.wanted?.done || {}).map(Number)), ok = [...sel.options].some(o => Number(o.value) === r.at);
     if (ok) sel.value = String(r.at); say(ok ? `Rolled ${r.n}: ${r.row?.name}.` : `Rolled ${r.n}: that target can’t be taken yet. Pick one.`); return true; }
   let o = null;

@@ -67,10 +67,10 @@ const atk = (f, o = {}) => F.fightAct(f, { do: 'attack', by: me(f).id, tgt: o.tg
   F._dice(seq([3])); f = atk(f); ok(foe(f, 'dummy').hp === 24, 'an attack on your own turn');
   F._dice(seq([3])); const twice = atk(f); ok(foe(twice, 'dummy').hp === 24 && /Main Action/.test(twice.no?.why || ''), 'a second Main Action in one turn is refused, and says why');
   ok(/1 Side Action/.test(F.actionsLeft(f, me(f))), 'after the Main Action one Side Action is left');
-  const it = F.fightAct(f, { do: 'item', by: me(f).id, label: 'Patch Kit', text: 'Heals 2.', u: ME }, sv, { crew: [pc('c1')] }); ok(it && !it.no, 'a Side Action after the Main Action');
-  const it2 = F.fightAct(it, { do: 'item', by: me(it).id, label: 'Patch Kit', text: 'Heals 2.', u: ME }, sv, { crew: [pc('c1')] }); ok(/both actions|Side Action/.test(it2.no?.why || ''), 'no third action');
+  const it = F.fightAct(f, { do: 'item', by: me(f).id, label: 'Junk 1', text: 'Rattles.', u: ME }, sv, { crew: [pc('c1')] }); ok(it && !it.no, 'a Side Action after the Main Action');
+  const it2 = F.fightAct(it, { do: 'item', by: me(it).id, label: 'Junk 1', text: 'Rattles.', u: ME }, sv, { crew: [pc('c1')] }); ok(/both actions|Side Action/.test(it2.no?.why || ''), 'no third action');
   F._dice(seq([3])); const forced = atk(it, { ctx: { runner: true }, op: { force: true } }); ok(foe(forced, 'dummy').hp === 18 && /allowed it/.test(forced.log.join(' ')), 'whoever runs the voyage may allow one more, and the log says so');
-  let g = start(['dummy']); for (let i = 0; i < 2; i++) g = F.fightAct(g, { do: 'item', by: me(g).id, label: 'Patch Kit', text: 'Heals 2.', u: ME }, sv, { crew: [pc('c1')] });
+  let g = start(['dummy']); for (let i = 0; i < 2; i++) g = F.fightAct(g, { do: 'item', by: me(g).id, label: 'Junk 1', text: 'Rattles.', u: ME }, sv, { crew: [pc('c1')] });
   F._dice(seq([3])); ok(/both actions/.test(atk(g).no?.why || ''), 'two Side Actions use up the turn (the Main swapped for a Side)');
   const off = start(['dummy']); off.turn = off.list.indexOf(foe(off, 'dummy'));
   F._dice(seq([3])); const o1 = atk(off); ok(foe(o1, 'dummy').hp === 30 && /turn/.test(o1.no?.why || ''), 'out of turn: refused');

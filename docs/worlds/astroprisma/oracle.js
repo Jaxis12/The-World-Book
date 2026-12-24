@@ -11,7 +11,8 @@ import { rollChain } from './chain.js';
 import { cardFor } from './art.js';
 import { currentVoyage, remember, idsOf } from './table.js';
 import { voyages, nameOf, seeOf, crewOf, everywhere } from './voyage.js';
-import { list as myCrew } from './crew.js';
+import { list as myCrew, one as oneSheet, save as saveSheet } from './crew.js';
+import { scarMarks } from './effects.js';
 
 const G = 'astroprisma', KEEP = 150, me = () => cloud.who()?.me.id ?? 0;
 /** Legible neon colours a player can appear as. */
@@ -152,16 +153,17 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 // ------------------------------------------------------------------ alerts on every page: a fight on, a scar to roll, the helm
 // voyage.js everywhere() also brings the fight's Health, gifts and the cycle's catch-up to this person's sheets on any page.
 let alertEl = null, alertAt = 0, alertKey = '', alertBusy = false;
-const ALERT_SEEN = 'ap.alertseen';
+const ALERT_SEEN = 'ap.alertseen', ALERT_HUSH = 'ap.alerthush';
 function alerts(force = false) {
   if (!force && Date.now() - alertAt < 2500) return; alertAt = Date.now(); let list = [];
   try { list = everywhere() || []; } catch (e) { console.warn('Astroprisma alerts:', e); }
-  const seen = store.get(ALERT_SEEN, []), shown = list.filter(a => !seen.includes(a.key)); alertBusy = list.some(a => a.bad);
+  // × hides that alert, and every other alert of the same voyage for 12 hours (a voyage left behind doesn't keep coming back)
+  const seen = store.get(ALERT_SEEN, []), hushed = store.get(ALERT_HUSH, {}), shown = list.filter(a => !seen.includes(a.key) && !(a.vid && Date.now() - (Number(hushed[a.vid]) || 0) < 12 * 3600e3)); alertBusy = list.some(a => a.bad);
   const k = shown.map(a => `${a.key}|${a.text}`).join(','); if (k === alertKey && (alertEl?.isConnected || !shown.length)) return; alertKey = k;
   if (!shown.length) { alertEl?.remove(); alertEl = null; return; }
   if (!alertEl || !alertEl.isConnected) { alertEl = document.createElement('div'); alertEl.className = 'ap-alerts'; alertEl.setAttribute('role', 'status'); alertEl.setAttribute('aria-live', 'polite'); document.body.prepend(alertEl);
-    alertEl.addEventListener('click', e => { const b = e.target.closest('[data-alertx]'); if (b) { store.set(ALERT_SEEN, [...store.get(ALERT_SEEN, []), b.dataset.alertx].slice(-60)); alertKey = ''; alerts(true); } }); }
-  alertEl.innerHTML = shown.slice(0, 3).map(a => `<p class="ap-alert ${a.bad ? 'bad' : ''}"><span>${esc(a.text)}</span> <a class="btn small ${a.bad ? 'primary' : ''}" href="${esc(a.href)}">${esc(a.go || 'Open it')}</a><button type="button" class="ap-alert-x" data-alertx="${esc(a.key)}" aria-label="Hide this">×</button></p>`).join('');
+    alertEl.addEventListener('click', e => { const b = e.target.closest('[data-alertx]'); if (b) { store.set(ALERT_SEEN, [...store.get(ALERT_SEEN, []), b.dataset.alertx].slice(-60)); if (b.dataset.alertv) { const h = store.get(ALERT_HUSH, {}); h[b.dataset.alertv] = Date.now(); store.set(ALERT_HUSH, Object.fromEntries(Object.entries(h).sort((x, y) => y[1] - x[1]).slice(0, 30))); } alertKey = ''; alerts(true); } }); }
+  alertEl.innerHTML = shown.slice(0, 3).map(a => `<p class="ap-alert ${a.bad ? 'bad' : ''}"><span>${esc(a.text)}</span> <a class="btn small ${a.bad ? 'primary' : ''}" href="${esc(a.href)}">${esc(a.go || 'Open it')}</a><button type="button" class="ap-alert-x" data-alertx="${esc(a.key)}" ${a.vid ? `data-alertv="${esc(a.vid)}"` : ''} aria-label="Hide this">×</button></p>`).join('');
 }
 function unmountDock() {
   alertEl?.remove(); alertEl = null; alertKey = '';
@@ -248,7 +250,9 @@ function drawLog() {
 }
 function crewChoices() {
   const v = book.get(vid()), seen = new Set(), out = [];
-  for (const c of [...myCrew(), ...(v ? crewOf(v) : [])]) if (c?.id && !seen.has(c.id)) { seen.add(c.id); out.push(c); }
+  // the living only, and with a voyage open only those aboard it (not a character from another voyage)
+  const ids = v ? new Set(idsOf(v)) : null;
+  for (const c of [...(v ? crewOf(v) : []), ...myCrew().filter(c2 => !ids || ids.has(c2.voyage))]) if (c?.id && !seen.has(c.id) && (c.state || 'alive') === 'alive') { seen.add(c.id); out.push(c); }
   return out;
 }
 function drawCompose() {
@@ -270,7 +274,7 @@ function drawCompose() {
       <form class="apd-chal" data-form="chal"><b>Challenge Roll</b>
         <label>Who <select data-who><option value="">Type a stat</option>${crew.map(c => `<option value="${esc(c.id)}" ${c.id === S.who ? 'selected' : ''}>${esc(c.name || 'A Spacefarer')}</option>`).join('')}</select></label>
         <label>Stat <select data-stat>${Object.entries(STATS).map(([k, n]) => `<option value="${k}" ${k === S.stat ? 'selected' : ''}>${esc(n)}${sel ? ` ${sel.stats?.[k] ?? 0}` : ''}</option>`).join('')}</select></label>
-        ${sel ? `<span class="apd-statval">+${esc(String(statVal))}</span>` : '<label>Yours <input type="number" data-mine value="0" min="-9" max="20" aria-label="Your stat"></label>'}
+        ${sel ? `<span class="apd-statval">+${esc(String(statVal))}</span><label title="A bonus or penalty the situation gives (a faction’s own bonus, an Anomaly, a skill)">Bonus <input type="number" data-bonus value="0" min="-9" max="9" aria-label="Bonus or penalty"></label>` : '<label>Yours <input type="number" data-mine value="0" min="-9" max="20" aria-label="Your stat"></label>'}
         <label title="The opponent's stat; 0 against the environment or when nobody opposes you">Against <input type="number" data-theirs value="0" min="-9" max="20" aria-label="The opponent's stat (0 if nobody)"></label>
         <button class="btn primary small" title="Your d10 + your stat against the Challenge die (a d10) + theirs. Only higher succeeds.">Roll</button><small class="apd-hint">Only higher succeeds; a tie fails.</small></form>`;
   }
@@ -350,8 +354,11 @@ function rollFree(text) {
 }
 function rollChal() {
   const crew = crewChoices(), c = crew.find(x => x.id === S.who), stat = S.stat;
-  const mine = c ? Number(c.stats?.[stat]) || 0 : Number(el.querySelector('[data-mine]')?.value) || 0, theirs = Number(el.querySelector('[data-theirs]')?.value) || 0;
-  const r = challengeOf(mine, theirs), q = el.querySelector('[data-q]')?.value.trim().slice(0, 200) || '';
+  const bonus = c ? Math.max(-9, Math.min(9, Number(el.querySelector('[data-bonus]')?.value) || 0)) : 0, mine = (c ? Number(c.stats?.[stat]) || 0 : Number(el.querySelector('[data-mine]')?.value) || 0) + bonus, theirs = Number(el.querySelector('[data-theirs]')?.value) || 0;
+  const r = challengeOf(mine, theirs); let q = el.querySelector('[data-q]')?.value.trim().slice(0, 200) || ''; if (bonus) q = `${q}${q ? '; ' : ''}${bonus > 0 ? '+' : ''}${bonus} for the situation`.slice(0, 200);
+  // a Lingering Wound (an Abyssal Scar): a lost Challenge Roll costs 1 Health, on the roller's own sheet
+  const own = c && oneSheet(c.id), hurt = !r.win && own && own.owner === me() && scarMarks(own).wound && (own.hp ?? 20) > 0;
+  if (hurt) { saveSheet({ ...own, hp: Math.max(0, (Number(own.hp ?? 20) || 0) - 1) }, own.owner); q = `${q}${q ? '; ' : ''}Lingering Wound: 1 damage`.slice(0, 200); }
   post({ k: 'chal', q, stat, who: c?.name || '', ...r, name: r.win ? 'Success' : 'Fail' });
 }
 function toJournal(id) {

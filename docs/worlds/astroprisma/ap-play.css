@@ -94,6 +94,12 @@ body[data-book="astroprisma"] .btn:disabled { opacity: .55; cursor: default; }
   .ap-withstrip > .ap-side { margin-top: .5em; }
   .ap-withstrip > .ap-strip { position: sticky; top: 0; z-index: 30; margin: .5em 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
   .ap-strip { gap: .15em .55em; font-size: .85rem; }
+  /* headings a link or a scroll lands on sit below the sticky status bar */
+  .ap-withstrip h2, .ap-withstrip h3, .ap-withstrip [id], .ap-panel { scroll-margin-top: 6em; }
+  /* a very long section folds to about a screen (voyage.js adds the class and its Show all button) */
+  .ap-panel.ap-fold { max-height: 90vh; overflow: hidden; position: relative; padding-bottom: 3.2em; }
+  .ap-panel.ap-fold::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5em; background: linear-gradient(transparent, var(--paper-2, #120c2a)); pointer-events: none; }
+  .ap-foldbtn { position: absolute; left: 50%; bottom: .6em; transform: translateX(-50%); z-index: 1; }
 }
 .linklike { background: none; border: 0; padding: 0; color: var(--neon); text-decoration: underline; cursor: pointer; font: inherit; min-height: 32px; }
 /* fuel, barriers, another system's map */
@@ -131,3 +137,9 @@ body[data-book="astroprisma"] .btn:disabled { opacity: .55; cursor: default; }
 .ap-give select { max-width: 14em; }
 .ap-side-quest { border: 1px solid var(--line, rgba(129, 110, 230, .4)); border-radius: 10px; padding: .4em .7em; margin-bottom: .6em; }
 .ap-board { margin-top: .4em; }
+/* a crewmate's presses on their way to the runner's page (voyage.js pendingBar) */
+.ap-pending { display: flex; align-items: center; gap: .5em; margin: 0 0 .6em; padding: .4em .7em; border-radius: 10px; border: 1px solid var(--line, rgba(129, 110, 230, .4)); background: rgba(92, 225, 255, .07); font-size: .92rem; }
+.ap-pending.late { border-color: var(--warn); color: var(--warn); background: rgba(255, 190, 70, .08); display: block; }
+.ap-pending-dot { flex: none; width: .7em; height: .7em; border-radius: 50%; background: var(--neon, #5ce1ff); box-shadow: 0 0 8px var(--neon, #5ce1ff); animation: ap-pend 1s ease-in-out infinite alternate; }
+@keyframes ap-pend { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ap-pending-dot { animation: none; } }

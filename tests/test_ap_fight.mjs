@@ -113,7 +113,9 @@ ok(s2.list.find(x => x.k === 'myship').sh === 2, 'a Systems module gives Shields
 ok(F.dieFits({ req: 'Action Die 3-5' }, 4) && !F.dieFits({ req: 'Action Die 3-5' }, 6) && F.dieFits({ req: 'Action Die X (any)' }, 1), 'which die fits which module');
 const st2 = structuredClone(sp); st2.turn = st2.list.indexOf(st2.list.find(x => x.ref === 'tug')) - 1;
 F._dice(seq([3])); const en = F.fightAct(st2, { do: 'next' }, v);
-ok(en.log.filter(l => /\*\*Tug\*\* rolls/.test(l)).length === 3 && en.pend.length === 3, 'an enemy ship rolls one move per Action');
+ok(en.log.filter(l => /\*\*Tug\*\* rolls/.test(l)).length === 1 && en.pend.length === 1, 'an enemy ship rolls its first Action, and waits for it to be applied');
+let en2 = F.fightAct(en, { do: 'apply', p: en.pend[0].id }, v); en2 = F.fightAct(en2, { do: 'drop', p: en2.pend[0].id }, v);
+ok(en2.log.filter(l => /\*\*Tug\*\* rolls/.test(l)).length === 3 && en2.pend.length === 1, 'then one move per Action, each after the last one is applied or skipped');
 
 // the end: Shields back to 0, Hull back on the starship, the encounter marked done after a win
 const won = structuredClone(f4); let saved = null;

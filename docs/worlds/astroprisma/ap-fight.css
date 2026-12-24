@@ -65,6 +65,16 @@
 /* what's waiting, the end, the log */
 .ap-fpend { margin: .4em 0; padding: .4em .6em; border: 1px solid var(--warn); border-radius: 8px; background: rgba(255, 210, 90, .07); }
 .ap-fpend h3 { margin: 0 0 .2em; font-size: .9rem; color: var(--warn); } .ap-fpend ul { margin: 0 0 .3em; padding-left: 1.1em; } .ap-fpend li { margin: .15em 0; }
+/* a hit a Dodge can still stop: the Dodge buttons sit apart from Apply / Skip it, and whoever can dodge sees it called out */
+.ap-fpend li.ap-fdodgeable { padding: .2em .3em; border-left: 3px solid var(--good); }
+.ap-fpend li .ap-fdodge, .ap-fpend li .ap-fpbtns { display: inline-flex; flex-wrap: wrap; gap: .3em; margin-left: .5em; }
+.ap-fpend li .ap-fdodge { padding: .1em .3em; border-radius: 6px; background: rgba(109, 255, 176, .1); }
+.ap-fpend li .ap-fpbtns { margin-left: 1.2em; padding-left: .6em; border-left: 1px dashed var(--warn); }
+.ap-fpend .ap-fapplyall { margin-top: .5em; padding-top: .4em; border-top: 1px dashed var(--warn); }
+.ap-fdodgewait { margin: .3em 0 .5em; padding: .5em .7em; border-radius: 8px; border: 2px solid var(--good); background: rgba(109, 255, 176, .16); font-weight: 600; }
+.ap-fback { margin: .3em 0 .5em; padding: .5em .7em; border-radius: 8px; border: 1px solid var(--warn); background: rgba(255, 210, 90, .1); } .ap-fback p { margin: .2em 0; }
+.ap-faway { margin: .3em 0; padding: .3em .5em; border: 1px dashed var(--warn); border-radius: 8px; } .ap-faway summary { cursor: pointer; }
+.ap-fwho { margin: .2em 0; font-size: .88rem; opacity: .85; }
 .ap-fnext { position: sticky; bottom: 0; z-index: 2; padding: .4em 0; background: linear-gradient(transparent, var(--paper-2, #120c2a) 35%); }
 .ap-froll { display: inline-flex; gap: .3em; align-items: center; }
 .ap-fwin { margin: .4em 0 .6em; padding: .6em .8em; border-radius: 10px; border: 1px solid var(--good); background: rgba(109, 255, 176, .08); }
@@ -124,3 +134,11 @@
   .ap-ftools .ap-rollbar, .ap-fc-dmg { flex-wrap: wrap; }
   .ap-fpick input[type=search] { min-width: 0; width: 100%; }
 }
+/* round B3: a clear "your turn" sign that stays in view on a phone, what was sent and still waits, joining, a fight that waits to begin */
+.ap-fight.ap-fmine { box-shadow: 0 0 0 2px var(--good) inset; }
+.ap-fyour { font-weight: 600; }
+@media (max-width: 700px), (pointer: coarse) { .ap-fyour { position: sticky; top: 3.2rem; z-index: 3; background: rgba(20, 60, 40, .95); } }
+.ap-fsent { margin: .3em 0; padding: .4em .6em; border: 1px dashed var(--warn); border-radius: 8px; background: rgba(255, 210, 90, .08); font-size: .9em; }
+.ap-fwait { margin: .3em 0 .6em; padding: .5em .7em; border-radius: 8px; border: 1px solid var(--warn); background: rgba(255, 210, 90, .1); } .ap-fwait p { margin: .2em 0; }
+.ap-fjoin { margin: .3em 0; }
+.ap-ffor > summary { font-size: .85em; opacity: .8; }

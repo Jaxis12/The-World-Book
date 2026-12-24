@@ -71,7 +71,7 @@ export function rulesView(id, site) {
   site.view.innerHTML = page('Rules', `<p class="lede">Everything the books say about how to play, in short. ${AP.house.length ? `Where the books are unclear, the World Book uses <a href="#/ap/rules/house">${AP.house.length} house rules</a>.` : ''}</p>${filterBox('Find a rule…')}
     ${Object.entries(ch).map(([c, l]) => group(c || 'Other', l.map(r => item(`#/ap/rules/${r.id}`, r.title, brief(r.text, 110), pageTag(r))))).join('')}
     ${AP.origins.length ? group('Origins', AP.origins.map(o => item(`#/ap/origin/${o.id}`, o.name, Object.entries(o.stats || {}).map(([k, v]) => `${STATS[k] || k} ${v}`).join(', '), pageTag(o)))) : ''}
-    ${AP.roles.length ? group('Crew roles', AP.roles.map(o => item(`#/ap/role/${o.id}`, o.name, o.faction ? `${get('factions', o.faction)?.name || o.faction} only` : `Roll ${o.roll || '–'}`, pageTag(o)))) : ''}
+    ${AP.roles.length ? group('Crew roles', AP.roles.map(o => item(`#/ap/role/${o.id}`, o.name, o.banner ? 'Your own faction only' : o.faction ? `${get('factions', o.faction)?.name || o.faction} only` : `Roll ${o.roll || '–'}`, pageTag(o)))) : ''}
     ${AP.statuses.length ? group('Status conditions', AP.statuses.map(s => `<li data-find="${esc(s.name.toLowerCase())}"><b>${esc(s.name)}</b> ${pageTag(s)}<small>${esc(brief(s.text, 200))}</small></li>`)) : ''}
     ${AP.services.length ? group('At a settlement', AP.services.map(s => `<li data-find="${esc(s.name.toLowerCase())}"><b>${esc(s.name)}</b>${s.cost ? ` <span class="ap-cost">${esc(cost(s.cost))}</span>` : ''} ${pageTag(s)}<small>${esc(brief(s.text, 200))}</small></li>`)) : ''}
     ${AP.achievements.length ? group('Achievements', AP.achievements.map(s => `<li data-find="${esc(s.name.toLowerCase())}"><b>${esc(s.name)}</b> ${pageTag(s)}<small>${esc(brief(s.text, 200))}</small></li>`)) : ''}`);
@@ -80,7 +80,7 @@ export function rulesView(id, site) {
 function houseView(site) {
   site.setTitle('House rules');
   site.view.innerHTML = page('House rules', `<p class="lede">Where the books are unclear or disagree with themselves, this is the reading the World Book uses. Each is marked where it applies. Tell Claude to change any you’d rather play differently.</p>${filterBox()}
-    <ul class="ap-house">${AP.house.map(h => `<li data-find="${esc(`${h.topic} ${h.rule}`.toLowerCase())}"><h3>${esc(h.topic)} ${pageTag(h)}</h3><p><b>The book:</b> ${esc(h.book || '')}</p><p><b>The World Book:</b> ${esc(h.rule || '')}</p>${h.why ? `<p class="hint">${esc(h.why)}</p>` : ''}</li>`).join('')}</ul>`);
+    <ul class="ap-house">${AP.house.map(h => `<li data-find="${esc(`${h.topic} ${h.rule}`.toLowerCase())}"><h3>${esc(h.topic)} ${pageTag(h)}</h3><p><b>The book:</b> ${esc(h.book || '')}</p><p><b>The World Book:</b> ${esc(h.rule || '')}</p>${h.why ? `<p class="hint">${esc(h.why)}</p>` : ''}${h.ruling || /owner[’']s ruling/i.test(h.rule || '') ? '<p class="hint"><b>The owner’s ruling.</b></p>' : h.question ? '<p class="hint"><b>Waiting for the owner’s ruling:</b> a default the site uses until then.</p>' : ''}</li>`).join('')}</ul>`);
   finder(site.view);
 }
 export function originView(id, site) {
@@ -89,15 +89,15 @@ export function originView(id, site) {
 }
 export function roleView(id, site) {
   const o = get('roles', id); if (!o) return notFound(site, 'crew role'); site.setTitle(o.name);
-  site.view.innerHTML = page(esc(o.name), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · Crew role${o.faction ? `, ${esc(get('factions', o.faction)?.name || o.faction)} only` : o.roll ? `, roll ${esc(o.roll)}` : ''} ${pageTag(o)}</p>${statRow(o.stats)}
+  site.view.innerHTML = page(esc(o.name), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · Crew role${o.banner ? ', your own faction only' : o.faction ? `, ${esc(get('factions', o.faction)?.name || o.faction)} only` : o.roll ? `, roll ${esc(o.roll)}` : ''} ${pageTag(o)}</p>${statRow(o.stats)}
     ${o.passive ? `<p><b>Passive:</b> ${md(o.passive).replace(/^<p>|<\/p>$/g, '')}</p>` : ''}${(o.skills || []).map(s => `<div class="ap-move"><b>${esc(s.name)}</b>${s.cost && cost(s.cost) ? ` <span class="ap-cost">${esc(cost(s.cost))}</span>` : ''}${md(s.text)}</div>`).join('')}
-    ${o.gear?.length ? `<p><b>Gear:</b> ${o.gear.map(gearName).join(', ')}</p>` : ''}${o.faction ? `<p class="hint">Recruiting one needs Favor ${roleFavor()} with ${esc(get('factions', o.faction)?.name || o.faction)}.</p>` : ''}<div class="ap-text">${tx(o.text)}</div>`);
+    ${o.gear?.length ? `<p><b>Gear:</b> ${o.gear.map(gearName).join(', ')}</p>` : ''}${o.banner ? `<p class="hint">The signature crew of your own faction (The Sixth Banner): never at character creation; recruit one once your faction reaches level ${o.banner.level || 4} with the Work ${esc(get('tables', 'banner-work')?.rows?.find(w => w.role === o.id)?.name?.replace(/\*/g, '') || o.banner.work || '')}.</p>` : o.faction ? `<p class="hint">Recruiting one needs Favor ${roleFavor()} with ${esc(get('factions', o.faction)?.name || o.faction)}.</p>` : ''}<div class="ap-text">${tx(o.text)}</div>`);
 }
 const gearName = g => { const x = get('gear', g); return x ? `<a href="#/ap/gear/${x.id}">${esc(x.name)}</a>` : md(g).replace(/^<p>|<\/p>$/g, ''); };
 export const statRow = s => (s ? `<div class="ap-stats">${Object.entries(STATS).map(([k, n]) => `<span><b>${esc(String(s[k] ?? '–'))}</b>${n}</span>`).join('')}</div>` : '');
 
 // ------------------------------------------------------------------ tables
-const GROUPS = { oracle: 'Oracle', travel: 'Travel', encounters: 'Encounters', planets: 'Planets', satellites: 'Satellites', scars: 'Abyssal Scars', settlements: 'Settlements', sidequests: 'Sidequests', cybersphere: 'Cybersphere', factions: 'Factions', missions: 'Missions', combat: 'Combat', loot: 'Loot', gear: 'Gear', npc: 'NPCs', names: 'Names', campaign: 'Campaign mode', other: 'Other' };
+const GROUPS = { oracle: 'Oracle', travel: 'Travel', encounters: 'Encounters', planets: 'Planets', satellites: 'Satellites', scars: 'Abyssal Scars', settlements: 'Settlements', sidequests: 'Sidequests', cybersphere: 'Cybersphere', factions: 'Factions', missions: 'Missions', combat: 'Combat', loot: 'Loot', gear: 'Gear', npc: 'NPCs', names: 'Names', campaign: 'Campaign mode', banner: 'Your own faction (your own expansion)', other: 'Other' };
 export function tablesView(id, site) {
   if (id) return tableView(id, site);
   site.setTitle('Roll tables'); const g = by(AP.tables, 'group');
@@ -124,11 +124,12 @@ function tableView(id, site) {
     site.setTitle('Not found'); site.view.innerHTML = page('Not found', `<p>That table isn’t in the Astroprisma book. Did you mean:</p><ul class="ap-list">${like.map(x => item(`#/ap/tables/${x.id}`, x.name, x.dice)).join('')}</ul>`); return;
   }
   site.setTitle(t.name);
+  const noDice = /^(none|-|)$/i.test(String(t.dice || '').trim());      // a list read as it is (the levels table), not rolled
   site.view.innerHTML = page(esc(t.name), `<p class="ap-crumb"><a href="#/ap/tables">Roll tables</a> · ${esc(GROUPS[t.group] || t.group || '')} · ${esc(t.dice)} ${pageTag(t)}</p>${t.note ? `<div class="ap-text">${tx(t.note)}</div>` : ''}
-    <p class="ap-rollbar">${String(t.dice || '').split('/').map((w, i) => `<button type="button" class="btn primary" data-roll="${i}">Roll ${esc(w.trim())}</button>`).join(' ')} <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p>
-    <form class="ap-rollbar ap-ownroll" data-own><label>I rolled <input type="number" inputmode="numeric" min="0" max="1000" data-ownn aria-describedby="ownhint-${esc(t.id)}"></label><button type="submit" class="btn">Show that row</button><small class="hint" id="ownhint-${esc(t.id)}">With your own dice at the table: type the number, and its row is picked.</small></form>
+    ${noDice ? '' : `<p class="ap-rollbar">${String(t.dice || '').split('/').map((w, i) => `<button type="button" class="btn primary" data-roll="${i}">Roll ${esc(w.trim())}</button>`).join(' ')} <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p>`}
+    ${noDice ? '' : `<form class="ap-rollbar ap-ownroll" data-own><label>I rolled <input type="number" inputmode="numeric" min="0" max="1000" data-ownn aria-describedby="ownhint-${esc(t.id)}"></label><button type="submit" class="btn">Show that row</button><small class="hint" id="ownhint-${esc(t.id)}">With your own dice at the table: type the number, and its row is picked.</small></form>`}
     <div class="ap-result" aria-live="polite"></div>
-    <table class="ap-rows"><thead><tr><th>${esc(t.dice)}</th><th>Result</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr data-i="${i}"><td>${esc(String(r.roll))}</td><td>${rowView(t, r)}</td></tr>`).join('')}</tbody></table>`);
+    <table class="ap-rows"><thead><tr><th>${noDice ? '' : esc(t.dice)}</th><th>Result</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr data-i="${i}"><td>${esc(String(r.roll))}</td><td>${rowView(t, r)}</td></tr>`).join('')}</tbody></table>`);
   const out = site.view.querySelector('.ap-result');
   // what's shown: one row (rolled, or typed in), or a chain of them; the rolls and choices made on it since, and what was sent
   let got = null;
@@ -167,7 +168,7 @@ function tableView(id, site) {
     if (faced) { const f = [dice.die(6), dice.die(6), dice.die(6)], at = facesRow(t, f), how = `Faces ${f.join(' · ')} (read as faces, not added)`; return at < 0 ? noRow(how) : show(at, how); }
     const r = onTable(t, [], undefined, Number(b.dataset.roll) || 0); show(r.at, r.roll.text); });
   site.view.querySelector('[data-chain]').addEventListener('click', () => { const s = rollChain(t.id); mark(s[0]?.at); got = { chain: s, rows: s.map(x => get('tables', x.table)?.rows[x.at]).filter(Boolean), said: [], pick: -1, sent: {} }; paint(); });
-  site.view.querySelector('[data-own]').addEventListener('submit', e => {
+  site.view.querySelector('[data-own]')?.addEventListener('submit', e => {
     e.preventDefault(); const box = site.view.querySelector('[data-ownn]'), n = Number(box.value);
     if (faced) { const f = facesIn(box.value); if (!f) { out.innerHTML = '<p class="hint">Type the three faces, like 344.</p>'; return; } const at = facesRow(t, f), how = `You rolled ${f.join(' · ')}`; return at < 0 ? noRow(how) : show(at, how); }
     if (box.value === '' || !Number.isFinite(n)) { out.innerHTML = '<p class="hint">Type the number your dice show.</p>'; return; }

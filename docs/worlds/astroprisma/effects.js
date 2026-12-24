@@ -19,7 +19,7 @@ const WORDN = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 
 const GAINV = String.raw`gain|gains|get|gets|earn|earns|receive|receives|win|wins|find|finds|restore|restores|recover|recovers|heal|heals|gives?\s+you|gives|pays?\s+you|hands?\s+you|offers?\s+you|rewards?\s+you\s+with|reward:?|grants?`;
 const GAIN_WORD = new RegExp(String.raw`\b(?:${GAINV})\s`, 'i');
 /** Words before a piece of gear that mean it is not gained here (bought, sold, needed, used up, handed over), and words that mean it is. */
-const NOT_GOT = /\b(buy|buys|may buy|purchase|sell|sells|trade|trades|need|needs|require|requires|use|uses|use up|spend|lose|loses|cost|costs|or use|for a|hand over|hands over|donate|donates|give|bring|show|have|has)\b/gi;
+const NOT_GOT = /\b(buy|buys|may buy|purchase|sell|sells|trade|trades|need|needs|require|requires|use|uses|use up|spend|spent|lose|loses|cost|costs|or use|for a|hand over|hands over|donate|donates|give|bring|show|have|has)\b/gi;
 const GOT = /\b(gain|gains|get|gets|take|takes|keep|keeps|carry|carries|find|finds|receive|receives|win|wins|earn|earns|loot|give you|gives you|gives|trades you|reward|rewards)\b/gi;
 /** Giving gear away ("Donate 2 [[g:health-pack]]", "Give him a Tesseract"): it leaves the sheet. */
 const GIVE_AWAY = /\b(donate|donates|give\s+(?:them|him|her|it)|hand\s+over|hands\s+over|give\s+up)\b/i;
@@ -37,10 +37,13 @@ function whichFaction(words) {
   for (const f of FACTIONS) { const n = String(get('factions', f)?.name || '').toLowerCase(); if (n && (w === n || w.endsWith(n) || n.startsWith(w) || (words1.length && n.split(/\s+/)[0] === words1.at(-1)))) return f; }
   return FACTION_WORDS.find(([, re]) => re.test(words))?.[0] || '';
 }
+/** Favor runs from −10 to 10 (book): a reward or a loss stops there. A value already past it (a rule that sets it, such as a
+ *  betrayal) isn't pulled back by a later change in the same direction, only moved toward the range. */
+export const capFavor = (old, by) => { const o = Number(old) || 0, n = o + (Number(by) || 0); return Math.max(Math.min(-10, o), Math.min(Math.max(10, o), n)); };
 export const empty = () => ({ add: {}, favor: {}, gear: [], fight: [], fill: [], rand: [] });
 const LISTS = ['gear', 'fill', 'rand', 'per', 'cargo', 'hand', 'drop', 'later'];
 /** Nothing to take now (a requirement alone is not something to take). */
-export const isEmpty = e => !e || (!Object.keys(e.add || {}).length && !Object.keys(e.favor || {}).length && !Object.keys(e.stats || {}).length && !e.statPick && !(e.or || []).length && LISTS.every(k => !(e[k] || []).length));
+export const isEmpty = e => !e || (!Object.keys(e.add || {}).length && !Object.keys(e.favor || {}).length && !Object.keys(e.stats || {}).length && !e.statPick && !e.swap && !e.shop && !e.refuel && !(e.or || []).length && LISTS.every(k => !(e[k] || []).length));
 const plus = (o, k, n) => { if (typeof n === 'string' || typeof o[k] === 'string') o[k] = o[k] ? `${o[k]}+${n}` : n; else o[k] = (o[k] || 0) + n; };
 const amount = s => { const t = String(s).replace(/,(?=\d{3})/g, ''); return /^\d+$/.test(t) ? Number(t) : t.replace(/\s+/g, ''); };
 const keyOf = what => KEY[what.toLowerCase().replace(/s$/, '')] || KEY[what.toLowerCase()];
@@ -157,6 +160,8 @@ export function readEffect(text, opts = {}) {
   if (hi) { const n = Number(hi[1]) || WORDN[hi[1].toLowerCase()] || 1, items = { ...empty(), hand: [`hand over ${n} inventory item${n > 1 ? 's' : ''}`] };
     if (hi[2]) { const k = keyOf(hi[3]), v = amount(hi[2]); if (k && e.add[k] !== undefined) { plus(e.add, k, typeof v === 'number' ? v : `+${v}`); if (e.add[k] === 0) delete e.add[k]; } e.or = [items, { ...empty(), add: k ? { [k]: typeof v === 'number' ? -v : `-${v}` } : {} }]; }
     else e.hand = items.hand; }
+  // "lose every Contraband Package and narcobiotic" (an ISF search): every such item comes off the sheet (and out of the Cargo Hold)
+  if (/\blose\s+(?:every|all)\s+(?:your\s+)?contraband\b[^.]*\bnarco/i.test(t)) e.hand = [...(e.hand || []), 'lose every Contraband Package and narcobiotic'];
   return e;
 }
 /** Joins two effects. */
@@ -185,7 +190,7 @@ const WIN_WORD = /\b(win|wins|won|loot|after|afterwards|if you (?:win|beat|defea
 const FIGHT_AT = /\[\[[es]:|\b(fight|fights|attack|attacks|ambush|comes for you|opens fire|battle)\b/i, GAIN_AT = /\[\[g:|\b(gain|gains|get|gets|take|takes|find|finds|receive|keep|free)\b|\+\d/i;
 const firstAt = (s, re) => { const m = re.exec(String(s)); return m ? m.index : -1; };
 /** The words of a need, for a label: "Medusa Sector Favor 3 or more". */
-export const needText = need => [...Object.entries(need?.favor || {}).map(([f, n]) => `${get('factions', f)?.name || f} Favor ${n} or more`), ...Object.entries(need?.under || {}).map(([f, n]) => `${get('factions', f)?.name || f} Favor ${n} or less`)].join(', ');
+export const needText = need => [...(need?.explored ? [`${need.explored} or more hexes explored`] : []), ...Object.entries(need?.favor || {}).map(([f, n]) => `${get('factions', f)?.name || f} Favor ${n} or more`), ...Object.entries(need?.under || {}).map(([f, n]) => `${get('factions', f)?.name || f} Favor ${n} or less`)].join(', ');
 /** Why a Spacefarer can't take an effect that asks for some Favor (or '' when they can). */
 export function needProblem(e, c) {
   const bad = [];
@@ -198,32 +203,53 @@ export function needProblem(e, c) {
 /** What a row offers, split up: its stat rolls (each with what success and failure do), its choices, what it gives if you have some Favor
  *  (ifs), and what it simply gives (plain). fightRow: the row starts a fight; afterFight (on plain and on each choice): its rewards wait for the win. */
 export function rowOffers(row, { quest = false } = {}) {
-  const text = String(row?.text || ''), names = [...new Set((row?.gear || []).filter(id => get('gear', id)))];
+  // a standing rule (The Sixth Banner's level results): what it says is a benefit for as long as it lasts, never something to take (banner.js)
+  if (row?.standing) return { rolls: [], choices: [], ifs: [], plain: empty(), fightRow: false, afterFight: false };
+  // "Success or failure, the baby is fine." is a note, not the roll's outcomes (those follow: "Failure: lose 4 Health")
+  const text = String(row?.text || '').replace(/\b(?:Success|success)\s+or\s+failure,?\s+[^.;]*[.;]\s*/g, ''), names = [...new Set((row?.gear || []).filter(id => get('gear', id)))];
   const thing = /\b(?:An?|The)\s+((?:[A-Z][\w-]*\s+){0,3}[A-Z][\w-]*)/.exec(text.replace(/\[\[[^\]]*\]\]/g, ''))?.[1] || '';
   const opt = { names, thing }, rd = s => readEffect(s, opt);
   const parts = [...text.matchAll(/\*\*([^*\n]{2,40})\*\*\s*:?/g)];
   let choices = parts.length >= 2 ? parts.map((m, i) => ({ label: m[1].replace(/[:.]$/, '').trim(), text: text.slice(m.index + m[0].length, parts[i + 1]?.index ?? text.length).trim() })).filter(c => c.text && (!/^(W\.A\.R\.G\.|I\.S\.F\.|Medusa|Corsair|Synth|[A-Z .]+ Settlement)/.test(c.label) || /Favor\s+[+-]?\d+\s+or\b/.test(c.label)) && !/^(success|failure)\b/i.test(c.label)) : [];
   // choices without bold: "Accept: … Refuse: …", "Chase the hackers: … Or carry the crew to the nearest Settlement: …"
+  // "**join the expedition** or **go alone**: …": a choice with no words of its own shares the next one's
+  for (let i = choices.length - 2; i >= 0; i--) if (/^(?:or|and)?[,.]?$/i.test(choices[i].text.trim()) && choices[i + 1]?.text) choices[i].text = choices[i + 1].text;
+  for (const c of choices) if (!/\balone\b/i.test(c.label)) c.text = c.text.replace(/[;,]?\s*alone,\s*also\s+[^.]*\.?/i, '.');
   if (!choices.length) { const lab = /^(?:Or\s+)?([A-Za-z][A-Za-z' -]{1,40}?):\s+(\S[\s\S]*)$/, cand = sentences(text).map(s => lab.exec(s.trim())).filter(m => m && m[1].split(/\s+/).length <= 7 && !/^(win|loot|reward|contents|inside|success|failure|note|place|event|afterwards|tier|skill|passive|cost|effect|unsealed)$|^roll\b/i.test(m[1].trim()));
     if (cand.length >= 2) choices = cand.map(m => ({ label: m[1].trim().replace(/^./, c => c.toUpperCase()), text: m[2].trim() })); }
   const rollsIn = s => { const out = [];
-    for (const m of s.matchAll(/ROLL\s+(VIGOR|GRACE|MIND|TECH|VIG|GRA|MIN|TEC)\b((?:[^.;:]|[.:](?=\S))*?)(?:[:;,.]\s*)(?=\**(?:success|Success)|$|\**[A-Z])/g)) {
-      const rest = s.slice(m.index + m[0].length), vs = /\[\[e:([a-z0-9-]+)/.exec(m[2] || '')?.[1] || '', ok = /\bsuccess(?:es)?\s*[:;,]?\**\s*(.*?)(?=[;.]?\s*\**\s*\bfailure\b|\s\|\s|\.?\s+(?:Or\s+)?ROLL\s+[A-Z]|$)/is.exec(rest), bad = /\bfailure\s*[:;,]?\**\s*(.*?)(?=(?:\.\s+[A-Z*]|\.?\s\|\s|$))/is.exec(rest);
-      out.push({ stat: STAT_WORD[m[1]], vs, success: ok ? ok[1].replace(/\*\*\s*$/, '').trim() : '', failure: bad ? bad[1].trim() : '', at: m.index });
+    const outcomes = rest => { const ok = /\bsuccess(?:es)?\s*[:;,]?\**\s*(.*?)(?=[;.]?\s*\**\s*\bfailure\b|\s\|\s|\.?\s+(?:Or\s+)?ROLL\s+[A-Z]|$)/is.exec(rest), bad = /\bfailure\s*[:;,]?\**\s*(.*?)(?=(?:\.\s+[A-Z*]|\.?\s\|\s|$))/is.exec(rest);
+      return { success: ok ? ok[1].replace(/\*\*\s*$/, '').trim() : '', failure: bad ? bad[1].trim() : '' }; };
+    for (const m of s.matchAll(/ROLL\s+(VIGOR|GRACE|MIND|TECH|VIG|GRA|MIN|TEC)\b((?:[^.;:]|[.:](?=\S))*?)(?:[:;,.]\s*)(?=\**(?:success|Success|failure|Failure)|$|\**[A-Z])/g)) {
+      const rest = s.slice(m.index + m[0].length), vs = /\[\[e:([a-z0-9-]+)/.exec(m[2] || '')?.[1] || '', oc = outcomes(rest), bonus = /\(\+(\d+)\s+to\s+the\s+Player\s+Die\b/i.exec(m[2] || '');
+      // no "success"/"failure" words ("ROLL VIGOR to reach the top. At the top: …"): what follows is what success gives
+      if (!oc.success && !oc.failure && rest.trim() && !/\bROLL\s+[A-Z]/.test(rest)) oc.success = rest.split(/\s\|\s/)[0].trim();
+      out.push({ stat: STAT_WORD[m[1]], vs, ...oc, at: m.index, ...(bonus ? { bonus: Number(bonus[1]) } : {}) });
     }
-    return out; };
-  const rolls = rollsIn(text).map(r => ({ ...r, win: rd(r.success), lose: rd(r.failure) }));
+    // "three TECH Challenge Rolls, all must succeed. Success: … Failure: …": one roll made that many times, every one a success
+    for (const m of s.matchAll(/\b(two|three|four|five|\d+)\s+(VIGOR|GRACE|MIND|TECH)\s+Challenge\s+Rolls?\b/gi)) {
+      const n = Number(m[1]) || WORDN[m[1].toLowerCase()] || 1, oc = outcomes(s.slice(m.index + m[0].length));
+      out.push({ stat: STAT_WORD[m[2].toUpperCase()], vs: '', ...oc, at: m.index, n, all: true });
+    }
+    return out.sort((a, b) => a.at - b.at); };
+  // a roll inside a choice belongs to that choice ("**Help**: ROLL MIND; success …"), not to the row
+  const outside = choices.reduce((t0, c) => t0.replace(c.text, ' '), text);
+  const rolls = rollsIn(choices.length ? outside : text).map(r => ({ ...r, win: rd(r.success), lose: rd(r.failure) }));
   // a choice that only names a price ("**Buy your freedom**: 120 Serum") costs it
   const priced = c => { const e = rd(c.text), m = new RegExp(String.raw`^\s*${NUM}\s+${WHAT}\b`, 'i').exec(c.text);
     if (/\b(?:gain|take|keep|get)\s+it\b/i.test(c.text)) for (const g of gearByName(` ${c.label} `, names)) if (!e.gear.includes(g.id)) e.gear.push(g.id);      // "**Steal the Tesseract:** gain it\"
     if (m && !(keyOf(m[2]) in e.add) && !/\b(per|each)\b/i.test(c.text)) { const k = keyOf(m[2]), n = amount(m[1]), cost = /\b(buy|pay|bribe|bail|fee|toll|price|freedom)\b/i.test(c.label); if (k) e.add[k] = cost ? (typeof n === 'number' ? -n : `-${n}`) : n; }      // "**Bribe**: 100 Serum" costs it; "Fight it: 80 Scraps" gives it
     for (const m2 of `${c.label}:`.matchAll(/\b([A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*)?)\s+Favor\s+([+-]?\d+)\s+or\s+(more|higher|above|less|lower|below)\b/g)) { const f = whichFaction(m2[1]); if (f) { e.need = e.need || {}; (e.need[/less|lower|below/.test(m2[3]) ? 'under' : 'favor'] ||= {})[f] = Number(m2[2]); } }
     return e; };
-  let opts = choices.map(c => ({ ...c, rolls: rollsIn(c.text).map(r => ({ ...r, win: rd(r.success), lose: rd(r.failure) })), eff: priced(c) }));
+  // what a choice's roll decides isn't the choice's own gain ("**Help**: ROLL MIND; success a key": the key only on a success)
+  const joinsIn = c => /\b(join|with|together|accept)\b/i.test(c.label);
+  let opts = choices.map(c => { const rs = rollsIn(c.text).map(r => ({ ...r, ...(r.bonus && !joinsIn(c) ? { bonus: 0 } : {}), win: rd(r.success), lose: rd(r.failure) })); let own = c.text; for (const r of rs) own = own.replace(r.success, ' ').replace(r.failure, ' ');
+    return { ...c, rolls: rs, eff: priced({ ...c, text: rs.length ? own : c.text }) }; });
   // "**Surrender**: hand over 3 items or 100 Serum": one button for each way of paying
   opts = opts.flatMap(c => (c.eff.or?.length ? c.eff.or.map(alt => ({ ...c, label: `${c.label}: ${effectText(alt)}`, eff: both({ ...c.eff, or: undefined }, alt) })) : [c]));
   // What the row gives outside any roll or choice: its own fields, or else what its words say (without the parts a roll or choice decides).
   let plain = text; for (const c of choices) plain = plain.replace(c.text, ''); for (const r of rolls) { plain = plain.replace(r.success, '').replace(r.failure, ''); }
+  for (const o of opts) for (const r of o.rolls) plain = plain.replace(r.success, '').replace(r.failure, '');
   // "With +3 Medusa Favor: …", "**Synth Favor +3 or more**: …": given only to someone with that Favor
   const ifs = [];
   for (const s of sentences(plain)) {
@@ -257,6 +283,26 @@ export function rowOffers(row, { quest = false } = {}) {
   if (words.statPick && !opts.length) opts = Object.entries(STATS).map(([k, name]) => ({ label: `${words.statPick > 0 ? '+' : ''}${words.statPick} ${name.toUpperCase()}`, text: '', rolls: [], eff: { ...empty(), stats: { [k]: words.statPick } } }));
   else if (words.statPick) base.statPick = words.statPick;
   if (base.or?.length && !opts.length) { opts = base.or.map(alt => ({ label: effectText(alt), text: '', rolls: [], eff: alt })); delete base.or; }
+  // "lose 4 Health for 80 Serum": a trade, both sides; "up to 5 times": it can be taken that often
+  const trade = new RegExp(String.raw`\b(?:lose|spend|pay|give)\s+${NUM}\s+${WHAT}\s+for\s+${NUM}\s+${WHAT}\b`, 'i').exec(plain);
+  if (trade) { const k1 = keyOf(trade[2]), k2 = keyOf(trade[4]), n2 = amount(trade[3]); if (k1 && k2 && !(k2 in base.add) && typeof n2 === 'number') base.add[k2] = n2; }
+  const times = /\bup\s+to\s+(\d+|two|three|four|five|six)\s+times\b/i.exec(plain); if (times && !isEmpty(base)) base.times = Math.min(9, Number(times[1]) || WORDN[times[1].toLowerCase()] || 1);
+  // "if you have 12 or more hexes explored": only then (the voyage page counts the map)
+  const ex = /\bif\s+you\s+have\s+(\d+)\s+or\s+more\s+(?:hexes|tiles)\s+explored\b/i.exec(text);
+  if (ex) { const n = Number(ex[1]); for (const e1 of [base, ...opts.map(o => o.eff)]) if (!isEmpty(e1)) e1.need = { ...(e1.need || {}), explored: n }; }
+  // a then-table that rolls the random gear itself ("gain a random HACK", then the Hacks table): the table's roll is the gear, not a second one
+  for (const t of row?.then || []) { const k = String(t).replace(/-/g, ' ').replace(/s$/, ''), id = RAND_KINDS.find(([re]) => re.test(k))?.[1]; if (id && base.rand.includes(id)) base.rand = base.rand.filter(x => x !== id); }
+  // "your ship becomes a [[s:x]]", "Swap your ship for it": the crew's starship is swapped for that design
+  const shipRef = /\[\[s:([a-z0-9-]+)/.exec(text)?.[1], swapWords = /\b(?:your\s+ship\s+becomes|swap\s+(?:your\s+)?ship|swap\s+ships)\b/i;
+  if (shipRef && get('ships', shipRef)) { let hit = false; for (const o of opts) if (swapWords.test(o.text) || swapWords.test(o.label)) { o.eff.swap = shipRef; hit = true; }
+    if (!hit && swapWords.test(plain)) opts.push({ label: `Swap your ship for the ${get('ships', shipRef).name}`, text: '', rolls: [], eff: { ...empty(), swap: shipRef } }, { label: 'Keep your ship', text: '', rolls: [], eff: empty() }); }
+  // a trader ("buy narcobiotics or weapon mods", "**Bar**: buy [[g:x]]"): what can be bought here, at the book's price; a fuel stop's price
+  const shopIn = t0 => { const m = /\bbuy\s+(?:any\s+)?([^.;]*)/i.exec(t0 || ''); if (!m) return null; const ids = [...m[1].matchAll(/\[\[g:([a-z0-9-]+)/g)].map(x => x[1]).filter(id => get('gear', id)?.cost?.serum);
+    const w = m[1].replace(/\[\[[^\]]*\]\]/g, ''), kinds = [[/narcobiotic/i, 'narco'], [/weapon\s+mods?|\bmods?\b/i, 'mod'], [/\bhacks?\b/i, 'hack'], [/\bdrones?\b/i, 'drone'], [/\bgrenades?\b/i, 'grenade'], [/\bimplants?|cybertech/i, 'cyber']].filter(([re]) => re.test(w)).map(([, k]) => k);
+    return ids.length || kinds.length ? { ids, kinds } : null; };
+  for (const o of opts) { const sh = shopIn(o.text); if (sh) { o.eff.shop = sh; o.eff.gear = o.eff.gear.filter(id => !sh.ids.includes(id)); } const rf = /\b(\d+)\s+Serum\s+(?:per|a|for each)\s+Fuel\b/i.exec(o.text); if (rf && /fuel/i.test(o.label)) o.eff.refuel = Number(rf[1]); }
+  if (!opts.length) { const sh = shopIn(plain); if (sh) { base.shop = sh; base.gear = base.gear.filter(id => !sh.ids.includes(id)); } }
+  if (opts.length && opts.every(o => o.eff.shop || o.eff.refuel)) { for (const o of opts) { if (o.eff.shop) base.shop = { ids: [...new Set([...(base.shop?.ids || []), ...o.eff.shop.ids])], kinds: [...new Set([...(base.shop?.kinds || []), ...o.eff.shop.kinds])] }; if (o.eff.refuel) base.refuel = o.eff.refuel; } base.gear = base.gear.filter(id => !(base.shop?.ids || []).includes(id)); opts = []; }
   // a job (a mission or sidequest row): what it pays is a quest step, paid when it's done
   if (quest && gives({ ...base, later: [] })) { const now = { ...base, later: [] }; base.later = [{ text: text.split(/\s\|\s/)[0].replace(/\*\*/g, '').slice(0, 240), alts: [{ label: 'Done', eff: now }] }, ...(base.later || [])];
     for (const k of ['add', 'favor']) base[k] = {}; for (const k of ['gear', 'fill', 'rand', 'per', 'cargo', 'hand', 'drop']) base[k] = []; delete base.stats; delete base.statPick; }
@@ -278,7 +324,8 @@ export function effectText(e) {
   const fill = (e.fill || []).map(k => `${LABEL[k] || k} to full`), rand = (e.rand || []).map(k => `a random ${RAND[k] || k}`);
   const stats = Object.entries(e.stats || {}).map(([k, n]) => `${n > 0 ? '+' : ''}${n} ${(STATS[k] || k).toUpperCase()}`), pick = e.statPick ? [`${e.statPick > 0 ? '+' : ''}${e.statPick} to a stat of your choice`] : [];
   const cargo = (e.cargo || []).map(x => `${x.name} into the Cargo Hold`), drop = Object.entries((e.drop || []).reduce((m, id) => ({ ...m, [id]: (m[id] || 0) + 1 }), {})).map(([id, n]) => `hand over ${n > 1 ? `${n} × ` : 'the '}${get('gear', id)?.name || id}`);
-  return [...fill, ...nums, ...per, ...fav, ...gear, ...rand, ...stats, ...pick, ...cargo, ...(e.hand || []), ...drop].join(', ');
+  const swap = e.swap ? [`your ship becomes a ${get('ships', e.swap)?.name || e.swap}`] : [];
+  return [...swap, ...fill, ...nums, ...per, ...fav, ...gear, ...rand, ...stats, ...pick, ...cargo, ...(e.hand || []), ...drop].join(', ');
 }
 /** Words for what an effect pays later: "2 × Energy Cell, +1 Synth Arch Favor (taking it to the nearest Settlement)". */
 export const laterText = e => (e?.later || []).map(l => `${l.alts.map(a => effectText(a.eff)).join(' or ')} (${l.text.replace(/[.;]\s*$/, '')})`).join('; ');
@@ -309,10 +356,18 @@ export function applyEffect(e0, { c, ship, rng, cargoToSheet = false } = {}) {
     if (!all.length) return null; const i = Math.floor((rng || Math.random)() * all.length); return all[Math.min(all.length - 1, i)].id; };
   for (const kind of e.rand || []) { const id = pickRand(kind); if (id) { e.gear.push(id); rolled.push(`random ${kind.replace(':', ' ')}: ${get('gear', id)?.name || id}`); } else missed.push(`a random ${kind}`); }
   e.rand = [];
-  if (c2) { for (const [f, n] of Object.entries(e.favor)) c2.favor = { ...(c2.favor || {}), [f]: (Number(c2.favor?.[f]) || 0) + n };
+  if (c2) { for (const [f, n] of Object.entries(e.favor)) c2.favor = { ...(c2.favor || {}), [f]: capFavor(Number(c2.favor?.[f]) || 0, n) };
     for (const [k, n] of Object.entries(e.stats || {})) c2.stats = { ...(c2.stats || {}), [k]: Math.max(0, (Number(c2.stats?.[k]) || 0) + n) };
     c2.inv = c2.inv || [];
     for (const id of e.drop || []) if (!takeInv(c2, id)) missed.push(`no ${get('gear', id)?.name || id} to hand over`);
+    // "hand over 3 inventory items" (a Surrender): the last ones in the inventory go, one at a time (a stack counts one each)
+    for (const h of e.hand || []) { if (/^lose every Contraband/.test(h)) { const bad = x => x?.id === 'contraband-package' || get('gear', x?.id)?.kind === 'narco' || get('gear', x?.id)?.contraband, lost = [];
+        for (const x of c2.inv) if (bad(x)) lost.push(`${(Number(x.n) || 1) > 1 ? `${x.n} × ` : ''}${x.name || get('gear', x.id)?.name || x.id}`); c2.inv = c2.inv.filter(x => !bad(x));
+        if (s2?.cargo) { const before = s2.cargo.length; s2.cargo = s2.cargo.filter(x => !bad(x)); if (s2.cargo.length < before) lost.push(`${before - s2.cargo.length} from the Cargo Hold`); }
+        rolled.push(lost.length ? `lost: ${lost.join(', ')}` : 'nothing illegal aboard'); continue; }
+      const m = /hand over (\d+) inventory item/.exec(h); if (!m) continue; let n = Number(m[1]) || 0; const gave = [];
+      for (let i = c2.inv.length - 1; i >= 0 && n > 0; i--) { const x = c2.inv[i]; while (n > 0 && (Number(x.n) || 1) > 0) { gave.push(x.name || get('gear', x.id)?.name || 'an item'); x.n = (Number(x.n) || 1) - 1; n--; } if ((Number(x.n) || 0) <= 0) c2.inv.splice(i, 1); }
+      if (gave.length) rolled.push(`handed over: ${gave.join(', ')}`); if (n > 0) missed.push(`${n} more item${n > 1 ? 's' : ''} to hand over (the inventory is empty)`); }
     for (const id of e.gear) { const g = get('gear', id); if (!g) { missed.push(id); continue; }
       // a hack or drone goes straight into a free memory slot (as the market does), else the inventory
       if (['hack', 'master', 'drone'].includes(g.kind) && Array.isArray(c2.memory) && !c2.memory.includes(g.id) && c2.memory.filter(Boolean).length < memorySlots(c2)) { c2.memory = [...c2.memory.filter(Boolean), g.id]; continue; }

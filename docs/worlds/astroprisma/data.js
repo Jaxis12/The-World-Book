@@ -7,7 +7,7 @@ import { cloud } from '../../js/shared/cloud.js';
 import { esc } from '../../js/shared/text.js';
 
 export const LISTS = ['rules', 'origins', 'roles', 'gear', 'statuses', 'tables', 'enemies', 'ships', 'factions', 'services', 'systems', 'achievements', 'house', 'nets', 'art'];
-export const AP = { books: [], map: null, sheet: null, by: {} };
+export const AP = { books: [], map: null, sheet: null, by: {}, banner: null };
 for (const k of LISTS) AP[k] = [];
 export const STATS = { vig: 'Vigor', gra: 'Grace', min: 'Mind', tec: 'Tech' };
 export const FACTIONS = ['warg', 'federation', 'medusa', 'corsair', 'synth'];
@@ -23,11 +23,12 @@ export async function load() {
 }
 /** Merges packs (in book order: the core book first, then the expansions by number; a book sent in parts is joined). Also used by the tests. */
 export function build(packs) {
-  for (const k of LISTS) AP[k] = []; AP.books = []; AP.map = null; AP.sheet = null; AP.by = {};
+  for (const k of LISTS) AP[k] = []; AP.books = []; AP.map = null; AP.sheet = null; AP.by = {}; AP.banner = null;
   const order = p => (p.book?.id === 'core' ? -1 : Number(p.book?.n) || 99) * 100 + (Number(p.part) || 0);
   for (const p of [...packs].filter(isPack).sort((a, b) => order(a) - order(b))) {
     const bk = p.book || { id: 'core', name: 'Core book' }; if (!AP.books.some(b => b.id === bk.id)) AP.books.push(bk);
     if (p.map) AP.map = p.map; if (p.sheet) AP.sheet = p.sheet;
+    if (p.banner && typeof p.banner === 'object') AP.banner = p.banner; // the owner's own expansion (The Sixth Banner): its rules for banner.js
     for (const k of LISTS) for (const x of p[k] || []) {
       if (!x || !x.id) continue; const e = { ...x, src: bk.id }, i = AP[k].findIndex(y => y.id === x.id);
       if (i < 0) AP[k].push(e); else if (x.add && k === 'tables') AP[k][i] = { ...AP[k][i], rows: [...AP[k][i].rows, ...(x.rows || []).map(r => ({ ...r, src: bk.id }))] }; else AP[k][i] = e;

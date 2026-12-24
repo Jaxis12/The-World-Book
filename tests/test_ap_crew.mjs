@@ -57,14 +57,14 @@ c.energy = 20; ok(crew.useItem(c, 1).why && crew.useItem({ ...c, energy: 12 }, 1
 ok(/EXP/.test(crew.learnSkill(crew.fresh({ skills: ['a'], exp: 1 }), 'b').why || ''), 'not enough EXP: a reason to show');
 
 // gifts from crewmates
-c = crew.fresh({ id: 'ada', name: 'Ada', scraps: 0, inv: [], favor: { warg: 98 } });
+c = crew.fresh({ id: 'ada', name: 'Ada', scraps: 0, inv: [], favor: { warg: 8 } });
 const gifts = [
   { id: 'g1', to: 'ada', from: '', item: { id: 'goo', name: 'Goo Jar', n: 2 }, serum: 30, scraps: 0, favor: null },
   { id: 'g2', to: 'bob', from: '', item: null, serum: 99, scraps: 0, favor: null },
   { id: 'g3', to: 'ada', from: '', item: null, serum: 0, scraps: 15, favor: { warg: 5, medusa: -2, nope: 3 } }];
 let t = crew.takeGifts(c, gifts);
 ok(t.taken.join() === 'g1,g3' && t.c.inv[0].id === 'goo' && t.c.inv[0].n === 2 && t.c.serum === 30 && t.c.scraps === 15, 'gifts for this sheet are collected: things, Serum, Scraps');
-ok(t.c.favor.warg === 99 && t.c.favor.medusa === -2 && t.c.favor.nope === undefined && t.c.got.join() === 'g1,g3', 'Favor (up or down, within the sheet’s range) and the collected ids');
+ok(t.c.favor.warg === 10 && t.c.favor.medusa === -2 && t.c.favor.nope === undefined && t.c.got.join() === 'g1,g3', 'Favor (up or down, capped at 10 by the book’s Favor range) and the collected ids');
 ok(/Ada got/.test(t.text) && /2 × Goo Jar/.test(t.text) && /30 Serum/.test(t.text), 'it says what came');
 const again = crew.takeGifts(t.c, gifts); ok(!again.taken.length && again.c.serum === 30 && again.text === '', 'a gift is never collected twice');
 const full = crew.fresh({ id: 'ada', name: 'Ada', scraps: 0, inv: Array.from({ length: 8 }, (_, i) => ({ id: '', name: `thing ${i}`, n: 1 })) });

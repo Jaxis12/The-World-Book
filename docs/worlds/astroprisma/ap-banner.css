@@ -1,0 +1,67 @@
+/* Astroprisma: the crew's own faction (The Sixth Banner, the owner's own expansion: banner.js). Its colour is --bn, set on each panel. */
+.ap-bnpanel, .ap-bnhex, .ap-bncycle { --bn: #12b48c; }
+.ap-bnpanel { border-left: 4px solid var(--bn); display: block; }      /* its own class: ap.css's .ap-banner (a faction's picture banner) is a flex row */
+.ap-bnpanel > section, .ap-bnpanel > details, .ap-bnpanel > p, .ap-bnpanel > div { display: block; width: auto; min-width: 0; }
+.ap-bnpanel summary h3 { display: inline; }
+.ap-bnrecent { font-size: .85rem; color: var(--ink-2); border-left: 2px solid var(--bn); padding-left: .5em; margin: .3em 0; }
+.ap-bnrecent li { margin: .15em 0; }
+.ap-bnexposed { color: var(--warn); }
+.ap-bnpanel h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .5em; }
+.ap-bnpanel h3 { font-size: 1rem; margin: .7em 0 .3em; color: var(--bn); display: inline; }
+.ap-bnpanel summary { cursor: pointer; padding: .2em 0; }
+.ap-bnpanel details { margin: .4em 0; border-top: 1px solid var(--line); padding-top: .2em; }
+.ap-bnchip { display: inline-block; width: .8em; height: .8em; border-radius: 3px; background: var(--bn); box-shadow: 0 0 6px var(--bn); margin-right: .35em; vertical-align: -.05em; }
+.ap .ap-own, .ap-own { font-size: .7rem; font-weight: 600; padding: .05rem .45rem; border-radius: 99px; background: rgba(18, 180, 140, .18); color: #8ff0d2; vertical-align: middle; white-space: nowrap; }
+.ap-bnflag { color: var(--ink-2); font-style: italic; }
+.ap-bnfound summary b { color: var(--bn); }
+.ap-bnbox { margin: .3em 0; }
+.ap-bnbox.inline { display: inline; margin: 0; }
+.ap-bnbox input, .ap-bnbox select, .ap-bnbox textarea { max-width: 100%; }
+.ap-bnbox textarea { width: 100%; min-height: 3.2em; box-sizing: border-box; }
+.ap-bnchoose summary { font-size: .85rem; color: var(--ink-2); }
+.ap-checks { list-style: none; padding: 0; margin: .3em 0; }
+.ap-checks li { padding: .1em 0; } .ap-checks li.ok span { color: var(--good); } .ap-checks li.no span { color: var(--ink-2); }
+.ap-bnresults ol { padding-left: 1.2em; margin: .3em 0; } .ap-bnresults li { margin: .35em 0; }
+.ap-bnans { display: block; border-left: 2px solid var(--bn); padding-left: .5em; margin: .15em 0; color: var(--ink); }
+.ap-bnrules ul, .ap-bnlist { padding-left: 1.1em; margin: .3em 0; }
+.ap-bnlist li { margin: .3em 0; }
+.ap-bnlist > li .ap-rollbar, .ap-bnlist > li .ap-add { display: inline-flex; flex-wrap: wrap; gap: .3em; margin: .15em 0 0; }
+.ap-bnsup { font-family: var(--mono, monospace); font-size: .8rem; color: var(--ink-2); margin-left: .4em; white-space: nowrap; }
+.ap-bnfav { font-family: var(--mono, monospace); font-size: .85rem; } .ap-bnfav.neg { color: var(--bad); }
+.ap-bnpanel .warn, .ap-bncycle .warn, .ap-bnhex .warn { color: var(--warn); }
+.ap-bnhouse { font-size: .7rem; border: 1px dashed var(--rule); border-radius: 4px; padding: 0 .3em; color: var(--ink-2) !important; text-decoration: none; white-space: nowrap; }
+.ap-bnhex { border-top: 1px solid var(--line); margin: .6em 0; padding-top: .4em; }
+.ap-bnhex h3 { font-size: .95rem; margin: 0 0 .3em; color: var(--bn); }
+.ap-bntake { border-left: 3px solid var(--bn); padding-left: .6em; }
+.ap-bncycle { border: 1px solid var(--bn); border-radius: 8px; padding: .4em .7em; margin: .4em 0 .8em; background: rgba(18, 180, 140, .05); }
+.ap-bncycle h3 { font-size: 1rem; margin: 0 0 .3em; color: var(--bn); }
+.ap-bncycle ol { padding-left: 1.2em; margin: .2em 0; } .ap-bncycle li { margin: .35em 0; }
+.ap-bnsiege, .ap-bntrouble { border-left: 3px solid var(--bad); padding-left: .6em; margin: .3em 0; }
+.ap-bnmission, .ap-bnquest, .ap-bnstock, .ap-bngw, .ap-bnhaul, .ap-bnreck, .ap-bncouncil { border-top: 1px solid var(--line); margin-top: .5em; padding-top: .3em; }
+.ap-bnqtext { font-size: .9rem; max-height: 18em; overflow: auto; border-left: 2px solid var(--line); padding-left: .6em; }
+.ap-bnwin { color: var(--bn); }
+.ap-bnpanel blockquote { border-left: 3px solid var(--bn); margin: .4em 0; padding: .2em .7em; font-style: italic; }
+.ap-bnmarket { border-left: 4px solid var(--bn); padding: .3em .6em; background: rgba(18, 180, 140, .06); border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* on the map */
+/* a ring in the faction's colour, no fill: the hex's number, name and the ship stay visible (the hex fills don't reach it) */
+.ap-map .ownbn polygon.ownring, .ap-map .hx .ownbn polygon.ownring { fill: none !important; stroke: var(--bn); stroke-width: 3; opacity: .9; pointer-events: none; }
+.ap-map .ownbn circle { fill: #120d26; stroke: var(--bn); stroke-width: 2; }
+.ap-map .ownbn text { font-size: 9px; font-weight: 700; text-anchor: middle; fill: var(--bn); pointer-events: none; }
+.ap-map .ownbn.siege polygon.ownring { stroke: var(--bad); stroke-dasharray: 4 3; }
+.ap-map .ownbn.fallen polygon.ownring { stroke-dasharray: 2 4; opacity: .5; }
+.ap-map .zone.z-banner { fill: var(--zc); }
+/* phones */
+@media (max-width: 640px) {
+  .ap-bnpanel .ap-rollbar .btn, .ap-bncycle .ap-rollbar .btn, .ap-bnhex .btn { flex: 1 1 auto; min-height: 2.4em; }
+  .ap-bnpanel input, .ap-bnpanel select, .ap-bncycle select, .ap-bnhex select { flex: 1 1 8em; min-width: 0; }
+  .ap-bnsup { display: block; margin: .1em 0 0; }
+  .ap-bnpanel h2 { font-size: 1.15rem; }
+}
+/* round 2: folding arrows on the heading's line; a refusal written beside its button; endings not yet open; the level reached */
+.ap-bnpanel summary { display: list-item; } .ap-bnpanel summary > h3 { display: inline; margin: 0; }
+.ap-bnwhy { margin: .3em 0 0; font-size: .85rem; }
+.ap-bnpanel .btn.ap-bnnotyet { opacity: .6; }
+.ap-bndue { border-left: 3px solid var(--bn); padding-left: .6em; }
+.ap-bnheir { padding: .4em .6em; border: 1px solid var(--bn); border-radius: 8px; }
+.ap-bnstory summary h3, .ap-bnstory summary b { color: var(--ink-2); font-size: .95rem; }

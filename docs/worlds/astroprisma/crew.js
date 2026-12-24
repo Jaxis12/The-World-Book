@@ -39,7 +39,7 @@ export function fresh(c = {}) {
     inv: (c.inv || []).map(x => ({ id: x.id || '', name: x.name || '', n: n(x.n, 1) })), look: String(c.look || ''), story: String(c.story || ''), notes: String(c.notes || ''), voyage: c.voyage || '', crafted: Array.isArray(c.crafted) ? c.crafted.filter(x => typeof x === 'string').slice(0, 300) : [], fstory: tidyStory(c.fstory),
     cyc: Number.isFinite(c.cyc) ? c.cyc : undefined, scars: Math.max(0, n(c.scars, 0)),
     skillAt: Object.fromEntries(Object.entries(c.skillAt && typeof c.skillAt === 'object' ? c.skillAt : {}).filter(([k, v]) => k.length <= 60 && Number.isFinite(v)).slice(-20)),
-    dockAt: String(c.dockAt || '').slice(0, 40),
+    dockAt: String(c.dockAt || '').slice(0, 40), bnFav: String(c.bnFav || '').slice(0, 40),
     svc: Object.fromEntries(Object.entries(c.svc && typeof c.svc === 'object' ? c.svc : {}).filter(([k, v]) => /^[a-z0-9-]{1,40}$/.test(k) && Number.isFinite(v)).slice(0, 30)),
     state: STATES.includes(c.state) ? c.state : 'alive',
     scarList: (Array.isArray(c.scarList) ? c.scarList : []).filter(x => x && typeof x === 'object').map(x => ({ n: Math.max(0, Math.min(99, Math.round(n(Number(x.n), 0)))), name: String(x.name || '').slice(0, 80), c: n(Number(x.c), 0), v: String(x.v || '').slice(0, 40), at: n(Number(x.at), 0) })).slice(-LIMIT.scars),
@@ -113,7 +113,7 @@ export function takeGifts(c, gifts = []) {
     if (g.item && n) { const gear = g.item.id ? get('gear', g.item.id) : null; if (!addInv(t, { id: gear?.id || String(g.item.id || ''), name: gear?.name || String(g.item.name || '') }, n)) continue; }
     t.serum += Math.max(0, Math.round(Number(g.serum) || 0)); t.scraps += Math.max(0, Math.round(Number(g.scraps) || 0)); addNumbers(t, g.add); takeOut(t, g.take);
     if (invSlots(t) > LIMIT.inv && invSlots(t) > before) continue;     // the Scraps would need a slot there isn't
-    for (const [f, by] of Object.entries(g.favor && typeof g.favor === 'object' ? g.favor : {})) if (FACTIONS.includes(f) && Number.isFinite(Number(by))) t.favor[f] = Math.max(-99, Math.min(99, (t.favor[f] || 0) + Math.round(Number(by))));
+    for (const [f, by] of Object.entries(g.favor && typeof g.favor === 'object' ? g.favor : {})) if (FACTIONS.includes(f) && Number.isFinite(Number(by))) { const o = Number(t.favor[f]) || 0, n = o + Math.round(Number(by)); t.favor[f] = Math.max(Math.min(-10, o), Math.min(Math.max(10, o), n)); }      // −10 to 10 (book); a value already past it only moves back toward it
     t.got = [...t.got, String(g.id)].slice(-LIMIT.got); got.add(g.id); taken.push(g.id); c2 = t;
     let from = ''; try { from = g.from ? (one(g.from) || copyOf(g.from))?.name || '' : ''; } catch { /* not signed in */ }
     const w = [...giftWords({ ...g, item: g.item && n ? { ...g.item, n } : null }), ...takeWords(g)]; if (w.length) said.push(`${andList(w)}${from ? ` from ${from}` : ''}`);
@@ -146,6 +146,7 @@ export const roleFavor = () => ruleNum('favor', /\|\s*(\d+)\s*\|[^\n]*recruit/i,
 export function canRecruit(role, crew = []) {
   const r = typeof role === 'string' ? get('roles', role) : role; if (!r) return { ok: false, why: 'Pick a role.' };
   if (!r.faction) return { ok: true, why: '' };
+  if (r.banner || r.faction === 'banner') return { ok: false, why: `${r.name} joins only your own faction (The Sixth Banner): level ${r.banner?.level || 4}, with the matching Work.` };      // voyage.js asks banner.js
   const need = roleFavor(), best = Math.max(-99, ...crew.map(c => Number(c?.favor?.[r.faction]) || 0)), name = get('factions', r.faction)?.name || r.faction;
   return best >= need ? { ok: true, why: '' } : { ok: false, why: `${r.name} is ${name} crew: it needs Favor ${need} with them, and the best aboard has ${crew.length ? best : 0}.` };
 }
@@ -303,6 +304,9 @@ export const fitsMod = (m, wid) => { const w = get('gear', wid), q = String(m?.r
 // ------------------------------------------------------------------ the pages
 const gearOpts = (kinds, at, ok = () => true) => `<option value="">–</option>${AP.gear.filter(g => kinds.includes(g.kind) && (g.id === at || ok(g))).sort((a, b) => a.name.localeCompare(b.name)).map(g => `<option value="${g.id}" ${g.id === at ? 'selected' : ''}>${esc(g.name)}${g.cost ? ` (${esc(cost(g.cost))})` : ''}</option>`).join('')}`;
 /** A number box: its name, − / + and the number. Only the − / + buttons and the box change it: the name isn't a label, so clicking it does nothing. */
+/** The factions this Spacefarer's crew betrayed (The Sixth Banner): their Favor can't be raised above the cap there (book: −1). */
+const betrayedOf = c => { const v = c?.voyage ? book.get(latest(c.voyage)) : null; return Array.isArray(v?.d?.banner?.betrayed) ? v.d.banner.betrayed : []; };
+const BETRAY_CAP = () => Number(AP.banner?.alliances?.betrayal?.cap ?? -1);
 const num = (k, v, lo = 0, hi = 999, label = k, extra = '', show = esc(label)) => `<div class="ap-num" role="group" aria-label="${esc(label)}"><span>${show}</span><button type="button" data-step="${k}" data-by="-1" aria-label="${esc(label)} −1">−</button><input type="number" data-k="${k}" value="${v}" min="${lo}" max="${hi}" aria-label="${esc(label)}"><button type="button" data-step="${k}" data-by="1" aria-label="${esc(label)} +1">+</button>${extra}</div>`;
 /** What a piece of gear does, in a line, to show under the box where it's picked. */
 const gearLine = id => { const g = id && get('gear', id); return g?.text ? `<small class="ap-gtext">${esc(brief(g.text, 220))}</small>` : ''; };
@@ -423,7 +427,7 @@ function sheet(id, site) {
         <div class="ap-nums stats">${Object.entries(STATS).map(([k, n]) => num(`stats.${k}`, c.stats[k], -9, 20, n, bonus[k] ? `<small class="ap-bonus">+${bonus[k]} from implants</small>` : '')).join('')}</div>
         ${simVigs(c).length ? `<p class="hint ap-simvig">From the Combat Sim, for the next real fight: ${esc(simVigs(c).map(s => `+${s.n} VIG against ${s.name}`).join(', '))}.</p>` : ''}
         ${help(['stats'], 'What are the stats for?')}
-        <h3>Favor</h3><div class="ap-nums ap-favor">${FACTIONS.map(f => num(`favor.${f}`, c.favor[f], -99, 99, get('factions', f)?.name || f, '', `${img(art('faction', f), 'ap-favbadge', '')}${esc(get('factions', f)?.name || f)}`)).join('')}</div>
+        <h3>Favor</h3><div class="ap-nums ap-favor">${(() => { const bt = betrayedOf(c); return FACTIONS.map(f => num(`favor.${f}`, c.favor[f], -99, bt.includes(f) ? BETRAY_CAP() : 99, get('factions', f)?.name || f, '', `${img(art('faction', f), 'ap-favbadge', '')}${esc(get('factions', f)?.name || f)}${bt.includes(f) ? ' <small>(betrayed: at most −1)</small>' : ''}`)).join(''); })()}</div>
         ${help(['favor'], 'What is Favor?')}
         <label>Member of <select data-k="joined"><option value="">No faction</option>${FACTIONS.map(f => { const need = joinFavor(f), ok = c.favor[f] >= need || c.joined === f; return `<option value="${f}" ${c.joined === f ? 'selected' : ''} ${ok ? '' : 'disabled'}>${esc(get('factions', f)?.name || f)}${ok ? '' : ` (needs Favor ${need})`}</option>`; }).join('')}</select></label>
         ${c.joined && c.favor[c.joined] < joinFavor(c.joined) ? `<p class="warn">Favor with ${esc(get('factions', c.joined)?.name || c.joined)} is below ${joinFavor(c.joined)}: the book says members who drop below it are expelled. <button type="button" class="btn small" data-leave>Leave the faction</button></p>` : ''}
