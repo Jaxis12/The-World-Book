@@ -4,10 +4,16 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { LOCK } from './reaper.mjs';
 
 const PLACES = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'];
 export const found = () => PLACES.find(p => fs.existsSync(p)) || null;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+/** Keeps one reaper running (reaper.mjs): it closes this program's browsers even if this program is force-killed. */
+function reaper() {
+  try { const pid = Number(fs.readFileSync(LOCK, 'utf8')); process.kill(pid, 0); return; } catch { /* none running */ }
+  spawn(process.execPath, [new URL('./reaper.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+}
 
 /** Serves a folder. Resolves with { url, stop }. */
 export function serve(dir, port = 0) {
@@ -19,7 +25,8 @@ export function serve(dir, port = 0) {
 /** Opens the browser with an empty profile of its own. tab() gives a page: { go(url), run(code), size(w, h), calm(on), wrong } */
 export async function browser() {
   const exe = found(); if (!exe) throw new Error('No Edge or Chrome on this computer.');
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'worldbook-browser-')), p = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${home}`, '--no-first-run', '--disable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-extensions', 'about:blank'], { stdio: 'ignore' }), at = path.join(home, 'DevToolsActivePort');
+  reaper(); const home = fs.mkdtempSync(path.join(os.tmpdir(), `worldbook-browser-${process.pid}-`)),      // the folder names its program, for the reaper
+    p = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${home}`, '--no-first-run', '--disable-gpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-extensions', 'about:blank'], { stdio: 'ignore' }), at = path.join(home, 'DevToolsActivePort');
   for (let i = 0; !fs.existsSync(at) || !fs.readFileSync(at, 'utf8').includes('\n'); i++) { if (i > 150) { p.kill(); throw new Error('The browser didn’t start.'); } await wait(100); }
   const port = fs.readFileSync(at, 'utf8').split('\n')[0];
   const ctx = async () => {
@@ -35,6 +42,11 @@ export async function browser() {
     page.run = async code => { const r = await send('Runtime.evaluate', { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     page.go = async url => { await send('Page.navigate', { url }); await wait(150); for (let i = 0; i < 100; i++) { try { if (await page.run('return document.readyState === "complete"')) return; } catch { /* the page is changing */ } await wait(100); } };
     page.size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    page.phone = async (width = 390, height = 844) => {      // a phone: small screen, touch, a phone's browser name
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' });
+    };
     page.calm = on => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }] });
     page.shot = async file => fs.writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', {})).data, 'base64'));
     return page;

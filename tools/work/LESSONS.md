@@ -42,3 +42,9 @@ Measured with `log.py`, the first 14 campaigns: about 370,000 tokens written for
   2,160 headless Edge processes running since the day before, and the test run got slower each time until browser tests failed.
   tools/site/browser.mjs now closes every process using the test's own profile folder; run.mjs stops a late test's whole tree.
   If tests slow down for no reason, count `msedge.exe` processes first.
+
+## Test browsers must always stop (2026-12-23)
+Left-behind headless Edge browsers filled 23 GB of memory, more than once: Edge's launcher quits at once, so the real browser
+outlives a program that is force-killed (its exit clean-up never runs). Always open test browsers with tools/site/browser.mjs: it
+starts tools/site/reaper.mjs, which closes any test browser whose program is gone and then quits. A long-running driver needs a
+/quit route and a time limit, and every brief tells its agent to quit. `node tools/site/reaper.mjs --all` closes them all by hand.
