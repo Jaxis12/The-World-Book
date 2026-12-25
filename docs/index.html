@@ -35,12 +35,19 @@
 <noscript><p class="error">The World Book needs JavaScript to open.</p></noscript>
 <script>
 // One file that doesn't arrive (a bad connection, or the site is just being updated) would leave the page blank: say so and try again, up to three times.
+// A browser keeps files for ten minutes, so just after an update it can hold new and old ones that don't fit together: get them all again first.
+let fine = 0;
 function again() {
+  clearTimeout(fine);
   const n = Number(sessionStorage.getItem('wb.again') || 0), v = document.getElementById('view');
   v.innerHTML = '<p class="error">A part of the book didn’t arrive. ' + (n < 3 ? 'Trying again…' : '<button type="button" class="btn" onclick="sessionStorage.removeItem(\'wb.again\'); location.reload()">Try again</button>') + '</p>';
-  if (n < 3) { sessionStorage.setItem('wb.again', n + 1); setTimeout(() => location.reload(), 2000 + 2000 * n); }
+  if (n < 3) { sessionStorage.setItem('wb.again', n + 1);
+    const files = [...new Set(performance.getEntriesByType('resource').map(e => e.name))].filter(u => u.startsWith(location.origin) && /\.(js|css|json)(\?|$)/.test(u));
+    const wait = ms => new Promise(ok => setTimeout(ok, ms));
+    Promise.all([wait(2000 + 2000 * n), Promise.race([wait(12000), Promise.allSettled(files.map(u => fetch(u, { cache: 'reload' })))])]).then(() => location.reload());
+  }
 }
 </script>
-<script type="module" src="js/app.js" onerror="again()" onload="sessionStorage.removeItem('wb.again')"></script>
+<script type="module" src="js/app.js" onerror="again()" onload="fine = setTimeout(() => sessionStorage.removeItem('wb.again'), 20000)"></script>
 </body>
 </html>
