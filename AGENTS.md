@@ -18,6 +18,18 @@ python3 .claude/skills/world-book/scripts/wb.py <command>
 
 On Windows the command is usually `python` rather than `python3`.
 
+## Always: a new game system stays in its own folders (the owner's permanent rule)
+
+Several agents may be building different games in this same checkout at the same time. So **everything of a game you build lives in
+that game's own folders**, and you change nothing in another game's:
+
+- `docs/worlds/<id>/`: all its code, styles and pictures of our own.
+- `personal/books/<id>/`: everything private: books, notes, plan, packs, scripts. Nothing of it loose in `personal/`.
+- `tests/test_<id>.mjs` and `tests/test_<at>_*.mjs`: its tests, the only files that can't sit in its folders.
+
+The few shared files a new game must touch, and how to share the checkout, the test servers and the site with the other agents:
+"Each game in its own folders" in `docs/worlds/README.md`. Read it before you make the first file.
+
 ## Doing the art queue ("do the next 10 in the art queue")
 
 1. Run `wb.py queue`. It writes `art/queue.md` (the list, in order) and `art/queue.json` (every entry with
