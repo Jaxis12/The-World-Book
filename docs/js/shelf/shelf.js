@@ -12,7 +12,7 @@ export function shelfPage(said = '') {
   setTitle(''); open = -1; const now = ++drawn, me = who();
   view.innerHTML = `<div class="sh-page">
     <header class="sh-top"><h1>Pick a World Book</h1>${!cloud.available() ? '' : inside() ? `<details class="sh-me"><summary>${me.me.role === 'dm' ? 'Signed in as the DM' : `Signed in as ${esc(me.me.name)}`}</summary><div>
-        ${me.me.role === 'dm' ? '<button type="button" data-do="access">Players and access</button><a href="#/campaigns">Campaigns</a>' : '<a href="#/players">Your characters</a>'}<button type="button" data-do="out">Sign out</button></div></details>`
+        ${me.me.role === 'dm' ? '<button type="button" data-do="access">Players and access</button>' : ''}<a href="#/campaigns">Campaigns</a><a href="#/characters">Your characters</a><button type="button" data-do="out">Sign out</button></div></details>`
     : `<form class="sh-in"><label for="shCode">Your code</label><input id="shCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="sh-btn go">Sign in</button></form>`}</header>
     <p class="sh-said" role="status">${esc(said) || (me?.off ? `The code for ${esc(me.me.name)} stopped working. Ask your DM for a new one. Your characters are safe in this browser.` : '')}</p>
     <div class="sh-books">${BOOKS.map(cell).join('')}</div>

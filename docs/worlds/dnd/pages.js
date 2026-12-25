@@ -1,5 +1,5 @@
 // The pages of the D&D book, and what opens each address. A new section: add a line to PAGES, and a link in docs/index.html.
-import { playersRoute, signedIn } from './characters/players.js';
+import { playersRoute, signedIn, store, playing } from './characters/players.js';
 import { book } from '../../js/shared/saved.js';
 import { rootsOf } from '../../js/shared/savedrules.js';
 import { Story, pickCampaign } from '../../js/story/storycore.js';
@@ -51,6 +51,11 @@ export async function campaigns() {
   if (!signedIn()) return []; await book.ready(); if (cloud.available()) await Promise.race([book.fresh(book.seq < 0 ? 0 : 10000), new Promise(r => setTimeout(r, book.seq < 0 ? 6000 : 1500))]);
   const S = new Story(book, { DB: { bySlug: {} }, thumb }, cloud.who()?.players || []), real = c => c.id || c.name || [...S.where.values()].includes('');
   const roots = rootsOf(book.all()); return S.camps.filter(real).map(c => { const p = S.party(c.id); return { ...c, name: c.name || 'The first campaign', chars: p.map(x => x.ch.name || 'No name yet'), last: lastIn(c.id, p.map(x => x.ch.id), roots) }; });
+}
+/** The characters of whoever is signed in, not their players', for the shelf: also those that are only in this browser. */
+export async function characters() {
+  if (!signedIn()) return []; await book.ready(); const me = cloud.who()?.me.id ?? 0;
+  return store.all().filter(ch => (cloud.get(ch.id)?.owner ?? me) === me).map(ch => ({ ch: playing(ch), last: Math.max(cloud.get(ch.id)?.changed || ch.saved || 0, ...book.all('n').filter(i => i.d.to === ch.id).map(i => i.changed || 0)), end: ch.legend ? 'In the Hall of Legends' : '' }));
 }
 /** Which campaign the story opens with. */
 export const choose = id => pickCampaign(id);
