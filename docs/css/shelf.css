@@ -78,6 +78,20 @@ body.at-shelf { --wall: #241a2b; --wall2: #34243d; --wood: #7a4a2c; --wood2: #4c
 .sh-foot p { margin: 4px 0 0; max-width: 68ch; color: var(--soft); }
 .sh-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
+/* every campaign together (#/campaigns) */
+.sh-all .sh-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.sh-list { flex: 1; padding: 8px max(4vw, 16px) 32px; }
+.sh-list section { margin-top: 28px; }
+.sh-page.sh-all h2 { margin: 0 0 12px; color: var(--lamp); font-size: 26px; line-height: 1.1; }
+.sh-list ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.sh-camp { display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; padding: 14px 16px 14px 28px; border: 1px solid var(--edge); border-radius: 4px 10px 10px 4px; background: linear-gradient(90deg, var(--c) 0 12px, var(--k) 12px 14px, var(--panel) 14px); color: var(--soft); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.sh-camp:hover { border-color: var(--lamp); }
+.sh-camp b { color: var(--lit); font: 700 21px/1.2 var(--serif); }
+.sh-camp time { margin-top: auto; padding-top: 6px; color: var(--lamp); font-size: 15px; }
+.sh-more { padding: 18px max(4vw, 16px) 24px; border-top: 1px solid var(--edge); background: var(--panel); }
+.sh-more div { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-page.sh-all .sh-more h2 { color: var(--lit); font-size: 20px; }
+
 /* the DM's list of players */
 .ac-said { position: sticky; top: 0; z-index: 1; margin: 0; background: var(--paper); color: var(--accent); font-weight: 600; }
 .ac-said:empty { display: none; }

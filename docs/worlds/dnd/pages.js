@@ -1,6 +1,7 @@
 // The pages of the D&D book, and what opens each address. A new section: add a line to PAGES, and a link in docs/index.html.
 import { playersRoute, signedIn } from './characters/players.js';
 import { book } from '../../js/shared/saved.js';
+import { rootsOf } from '../../js/shared/savedrules.js';
 import { Story, pickCampaign } from '../../js/story/storycore.js';
 import { libraryRoute } from './library/library.js';
 import { storyRoute } from '../../js/story/story.js';
@@ -41,11 +42,15 @@ const PAGES = {
 };
 /** What the shelf needs from this book. */
 export { signIn, signOut, signedIn, randomCode, showCode } from './characters/players.js';
-/** The campaigns of whoever is signed in: [{ id, name, lv, over, who (null: everyone), chars: [name] }] */
+/** When a campaign was last used: the newest change on its map and boards, to a fight in it, or to what its characters have left. */
+function lastIn(camp, chars, roots) {
+  const its = i => (i.kind === 'n' ? chars.includes(i.d.to) : 'bpsr'.includes(i.kind) && i.up !== '~' && (roots.get(i.id) ?? '') === camp && !(i.kind === 'r' && i.up && !book.get(i.up))); return book.all().reduce((t, i) => (its(i) ? Math.max(t, i.changed || 0) : t), 0) || (camp && book.get(camp)?.changed) || 0;
+}
+/** The campaigns of whoever is signed in: [{ id, name, lv, over, who (null: everyone), chars: [name], last: when it was last used }] */
 export async function campaigns() {
   if (!signedIn()) return []; await book.ready(); if (cloud.available()) await Promise.race([book.fresh(book.seq < 0 ? 0 : 10000), new Promise(r => setTimeout(r, book.seq < 0 ? 6000 : 1500))]);
   const S = new Story(book, { DB: { bySlug: {} }, thumb }, cloud.who()?.players || []), real = c => c.id || c.name || [...S.where.values()].includes('');
-  return S.camps.filter(real).map(c => ({ ...c, name: c.name || 'The first campaign', chars: S.party(c.id).map(x => x.ch.name || 'No name yet') }));
+  const roots = rootsOf(book.all()); return S.camps.filter(real).map(c => { const p = S.party(c.id); return { ...c, name: c.name || 'The first campaign', chars: p.map(x => x.ch.name || 'No name yet'), last: lastIn(c.id, p.map(x => x.ch.id), roots) }; });
 }
 /** Which campaign the story opens with. */
 export const choose = id => pickCampaign(id);

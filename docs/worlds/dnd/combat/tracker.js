@@ -12,7 +12,7 @@ import { live, seen, panel, watch, bar, hpNow, maxHp, troubles, CONDITIONS, d20,
 import { store } from '../characters/players.js';
 import { crew, toSeveral } from '../../../js/story/party.js';
 import { told } from '../../../js/story/pings.js';
-import { bookOf } from '../../../js/shelf/books.js';
+import { bookOf, onShelf } from '../../../js/shelf/books.js';
 import { TURN, foe, hard, called } from './fights.js';
 export { rollsBox, rollsClick } from './rolls.js';      // roll tables in a bubble, and fights from what they roll
 
@@ -237,7 +237,7 @@ export function trackerView(S, host, side = null) {
 // ---------------------------------------------------------------- on every other page
 const HID = 'worldbook.fightbar.v1'; let strip = null, hidden_ = '', last = ''; try { hidden_ = localStorage.getItem(HID) || ''; } catch { /* then it's only hidden until the next visit */ }
 const mineToo = id => { const c = cloud.get(id); return book.me() !== 0 && !!c && (c.owner ?? book.me()) === book.me(); };
-const waiting = it => (it.owner === book.me() ? asked(it.id, it.d, id => live.get(id)).length : 0), inBook = () => { const p = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean); return !!p.length && bookOf(p).id === 'dnd'; };
+const waiting = it => (it.owner === book.me() ? asked(it.id, it.d, id => live.get(id)).length : 0), inBook = () => { const p = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean); return !onShelf(p) && bookOf(p).id === 'dnd'; };
 /** A bar at the bottom of D&D's other pages while a fight goes on, so nobody misses their turn. Not on the shelf or in another game's book. Who gets it: js/story/pings.js. */
 function notice() {
   const it = inBook() ? running().filter(i => { const w = told(i); return w === 'all' || (w === 'asks' && waiting(i)); }).sort((a, b) => b.d.began - a.d.began)[0] : null, at = /^#\/story\/fight/.test(location.hash) || (it?.d.from && location.hash.startsWith(`#/story/b/${it.d.from}`)); if (!it || at || !cloud.who()) { strip?.remove(); strip = null; last = ''; return; }

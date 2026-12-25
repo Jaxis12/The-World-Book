@@ -2,7 +2,7 @@
 import { esc } from '../shared/text.js';
 import { cloud } from '../shared/cloud.js';
 import { view, setTitle, $ } from '../shared/page.js';
-import { BOOKS, mayOpen } from './books.js';
+import { BOOKS, mayOpen, wordOf } from './books.js';
 import { access } from './access.js';
 
 let cur = 0, open = -1, camps = null, touch = false, drawn = 0, campsOf = {};
@@ -12,7 +12,7 @@ export function shelfPage(said = '') {
   setTitle(''); open = -1; const now = ++drawn, me = who();
   view.innerHTML = `<div class="sh-page">
     <header class="sh-top"><h1>Pick a World Book</h1>${!cloud.available() ? '' : inside() ? `<details class="sh-me"><summary>${me.me.role === 'dm' ? 'Signed in as the DM' : `Signed in as ${esc(me.me.name)}`}</summary><div>
-        ${me.me.role === 'dm' ? '<button type="button" data-do="access">Players and access</button><a href="#/story/campaigns">Campaigns</a>' : '<a href="#/players">Your characters</a>'}<button type="button" data-do="out">Sign out</button></div></details>`
+        ${me.me.role === 'dm' ? '<button type="button" data-do="access">Players and access</button><a href="#/campaigns">Campaigns</a>' : '<a href="#/players">Your characters</a>'}<button type="button" data-do="out">Sign out</button></div></details>`
     : `<form class="sh-in"><label for="shCode">Your code</label><input id="shCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="sh-btn go">Sign in</button></form>`}</header>
     <p class="sh-said" role="status">${esc(said) || (me?.off ? `The code for ${esc(me.me.name)} stopped working. Ask your DM for a new one. Your characters are safe in this browser.` : '')}</p>
     <div class="sh-books">${BOOKS.map(cell).join('')}</div>
@@ -40,7 +40,7 @@ function leaf(i) {
   const b = BOOKS[i], camps = campsOf[i]; if (b.locked && !mayOpen(b, who())) return `<strong>${inside() ? 'Not opened for you yet' : 'Sign in to open it'}</strong><span>${inside() ? 'Ask your DM to open this World Book for you.' : 'This World Book is only for players the DM has opened it for.'}</span>`;
   if (!inside() && cloud.available()) return '<strong>Open to everyone</strong><span>Creatures, NPCs, items, feats and minis.</span><span>Sign in for characters, spells and your story.</span>';
   if (!camps) return '<strong>Your campaigns</strong><span>Looking…</span>';
-  const word = b.id === 'astroprisma' ? 'voyages' : 'campaigns';
+  const word = wordOf(b);
   return `<strong>${who()?.me.role === 'dm' ? `Active ${word}` : `Your active ${word}`}</strong>${camps.slice(0, 4).map(c => `<span><u>${esc(c.name)}</u>${esc(c.chars.slice(0, 4).join(', ')) || 'No character yet'}</span>`).join('') || '<span>None yet.</span>'}${camps.length > 4 ? `<span>and ${camps.length - 4} more</span>` : ''}`;
 }
 function mark() {

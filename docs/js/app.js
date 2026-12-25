@@ -4,8 +4,9 @@ import { esc } from './shared/text.js';
 import { cloud } from './shared/cloud.js';
 import { start } from './shared/prefs.js';
 import { view, setTitle, $ } from './shared/page.js';
-import { bookOf, mayOpen } from './shelf/books.js';
+import { bookOf, mayOpen, onShelf } from './shelf/books.js';
 import { shelfPage } from './shelf/shelf.js';
+import { campaignsPage } from './shelf/campaigns.js';
 
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
@@ -18,8 +19,8 @@ const worlds = new Map(), ready = new Set(), NAV = $('.nav')?.innerHTML;
 let world = null;
 async function route() {
   const { parts, params } = parseHash(), at = location.hash;
-  document.body.classList.toggle('at-shelf', !parts.length);
-  if (!parts.length) { window.scrollTo(0, 0); delete document.body.dataset.book; world = null; return shelfPage(); }      // the shelf wears no book's colours
+  document.body.classList.toggle('at-shelf', onShelf(parts));
+  if (onShelf(parts)) { window.scrollTo(0, 0); delete document.body.dataset.book; world = null; return parts.length && signedIn() ? campaignsPage() : shelfPage(); }      // the shelf wears no book's colours
   const b = bookOf(parts);
   if (!mayOpen(b, cloud.who()) && cloud.available()) { location.hash = '#/'; return; }      // a book the DM hasn't opened for them: back to the shelf
   if (!ready.has(b.id)) {
