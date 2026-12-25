@@ -8,6 +8,7 @@ import { BAR, PIXEL_MM, POLE, LAYERS, HALF_MM, drawFlat, OUTLINE_PRESETS } from 
 import { view, setTitle, $ } from '../../../js/shared/page.js';
 import { pal, flatScale, filament } from '../../../js/minis/draw.js';
 import { SIZES, BASE_IN } from '../monsters/sizes.js';
+import { isDark, setDark } from './dark.js';
 
 let DB, thumb;
 export const settingsTabs = on => `<h1>Settings</h1><nav class="subtabs" aria-label="Settings">${[['', 'General'], ['themes', 'Themes']].map(([k, n]) => `<a href="#/settings${k && `/${k}`}"${k === on ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
@@ -23,6 +24,11 @@ export function settingsView(site) {
   view.innerHTML = `<section class="page">
     ${settingsTabs('')}
     ${cloud.viewing() || (cloud.available() && isDM()) ? viewCard() : ''}
+    <div class="card">
+      <h2>Dark mode</h2>
+      <label class="tick"><input type="checkbox" role="switch" id="darkOn" ${isDark() ? 'checked' : ''}> Dark pages, easier on the eyes at a dim table</label>
+      <p class="hint">Only for this book, on this device. The moon (or sun) button at the top of every page does the same. Printing stays black on white.</p>
+    </div>
     <div class="card">
       <h2>Outline colour</h2>
       <p class="hint">The outline filament also fills every black pixel and the pole. This is for planning what a mini will look like: you can still pick any filament in the slicer. It's saved with your themes (and in your themes file).</p>
@@ -57,6 +63,7 @@ export function settingsView(site) {
     if (cloud.viewing()) return cloud.leaveView(); const say = $('.status', as); e.target.disabled = true; say.textContent = 'Changing places…';
     try { await cloud.viewAs($('select', as).value); } catch (x) { say.textContent = x.message; e.target.disabled = false; e.target.checked = false; }
   };
+  $('#darkOn').onchange = e => setDark(e.target.checked);
   $('#hintsOn').onchange = e => setHints(e.target.checked);
   $('#presets').onclick = e => { const b = e.target.closest('[data-h]'); if (b) set(b.dataset.h); };
   $('#oc').oninput = e => set(e.target.value);

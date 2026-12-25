@@ -1,0 +1,64 @@
+/* The D&D book's own touches on top of css/app.css, and its dark mode (pages/dark.js switches body.dnd-dark). Only for this book, and only on
+   screen: what's printed stays black on white. */
+.dnd-lamp { display: none; }
+@media screen {
+body[data-book="dnd"] .dnd-lamp { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; margin-left: auto; padding: 0; border: 1px solid #ffffff40; border-radius: 50%; background: #0000002e; color: #f7dfae; cursor: pointer; }
+body[data-book="dnd"] .dnd-lamp:hover { background: #00000055; } .dnd-lamp svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+body[data-book="dnd"] .top :focus-visible { outline-color: #ffe0a0; }
+
+/* ------------------------------------------------------------------ the touches */
+body[data-book="dnd"] { --gild: #b98d45; background: radial-gradient(ellipse 110% 70% at 50% 0, #fbf6ea, transparent 70%) fixed, var(--paper); }
+/* a leather cover with a gilt line, and the open section as a ribbon */
+body[data-book="dnd"] .top { background: linear-gradient(#86331f, #6d2618) #7b2d1e; box-shadow: inset 0 -3px 0 #5a1f14, inset 0 -4px 0 #d3a75c, 0 2px 8px rgb(60 25 10 / .3); padding-bottom: .7rem; }
+/* titles: a gilt rule that thins out, like a chapter heading */
+body[data-book="dnd"] main h1:not(.sb-name, .cover-title, .gl-paper h1, .story h1) { width: fit-content; min-width: min(16rem, 100%); padding-bottom: .22em; background: linear-gradient(90deg, var(--gild), transparent) 0 100% / 100% 2px no-repeat; }
+body[data-book="dnd"] .cover-title::after { content: ''; display: block; width: min(19rem, 70%); height: 13px; margin: .22em auto 0; background: linear-gradient(90deg, transparent, var(--gild) 40%, transparent 45% 55%, var(--gild) 60%, transparent) 0 50% / 100% 2px no-repeat, linear-gradient(var(--gild), var(--gild)) 50% 50% / 9px 9px no-repeat; clip-path: polygon(0 0, 46% 0, 50% 0, 54% 0, 100% 0, 100% 100%, 0 100%); }
+/* cards sit on the page; the cover's tiles have a gilt inner frame like a bookplate */
+body[data-book="dnd"] :is(.card, .crow, .tile) { box-shadow: 0 1px 3px rgb(80 50 20 / .13); }
+body[data-book="dnd"] .cover .tile { box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px color-mix(in srgb, var(--gild) 38%, transparent), 0 1px 4px rgb(80 50 20 / .16); }
+body[data-book="dnd"] .cover .tile:hover { box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--gild), 0 3px 10px rgb(80 50 20 / .22); }
+body[data-book="dnd"] .crow:hover { box-shadow: 0 2px 8px rgb(80 50 20 / .22); }
+/* a stat block: gilt lines inside its red bars */
+body[data-book="dnd"] .statblock { box-shadow: inset 0 2px 0 var(--gild), inset 0 -2px 0 var(--gild), 0 2px 10px rgb(80 50 20 / .16); }
+body[data-book="dnd"] .nav a { transition: background-color .15s; }
+@media (max-width: 640px) { body[data-book="dnd"] .dnd-lamp { order: 1; } body[data-book="dnd"] .nav { order: 2; } }
+
+/* ------------------------------------------------------------------ dark mode: the same book by candlelight */
+body.dnd-dark[data-book="dnd"] {
+  --paper: #1a1411; --paper-2: #30261e; --card: #241c17; --ink: #f0e6d6; --ink-2: #c8b9a2; --accent: #eba68c; --accent-2: #f6c3af; --rule: #80664a; --line: #43352a; --focus: #8fc3ff; --gild: #c79a50;
+  --fill: #8d3423; --well: #15100d; --soft: #38231b; color-scheme: dark; background: radial-gradient(ellipse 90% 60% at 50% 0, #2b1f17, transparent 75%) fixed, var(--paper); }
+body.dnd-dark[data-book="dnd"] .top { background: linear-gradient(#5b2116, #45180f) #4f1c12; box-shadow: inset 0 -3px 0 #2b0f09, inset 0 -4px 0 #a87f3f, 0 2px 10px #0008; }
+/* the red as a background keeps its white words */
+body.dnd-dark[data-book="dnd"] :is(.btn.primary, .search.big button, .st-tabs a.on, .st-tools button.main, .bd-bar button.main, .lv-do .hit, .lv-pips button, .fight-bar.yours, .np-tabs a.on, .tl-list .tl-new) { background: var(--fill); border-color: #b5503a; color: #fff; }
+body.dnd-dark[data-book="dnd"] :is(.btn.primary, .st-tools button.main, .bd-bar button.main):hover { background: #a5432f; }
+body.dnd-dark[data-book="dnd"] .btn.primary.danger { background: #9c2424; }
+/* boxes you write in, and small choices */
+body.dnd-dark[data-book="dnd"] :is(input:not([type=radio], [type=checkbox], [type=range], [type=color], [type=file]), select, textarea) { background: var(--well); color: var(--ink); border-color: var(--rule); }
+body.dnd-dark[data-book="dnd"] :is(.chip, .opt, .boxes i, .tree .node.can > span, .lv-pips .gone, .lv-pips.ok button, .lv-pips.bad button) { background: var(--card); }
+body.dnd-dark[data-book="dnd"] .lv-pips.ok button.on { background: #4b8a3f; } body.dnd-dark[data-book="dnd"] .lv-pips.bad button.on { background: #e8dcc8; }
+body.dnd-dark[data-book="dnd"] :is(.fit, .chip.on, .opt.on, .same, .changed, .srow.was, .lv-note, .lv-death, .card.warn, .tree .node.got > span, .st-banner, .bd-note, .cork-empty p, .t-read .rich, .tr-head.yours, .tr-asks li, .lv-ask .wait, .story .tr-one[aria-pressed="true"]) { background: var(--soft); color: var(--ink); }
+body.dnd-dark[data-book="dnd"] :is(.books > div, .finder .more > div, .sheet, .differs, .wl-card, .fg, .fg-hits) { background: var(--card); color: var(--ink); }
+body.dnd-dark[data-book="dnd"] :is(.tag.good, .hero-new, .hero-all .on, .hero-body .is-new, .hero-body .is-up, .lv-ask .yes) { background: #24331f; color: #cfe6bd; }
+body.dnd-dark[data-book="dnd"] :is(.lv-chip, .lv-ask .no) { background: #4c271d; color: var(--ink); } body.dnd-dark[data-book="dnd"] :is(.lv-chip.conc, .st-banner.as) { background: #22344a; color: var(--ink); }
+body.dnd-dark[data-book="dnd"] .lv-insp.on { background: #7a5c12; color: #fff; } body.dnd-dark[data-book="dnd"] .lv-bar { background: #3c3027; }
+/* the story's map is a parchment on the table: dimmer, still ink on paper */
+body.dnd-dark[data-book="dnd"] .st-map { background: radial-gradient(circle at 50% 40%, #d9c8a4, #b19b75); }
+body.dnd-dark[data-book="dnd"] .t-secret { background: repeating-linear-gradient(135deg, #2f241b 0 10px, #372a20 10px 20px); }
+body.dnd-dark[data-book="dnd"] :is(.jr-card.pinned, .nt-item.on) { background: color-mix(in srgb, var(--c) 14%, #241c17); } body.dnd-dark[data-book="dnd"] .nt-one { background: linear-gradient(var(--c), var(--c)) top / 100% 7px no-repeat, var(--card); }
+body.dnd-dark[data-book="dnd"] .jr-card mark { background: #7a5c12; color: #fff; } body.dnd-dark[data-book="dnd"] .sp-text tr:nth-child(odd) td { background: #ffffff0a; }
+body.dnd-dark[data-book="dnd"] :is(.story button[aria-pressed=true], .look button[aria-pressed=true]) { background: #e8dcc8; border-color: #e8dcc8; color: #2b2118; }
+/* the minis have black outlines: they stand on a lit plate */
+body.dnd-dark[data-book="dnd"] :is(.thumb:not(.empty), .iso-wrap, .ed-prev, .shot, main :not(.iso-wrap, .ed-prev) > canvas) { background: radial-gradient(circle at 50% 45%, #dccaa6, #a8916c); border-radius: 6px; }
+body.dnd-dark[data-book="dnd"] .sw { border-color: #ffffff66; }
+/* small words in a fixed colour */
+body.dnd-dark[data-book="dnd"] :is(.error, .linklike.danger, .it-poor, .bag-sum .warn, .tr-also .danger, .pop footer .danger:not(.primary), .menu .danger) { color: #ff9c8c; }
+body.dnd-dark[data-book="dnd"] :is(.slv.ok, .todo.ok) { color: #a5d398; } body.dnd-dark[data-book="dnd"] :is(.todo, .shared, .era, .bk-toc.tight b) { color: #e3b877; } body.dnd-dark[data-book="dnd"] :is(.ly-L, .ly-M) { color: #1d140c; } body.dnd-dark[data-book="dnd"] .lv-temp { color: #9cc9ff; }
+body.dnd-dark[data-book="dnd"] :is(.sb-src, .ab-v::before, .opt.off) { color: #b3a28a; } body.dnd-dark[data-book="dnd"] :is(.az span, .thumb.empty, .placeholder) { color: #8c7a63; } body.dnd-dark[data-book="dnd"] :is(.sheet small, .sheet .hint) { color: var(--ink-2); }
+body.dnd-dark[data-book="dnd"] .az a { color: var(--ink); }
+body.dnd-dark[data-book="dnd"] :is(.card, .crow, .tile, .statblock) { --shade: #0007; }
+body.dnd-dark[data-book="dnd"] .cloud-state { background: #453529; }
+/* paper stays paper: pinned notes, open books, scrolls and labels keep their own light and ink */
+body.dnd-dark[data-book="dnd"] :is(.st-map, .pin, .bk-page, .gl-paper, .gl-says, .gl-tag, .flag, .chip-b, .bd-folk li) {
+  --paper: #f6efdf; --paper-2: #efe4cc; --card: #fffaf0; --ink: #2b2118; --ink-2: #5d4e3e; --accent: #7b2d1e; --accent-2: #a2452f; --rule: #c9a77a; --line: #e2d3b4; --focus: #1d5fa8; --well: #fffaf0; --soft: #fbeee6; --fill: #7b2d1e; color: #2b2118; color-scheme: light; }
+body.dnd-dark[data-book="dnd"] .st-map { --ink-2: #43362a; }
+}

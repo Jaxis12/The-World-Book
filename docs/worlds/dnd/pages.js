@@ -20,6 +20,7 @@ import { listView } from './monsters/list.js';
 import { creatureView } from './monsters/page.js';
 import { printView } from './monsters/print.js';
 import { load } from './monsters/load.js';
+import { dress } from './pages/dark.js';
 import { useArt, thumb } from './monsters/thumb.js';
 
 let DB = null;
@@ -54,7 +55,7 @@ export function putIn(camp, player, on, everyone) {
   book.put(camp.id ? { id: camp.id, d: { who } } : { id: k?.id || 'colours0', kind: 'k', see: 'all', d: { who } }, { undo: false }); return who;
 }
 /** Everything the pages of this world need, read once. */
-export async function open() { DB = await load(); useArt(DB); return DB; }
+export async function open() { [DB] = await Promise.all([load(), dress()]); useArt(DB); return DB; }
 /** Which section a page belongs to, for the menu. */
 export const sectionOf = ([a, b]) => (a === 'm' ? (DB.bySlug[b]?.npc ? 'npcs' : 'monsters') : a === 'themes' ? 'settings' : a || '');
 /** Brings in what only the DM or the players get. False if somebody turned the page meanwhile. again() draws the page once more. */
