@@ -1,0 +1,148 @@
+/* Astroprisma's look, the last word (loaded last): the ship's home computer. The night sky is its desktop, every panel is a window, and the
+   star map is on a tube monitor in the flight deck. Screen only, so nothing printed changes. The shops and factions keep their own colours.
+   Pixelify Sans is for titles, and leaves out the digits (its 2 and 5 look alike), so a number in a title is in Sometype Mono; Doto is for the monitor's digits only. */
+@font-face { font-family: "Pixelify Sans"; src: url(fonts/PixelifySans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0020-002F, U+003A-024F, U+2010-2026; }
+@font-face { font-family: "Sometype Mono"; src: url(fonts/SometypeMono.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Doto"; src: url(fonts/Doto.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+@media screen {
+body[data-book="astroprisma"] {
+  --pix: "Pixelify Sans", "Sometype Mono", monospace; --mono: "Sometype Mono", ui-monospace, Consolas, monospace; --sans: var(--mono);
+  --edge: #0a0614; --face: #2c2154; --hi: #6b5bb0; --lo: #150d30; --amber: #ffb765; --t: #ff5fa8; --card: #17103a; --paper-2: #17103a;
+  font: 15px/1.6 var(--mono);
+}
+/* chunky keys: lit on top and left, dark below; pressed, they go in */
+body[data-book="astroprisma"] :is(.btn, .ap-num button, .ap-jtabs button, .ap-switch, .apd-tabs button, .apd-kinds button, .apd-pub button, .apd-x, .apd-compose button) { border-radius: 0; }
+body[data-book="astroprisma"] .btn { background: var(--face); color: var(--ink); border: 2px solid; border-color: var(--hi) var(--edge) var(--edge) var(--hi); box-shadow: 0 0 0 1px var(--edge); font-family: var(--mono); font-weight: 600; }
+body[data-book="astroprisma"] .btn:hover:not(:disabled) { border-color: var(--neon) var(--edge) var(--edge) var(--neon); box-shadow: 0 0 0 1px var(--edge); }
+body[data-book="astroprisma"] .btn:active:not(:disabled) { border-color: var(--edge) var(--hi) var(--hi) var(--edge); }
+body[data-book="astroprisma"] .btn.primary { background: #ff5fa8; color: #14061d; border: 2px solid; border-color: #ffc4de #8d1f55 #8d1f55 #ffc4de; }
+body[data-book="astroprisma"] .btn.primary :is(small, .hint, span) { color: inherit; }
+body[data-book="astroprisma"] .btn.primary:active:not(:disabled) { border-color: #8d1f55 #ffc4de #ffc4de #8d1f55; }
+body[data-book="astroprisma"] :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, textarea) { border-radius: 0; border: 2px solid; border-color: var(--edge) var(--hi) var(--hi) var(--edge); background: #0b0720; font-family: var(--mono); }
+
+/* the menu bar */
+body[data-book="astroprisma"] .top { background: #1c1440; border-bottom: 2px solid var(--edge); box-shadow: inset 0 2px 0 var(--hi), 0 4px 0 #0006; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body[data-book="astroprisma"] .brand { font: 600 1.25rem/1.2 var(--pix); text-transform: none; letter-spacing: .01em; text-shadow: none; }
+body[data-book="astroprisma"] .nav a { border-radius: 0; font: 600 .86rem/1.5 var(--mono); letter-spacing: 0; border: 2px solid transparent; padding: .2rem .5rem; }
+body[data-book="astroprisma"] .nav a:hover { background: var(--face); border-color: var(--hi) var(--edge) var(--edge) var(--hi); }
+body[data-book="astroprisma"] .nav a.active { background: #ff5fa8; color: #14061d; border-color: #8d1f55 #ffc4de #ffc4de #8d1f55; box-shadow: none; }
+
+/* titles */
+body[data-book="astroprisma"] .ap h1 { font: 600 clamp(2rem, 1.4rem + 2vw, 3.1rem)/1.05 var(--pix); text-transform: none; letter-spacing: 0; }
+body[data-book="astroprisma"] .ap :is(h2, h3) { font-family: var(--pix); font-weight: 600; letter-spacing: .01em; text-transform: none; }
+.ap :is(h2, h3) :is(small, .hint) { font-family: var(--mono); letter-spacing: 0; }
+.ap .lede { font-family: var(--mono); font-size: 1rem; }
+
+/* ------------------------------------------------------------------ windows */
+.ap :is(.ap-panel, .ap-block, .ap-new) { border: 2px solid var(--edge); border-radius: 0; background: var(--card); padding: .9rem 1rem; margin-bottom: 1.3rem; backdrop-filter: none; box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo), 6px 6px 0 #0008; }
+.ap .ap-cols > :nth-child(even of .ap-panel) { --t: #5ce1ff; }
+.ap .ap-continue, .ap .ap-cycle { --t: #ffd25a; } .ap .ap-fight { --t: #ff8080; } .ap .ap-fight.space { --t: #5ce1ff; } .ap .ap-helm { --t: #ffb765; }
+/* the title bar: the window's own heading, with the ruled lines of an old desktop behind it */
+body[data-book="astroprisma"] .ap :is(.ap-panel, .ap-block, .ap-new) > h2:first-child, body[data-book="astroprisma"] .ap .ap-panel > summary > h2 {
+  margin: calc(-.9rem + 2px) calc(-1rem + 2px) .8rem; padding: .22rem .6rem .28rem; min-height: 2.1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .55rem;
+  background: var(--t); color: #14061d; border-bottom: 2px solid var(--edge); font-size: 1.12rem; line-height: 1.25; }
+body[data-book="astroprisma"] .ap :is(.ap-panel, .ap-block, .ap-new) > h2:first-child::before, body[data-book="astroprisma"] .ap .ap-panel > summary > h2::before { content: ''; flex: none; align-self: center; width: .7rem; height: .7rem; margin: 0; background: #14061d; box-shadow: none; opacity: 1; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 30%, 75% 30%, 75% 75%, 25% 75%, 25% 30%, 0 30%); }
+body[data-book="astroprisma"] .ap :is(.ap-panel, .ap-block, .ap-new) > h2:first-child::after { content: ''; flex: 1 1 1.5rem; min-width: 0; height: .75rem; background: repeating-linear-gradient(#14061d 0 1px, transparent 1px 4px); opacity: .45; }
+body[data-book="astroprisma"] .ap :is(.ap-panel > h2:first-child, .ap-panel > summary > h2) :is(small, .hint, a:not(.btn)) { color: #14061d; font-family: var(--mono); }
+body[data-book="astroprisma"] .ap .ap-panel > :is(h2:first-child, summary) .btn { font-size: .8rem; }
+/* a window that folds: its title bar is the button, with the fold sign at the right */
+.ap details.ap-panel > summary { list-style: none; cursor: pointer; display: block; } .ap .ap-panel > summary::-webkit-details-marker { display: none; } .ap details.ap-panel > summary:has(> h2)::before, .ap details.ap-panel > summary:has(> h2)::after { content: none; }
+body[data-book="astroprisma"] .ap .ap-panel > summary > h2::after { content: '+' / ''; margin-left: auto; flex: none; display: grid; place-items: center; width: 1.45rem; height: 1.45rem; background: var(--face); color: #fff; border: 2px solid; border-color: var(--hi) var(--edge) var(--edge) var(--hi); font: 700 1rem/1 var(--mono); }
+body[data-book="astroprisma"] .ap .ap-panel[open] > summary > h2::after { content: '–' / ''; }
+.ap details.ap-panel:not([open]) { padding-bottom: 0; } .ap details.ap-panel:not([open])::after { content: none; }
+body[data-book="astroprisma"] .ap details.ap-panel > summary > h2 { flex-wrap: nowrap; overflow-wrap: normal; word-break: normal; } .ap details.ap-panel > summary > h2 > small { min-width: 0; }
+ body[data-book="astroprisma"] .ap details.ap-panel:not([open]) > summary > h2 { margin-bottom: 2px; border-bottom: 0; }
+.ap .ap-panel :is(fieldset, .ap-offers, .ap-crew, .ap-module) { border-radius: 0; }
+
+/* an enemy's or a ship's sheet: its header is the title bar */
+.ap .ap-block > header { margin: calc(-.9rem + 2px) calc(-1rem + 2px) .8rem; padding: .3rem .6rem; background: var(--t); border-bottom: 2px solid var(--edge); } body[data-book="astroprisma"] .ap .ap-block > header h2 { color: #14061d; font-size: 1.35rem; }
+.ap .ap-block > header .ap-foetok { background: #0b0720; border: 2px solid var(--edge); border-radius: 0; } .ap .ap-block > header .ap-diff { background: #14061d; border-radius: 0; }
+.ap .ap-level { border-radius: 0; border-width: 2px; }
+
+/* lists (rules, gear, tables, enemies): the group's name is the title bar, its list the window */
+.ap div.ap-group { margin: 1.6rem 0; border: 2px solid var(--edge); background: var(--card); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo), 6px 6px 0 #0008; }
+body[data-book="astroprisma"] .ap div.ap-group > h2 { margin: 2px 2px 0; padding: .22rem .7rem .28rem; background: var(--t); color: #14061d; border: 0; border-bottom: 2px solid var(--edge); font-size: 1.12rem; text-transform: none; letter-spacing: 0; }
+.ap div.ap-group > .ap-list { margin: 0; padding: .4rem .9rem; }
+.ap .ap-group:nth-of-type(4n+2) { --t: #5ce1ff; } .ap .ap-group:nth-of-type(4n+3) { --t: #ffd25a; } .ap .ap-group:nth-of-type(4n) { --t: #6dffb0; }
+.ap .ap-list li:last-child { border-bottom: 0; }
+body[data-book="astroprisma"] .ap h2.ap-group { font-size: 1.1rem; }
+.ap .ap-page { border-radius: 0; }
+
+/* cards: small windows without a bar */
+.ap :is(.ap-cards, .ap-how) a { border-radius: 0; border: 2px solid var(--edge); background: var(--face); box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo), 4px 4px 0 #0007; }
+.ap :is(.ap-cards, .ap-how) a:hover { border-color: var(--neon); transform: none; }
+.ap :is(.ap-cards, .ap-how) a b { font-family: var(--mono); }
+.ap :is(.ap-tabs button, .ap-tabs a, button.ap-tab, a.ap-tab) { border-radius: 0; border: 2px solid; border-color: var(--hi) var(--edge) var(--edge) var(--hi); background: var(--face); color: var(--ink); }
+.ap :is(.ap-tabs .on, .ap-tab.on) { background: #ff5fa8; color: #14061d; border-color: #8d1f55 #ffc4de #ffc4de #8d1f55; }
+body[data-book="astroprisma"] .ap .ap-tabs .on small { color: inherit; }
+.ap .ap-pick label, .ap .ap-opt { border-radius: 0; }
+
+/* the front page's desktop */
+.ap-desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 1.1rem .4rem; margin: 1.8rem 0 0; }
+body[data-book="astroprisma"] .ap-desk a { display: grid; justify-items: center; align-content: start; gap: .4rem; padding: .6rem .2rem .5rem; color: #fff; text-decoration: none; text-align: center; font: 600 .9rem/1.25 var(--mono); }
+.ap-desk svg { width: 60px; height: 60px; fill: var(--i); stroke: var(--edge); stroke-width: .7; filter: drop-shadow(3px 3px 0 #000a); }
+.ap-desk span { padding: .05rem .35rem; background: var(--edge); }
+.ap-desk a:is(:hover, :focus-visible) span { background: var(--i); color: #14061d; }
+.ap-cover img { border-radius: 0; border: 2px solid var(--edge); box-shadow: 0 0 0 2px var(--hi), 0 0 0 4px var(--edge), 10px 10px 0 #0008; }
+
+/* ------------------------------------------------------------------ the console: numbers on dark glass */
+.ap .ap-num { border-radius: 0; border: 2px solid; border-color: var(--edge) var(--hi) var(--hi) var(--edge); background: #0b0720; }
+.ap .ap-num > span { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+body[data-book="astroprisma"] .ap .ap-num input[type=number] { border-color: transparent; background: transparent; color: var(--amber); font-size: 1.05rem; }
+.ap .ap-num button { border: 2px solid; border-color: var(--hi) var(--edge) var(--edge) var(--hi); background: var(--face); }
+.ap .ap-stats span, .ap .ap-bars span { border-radius: 0; background: #0b0720; text-transform: none; letter-spacing: 0; } .ap .ap-stats b, .ap .ap-bars b { color: var(--amber); }
+.ap .ap-strip { border-radius: 0; border: 2px solid var(--edge); background: #120a1c; box-shadow: inset 0 0 0 2px #4a3a4e, inset 0 0 18px #000; } .ap .ap-strip b { color: var(--amber); }
+.ap .ap-fbar { border-radius: 0; height: .8rem; -webkit-mask: repeating-linear-gradient(90deg, #000 0 .45rem, transparent .45rem .6rem); mask: repeating-linear-gradient(90deg, #000 0 .45rem, transparent .45rem .6rem); }
+.ap :is(.ap-fc, .ap-fyour, .ap-ftag, .ap-ftok, .ap-fmore summary, .ap-buyer, .ap-crew, .ap-waitbar, .ap-fuelwarn, .ap-viewing) { border-radius: 0; }
+
+/* the fight's bar at the bottom covers what scrolls behind it */
+.ap .ap-fnext { background: var(--card); border-top: 2px solid var(--hi); padding: .5em .2em; gap: .35em .5em; } .ap .ap-fnext label:has(> input[type=checkbox]) { flex: 1 1 13rem; font-size: .76rem; line-height: 1.35; } .ap .ap-fnext .btn { min-height: 34px; padding-block: .2em; }
+.ap label:has(> input[type=checkbox]) { display: inline-flex; flex-wrap: nowrap; align-items: baseline; gap: .45em; } .ap label > input[type=checkbox] { flex: none; }
+.ap-alerts > * { border-radius: 0 !important; }
+
+/* ------------------------------------------------------------------ the star map's monitor */
+.ap .ap-mapbox { border: 2px solid var(--edge); border-radius: 22px 22px 14px 14px; padding: 0 14px 14px; background: #372b41; box-shadow: inset 2px 2px 0 #79658a, inset -2px -2px 0 #1d1524, 8px 8px 0 #0008; overflow: clip; }
+.ap-monhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .1rem 1rem; margin: 0 -14px 12px; padding: 14px 18px 5px; color: #f3e9ff; font: 600 .84rem/1.4 var(--mono);
+  background: linear-gradient(#edbb55 0 2px, #ef7d2c 2px 4px, #e0457d 4px 6px, #8b5bd6 6px 8px, #150e1b 8px 10px, #0000 10px); }
+.ap-monhead b { display: flex; align-items: center; gap: .5rem; } .ap-monhead b::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #ff9b3d; box-shadow: 0 0 8px #ff9b3d; }
+.ap-monhead i { font: 900 1.25rem/1 "Doto", var(--mono); -webkit-text-stroke: .045em; color: var(--amber); margin-right: .45rem; }
+.ap .ap-tube { position: relative; isolation: isolate; overflow: clip; border-radius: 30px / 24px; padding: 12px; background: radial-gradient(circle at 50% 50%, #1b1146 0%, #07041a 78%); border: 7px solid #171019; box-shadow: 0 0 0 2px #5b4a69; }
+.ap .ap-tube > .ap-map { display: block; margin: 0 auto; }
+/* the glass: scan lines, the dark corners of a tube and one glare. Never in the way of the pointer. */
+.ap .ap-tubeglass { position: absolute !important; inset: 0; z-index: 3 !important; pointer-events: none; border-radius: 24px / 18px; box-shadow: inset 0 0 46px #000c;
+  background: linear-gradient(155deg, #ffffff17 0 12%, #fff0 30%), repeating-linear-gradient(#0000 0 2px, #0003 2px 4px); }
+/* the styles: the monitor's channel keys */
+.ap .ap-stylebar { align-items: stretch; gap: .4rem; margin: .8rem 0 0; } .ap .ap-stylebar .hint { flex-basis: 100%; color: #e3d6ee; }
+.ap .ap-stylepick { flex: 1 1 4.4rem; width: auto; max-width: 6.4rem; border-radius: 0; border: 2px solid; border-color: #79658a #150e1b #150e1b #79658a; background: #241a2c; padding: .3rem; }
+.ap .ap-stylepick small { font-family: var(--mono); font-size: .7rem; line-height: 1.2; color: #f3e9ff; }
+.ap .ap-stylepick::after { content: ''; width: 22px; height: 4px; margin-top: auto; background: #0d0811; }
+.ap .ap-stylepick.on { border-color: #150e1b #79658a #79658a #150e1b; background: #150e1b; box-shadow: none; } .ap .ap-stylepick.on::after { background: #ff9b3d; box-shadow: 0 0 8px #ff9b3d; }
+body[data-book="astroprisma"] .ap .ap-mapbox .hint { color: #e3d6ee; }
+
+/* the hologram over the map: its corner marks sit inside it, so it only scrolls when its text is long */
+body[data-book="astroprisma"] .ap-holo { overflow: hidden auto; } .ap-holo::before, .ap-holo::after { max-width: 100%; right: 0; bottom: 0; }
+
+/* the Oracle: the taskbar */
+.apd { border-radius: 0; border: 2px solid var(--edge); border-bottom: 0; background: #1c1440; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: inset 2px 2px 0 var(--hi), 0 -4px 0 #0005; }
+.apd-bar, .apd.open .apd-bar { border-radius: 0; } .apd-bar-l b { font: 600 1.05rem/1.2 var(--pix); text-transform: none; letter-spacing: 0; text-shadow: none; }
+
+/* the jump checklist writes its own marks: no second one before them */
+.ap .ap-check li::before { content: none; } .ap .ap-check li { padding-left: 0; }
+body[data-book="astroprisma"] .ap .ap-jtabs button { font-family: var(--mono); }
+/* what's left with round corners */
+.ap :is(fieldset, figure, .ap-onvoyage, .ap-weapon, .ap-icard, .ap-icard-pic, .ap-skill, .ap-hangar, .ap-walk, .ap-wanted, .ap-story, .ap-bnhouse, .ap-anomaly, .ap-module, .ap-modpic, .ap-preview, .ap-toast) { border-radius: 0 !important; }
+
+/* the shops: windows in their own colours */
+.ap .ap-stall { border-radius: 0; box-shadow: 0 0 0 2px var(--edge), 8px 8px 0 #0008; } .ap .ap-stalls a { border-radius: 0; }
+.ap .ap-stall h2.ap-group { border: 0; } body[data-book="astroprisma"] .ap .st-weapons h2.ap-group { color: #b3151b; }
+.ap .ap-stall :is(h1, h2, h3) { font-family: var(--sans); }
+
+@media (max-width: 640px) {
+  .ap :is(.ap-panel, .ap-block, .ap-new) { padding: .8rem .75rem; box-shadow: inset 2px 2px 0 var(--hi), inset -2px -2px 0 var(--lo), 3px 3px 0 #0008; }
+  body[data-book="astroprisma"] .ap :is(.ap-panel, .ap-block, .ap-new) > h2:first-child, body[data-book="astroprisma"] .ap .ap-panel > summary > h2 { margin-inline: calc(-.75rem + 2px); margin-top: calc(-.8rem + 2px); }
+  .ap .ap-mapbox { padding: 0 7px 10px; } .ap-monhead { margin-inline: -7px; padding-inline: 12px; } .ap .ap-tube { padding: 4px; border-width: 5px; border-radius: 20px / 16px; }
+  .ap div.ap-group > .ap-list li { flex-wrap: wrap; gap: .1rem .6rem; } .ap div.ap-group > .ap-list li a { max-width: 100%; } .ap div.ap-group > .ap-list li > small { flex: 1 1 100%; text-align: left; }
+  .ap-desk { gap: .8rem .1rem; grid-template-columns: repeat(5, minmax(0, 1fr)); } .ap-desk svg { width: 40px; height: 40px; } body[data-book="astroprisma"] .ap-desk a { font-size: .7rem; letter-spacing: -.03em; padding-inline: 0; } .ap-desk span { padding-inline: 0; }
+}
+}

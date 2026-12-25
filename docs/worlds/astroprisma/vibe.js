@@ -55,7 +55,7 @@ function hideCard() { clearTimeout(timer); card?.remove(); card = null; }
 // ------------------------------------------------------------------ what watches the page
 const seen = new Map(); let boot = 0;
 /** The ambient backdrops all keep one clock, so a page that redraws every few seconds doesn't restart its drifting stars. */
-const BACKDROPS = '.ap-mapbox, .ap-minimap, .ap-cyber .ap-net, .ap-tale-sea-of-neon, .ap-bay, .ap-hangarview';
+const BACKDROPS = '.ap-tube, .ap-minimap, .ap-cyber .ap-net, .ap-tale-sea-of-neon, .ap-bay, .ap-hangarview';
 function scan() {
   const t0 = `${(-(typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000).toFixed(2)}s`;
   for (const el of document.querySelectorAll(BACKDROPS)) if (!el.__apT0) { el.__apT0 = 1; el.style.setProperty('--ap-t0', t0); }

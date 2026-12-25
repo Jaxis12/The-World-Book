@@ -129,15 +129,15 @@
 
   /* ---------------------------------------------------------------- behind the maps */
   /* the star map: two layers of stars drifting at their own speeds (parallax), the nearer one twinkling */
-  .ap-mapbox { position: relative; isolation: isolate; overflow: clip; }
-  .ap-mapbox > * { position: relative; z-index: 1; }
-  .ap-mapbox::before, .ap-mapbox::after, .ap-cmsys .ap-minimap::after { content: ''; position: absolute; z-index: 0; pointer-events: none; will-change: transform; }
-  .ap-mapbox::before, .ap-cmsys .ap-minimap::after { inset: -320px 0 0 -320px; opacity: .85; animation: ap-drift-far 260s linear infinite; animation-delay: var(--ap-t0, 0s);
+  .ap-tube { position: relative; isolation: isolate; overflow: clip; }
+  .ap-tube > * { position: relative; z-index: 1; }
+  .ap-tube::before, .ap-tube::after, .ap-cmsys .ap-minimap::after { content: ''; position: absolute; z-index: 0; pointer-events: none; will-change: transform; }
+  .ap-tube::before, .ap-cmsys .ap-minimap::after { inset: -320px 0 0 -320px; opacity: .85; animation: ap-drift-far 260s linear infinite; animation-delay: var(--ap-t0, 0s);
     background-image: radial-gradient(1px 1px at 30px 40px, #fffc, transparent 60%), radial-gradient(1px 1px at 110px 160px, #fff9, transparent 60%), radial-gradient(1px 1px at 200px 70px, #cfe9ffb0, transparent 60%),
       radial-gradient(1px 1px at 270px 250px, #fffa, transparent 60%), radial-gradient(1px 1px at 60px 290px, #ffd6f0aa, transparent 60%), radial-gradient(1px 1px at 160px 230px, #fff8, transparent 60%),
       radial-gradient(1px 1px at 300px 120px, #fff9, transparent 60%), radial-gradient(1px 1px at 230px 15px, #cfe9ff99, transparent 60%);
     background-size: 320px 320px; }
-  .ap-mapbox::after { inset: -210px 0 0 -210px; animation: ap-drift-near 80s linear infinite, ap-twinkle 5s ease-in-out infinite alternate; animation-delay: var(--ap-t0, 0s), var(--ap-t0, 0s);
+  .ap-tube::after { inset: -210px 0 0 -210px; animation: ap-drift-near 80s linear infinite, ap-twinkle 5s ease-in-out infinite alternate; animation-delay: var(--ap-t0, 0s), var(--ap-t0, 0s);
     background-image: radial-gradient(1.6px 1.6px at 40px 60px, #fff, transparent 60%), radial-gradient(2px 2px at 150px 30px, #9be9ffd0, transparent 60%), radial-gradient(1.5px 1.5px at 95px 170px, #ffc2e0d0, transparent 60%),
       radial-gradient(1.8px 1.8px at 185px 125px, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 15px 200px, #fffd, transparent 60%);
     background-size: 210px 210px; }
@@ -186,7 +186,7 @@
 /* ------------------------------------------------------------------ "reduce motion": the still version (the same look, nothing moving) */
 @media (prefers-reduced-motion: reduce) {
   body[data-book="astroprisma"]::after, .ap-tale-sea-of-neon::after, .ap-cmsys .ap-minimap::before { display: none !important; }
-  .ap-mapbox::before, .ap-mapbox::after, .ap-cmsys .ap-minimap::after, .ap-cyber .ap-net::before, .ap-cyber .ap-net::after, .ap-bay::after, .ap-bayship svg, .ap-bayship .flames path,
+  .ap-tube::before, .ap-tube::after, .ap-cmsys .ap-minimap::after, .ap-cyber .ap-net::before, .ap-cyber .ap-net::after, .ap-bay::after, .ap-bayship svg, .ap-bayship .flames path,
   .ap-holocard, .ap-holocard *, .ap-journal li.ap-type, .apd-msg.new .apd-q, .apd-msg.new .apd-res > strong, .apd-msg.new .apd-res > small, body.ap-boot .ap *, .ap details.ap-flickon > * { animation: none !important; }
   .ap .ap-inv > li.ap-icard, .ap-icard > .ap-icard-pic::after, .ap :is(.ap-panel, .ap-block) { transition: none !important; }
   .ap .ap-inv > li.ap-icard:hover, .ap .ap-inv > li.ap-icard:focus-within { transform: none; }

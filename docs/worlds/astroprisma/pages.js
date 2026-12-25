@@ -13,12 +13,13 @@ import { marketView } from './market.js';
 import { idsOf } from './table.js';
 import { mountDock } from './oracle.js';
 import { installVibe } from './vibe.js';
+import { deskHtml } from './os.js';
 
 /** The sections in the menu while this book is open. */
 export const nav = ['', 'crew', 'voyages', 'rules', 'tables', 'gear', 'market', 'shipyard', 'enemies', 'factions', 'tokens'].map(k => `<a href="#/ap${k ? `/${k}` : ''}" data-nav="${k || 'ap'}">${{ '': 'Astroprisma', crew: 'Spacefarers', voyages: 'Voyages', rules: 'Rules', tables: 'Roll tables', gear: 'Gear', market: 'Market', shipyard: 'Shipyard', enemies: 'Enemies', tokens: 'Tokens', factions: 'Factions' }[k]}</a>`).join('');
 let has = false;
-/** The look: ap.css for the book, and one file per part that has much of its own (the Oracle chat, fights, shops; ap-vibe.css: the computer's hologram touches). */
-const STYLES = ['ap.css', 'ap-dock.css', 'ap-fight.css', 'ap-shop.css', 'ap-play.css', 'ap-banner.css', 'ap-vibe.css'];
+/** The look: ap.css for the book, and one file per part that has much of its own (the Oracle chat, fights, shops; ap-vibe.css: the computer's hologram touches; ap-os.css, last: the home computer's windows and the star map's monitor). */
+const STYLES = ['ap.css', 'ap-dock.css', 'ap-fight.css', 'ap-shop.css', 'ap-play.css', 'ap-banner.css', 'ap-vibe.css', 'ap-os.css'];
 const PAGES = {
   '': (p, q, site) => home(site),
   crew: (p, q, site) => crewView(p[2], site),
@@ -89,9 +90,10 @@ const none = () => (cloud.who() && !cloud.who().off ? '<p>The Astroprisma books 
 function home(site) {
   setTitle('Astroprisma'); const intro = AP.rules.find(r => /what|game|intro/i.test(r.id)) || AP.rules[0];
   const steps = [['Make a Spacefarer', '#/ap/crew/new', 'Pick an origin and a role. Everyone starts with 2 Health Packs and 50 Scraps.'], ['Start a voyage', '#/ap/voyages', 'For a group, pick a game master: they see each roll first and decide what the crew learns. Playing alone, or all as equals? Pick “No game master” and the site runs the world with you.'], ['Explore, one cycle at a time', '#/ap/voyages', 'Move the ship a hex (1 Fuel). A new hex rolls its encounter, and the result goes on the map and in the journal. Stuck? Ask the Oracle in the bar at the bottom of every page.'], ['Pick a side', '#/ap/factions', 'Gain Favor with a faction, join it, and see it through its final event.']];
-  site.view.innerHTML = `<section class="page ap ap-home">${(c => (c ? `<header class="ap-cover"><img src="${c.pic}" width="${c.w}" height="${c.h}" alt="The Astroprisma core book’s cover"><div class="ap-cover-text"><h1 class="sr-only">Astroprisma</h1><p>Map a star system hex by hex, loot the Old World’s tech, and choose which faction you fly for.</p></div></header>` : '<header class="ap-hero"><h1>Astroprisma</h1><p>Map a star system hex by hex, loot the Old World’s tech, and choose which faction you fly for.</p></header>'))(AP.art.find(a => a.set === 'cover'))}
+  site.view.innerHTML = `<section class="page ap ap-home">${(c => (c ? `<header class="ap-cover"><img src="${c.pic}" width="${c.w}" height="${c.h}" alt="The Astroprisma core book’s cover"><div class="ap-cover-text"><h1 class="sr-only">Astroprisma</h1><p>Map a star system hex by hex, loot the Old World’s tech, and choose which faction you fly for.</p>${has ? deskHtml() : ''}</div></header>` : `<header class="ap-hero"><h1>Astroprisma</h1><p>Map a star system hex by hex, loot the Old World’s tech, and choose which faction you fly for.</p>${has ? deskHtml() : ''}</header>`))(AP.art.find(a => a.set === 'cover'))}
     ${has ? `${continueHtml()}<ol class="ap-how">${steps.map(([t, h, s]) => `<li><a href="${h}"><b>${t}</b><span>${s}</span></a></li>`).join('')}</ol>
       ${intro ? `<div class="ap-panel"><h2>${esc(intro.title)}</h2><div class="ap-text">${md(intro.text)}</div><p><a href="#/ap/rules">All the rules →</a></p></div>` : ''}
       <div class="ap-cols"><div class="ap-panel"><h2>In this World Book</h2><ul class="ap-list">${[['Rules', '#/ap/rules', AP.rules.length], ['Roll tables', '#/ap/tables', AP.tables.length], ['Gear', '#/ap/gear', AP.gear.length], ['Enemies', '#/ap/enemies', AP.enemies.length], ['Starships', '#/ap/ships', AP.ships.length], ['Factions', '#/ap/factions', AP.factions.length], ['House rules', '#/ap/rules/house', AP.house.length]].map(([n, h, c]) => `<li><a href="${h}">${n}</a><small>${c}</small></li>`).join('')}</ul></div>
-        <div class="ap-panel"><h2>Books</h2><ul class="ap-list">${AP.books.filter(b => b.id !== 'tokens').map(b => `<li><b>${esc(b.name)}${b.custom ? ' <span class="ap-fan ap-own" title="Made by the owner of this World Book: not an official book">your own expansion</span>' : b.community ? ' <span class="ap-fan">fan-made</span>' : ''}</b><small>${esc(b.text ? brief(b.text, 120) : b.short || '')}</small></li>`).join('')}</ul></div></div>` : none()}</section>`;
+        <div class="ap-panel"><h2>Books</h2><ul class="ap-list">${AP.books.filter(b => b.id !== 'tokens').map(b => `<li><b>${esc(b.name)}${b.custom ? ' <span class="ap-fan ap-own" title="Made by the owner of this World Book: not an official book">your own expansion</span>' : b.community ? ' <span class="ap-fan">fan-made</span>' : ''}</b><small>${esc(b.text ? brief(b.text, 120) : b.short || '')}</small></li>`).join('')}</ul></div></div>` : none()}
+    <p class="hint ap-fonts">Lettering: Pixelify Sans, Sometype Mono and Doto, all under the <a href="${new URL('./fonts/OFL.txt', import.meta.url).href}">SIL Open Font Licence</a>.</p></section>`;
 }
