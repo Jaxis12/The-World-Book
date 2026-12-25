@@ -11,11 +11,16 @@ for (const k of LISTS) COC[k] = [];
 export const CHARS = { str: 'STR', con: 'CON', siz: 'SIZ', dex: 'DEX', int: 'INT', app: 'APP', pow: 'POW', edu: 'EDU' };
 
 const isPack = p => p && typeof p === 'object' && p.game === 'cthulhu';
+let built = null;      // which packs COC was made from
 /** Reads the packs this person has. True when there's any content. */
 export async function load() {
   await cloud.packsReady(); let got = cloud.shared().filter(x => isPack(x.pack));
   if (!got.length && cloud.who() && !cloud.who().off) { await cloud.fresh(0).catch(() => {}); got = cloud.shared().filter(x => isPack(x.pack)); }
-  build(got.map(x => x.pack)); return COC.books.length > 0;
+  const now = got.map(x => `${x.id}@${x.changed}`).sort().join(); if (now !== built) { built = now; build(got.map(x => x.pack)); } return COC.books.length > 0;
+}
+/** Asks the server what's new, at most once a minute, for a browser that has only some of the packs or old ones. True when the book has changed since it was last read. */
+export async function more() {
+  if (!cloud.who() || cloud.who().off) return false; const was = built; await cloud.fresh(60000).catch(() => {}); await load(); return built !== was;
 }
 /** Merges packs in the order of their books. Also used by the tests. */
 export function build(packs) {
@@ -49,7 +54,7 @@ export const painting = id => { const a = get('art', `bg-${id}`); return a ? `<d
 export const fray = san => (Number.isFinite(san) ? Math.max(0, Math.min(1, (45 - san) / 45)) : 0);
 const MAD = [['it has seen the board', 72, 16, -9], ['who is writing this', 80, 46, 7], ['the angles are wrong', 66, 78, -5], ['count the doors again', 4, 88, 4]];
 export const scrawl = m => (m > 0 ? `<div class="coc-mad" aria-hidden="true">${MAD.slice(0, Math.ceil(m * MAD.length)).map(([t, x, y, r]) => `<span style="left:${x}%;top:${y}%;rotate:${r}deg">${t}</span>`).join('')}</div>` : '');
-export async function coverPic() { if (!COC.books.length) await load(); return picOf('cover')?.pic || ''; }
+export async function coverPic() { await load(); return picOf('cover')?.pic || ''; }
 export const img = (id, alt = '', cls = '') => { const a = picOf(id); return a ? `<img class="${cls}" src="${a.pic}" width="${a.w}" height="${a.h}" alt="${esc(alt)}" loading="lazy">` : ''; };
 
 const LINK = { p: ['places', 'p'], n: ['people', 'people'], h: ['handouts', 'papers'], s: ['spells', 's'], t: ['tomes', 't'], a: ['artifacts', 'a'], r: ['rules', 'rules'], x: ['tables', 'tables'], m: ['maps', 'maps'] };

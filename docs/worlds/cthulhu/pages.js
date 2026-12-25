@@ -3,7 +3,7 @@ import { esc } from '../../js/shared/text.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { book } from '../../js/shared/saved.js';
 import { view, setTitle } from '../../js/shared/page.js';
-import { COC, load, painting, scrawl, brief, get } from './data.js';
+import { COC, load, more, painting, scrawl, brief, get } from './data.js';
 import { shaken, storyView, placeView, peopleView, papersView, mapsView, loreView, rulesView, tablesView } from './ref.js';
 import { sheetsView, list as sheetList } from './sheet.js';
 import { wallView, leave } from './story.js';
@@ -35,11 +35,16 @@ export async function open() {
 }
 /** The campaigns of whoever is signed in, for the shelf. */
 export async function campaigns() { if (!cloud.who() || cloud.who().off) return []; await book.ready(); return cases().map(v => ({ id: v.id, name: v.d.name || 'A campaign', over: !!v.d.over, chars: party(v).map(c => c.name || 'An investigator') })); }
+/** Draws the page again with what arrived, but never under somebody's hands: then it waits until they're done. */
+function redraw(again) { if (!/^#\/coc(\/|\?|$)/.test(location.hash)) return; if (document.querySelector('dialog[open]') || view.querySelector('form.coc-panel:not([hidden])') || document.activeElement?.closest?.('input, textarea, select, [contenteditable]')) { setTimeout(redraw, 1500, again); return; } again(); }
 let chosen = '';
 export const choose = id => { chosen = id; };
 export const sectionOf = ([, b]) => ({ c: 'campaigns', p: 'story', s: 'lore', t: 'lore', a: 'lore' })[b] || b || 'coc';
 /** Packs may arrive after the book opened (the DM just sent them): read them again then. */
-export async function prepare() { if (!has) has = await load(); if (chosen && location.hash === '#/coc/campaigns') { const id = chosen; chosen = ''; location.hash = `#/coc/c/${id}/wall`; return false; } return true; }
+export async function prepare(again) {
+  if (!has) has = await load(); more().then(diff => { if (diff) { has = COC.books.length > 0; redraw(again); } });
+  if (chosen && location.hash === '#/coc/campaigns') { const id = chosen; chosen = ''; location.hash = `#/coc/c/${id}/wall`; return false; } return true;
+}
 export function show(parts, params) {
   leave(); const site = { view, setTitle }, a = parts[1] || ''; if (!Object.hasOwn(PAGES, a)) return false;
   if (!has && a) { setTitle('Call of Cthulhu'); view.innerHTML = `<section class="page coc"><h1>Call of Cthulhu</h1>${none()}</section>`; return true; }
