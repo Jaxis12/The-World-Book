@@ -161,3 +161,5 @@ body[data-book="teensinspace"] .st-tieg.can:hover .st-string { stroke-width: 4; 
   body[data-book="teensinspace"] .nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; } body[data-book="teensinspace"] .nav a { white-space: nowrap; }
   body[data-book="teensinspace"] .at-map .st-map { height: calc(100dvh - 19rem); border-radius: 20px; margin-inline: -.5rem; } body[data-book="teensinspace"] .st-legend { max-width: 62%; } .ts-panel { padding: 1em 1.1em; }
 }
+/* a phone: tables of words stay inside the page */
+@media (max-width: 640px) { .ts-panel > .ts-tab { font-size: .93rem; overflow-wrap: anywhere; } .ts-panel > .ts-tab :is(th, td) { padding-inline: .3em; } }
