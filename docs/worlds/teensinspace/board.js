@@ -1,4 +1,5 @@
-// A bubble's cork board: its page of text, what's inside it, and everything pinned to it. The same board as the D&D campaigns have, without their fights and shops.
+// A bubble's board: its page of text, what's inside it, and everything pinned to it. The same board as the D&D campaigns have, without their fights and shops.
+// Everything on it is a hologram: a sheet of light above a small projector, and strings run from projector to projector (looks: ts.css).
 import { esc } from '../../js/shared/text.js';
 import { TYPES, COLORS, webLink } from '../../js/shared/savedrules.js';
 import { icon, btn, menu, gestures, say, dots, shrink, calm, trail, ask } from '../../js/shared/ui.js';
@@ -6,10 +7,11 @@ import { player, play } from '../../js/shared/music.js';
 import { colorOf } from './map.js';
 
 /** What can be pinned. */
-export const PINS = { note: 'Sticky note', list: 'Checklist', picture: 'Picture or map', sheet: 'Character', music: 'Music', link: 'Web link', bubble: 'Another bubble' };
+export const PINS = { note: 'Note', list: 'Checklist', picture: 'Picture or map', sheet: 'Character', music: 'Music', link: 'Web link', bubble: 'Another bubble' };
 export const WIDE = { note: 220, list: 240, picture: 340, sheet: 260, music: 260, link: 250, bubble: 220 };
 const ICON = { note: 'edit', list: 'list', picture: 'map', sheet: 'copy', music: 'play', link: 'out', bubble: 'pin' };
-const tilt = id => ((id.charCodeAt(1) * 7 + id.charCodeAt(3)) % 5) - 2;
+/** The light of something nobody picked a colour for. */
+export const LIGHT = '#8fe6dc';
 const bare = t => t.replace(/[*_#]|\[\[|\]\]/g, '');
 const sorter = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
 
@@ -18,8 +20,8 @@ export function boardView(S, host, id) {
   let sel = '', tie = null, editing = '', col = S.col ?? innerWidth < 760, dead = false, late = false, moved = null;
   host.innerHTML = `<nav class="st-crumbs" aria-label="Where you are"></nav><div class="bd-head"></div>
     <div class="bd"><div class="bd-main"><div class="bd-wall">
-      <div class="bd-bar">${edit ? `<button type="button" data-do="note" class="main">${icon('plus')} Sticky note</button><button type="button" data-do="add" aria-haspopup="menu">${icon('pin')} Pin something else</button><button type="button" data-do="tie" aria-pressed="false">${icon('string')} Tie a string</button>` : ''}<button type="button" data-do="tidy" aria-haspopup="menu">${icon('tidy')} Sort</button><button type="button" data-do="col">${icon('list')} <span></span></button></div>
-      <div class="cork" tabindex="-1" role="region" aria-label="Cork board"><div class="plane"><svg class="yarn"></svg><div class="pins"></div></div><p class="st-tip" hidden></p><div class="cork-empty" hidden></div>
+      <div class="bd-bar">${edit ? `<button type="button" data-do="note" class="main">${icon('plus')} Note</button><button type="button" data-do="add" aria-haspopup="menu">${icon('pin')} Pin something else</button><button type="button" data-do="tie" aria-pressed="false">${icon('string')} Tie a string</button>` : ''}<button type="button" data-do="tidy" aria-haspopup="menu">${icon('tidy')} Sort</button><button type="button" data-do="col">${icon('list')} <span></span></button></div>
+      <div class="cork" tabindex="-1" role="region" aria-label="Board"><div class="plane"><svg class="yarn"></svg><div class="pins"></div></div><p class="st-tip" hidden></p><div class="cork-empty" hidden></div>
         <div class="st-zoom">${btn('in', 'plus', 'Zoom in')}${btn('out', 'minus', 'Zoom out')}${btn('fit', 'fit', 'See everything')}</div></div></div></div>
       <div class="bd-right"><aside class="bd-side" aria-label="About this bubble"></aside></div></div><input type="file" accept="image/*" multiple hidden>`;
   const $ = s => host.querySelector(s), cork = $('.cork'), plane = $('.plane'), pinsEl = $('.pins'), yarn = $('.yarn'), side = $('.bd-side'), tip = $('.st-tip'), file = $('input[type=file]');
@@ -45,7 +47,7 @@ export function boardView(S, host, id) {
     side.innerHTML = `${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}` : ''}${b ? text('text', 'About', S.dm ? 'The page players read once you show them this bubble.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}
       ${b && can && S.dm ? revealBox(b) : ''}
       <section><h3>${b ? 'Inside' : 'The biggest bubbles'}${edit ? ' <button type="button" class="linklike" data-do="inside">Add a bubble</button>' : ''}</h3>${kids.length ? `<div class="chips">${kids.slice().sort((x, y) => sorter(x.d.name, y.d.name)).map(k => `<a class="chip-b${S.can(k) && k.see === 'none' ? ' secret' : ''}" style="--c:${colorOf(k.d)}" href="${S.href(k.id)}" data-wl="${k.id}">${esc(k.d.name)}</a>`).join('')}</div>` : '<p class="hint">Nothing inside yet.</p>'}</section>
-      ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#9b3b2a'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
+      ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#ff9372'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
       ${said.length ? `<section><h3>Mentioned in</h3><ul class="said">${said.map(({ it, said: t }) => `<li><a href="${S.hrefOf(it)}">${esc(S.nameOf(it))}</a> <span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}`;
     for (const r of side.querySelectorAll('[data-rich]')) { const t = b.d[r.dataset.rich]; if (t) S.rich(r, t, id); }
   }
@@ -87,24 +89,26 @@ export function boardView(S, host, id) {
     }
   }
   const tools = p => { if (!edit) return ''; const can = S.can(p); return `<div class="pin-do">${can ? btn('edit', 'edit', 'Edit') + btn('color', 'drop', 'Colour') : ''}${btn('more', 'more', 'More')}${can || S.boss ? btn('bin', 'bin', 'Delete') : ''}</div>${can ? '<i class="grip" title="Drag to resize"></i>' : ''}`; };
+  let lit = new Set(); const sizes = new ResizeObserver(() => { if (!dead) strings(); });      // lit: what's already shining, so only new things light up. A projector sits under its sheet, so a taller sheet moves its strings
   function draw() {
     if (dead) return; const list = pins(), was = document.activeElement?.closest?.('.pin')?.dataset.p; if (sel && !pin(sel)) sel = '';
-    pinsEl.innerHTML = (col ? list.slice().sort((a, b) => a.d.y - b.d.y || a.d.x - b.d.x) : list).map(p => `<article class="pin p-${p.d.t}${p.id === sel ? ' on' : ''}${edit && S.can(p) && p.see === 'none' ? ' secret' : ''}${tie === p.id ? ' from' : ''}" data-p="${p.id}" tabindex="0" aria-label="${esc(`${PINS[p.d.t]}: ${S.nameOf(p)}`)}" style="left:${p.d.x}px;top:${p.d.y}px;width:${p.d.w || WIDE[p.d.t]}px;${p.d.h && p.d.t !== 'picture' ? `min-height:${p.d.h}px;` : ''}z-index:${Math.round(p.d.z) || 0};--c:${COLORS[p.d.color] || (p.d.t === 'note' ? COLORS.yellow : '#fffdf6')};--tilt:${tilt(p.id) * 0.45}deg"><i class="tack"></i>${body(p)}${foot(p)}${tools(p)}</article>`).join('');
+    pinsEl.innerHTML = (col ? list.slice().sort((a, b) => a.d.y - b.d.y || a.d.x - b.d.x) : list).map(p => `<article class="pin p-${p.d.t}${lit.has(p.id) ? '' : ' new'}${p.id === sel ? ' on' : ''}${edit && S.can(p) && p.see === 'none' ? ' secret' : ''}${tie === p.id ? ' from' : ''}" data-p="${p.id}" tabindex="0" aria-label="${esc(`${PINS[p.d.t]}: ${S.nameOf(p)}`)}" style="left:${p.d.x}px;top:${p.d.y}px;width:${p.d.w || WIDE[p.d.t]}px;${p.d.h && p.d.t !== 'picture' ? `min-height:${p.d.h}px;` : ''}z-index:${Math.round(p.d.z) || 0};--c:${COLORS[p.d.color] || LIGHT}"><i class="tack"></i>${body(p)}${foot(p)}${tools(p)}</article>`).join('');
+    lit = new Set(list.map(p => p.id)); sizes.disconnect(); for (const e of pinsEl.children) sizes.observe(e);
     for (const r of pinsEl.querySelectorAll('.rich[data-t]')) S.rich(r, pin(r.dataset.t).d.text, id); for (const r of pinsEl.querySelectorAll('[data-dm]')) S.rich(r, pin(r.dataset.dm).d.dm, id);
     for (const s of pinsEl.querySelectorAll('[data-item]')) { s.textContent = pin(s.closest('[data-p]').dataset.p).d.items[s.dataset.item].t; S.linked(s, id); }
     pictures(pinsEl); if (was) el(was)?.focus({ preventScroll: true });
-    const e = $('.cork-empty'); e.hidden = list.length > 0; e.innerHTML = edit ? `<p><b>${root ? 'The front board is empty' : `Nothing is pinned to ${esc(get()?.d.name || 'this board')} yet`}.</b></p><p>${col ? 'Add a sticky note, a picture, a character sheet or a song with the buttons above.' : 'Double-click anywhere for a sticky note. You can also drop in a picture or a town map, or paste a link to a song.'}</p>` : '<p>Nothing is pinned here yet.</p>';
+    const e = $('.cork-empty'); e.hidden = list.length > 0; e.innerHTML = edit ? `<p><b>${root ? 'The front board is empty' : `Nothing is pinned to ${esc(get()?.d.name || 'this board')} yet`}.</b></p><p>${col ? 'Add a note, a picture, a character sheet or a song with the buttons above.' : 'Double-click anywhere for a note. You can also drop in a picture or a town map, or paste a link to a song.'}</p>` : '<p>Nothing is pinned here yet.</p>';
     const b = get(), shut = edit && S.dm && b && S.hiddenBy(b); $('.bd-note')?.remove();
     if (shut && list.some(p => p.owner === S.me && p.see !== 'none')) $('.bd-wall').insertAdjacentHTML('afterbegin', `<p class="bd-note">${icon('shut')} <span>Players can’t see what’s pinned here until you show them ${esc(shut.d.name)}.</span> <button type="button" class="linklike" data-share="${shut.id}">Show it to everyone</button></p>`);
     strings();
   }
   const again = () => { if (!dead && !editing) draw(); };
 
-  // ---- yarn between pins
-  const tackOf = p => { const e = el(p); return e && { x: e.offsetLeft + e.offsetWidth / 2, y: e.offsetTop + 2 }; };
+  // ---- strings of light between the projectors
+  const tackOf = p => { const e = el(p); return e && { x: e.offsetLeft + e.offsetWidth / 2, y: e.offsetTop + e.offsetHeight + 19 }; };
   // The label goes on the part of the yarn nearest the middle that no card covers.
   function clear(a, m, b, text) {
-    const half = text.length * 3.6 + 4, boxes = [...pinsEl.children].map(e => [e.offsetLeft - half, e.offsetTop - 4, e.offsetLeft + e.offsetWidth + half, e.offsetTop + e.offsetHeight + 16]);
+    const half = text.length * 3.6 + 4, boxes = [...pinsEl.children].map(e => [e.offsetLeft - half, e.offsetTop - 4, e.offsetLeft + e.offsetWidth + half, e.offsetTop + e.offsetHeight + 38]);
     for (let i = 0; i <= 18; i++) for (const s of [1, -1]) { const t = 0.5 + s * i * 0.025, u = 1 - t, x = u * u * a.x + 2 * u * t * m.x + t * t * b.x, y = u * u * a.y + 2 * u * t * m.y + t * t * b.y - 6; if (!boxes.some(q => x > q[0] && x < q[2] && y > q[1] && y < q[3])) return { x, y }; }
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 4 + m.y / 2 - 6 };
   }
@@ -112,7 +116,7 @@ export function boardView(S, host, id) {
     yarn.innerHTML = col ? '' : S.strings.filter(t => pin(t.d.a)?.kind === 'p' && pin(t.d.a).up === id && pin(t.d.b)?.up === id).map(t => {
       const a = tackOf(t.d.a), b = tackOf(t.d.b); if (!a || !b) return '';
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + Math.min(60, Math.hypot(a.x - b.x, a.y - b.y) * 0.12), path = `M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`, c = COLORS[t.d.color], at = clear(a, { x: mx, y: my }, b, t.d.label || '');
-      return `<g data-s="${t.id}" class="${S.can(t) && t.see === 'none' ? 'secret' : ''}"><path class="hit" d="${path}"/><path class="cord" ${c ? `style="stroke:color-mix(in srgb, ${c} 62%, #4a2a18)"` : ''} d="${path}"/>${t.d.label ? `<text x="${at.x}" y="${at.y}">${esc(t.d.label)}</text>` : ''}</g>`;
+      return `<g data-s="${t.id}" class="${S.can(t) && t.see === 'none' ? 'secret' : ''}"><path class="hit" d="${path}"/><path class="cord" ${c ? `style="stroke:${c}"` : ''} d="${path}"/>${t.d.label ? `<text x="${at.x}" y="${at.y}">${esc(t.d.label)}</text>` : ''}</g>`;
     }).join('');
   }
 
@@ -121,14 +125,14 @@ export function boardView(S, host, id) {
   const zoom = (f, x = cork.clientWidth / 2, y = cork.clientHeight / 2) => { const k = Math.max(0.15, Math.min(2.5, cam.k * f)); cam.x = x - ((x - cam.x) / cam.k) * k; cam.y = y - ((y - cam.y) / cam.k) * k; cam.k = k; apply(); };
   function fit() {
     const all = [...pinsEl.children]; if (!all.length || col) { Object.assign(cam, { x: 40, y: 50, k: 1 }); return apply(); }
-    const x0 = Math.min(...all.map(e => e.offsetLeft)) - 30, y0 = Math.min(...all.map(e => e.offsetTop)) - 52, x1 = Math.max(...all.map(e => e.offsetLeft + e.offsetWidth)) + 30, y1 = Math.max(...all.map(e => e.offsetTop + e.offsetHeight)) + 30, W = cork.clientWidth, H = cork.clientHeight;
+    const x0 = Math.min(...all.map(e => e.offsetLeft)) - 30, y0 = Math.min(...all.map(e => e.offsetTop)) - 52, x1 = Math.max(...all.map(e => e.offsetLeft + e.offsetWidth)) + 30, y1 = Math.max(...all.map(e => e.offsetTop + e.offsetHeight)) + 46, W = cork.clientWidth, H = cork.clientHeight;
     cam.k = Math.max(0.2, Math.min(1, W / (x1 - x0), H / (y1 - y0))); cam.x = (W - (x1 - x0) * cam.k) / 2 - x0 * cam.k; cam.y = Math.max(0, (H - (y1 - y0) * cam.k) / 2) - y0 * cam.k; apply();
   }
   function centre(p) { const e = el(p); if (!e) return; if (col) return e.scrollIntoView({ block: 'center' }); cam.k = Math.max(cam.k, 0.8); cam.x = cork.clientWidth / 2 - (e.offsetLeft + e.offsetWidth / 2) * cam.k; cam.y = Math.max(60, cork.clientHeight / 2 - (e.offsetHeight / 2) * cam.k) - e.offsetTop * cam.k; apply(); }
   const world = p => ({ x: (p.x - cam.x) / cam.k, y: (p.y - cam.y) / cam.k }), top = () => Math.max(0, ...pins().map(p => p.d.z)) + 1;
   /** Somewhere free for a new pin, near the middle of what's showing. */
   function room(w, h) {
-    const boxes = (col ? pins().map(p => ({ x: p.d.x, y: p.d.y, w: p.d.w || WIDE[p.d.t], h: p.d.h || 180 })) : [...pinsEl.children].map(e => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }))), c = col ? { x: 0, y: Math.max(0, ...boxes.map(q => q.y + q.h)) + h / 2 + 30 } : world({ x: cork.clientWidth / 2, y: cork.clientHeight / 2 }), free = (x, y) => boxes.every(q => x > q.x + q.w + 14 || x + w + 14 < q.x || y > q.y + q.h + 18 || y + h + 18 < q.y);
+    const boxes = (col ? pins().map(p => ({ x: p.d.x, y: p.d.y, w: p.d.w || WIDE[p.d.t], h: p.d.h || 180 })) : [...pinsEl.children].map(e => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }))), c = col ? { x: 0, y: Math.max(0, ...boxes.map(q => q.y + q.h)) + h / 2 + 30 } : world({ x: cork.clientWidth / 2, y: cork.clientHeight / 2 }), free = (x, y) => boxes.every(q => x > q.x + q.w + 14 || x + w + 14 < q.x || y > q.y + q.h + 40 || y + h + 40 < q.y);
     for (let d = 0; d < 2600; d += 45) for (let i = 0, n = Math.max(1, Math.round(d / 14)); i < n; i++) { const a = (i / n) * 2 * Math.PI, x = c.x - w / 2 + d * Math.cos(a) * 1.3, y = c.y - h / 2 + d * Math.sin(a); if (free(x, y)) return { x: Math.round(x), y: Math.round(y) }; }
     return { x: Math.round(c.x), y: Math.round(c.y) };
   }
@@ -156,10 +160,10 @@ export function boardView(S, host, id) {
   // ---- editing
   function editNote(p) {
     const e = el(p), it = S.book.get(p); if (!e || !it || !mine(p)) return; sel = p; editing = p; e.classList.add('writing');
-    e.innerHTML = `<i class="tack"></i><input class="nt" maxlength="120" placeholder="Title (you can skip it)" aria-label="Title"><textarea class="nx" maxlength="20000" aria-label="Note" placeholder="Write something. Names of bubbles turn into links."></textarea>${dots(it.d.color || 'yellow', S.names, false)}<p><button type="button" class="btn small primary" data-do="done">Done</button></p>`;
+    e.innerHTML = `<i class="tack"></i><input class="nt" maxlength="120" placeholder="Title (you can skip it)" aria-label="Title"><textarea class="nx" maxlength="20000" aria-label="Note" placeholder="Write something. Names of bubbles turn into links."></textarea>${dots(it.d.color, S.names)}<p><button type="button" class="btn small primary" data-do="done">Done</button></p>`;
     const t = e.querySelector('.nt'), x = e.querySelector('.nx'), once = {}; t.value = it.d.title; x.value = it.d.text; S.typing(x, v => S.put({ id: p, d: { text: v } }, once), true); S.typing(t, v => S.put({ id: p, d: { title: v } }, once));
     const done = () => { if (editing !== p || dead) return; for (const i of [t, x]) i.dispatchEvent(new Event('change')); editing = ''; late = false; const n = S.book.get(p); if (n && !n.d.text.trim() && !n.d.title.trim()) S.book.remove(p, { undo: false }); S.refresh(); calm(refresh); };
-    e.querySelector('.dots').addEventListener('mousedown', q => q.preventDefault()); e.querySelector('.dots').addEventListener('click', q => { const c = q.target.dataset.color; if (!c) return; S.put({ id: p, d: { color: c } }, once); e.style.setProperty('--c', COLORS[c]); e.querySelectorAll('.dots button').forEach(z => z.classList.toggle('on', z.dataset.color === c)); });
+    e.querySelector('.dots').addEventListener('mousedown', q => q.preventDefault()); e.querySelector('.dots').addEventListener('click', q => { const c = q.target.dataset.color; if (c === undefined) return; S.put({ id: p, d: { color: c } }, once); e.style.setProperty('--c', COLORS[c] || LIGHT); e.querySelectorAll('.dots button').forEach(z => z.classList.toggle('on', z.dataset.color === c)); });
     e.addEventListener('focusout', () => setTimeout(() => { if (!e.contains(document.activeElement)) done(); }, 150)); e.addEventListener('keydown', k => { if (k.key === 'Escape' || (k.key === 'Enter' && (k.ctrlKey || k.metaKey))) { k.preventDefault(); k.stopPropagation(); done(); } }); e.querySelector('[data-do=done]').addEventListener('click', done);
     (it.d.text || !it.d.title ? x : t).focus({ preventScroll: !col });
   }
@@ -199,7 +203,7 @@ export function boardView(S, host, id) {
     },
     menu: (e, p) => {
       const r = cork.getBoundingClientRect(), a = e.target.closest?.('.pin')?.dataset.p; if (a) { if (editing === a) return; sel = a; return pinMenu(a, r.left + p.x, r.top + p.y); }
-      const at = world(p); menu(r.left + p.x, r.top + p.y, [...(edit ? [['Sticky note here', () => add('note', at), { icon: 'plus' }], ...kinds(at), '-'] : []), ['See everything', fit, { icon: 'fit' }]]);
+      const at = world(p); menu(r.left + p.x, r.top + p.y, [...(edit ? [['Note here', () => add('note', at), { icon: 'plus' }], ...kinds(at), '-'] : []), ['See everything', fit, { icon: 'fit' }]]);
     },
   });
   cork.addEventListener('click', e => {
@@ -233,7 +237,7 @@ export function boardView(S, host, id) {
     const list = pins().map(p => ({ p, k: f(p) })).sort((a, b) => (typeof a.k === 'number' ? a.k - b.k : sorter(a.k, b.k)) || a.p.d.y - b.p.d.y); if (!list.length) return; if (col) { for (const { p } of list) pinsEl.append(el(p.id)); return; }      // in a column, only the order on the page
     const own = list.filter(({ p }) => mine(p.id)), rest = list.filter(({ p }) => !mine(p.id)).map(({ p }) => el(p.id)), gap = 28, size = ({ p }) => ({ w: el(p.id).offsetWidth, h: el(p.id).offsetHeight }); if (!own.length) return say('Only things you pinned yourself can be moved.');
     const area = own.reduce((n, o) => { const s = size(o); return n + (s.w + gap) * (s.h + gap); }, 0), wide = Math.max(720, Math.sqrt(area * Math.max(1.2, cork.clientWidth / cork.clientHeight)) * 1.1), out = []; let x = 0, y = rest.length ? Math.max(...rest.map(e => e.offsetTop + e.offsetHeight)) + 60 : 0, tall = 0;
-    for (const o of own) { const { w, h } = size(o); if (x && x + w > wide) { x = 0; y += tall + gap; tall = 0; } out.push({ id: o.p.id, d: { x, y } }); x += w + gap; tall = Math.max(tall, h); }
+    for (const o of own) { const { w, h } = size(o); if (x && x + w > wide) { x = 0; y += tall + gap + 22; tall = 0; } out.push({ id: o.p.id, d: { x, y } }); x += w + gap; tall = Math.max(tall, h); }
     S.put(out); fit(); say('Sorted.', 'Undo', () => { S.undo(); fit(); });
   }
 
@@ -254,5 +258,5 @@ export function boardView(S, host, id) {
   function refresh() { if (dead) return; if (editing) { late = true; return; } head(); aside(); draw(); }
   const ro = new ResizeObserver(() => { if (!col && cam.k) strings(); }); ro.observe(pinsEl);
   head(); aside(); layout(); if (S.jump) { sel = S.jump; S.jump = ''; el(sel)?.classList.add('on'); centre(sel); }
-  return { refresh, busy: () => cork.classList.contains('dragging'), end() { dead = true; ro.disconnect(); document.removeEventListener('paste', paste); document.removeEventListener('keydown', key); } };
+  return { refresh, busy: () => cork.classList.contains('dragging'), end() { dead = true; ro.disconnect(); sizes.disconnect(); document.removeEventListener('paste', paste); document.removeEventListener('keydown', key); } };
 }

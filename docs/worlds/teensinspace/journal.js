@@ -3,7 +3,7 @@ import { esc } from '../../js/shared/text.js';
 import { TYPES, COLORS, tagList } from '../../js/shared/savedrules.js';
 import { icon, btn, menu, ask, say } from '../../js/shared/ui.js';
 import { colorOf } from './map.js';
-import { PINS } from './board.js';
+import { PINS, LIGHT } from './board.js';
 
 const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, bare = t => t.replace(/^\s*- /gm, '· ').replace(/[*_#]|\[\[|\]\]/g, '').replace(/\s+/g, ' ').trim();
 const BY = { place: 'Where it is', link: 'How it’s connected', kind: 'Kind', tag: 'Tag', when: 'When it happened', color: 'Colour', see: 'Who can see it', name: 'A to Z', new: 'Newest first' };
@@ -53,7 +53,7 @@ export function journalView(S, host, params) {
   function card(i, by) {
     const t = bare(textOf(i)), w = at.q.toLowerCase().split(/\s+/).find(x => x.length > 1 && t.toLowerCase().includes(x)), from = w ? Math.max(0, t.toLowerCase().indexOf(w) - 60) : 0, cut = `${from ? '…' : ''}${t.slice(from, from + 190)}${t.length > from + 190 ? '…' : ''}`, pic = i.d.pic || i.d.face, home = i.kind === 'b' ? path(i.up) : i.up === '~' ? ['Loose note'] : i.up ? path(i.up) : ['Front board'];
     const go = `href="${S.hrefOf(i)}"`, plain = i.d.t === 'note' && !i.d.title && cut;
-    return `<div data-id="${i.id}" class="jr-card${i.kind === 'p' ? ' pinned' : ''}${S.can(i) && i.see === 'none' && S.edit ? ' secret' : ''}" style="--c:${i.kind === 'b' ? colorOf(i.d) : COLORS[i.d.color] || (i.d.t === 'note' ? COLORS.yellow : '#fffdf6')}">${pic ? `<img alt="" data-pic="${pic}">` : ''}${plain ? `<a class="jr-go" ${go} aria-label="${esc(S.nameOf(i))}"></a>` : `<b><a class="jr-go" ${go}>${esc(S.nameOf(i))}</a></b>`}<small>${[by !== 'kind' && kindName(kindOf(i)), by !== 'place' && home.join(' › '), by !== 'when' && i.d.when, i.owner !== S.me && `from ${S.whose(i.owner)}`].filter(Boolean).map(esc).join(' · ')}</small>${cut ? `<span class="jr-text">${esc(cut)}</span>` : ''}${i.d.tags.length && by !== 'tag' ? `<span class="jr-tags">${i.d.tags.map(x => `<span class="tag">${esc(x)}</span>`).join(' ')}</span>` : ''}</div>`;
+    return `<div data-id="${i.id}" class="jr-card${i.kind === 'p' ? ' pinned' : ''}${S.can(i) && i.see === 'none' && S.edit ? ' secret' : ''}" style="--c:${i.kind === 'b' ? colorOf(i.d) : COLORS[i.d.color] || LIGHT}">${pic ? `<img alt="" data-pic="${pic}">` : ''}${plain ? `<a class="jr-go" ${go} aria-label="${esc(S.nameOf(i))}"></a>` : `<b><a class="jr-go" ${go}>${esc(S.nameOf(i))}</a></b>`}<small>${[by !== 'kind' && kindName(kindOf(i)), by !== 'place' && home.join(' › '), by !== 'when' && i.d.when, i.owner !== S.me && `from ${S.whose(i.owner)}`].filter(Boolean).map(esc).join(' · ')}</small>${cut ? `<span class="jr-text">${esc(cut)}</span>` : ''}${i.d.tags.length && by !== 'tag' ? `<span class="jr-tags">${i.d.tags.map(x => `<span class="tag">${esc(x)}</span>`).join(' ')}</span>` : ''}</div>`;
   }
   const address = () => history.replaceState(null, '', S.journal(Object.fromEntries(Object.entries(at).filter(([, v]) => v))));
   form.addEventListener('input', e => { const was = at.about; at[e.target.name] = e.target.value; if (at.about !== was) { at.by = ''; choices(); } more = false; address(); draw(); }); form.addEventListener('submit', e => e.preventDefault());
