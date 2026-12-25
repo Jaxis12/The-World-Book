@@ -95,7 +95,7 @@ body[data-place="space"]:has(.ts-sky) main { overflow-x: clip; max-width: none; 
 .ts-choices { border: 1px solid var(--good); padding: .7em 1em; } .ts-file .ts-choices h3 { color: var(--good) !important; }
 .ts-file.scan > * { animation: ts-in .32s ease-out both; } .ts-file.scan > :nth-child(2) { animation-delay: .06s; } .ts-file.scan > :nth-child(3) { animation-delay: .12s; } .ts-file.scan > :nth-child(4) { animation-delay: .18s; } .ts-file.scan > :nth-child(n+5) { animation-delay: .24s; }
 .ts-file.scan::before { content: ""; position: absolute; inset: 0 0 auto; height: 3.5rem; pointer-events: none; background: linear-gradient(transparent, #9be3da30); border-bottom: 2px solid #9be3dacc; animation: ts-sweep .55s ease-in both; }
-@keyframes ts-in { from { opacity: 0; transform: translateX(-10px); } } @keyframes ts-sweep { from { transform: translateY(-3.5rem); } to { transform: translateY(46rem); } }
+@keyframes ts-in { from { opacity: 0; transform: translateX(-10px); } } @keyframes ts-sweep { from { top: -3.5rem; } 85% { opacity: 1; } to { top: calc(100% - 3.5rem - 3px); opacity: 0; visibility: hidden; } }      /* ends out of sight at the bottom edge: it must never stay in the file */
 
 /* Tropes: only names, the dice slide out beside them */
 .ts-tropes { list-style: none; margin: .6em 0 1em; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 31rem), 1fr)); gap: .35em 1em; }
