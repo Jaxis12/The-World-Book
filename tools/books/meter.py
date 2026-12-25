@@ -109,6 +109,9 @@ def note(percent, resets=None):
     global _last
     _last = (0, None); m = now(); R = readings()
     R['readings'] = (R['readings'] + [{'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), 'percent': percent, 'units': m['units']}])[-50:]
+    if resets and len(resets) <= 5 and ':' in resets:      # a clock time like "01:50": the next time the clock shows it
+        h, mi = map(int, resets.split(':')); at = dt.datetime.now().replace(hour=h, minute=mi, second=0, microsecond=0)
+        resets = (at if at > dt.datetime.now() else at + dt.timedelta(days=1)).isoformat(timespec='minutes')
     if resets: R['resets'] = resets
     HERE.mkdir(parents=True, exist_ok=True); READINGS.write_text(json.dumps(R, indent=1), encoding='utf8')
     _last = (0, None); return now()
