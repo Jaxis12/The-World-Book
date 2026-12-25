@@ -2,7 +2,7 @@
 // It's the D&D storyboard's core for this game's own items (kind 'a', t: b bubble, p pin, s string, key colour names, gm what only the maker sees).
 //   #/ts/g/<campaign>/story the map   …/story/b/<id> a bubble's board   …/story/front the front board   …/story/journal
 import { esc } from '../../js/shared/text.js';
-import { spot, TYPES, COLORS, tagList, webLink } from '../../js/shared/savedrules.js';
+import { TYPES, COLORS, tagList, webLink } from '../../js/shared/savedrules.js';
 import { linkIndex, linkUp, mentions, previews } from '../../js/shared/textlinks.js';
 import { ask, say, dots, icon, btn, gestures, shrink, styles, calm } from '../../js/shared/ui.js';
 import { player } from '../../js/shared/music.js';
@@ -11,6 +11,7 @@ import { G, STATS, md, nameOf, signed } from './data.js';
 import { statOf } from './rules.js';
 import { me, seeFor, crewOf, personName, settle } from './store.js';
 import { mapView } from './map.js';
+import { spot } from './orbits.js';
 import { boardView, PINS } from './board.js';
 import { journalView } from './journal.js';
 
@@ -125,16 +126,16 @@ export class Story {
   wireTags(f) { f.querySelector('.tagpick')?.addEventListener('click', e => { const t = e.target.dataset?.tag; if (!t) return; const now = tagList(f.elements.tags.value); f.elements.tags.value = (now.includes(t) ? now.filter(x => x !== t) : [...now, t]).join(', '); }); }
   kindBox(on) { return `<label>Kind <select name="type">${Object.entries(TYPES).map(([k, n]) => opt(k, n, on)).join('')}</select></label>`; }
   async newBubble(up = '', place = null, name = '') {
-    const inside = this.by.get(up), f = await ask(inside ? `A new bubble inside ${inside.d.name}` : 'A new bubble', `<label>Name <input name="name" maxlength="80" required value="${esc(name)}" placeholder="A place, a person, an idea" autofocus></label>${this.kindBox('place')}${this.colorBox('')}${this.seeBox('none')}`, { yes: 'Make it', ready: x => { this.wireSee(x); this.wireColor(x); } });
+    const inside = this.by.get(up), f = await ask(inside ? `A new moon of ${inside.d.name}` : 'A new bubble', `<label>Name <input name="name" maxlength="80" required value="${esc(name)}" placeholder="A place, a person, an idea" autofocus></label>${this.kindBox('place')}${this.colorBox('')}${this.seeBox('none')}`, { yes: 'Make it', ready: x => { this.wireSee(x); this.wireColor(x); } });
     if (!f || !String(f.get('name')).trim()) return null;
-    const id = newId(), sibs = (this.kids.get(up) || []).map(b => b.d); this.put({ id, kind: 'b', up, see: this.readSee(f), d: { name: String(f.get('name')).trim(), type: f.get('type'), color: f.get('color'), ...(place || spot(sibs, !!up)) } }); say(`${this.by.get(id)?.d.name} is in ${inside ? inside.d.name : 'the story'}.`, 'Open its board', () => this.go(id)); return id;
+    const id = newId(), sibs = (this.kids.get(up) || []).map(b => b.d); this.put({ id, kind: 'b', up, see: this.readSee(f), d: { name: String(f.get('name')).trim(), type: f.get('type'), color: f.get('color'), ...(place || spot(sibs, !!up)) } }); say(`${this.by.get(id)?.d.name} is ${inside ? `a moon of ${inside.d.name}` : 'in the story'}.`, 'Open its board', () => this.go(id)); return id;
   }
   async make(name, up) { const id = await this.newBubble(up, null, name); if (id) this.page?.refresh(); }
   async details(id) {
     const b = this.by.get(id), mine = new Set([id, ...this.below(id).map(k => k.id)]), pics = (this.pins.get(id) || []).filter(p => p.d.t === 'picture' && p.d.pic); let face = b.d.face;
     const f = await ask(`About ${b.d.name}`, `<label>Name <input name="name" maxlength="80" required value="${esc(b.d.name)}"></label><label>Other names that should link here <input name="aka" maxlength="200" value="${esc(b.d.aka)}" placeholder="Marta, the innkeeper"></label>
-      <div class="row2">${this.kindBox(b.d.type)}<label>Sits inside <select name="up">${opt('', 'The whole story', b.up)}${this.tree(mine)}</select></label></div>${this.colorBox(b.d.color)}${this.tagBox(b.d)}
-      <label>Size <input type="range" name="r" min="0.05" max="${b.up ? 0.6 : 0.8}" step="0.01" value="${b.d.r}"></label>
+      <div class="row2">${this.kindBox(b.d.type)}<label>Goes round <select name="up">${opt('', 'The sun', b.up)}${this.tree(mine)}</select></label></div>${this.colorBox(b.d.color)}${this.tagBox(b.d)}
+      <label>Size <input type="range" name="r" min="0.05" max="${b.up ? 0.6 : 0.56}" step="0.01" value="${b.d.r}"></label>
       <fieldset class="facebox"><legend>Picture on the bubble</legend><div></div></fieldset>${this.seeBox(b.see)}`, {
       more: '<button class="btn danger" value="cut" formnovalidate>Delete…</button>',
       ready: x => {
@@ -144,8 +145,8 @@ export class Story {
         box.addEventListener('change', async e => { const file = e.target.files[0]; if (!file) return; try { const { blob } = await shrink(file, 900, 300000); face = await this.book.addPicture(blob); show(); } catch (z) { say(z.status === 0 ? 'No connection, so the picture couldn’t be saved.' : z.message); } });
       },
     });
-    if (!f) return; if (f.button === 'cut') return this.remove(id); const up = f.get('up'), r = Number(f.get('r')), sibs = (this.kids.get(up) || []).filter(k => k.id !== id).map(k => k.d), fits = Math.hypot(b.d.x, b.d.y) + r < 1;
-    const place = up !== b.up ? spot(sibs, !!up) : r !== b.d.r && up && !fits ? { x: (b.d.x * Math.max(0, 0.97 - r)) / Math.max(0.01, Math.hypot(b.d.x, b.d.y)), y: (b.d.y * Math.max(0, 0.97 - r)) / Math.max(0.01, Math.hypot(b.d.x, b.d.y)), r } : { r };
+    if (!f) return; if (f.button === 'cut') return this.remove(id); const up = f.get('up'), r = Number(f.get('r')), sibs = (this.kids.get(up) || []).filter(k => k.id !== id).map(k => k.d);
+    const place = up !== b.up ? { ...spot(sibs, !!up), ...(!!up === !!b.up ? { r } : {}) } : { r };
     this.put({ id, up, see: this.readSee(f), d: { name: String(f.get('name')).trim() || b.d.name, aka: f.get('aka'), type: f.get('type'), color: f.get('color'), tags: tagList(f.get('tags')), when: String(f.get('when')).trim(), face, ...place } });
   }
   tree(skip = new Set()) { const out = []; const walk = (up, n) => { for (const b of [...(this.kids.get(up) || [])].sort((a, c) => cmp(a.d.name, c.d.name))) { if (skip.has(b.id)) continue; out.push(`<option value="${b.id}">${' '.repeat(Math.min(n, 12))}${esc(b.d.name)}</option>`); walk(b.id, n + 1); } }; walk('', 0); return out.join(''); }
@@ -234,7 +235,7 @@ export async function storyView(camp, parts, params, site, head) {
     ${!S.edit ? `<p class="st-banner as">You’re seeing what <b>${esc(seen?.name || 'this player')}</b> sees, apart from anything they keep to themselves. <button type="button" class="linklike" data-do="me">Back to your own view</button></p>` : ''}<div class="st-page"></div></section>`;
   const root = site.view.firstElementChild, host = root.querySelector('.st-page'), again = () => { S.flush(); storyView(camp, parts, new URLSearchParams(location.hash.split('?')[1] || ''), site, head); };
   const state = () => (S.edit && at === 'map' && !S.by.size ? 'empty' : a === 'b' && !S.by.has(id) ? 'missing' : 'page'), shown = state(); let page = null, wait = 0; const who = () => JSON.stringify(S.members), was = who();
-  if (shown === 'empty') host.innerHTML = `<div class="ts-panel st-start"><h2>${S.dm ? 'Start your story' : 'Nothing here yet'}</h2><p>${S.dm ? 'Everything in your story is a bubble: a planet, a person, a secret. Put bubbles inside bubbles, as deep as you like, and tie them together with string. Click one to open its cork board, and pin up notes, maps, characters and music.' : 'Your GM hasn’t shown you any of the story yet. When they do, it appears here. You can also start your own bubbles and notes now. Only you see them, unless you share them.'}</p>${S.dm ? '<p>Your players see nothing until you show it to them.</p>' : ''}<p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button></p></div>`;
+  if (shown === 'empty') host.innerHTML = `<div class="ts-panel st-start"><h2>${S.dm ? 'Start your story' : 'Nothing here yet'}</h2><p>${S.dm ? 'Everything in your story is a bubble: a planet, a person, a secret. Your campaign is the sun, and bubbles go round it as planets. Give a planet moons, and the moons their own, as deep as you like, and tie any of them together with string. Click one to open its cork board, and pin up notes, maps, characters and music.' : 'Your GM hasn’t shown you any of the story yet. When they do, it appears here. You can also start your own bubbles and notes now. Only you see them, unless you share them.'}</p>${S.dm ? '<p>Your players see nothing until you show it to them.</p>' : ''}<p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button></p></div>`;
   else if (shown === 'missing') host.innerHTML = `<div class="ts-panel st-start"><h2>That bubble isn’t here</h2><p>${S.dm && S.edit ? 'It may have been deleted.' : 'It may be gone, or not shown to you yet.'}</p><p><a class="btn" href="${S.href()}">Back to the map</a></p></div>`;
   else page = at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params); S.page = page;
   const bars = () => { const u = root.querySelector('[data-do=undo]'), r = root.querySelector('[data-do=redo]'); if (u) { u.disabled = !book.past.length; r.disabled = !book.future.length; } }, show = () => { if (!root.isConnected) return; bars(); if (state() !== shown || who() !== was) again(); else page?.refresh(); };

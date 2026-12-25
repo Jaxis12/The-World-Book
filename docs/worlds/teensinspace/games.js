@@ -2,14 +2,14 @@
 import { esc } from '../../js/shared/text.js';
 import { ask, say, calm } from '../../js/shared/ui.js';
 import { book, newId } from '../../js/shared/saved.js';
-import { TS, STATS, G, get, md, nameOf, plural, signed } from './data.js';
+import { TS, STATS, G, get, md, nameOf, plural, signed, sky, windowPic } from './data.js';
 import { fixCost, spenders, statOf } from './rules.js';
 import { act, camps, canEdit, chars, crewOf, guests, isGm, items, makeShip, me, personName, put, saveChar, setShip, settle, shipOf, signedIn, table, tellRoll, tidyUp } from './store.js';
 import { rollWindow, tray } from './dice.js';
 import { askSet, heatText, PARTS } from './look.js';
 
 /** The campaign's heading and tabs, on all its pages. */
-export const head = (camp, on) => `<header class="ts-head"><p class="ts-crumb"><a href="#/ts/games">Campaigns</a></p><h1>${esc(camp.d.name)}</h1><p>GM: ${esc(personName(camp.owner))}${camp.d.over ? ' · finished' : ''}</p></header><nav class="ts-tabs" aria-label="Campaign pages">${[['', 'Table'], ['/ship', 'Ship'], ['/story', 'Story']].map(([k, n]) => `<a href="#/ts/g/${camp.id}${k}" ${k === on ? 'class="on" aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+export const head = (camp, on) => `${on === '/story' ? '' : sky()}<header class="ts-head"><p class="ts-crumb"><a href="#/ts/games">Campaigns</a></p><h1>${esc(camp.d.name)}</h1><p>GM: ${esc(personName(camp.owner))}${camp.d.over ? ' · finished' : ''}</p></header><nav class="ts-tabs" aria-label="Campaign pages">${[['', 'Table'], ['/ship', 'Ship'], ['/story', 'Story']].map(([k, n]) => `<a href="#/ts/g/${camp.id}${k}" ${k === on ? 'class="on" aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 /** Draws again when something arrives from someone else, but never while this person is typing or has a window open. */
 function live(root, draw) {
   let stale = false; const busy = () => root.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.querySelector('dialog[open]'), here = () => root.isConnected, go = () => { if (!here()) return stop(); if (busy()) { stale = true; return; } stale = false; draw(); };
@@ -21,7 +21,7 @@ const page = (site, title, html) => { site.setTitle(title); site.view.innerHTML 
 export function gamesView(site) {
   if (!signedIn()) return page(site, 'Campaigns', '<h1>Campaigns</h1><p>Sign in on the <a href="#/">shelf</a> first.</p>');
   const root = page(site, 'Campaigns', '<div></div>'), draw = () => {
-    root.firstElementChild.innerHTML = `<h1>Campaigns</h1><p class="lede">One of you is the GM. Whoever starts a campaign runs it.</p><p><button type="button" class="btn primary" data-new>Start a campaign</button></p>${camps().length ? `<ul class="ts-cards">${camps().map(c => `<li><a href="#/ts/g/${c.id}"><b>${esc(c.d.name)}</b><span>${isGm(c) ? 'You’re the GM' : `GM: ${esc(personName(c.owner))}`}${c.d.over ? ' · finished' : ''}</span><small>${esc(crewOf(c).map(x => x.name || 'No name yet').join(', ') || 'No characters yet')}</small></a></li>`).join('')}</ul>` : '<p>There are no campaigns yet.</p>'}`;
+    root.firstElementChild.innerHTML = `${windowPic('games')}<h1>Campaigns</h1><p class="lede">One of you is the GM. Whoever starts a campaign runs it.</p><p><button type="button" class="btn primary" data-new>Start a campaign</button></p>${camps().length ? `<ul class="ts-cards">${camps().map(c => `<li><a href="#/ts/g/${c.id}"><b>${esc(c.d.name)}</b><span>${isGm(c) ? 'You’re the GM' : `GM: ${esc(personName(c.owner))}`}${c.d.over ? ' · finished' : ''}</span><small>${esc(crewOf(c).map(x => x.name || 'No name yet').join(', ') || 'No characters yet')}</small></a></li>`).join('')}</ul>` : '<p>There are no campaigns yet.</p>'}`;
   };
   draw(); live(root, draw); root.addEventListener('click', e => { if (e.target.closest('[data-new]')) newCamp(); });
 }

@@ -34,6 +34,11 @@ export const pageTag = x => (x?.page ? `<span class="ts-page" title="Where it is
 /** The book's cover, for the shelf: only there once the pack is. */
 export async function coverPic() { await load(); return TS.art.find(a => a.set === 'cover')?.pic || null; }
 
+/** One of the book's paintings behind the ship's glass, where a page has one. Nothing when the pack isn't there. */
+export const windowPic = set => { const a = TS.art.find(x => x.set === set); return a ? `<div class="ts-window w-${set}"><img src="${a.pic}" width="${a.w}" height="${a.h}" alt=""></div>` : ''; };
+/** The painting a campaign's pages fade out of. */
+export const sky = () => { const a = TS.art.find(x => x.set === 'space'); return a ? `<div class="ts-sky" aria-hidden="true"><img src="${a.pic}" alt=""></div>` : ''; };
+
 /** A little markdown as HTML: **bold**, - lists, 1. lists, # headings. */
 export function md(t) {
   const line = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|\W)\*([^*\s][^*]*)\*(?=\W|$)/g, '$1<i>$2</i>'), out = []; let list = null;

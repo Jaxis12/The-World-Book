@@ -1,12 +1,13 @@
 // The book to read: rules, species, Tropes, Improvements, ship parts, gear and prices. Everyone who may open the book sees all of it.
 import { esc } from '../../js/shared/text.js';
-import { TS, STATS, DICE, get, md, pageTag, span, nameOf } from './data.js';
+import { TS, STATS, DICE, get, md, pageTag, span, nameOf, windowPic } from './data.js';
 import { costOf } from './rules.js';
+import { fan, filesHtml, openFile, showName, tropeSays, wireNames } from './picks.js';
 
 const GROUPS = { play: 'Starting out', checks: 'Checks and dice', ship: 'The ship', combat: 'Combat', campaign: 'Playing on', gm: 'For the GM' };
 export const PARTS = { core: 'Every ship has these', weapons: 'Weapons', systems: 'Systems', vehicles: 'Vehicles', suits: 'Suits', facilities: 'Rooms', scaled: 'Priced by size', special: 'Special' };
 const WHO = { you: 'For the player', crew: 'For the others', gm: 'For the GM' };
-const page = (site, title, body, crumb = '') => { site.setTitle(title); site.view.innerHTML = `<section class="page ts">${crumb ? `<p class="ts-crumb">${crumb}</p>` : ''}<h1>${esc(title)}</h1>${body}</section>`; };
+const page = (site, title, body, crumb = '', pic = '') => { site.setTitle(title); site.view.innerHTML = `<section class="page ts">${crumb ? `<p class="ts-crumb">${crumb}</p>` : ''}${windowPic(pic)}<h1>${esc(title)}</h1>${body}</section>`; };
 const gone = (site, what, back) => page(site, 'Not in the book', `<p>There’s no ${what} with that name.</p>`, back);
 /** A search box that hides what doesn't match, in any list of [data-find]. */
 const finder = (what, id = 'tsFind') => `<p class="ts-find"><input type="search" id="${id}" placeholder="Find ${what}" aria-label="Find ${what}"></p>`;
@@ -34,33 +35,30 @@ export function rulesView(id, site) {
   page(site, 'Rules', `<p class="lede">The whole rulebook in short, with the page to look it up on. ${`<a href="#/ts/rules/gear">Gear and prices</a> · <a href="#/ts/rules/house">House rules</a>`}</p>${finder('a rule')}
     <nav class="ts-chips" aria-label="Parts of the rules">${Object.entries(GROUPS).map(([k, n]) => `<button type="button" data-to="g-${k}">${n}</button>`).join('')}</nav>
     ${Object.entries(GROUPS).map(([k, n]) => `<section class="ts-panel" id="g-${k}" data-group><h2>${n}</h2>${TS.rules.filter(r => r.group === k).map(r => `<article id="r-${r.id}" data-find="${keys(r.name, r.text)}"><h3>${esc(r.name)} ${pageTag(r)}</h3>${md(r.text)}</article>`).join('')}${tables[k] || ''}</section>`).join('')}
-    <section class="ts-panel" id="r-house" data-group><h2>House rules</h2><p class="hint">Where the book says two things, or leaves something open, this is what the site does.</p>${TS.house.map(h => `<article data-find="${keys(h.name, h.book, h.use)}"><h3>${esc(h.name)} ${pageTag(h)}</h3><p><b>The book:</b> ${esc(h.book)}</p><p><b>Here:</b> ${esc(h.use)}</p></article>`).join('')}</section>`);
+    <section class="ts-panel" id="r-house" data-group><h2>House rules</h2><p class="hint">Where the book says two things, or leaves something open, this is what the site does.</p>${TS.house.map(h => `<article data-find="${keys(h.name, h.book, h.use)}"><h3>${esc(h.name)} ${pageTag(h)}</h3><p><b>The book:</b> ${esc(h.book)}</p><p><b>Here:</b> ${esc(h.use)}</p></article>`).join('')}</section>`, '', 'rules');
   const root = site.view; find(root); root.querySelector('.ts-chips').addEventListener('click', e => { const t = e.target.dataset?.to; if (t) root.querySelector(`#${t}`).scrollIntoView(); }); if (id) root.querySelector(`#r-${CSS.escape(id)}`)?.scrollIntoView();
 }
 function gearView(site) {
   const P = TS.prices, n = x => x.toLocaleString('en'), m = ([a, b]) => (b === null || b === undefined ? `${n(a)} or more` : a === null ? `up to ${n(b)}` : `${n(a)} to ${n(b)}`);
   page(site, 'Gear and prices', `<div class="ts-panel"><h2>Gear</h2>${TS.gear.map(g => `<article><h3>${esc(g.name)} ${pageTag(g)}</h3>${md(g.text)}${g.examples ? `<p class="hint">Such as: ${esc(g.examples)}</p>` : ''}</article>`).join('')}</div>
-    ${P ? `<div class="ts-panel"><h2>${esc(P.name)} ${pageTag({ ...P, src: 'core' })}</h2><div class="ts-wide"><table class="ts-tab"><tr><th></th>${P.quality.map(q => `<th>${esc(q)}</th>`).join('')}</tr>${P.rows.map(r => `<tr><th>${esc(r.name)}</th>${r.cells.map(c => `<td>${m(c)}</td>`).join('')}</tr>`).join('')}</table></div><p class="hint">Across: how good it is. Down: how hard it is to find.</p></div>` : ''}`, '<a href="#/ts/rules">Rules</a>');
+    ${P ? `<div class="ts-panel"><h2>${esc(P.name)} ${pageTag({ ...P, src: 'core' })}</h2><div class="ts-wide"><table class="ts-tab"><tr><th></th>${P.quality.map(q => `<th>${esc(q)}</th>`).join('')}</tr>${P.rows.map(r => `<tr><th>${esc(r.name)}</th>${r.cells.map(c => `<td>${m(c)}</td>`).join('')}</tr>`).join('')}</table></div><p class="hint">Across: how good it is. Down: how hard it is to find.</p></div>` : ''}`, '<a href="#/ts/rules">Rules</a>', 'gear');
 }
 
 // ------------------------------------------------------------------ who you can be
-const speciesTile = (s, at = 'species') => `<li data-find="${keys(s.name, s.short, s.about, s.bonus, s.drawback)}"><a href="#/ts/${at}/${s.id}"><b>${esc(s.name)}</b><span>${esc(s.short || s.about)}</span>${s.bonus ? `<small class="good">${esc(s.bonus)}</small><small class="bad">${esc(s.drawback)}</small>` : ''}</a></li>`;
 export function speciesView(id, site) {
-  if (!id) { page(site, 'Species', `<p class="lede">Each one brings a bonus and a drawback, and questions to answer.</p>${finder('a species')}<ul class="ts-cards">${TS.species.map(s => speciesTile(s)).join('')}</ul><h2>Something else as well</h2><p>These go on top of a species.</p><ul class="ts-cards">${TS.variants.map(s => speciesTile(s)).join('')}</ul>`); return find(site.view); }
-  const back = '<a href="#/ts/species">Species</a>', s = get('species', id), v = get('variants', id); if (!s && !v) return gone(site, 'species', back);
-  if (v) return page(site, v.name, `<div class="ts-panel">${md(v.about)}${pageTag(v)}<h2>Questions</h2>${ques(v.questions)}</div>`, back);
-  page(site, s.name, `${s.npc ? '<p class="ts-note">The book keeps this one for characters the GM plays, unless your GM agrees.</p>' : ''}<div class="ts-cols"><div class="ts-panel">${md(s.about)}<h2>What they look like</h2>${md(s.look)}${pageTag(s)}</div>
-    <div class="ts-panel"><h2>Bonus</h2><p>${esc(s.bonus)}</p><h2>Drawback</h2><p>${esc(s.drawback)}</p>${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}<h2>Goes well with</h2><p>${[...(s.imps || []).map(i => `<a href="#/ts/improvements/${i}">${esc(nameOf('improvements', i))}</a>`), ...(s.tropes || []).map(i => `<a href="#/ts/tropes/${i}">${esc(nameOf('tropes', i))}</a>`)].join(', ') || 'Anything'}</p>${s.names?.length ? `<h2>Names</h2><p>${esc(s.names.join(', '))}</p>` : ''}</div></div>
-    <div class="ts-panel"><h2>Questions</h2>${ques(s.questions)}</div><p><a class="btn primary" href="#/ts/crew/new?species=${s.id}">Make ${/^[aeiou]/i.test(s.name) ? 'an' : 'a'} ${esc(s.name.replace(/s$/, ''))}</a></p>`, back);
+  const on = id || TS.species[0]?.id; if (!get('species', on) && !get('variants', on)) return gone(site, 'species', '<a href="#/ts/species">Species</a>');
+  const opts = { variants: true, links: true, confirm: x => (get('species', x) ? `<a class="btn primary" href="#/ts/crew/new?species=${x}">Make a character</a>` : '') };
+  page(site, 'Species', filesHtml(on, opts)); wireNames(site.view); showName(site.view); site.setTitle(nameOf('species', on) || nameOf('variants', on));
+  site.view.querySelector('.ts-files').addEventListener('click', e => { const x = e.target.closest('[data-view]')?.dataset.view; if (!x) return; openFile(site.view, x, opts); history.replaceState(null, '', `#/ts/species/${x}`); site.setTitle(get('species', x)?.name || nameOf('variants', x)); });
 }
 export const diceRow = order => `<span class="ts-order">${order.map((k, i) => `<span><small>${STATS[k]}</small><b>d${DICE[i]}</b></span>`).join('')}</span>`;
 export function tropesView(id, site) {
   const back = '<a href="#/ts/tropes">Tropes</a>', t = id && get('tropes', id); if (id && !t) return gone(site, 'Trope', back);
   if (t) return page(site, t.name, `<div class="ts-panel">${diceRow(t.order)}${pageTag(t)}<h2>Questions</h2>${ques(t.questions)}</div><p><a class="btn primary" href="#/ts/crew/new?trope=${t.id}">Start with this Trope</a></p>`, back);
-  page(site, 'Tropes', `<p class="lede">A Trope says which die goes with which stat. Its questions help you find out who you are.</p>${finder('a Trope')}<ul class="ts-cards wide">${TS.tropes.map(x => `<li data-find="${keys(x.name, x.questions)}"><a href="#/ts/tropes/${x.id}"><b>${esc(x.name)}</b>${diceRow(x.order)}</a></li>`).join('')}</ul>`); find(site.view);
+  page(site, 'Tropes', `<p class="lede">A Trope says which die goes with which stat. Its questions help you find out who you are.</p>${finder('a Trope')}<ul class="ts-tropes">${TS.tropes.map(x => `<li data-find="${keys(x.name, x.questions)}"><a href="#/ts/tropes/${x.id}" aria-label="${esc(tropeSays(x))}"><b>${esc(x.name)}</b>${fan(x)}</a></li>`).join('')}</ul>`); find(site.view);
 }
 export function improvementsView(id, site) {
-  page(site, 'Improvements', `<p class="lede">What your character learns, bought with Improvement Points (IP).</p>${finder('an Improvement')}<div class="ts-list">${TS.improvements.map(x => `<article id="i-${x.id}" class="ts-panel" data-find="${keys(x.name, x.text)}"><h3>${esc(x.name)} <small>${priceText(x)}</small> ${pageTag(x)}</h3>${md(x.text)}</article>`).join('')}</div>`);
+  page(site, 'Improvements', `<p class="lede">What your character learns, bought with Improvement Points (IP).</p>${finder('an Improvement')}<div class="ts-list">${TS.improvements.map(x => `<article id="i-${x.id}" class="ts-panel" data-find="${keys(x.name, x.text)}"><h3>${esc(x.name)} <small>${priceText(x)}</small> ${pageTag(x)}</h3>${md(x.text)}</article>`).join('')}</div>`, '', 'improvements');
   find(site.view); if (id) mark(site.view.querySelector(`#i-${CSS.escape(id)}`));
 }
 const mark = e => { if (e) { e.classList.add('on'); e.scrollIntoView({ block: 'center' }); } };
@@ -71,7 +69,7 @@ export function shipsView(id, site) {
   const card = (x, extra = '') => `<article class="ts-panel" data-find="${keys(x.name, x.text)}"><h3>${esc(x.name)}${x.nick ? ` <small>${esc(x.nick)}</small>` : ''} ${pageTag(x)}</h3>${x.text ? md(x.text) : ''}${x.perk ? `<p><b class="good">Good:</b> ${esc(x.perk)}</p><p><b class="bad">Bad:</b> ${esc(x.drawback)}</p>` : ''}${extra}${x.imps?.length ? `<p class="hint">Often has: ${x.imps.map(i => esc(nameOf('shipimps', i))).join(', ')}</p>` : ''}</article>`, sec = (n, list) => `<section data-group><h2>${n}</h2><div class="ts-list">${list}</div></section>`;
   page(site, 'Ships', `<p class="lede">What a ship can be, and what you can build into it. Your own ship is on your <a href="#/ts/games">campaign’s</a> page.</p>${finder('a ship or part')}
     ${Object.entries(PARTS).map(([k, n]) => [n, TS.shipimps.filter(p => p.group === k)]).filter(([, l]) => l.length).map(([n, l]) => sec(n, l.map(partHtml).join(''))).join('')}
-    ${sec('Classes', TS.shipclasses.map(x => card(x)).join(''))}${sec('Sizes', TS.shipsizes.map(x => card(x)).join(''))}${sec('Types', TS.shiptypes.map(x => card(x)).join(''))}${sec('Styles', TS.shipstyles.map(x => card(x)).join(''))}${sec('Faster than light', TS.ftl.map(x => card(x)).join(''))}`);
+    ${sec('Classes', TS.shipclasses.map(x => card(x)).join(''))}${sec('Sizes', TS.shipsizes.map(x => card(x)).join(''))}${sec('Types', TS.shiptypes.map(x => card(x)).join(''))}${sec('Styles', TS.shipstyles.map(x => card(x)).join(''))}${sec('Faster than light', TS.ftl.map(x => card(x)).join(''))}`, '', 'ships');
   find(site.view); if (id) mark(site.view.querySelector(`#p-${CSS.escape(id)}`));
 }
 
@@ -79,6 +77,6 @@ export function shipsView(id, site) {
 const SETS = { ship: 'About your ship', crew: 'About your crew', species: 'About your species', jump: 'After a jump in time', extended: 'For a longer campaign', good: 'Good questions between two of you', bad: 'Harder questions between two of you' };
 export const askSet = set => TS.questions.filter(q => q.set === set);
 export function questionsView(site) {
-  page(site, 'Questions', `<p class="lede">The questions the book has you answer together. The last two lists are for two characters who know each other: roll, or pick one.</p>${Object.entries(SETS).map(([k, n]) => { const l = askSet(k); return l.length ? `<section class="ts-panel"><h2>${n}</h2><ol>${l.map(q => `<li>${esc(q.text)}${q.each ? ' <small>everyone answers</small>' : ''}${q.twice ? ` <small>twice with ${q.twice.join(', ').replace(/, (\d+)$/, ' or $1')} players</small>` : ''}</li>`).join('')}</ol>${['good', 'bad'].includes(k) ? `<p class="ts-line"><button type="button" class="btn" data-pick="${k}">Roll one</button><span role="status"></span></p>` : ''}</section>` : ''; }).join('')}`, '<a href="#/ts/rules">Rules</a>');
+  page(site, 'Questions', `<p class="lede">The questions the book has you answer together. The last two lists are for two characters who know each other: roll, or pick one.</p>${Object.entries(SETS).map(([k, n]) => { const l = askSet(k); return l.length ? `<section class="ts-panel"><h2>${n}</h2><ol>${l.map(q => `<li>${esc(q.text)}${q.each ? ' <small>everyone answers</small>' : ''}${q.twice ? ` <small>twice with ${q.twice.join(', ').replace(/, (\d+)$/, ' or $1')} players</small>` : ''}</li>`).join('')}</ol>${['good', 'bad'].includes(k) ? `<p class="ts-line"><button type="button" class="btn" data-pick="${k}">Roll one</button><span role="status"></span></p>` : ''}</section>` : ''; }).join('')}`, '<a href="#/ts/rules">Rules</a>', 'questions');
   site.view.querySelector('.page').addEventListener('click', e => { const k = e.target.dataset?.pick; if (!k) return; const l = askSet(k), i = Math.floor(Math.random() * l.length); e.target.nextElementSibling.textContent = `${i + 1}: ${l[i].text}`; });
 }

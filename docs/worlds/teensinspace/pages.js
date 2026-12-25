@@ -4,7 +4,7 @@ import { cloud } from '../../js/shared/cloud.js';
 import { book } from '../../js/shared/saved.js';
 import { view, setTitle } from '../../js/shared/page.js';
 import { styles } from '../../js/shared/ui.js';
-import { TS, load, plural } from './data.js';
+import { TS, load, plural, windowPic } from './data.js';
 import { campOf, camps, chars, crewOf, me, signedIn, tidyUp } from './store.js';
 import { rulesView, speciesView, tropesView, improvementsView, shipsView, questionsView } from './look.js';
 import { charCard, crewView } from './crew.js';
@@ -43,19 +43,19 @@ export async function prepare() {
   if (chosen && location.hash === '#/ts/games') { const id = chosen; chosen = ''; location.hash = `#/ts/g/${id}`; return false; } return true;
 }
 export function show(parts, params) {
-  const site = { view, setTitle }, a = parts[1] || ''; leave();
+  const site = { view, setTitle }, a = parts[1] || ''; leave(); document.body.dataset.place = a === 'g' ? 'space' : 'ship';      // ts.css: a campaign is out in space, the rest is inside the ship
   if (!has) { setTitle(NAME); view.innerHTML = `<section class="page ts"><h1>${NAME}</h1><p>${signedIn() ? 'This book isn’t open for you yet, or it hasn’t arrived. Ask your DM.' : 'Sign in with your code on the <a href="#/">shelf</a> to open Teens in Space.'}</p></section>`; return true; }
   if (!Object.hasOwn(PAGES, a)) return false; PAGES[a](parts, params, site);
-  const n = document.querySelector('.top .nav'), on = n?.querySelector('a.active'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); return true;
+  const middle = () => { const n = document.querySelector('.top .nav'), on = n?.querySelector('a.active'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); }; middle(); document.fonts?.ready.then(middle); return true;
 }
 function campaign(p, q, site) {
   const c = campOf(p[2]); if (!c) { site.setTitle('Campaign'); view.innerHTML = '<section class="page ts"><h1>That campaign isn’t here</h1><p>It may have been deleted, or you’re not in it. <a href="#/ts/games">All campaigns</a></p></section>'; return; }
   return p[3] === 'story' ? storyView(c, p.slice(4), q, site, head(c, '/story')) : p[3] === 'ship' ? shipView(c, site) : tableView(c, site);
 }
 function home(site) {
-  setTitle(NAME); const cover = TS.art.find(a => a.set === 'cover'), mine = chars().filter(c => c.owner === me()), on = camps().filter(c => !c.d.over);
+  setTitle(NAME); const art = windowPic('home'), mine = chars().filter(c => c.owner === me()), on = camps().filter(c => !c.d.over);
   const card = (h, b, s) => `<li><a href="#/ts/${h}"><b>${b}</b><span>${s}</span></a></li>`;
-  site.view.innerHTML = `<section class="page ts"><header class="ts-cover">${cover ? `<img src="${cover.pic}" width="${cover.w}" height="${cover.h}" alt="The cover of the Teens in Space rulebook">` : ''}<div><h1>${NAME}</h1><p class="lede">You’re young, far from home, on a mostly working ship with a mostly trustworthy crew.</p><p class="ts-line"><a class="btn primary" href="#/ts/crew/new">Make a character</a><a class="btn" href="#/ts/games">Campaigns</a></p></div></header>
+  site.view.innerHTML = `<section class="page ts"><header class="ts-cover${art ? '' : ' bare'}">${art}<div class="ts-say"><h1>${NAME}</h1><p class="lede">You’re young, far from home, on a mostly working ship with a mostly trustworthy crew.</p><p class="ts-line"><a class="btn primary" href="#/ts/crew/new">Make a character</a><a class="btn" href="#/ts/games">Campaigns</a></p></div></header>
     ${on.length ? `<h2>Your campaigns</h2><ul class="ts-cards">${on.map(c => card(`g/${c.id}`, esc(c.d.name), esc(crewOf(c).map(x => x.name).join(', ') || 'No characters yet'))).join('')}</ul>` : ''}${mine.length ? `<h2>Your characters</h2><ul class="ts-cards">${mine.map(charCard).join('')}</ul>` : ''}
-    <h2>In the book</h2><ul class="ts-cards">${card('species', 'Species', plural(TS.species.length, 'species', 'species'))}${card('tropes', 'Tropes', 'Who you are, and which dice you roll')}${card('improvements', 'Improvements', 'What your points buy')}${card('ships', 'Ships', 'Classes, sizes and parts')}${card('rules', 'Rules', 'Checks, combat, Heat and running a game')}${card('rules/gear', 'Gear and prices', 'What things cost in Credits')}${card('questions', 'Questions', 'To answer together, or roll for')}</ul></section>`;
+    <h2>In the book</h2><ul class="ts-cards console">${card('species', 'Species', plural(TS.species.length, 'species', 'species'))}${card('tropes', 'Tropes', 'Who you are, and which dice you roll')}${card('improvements', 'Improvements', 'What your points buy')}${card('ships', 'Ships', 'Classes, sizes and parts')}${card('rules', 'Rules', 'Checks, combat, Heat and running a game')}${card('rules/gear', 'Gear and prices', 'What things cost in Credits')}${card('questions', 'Questions', 'To answer together, or roll for')}</ul><p class="hint">Lettering: Michroma, Sora and Saira, free under the SIL Open Font License.</p></section>`;
 }

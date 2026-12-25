@@ -2,11 +2,14 @@
 import { esc } from '../../js/shared/text.js';
 import { ask, say } from '../../js/shared/ui.js';
 import { book } from '../../js/shared/saved.js';
-import { TS, STATS, DICE, get, md, nameOf, pageTag, plural, signed } from './data.js';
+import { TS, STATS, DICE, get, md, nameOf, pageTag, plural, signed, windowPic } from './data.js';
 import { fresh, statOf, traits, traitsOf, hybridSays, syncSpecies, buy, giveBack, sacrifice, restore, costOf, fixCost, tokenUses, START, again } from './rules.js';
 import { chars, charOf, canEdit, saveChar, removeChar, campOf, camps, shipOf, act, tellRoll, newId, me, personName, signedIn } from './store.js';
 import { rollWindow } from './dice.js';
 import { priceText, askSet } from './look.js';
+import { fan, filesHtml, openFile, showName, slotsHtml, tropeSays, wireDice, wireNames } from './picks.js';
+
+let runs = 0;      // every maker and sheet has its own number: what an earlier one still listens to never reaches the next one
 
 const line = c => [c.variant && nameOf('variants', c.variant), nameOf('species', c.species), c.variant === 'hybrid' && c.two && `and ${nameOf('species', c.two)}`, nameOf('tropes', c.trope)].filter(Boolean).join(' · ') || 'Not finished';
 export const charCard = c => `<li><a href="#/ts/crew/${c.id}"><b>${esc(c.name || 'No name yet')}</b><span>${esc(line(c))}</span><small>${c.made ? `${plural(c.at, 'token')} · ${c.ip} IP` : 'Still being made'}${c.owner !== undefined && c.owner !== me() ? ` · ${esc(personName(c.owner))}` : ''}</small></a></li>`;
@@ -14,7 +17,7 @@ export const charCard = c => `<li><a href="#/ts/crew/${c.id}"><b>${esc(c.name ||
 export function crewView(id, params, site) {
   if (!id) {
     site.setTitle('Characters'); const all = chars(), mine = all.filter(c => c.owner === me()), rest = all.filter(c => c.owner !== me());
-    site.view.innerHTML = `<section class="page ts"><h1>Characters</h1><p class="lede">You start with ${START.ip} IP and ${START.credits} Credits.</p><p><a class="btn primary" href="#/ts/crew/new">Make a character</a></p>${mine.length ? `<ul class="ts-cards">${mine.map(charCard).join('')}</ul>` : '<p>You have no characters yet.</p>'}${rest.length ? `<h2>Other players’ characters</h2><ul class="ts-cards">${rest.map(charCard).join('')}</ul>` : ''}</section>`; return;
+    site.view.innerHTML = `<section class="page ts">${windowPic('crew')}<h1>Characters</h1><p class="lede">You start with ${START.ip} IP and ${START.credits} Credits.</p><p><a class="btn primary" href="#/ts/crew/new">Make a character</a></p>${mine.length ? `<ul class="ts-cards">${mine.map(charCard).join('')}</ul>` : '<p>You have no characters yet.</p>'}${rest.length ? `<h2>Other players’ characters</h2><ul class="ts-cards">${rest.map(charCard).join('')}</ul>` : ''}</section>`; return;
   }
   if (id === 'new') { const c = syncSpecies(fresh({ id: newId(), species: get('species', params?.get?.('species')) ? params.get('species') : '', trope: get('tropes', params?.get?.('trope')) ? params.get('trope') : '' })); return maker(c, site, true); }
   const c = charOf(id); if (!c) { site.setTitle('Character'); site.view.innerHTML = '<section class="page ts"><h1>No such character</h1><p>It may have been deleted, or it isn’t shared with you. <a href="#/ts/crew">All characters</a></p></section>'; return; }
@@ -24,25 +27,28 @@ export function crewView(id, params, site) {
 // ------------------------------------------------------------------ making one, step by step
 const STEPS = ['Species', 'Trope', 'Dice', 'Flaw', 'Improvements', 'Questions', 'Name'];
 function maker(c, site, isNew = false) {
-  let step = 0, saved = !isNew; site.setTitle('Make a character');
+  const run = ++runs; let step = 0, saved = !isNew, open = c.species || TS.species[0]?.id || ''; site.setTitle('Make a character');
   const keep = () => { if (!saved) { saved = true; history.replaceState(null, '', `#/ts/crew/${c.id}`); } saveChar(c); };
-  const says = () => [c.species ? hybridSays(c) || anyLeft(c) : 'Pick a species.', c.trope ? '' : 'Pick a Trope.', '', c.flaw.trim() ? '' : 'Write down a Fatal Flaw.', '', '', c.name.trim() ? '' : 'Give them a name.'];
+  const says = () => [c.species ? hybridSays(c) || anyLeft(c) : 'Open a file and confirm it to pick a species.', c.trope ? '' : 'Pick a Trope.', '', c.flaw.trim() ? '' : 'Write down a Fatal Flaw.', '', '', c.name.trim() ? '' : 'Give them a name.'];
   const draw = () => {
-    const s = says(), body = [species, trope, order, flaw, improve, questions, name][step];
-    site.view.innerHTML = `<section class="page ts ts-make"><p class="ts-crumb"><a href="#/ts/crew">Characters</a></p><h1>Make a character</h1><nav class="ts-steps" aria-label="Steps">${STEPS.map((n, i) => `<button type="button" data-step="${i}" ${i === step ? 'aria-current="step"' : ''} class="${s[i] ? '' : 'done'}">${i + 1}. ${n}</button>`).join('')}</nav>
-      <div class="ts-panel">${body(c)}</div><p class="ts-said" role="status">${esc(s[step])}</p><p class="ts-line">${step ? '<button type="button" class="btn" data-step="-">Back</button>' : ''}${step < 6 ? '<button type="button" class="btn primary" data-step="+">Next</button>' : `<button type="button" class="btn primary" data-finish ${s.some(Boolean) ? 'disabled' : ''}>Finish</button>${s.some(Boolean) ? `<span class="hint">Still to do: ${esc(s.filter(Boolean).join(' '))}</span>` : ''}`}</p></section>`;
+    const s = says(), body = [species, trope, order, flaw, improve, questions, name][step], at = [...site.view.querySelectorAll('.ts-make [data-scroll]')].map(e => [e.dataset.scroll, e.scrollTop, e.scrollLeft]);
+    site.view.innerHTML = `<section class="page ts ts-make" data-run="${run}"><p class="ts-crumb"><a href="#/ts/crew">Characters</a></p><h1>Make a character</h1><nav class="ts-steps" aria-label="Steps">${STEPS.map((n, i) => `<button type="button" data-step="${i}" ${i === step ? 'aria-current="step"' : ''} class="${s[i] ? '' : 'done'}">${i + 1}. ${n}</button>`).join('')}</nav>
+      <div class="${step ? 'ts-panel' : ''}">${body(c, open)}</div><p class="ts-said" role="status">${esc(s[step])}</p><p class="ts-line">${step ? '<button type="button" class="btn" data-step="-">Back</button>' : ''}${step < 6 ? '<button type="button" class="btn primary" data-step="+">Next</button>' : `<button type="button" class="btn primary" data-finish ${s.some(Boolean) ? 'disabled' : ''}>Finish</button>${s.some(Boolean) ? `<span class="hint">Still to do: ${esc(s.filter(Boolean).join(' '))}</span>` : ''}`}</p></section>`;
+    if (!step) { wireNames(site.view); if (at.length) for (const [k, y, x] of at) { const e = site.view.querySelector(`[data-scroll="${k}"]`); if (e) { e.scrollTop = y; e.scrollLeft = x; } } else showName(site.view); }
+    if (step === 2) wireDice(site.view, (a, b) => { const o = [...orderOf(c)], i = o.indexOf(a), j = o.indexOf(b); [o[i], o[j]] = [o[j], o[i]]; c.order = o.join() === get('tropes', c.trope)?.order.join() ? null : o; keep(); const y = scrollY; draw(); scrollTo(0, y); site.view.querySelector('.ts-said').textContent = `${STATS[a]} has the d${DICE[j]} now, ${STATS[b]} the d${DICE[i]}.`; });
   };
   draw(); const root = site.view.firstElementChild.parentElement;
-  const on = (type, f) => { const h = e => { if (!root.querySelector('.ts-make')) return root.removeEventListener(type, h); f(e); }; root.addEventListener(type, h); };
+  const on = (type, f) => { const h = e => { if (!root.querySelector(`.ts-make[data-run="${run}"]`)) return root.removeEventListener(type, h); f(e); }; root.addEventListener(type, h); };
   on('click', e => {
     const b = e.target.closest('button'); if (!b || !b.closest('.ts-make')) return; const d = b.dataset;
     if (d.step) { step = d.step === '+' ? step + 1 : d.step === '-' ? step - 1 : Number(d.step); draw(); window.scrollTo(0, 0); return; }
+    if (d.view) { open = d.view; return openFile(root, open, fileOpts(c, open)); }
     if (d.species) { c.species = d.species; c.any = []; c.off = []; c.sym = null; if (c.two === c.species) c.two = ''; syncSpecies(c); }
     else if (d.trope) { c.trope = d.trope; c.order = null; c.answers = Object.fromEntries(Object.entries(c.answers).filter(([k]) => !k.startsWith('t'))); }
-    else if (d.up !== undefined) { const o = [...(c.order || get('tropes', c.trope)?.order || Object.keys(STATS))], i = Number(d.up); [o[i - 1], o[i]] = [o[i], o[i - 1]]; c.order = o; } else if ('tropeorder' in d) c.order = null;
+    else if ('tropeorder' in d) c.order = null;
     else if (d.buy) { const x = get('improvements', d.buy), pick = again(x) ? root.querySelector(`[data-pick="${d.buy}"]`).value.trim() : ''; const bad = buy(c, d.buy, pick); if (bad) return say(bad); } else if (d.back) giveBack(c, Number(d.back));
     else if ('finish' in d) { c.made = true; keep(); say(`${c.name} is ready.`); return sheet(charOf(c.id) || { ...c, owner: me() }, site); } else return;
-    keep(); const y = scrollY; draw(); scrollTo(0, y);
+    keep(); const y = scrollY; draw(); scrollTo(0, y); if (d.species) site.view.querySelector('.ts-file').scrollTop = 0;
   });
   on('change', e => {
     const t = e.target, d = t.dataset; if (!t.closest('.ts-make')) return;
@@ -53,18 +59,18 @@ function maker(c, site, isNew = false) {
 }
 const anyLeft = c => { const want = traitsOf(c).filter(t => t.any !== undefined), got = want.map(t => c.any[t.any]); return got.some(x => !x) ? 'Pick the stats your species raises.' : new Set(got).size < got.length ? 'Pick different stats.' : ''; };
 const opt = (list, on, none) => `<option value="">${none}</option>${list.map(([v, n]) => `<option value="${v}" ${v === on ? 'selected' : ''}>${esc(n)}</option>`).join('')}`;
-function species(c) {
+/** What still has to be chosen for a confirmed species: it goes on top of its file. */
+function choices(c) {
   const s = get('species', c.species), any = traitsOf(c).filter(t => t.any !== undefined), two = get('species', c.two);
-  return `<h2>Which species?</h2><ul class="ts-cards pick">${TS.species.map(x => `<li><button type="button" data-species="${x.id}" aria-pressed="${x.id === c.species}"><b>${esc(x.name)}</b><span>${esc(x.short || '')}</span><small class="good">${esc(x.bonus)}</small><small class="bad">${esc(x.drawback)}</small>${x.npc ? '<small>Ask your GM first</small>' : ''}</button></li>`).join('')}</ul>
-    ${s ? `<h2>${esc(s.name)} ${pageTag(s)}</h2>${md(s.about)}` : ''}<p><label>Something else as well <select data-f="variant">${opt(TS.variants.map(v => [v.id, v.name]), c.variant, 'No')}</select></label> ${c.variant === 'hybrid' ? `<label>The other half <select data-f="two">${opt(TS.species.filter(x => x.id !== c.species).map(x => [x.id, x.name]), c.two, 'Pick one')}</select></label>` : ''}</p>${c.variant ? md(get('variants', c.variant)?.about) : ''}
-    ${c.variant === 'hybrid' && s && two ? `<p>Which traits did they get? At least one bonus and one drawback from each.</p><div class="ts-ticks">${[...traits(s), ...traits(two)].map(t => `<label class="tick ${t.good ? 'good' : 'bad'}"><input type="checkbox" data-off="${t.key}" ${c.off.includes(t.key) ? '' : 'checked'}> ${esc(t.text)} <small>${esc(get('species', t.sp).name)}</small></label>`).join('')}</div>` : ''}
-    ${any.map(t => `<p><label>${esc(t.text)} <select data-any="${t.any}">${opt(Object.entries(STATS).filter(([k]) => !t.not.includes(k)), c.any[t.any], 'Pick a stat')}</select></label></p>`).join('')}`;
+  return `<section class="ts-choices"><h3>Your ${esc(s.name)}</h3>${any.map(t => `<p><label>${esc(t.text)} <select data-any="${t.any}">${opt(Object.entries(STATS).filter(([k]) => !t.not.includes(k)), c.any[t.any], 'Pick a stat')}</select></label></p>`).join('')}
+    <p><label>Something else as well <select data-f="variant">${opt(TS.variants.map(v => [v.id, v.name]), c.variant, 'No')}</select></label> ${c.variant === 'hybrid' ? `<label>The other half <select data-f="two">${opt(TS.species.filter(x => x.id !== c.species).map(x => [x.id, x.name]), c.two, 'Pick one')}</select></label>` : ''}</p>${c.variant ? md(get('variants', c.variant)?.about) : ''}
+    ${c.variant === 'hybrid' && two ? `<p>Which traits did they get? At least one bonus and one drawback from each.</p><div class="ts-ticks">${[...traits(s), ...traits(two)].map(t => `<label class="tick ${t.good ? 'good' : 'bad'}"><input type="checkbox" data-off="${t.key}" ${c.off.includes(t.key) ? '' : 'checked'}> ${esc(t.text)} <small>${esc(get('species', t.sp).name)}</small></label>`).join('')}</div>` : ''}</section>`;
 }
-const trope = c => `<h2>Which Trope?</h2><ul class="ts-cards wide pick">${TS.tropes.map(t => `<li><button type="button" data-trope="${t.id}" aria-pressed="${t.id === c.trope}"><b>${esc(t.name)}</b><span class="ts-order">${t.order.map((k, i) => `<span><small>${STATS[k]}</small><b>d${DICE[i]}</b></span>`).join('')}</span></button></li>`).join('')}</ul>`;
-function order(c) {
-  const o = c.order || get('tropes', c.trope)?.order || Object.keys(STATS);
-  return `<h2>Your dice</h2><p>Your Trope puts them in this order. You can move them if you’d rather make your own.</p><ol class="ts-dieorder">${o.map((k, i) => { const s = statOf(c, k); return `<li><b>d${DICE[i]}</b><span>${STATS[k]} <small>${esc(get('stats', k)?.text || '')}</small>${s.why.length ? `<small class="good">${esc(s.why.join(', '))}</small>` : ''}</span>${i ? `<button type="button" class="btn small" data-up="${i}" aria-label="Move ${STATS[k]} up">↑</button>` : ''}</li>`; }).join('')}</ol>${c.order ? '<p><button type="button" class="btn small" data-tropeorder>Back to the Trope’s order</button></p>' : ''}`;
-}
+const fileOpts = (c, on) => ({ chosen: c.species, more: on === c.species ? choices(c) : '', confirm: id => (id === c.species ? `<span class="ts-ok">✓ ${esc(nameOf('species', id))} confirmed</span>` : `<button type="button" class="btn primary" data-species="${id}">Confirm ${esc(nameOf('species', id))}</button>`) });
+const species = (c, on) => filesHtml(on, fileOpts(c, on));
+const trope = c => `<h2>Which Trope?</h2><ul class="ts-tropes">${TS.tropes.map(t => `<li><button type="button" data-trope="${t.id}" aria-pressed="${t.id === c.trope}" aria-label="${esc(tropeSays(t))}"><b>${esc(t.name)}</b>${fan(t)}</button></li>`).join('')}</ul>`;
+const orderOf = c => c.order || get('tropes', c.trope)?.order || Object.keys(STATS);
+const order = c => `<h2>Your dice</h2><p>Drag a die onto another stat and the two trade places. You can also press one die, then the other.</p>${slotsHtml(c, orderOf(c))}${c.order && c.trope ? '<p><button type="button" class="btn small" data-tropeorder>Back to the Trope’s order</button></p>' : ''}`;
 const rule = id => { const r = get('rules', id); return r ? md(r.text) : ''; };
 const flaw = c => `<h2>Fatal Flaw</h2>${rule('flaw')}<p><label>Fatal Flaw <input data-f="flaw" maxlength="300" value="${esc(c.flaw)}"></label></p><p><label>Something they always do or have <input data-f="always" maxlength="300" value="${esc(c.always)}"></label></p>`;
 /** The Improvements to buy, with what the next step costs. */
@@ -81,15 +87,15 @@ const name = c => `<h2>Who are they?</h2>${get('species', c.species)?.names?.len
 
 // ------------------------------------------------------------------ the sheet
 export function sheet(c, site) {
-  const can = canEdit(c); let camp = campOf(c.camp), ship = camp && shipOf(camp), shopOpen = false, off;
+  const can = canEdit(c), run = ++runs; let camp = campOf(c.camp), ship = camp && shipOf(camp), shopOpen = false, off;
   const save = () => { saveChar(c); draw(); };
   const draw = () => {
     camp = campOf(c.camp); ship = camp && shipOf(camp); site.setTitle(c.name || 'Character'); const uses = tokenUses(c), num = (k, n) => `<span class="ts-count"><small>${n}</small>${can ? `<button type="button" data-less="${k}" aria-label="One ${n} less">−</button>` : ''}<b>${c[k]}</b>${can ? `<button type="button" data-more="${k}" aria-label="One ${n} more">+</button>` : ''}</span>`;
     const area = (k, title, rows = 3) => `<h2>${title}</h2>${can ? `<textarea data-f="${k}" rows="${rows}" maxlength="10000" aria-label="${title}">${esc(c[k])}</textarea>` : md(c[k]) || '<p class="hint">Nothing yet.</p>'}`;
     const rows = (k, title, hint) => `<h2>${title}</h2>${c[k].length ? `<ul class="ts-have">${c[k].map((x, i) => `<li>${esc(x.t)}${can ? ` <button type="button" class="linklike" data-drop="${k}:${i}">Remove</button>` : ''}</li>`).join('')}</ul>` : ''}${can ? `<form class="ts-line" data-add="${k}"><input maxlength="300" placeholder="${hint}" aria-label="${hint}"><button class="btn small">Add</button></form>` : ''}`;
-    site.view.innerHTML = `<section class="page ts ts-sheet"><p class="ts-crumb">${camp ? `<a href="#/ts/g/${camp.id}">${esc(camp.d.name)}</a>` : '<a href="#/ts/crew">Characters</a>'}</p><header class="ts-head"><h1>${esc(c.name || 'No name yet')}</h1><p>${esc([c.pronouns, line(c)].filter(Boolean).join(' · '))}</p></header>
+    site.view.innerHTML = `<section class="page ts ts-sheet" data-run="${run}"><p class="ts-crumb">${camp ? `<a href="#/ts/g/${camp.id}">${esc(camp.d.name)}</a>` : '<a href="#/ts/crew">Characters</a>'}</p><header class="ts-head"><h1>${esc(c.name || 'No name yet')}</h1><p>${esc([c.pronouns, line(c)].filter(Boolean).join(' · '))}</p></header>
       <div class="ts-counts">${num('at', 'Adversity Tokens')}${num('ip', 'Improvement Points')}<span class="ts-count"><small>Credits</small>${can ? `<input type="number" min="0" data-n="credits" value="${c.credits}" aria-label="Credits">` : `<b>${c.credits}</b>`}</span></div>
-      <div class="ts-stats">${Object.entries(STATS).map(([k, n]) => { const s = statOf(c, k); return `<button type="button" data-roll="${k}" title="${esc(s.why.join(', ') || `Roll ${n}`)}" ${can ? '' : 'disabled'}><small>${n}</small><b>d${s.die || '?'}${s.bonus ? ` ${signed(s.bonus)}` : ''}</b></button>`; }).join('')}</div>${can ? '<p class="ts-line"><button type="button" class="btn primary" data-act="attack">Attack</button><button type="button" class="btn" data-act="defend">Defend</button><span class="hint">Tap a stat to make a check.</span></p>' : ''}
+      <div class="ts-stats">${Object.entries(STATS).map(([k, n]) => { const s = statOf(c, k); return `<button type="button" data-roll="${k}" title="${esc(s.why.join(', ') || `Roll ${n}`)}" ${can ? '' : 'disabled'}><small>${n}</small><b>d${s.die || '?'}${s.bonus ? ` ${signed(s.bonus)}` : ''}</b><i style="--n:${6 - DICE.indexOf(s.die)}"></i></button>`; }).join('')}</div>${can ? '<p class="ts-line"><button type="button" class="btn primary" data-act="attack">Attack</button><button type="button" class="btn" data-act="defend">Defend</button><span class="hint">Tap a stat to make a check.</span></p>' : ''}
       <div class="ts-cols"><div class="ts-panel"><h2>Fatal Flaw</h2>${can ? `<input data-f="flaw" maxlength="300" value="${esc(c.flaw)}" aria-label="Fatal Flaw">` : `<p>${esc(c.flaw)}</p>`}${c.always || can ? `<h2>Always</h2>${can ? `<input data-f="always" maxlength="300" value="${esc(c.always)}" aria-label="Always">` : `<p>${esc(c.always)}</p>`}` : ''}
         <h2>From your species</h2><ul>${traitsOf(c).map(t => `<li class="${t.good ? 'good' : 'bad'}">${esc(t.text)}${t.any !== undefined && c.any[t.any] ? `: ${STATS[c.any[t.any]]}` : ''}</li>`).join('')}</ul>${uses.length ? `<h2>What tokens can do</h2><ul>${uses.map(u => `<li><b>${plural(u.n, 'token')}:</b> ${esc(u.does)} <small>${esc(u.name)}</small></li>`).join('')}</ul>` : ''}
         <h2>Improvements</h2>${c.imps.length ? `<ul class="ts-have">${c.imps.map((x, i) => `<li><b><a href="#/ts/improvements/${x.id}">${esc(impName(x))}</a></b>${x.n > 1 ? ` ×${x.n}` : ''}${x.lost ? ` <span class="bad">${x.lost} sacrificed</span>` : ''}${can ? ` ${x.n > x.lost ? `<button type="button" class="linklike" data-lose="${i}">Sacrifice</button>` : ''}${x.lost ? ` <button type="button" class="linklike" data-fix="${i}">Restore for ${fixCost(get('improvements', x.id), x.n - x.lost + 1)} IP</button>` : ''}` : ''}</li>`).join('')}</ul>` : '<p class="hint">None yet.</p>'}${can ? `<p><button type="button" class="btn small" data-shop aria-expanded="${shopOpen}">${shopOpen ? 'Close the list' : 'Buy an Improvement'}</button></p>${shopOpen ? shop(c) : ''}` : ''}</div>
@@ -97,7 +103,7 @@ export function sheet(c, site) {
       <details class="ts-panel"><summary>Questions and answers</summary>${asked(c).map(([k, t]) => `<p><label>${esc(t)}${can ? `<textarea data-q="${k}" rows="2" maxlength="3000">${esc(c.answers[k] || '')}</textarea>` : `</label><br>${esc(c.answers[k] || '…')}<label>`}</label></p>`).join('')}</details>
       ${can ? `<p class="ts-line"><label>Campaign <select data-camp>${opt(camps().filter(x => !x.d.over || x.id === c.camp).map(x => [x.id, x.d.name]), c.camp, 'None')}</select></label><button type="button" class="btn small" data-remake>Change species or Trope</button><button type="button" class="btn small danger" data-del>Delete</button></p>` : '<p class="hint">Only its player can change this sheet.</p>'}</section>`;
   };
-  draw(); const root = site.view.querySelector('.ts-sheet').parentElement, here = () => root.querySelector('.ts-sheet');
+  draw(); const root = site.view.querySelector('.ts-sheet').parentElement, here = () => root.querySelector(`.ts-sheet[data-run="${run}"]`);
   const on = (type, f) => { const h = e => { if (!here() || !here().contains(e.target)) { if (!here()) root.removeEventListener(type, h); return; } f(e); }; root.addEventListener(type, h); };
   const roll = start => rollWindow(c, { ship, start, done(r) { c.at = Math.max(0, c.at + r.at); if (r.heat && ship) act(camp, ship, { k: 'heat', n: r.heat }); if (camp && signedIn()) tellRoll(camp, { by: c.id, name: c.name, said: r.said }); save(); } });
   on('click', async e => {
