@@ -85,4 +85,12 @@ ok(!W0.ties.find(t => t.a === 'pl~port' && t.b === 'pl~mill').found && B.web({ c
   ok(String(items.get('n1').see) === '1', 'a note pinned on a paper nobody found goes to nobody but its writer'); ok(!String(items.get('n3').see).includes('2'), 'a Keeper’s note never goes to a player'); camp.d.seen = { mill: 1 }; ST.settle(camp, bk); ok(items.get('n1').see.includes(2), 'once found, the players get it');
   camp.d.seen = {}; camp.d.shown = { [ST.short('pl~mill')]: 1 }; ok(Object.keys(tidy('a', camp.d).shown).length === 1, 'papers shown by hand are saved'); ST.settle(camp, bk); ok(items.get('n1').see.includes(2), 'shown by hand counts as found');
   ok(/^[a-z0-9]{6,24}$/.test(ST.spotsId(id, 'ch~a')) && /^[a-z0-9]{6,24}$/.test(`gm${ST.noteId(id, 'pl~mill')}`) && Object.keys(tidy('a', { at: { [ST.short('pl~mill')]: [1, 2, 3] } }).at).length === 1, 'where papers hang is kept'); }
+
+// ready-made stories to start from
+build([P('long', 5, { text: '', chapters: [{ id: 'i', name: 'Introduction' }, { id: 'p', name: 'Prologue: Sea' }, { id: 'q', name: 'City', when: 'May 1925', opening: 'It starts at [[p:quay|the quay]].' }, { id: 'r', name: 'Hill', opening: 'You may play the optional [[p:hut]].' }], places: [{ id: 'boat', chapter: 'p', name: 'Boat' }, { id: 'quay', chapter: 'q', name: 'Quay' }, { id: 'hut', chapter: 'r', name: 'Hut' }] }), P('short', 6, { chapters: [{ id: 's1', name: 'One night', text: 'x' }, { id: 's2', name: 'Two nights', text: 'y' }], places: [{ id: 'bar', chapter: 's1', name: 'Bar' }] })]);
+const R = T.templates(), long = R.find(t => t.id === 'long');
+ok(R.length === 3 && long.whole && long.places === 3 && R.some(t => t.id === 's1') && R.some(t => t.id === 's2'), 'a campaign book is one story, loose scenarios one each');
+ok(long.first === 'q' && long.begin.map(c => c.id).join() === 'p,q,r', 'it opens after the introduction and prologue, and can open with any chapter that has scenes');
+const N = T.caseFrom({ name: ' N ', chapter: 'q', who: [2] }); ok(N.name === 'N' && N.shown[ST.short('pl~quay')] === 1 && Object.keys(N.shown).length === 1, 'the opening scene hangs on the wall from the start');
+ok(!T.caseFrom({ chapter: 'r' }).shown && T.caseFrom({ name: 'Own' }).chapter === '' && T.caseFrom({ chapter: 'gone' }).chapter === '', 'no opening scene, or no book: nothing made up');
 console.log(bad ? `${bad} failed` : 'ALL GOOD'); process.exit(bad ? 1 : 0);

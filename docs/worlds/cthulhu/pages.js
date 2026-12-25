@@ -15,7 +15,7 @@ let has = false;
 const PAGES = {
   '': (p, q, site) => home(site),
   investigators: (p, q, site) => sheetsView(p[2], q, site),
-  campaigns: (p, q, site) => casesView(site),
+  campaigns: (p, q, site) => casesView(site, q?.get('from') || ''),
   c: (p, q, site) => (p[3] === 'wall' ? wallView(p[2], p.slice(4), q, site) : caseView(p[2], site, q.get?.('tab') || undefined)),
   story: (p, q, site) => storyView(p[2], site),
   p: (p, q, site) => placeView(p[2], site),
