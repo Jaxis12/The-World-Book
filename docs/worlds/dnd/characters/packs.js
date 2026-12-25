@@ -144,7 +144,7 @@ export function tidyPack(p, DATA, SPELLS) {
     return d;
   });
   const sizes = s => strs(s.sizes).filter(x => ['Small', 'Medium'].includes(x));
-  out.species = list('species').map(s => ({ slug: slug(s.name), name: s.name.slice(0, 80), book: str(s.book, 80), good: str(s.good, 200), speed: num(s.speed, 10, 60, 30), darkvision: num(s.darkvision, 0, 300, 0),
+  out.species = list('species').map(s => ({ slug: slug(s.slug || s.name), name: s.name.slice(0, 80), ...(s.of ? { of: str(s.of, 80) } : {}), book: str(s.book, 80), good: str(s.good, 200), speed: num(s.speed, 10, 60, 30), darkvision: num(s.darkvision, 0, 300, 0),
     sizes: sizes(s).length ? sizes(s) : ['Medium'], traits: features(s.traits).map((t, i) => ({ ...t, l: num(s.traits[i]?.l, 1, 20, 1) })),
     ...(str(s.kin, 40) ? { kin: str(s.kin, 40) } : {}), ...(KIN_CATS.includes(s.cat) ? { cat: s.cat } : {}) }));      // "kin": the people it's a kind of ("Elf"), "cat": common, magic, beast, monster or other (kins.js)
   out.feats = list('feats').filter(f => FEAT_TYPES[f.type]).map(f => tidyFeat(f, DATA)).filter(Boolean);

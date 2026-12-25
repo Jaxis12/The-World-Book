@@ -108,8 +108,8 @@ export class Rules {
     this.items = join('items'); this.texts = new Map(this.items.map(i => [itemKey(i.name), { k: i.kind, at: i.attune, d: i.d, fx: i.fx, plainly: true }])); this.notes = join('rules');      // magic items and rules, for looking up
     this.pdf = new Map(packs.filter(p => p.pdf).map(p => [p.name, p.pdf]));      // books that people have their own PDF of
     this.sp = by(this.species, 'slug'); this.feat = by(this.feats, 'slug'); this.spell = by(this.spells, 'n'); this.item = by(this.gear, 'n');
-    // "Alert (2014)" from a book is an older version of "Alert": the lists show the newest, its page shows the older one inside (the owner's wish, as with the monsters). Saved picks still find it by its slug.
-    const base = x => String(x.name || x.n || '').replace(/\s*\(2014\)$/, ''), vk = (k, x) => `${k}|${x.cls || ''}|${base(x).toLowerCase().replace(/[^a-z0-9]+/g, '')}`; this.older_ = new Map(); this.folded = new Set();
+    // "Alert (2014)" or "Goliath (Multiverse)" from a book is an older version of "Alert" or "Goliath" (or of the name in its "of"): the lists show the newest, its page shows the older one inside (the owner's wish, as with the monsters). Saved picks still find it by its slug.
+    const base = x => String(x.of || x.name || x.n || '').replace(/\s*\((?:2014|Multiverse)\)$/, ''), vk = (k, x) => `${k}|${x.cls || ''}|${base(x).toLowerCase().replace(/[^a-z0-9]+/g, '')}`; this.older_ = new Map(); this.folded = new Set();
     for (const k of ['subclasses', 'backgrounds', 'species', 'feats']) { const now = new Set(this[k].filter(x => base(x) === (x.name || x.n)).map(x => vk(k, x))); for (const x of this[k]) if (base(x) !== (x.name || x.n) && now.has(vk(k, x))) { this.folded.add(x); this.older_.set(vk(k, x), [...(this.older_.get(vk(k, x)) || []), x]); } }
     this.olderOf = (k, x) => this.older_.get(vk(k, x)) || [];
     this.skillNames = Object.keys(data.skills);
