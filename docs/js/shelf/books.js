@@ -24,7 +24,14 @@ export const BOOKS = [
     coverPic: () => import('../../worlds/teensinspace/data.js').then(m => m.coverPic()),
     art: svg('<rect width="200" height="280" fill="#0e1738"/><g fill="#fff"><circle cx="26" cy="34" r="1.5"/><circle cx="168" cy="26" r="1.8"/><circle cx="184" cy="120" r="1.2"/><circle cx="16" cy="140" r="1.4"/><circle cx="60" cy="18" r="1"/><circle cx="130" cy="44" r="1.2"/></g><circle cx="152" cy="82" r="30" fill="#58e0d0"/><ellipse cx="152" cy="82" rx="48" ry="9" fill="none" stroke="#ffa24d" stroke-width="4" transform="rotate(-18 152 82)"/><path d="M40 196 118 118 146 112 140 140 62 218z" fill="#f2f4ff"/><path d="M118 118 146 112 140 140z" fill="#ffa24d"/><circle cx="108" cy="150" r="11" fill="#26326a"/><circle cx="108" cy="150" r="7" fill="#58e0d0"/><path d="M74 162 46 160 40 196zM96 184 98 212 62 218z" fill="#d8622f"/><path d="M40 196 62 218 26 232z" fill="#ffd166"/><path d="M0 244h200v36H0z" fill="#ffa24d"/><text x="100" y="268" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="1" fill="#0e1738" font-family="sans-serif">TEENS IN SPACE</text>'),
   },
-  { dark: true }, { dark: true },
+  {
+    id: 'cthulhu', name: 'Call of Cthulhu', cover: '#12352c', trim: '#d9b160', back: 'Ordinary people and things that should have stayed hidden.', at: 'coc', enter: '#/coc', story: '#/coc/campaigns', locked: true,
+    about: 'Mystery and horror in the 1920s: investigators with their sanity at stake, clues that lead from place to place, handouts to pass around, and campaigns a Keeper runs. Only for players the DM has opened it for.',
+    world: () => import('../../worlds/cthulhu/pages.js'),
+    coverPic: () => import('../../worlds/cthulhu/data.js').then(m => m.coverPic()),
+    art: svg('<rect width="200" height="280" fill="#0b211b"/><circle cx="138" cy="66" r="40" fill="#e8d9a0"/><circle cx="126" cy="58" r="7" fill="#cdbb7c"/><circle cx="148" cy="80" r="10" fill="#cdbb7c"/><path d="M0 150 28 128 28 104 40 92 52 104 52 132 78 118 78 88 88 74 98 88 98 128 200 146V280H0z" fill="#071512"/><g fill="#d9b160"><path d="M36 110h8v10h-8zM84 96h8v12h-8z"/></g><path d="M0 196q25-14 50 0t50 0 50 0 50 0V280H0z" fill="#17483c"/><g fill="none" stroke="#2f8a6c" stroke-linecap="round"><path d="M62 244C40 196 84 186 66 150c-6-12-22-6-18 6" stroke-width="11"/><path d="M112 246c-8-54 34-62 18-104-6-14-24-8-20 6" stroke-width="13"/><path d="M160 244c10-34-10-46 6-72 8-12 22-4 16 8" stroke-width="9"/></g><path d="M0 226q25-12 50 0t50 0 50 0 50 0V280H0z" fill="#0f3329"/><path d="M0 244h200v36H0z" fill="#d9b160"/><text x="100" y="268" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="1" fill="#0b211b" font-family="Georgia, serif">CALL OF CTHULHU</text>'),
+  },
+  { dark: true },
 ];
 /** The book a page belongs to. D&D's pages have no name in front, because #/m/<slug> is on printed minis; another book's start with its own (#/ap/...). */
 export const bookOf = (parts = []) => BOOKS.find(b => b.at && b.at === parts[0]) || BOOKS[0];

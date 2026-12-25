@@ -1,0 +1,88 @@
+// node tests/test_cthulhu.mjs   The Call of Cthulhu book: packs merge in book order, percentile dice, damage, Sanity, characters, leads and
+// fights work the book's way. Made-up content only: the real books stay private.
+globalThis.window = { addEventListener() {}, removeEventListener() {} }; globalThis.addEventListener = () => {}; globalThis.removeEventListener = () => {}; globalThis.document = { addEventListener() {}, visibilityState: 'visible' };
+globalThis.location = { hash: '', search: '', origin: 'http://x', href: 'http://x/' };
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
+const { build, get, COC, md, brief, find, picOf } = await import('../docs/worlds/cthulhu/data.js');
+const D = await import('../docs/worlds/cthulhu/dice.js');
+const S = await import('../docs/worlds/cthulhu/sheet.js');
+const T = await import('../docs/worlds/cthulhu/table.js');
+const { rowAt } = await import('../docs/worlds/cthulhu/ref.js');
+const { tidy, merge } = await import('../docs/js/shared/savedrules.js');
+const seq = a => { let i = 0; return () => a[i++ % a.length]; };
+
+// packs
+const P = (id, n, x, more = {}) => ({ format: 'world-book-pack', game: 'cthulhu', book: { id, n, name: id }, ...more, ...x });
+build([P('camp', 10, { chapters: [{ id: 'one', name: 'One' }], places: [{ id: 'inn', name: 'Inn', chapter: 'one', clues: [{ text: 'c', to: ['mill'] }, { text: 'd' }] }, { id: 'mill', name: 'Mill', chapter: 'one' }, { id: 'cave', name: 'Cave', chapter: 'one' }], handouts: [{ id: 'note', name: 'Note', to: ['cave'] }], people: [{ id: 'thing-masks', name: 'Thing (Masks)', kind: 'monster', stats: { dex: 60, hp: 12 }, pulp: { hp: 24 } }] }, { part: 2 }),
+  P('camp', 10, { timeline: [{ when: '1925', what: 'x' }] }, { part: 1 }), { game: 'dnd', spells: [{ id: 'no' }] }, P('rules', 1, { spells: [{ id: 'hex', name: 'Hex', cost: '1' }], skills: [{ id: 'dodge', name: 'Dodge', base: 'half DEX' }, { id: 'own', name: 'Language (Own)', base: 'EDU' }, { id: 'listen', name: 'Listen', base: 20 }, { id: 'firearms', name: 'Firearms', base: 'varies', kinds: ['Handgun 20', 'Rifle/Shotgun 25'] }] }),
+  P('later', 2, { spells: [{ id: 'hex', name: 'Hex', cost: '2' }] }), P('art', 90, { art: [{ id: 'thing', pic: 'data:x', w: 1, h: 1 }] })]);
+ok(COC.books.map(b => b.id).join() === 'rules,later,camp,art' && !get('spells', 'no'), 'books in order, another game left out');
+ok(get('spells', 'hex').cost === '2' && get('spells', 'hex').src === 'later' && COC.timeline.length === 1, 'a later book replaces, parts join');
+ok(picOf('thing-masks')?.pic === 'data:x', 'a campaign’s creature borrows the bestiary’s picture');
+ok(md('**a** [[p:inn|the inn]] <b>').includes('#/coc/p/inn') && !md('<img onerror=1>').includes('<img') && brief('[[p:inn]] x') === 'Inn x' && find('hex').kind === 's', 'links, and nobody’s HTML');
+
+// percentile dice: unit first, then the tens
+const c = (tens, unit, skill, o = {}) => D.check(skill, { ...o, rng: seq([unit, ...tens]) });
+ok(c([3], 4, 50).n === 34 && c([3], 4, 50).level === 2 && c([10], 10, 50).n === 100 && c([10], 1, 5).level === 5, '34 is a regular success, 00 and 0 is 100, 01 a critical');
+ok(c([2], 5, 50).level === 3 && c([1], 10, 50).level === 4 && c([5], 1, 50).ok === false, 'half and fifth');
+ok(c([3], 4, 50, { diff: 2 }).ok === false && c([2], 5, 50, { diff: 2 }).ok && c([1], 1, 50, { diff: 5 }).ok === false, 'difficulty');
+ok(c([9], 7, 49).level === 0 && c([9], 7, 50).level === 1 && c([9], 7, 60, { diff: 2 }).level === 0 && c([10], 10, 99).level === 0, 'fumbles: 96 and up under 50, else only 100');
+ok(c([7, 2], 3, 50, { dice: 1 }).n === 23 && c([7, 2], 3, 50, { dice: -1 }).n === 73 && c([10, 4], 10, 50, { dice: 1 }).n === 40, 'bonus and penalty dice');
+ok(D.luckFor(c([5], 8, 50)) === 8 && D.luckFor(c([3], 4, 50)) === 0 && D.luckFor(c([10], 10, 50)) === 0, 'Luck to spend');
+
+// damage and Sanity
+ok(D.roll('1D8+1D4+2', { rng: seq([5, 3]) }).total === 10 && D.roll('2D6', { max: true }).total === 12 && D.roll('1D3-1', { rng: seq([1]) }).total === 0 && !D.isDice('swallowed'), 'dice');
+ok(D.damage('1D10+2', { extreme: true }).total === 12 && D.damage('1D10+2', { extreme: true, impale: true, rng: seq([4]) }).total === 18, 'an Extreme hit does the most; impaling adds the weapon again');
+ok(D.sanLoss('1/1D6', { ok: true, level: 2 }) === 1 && D.sanLoss('0/1D6', { ok: false, level: 0 }) === 6 && D.sanLoss('0/1D6', { ok: false, level: 1 }, seq([3])) === 3, 'Sanity loss, all of it on a fumble');
+
+// numbers from characteristics
+ok([[64, '-2', -2], [65, '-1', -1], [85, '0', 0], [125, '+1D4', 1], [165, '+1D6', 2], [205, '+2D6', 3], [285, '+3D6', 4], [525, '+6D6', 7]].every(([n, d, b]) => D.dbOf(n).db === d && D.dbOf(n).build === b), 'damage bonus and Build');
+ok(D.moveOf({ str: 50, dex: 50, siz: 60 }) === 7 && D.moveOf({ str: 60, dex: 50, siz: 60 }) === 8 && D.moveOf({ str: 70, dex: 70, siz: 60 }) === 9 && D.moveOf({ str: 50, dex: 50, siz: 60 }, 45) === 6 && D.moveOf({ str: 50, dex: 50, siz: 60 }, 85) === 2, 'Move and age');
+ok(D.ageRules(17).eduLess === 5 && D.ageRules(35).edu === 1 && D.ageRules(45).take === 5 && D.ageRules(62).app === 15 && D.ageRules(75).edu === 4 && D.ageRules(85).take === 80, 'age');
+const ch = { str: 50, con: 60, siz: 60, dex: 70, int: 80, app: 40, pow: 55, edu: 75 };
+ok(D.pointsOf('EDU×4', ch) === 300 && D.pointsOf('EDU×2 + DEX×2', ch) === 290 && D.pointsOf('EDU×2 + (APP×2 or DEX×2 or STR×2)', ch) === 290 && D.pointsOf('EDU x 2 + either DEX x 2 or STR x 2', ch) === 290, 'skill points');
+ok(D.improve(40, seq([41, 7])).now === 47 && D.improve(40, seq([40])).now === 40 && D.improve(97, seq([96, 2])).now === 99, 'improvement');
+
+// sheets
+const s = S.fresh({ name: 'A', chars: ch, luck: 50, skills: [{ name: 'Listen', v: 45 }] });
+ok(s.hp === 12 && s.mp === 11 && s.san === 55 && s.sanMax === 99 && S.skillOf(s, 'Dodge') === 35 && S.skillOf(s, 'Language (Own)') === 75 && S.skillOf(s, 'Listen') === 45 && S.skillOf(s, 'Firearms (Rifle/Shotgun)') === 25, 'a sheet works its numbers out');
+ok(S.fresh({ chars: ch, san: 98, skills: [{ name: 'Cthulhu Mythos', v: 10 }] }).san === 89, 'Mythos knowledge caps Sanity');
+let r = S.loseSanity(s, 4); ok(r.c.san === 51 && !r.c.state.indef && !r.notes.length, '4 Sanity: nothing yet'); r = S.loseSanity(r.c, 7); ok(r.c.state.indef && r.notes.length === 2, '11 of 55 in a day is a fifth: indefinite insanity, and 7 at once asks for INT');
+ok(S.loseSanity(s, 60).c.state.gone, 'no Sanity left');
+r = S.hurt(s, 5); ok(r.c.hp === 7 && !r.c.state.major, 'a hit'); r = S.hurt(s, 6); ok(r.c.state.major && !r.c.state.out, 'half at once is a major wound'); r = S.hurt(r.c, 6); ok(r.c.hp === 0 && r.c.state.dying, 'then 0 is dying'); ok(S.hurt(s, 13).c.state.dead && !S.hurt(s, 12).c.state.dead, 'more than all of it is death');
+const made = S.fromBook({ id: 'x', name: 'Ready', age: 30, stats: { ...ch, hp: 12, mp: 11, san: 50, luck: 60, db: '0' }, skills: [['Listen', 50]], combat: [{ name: '.38 revolver', pct: 40, dmg: '1D10' }], dodge: 35 });
+ok(made.san === 50 && S.skillOf(made, 'Firearms (Handgun)') === 40 && S.skillOf(made, 'Dodge') === 35 && made.weapons[0].impale, 'a ready-made investigator becomes a sheet');
+ok(JSON.stringify(S.fresh({ name: '<b>', skills: 'no', weapons: 4, chars: null })).length > 100, 'odd data doesn’t break a sheet');
+
+// a campaign
+const d = { seen: { inn: 1 }, clues: {}, papers: {} };
+ok(T.leads(d).length === 0, 'no leads yet'); d.clues[T.clueId('inn', 0)] = 1; d.papers.note = 1; ok(T.leads(d).map(x => x.to).join() === 'mill,cave' && T.leads(d)[0].from[0] === 'Inn', 'a found clue and a handout give leads'); d.seen.mill = 1; ok(T.leads(d).length === 1, 'gone once visited');
+ok(T.order([{ name: 'a', dex: 80 }, { name: 'b', dex: 40, gun: true }, { name: 'c', dex: 60 }]).map(x => x.name).join('') === 'bac', 'DEX order, a ready gun 50 more');
+const f = T.fighter(get('people', 'thing-masks')); ok(f.hp === 12 && T.fighter(get('people', 'thing-masks'), 1, true).hp === 24 && T.strike(f, 5).state === '' && T.strike(f, 6).state === 'major wound' && T.strike(T.strike(f, 6), 6).state === 'dying' && T.strike(f, 13).state === 'dead', 'hits in the tracker');
+{ const whole = { on: true, round: 2, turn: 'k', list: [{ ...f, hp: 5 }, { key: 'pc1', pc: 'x', name: 'P', dex: 50, hp: 9, max: 10, foe: false }] }, two = T.hide(whole), sent = tidy('a', { g: 'cthulhu', t: 'case', name: 'N', fight: two.fight }).fight.list;
+  ok(sent[0].foe && !('hp' in sent[0]) && !('max' in sent[0]) && sent[0].look === 'badly hurt' && sent[1].hp === 9, 'what a player gets of a fight has no foe’s hit points'); const back = T.unhide(two.fight, two.hp).list[0]; ok(back.hp === 5 && back.max === 12 && T.hide(T.unhide(two.fight, two.hp)).hp[f.key][0] === 5, 'the Keeper has them'); }
+ok(rowAt({ rows: [['1-50'], ['51–95'], ['96-00']] }, 100) === 2 && rowAt({ rows: [['1'], ['2+']] }, 7) === 1, 'table rows');
+const kept = tidy('a', { g: 'cthulhu', t: 'case', name: 'N', seen: { [T.clueId('x'.repeat(60), 2)]: 1 }, fight: { list: [{ key: 'a', hp: 3 }] } });
+ok(Object.keys(kept.seen).length === 1 && kept.fight.list[0].hp === 3, 'a campaign is kept as it is');
+const base = { kind: 'a', up: '', see: [0], d: { g: 'cthulhu', t: 'case', seen: { a: 1 } } }, m = merge(base, { ...base, d: { ...base.d, seen: { a: 1, b: 1 } } }, { ...base, d: { ...base.d, seen: { a: 1, c: 1 } } });
+ok(m.d.seen.b && m.d.seen.c, 'two devices of one Keeper: both ticks stay');
+
+// the detective board: what's on it, what players know, where things hang
+const B = await import('../docs/worlds/cthulhu/web.js'), ST = await import('../docs/worlds/cthulhu/story.js'), DT = await import('../docs/worlds/cthulhu/data.js');
+build([P('k', 1, { chapters: ['a', 'b', 'c', 'd'].map(id => ({ id, name: `Chapter ${id}` })), handouts: [{ id: 'letter', chapter: 'a', name: 'Letter', where: ['inn'], to: ['mill'] }],
+  places: [{ id: 'inn', chapter: 'a', kind: 'scene', name: 'Inn', text: 'Beds.', clues: [{ text: 'mud', to: ['mill'] }, { text: 'a ticket', to: ['port'] }] }, { id: 'mill', chapter: 'a', name: 'Mill', text: '- Link: the inn\n\nIt turns.' }, { id: 'port', chapter: 'b', name: 'Port', text: 'Ships. [[p:mill|The mill]] is far.' }] })]);
+const W0 = B.web({ chapter: 'a' }), ref = (w, r) => w.papers.find(p => p.ref === r);
+ok(W0.papers.filter(p => p.up === '').length === 4 && ref(W0, 'pl~inn').up === 'ch~a', 'a long book: a folder per chapter, its papers inside');
+ok(ref(W0, 'pl~mill').sub === 'It turns.' && ref(W0, 'pl~inn').sub === 'Beds.', 'a paper says what the place is, not its list of links');
+ok(new Set(W0.papers.filter(p => p.up === 'ch~a').map(p => `${p.x},${p.y}`)).size === 3, 'papers don’t hang on top of each other');
+ok(!B.known({ chapter: 'a' })['pl~mill'], 'nothing found, nothing known'); const K = B.known({ chapter: 'a', clues: { [T.clueId('inn', 1)]: 1 }, seen: { inn: 1 } });
+ok(K['pl~inn'] === 'found' && K['pl~port'] === 'lead' && !K['pl~mill'] && K['ch~b'], 'a clue found makes a lead, and only that one');
+ok(B.web({ chapter: 'a', clues: { [T.clueId('inn', 0)]: 1 } }).ties.find(t => t.a === 'pl~inn' && t.b === 'pl~mill').found && !W0.ties.find(t => t.a === 'pl~inn' && t.b === 'pl~mill').found, 'the string of a clue is solid once it’s found');
+ok(!W0.ties.find(t => t.a === 'pl~port' && t.b === 'pl~mill').found && B.web({ chapter: 'a', seen: { port: 1 } }).ties.find(t => t.a === 'pl~port' && t.b === 'pl~mill').found, 'a scene that names one in another chapter is tied to it, solid once visited');
+{ const d = {}; for (let i = 0; i < 420; i++) DT.setTick(d, 'clues', `c${i}`, 1); DT.setTick(d, 'clues', 'c3', 0); DT.setTick(d, 'clues', 'c400', 0); const t = tidy('a', { g: 'cthulhu', t: 'case', ...d }); ok(DT.allTicked(t, 'clues').length === 418 && DT.ticked(t, 'clues', 'c419') && !DT.ticked(t, 'clues', 'c400'), 'more than 300 clues can be ticked and saved'); }
+{ const id = 'casecase11', camp = { id, owner: 1, d: { g: 'cthulhu', t: 'case', chapter: 'a', who: [2] } }, items = new Map(), put = (i, d, see) => items.set(i, { id: i, owner: 1, see, d: { g: 'cthulhu', v: id, ...d } }), bk = { all: () => [...items.values()], me: () => 1, put: l => l.forEach(x => { items.get(x.id).see = x.see; }) };
+  put('n1', { t: 'p', up: 'pl~mill', sh: 'crew' }, [0, 1, 2]); put('n2', { t: 'p', up: 'n9', sh: 'crew' }, 'none'); put('n3', { t: 'p', up: '', sh: 'gm' }, [0, 1, 2]); ST.settle(camp, bk);
+  ok(String(items.get('n1').see) === '1', 'a note pinned on a paper nobody found goes to nobody but its writer'); ok(!String(items.get('n3').see).includes('2'), 'a Keeper’s note never goes to a player'); camp.d.seen = { mill: 1 }; ST.settle(camp, bk); ok(items.get('n1').see.includes(2), 'once found, the players get it');
+  camp.d.seen = {}; camp.d.shown = { [ST.short('pl~mill')]: 1 }; ok(Object.keys(tidy('a', camp.d).shown).length === 1, 'papers shown by hand are saved'); ST.settle(camp, bk); ok(items.get('n1').see.includes(2), 'shown by hand counts as found');
+  ok(/^[a-z0-9]{6,24}$/.test(ST.spotsId(id, 'ch~a')) && /^[a-z0-9]{6,24}$/.test(`gm${ST.noteId(id, 'pl~mill')}`) && Object.keys(tidy('a', { at: { [ST.short('pl~mill')]: [1, 2, 3] } }).at).length === 1, 'where papers hang is kept'); }
+console.log(bad ? `${bad} failed` : 'ALL GOOD'); process.exit(bad ? 1 : 0);

@@ -302,7 +302,7 @@ export function deep(base, mine, there) {
 export function merge(base, mine, there) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), d = { ...there.d };
   if (mine.kind === 'n') { nowMerge(base?.d || tidy('n', {}), mine.d, d); return { up: there.up, see: there.see, d: tidy('n', d) }; }
-  if (mine.kind === 'a' && (mine.d?.g === 'astroprisma' || (mine.d?.g === 'teensinspace' && !['b', 'p', 'gm', 'note'].includes(mine.d.t)))) return { up: same(mine.up, base?.up) ? there.up : mine.up, see: same(mine.see, base?.see) ? there.see : mine.see, d: deep(base?.d || {}, mine.d, there.d || {}) };
+  if (mine.kind === 'a' && (mine.d?.g === 'astroprisma' || (mine.d?.g === 'cthulhu' && ['case', 'foes'].includes(mine.d.t)) || (mine.d?.g === 'teensinspace' && !['b', 'p', 'gm', 'note'].includes(mine.d.t)))) return { up: same(mine.up, base?.up) ? there.up : mine.up, see: same(mine.see, base?.see) ? there.see : mine.see, d: deep(base?.d || {}, mine.d, there.d || {}) };
   for (const k of Object.keys(mine.d)) {
     if (same(mine.d[k], base?.d?.[k]) || same(mine.d[k], there.d[k])) continue;
     const both = !same(there.d[k], base?.d?.[k]);

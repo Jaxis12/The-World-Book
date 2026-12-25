@@ -1,0 +1,135 @@
+// Playing: a campaign ("case" in the data: kind 'a', { g: 'cthulhu', t: 'case' }) belongs to its Keeper, and only they can change it. It keeps
+// what the investigators have visited, found and been given, who they met, the journal, and the fight that's on. Players add their own
+// notes (t 'note') and rolls (t 'rolls', one item per person); everyone at the table sees both.
+import { esc } from '../../js/shared/text.js';
+import { cloud } from '../../js/shared/cloud.js';
+import { book, newId } from '../../js/shared/saved.js';
+import { COC, get, find, link, nameOf, chapterName, href, img, brief, md, ticked, setTick } from './data.js';
+import { roll, check } from './dice.js';
+
+export const G = 'cthulhu';
+export const me = () => cloud.who()?.me.id ?? 0;
+const mineToo = x => x.owner === me() || (x.d.who || []).includes(me()) || cloud.who()?.me.role === 'dm';
+export const cases = () => book.all('a').filter(x => x.d?.g === G && x.d.t === 'case' && mineToo(x)).sort((a, b) => (b.changed || 0) - (a.changed || 0));
+export const isKeeper = v => !!v && v.owner === me();
+/** The campaign the look-up pages mark things in: the last one opened on this device. */
+export function current() { let id = ''; try { id = localStorage.getItem('coc.case') || ''; } catch { /* private mode */ } const v = id ? book.get(id) : null; return v?.d?.g === G && v.d.t === 'case' && !v.d.over && mineToo(v) ? v : null; }
+export const remember = id => { try { localStorage.setItem('coc.case', id); } catch { /* private mode */ } };
+export const clueId = (place, i) => `${place}:${i}`.slice(-40);
+const people = v => [...new Set([0, v.owner, ...(v.d.who || [])])];
+/** Changes a campaign (its Keeper only). change(d) gets a copy to alter. */
+export function edit(id, change) { const v = book.get(id); if (!isKeeper(v)) return; const d = JSON.parse(JSON.stringify(v.d)); change(d); book.put({ id, kind: 'a', see: people({ ...v, d }), d }, { undo: false }); }
+const line = (d, text) => { d.log = [...(d.log || []), { at: Date.now(), when: d.date || '', text: String(text).slice(0, 2000) }].slice(-400); };
+/** Marks a thing in a campaign: seen (places), clues, papers (handouts), met (people). said: a line for the journal, once. */
+export function mark(id, list, key, on, said = '') { edit(id, d => { if (on && !ticked(d, list, key) && said) line(d, said); setTick(d, list, key, on ? Date.now() : 0); }); }
+/** A roll for everyone in the campaign to see. */
+export function say(text, id = '') {
+  const v = id ? book.get(id) : current(); if (!v || v.d?.t !== 'case' || !cloud.who() || cloud.who().off) return;
+  const k = `cr${v.id}${me()}`.slice(0, 24), was = book.get(k)?.d.rolls || []; book.put({ id: k, kind: 'a', see: people(v), d: { g: G, t: 'rolls', v: v.id, rolls: [...was, { at: Date.now(), text: String(text).slice(0, 240) }].slice(-25) } }, { undo: false }); book.soon?.(150);
+}
+const rolls = v => book.all('a').filter(x => x.d?.g === G && x.d.t === 'rolls' && x.d.v === v.id).flatMap(x => (x.d.rolls || []).map(r => ({ ...r, who: whoIs(x.owner) }))).sort((a, b) => b.at - a.at).slice(0, 30);
+const notes = v => book.all('a').filter(x => x.d?.g === G && x.d.t === 'note' && x.d.v === v.id).sort((a, b) => (b.d.at || 0) - (a.d.at || 0));
+/** The investigators in a campaign, from the copy each sheet keeps for it. */
+export const party = v => book.all('a').filter(x => x.d?.g === G && x.d.t === 'pc' && x.d.v === v.id && x.d.ch).map(x => ({ ...x.d.ch, owner: x.d.owner }));
+export const whoIs = id => { const w = cloud.who(); return id === w?.me.id ? 'You' : id === 0 ? 'DM' : [...(w?.players || []), ...(w?.mates || [])].find(p => p.id === id)?.name || book.names?.[id] || 'Someone'; };
+const friends = () => { const w = cloud.who(); return (w?.me.role === 'dm' ? w.players : w?.mates || []).filter(p => (p.games || []).includes(G) && p.id !== me()); };
+/** Where the trail goes on: places that a visited place, a found clue or a given handout points to, not visited yet. → [{ to, from: [names] }] */
+export function leads(d) {
+  const seen = k => ticked(d, 'seen', k), out = new Map(), add = (to, why) => { if (!get('places', to) || seen(to)) return; if (!out.has(to)) out.set(to, new Set()); out.get(to).add(why); };
+  for (const p of COC.places) (p.clues || []).forEach((c, i) => { if (ticked(d, 'clues', clueId(p.id, i))) for (const t of c.to || []) add(t, p.name); });
+  for (const h of COC.handouts) if (ticked(d, 'papers', h.id)) for (const t of h.to || []) add(t, h.title || h.name);
+  return [...out].map(([to, from]) => ({ to, from: [...from] }));
+}
+
+// ------------------------------------------------------------------ the fight
+/** Who acts first: highest DEX; a gun that's ready counts 50 more. */
+export const order = l => [...l].sort((a, b) => (b.dex + (b.gun ? 50 : 0)) - (a.dex + (a.gun ? 50 : 0)) || a.name.localeCompare(b.name));
+const num = (v, d = 0) => (Number.isFinite(v) ? v : parseInt(v, 10) || d);
+export const fighter = (p, i = 0, pulp = false) => { const m = p.members?.[i % (p.members.length || 1)] || {}, s = { ...p.stats, ...m }, hp = num(pulp && p.pulp?.hp ? p.pulp.hp : s.hp, 10); return { key: newId(6), ref: p.id, name: p.members?.length ? `${p.name} ${m.name || i + 1}` : i ? `${p.name} ${i + 1}` : p.name, dex: num(s.dex, 50), hp, max: hp, foe: true, state: '' }; };
+/** Damage to a fighter in the tracker. Half their hit points in one blow is a major wound. */
+export function strike(f, n) { const hp = Math.max(0, Math.min(f.max, f.hp - n)); return { ...f, hp, state: n > f.max ? 'dead' : hp === 0 ? (n >= f.max / 2 || f.state === 'major wound' ? 'dying' : 'out cold') : n > 0 && n >= f.max / 2 ? 'major wound' : hp > 0 && n < 0 && /out|dying/.test(f.state) ? '' : f.state }; }
+// The server sends a campaign whole to everybody in it, so a foe's hit points never go in there: they're in an item of the Keeper's own (t 'foes',
+// see 'none'), and the campaign only says how hurt a foe looks.
+export const looks = (hp, max) => (hp <= 0 ? 'down' : hp <= max / 2 ? 'badly hurt' : hp < max ? 'hurt' : 'unhurt');
+/** A fight split into what everyone gets and the Keeper's numbers: { fight, hp: { key: [now, most] } } */
+export function hide(f) { const hp = {}; return { fight: { ...f, list: (f.list || []).map(x => { if (!x.foe) return x; const { hp: now, max, ...rest } = x; hp[x.key] = [now, max]; return { ...rest, look: looks(now, max) }; }) }, hp }; }
+/** The two together again, for the Keeper. */
+export const unhide = (f, hp = {}) => ({ ...f, list: (f.list || []).map(x => (x.foe && hp[x.key] ? { ...x, hp: hp[x.key][0], max: hp[x.key][1] } : x)) });
+const foesId = id => `cf${id}`.slice(0, 24), numbers = id => book.get(foesId(id))?.d.hp || {};
+function fightHtml(v) {
+  const f = isKeeper(v) && v.d.fight ? unhide(v.d.fight, numbers(v.id)) : v.d.fight, keep = isKeeper(v), pcs = party(v); if (!f?.on) return keep ? '<p><button type="button" class="btn" data-do="fight">Start a fight</button></p>' : '<p class="hint">No fight going on.</p>';
+  const l = order(f.list || []).map(x => { const pc = x.pc && pcs.find(c => c.id === x.pc); return pc ? { ...x, hp: pc.hp, max: pc.hpMax, state: pc.state.dead ? 'dead' : pc.state.dying ? 'dying' : pc.state.out ? 'out cold' : pc.state.major ? 'major wound' : '' } : x; });
+  return `<p><b>Round ${f.round || 1}</b> ${keep ? '<button type="button" class="btn small primary" data-do="next">Next turn</button> <button type="button" class="btn small" data-do="endfight">End the fight</button>' : ''}</p>
+    <ol class="coc-fight">${l.map(x => `<li class="${x.key === f.turn ? 'now ' : ''}${x.foe ? 'foe' : 'pc'} ${/dead|dying|out/.test(x.state) ? 'down' : ''}"><b class="dex">${x.dex + (x.gun ? 50 : 0)}</b><span>${x.ref ? link(x.ref, 'n', x.name) : x.pc ? `<a href="#/coc/investigators/${x.pc}">${esc(x.name)}</a>` : esc(x.name)}${x.state ? ` <em>${esc(x.state)}</em>` : ''}</span><i>${x.hp !== undefined ? `${x.hp} / ${x.max}` : esc(x.look || '')}</i>
+      ${keep ? `<span class="acts">${x.pc ? '' : `<input type="text" size="5" data-hit="${x.key}" placeholder="1D6" aria-label="Damage to ${esc(x.name)}"><button type="button" class="btn small" data-strike="${x.key}">Hurt</button><button type="button" class="btn small" data-heal="${x.key}">Heal 1</button>`}<label><input type="checkbox" data-gun="${x.key}" ${x.gun ? 'checked' : ''}> gun ready</label><button type="button" class="linklike" data-out="${x.key}" aria-label="Take ${esc(x.name)} out">✕</button></span>` : ''}</li>`).join('')}</ol>
+    ${keep ? `<p class="coc-add"><input type="text" list="coc-foes" data-foe placeholder="Add someone from the books" aria-label="Who joins the fight"><datalist id="coc-foes">${COC.people.filter(p => p.stats || p.members).map(p => `<option value="${esc(p.name)}">${esc(chapterName(p.chapter))}</option>`).join('')}</datalist><input type="number" min="1" max="20" value="1" data-n aria-label="How many"><button type="button" class="btn" data-do="addfoe">Add</button></p>${pcs.length ? '<p class="hint">Investigators’ hit points are the ones on their sheets.</p>' : ''}` : ''}`;
+}
+
+// ------------------------------------------------------------------ pages
+const page = (site, title, html, cls = 'coc-file') => { site.setTitle(title); site.view.innerHTML = `<section class="page coc coc-wide ${cls}">${html}</section>`; return site.view.firstElementChild; };
+export function casesView(site) {
+  const l = cases(), starts = COC.books.filter(b => COC.chapters.some(c => c.src === b.id));
+  const root = page(site, 'Campaigns', `<h1>Campaigns</h1>${l.length ? `<ul class="coc-cards">${l.map(v => `<li><a href="#/coc/c/${v.id}/wall"><b>${esc(v.d.name)}</b><i>${esc([v.d.over ? 'Finished' : chapterName(v.d.chapter), v.d.date].filter(Boolean).join(' · '))}</i><span>${isKeeper(v) ? 'You’re the Keeper' : `Keeper: ${esc(whoIs(v.owner))}`} · ${party(v).map(c => esc(c.name)).join(', ') || 'no investigators yet'}</span></a></li>`).join('')}</ul>` : '<p class="hint">None yet.</p>'}
+    <form class="coc-panel" data-new><h2>Start a campaign</h2><p>You’ll be its Keeper: you say where the investigators have been, what they’ve found, and what happens.</p><p><label>Name <input type="text" name="name" required maxlength="80" placeholder="Masks of Nyarlathotep"></label> <label>Begins with <select name="chapter"><option value="">Nothing from a book</option>${starts.map(b => `<optgroup label="${esc(b.name)}">${COC.chapters.filter(c => c.src === b.id).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select></label> <label>Date in the story <input type="text" name="date" maxlength="40" placeholder="January 15, 1925"></label></p>
+      ${friends().length ? `<fieldset><legend>Who’s playing</legend>${friends().map(p => `<label><input type="checkbox" name="who" value="${p.id}"> ${esc(p.name)}</label>`).join(' ')}</fieldset>` : '<p class="hint">Players show up here once the DM has opened Call of Cthulhu for them.</p>'}<p><label><input type="checkbox" name="pulp"> A pulp game (Pulp Cthulhu numbers open by themselves)</label></p><p><button class="btn primary">Start it</button></p></form>`);
+  root.querySelector('[data-new]').addEventListener('submit', e => {
+    e.preventDefault(); const f = new FormData(e.target), id = newId(), who = f.getAll('who').map(Number);
+    book.put({ id, kind: 'a', see: [...new Set([0, me(), ...who])], d: { g: G, t: 'case', name: String(f.get('name')).trim().slice(0, 80), chapter: f.get('chapter') || '', date: String(f.get('date') || ''), pulp: !!f.get('pulp'), who, seen: {}, clues: {}, papers: {}, met: {}, log: [], over: false } }, { undo: false }); remember(id); location.hash = `#/coc/c/${id}/wall`;
+  });
+  return root;
+}
+const day = at => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const TABS = { now: 'Now', board: 'Handouts and clues', folk: 'People met', log: 'Journal', fight: 'Fight', set: 'Settings' };
+/** The tabs of a campaign, for the detective board's page: links, because the board has an address of its own. */
+export const tabsOf = (v, on) => `<nav class="coc-tabs" aria-label="Campaign pages"><a href="#/coc/c/${v.id}/wall" ${on === 'wall' ? 'aria-current="page"' : ''}>Detective board</a>${Object.entries(TABS).map(([k, n]) => `<a href="#/coc/c/${v.id}?tab=${k}">${n}${k === 'fight' && v.d.fight?.on ? ' ●' : ''}</a>`).join('')}</nav>`;
+export function caseView(id, site, start = 'now') {
+  if (!book.get(id)) { const at = location.hash, root = page(site, 'Campaign', '<p class="loading">Looking for that campaign…</p>'), stop = book.listen(() => { if (location.hash !== at) return stop(); if (book.get(id)) { stop(); caseView(id, site, start); } }); book.fresh?.(0); setTimeout(() => { if (location.hash === at && !book.get(id)) { stop(); root.innerHTML = '<h1>That campaign isn’t here</h1><p><a href="#/coc/campaigns">Your campaigns</a></p>'; } }, 6000); return root; }
+  remember(id); const root = page(site, book.get(id).d.name, ''); let tab = TABS[start] ? start : 'now', was = '';
+  const parts = {
+    now: v => { const l = leads(v.d), ch = get('chapters', v.d.chapter), pcs = party(v);
+      return `<div class="coc-two"><div>${ch ? `<div class="coc-panel"><h2>${link(ch.id, 'p', '') && `<a href="#/coc/story/${ch.id}">${esc(ch.name)}</a>`}</h2><p>${esc([ch.where, ch.when].filter(Boolean).join(' · '))}</p><ul class="coc-rows">${COC.places.filter(p => p.chapter === ch.id).map(p => `<li${ticked(v.d, 'seen', p.id) ? ' class="seen"' : ''}><a href="${href('p', p.id)}"><b>${esc(p.name)}</b></a><small>${ticked(v.d, 'seen', p.id) ? 'visited' : esc(p.kind || '')}</small></li>`).join('')}</ul></div>` : ''}
+        <div class="coc-panel"><h2>Open leads</h2>${l.length ? `<ul class="coc-list">${l.map(x => `<li>${link(x.to, 'p')}<small>from ${esc(x.from.join(', '))}</small></li>`).join('')}</ul>` : '<p class="hint">When a clue that points somewhere is ticked as found, or a handout is given, the place shows here until it’s visited.</p>'}</div></div>
+      <aside><div class="coc-panel"><h2>Investigators</h2>${pcs.map(c => `<a class="coc-face" href="#/coc/investigators/${c.id}">${img(c.face)}<span><b>${esc(c.name)}</b><i>HP ${c.hp}/${c.hpMax} · Sanity ${c.san} · Luck ${c.luck}</i>${Object.entries({ dying: 'dying', major: 'major wound', temp: 'temporarily insane', indef: 'indefinitely insane', dead: 'dead' }).filter(([k]) => c.state?.[k]).map(([, n]) => `<em>${n}</em>`).join(' ')}</span></a>`).join('') || '<p class="hint">Pick this campaign at the bottom of an investigator’s sheet to bring them in.</p>'}<p><a class="btn small" href="#/coc/investigators">Investigators</a></p></div>
+        <div class="coc-panel"><h2>Rolls</h2><form class="coc-add" data-dice><input type="text" name="d" placeholder="50 or 2D6+1" aria-label="A percentage to roll against, or dice"><button class="btn">Roll</button></form><ul class="coc-list coc-rolls">${rolls(v).map(r => `<li><span>${esc(r.text)}</span><small>${esc(r.who)}</small></li>`).join('')}</ul></div></aside></div>`; },
+    board: v => { const papers = COC.handouts.filter(h => ticked(v.d, 'papers', h.id)), clues = COC.places.flatMap(p => (p.clues || []).map((c, i) => ({ p, c, k: clueId(p.id, i) }))).filter(x => ticked(v.d, 'clues', x.k));
+      return `<h2>Handouts</h2>${papers.length ? `<ul class="coc-cards">${papers.map(h => `<li><a class="coc-paper" href="${href('h', h.id)}">${img(`h-${h.id}`)}<span><b>${esc(h.title || h.name)}</b><i>${esc(h.name)}</i></span></a></li>`).join('')}</ul>` : '<p class="hint">None given yet. The Keeper gives one from its page.</p>'}
+        <h2>Clues found</h2>${clues.length ? `<ul class="coc-clues">${clues.map(x => `<li class="on"><div>${md(x.c.text)}<p class="coc-sub">${link(x.p.id, 'p')}${x.c.to?.length ? ` · leads to ${x.c.to.map(t => link(t, 'p')).join(', ')}` : ''}</p></div></li>`).join('')}</ul>` : '<p class="hint">None ticked yet.</p>'}
+        <h2>Everyone’s notes</h2><form class="coc-add" data-note><textarea name="t" rows="2" placeholder="A theory, a name to remember" aria-label="A note for everyone"></textarea><button class="btn">Pin it</button></form><ul class="coc-notes">${notes(v).map(n => `<li><p>${esc(n.d.text)}</p><small>${esc(whoIs(n.owner))}, ${day(n.d.at)}${book.mine(n) ? ` <button type="button" class="linklike" data-unpin="${n.id}">Take down</button>` : ''}</small></li>`).join('')}</ul>`; },
+    folk: v => { const met = COC.people.filter(p => ticked(v.d, 'met', p.id)), keep = isKeeper(v); return `${keep ? `<p class="coc-add"><input type="text" list="coc-met" data-met placeholder="Who did they meet?" aria-label="Who did they meet"><datalist id="coc-met">${COC.people.filter(p => p.kind !== 'investigator').map(p => `<option value="${esc(p.name)}">${esc(chapterName(p.chapter))}</option>`).join('')}</datalist><button type="button" class="btn" data-do="met">Add</button></p>` : ''}${met.length ? `<ul class="coc-cards">${met.map(p => `<li><div class="coc-person">${img(p.id) || '<i class="noface" aria-hidden="true"></i>'}<span>${link(p.id, 'n')}<i>${esc(p.tag || '')}</i>${keep ? `<select data-fate="${p.id}" aria-label="What became of ${esc(p.name)}">${['', 'friend', 'enemy', 'hurt', 'missing', 'dead'].map(x => `<option${(v.d.fate?.[p.id] || '') === x ? ' selected' : ''}>${x}</option>`).join('')}</select>` : v.d.fate?.[p.id] ? `<small>${esc(v.d.fate[p.id])}</small>` : ''}</span></div></li>`).join('')}</ul>` : '<p class="hint">Nobody yet.</p>'}`; },
+    log: v => `${isKeeper(v) ? '<form class="coc-add" data-log><textarea name="t" rows="3" placeholder="What happened" aria-label="What happened"></textarea><button class="btn">Write it down</button></form>' : ''}<ol class="coc-time">${[...(v.d.log || [])].reverse().map(x => `<li><b>${esc(x.when || day(x.at))}</b><div>${md(x.text)}</div></li>`).join('') || '<li class="hint">Nothing written yet.</li>'}</ol>`,
+    fight: fightHtml,
+    set: v => (isKeeper(v) ? `<div class="coc-panel"><p><label>Name <input type="text" data-set="name" value="${esc(v.d.name)}"></label></p><p><label>Chapter <select data-set="chapter"><option value="">None</option>${COC.chapters.map(c => `<option value="${esc(c.id)}"${c.id === v.d.chapter ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label> <label>Date in the story <input type="text" data-set="date" value="${esc(v.d.date || '')}"></label></p><p><label><input type="checkbox" data-set="pulp" ${v.d.pulp ? 'checked' : ''}> A pulp game</label> <label><input type="checkbox" data-set="over" ${v.d.over ? 'checked' : ''}> Finished</label></p><fieldset><legend>Who’s playing</legend>${friends().map(p => `<label><input type="checkbox" data-who="${p.id}" ${(v.d.who || []).includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join(' ') || '<span class="hint">Nobody else has Call of Cthulhu yet.</span>'}</fieldset><p><button type="button" class="btn danger" data-do="remove">Delete this campaign</button></p></div>` : `<p>Keeper: ${esc(whoIs(v.owner))}. Players: ${(v.d.who || []).map(x => esc(whoIs(x))).join(', ')}.</p>`),
+  };
+  const draw = () => {
+    const v = book.get(id); if (!v) { root.innerHTML = '<h1>That campaign was deleted</h1><p><a href="#/coc/campaigns">Your campaigns</a></p>'; return; }
+    const html = `<h1>${esc(v.d.name)}</h1><p class="lede">${esc([chapterName(v.d.chapter), v.d.date, isKeeper(v) ? 'you’re the Keeper' : `Keeper: ${whoIs(v.owner)}`].filter(Boolean).join(' · '))}</p>
+      <div class="coc-tabs"><a href="#/coc/c/${v.id}/wall">Detective board</a><span role="tablist">${Object.entries(TABS).map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}${k === 'fight' && v.d.fight?.on ? ' ●' : ''}</button>`).join('')}</span></div><div role="tabpanel">${parts[tab](v)}</div>`;
+    if (html === was) return; const a = document.activeElement; if (was && root.contains(a) && /input|textarea/i.test(a.tagName) && a.value && !/checkbox|radio/.test(a.type)) return; was = html; const y = window.scrollY; root.innerHTML = html; window.scrollTo(0, y);
+  };
+  const force = () => { was = ''; draw(); }, val = s => root.querySelector(s)?.value.trim() || '', named = n => COC.people.find(p => p.name.toLowerCase() === n.toLowerCase());
+  const fight = f => {
+    if (!isKeeper(book.get(id))) return; let hp = {};
+    edit(id, d => { const c = { ...d, fight: unhide({ on: true, round: 1, turn: '', list: [], ...(d.fight || {}) }, numbers(id)) }; f(c.fight, c); const two = hide(c.fight); hp = c.fight.on ? two.hp : {}; d.fight = c.fight.on ? two.fight : { on: false, list: [] }; });
+    book.put({ id: foesId(id), kind: 'a', see: 'none', d: { g: G, t: 'foes', v: id, hp } }, { undo: false }); force(); book.soon?.(150);
+  };
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset, v = book.get(id);
+    if (d.tab) { tab = d.tab; force(); } if (d.unpin) { book.remove(d.unpin, { undo: false }); force(); }
+    if (d.strike) { const t = val(`[data-hit="${d.strike}"]`), n = roll(t || '0').total; fight(f => { f.list = f.list.map(x => (x.key === d.strike ? strike(x, n) : x)); }); } if (d.heal) fight(f => { f.list = f.list.map(x => (x.key === d.heal ? strike(x, -1) : x)); }); if (d.out) fight(f => { f.list = f.list.filter(x => x.key !== d.out); });
+    if (d.do === 'fight') fight((f, c) => { const l = party(v).filter(p => !p.state.dead).map(p => ({ key: newId(6), pc: p.id, name: p.name, dex: p.chars.dex, hp: p.hp, max: p.hpMax, foe: false, state: '' })); c.fight = { on: true, round: 1, turn: order(l)[0]?.key || '', list: l }; });
+    if (d.do === 'next') fight(f => { const l = order(f.list), up = l.filter(x => !/dead|dying|out/.test(x.state)); if (!up.length) return; const i = l.findIndex(x => x.key === f.turn), n = l.slice(i + 1).find(x => up.includes(x)); if (n) f.turn = n.key; else { f.turn = up[0].key; f.round = (f.round || 1) + 1; } });
+    if (d.do === 'endfight') fight(f => { f.on = false; }); if (d.do === 'addfoe') { const p = named(val('[data-foe]')), n = Math.max(1, Math.min(20, Number(val('[data-n]')) || 1)); if (p) fight((f, c) => { const have = f.list.filter(x => x.ref === p.id).length; f.list = [...f.list, ...Array.from({ length: n }, (_, i) => fighter(p, have + i, c.pulp))]; }); }
+    if (d.do === 'met') { const p = named(val('[data-met]')); if (p) { mark(id, 'met', p.id, true, `Met ${p.name}`); force(); } }
+    if (d.do === 'remove' && confirm(`Delete ${v.d.name}? Its journal, clues and fight go with it. This can’t be undone.`)) { book.remove([id, ...(book.get(foesId(id)) ? [foesId(id)] : []), ...book.all('a').filter(x => x.d?.g === G && x.d.v === id && x.d.t !== 'pc' && x.d.t !== 'foes' && book.mine(x)).map(x => x.id)], { undo: false }); location.hash = '#/coc/campaigns'; }
+  });
+  root.addEventListener('change', e => { const t = e.target, d = t.dataset, x = t.type === 'checkbox' ? t.checked : t.value; if (d.set) { edit(id, c => { c[d.set] = typeof x === 'string' ? x.slice(0, 80) : x; }); t.blur(); force(); } if (d.who) edit(id, c => { const n = Number(d.who); c.who = [...new Set([...(c.who || []).filter(y => y !== n), ...(x ? [n] : [])])]; }); if (d.fate) edit(id, c => { c.fate = { ...(c.fate || {}), [d.fate]: x }; }); if (d.gun) fight(f => { f.list = f.list.map(y => (y.key === d.gun ? { ...y, gun: x } : y)); }); });
+  root.addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target, t = (f.t || f.d)?.value.trim(); if (!t) return; const v = book.get(id); (f.t || f.d).value = '';
+    if ('note' in f.dataset) book.put({ id: newId(), kind: 'a', see: people(v), d: { g: G, t: 'note', v: id, text: t.slice(0, 4000), at: Date.now() } }, { undo: false }); if ('log' in f.dataset) edit(id, d => line(d, t));
+    if ('dice' in f.dataset) { if (/^\d{1,3}%?$/.test(t)) { const r = check(parseInt(t, 10)); say(`${parseInt(t, 10)}%: ${r.text}`, id); } else { const r = roll(t); say(`${t.toUpperCase()}: ${r.total}${/\s/.test(r.text) ? ` (${r.text})` : ''}`, id); } } force();
+  });
+  draw(); const stop = book.listen(() => { if (!root.isConnected) return stop(); draw(); });
+  let n = 0; const clock = setInterval(() => { if (!root.isConnected) return clearInterval(clock); n++; if (document.visibilityState !== 'hidden' && (book.get(id)?.d.fight?.on || n % 2 === 0)) book.fresh?.(0); }, 4000);
+  return root;
+}
+export { find, nameOf, brief };
