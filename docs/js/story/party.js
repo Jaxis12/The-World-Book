@@ -6,6 +6,7 @@ import { reveal, truth, purseHtml, purseClick } from '../../worlds/dnd/character
 import { together } from '../../worlds/dnd/characters/fellow.js';
 import { spot } from '../shared/savedrules.js';
 import { newId } from '../shared/saved.js';
+import { pingBox, pingClick } from './pings.js';
 import { seen, panel, watch, live, hurt, heal, longRest, shortRest, hpNow, maxHp, CONDITIONS } from '../../worlds/dnd/characters/live.js';
 
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -30,8 +31,8 @@ export function partyView(S, host) {
   function draw() {
     const R = S.rules(() => host.isConnected && draw()); if (!R) { host.innerHTML = '<p class="loading">Getting the characters…</p>'; return; }
     const now = S.camp + sharing(S) + JSON.stringify(S.party().map(x => [x.owner, x.ch])) + JSON.stringify(S.partyBubble()?.d.purse || ''); if (now === key) return; key = now; list = crew(S, R); const rest = S.party().length - list.length;
-    if (!list.length) { host.innerHTML = `<div class="card st-start"><h2>Nobody here yet</h2><p>Once your players have made a character, everyone shows up here with their Hit Points, Armour Class and what they have left. ${rest ? `${many(rest, 'character')} still ${rest === 1 ? 'needs' : 'need'} a class.` : ''}</p><p><a class="btn" href="#/players">Players</a> <a class="btn" href="#/story/campaigns">Who plays in this campaign</a></p></div>`; return; }
-    host.innerHTML = `<div class="pt">${sharing(S)}<div class="pt-do"><button type="button" class="btn" data-do="hurt">${icon('swords')} Damage to several</button> <button type="button" class="btn" data-do="heal">Heal several</button> <button type="button" class="btn" data-do="cond">Condition for several</button> <button type="button" class="btn" data-do="short">Short Rest for all</button> <button type="button" class="btn" data-do="long">Long Rest for all</button></div>
+    if (!list.length) { host.innerHTML = `${pingBox(S.camp)}<div class="card st-start"><h2>Nobody here yet</h2><p>Once your players have made a character, everyone shows up here with their Hit Points, Armour Class and what they have left. ${rest ? `${many(rest, 'character')} still ${rest === 1 ? 'needs' : 'need'} a class.` : ''}</p><p><a class="btn" href="#/players">Players</a> <a class="btn" href="#/story/campaigns">Who plays in this campaign</a></p></div>`; return; }
+    host.innerHTML = `<div class="pt">${sharing(S)}${pingBox(S.camp)}<div class="pt-do"><button type="button" class="btn" data-do="hurt">${icon('swords')} Damage to several</button> <button type="button" class="btn" data-do="heal">Heal several</button> <button type="button" class="btn" data-do="cond">Condition for several</button> <button type="button" class="btn" data-do="short">Short Rest for all</button> <button type="button" class="btn" data-do="long">Long Rest for all</button></div>
       <div class="pt-list">${list.map(({ ch, s, owner }, i) => `<article class="card pt-one"><header>${ch.look.mini && S.DB.art[ch.look.mini] ? S.thumb(ch.look.mini, 48) : ''}<div><h2><a href="#/players/c/${ch.id}">${esc(ch.name || 'No name yet')}</a></h2><p>Level ${ch.level} ${esc([s.sp?.name, s.classLine].filter(Boolean).join(' '))} · ${esc(S.whose(owner))}</p></div></header>
         <dl class="pt-facts">${fact('AC', s.ac.value)}${fact('Passive Perception', s.passive)}${fact('Initiative', signed(s.init))}${fact('Speed', s.speed)}${s.castings.length ? fact('Spell DC', s.castings.map(c => c.dc).join(', ')) : ''}${s.darkvision ? fact('Darkvision', s.darkvision) : ''}</dl>
         <p class="pt-saves">Saves ${ABIL.map(a => { const v = s.saves.find(x => x.a === a); return `<span class="${v.prof ? 'prof' : ''}" title="${ABIL_NAME[a]}">${a[0]}${a.slice(1).toLowerCase()} ${signed(v.v)}</span>`; }).join(' ')}</p>${s.bag.filter(x => x.un).map(x => { const t = truth(x.id); return t ? `<p class="pt-un">${esc(x.n)} is really <b>${esc(t.name)}</b>. ${t.known ? 'Told.' : `<button type="button" class="linklike" data-reveal="${x.id}">Tell them</button>`}</p>` : ''; }).join('')}<div data-i="${i}"></div><p class="pt-more"><a href="#/players/c/${ch.id}">Sheet</a> · <a href="#/players/c/${ch.id}/bag">Inventory${s.bag.length ? ` (${s.bag.length})` : ''}</a></p></article>`).join('')}</div>
@@ -40,6 +41,7 @@ export function partyView(S, host) {
     for (const el of host.querySelectorAll('[data-i]')) { const { ch, s } = list[el.dataset.i]; panel(el, { ch, s, small: true }); }
   }
   host.onclick = async e => {
+    if (pingClick(e)) return;
     const sh = e.target.closest('[data-share]')?.dataset.share;
     if (sh) {
       if (sh !== 'new') S.share(sh, 'all');

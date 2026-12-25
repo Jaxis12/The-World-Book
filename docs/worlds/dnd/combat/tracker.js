@@ -11,6 +11,8 @@ import { looks } from '../../../js/shared/savedrules.js';
 import { live, seen, panel, watch, bar, hpNow, maxHp, troubles, CONDITIONS, d20, roll, heal, mends, cast, castWays, spend, request, mustAsk } from '../characters/live.js';
 import { store } from '../characters/players.js';
 import { crew, toSeveral } from '../../../js/story/party.js';
+import { told } from '../../../js/story/pings.js';
+import { bookOf } from '../../../js/shelf/books.js';
 import { TURN, foe, hard, called } from './fights.js';
 export { rollsBox, rollsClick } from './rolls.js';      // roll tables in a bubble, and fights from what they roll
 
@@ -69,7 +71,8 @@ export function asked(id, f, rec) {
 }
 
 // ---------------------------------------------------------------- the running ones
-export const running = () => book.all('r').filter(it => it.d.on);
+/** Not one whose campaign was deleted: nobody could get to it, or end it. */
+export const running = () => book.all('r').filter(it => it.d.on && (!it.up || book.get(it.up)));
 /** The one in this campaign, as the person whose eyes it is sees it. */
 export const runningIn = S => (S.book.demo ? null : [...S.items.values()].find(it => it.kind === 'r' && it.d.on) || null);
 const save = (id, d) => { const was = clone(book.get(id)?.d); book.put({ id, d }, { undo: false }); return () => book.get(id) && was && book.put({ id, d: was }, { undo: false }); };
@@ -232,13 +235,14 @@ export function trackerView(S, host, side = null) {
 }
 
 // ---------------------------------------------------------------- on every other page
-let strip = null, hidden_ = '', last = '';
+const HID = 'worldbook.fightbar.v1'; let strip = null, hidden_ = '', last = ''; try { hidden_ = localStorage.getItem(HID) || ''; } catch { /* then it's only hidden until the next visit */ }
 const mineToo = id => { const c = cloud.get(id); return book.me() !== 0 && !!c && (c.owner ?? book.me()) === book.me(); };
-/** A bar at the bottom of any other page while a fight goes on, so nobody misses their turn. */
+const waiting = it => (it.owner === book.me() ? asked(it.id, it.d, id => live.get(id)).length : 0), inBook = () => { const p = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean); return !!p.length && bookOf(p).id === 'dnd'; };
+/** A bar at the bottom of D&D's other pages while a fight goes on, so nobody misses their turn. Not on the shelf or in another game's book. Who gets it: js/story/pings.js. */
 function notice() {
-  const it = running().sort((a, b) => b.d.began - a.d.began)[0], at = /^#\/story\/fight/.test(location.hash) || (it?.d.from && location.hash.startsWith(`#/story/b/${it.d.from}`)); if (!it || at || !cloud.who()) { strip?.remove(); strip = null; last = ''; return; }
-  const f = it.d, x = f.list.find(o => o.id === f.turn), mine = x?.t === 'pc' && mineToo(x.char), roll = f.list.some(o => o.wait && mineToo(o.char) && live.get(o.char).init?.f !== it.id), asks = book.me() === 0 ? asked(it.id, f, id => live.get(id)).length : 0, text = asks ? `${many(asks, 'question')} from your players in ${f.name || 'the fight'}.` : roll ? 'A fight starts! Roll your initiative.' : mine ? 'It’s your turn!' : `${f.name || 'A fight'} is going on${f.turn ? `: round ${f.round}${x ? `, ${nameOf(x)}’s turn` : ''}` : ''}.`, k = `${it.id}${text}`; if (hidden_ === it.id && !mine && !roll && !asks) { strip?.remove(); strip = null; return; } if (k === last && strip?.isConnected) return; last = k;
-  styles(); strip?.remove(); strip = document.createElement('div'); strip.className = `fight-bar no-print${mine || roll || asks ? ' yours' : ''}`; strip.setAttribute('role', 'status'); strip.innerHTML = `${icon('swords')} <span>${esc(text)}</span> <a class="btn small" href="#/story/fight">Open the fight</a><button type="button" aria-label="Hide this">${icon('close')}</button>`; strip.querySelector('button').onclick = () => { hidden_ = it.id; strip.remove(); strip = null; }; document.body.append(strip);
+  const it = inBook() ? running().filter(i => { const w = told(i); return w === 'all' || (w === 'asks' && waiting(i)); }).sort((a, b) => b.d.began - a.d.began)[0] : null, at = /^#\/story\/fight/.test(location.hash) || (it?.d.from && location.hash.startsWith(`#/story/b/${it.d.from}`)); if (!it || at || !cloud.who()) { strip?.remove(); strip = null; last = ''; return; }
+  const f = it.d, x = f.list.find(o => o.id === f.turn), mine = x?.t === 'pc' && mineToo(x.char), roll = f.list.some(o => o.wait && mineToo(o.char) && live.get(o.char).init?.f !== it.id), asks = waiting(it), text = asks ? `${many(asks, 'question')} from your players in ${f.name || 'the fight'}.` : roll ? 'A fight starts! Roll your initiative.' : mine ? 'It’s your turn!' : `${f.name || 'A fight'} is going on${f.turn ? `: round ${f.round}${x ? `, ${nameOf(x)}’s turn` : ''}` : ''}.`, k = `${it.id}${text}`; if (hidden_ === it.id && !mine && !roll && !asks) { strip?.remove(); strip = null; return; } if (k === last && strip?.isConnected) return; last = k;
+  styles(); strip?.remove(); strip = document.createElement('div'); strip.className = `fight-bar no-print${mine || roll || asks ? ' yours' : ''}`; strip.setAttribute('role', 'status'); strip.innerHTML = `${icon('swords')} <span>${esc(text)}</span> <a class="btn small" href="#/story/fight">Open the fight</a><button type="button" aria-label="Hide this">${icon('close')}</button>`; strip.querySelector('button').onclick = () => { hidden_ = it.id; try { localStorage.setItem(HID, it.id); } catch { /* until the next visit */ } strip.remove(); strip = null; }; document.body.append(strip);
 }
 /** The DM's side takes in what players rolled. */
 function takeRolls() {

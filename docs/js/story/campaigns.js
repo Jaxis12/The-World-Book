@@ -8,6 +8,7 @@ import { newId } from '../shared/saved.js';
 import { templates, dmPack, fromTemplate } from './dm.js';
 import { news } from './people.js';
 import { showPrintList } from './printlist.js';
+import { pingBox, pingClick } from './pings.js';
 
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`, nameOf = c => c.name || 'The first campaign';
 
@@ -79,7 +80,7 @@ export function campsView(S, host, go) {
   function card(c) {
     const dm = runs(c), b = bubbles(c.id), fights = b.flatMap(x => x.d.fights || []), in_ = S.party(c.id), here = c.id === S.camp, names = c.who ? c.who.map(id => S.players.find(p => p.id === id)?.name).filter(Boolean) : null, line = ch => `Level ${ch.level}${ch.cls ? ` ${ch.cls[0].toUpperCase()}${ch.cls.slice(1)}` : ''}`;
     return `<article class="card cp${here ? ' here' : ''}${c.over ? ' over' : ''}" data-c="${c.id}"><h2>${esc(nameOf(c))}${c.lv ? ` <small>level ${c.lv}</small>` : ''}${c.over ? ' <small>finished</small>' : ''}</h2>
-      ${S.me === 0 && c.dm ? `<p class="cp-run">${c.seat ? `${icon('shut')} You play in it. <b>${esc(whoRuns(c))}</b> runs it, and its DM notes are hidden from you.` : `Run by <b>${esc(whoRuns(c))}</b>.`}</p>` : ''}${S.me !== 0 && dm ? `<p class="cp-run">You run this campaign as its DM.${cloud.log().filter(x => x.camp === c.id).slice(0, 3).map(x => `<br><small>${esc(new Date(x.at).toLocaleString())}: ${esc(x.what)}</small>`).join('')}</p>` : ''}
+      ${S.me === 0 && c.dm ? `<p class="cp-run">${c.seat ? `${icon('shut')} You play in it. <b>${esc(whoRuns(c))}</b> runs it, and its DM notes are hidden from you.` : `Run by <b>${esc(whoRuns(c))}</b>.`}</p>${c.seat ? pingBox(c.id) : ''}` : ''}${S.me !== 0 && dm ? `<p class="cp-run">You run this campaign as its DM.${cloud.log().filter(x => x.camp === c.id).slice(0, 3).map(x => `<br><small>${esc(new Date(x.at).toLocaleString())}: ${esc(x.what)}</small>`).join('')}</p>` : ''}
       ${dm ? `<p>${S.me !== 0 ? '' : names ? (names.length ? `<b>Players:</b> ${names.map(esc).join(', ')}` : 'No players yet') : 'Everyone with a code'}${S.me !== 0 ? '' : '<br>'}<span class="hint">${many(b.length, 'bubble')}${fights.length ? `, ${many(fights.length, 'fight')}, ${fights.filter(f => f.done).length} over` : ''}</span></p>` : ''}
       ${in_.length ? `<ul class="cp-chars">${in_.map(({ ch, owner: o }) => `<li><a href="#/players/c/${ch.id}">${esc(ch.name || 'No name yet')}</a> <span>${esc(line(ch))}${dm ? `, ${esc(S.whose(o))}` : ''}</span></li>`).join('')}</ul>` : `<p class="hint">${dm ? 'No characters yet.' : 'None of your characters play here yet.'}</p>`}
       <p class="cp-do"><button type="button" class="btn${here ? '' : ' primary'}" data-do="open">${icon('map')} Open the map</button> <button type="button" class="btn" data-do="notes">${icon('edit')} ${dm ? 'My notes' : 'Notes'}</button>${dm && fights.length ? ` <button type="button" class="btn" data-do="minis">${icon('list')} Minis to print</button>` : ''}${could(c).length ? ` <button type="button" class="btn" data-do="chars">Choose characters</button>` : ''}${dm ? ` <button type="button" class="btn" data-do="edit">Settings and players</button>${c.lv && c.lv < 20 && !c.over ? ` <button type="button" class="btn" data-do="up">Raise to level ${c.lv + 1}</button>` : ''} ${c.id ? `<button type="button" class="linklike" data-do="over">${c.over ? 'Not finished after all' : 'Mark as finished'}</button>` : ''} <button type="button" class="linklike" data-do="cut">Delete</button>` : ''}</p>${dm ? `<p class="cp-links"><a href="#/npcs/in/${c.id || 'first'}">${icon('people')} Its characters</a>${c.from && S.me === 0 ? ` <button type="button" class="linklike" data-do="known">${icon('eye')} Show the places everyone knows</button>` : ''}</p>${c.from ? `<p class="np-new" data-new="${c.id}" hidden></p>` : ''}` : ''}</article>`;
@@ -93,7 +94,7 @@ export function campsView(S, host, go) {
   const ready = () => templates().then(l => { all = l; failed = false; }, () => { failed = !all; }).then(() => host.isConnected && draw());
   draw(); if (S.me === 0) { ready(); cloud.fresh(3000).then(news_ => news_ && host.isConnected && ready()); }      // first what this browser knows, then what's new
   host.onclick = async e => {
-    const b = e.target.closest('button'); if (!b || !host.querySelector('.cps')) return; const d = b.dataset, c = S.camps.find(x => x.id === b.closest('[data-c]')?.dataset.c);
+    if (pingClick(e)) return; const b = e.target.closest('button'); if (!b || !host.querySelector('.cps')) return; const d = b.dataset, c = S.camps.find(x => x.id === b.closest('[data-c]')?.dataset.c);
     if (d.ready) { if (await readyMade(S, d.ready, all)) go(''); return; }
     if (d.print) { const t = all.find(x => x.slug === d.print); say('Counting the fights…'); let C; try { C = await dmPack(`dm-camp-${d.print}`); } catch { C = null; } if (!C) { say('Couldn’t get that campaign. Check your connection and try again.'); return; } await showPrintList(ask, t?.name || C.name, C.bubbles, S.DB); return; } if (d.do === 'new') { if (await newCampaign(S)) go(''); return; } if (!c) return;
     if (d.do === 'known') {      // for a campaign started before known places were marked: show them now
@@ -123,7 +124,8 @@ export function campsView(S, host, go) {
     if (d.do === 'cut') {
       const ids = new Set(bubbles(c.id).map(x => x.id)); for (const [k, w] of S.where) if (w === c.id) ids.add(k); const own = [...ids].filter(k => S.can(S.all.get(k))), ties = [...S.all.values()].filter(t => t.kind === 's' && S.can(t) && (ids.has(t.d.a) || ids.has(t.d.b))).map(t => t.id);
       if (!await ask(`Delete ${nameOf(c)}?`, `<p>This deletes its bubble map with ${many(bubbles(c.id).length, 'bubble')}, and everything you pinned on the boards. Characters stay, and so do your players’ own notes.</p>`, { yes: 'Delete it', danger: true })) return;
-      S.book.remove([...own, ...ties, ...(c.id ? [c.id] : [])]); say(`Deleted ${nameOf(c)}.`, 'Undo', () => S.undo());
+      S.book.remove([...own, ...ties, ...S.book.all('r').filter(r => r.up === c.id && S.can(r)).map(r => r.id), ...(c.id ? [c.id] : [])]);      // a fight that was still going on ends with it
+      say(`Deleted ${nameOf(c)}.`, 'Undo', () => S.undo());
     }
   };
   return { refresh: draw, busy: () => false, end() { host.onclick = null; } };
