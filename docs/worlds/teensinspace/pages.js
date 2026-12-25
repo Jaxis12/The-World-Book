@@ -1,0 +1,61 @@
+// The pages of the Teens in Space book, and what opens each address. Every address starts with #/ts. A new section: a line in PAGES and in SECTIONS.
+import { esc } from '../../js/shared/text.js';
+import { cloud } from '../../js/shared/cloud.js';
+import { book } from '../../js/shared/saved.js';
+import { view, setTitle } from '../../js/shared/page.js';
+import { styles } from '../../js/shared/ui.js';
+import { TS, load, plural } from './data.js';
+import { campOf, camps, chars, crewOf, me, signedIn, tidyUp } from './store.js';
+import { rulesView, speciesView, tropesView, improvementsView, shipsView, questionsView } from './look.js';
+import { charCard, crewView } from './crew.js';
+import { gamesView, head, shipView, tableView } from './games.js';
+import { leave, storyView } from './story.js';
+
+const AT = 'ts', NAME = 'Teens in Space';
+const SECTIONS = [['', NAME], ['crew', 'Characters'], ['games', 'Campaigns'], ['species', 'Species'], ['tropes', 'Tropes'], ['improvements', 'Improvements'], ['ships', 'Ships'], ['rules', 'Rules']];
+export const nav = SECTIONS.map(([k, label]) => `<a href="#/${AT}${k ? `/${k}` : ''}" data-nav="${k || AT}">${label}</a>`).join('');
+/** One page per line, indented by two spaces: tests/test_shelf.mjs reads this list. */
+const PAGES = {
+  '': (p, q, site) => home(site),
+  crew: (p, q, site) => crewView(p[2], q, site),
+  games: (p, q, site) => gamesView(site),
+  g: (p, q, site) => campaign(p, q, site),
+  species: (p, q, site) => speciesView(p[2], site),
+  tropes: (p, q, site) => tropesView(p[2], site),
+  improvements: (p, q, site) => improvementsView(p[2], site),
+  ships: (p, q, site) => shipsView(p[2], site),
+  rules: (p, q, site) => rulesView(p[2], site),
+  questions: (p, q, site) => questionsView(site),
+};
+let has = false, tidy = false, chosen = '';
+/** The look, the book's pack and what people saved, once. */
+export async function open() {
+  if (!document.querySelector('link[href$="teensinspace/ts.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ts.css', import.meta.url).href; document.head.append(l); }
+  await styles(); has = await load(); if (signedIn()) await book.ready();      // styles(): the pop-ups and the storyboard
+}
+/** The campaigns of whoever is signed in, for the shelf. */
+export async function campaigns() { if (!signedIn()) return []; await book.ready(); return camps().map(c => ({ id: c.id, name: c.d.name, over: !!c.d.over, chars: crewOf(c).map(x => x.name || 'No name yet') })); }
+export const choose = id => { chosen = id; };
+export const sectionOf = ([, b]) => ({ g: 'games', questions: 'rules' })[b] || b || AT;
+/** The pack may arrive after the book opened (the DM just opened it for this player): read it again then. */
+export async function prepare() {
+  if (!has) has = await load(); if (signedIn()) { await book.ready(); if (!tidy) { tidy = true; tidyUp(); book.listen(why => why === 'there' && tidyUp()); } }
+  if (chosen && location.hash === '#/ts/games') { const id = chosen; chosen = ''; location.hash = `#/ts/g/${id}`; return false; } return true;
+}
+export function show(parts, params) {
+  const site = { view, setTitle }, a = parts[1] || ''; leave();
+  if (!has) { setTitle(NAME); view.innerHTML = `<section class="page ts"><h1>${NAME}</h1><p>${signedIn() ? 'This book isn’t open for you yet, or it hasn’t arrived. Ask your DM.' : 'Sign in with your code on the <a href="#/">shelf</a> to open Teens in Space.'}</p></section>`; return true; }
+  if (!Object.hasOwn(PAGES, a)) return false; PAGES[a](parts, params, site);
+  const n = document.querySelector('.top .nav'), on = n?.querySelector('a.active'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); return true;
+}
+function campaign(p, q, site) {
+  const c = campOf(p[2]); if (!c) { site.setTitle('Campaign'); view.innerHTML = '<section class="page ts"><h1>That campaign isn’t here</h1><p>It may have been deleted, or you’re not in it. <a href="#/ts/games">All campaigns</a></p></section>'; return; }
+  return p[3] === 'story' ? storyView(c, p.slice(4), q, site, head(c, '/story')) : p[3] === 'ship' ? shipView(c, site) : tableView(c, site);
+}
+function home(site) {
+  setTitle(NAME); const cover = TS.art.find(a => a.set === 'cover'), mine = chars().filter(c => c.owner === me()), on = camps().filter(c => !c.d.over);
+  const card = (h, b, s) => `<li><a href="#/ts/${h}"><b>${b}</b><span>${s}</span></a></li>`;
+  site.view.innerHTML = `<section class="page ts"><header class="ts-cover">${cover ? `<img src="${cover.pic}" width="${cover.w}" height="${cover.h}" alt="The cover of the Teens in Space rulebook">` : ''}<div><h1>${NAME}</h1><p class="lede">You’re young, far from home, on a mostly working ship with a mostly trustworthy crew.</p><p class="ts-line"><a class="btn primary" href="#/ts/crew/new">Make a character</a><a class="btn" href="#/ts/games">Campaigns</a></p></div></header>
+    ${on.length ? `<h2>Your campaigns</h2><ul class="ts-cards">${on.map(c => card(`g/${c.id}`, esc(c.d.name), esc(crewOf(c).map(x => x.name).join(', ') || 'No characters yet'))).join('')}</ul>` : ''}${mine.length ? `<h2>Your characters</h2><ul class="ts-cards">${mine.map(charCard).join('')}</ul>` : ''}
+    <h2>In the book</h2><ul class="ts-cards">${card('species', 'Species', plural(TS.species.length, 'species', 'species'))}${card('tropes', 'Tropes', 'Who you are, and which dice you roll')}${card('improvements', 'Improvements', 'What your points buy')}${card('ships', 'Ships', 'Classes, sizes and parts')}${card('rules', 'Rules', 'Checks, combat, Heat and running a game')}${card('rules/gear', 'Gear and prices', 'What things cost in Credits')}${card('questions', 'Questions', 'To answer together, or roll for')}</ul></section>`;
+}

@@ -493,6 +493,10 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
     Digital Tokens); the voyage's Map style buttons switch it for everyone. Page 7's colours are not named yet: the owner will say.
   - **To undo it:** the site before Astroprisma is the git tag `before-astroprisma`, and the database is
     `personal/backups/d1-20261222-before-astroprisma.sql` (and `...-before-astroprisma-deploy.sql`, just before the server update).
+- **Teens in Space** (the owner, 2026-12-25): a world of its own, built like D&D's (someone runs the game, characters, campaigns, storyboard) with a space look. From the owner's core book (private, `personal/books/teensinspace/`; `pack/SCHEMA.md` says how the pack is made). Code `docs/worlds/teensinspace/`, addresses `#/ts/...`, pack online `game-teensinspace-core`.
+  - Whoever the DM opens the book for reads all of it, the GM chapter too (the owner: they'd have access to the books anyway). Only a GM's own campaign secrets stay hidden. Signed out or not let in: nothing, not even the cover.
+  - The book has no ready-made campaigns, so there are none here. Anyone with the book can start one and is its GM.
+  - The storyboard (map, boards, journal) is this world's own copy of D&D's, without D&D rules. Where the book contradicts itself, the choice made is on the Rules page under house rulings.
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
   other work. `tools/books/meter.py` counts every Claude Code session on this PC in the window; no new book session past 80%,
   running ones stop at 87.5% and go on after the reset. Its scale is learnt from every real limit hit and from the app's meter

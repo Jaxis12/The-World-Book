@@ -135,6 +135,13 @@ try {
     ok((await put(SAM, it('apvoy1', 'a', '', [0, sam, kit], { g: 'astroprisma', t: 'voyage', name: 'V', hexes: { '0:3': { name: 'X' } } }))).s === 200, 'Sam starts a voyage with Kit aboard');
     r = (await call(KIT, 'GET', '/i')).o.items.find(i => i.id === 'apvoy1'); ok(r?.d.hexes['0:3'].name === 'X' && r.see === undefined, 'Kit sees it, not who else does');
     await call(MASTER, 'PUT', `/p/${sam}/game`, { game: 'astroprisma', on: false }); ok(!list((await call(SAM, 'GET', '/all')).o).includes('game-astroprisma-core'), 'and the DM shuts it again');
+    // Teens in Space: the book is one pack, open in full to whoever the DM opens it for; a GM's own secrets stay the GM's
+    await call(MASTER, 'PUT', '/s/game-teensinspace-core', { data: JSON.stringify({ format: 'world-book-pack', game: 'teensinspace', name: 'TS', rules: [{ id: 'gmonly', group: 'gm', name: 'GM', text: 'T' }] }) });
+    ok((await call(SAM, 'GET', '/s/game-teensinspace-core')).s === 404, 'Teens in Space stays shut until the DM opens it'); for (const p of [sam, kit]) await call(MASTER, 'PUT', `/p/${p}/game`, { game: 'teensinspace', on: true });
+    ok(JSON.stringify((await call(SAM, 'GET', '/s/game-teensinspace-core')).o).includes('gmonly'), 'then the player has all of the book, the GM part too');
+    ok((await put(SAM, it('tscamp1', 'a', '', [0, sam, kit], { g: 'teensinspace', t: 'camp', name: 'C', who: [kit] }), it('tsbub1', 'a', '', [0, sam, kit], { g: 'teensinspace', t: 'b', v: 'tscamp1', sh: 'crew', name: 'Port' }), it('gmtsbub1', 'a', '', 'none', { g: 'teensinspace', t: 'gm', of: 'tsbub1', secret: 'SPY' }))).s === 200, 'Sam runs a campaign with Kit in it');
+    r = (await call(KIT, 'GET', '/i')).o.items; ok(r.some(i => i.id === 'tsbub1') && !r.some(i => i.id === 'gmtsbub1') && !JSON.stringify(r).includes('SPY'), 'Kit gets the bubble, never its secret');
+    for (const p of [sam, kit]) await call(MASTER, 'PUT', `/p/${p}/game`, { game: 'teensinspace', on: false }); ok((await call(SAM, 'GET', '/s/game-teensinspace-core')).s === 404, 'and the DM shuts it again');
     // a player who runs a campaign, and the DM who plays in it
     await call(MASTER, 'PUT', '/s/dm-camp-mine', dmPack('Their adventure')); await call(MASTER, 'PUT', '/s/dm-for-mine', dmPack('Its creatures')); await call(MASTER, 'PUT', '/s/dm-camp-else', dmPack('Another'));
     r = await put(MASTER, it('campcc', 'g', '', 'none', { name: 'Kit runs', who: [sam, kit], dm: kit, from: 'mine' }), it('kitsec', 'b', 'campcc', 'none', { name: 'Lair', secret: 'BOSS' }), it('kitall', 'b', 'campcc', 'all', { name: 'Gate', secret: 'TRAP' }), it('kitstr', 's', '', 'none', { a: 'kitsec', b: 'kitall', label: 'leads to' })); ok(r.o.saved.length === 4, 'Kit is elected to run a campaign');

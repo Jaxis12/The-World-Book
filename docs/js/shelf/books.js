@@ -17,7 +17,14 @@ export const BOOKS = [
     coverPic: () => import('../../worlds/astroprisma/art.js').then(m => m.coverPic()),
     art: svg('<rect width="200" height="280" fill="#120a2e"/><circle cx="100" cy="118" r="88" fill="#2a1660"/><circle cx="100" cy="118" r="62" fill="#ff4f9a" opacity=".18"/><g fill="none" stroke="#ff4f9a" stroke-width="2"><path d="M100 64l46 26.5v53L100 170l-46-26.5v-53z"/><path d="M100 90l23 13.3v26.4L100 143l-23-13.3v-26.4z" stroke="#5ee0ff"/></g><circle cx="100" cy="117" r="9" fill="#ffd166"/><g fill="#fff"><circle cx="30" cy="40" r="1.6"/><circle cx="170" cy="58" r="1.2"/><circle cx="152" cy="22" r="1.8"/><circle cx="44" cy="214" r="1.3"/><circle cx="176" cy="230" r="1.6"/><circle cx="20" cy="150" r="1"/></g><path d="M0 248h200v32H0z" fill="#ff4f9a"/><text x="100" y="270" text-anchor="middle" font-size="19" font-weight="800" letter-spacing="3" fill="#120a2e" font-family="monospace">ASTROPRISMA</text>'),
   },
-  { dark: true }, { dark: true }, { dark: true },
+  {
+    id: 'teensinspace', name: 'Teens in Space', cover: '#14204d', trim: '#ffa24d', back: 'A mostly working ship and a mostly trustworthy crew.', at: 'ts', enter: '#/ts', story: '#/ts/games', locked: true,
+    about: 'Young, far from home and in charge of a spaceship: characters made step by step, a ship the crew builds together, exploding dice, and campaigns with a storyboard. Only for players the DM has opened it for.',
+    world: () => import('../../worlds/teensinspace/pages.js'),
+    coverPic: () => import('../../worlds/teensinspace/data.js').then(m => m.coverPic()),
+    art: svg('<rect width="200" height="280" fill="#0e1738"/><g fill="#fff"><circle cx="26" cy="34" r="1.5"/><circle cx="168" cy="26" r="1.8"/><circle cx="184" cy="120" r="1.2"/><circle cx="16" cy="140" r="1.4"/><circle cx="60" cy="18" r="1"/><circle cx="130" cy="44" r="1.2"/></g><circle cx="152" cy="82" r="30" fill="#58e0d0"/><ellipse cx="152" cy="82" rx="48" ry="9" fill="none" stroke="#ffa24d" stroke-width="4" transform="rotate(-18 152 82)"/><path d="M40 196 118 118 146 112 140 140 62 218z" fill="#f2f4ff"/><path d="M118 118 146 112 140 140z" fill="#ffa24d"/><circle cx="108" cy="150" r="11" fill="#26326a"/><circle cx="108" cy="150" r="7" fill="#58e0d0"/><path d="M74 162 46 160 40 196zM96 184 98 212 62 218z" fill="#d8622f"/><path d="M40 196 62 218 26 232z" fill="#ffd166"/><path d="M0 244h200v36H0z" fill="#ffa24d"/><text x="100" y="268" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="1" fill="#0e1738" font-family="sans-serif">TEENS IN SPACE</text>'),
+  },
+  { dark: true }, { dark: true },
 ];
 /** The book a page belongs to. D&D's pages have no name in front, because #/m/<slug> is on printed minis; another book's start with its own (#/ap/...). */
 export const bookOf = (parts = []) => BOOKS.find(b => b.at && b.at === parts[0]) || BOOKS[0];
