@@ -17,8 +17,9 @@ import { fellowRoute } from './fellow.js';
 import { hallRoute } from './hall.js';
 import { heroesRoute } from './heroes.js';
 import { levelOf, atLevel } from '../../../js/shared/savedrules.js';
+import { fromBackup, ours, sorted } from './games.js';
 
-const KEY = 'worldbook.characters.v1', PACKS = 'worldbook.packs.v1';
+const KEY = 'worldbook.characters.v1', PACKS = 'worldbook.packs.v1', OTHERS = 'worldbook.unsent.v1';
 let R = null, DATA = null, SPELLS = null;
 
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -46,7 +47,12 @@ export const store = {
   /** Move a character that's only in this browser online. owner: a player's number, for the DM. */
   goOnline(ch, owner) { const pack = ownPieces(ch); if (cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }, owner)) { const o = read(KEY, {}); delete o[ch.id]; write(KEY, o); } },
   /** Keep characters that couldn't be sent when signing out. */
-  keepHere(list) { const o = read(KEY, {}); for (const d of list) { o[d.character.id] = { ...d.character, saved: Date.now() }; if (d.pack) { try { savePack(tidyPack(d.pack)); } catch { /* leave it out */ } } } if (list.length) write(KEY, o); },
+  keepHere(all) { const { dnd: list, others } = sorted(all), o = read(KEY, {}); if (others.length) write(OTHERS, { ...read(OTHERS, {}), ...Object.fromEntries(others.map(d => [d.character.id, d])) }); for (const d of list) { o[d.character.id] = { ...d.character, saved: Date.now() }; if (d.pack) { try { savePack(tidyPack(d.pack)); } catch { /* leave it out */ } } } if (list.length) write(KEY, o); },
+  /** Other games' characters that couldn't be sent when somebody signed out here: offered to whoever signs in next. */
+  sendOthers() {
+    const o = Object.values(read(OTHERS, {})).filter(d => d?.character?.id && !cloud.get(d.character.id)); if (!o.length) return;
+    if (confirm(`${count(o.length, 'character')} from another World Book (${o.map(d => d.character.name || 'no name').join(', ')}) couldn’t be saved online before. Save ${o.length === 1 ? 'it' : 'them'} under this code?`)) { for (const d of o) cloud.put(d.character.id, d); write(OTHERS, {}); }
+  },
   packs() { const p = read(PACKS, []); return Array.isArray(p) ? p : []; },
 };
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -65,9 +71,9 @@ const ids = p => KINDS.flatMap(k => (p[k] || []).map(x => `${k} ${x.slug || x.n}
 /** The rules, with the packs the DM shares, the ones in this browser, and home-made pieces that came with online characters. */
 function makeRules() {
   const ok = (p, f) => { try { return [f(p)]; } catch { return []; } };      // one bad pack never stops the rest
-  shared = cloud.shared().filter(x => x.id !== 'spoilers').flatMap(x => ok(x.pack, tidyPack).map(pack => ({ ...x, pack }))); sharedIds = new Set(shared.flatMap(x => ids(x.pack)));
+  shared = cloud.shared().filter(x => x.id !== 'spoilers' && ours(x.pack, x.id)).flatMap(x => ok(x.pack, tidyPack).map(pack => ({ ...x, pack }))); sharedIds = new Set(shared.flatMap(x => ids(x.pack)));
   const with_ = cloud.items().filter(it => !it.data.game).flatMap(it => (it.data.pack ? ok(it.data.pack, tidyPack) : []));
-  base = [...shared.map(x => x.pack), ...store.packs().flatMap(p => ok(p, tidyPack)), ...with_]; guests.clear(); R = new Rules(DATA, SPELLS, withoutRepeats(base)).addTexts(ITEMS);
+  base = [...shared.map(x => x.pack), ...store.packs().filter(p => ours(p)).flatMap(p => ok(p, tidyPack)), ...with_]; guests.clear(); R = new Rules(DATA, SPELLS, withoutRepeats(base)).addTexts(ITEMS);
 }
 let base = []; const guests = new Map();
 /** The rules with the home-made pieces of someone else's character, which don't belong in this person's own lists. */
@@ -100,6 +106,7 @@ export function exportCharacter(ch) {
 async function importFile(file) {
   if (file.size > 5e6) throw new Error('That file is too big to be a character.');
   let o; try { o = JSON.parse(await file.text()); } catch { throw new Error('That file isn’t a World Book file.'); }
+  if (o?.format === 'world-book-pack' && !ours(o)) throw new Error('That’s content for another World Book, not for D&D.');
   if (o?.format === 'world-book-pack') { const p = tidyPack(o); savePack(p); return { pack: p }; }
   if (o?.format === 'world-book-backup') return { restored: restore(o) };
   if (o?.format !== 'world-book-character' || !o.character) throw new Error('That file isn’t a World Book character.');
@@ -130,7 +137,7 @@ export const signedIn = () => !cloud.available() || !!(cloud.who() && !cloud.who
 export async function signIn(code) {
   if (isCode(code)) throw new Error('That’s a character code. Sign in with your player code first, then paste it on the Players page.');
   try { store.keepHere(await cloud.signIn(code)); } catch (x) { throw new Error(x.status ? x.message : 'Couldn’t reach the online save. Check your connection and try again.'); }
-  if (R) makeRules(); start();
+  store.sendOthers(); if (R) makeRules(); start();
 }
 /** Signs out. Resolves with how many characters stay behind in this browser because they couldn't be sent, or null if they changed their mind. */
 export async function signOut() {
@@ -250,9 +257,8 @@ function restore(o) {
   if (me?.me.role !== 'dm') throw new Error('Sign in with your master code first, then open the backup.');
   let n = 0;
   for (const c of list) {
-    if (!c?.character || !/^[a-z0-9]{1,12}$/.test(c.character.id) || cloud.get(c.character.id)) continue;
-    const ch = tidy(c.character, c.character.id), owner = me.players.find(p => p.name === c.player)?.id || 0;
-    cloud.put(ch.id, { character: ch, ...(c.pack ? { pack: c.pack } : {}) }, owner); n++;
+    const data = fromBackup(c, tidy); if (!data || cloud.get(data.character.id)) continue;
+    cloud.put(data.character.id, data, me.players.find(p => p.name === c.player)?.id || 0); n++;
   }
   makeRules(); return n;
 }
