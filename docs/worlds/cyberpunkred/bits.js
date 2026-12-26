@@ -28,7 +28,7 @@ export function facts(list, x) {
   if (list === 'weapons') l.push(x.dmg ? `${x.dmg} damage` : '', x.rof ? `${x.rof} ${x.rof === 1 ? 'attack' : 'attacks'} a Turn` : '', x.mag ? `${x.mag} shots` : '', x.hands > 1 ? 'two hands' : '', x.conceal ? 'can be hidden' : '');
   else if (list === 'armor') l.push(x.shieldHp ? `${x.shieldHp} HP` : x.sp ? `SP ${x.sp}` : '', x.penalty ? Object.entries(x.penalty).filter(p => p[1]).map(([k, n]) => `${k} ${signed(n)}`).join(' ') : '');
   else if (list === 'cyberware') l.push(x.cat, x.hl ? `Humanity −${x.hl}` : 'no Humanity lost', x.gives ? `${x.gives} slots` : x.slots > 1 ? `takes ${x.slots} slots` : '');
-  else if (list === 'programs' || list === 'hardware') l.push(x.class || x.cat || '', x.slots ? plural(x.slots, 'slot') : ''); else if (list === 'ammo') l.push(x.per > 1 ? `${x.per} rounds` : '');
+  else if (list === 'programs' || list === 'hardware') l.push(x.class || x.cat || '', x.slots ? plural(x.slots, 'slot') : ''); else if (list === 'ammo') l.push(x.per > 1 ? `sold in packs of ${x.per}` : '');
   return l.filter(Boolean).join(', ');
 }
 /** Opens a thing of the book in a pop-up: what it is, its numbers, and the way to its own page. */

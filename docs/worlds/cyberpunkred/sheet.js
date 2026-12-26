@@ -5,7 +5,7 @@
 import { esc } from '../../js/shared/text.js';
 import { ask, say } from '../../js/shared/ui.js';
 import { book } from '../../js/shared/saved.js';
-import { CPR, get, nameOf, inline, plain, img, money, plural, signed, pageTag, href } from './data.js';
+import { CPR, brief, get, nameOf, inline, plain, img, money, plural, signed, pageTag, href } from './data.js';
 import { STATS, WOUND, derived, fresh, note, skillBase, skillKey, skillKeys, skillName, skillOf, hurt, deathSave, stabilize, rest, treat, mend, spendLuck, newSession, install, uninstall, plug, slots, give, sell, pay, ipFor, earnIP, uid } from './rules.js';
 import { act, campOf, camps, canEdit, charOf, chars, crewOf, foldActs, items, me, onAct, personName, removeChar, saveChar, table, tellRoll } from './store.js';
 import { page, sheet, neon, bar, empty } from './look.js';
@@ -79,8 +79,8 @@ function alarm(ch, v) {
 const onePerson = ch => { const f = F.pcOf(ch); return { S: { F: { round: 0, turn: '', list: [f], far: {}, log: [] }, chars: { [ch.id]: ch } }, f }; };
 const statRow = (ch, v) => `<ul class="cr-nums">${STATS.map(k => { const now = k === 'LUCK' ? v.luck : v.stats[k], was = v.base[k]; return `<li><button type="button" data-do="stat:${k}" title="${esc(get('stats', k.toLowerCase())?.full || k)}"><b>${now}</b><span>${k}</span>${now !== was ? `<small>of ${was}</small>` : ''}</button></li>`; }).join('')}</ul>`;
 function weapon(a, ch) {
-  const it = a.item, w = get('weapons', a.ref), kind = it?.ammo ? get('ammo', it.ammo) : null, low = a.mag && !a.loaded; return `<li class="${low ? 'dry' : ''}"><div class="cr-gun">${a.ref ? what('weapons', a.ref, a.name) : `<b>${esc(a.name)}</b>`}<small>${esc([nameOf(skillOf(a.skill)) || '', a.rof > 1 ? `${a.rof} attacks a Turn` : '1 attack a Turn', a.quality && a.quality !== 'Standard' ? `${a.quality} quality` : '', a.halves || a.melee && !a.whole ? 'half their armor counts' : '', ...(it?.atts || []).map(x => nameOf(get('attachments', x.ref || x)))].filter(Boolean).join(', '))}</small>${kind && a.mag ? `<small>Loaded with ${what('ammo', kind.id)}</small>` : ''}</div>
-    <div class="cr-dmg"><b>${esc(a.dmg || '–')}</b><small>damage</small></div>${a.mag ? `<div class="cr-mag${low ? ' bad' : ''}" aria-label="${a.loaded} of ${a.mag} shots"><b>${a.loaded}</b><small>of ${a.mag}</small></div>` : a.left ? `<div class="cr-mag"><b>${a.left}</b><small>left</small></div>` : '<div class="cr-mag"></div>'}<div class="cr-buy">${low ? '' : go(`fire:${a.key}`, 'Attack', 'small primary')}${a.mag && w ? go(`load:${a.key}`, 'Reload', low ? 'small primary' : 'small') : ''}</div></li>`;
+  const it = a.item, w = get('weapons', a.ref), kind = it?.ammo ? get('ammo', it.ammo) : null, low = a.mag && !a.loaded; return `<li class="${low ? 'dry' : ''}"><div class="cr-gun">${a.ref ? what('weapons', a.ref, a.name) : `<b>${esc(a.name)}</b>`}<small>${esc([nameOf(skillOf(a.skill)) || '', a.rof > 1 ? `${a.rof} attacks a Turn` : '1 attack a Turn', a.quality && a.quality !== 'Standard' ? `${a.quality} quality` : '', a.halves || a.melee && !a.whole ? 'half their armor counts' : '', ...(it?.atts || []).map(x => nameOf(get('attachments', x.ref || x)))].filter(Boolean).join(', '))}</small>${kind && a.mag ? `<small>Loaded with ${what('ammo', kind.id)}</small>` : ''}${a.round && !a.dmg ? `<small>${esc(brief(get('ammo', a.round)?.text || '', 190))}</small>` : ''}</div>
+    <div class="cr-dmg"><b>${esc(a.dmg || '–')}</b><small>${a.dmg ? 'damage' : 'no damage'}</small></div>${a.mag ? `<div class="cr-mag${low ? ' bad' : ''}" aria-label="${a.loaded} of ${a.mag} shots"><b>${a.loaded}</b><small>of ${a.mag}</small></div>` : a.left ? `<div class="cr-mag"><b>${a.left}</b><small>left</small></div>` : '<div class="cr-mag"></div>'}<div class="cr-buy">${low ? '' : go(`fire:${a.key}`, 'Attack', 'small primary')}${a.mag && w ? go(`load:${a.key}`, 'Reload', low ? 'small primary' : 'small') : ''}</div></li>`;
 }
 const TAB = {
   play(ch, v) {

@@ -6,8 +6,8 @@ import { esc } from '../../js/shared/text.js';
 
 export const G = 'cyberpunkred';
 export const LISTS = ['rules', 'tables', 'roles', 'stats', 'skills', 'paths', 'weapons', 'ranges', 'attachments', 'ammo', 'armor', 'gear', 'fashion', 'cyberware', 'programs', 'ice', 'demons', 'hardware', 'archs', 'drugs', 'injuries', 'vehicles', 'upgrades', 'services', 'housing', 'lifestyle', 'apps', 'zones', 'places', 'people', 'gangs', 'corps', 'encounters', 'missions', 'beats', 'markets', 'words', 'timeline', 'house', 'art'];
-/** CPR.<list> is a list, CPR.by.<list>[id] one entry. CPR.map is the city's shapes. */
-export const CPR = { books: [], map: null, by: {} };
+/** CPR.<list> is a list, CPR.by.<list>[id] one entry. CPR.map is the city's shapes. CPR.tutorial is what learn.js teaches: a pack of its own that isn't a book. */
+export const CPR = { books: [], map: null, tutorial: null, by: {} };
 for (const k of LISTS) { CPR[k] = []; CPR.by[k] = {}; }
 
 const isPack = p => p && typeof p === 'object' && p.game === G;
@@ -23,9 +23,9 @@ export async function more() { if (!cloud.who() || cloud.who().off) return false
 /** Two parts of one book about the same thing: every field of both, and both texts when they differ. */
 function join(a, b) { const out = { ...a, ...b }; for (const k of ['text', 'data', 'ability']) if (typeof a[k] === 'string' && typeof b[k] === 'string' && a[k] !== b[k]) out[k] = `${a[k]}\n\n${b[k]}`; out.page = a.page ?? b.page; return out; }
 export function build(packs) {
-  for (const k of LISTS) CPR[k] = []; CPR.books = []; CPR.map = null; const order = p => (p.book?.id === 'core' ? 0 : Number(p.book?.n) || 99) * 100 + (Number(p.part) || 0), at = {}; for (const k of LISTS) at[k] = new Map();
+  for (const k of LISTS) CPR[k] = []; CPR.books = []; CPR.map = CPR.tutorial = null; const order = p => (p.book?.id === 'core' ? 0 : Number(p.book?.n) || 99) * 100 + (Number(p.part) || 0), at = {}; for (const k of LISTS) at[k] = new Map();
   for (const p of [...packs].filter(isPack).sort((a, b) => order(a) - order(b))) {
-    const bk = p.book || { id: 'core', name: 'Core' }; if (bk.id !== 'art' && !CPR.books.some(b => b.id === bk.id)) CPR.books.push(bk); if (p.map) CPR.map = [p.map].flat()[0];
+    const bk = p.book || { id: 'core', name: 'Core' }; if (p.tutorial?.lessons) CPR.tutorial = p.tutorial; if (bk.id === 'tutorial') continue; if (bk.id !== 'art' && !CPR.books.some(b => b.id === bk.id)) CPR.books.push(bk); if (p.map) CPR.map = [p.map].flat()[0];
     for (const k of LISTS) for (const x of Array.isArray(p[k]) ? p[k] : []) {
       if (!x || typeof x !== 'object' || !x.id) continue; const e = { ...x, src: bk.id }, i = at[k].get(x.id), had = CPR[k][i];
       if (!had) { at[k].set(x.id, CPR[k].length); CPR[k].push(e); } else CPR[k][i] = k === 'tables' && x.add ? { ...had, rows: [...(had.rows || []), ...(x.rows || [])] } : had.src === bk.id ? join(had, e) : e;
