@@ -44,6 +44,8 @@ export function save(c, owner) {
   else if (was && book.mine(was) && !v) book.remove(copyId(ch.id), { undo: false });
   return ch;
 }
+/** Deletes a sheet and the copy its campaign had. */
+export const removePc = id => { if (book.get(copyId(id)) && book.mine(book.get(copyId(id)))) book.remove(copyId(id), { undo: false }); cloud.remove(id); };
 export const skillOf = (c, name) => { const s = c.skills.find(x => x.name.toLowerCase() === String(name).toLowerCase()); return s ? s.v : baseOf(skillNamed(name), c.chars); };
 /** Sanity lost, and what it does: 5 or more at once may be temporary insanity, a fifth of the day's Sanity is indefinite, 0 is the end. */
 export function loseSanity(c, n) {
@@ -56,9 +58,11 @@ export function loseSanity(c, n) {
 export function hurt(c, n) {
   const c2 = fresh({ ...c, hp: Math.max(0, c.hp - n) }), notes = [];
   if (n > c.hpMax) { c2.state.dead = true; notes.push('More damage at once than their most hit points: dead.'); }
-  else { if (n >= c.hpMax / 2 && n > 0) { c2.state.major = true; notes.push('Major wound: they fall, and must make a CON roll or pass out.'); } if (c2.hp === 0) { c2.state.out = true; if (c2.state.major) { c2.state.dying = true; notes.push('0 hit points with a major wound: dying. A CON roll at the end of every round, or they die, until First Aid.'); } else notes.push('0 hit points: unconscious.'); } }
+  else { if (n >= c.hpMax / 2 && n > 0) { c2.state.major = true; notes.push('Major wound: they fall, and must make a CON roll or pass out.'); } if (c2.hp === 0) { c2.state.out = true; if (c2.state.major) { c2.state.dying = true; notes.push('0 hit points with a major wound: dying. From the end of the next round, a CON roll every round, or they die, until First Aid. Medicine ends it: then take the ticks off.'); } else notes.push('0 hit points: unconscious.'); } }
   return { c: c2, notes };
 }
+/** A weapon from the books by its name, or by how the name begins: "Club, small" is the "Club, small (nightstick)". */
+export const weaponNamed = (n, l = COC.weapons) => { const k = n.trim().toLowerCase(), is = f => l.find(x => f(x.name.toLowerCase())); return k ? is(x => x === k) || is(x => x.replace(/\s*\(.*$/, '') === k) || is(x => x.startsWith(k)) : undefined; };
 /** A ready-made investigator from the book as a sheet. */
 export function fromBook(p) {
   const s = p.stats || {}, num = (v, d) => (Number.isFinite(v) ? v : parseInt(v, 10) || d), chars = Object.fromEntries(Object.keys(CHARS).map(k => [k, num(s[k], 50)]));
@@ -77,6 +81,13 @@ export function sheetsView(id, q, site) {
     ${ready.length ? `<h2 class="coc-group">Ready-made, from the books</h2><ul class="coc-cards">${ready.map(p => `<li><a class="coc-person" href="${href('n', p.id)}">${img(p.id) || '<i class="noface" aria-hidden="true"></i>'}<span><b>${esc(p.name)}</b><i>${esc([p.job, p.age].filter(Boolean).join(', '))}</i><small>${esc(brief(p.nation || '', 40))}</small></span></a></li>`).join('')}</ul>` : ''}`);
 }
 
+/** Does an occupation's list of skills have this one? The books write “Art/Craft”, “Own Language” and “Electrical or Mechanical Repair” where the skill list has other names. */
+export function jobHas(skills, name) {
+  const low = (skills || []).join(' | ').toLowerCase().replace(/\bart\/craft|\bart(?= \()/g, 'art and craft').replace(/own or other language/g, 'language (own) | language (other)').replace(/own language/g, 'language (own)').replace(/other language/g, 'language (other)').replace(/electrical or mechanical repair/g, 'electrical repair | mechanical repair');
+  const [, base, kind = ''] = String(name).toLowerCase().match(/^([^(]+?)\s*(?:\((.*)\))?$/) || [, String(name).toLowerCase()]; if (base === 'credit rating') return true; if (/interpersonal/.test(low) && /^(charm|fast talk|intimidate|persuade)$/.test(base)) return true;
+  if (base === 'language') return kind === 'own' ? low.includes('language (own)') : /language \(other\)|(^|\| )language( \||$)/.test(low);
+  const named = low.split(base).slice(1).map(x => x.match(/^\s*\(([^)]*)/)?.[1] || ''); return named.length > 0 && (!kind || named.some(n => !n || /\b(any|e\.g|two|other|etc|fits)\b/.test(n) || n.split(/,|\/|\bor\b/).some(x => x.trim() && (kind.includes(x.trim()) || x.includes(kind)))));
+}
 /** Making one: characteristics, age, occupation, skills, story. Everything stays on one page, so nothing is lost going back. */
 function maker(q, site) {
   const from = get('people', q.get('from') || ''); if (from) { const c = save(fromBook(from)); location.replace(`#/coc/investigators/${c.id}`); return; }
@@ -84,16 +95,16 @@ function maker(q, site) {
   const root = page(site, 'Make an investigator', '<h1>Make an investigator</h1><div data-out></div>', 'coc-file'), out = root.querySelector('[data-out]');
   const job = () => jobs.find(j => j.id === m.job), all = () => [...choices().map(s => ({ name: s.name, base: baseOf(s, m.chars) })), ...m.extra.map(n => ({ name: n, base: baseOf(skillNamed(n), m.chars) }))];
   const pool = () => { const spent = Object.values(m.put).reduce((a, b) => ({ o: a.o + (b.o || 0), p: a.p + (b.p || 0) }), { o: 0, p: 0 }); return { o: job() ? pointsOf(job().points, m.chars) - spent.o : 0, p: m.chars.int * 2 - spent.p }; };
-  const inJob = name => { const j = job(); if (!j) return false; const low = (j.skills || []).join(' | ').toLowerCase(), b = name.toLowerCase().replace(/\s*\(.*$/, ''); return low.includes(b) || b === 'credit rating' || (/interpersonal/.test(low) && /charm|fast talk|intimidate|persuade/.test(b)); };
+  const inJob = name => { const j = job(); return !!j && jobHas(j.skills, name); };
   const draw = () => {
     const d = derived(m.chars, m.age), a = ageRules(m.age), p = pool(), j = job();
     out.innerHTML = `<div class="coc-panel"><h2>1. Characteristics</h2><p><button type="button" class="btn" data-do="roll">Roll all eight</button> <button type="button" class="btn" data-do="quick">Quick: 40 50 50 50 60 60 70 80</button> <span class="hint">Any number can also be typed. Swap two by typing both.</span></p>
         <div class="coc-chars edit">${Object.entries(CHARS).map(([k, n]) => `<label><small>${n}</small><input type="number" min="1" max="99" data-ch="${k}" value="${m.chars[k]}"><i>${half(m.chars[k])} / ${fifth(m.chars[k])}</i></label>`).join('')}<label><small>Luck</small><input type="number" min="1" max="99" data-luck value="${m.luck}"><i>3D6×5</i></label></div>
         <p class="coc-facts">${[['HP', d.hp], ['MP', d.mp], ['Sanity', d.san], ['Move', d.move], ['Damage bonus', d.db], ['Build', d.build], ['Dodge', d.dodge]].map(([n, v]) => `<span><b>${n}</b> ${v}</span>`).join('')}</p></div>
       <div class="coc-panel"><h2>2. Age</h2><p><label>Age <input type="number" min="15" max="89" data-age value="${m.age}"></label> ${m.aged ? `<b>${esc(m.aged)}</b>` : '<button type="button" class="btn" data-do="age">Apply what this age does</button>'}</p>
-        <p class="hint">At ${m.age}: ${[a.eduLess ? `EDU −${a.eduLess}, Luck rolled twice` : `${a.edu} EDU improvement check${a.edu === 1 ? '' : 's'}`, a.take ? `−${a.take} spread over ${a.from.map(x => CHARS[x]).join(', ')}` : '', a.app ? `APP −${a.app}` : ''].filter(Boolean).join('; ')}. The button spreads the loss evenly; type the numbers if you want it otherwise.</p></div>
+        <p class="hint">At ${m.age}: ${[a.eduLess ? `EDU −${a.eduLess}, Luck rolled twice` : `${a.edu} EDU improvement check${a.edu === 1 ? '' : 's'}`, a.take ? `−${a.take} spread over ${a.from.map(x => CHARS[x]).join(', ')}` : '', a.app ? `APP −${a.app}` : ''].filter(Boolean).join('; ')}. An improvement check: D100 over your EDU adds 1D10 to it.${a.take ? ' The button spreads the loss evenly; type the numbers if you want it otherwise.' : ''}</p></div>
       <div class="coc-panel"><h2>3. Occupation</h2><p><select data-job aria-label="Occupation"><option value="">Pick one</option>${jobs.map(x => `<option value="${esc(x.id)}"${x.id === m.job ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></p>
-        ${j ? `<p>${esc(j.text || '')} ${pageTag(j)}</p><p><b>Skills:</b> ${esc((j.skills || []).join(', '))}</p><p><b>Credit Rating:</b> ${(j.credit || []).join(' to ')} · <b>Points:</b> ${esc(j.points)}</p>` : '<p class="hint">The occupation decides which skills get the most points.</p>'}</div>
+        ${j ? `<p>${esc(j.text || '')} ${pageTag(j)}</p><p><b>Skills:</b> ${esc((j.skills || []).join(', '))}</p>${/\bany\b.*other/i.test((j.skills || []).join(' ')) ? '<p class="hint">“Any other skill” is your own choice: occupation points may go there too, wherever it is in the list.</p>' : ''}<p><b>Credit Rating:</b> ${(j.credit || []).join(' to ')} · <b>Points:</b> ${esc(j.points)}</p>` : '<p class="hint">The occupation decides which skills get the most points.</p>'}</div>
       <div class="coc-panel"><h2>4. Skills</h2><p class="coc-pool"><span class="${p.o < 0 ? 'bad' : ''}"><b>${p.o}</b> occupation points left</span> <span class="${p.p < 0 ? 'bad' : ''}"><b>${p.p}</b> personal interest points left</span></p>
         <p class="coc-add"><input type="text" list="coc-skills" data-new placeholder="Add a specialisation: Science (Biology), Language (Latin)" aria-label="Add a skill"><datalist id="coc-skills">${COC.skills.flatMap(s => (s.rare ? [s.name] : Object.keys(kindsOf(s)).map(n => `${s.name} (${n})`))).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist><button type="button" class="btn" data-do="add">Add</button></p>
         <div class="coc-scroll"><table class="coc-tab coc-maker"><thead><tr><th scope="col">Skill</th><th scope="col">Starts at</th><th scope="col">Occupation</th><th scope="col">Personal</th><th scope="col">Total</th></tr></thead><tbody>${all().sort((x, y) => inJob(y.name) - inJob(x.name) || x.name.localeCompare(y.name)).map(s => { const u = m.put[s.name] || {}; return `<tr class="${inJob(s.name) ? 'job' : ''}"><th scope="row">${esc(s.name)}</th><td>${s.base}</td><td><input type="number" min="0" max="99" data-put="o" data-s="${esc(s.name)}" value="${u.o || ''}" aria-label="Occupation points in ${esc(s.name)}"></td><td><input type="number" min="0" max="99" data-put="p" data-s="${esc(s.name)}" value="${u.p || ''}" aria-label="Personal points in ${esc(s.name)}"></td><td><b>${s.base + (u.o || 0) + (u.p || 0)}</b></td></tr>`; }).join('')}</tbody></table></div></div>
@@ -102,12 +113,12 @@ function maker(q, site) {
   };
   const ageing = () => {
     const a = ageRules(m.age), said = []; m.chars.edu = clamp(m.chars.edu - a.eduLess, 1, 99); if (a.eduLess) said.push(`EDU −${a.eduLess}`);
-    for (let i = 0; i < a.edu; i++) { const r = improve(m.chars.edu); m.chars.edu = Math.min(99, r.now); said.push(r.up ? `EDU +${r.up}` : 'EDU stays'); }
+    for (let i = 0; i < a.edu; i++) { const r = improve(m.chars.edu); m.chars.edu = Math.min(99, r.now); said.push(r.up ? `EDU +${r.up}` : 'the EDU check didn’t raise it'); }
     let t = a.take, i = 0; while (t > 0 && a.from.some(k => m.chars[k] > 5)) { const k = a.from[i++ % a.from.length]; if (m.chars[k] > 5) { m.chars[k] -= 5; t -= 5; } } if (a.take) said.push(`−${a.take} over ${a.from.map(k => CHARS[k]).join(', ')}`);
     m.chars.app = Math.max(1, m.chars.app - a.app); if (a.app) said.push(`APP −${a.app}`); if (a.luck) { m.luck = Math.max(m.luck, (die(6) + die(6) + die(6)) * 5); said.push(`Luck ${m.luck}`); } m.aged = `Done: ${said.join(', ')}`;
   };
   root.addEventListener('change', e => {
-    const t = e.target, d = t.dataset, y = window.scrollY; if (d.ch) m.chars[d.ch] = clamp(n0(t.value, 50), 1, 99); else if ('luck' in d) m.luck = clamp(n0(t.value, 50), 1, 99); else if ('age' in d) { m.age = clamp(n0(t.value, 30), 15, 89); } else if ('job' in d) m.job = t.value; else if (d.put) (m.put[d.s] ||= {})[d.put] = clamp(n0(t.value), 0, 99); else if (d.w) { m[d.w] = t.value; return; } else return;
+    const t = e.target, d = t.dataset, y = window.scrollY; if (d.ch) m.chars[d.ch] = clamp(n0(t.value, m.chars[d.ch]), 1, 99); else if ('luck' in d) m.luck = clamp(n0(t.value, 50), 1, 99); else if ('age' in d) { m.age = clamp(n0(t.value, 30), 15, 89); } else if ('job' in d) m.job = t.value; else if (d.put) (m.put[d.s] ||= {})[d.put] = clamp(n0(t.value), 0, 99); else if (d.w) { m[d.w] = t.value; return; } else return;
     const key = d.put ? `[data-put="${d.put}"][data-s="${CSS.escape(d.s)}"]` : ''; draw(); window.scrollTo(0, y); if (key) { const rows = [...root.querySelectorAll(`[data-put="${d.put}"]`)], i = rows.findIndex(x => x.dataset.s === d.s); rows[i]?.focus(); }
   });
   root.addEventListener('click', e => {
@@ -168,14 +179,14 @@ function sheetView(id, site) {
     else if (d.skill) rollFor(d.skill, value(d.skill));
     else if (d.attack) { const w = c.weapons[d.attack]; rollFor(w.skill, skillOf(c, w.skill), { fight: true, weapon: Number(d.attack) }); }
     else if (d.hit) { const w = c.weapons[d.hit], melee = /fighting/i.test(w.skill), ex = st.last?.weapon === Number(d.hit) && st.last.ok && (w.impale && !melee ? st.last.level >= 4 : st.last.level >= 4), r = damage(isDice(w.dmg) ? w.dmg : '0', { extreme: ex, impale: ex && w.impale }), more = melee && c.db !== '0' ? roll(c.db, { max: ex }) : null, sub = melee && /^-/.test(c.db) ? -Number(c.db.slice(1)) : more?.total || 0, total = Math.max(0, r.total + sub); st.note = `${w.name}: ${total} damage (${r.text}${sub ? `, damage bonus ${sub > 0 ? '+' : ''}${sub}` : ''})`; say(`${c.name}: ${st.note}`, c.case); draw(); }
-    else if (d.step) { const by = Number(d.by), k = d.step; if (k === 'san' && by < 0) { const r = loseSanity(c, 1); put(r.c, r.notes.join(' ')); } else put({ ...c, [k]: c[k] + by, ...(k === 'hp' && by > 0 ? { state: { ...c.state, out: false, dying: false } } : {}) }); }
+    else if (d.step) { const by = Number(d.by), k = d.step; if (k === 'san' && by < 0) { const r = loseSanity(c, 1); put(r.c, r.notes.join(' ')); } else put({ ...c, [k]: c[k] + by, ...(k === 'hp' && by > 0 ? { state: { ...c.state, out: !!c.state.dying && !!c.state.out } } : {}) }); }
     else if (d.del) put({ ...c, skills: c.skills.filter(s => s.name !== d.del) }); else if (d.wdel) put({ ...c, weapons: c.weapons.filter((w, i) => i !== Number(d.wdel)) });
     else act(d.do);
   });
   function act(k) {
     if (k === 'edit') { st.edit = !st.edit; draw(); }
     if (k === 'addskill') { const n = root.querySelector('[data-newskill]').value.trim(); if (n && !c.skills.some(s => s.name.toLowerCase() === n.toLowerCase())) put({ ...c, skills: [...c.skills, { name: n, v: baseOf(skillNamed(n), c.chars) }] }); }
-    if (k === 'weapon') { const n = root.querySelector('[data-weapon]').value.trim(), w = COC.weapons.find(x => x.name.toLowerCase() === n.toLowerCase()); if (n) put({ ...c, weapons: [...c.weapons, w ? { ...w, malf: String(w.malf || '') } : { name: n, dmg: '1D4' }] }); }
+    if (k === 'weapon') { const n = root.querySelector('[data-weapon]').value.trim(), w = weaponNamed(n); if (n) put({ ...c, weapons: [...c.weapons, w ? { ...w, malf: String(w.malf || '') } : { name: n, dmg: '1D4' }] }, w ? '' : `“${n}” isn’t in the books, so it does 1D4.`); }
     if (k === 'push' && st.last) rollFor(st.last.name, st.last.skill, { pushed: true });
     if (k === 'spend' && st.last) { const n = luckFor(st.last), r = st.last; st.last = { ...r, n: r.need, ok: true, level: Math.max(2, r.diff === 5 ? 4 : r.diff === 2 ? 3 : 2), noLuck: true }; say(`${c.name}: spends ${n} Luck on ${r.name}`, c.case); put({ ...c, luck: c.luck - n }, `Spent ${n} Luck. No tick for improvement on a roll bought with Luck.`); }
     if (k === 'san') { const t = root.querySelector('[data-loss]').value, r = { ...check(c.san), name: 'Sanity', noPush: true, noLuck: true }; st.last = r; if (!/\d/.test(t)) return; const n = sanLoss(t, r), x = loseSanity(c, n); say(`${c.name}: Sanity, ${r.text}; loses ${n}`, c.case); put(x.c, `Loses ${n} Sanity. ${x.notes.join(' ')}`); }
@@ -183,14 +194,14 @@ function sheetView(id, site) {
     if (k === 'luck') rollFor('Luck', c.luck, { noPush: true, noLuck: true });
     if (k === 'day') put({ ...c, lost: 0, day: c.san }, `A new day: Sanity ${c.san}, nothing lost yet.`);
     if (k === 'grow') { const said = []; let san = 0; const skills = c.skills.map(s => { if (!s.tick) return s; const r = improve(s.v); if (r.up) said.push(`${s.name} +${r.up}`); if (s.v < 90 && r.now >= 90) { const x = roll('2D6').total; san += x; said.push(`mastery: Sanity +${x}`); } return { ...s, v: r.now, tick: false }; }), l = die(100), up = l > c.luck ? roll('1D10').total : 0; st.last = null; put({ ...c, skills, san: c.san + san, luck: Math.min(99, c.luck + up) }, `Improvement: ${said.join(', ') || 'no skill went up'}.${up ? ` Luck +${up}.` : ' Luck stays.'}`); }
-    if (k === 'remove' && confirm(`Delete ${c.name || 'this investigator'}? This can’t be undone.`)) { if (book.get(copyId(id)) && book.mine(book.get(copyId(id)))) book.remove(copyId(id), { undo: false }); cloud.remove(id); location.hash = '#/coc/investigators'; }
+    if (k === 'remove' && confirm(`Delete ${c.name || 'this investigator'}? This can’t be undone.`)) { removePc(id); location.hash = '#/coc/investigators'; }
   }
   root.addEventListener('change', e => {
     if (!can) return; const t = e.target, d = t.dataset;
     if (d.w) { const [a, k] = d.w.split('.'); const c2 = k ? { ...c, words: { ...c.words, [k]: t.value } } : { ...c, [a]: t.value }; const owner = c.owner; c = { ...save(c2), owner }; }
     else if (d.tick) put({ ...c, skills: c.skills.map(s => (s.name === d.tick ? { ...s, tick: t.checked } : s)) }); else if (d.state) put({ ...c, state: { ...c.state, [d.state]: t.checked } });
     else if (d.sv) put({ ...c, skills: c.skills.map(s => (s.name === d.sv ? { ...s, v: n0(t.value) } : s)) }); else if (d.sn) put({ ...c, skills: c.skills.map(s => (s.name === d.sn && t.value.trim() ? { ...s, name: t.value.trim() } : s)) });
-    else if (d.ch) put({ ...c, chars: { ...c.chars, [d.ch]: n0(t.value, 50) } }); else if (d.f) put({ ...c, [d.f]: ['age', 'hpMax', 'mpMax', 'move'].includes(d.f) ? n0(t.value, c[d.f]) : t.value }); else if ('case' in d) put({ ...c, case: t.value });
+    else if (d.ch) put({ ...c, chars: { ...c.chars, [d.ch]: n0(t.value, c.chars[d.ch]) } }); else if (d.f) put({ ...c, [d.f]: ['age', 'hpMax', 'mpMax', 'move'].includes(d.f) ? n0(t.value, c[d.f]) : t.value }); else if ('case' in d) put({ ...c, case: t.value });
   });
   draw(); return root;
 }

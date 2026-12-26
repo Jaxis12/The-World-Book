@@ -194,7 +194,7 @@ body[data-book="astroprisma"] ::selection { background: rgba(255, 95, 168, .45);
 .ap-list li { border-bottom-color: var(--line); padding: .35em 0; } .ap-list li a { font-weight: 600; }
 /* lists of enemies and gear: plain case, readable */
 h2.ap-group, .ap-group > h2 { text-transform: uppercase; letter-spacing: .1em; font-size: .9rem; color: var(--accent-2); border-bottom: 1px solid var(--line); padding-bottom: .25em; margin-top: 1.6em; }
-.ap-list li { align-items: baseline; } .ap-list li a { flex: 0 0 auto; max-width: 40%; } .ap-list small { font-size: .85rem; line-height: 1.4; }
+.ap-list li { align-items: baseline; } .ap, .ap-guide, .apd { font-variant-ligatures: none; } .ap-list li > b { flex: 0 0 auto; max-width: 42%; overflow-wrap: break-word; word-break: normal; } .ap-list li a { flex: 0 0 auto; max-width: 40%; } .ap-list small { font-size: .85rem; line-height: 1.4; }
 .ap-page { color: var(--ink-2); border-color: var(--line); font-family: var(--mono); font-size: .72rem; letter-spacing: 0; text-transform: none; }
 /* tables: compact, striped, numbers in a fixed font */
 body[data-book="astroprisma"] table { width: 100%; }
@@ -333,7 +333,7 @@ body[data-book="astroprisma"] .ap-stall .ap-ware h3 a, body[data-book="astropris
 body[data-book="astroprisma"] .st-net .ap-ware h3 a { color: #07110a; }
 body[data-book="astroprisma"] .ap-stall .ap-stallhead h2 { color: #fff; }
 .st-weapons.ap-stall { --s-head: #efebe3; }
-.ap-pinned { position: sticky; bottom: 0; z-index: 4; padding-top: .5em; }
+.ap-pinned { position: sticky; bottom: 0; z-index: 4; padding-top: .5em; } .ap-pinned > .hint { margin: 0; padding: .45em .8em; background: #efebe3; color: #14061d; box-shadow: 0 -4px 14px rgba(0, 0, 0, .2); }
 .ap-pinned .ap-ware.big { max-height: 48vh; overflow: auto; box-shadow: 0 -8px 24px rgba(0, 0, 0, .25); }
 .ap-stall { overflow: clip; }
 body[data-book="astroprisma"] .st-weapons .btn.primary, body[data-book="astroprisma"] .st-mods .btn.primary { background: #e1262c; border-color: #e1262c; color: #fff; }

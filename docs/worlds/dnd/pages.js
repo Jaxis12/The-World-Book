@@ -23,6 +23,8 @@ import { printView } from './monsters/print.js';
 import { load } from './monsters/load.js';
 import { dress } from './pages/dark.js';
 import { useArt, thumb } from './monsters/thumb.js';
+import { learnRoute } from './tutorial/learn.js';
+import { walk } from './tutorial/guide.js';
 
 let DB = null;
 const PAGES = {
@@ -36,6 +38,7 @@ const PAGES = {
   look: (p, q, site) => lookRoute(q, site),
   story: (p, q, site) => storyRoute(site),
   mine: (p, q, site) => mineRoute(p.slice(1), site),
+  learn: (p, q, site) => learnRoute(p.slice(1), site),
   settings: (p, q, site) => settingsView(site),
   cover: (p, q, site) => home(site),
   credits: (p, q, site) => creditsView(site),
@@ -76,7 +79,7 @@ export async function prepare(again) {
 }
 /** Opens a page. False if this world has no such page. */
 export function show(parts, params) {
-  const [a, b, c] = parts, site = { view, setTitle, DB, thumb };
+  const [a, b, c] = parts, site = { view, setTitle, DB, thumb }; walk();      // the tutorial's card goes along
   if (a === 'npcs' && b === 'in' && c) return peopleRoute(parts.slice(2), params, site), true;
   if (a === 'm' && DB.bySlug[b]) return (c === 'print' ? printView : creatureView)(DB.bySlug[b], site), true;
   if (a === 'themes' || (a === 'settings' && b === 'themes')) return themesView(site), true;      // #/themes is the older address

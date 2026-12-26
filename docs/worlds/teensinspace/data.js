@@ -11,7 +11,8 @@ for (const k of LISTS) { TS[k] = []; TS.by[k] = new Map(); }
 export const STATS = { brains: 'Brains', brawn: 'Brawn', fight: 'Fight', flight: 'Flight', charm: 'Charm', grit: 'Grit' };
 export const DICE = [20, 12, 10, 8, 6, 4];
 
-const isPack = p => p && typeof p === 'object' && p.game === G;
+/** The tutorial's lessons are a pack of this game too, but not a book: learn.js reads those. */
+const isPack = p => p && typeof p === 'object' && p.game === G && !p.tutorial;
 /** Reads the packs this person has. True when there's any content. */
 export async function load() {
   await cloud.packsReady(); let got = cloud.shared().filter(x => isPack(x.pack));

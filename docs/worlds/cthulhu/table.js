@@ -43,26 +43,50 @@ export function leads(d) {
 }
 
 // ------------------------------------------------------------------ the fight
-/** Who acts first: highest DEX; a gun that's ready counts 50 more. */
-export const order = l => [...l].sort((a, b) => (b.dex + (b.gun ? 50 : 0)) - (a.dex + (a.gun ? 50 : 0)) || a.name.localeCompare(b.name));
+/** Who acts first: highest DEX; a gun that's ready counts 50 more. The same DEX stays as the list has it: settle() puts the better fighter first. */
+export const order = l => [...l].sort((a, b) => (b.dex + (b.gun ? 50 : 0)) - (a.dex + (a.gun ? 50 : 0)));
+const down = x => /dead|dying|out/.test(x.state || '');
+/** The fighters with what their sheets say now: an investigator's hit points and state live on the sheet, not in the fight. */
+export const fromSheets = (l, pcs) => l.map(x => { const pc = x.pc && pcs.find(c => c.id === x.pc); return pc ? { ...x, hp: pc.hp, max: pc.hpMax, state: pc.state.dead ? 'dead' : pc.state.dying ? 'dying' : pc.state.out ? 'out cold' : pc.state.major ? 'major wound' : '' } : x; });
+/** Who has had their turn this round. An older fight that doesn't say: everybody before the one whose turn it is. */
+const been = (f, l) => { const all = order(l); return f.done || (f.begun ? all.slice(0, Math.max(0, all.findIndex(x => x.key === f.turn))).map(x => x.key) : []); };
+/** The fight goes to the quickest one who's still up and hasn't had a turn this round. begun: somebody has had one, so whoever joins now waits for their place. */
+export function advance(f, l = f.list) {
+  const all = order(l), up = all.filter(x => !down(x)); f.done = [...been(f, l), f.turn].filter(Boolean); f.begun = true; if (!up.length) return f; const n = up.find(x => !f.done.includes(x.key));
+  if (n) { f.turn = n.key; f.done.push(...all.slice(0, all.indexOf(n)).filter(x => down(x) && !f.done.includes(x.key)).map(x => x.key)); } else { f.turn = up[0].key; f.done = []; f.round = (f.round || 1) + 1; } return f;
+}
+/** After somebody joined, left or readied a gun: until anybody has acted the turn is the quickest one's; later it only moves when the one who had it left. Who readies a gun keeps the turn they still have; who joins ahead of the one acting begins next round. */
+export function settle(f, before = f.list) {
+  f.list = [...f.list].sort((a, b) => (b.skill || 0) - (a.skill || 0));
+  if (f.begun) { const l = order(f.list), at = l.findIndex(x => x.key === f.turn); f.done = [...been(f, before), ...l.slice(0, Math.max(0, at)).filter(x => !before.some(y => y.key === x.key)).map(x => x.key)]; }
+  const all = order(f.list), first = all.find(x => !down(x)) || all[0]; if ((f.round || 1) === 1 && !f.begun) f.turn = first?.key || '';
+  else if (!all.some(x => x.key === f.turn)) { const after = all.find(x => !down(x) && !f.done?.includes(x.key)); if (after) f.turn = after.key; else { f.turn = first?.key || ''; f.done = []; f.round = (f.round || 1) + 1; } } return f;
+}
 const num = (v, d = 0) => (Number.isFinite(v) ? v : parseInt(v, 10) || d);
-export const fighter = (p, i = 0, pulp = false) => { const m = p.members?.[i % (p.members.length || 1)] || {}, s = { ...p.stats, ...m }, hp = num(pulp && p.pulp?.hp ? p.pulp.hp : s.hp, 10); return { key: newId(6), ref: p.id, name: p.members?.length ? `${p.name} ${m.name || i + 1}` : i ? `${p.name} ${i + 1}` : p.name, dex: num(s.dex, 50), hp, max: hp, foe: true, state: '' }; };
-/** Damage to a fighter in the tracker. Half their hit points in one blow is a major wound. */
-export function strike(f, n) { const hp = Math.max(0, Math.min(f.max, f.hp - n)); return { ...f, hp, state: n > f.max ? 'dead' : hp === 0 ? (n >= f.max / 2 || f.state === 'major wound' ? 'dying' : 'out cold') : n > 0 && n >= f.max / 2 ? 'major wound' : hp > 0 && n < 0 && /out|dying/.test(f.state) ? '' : f.state }; }
+export const fighter = (p, i = 0, pulp = false) => { const m = p.members?.[i % (p.members.length || 1)] || {}, s = { ...p.stats, ...m }, hp = num(pulp && p.pulp?.hp ? p.pulp.hp : s.hp, 10); return { key: newId(6), ref: p.id, name: p.members?.length ? `${p.name} ${m.name || i + 1}` : i ? `${p.name} ${i + 1}` : p.name, dex: num(s.dex, 50), hp, max: hp, foe: true, state: '', skill: Math.max(0, ...(p.combat || []).map(a => num(a.pct))) }; };
+export const FOE_STATES = ['major wound', 'out cold', 'dying', 'dead'];
+/** Damage to a fighter in the tracker (less than 0 heals). Half their hit points in one blow is a major wound, and it stays one. Hit points alone end neither dying nor death: that's for the Keeper to say. */
+export function strike(f, n) {
+  const hp = Math.max(0, Math.min(f.max, f.hp - n)), was = f.state || '', major = !!f.major || /major|dying/.test(was) || (n > 0 && n >= f.max / 2); let state = was;
+  if (n > f.max) state = 'dead'; else if (/dead|dying/.test(was) || !n) state = was; else if (n < 0) state = was === 'out cold' && hp > 0 ? (major ? 'major wound' : '') : was; else if (hp === 0) state = major ? 'dying' : 'out cold'; else if (major && was !== 'out cold') state = 'major wound';
+  return { ...f, hp, state, major };
+}
+/** The Keeper says how somebody is: after a CON roll, Medicine, or a mistake. */
+export const declare = (f, state) => ({ ...f, state, major: /major|dying/.test(state) || (state === 'out cold' && !!f.major) });
 // The server sends a campaign whole to everybody in it, so a foe's hit points never go in there: they're in an item of the Keeper's own (t 'foes',
 // see 'none'), and the campaign only says how hurt a foe looks.
 export const looks = (hp, max) => (hp <= 0 ? 'down' : hp <= max / 2 ? 'badly hurt' : hp < max ? 'hurt' : 'unhurt');
 /** A fight split into what everyone gets and the Keeper's numbers: { fight, hp: { key: [now, most] } } */
-export function hide(f) { const hp = {}; return { fight: { ...f, list: (f.list || []).map(x => { if (!x.foe) return x; const { hp: now, max, ...rest } = x; hp[x.key] = [now, max]; return { ...rest, look: looks(now, max) }; }) }, hp }; }
+export function hide(f) { const hp = {}; return { fight: { ...f, list: (f.list || []).map(x => { if (!x.foe) return x; const { hp: now, max, skill = 0, ...rest } = x; hp[x.key] = [now, max, skill]; return { ...rest, look: looks(now, max) }; }) }, hp }; }
 /** The two together again, for the Keeper. */
-export const unhide = (f, hp = {}) => ({ ...f, list: (f.list || []).map(x => (x.foe && hp[x.key] ? { ...x, hp: hp[x.key][0], max: hp[x.key][1] } : x)) });
+export const unhide = (f, hp = {}) => ({ ...f, list: (f.list || []).map(x => (x.foe && hp[x.key] ? { ...x, hp: hp[x.key][0], max: hp[x.key][1], skill: hp[x.key][2] || 0 } : x)) });
 const foesId = id => `cf${id}`.slice(0, 24), numbers = id => book.get(foesId(id))?.d.hp || {};
 function fightHtml(v) {
   const f = isKeeper(v) && v.d.fight ? unhide(v.d.fight, numbers(v.id)) : v.d.fight, keep = isKeeper(v), pcs = party(v); if (!f?.on) return keep ? '<p><button type="button" class="btn" data-do="fight">Start a fight</button></p>' : '<p class="hint">No fight going on.</p>';
-  const l = order(f.list || []).map(x => { const pc = x.pc && pcs.find(c => c.id === x.pc); return pc ? { ...x, hp: pc.hp, max: pc.hpMax, state: pc.state.dead ? 'dead' : pc.state.dying ? 'dying' : pc.state.out ? 'out cold' : pc.state.major ? 'major wound' : '' } : x; });
+  const l = fromSheets(order(f.list || []), pcs);
   return `<p><b>Round ${f.round || 1}</b> ${keep ? '<button type="button" class="btn small primary" data-do="next">Next turn</button> <button type="button" class="btn small" data-do="endfight">End the fight</button>' : ''}</p>
-    <ol class="coc-fight">${l.map(x => `<li class="${x.key === f.turn ? 'now ' : ''}${x.foe ? 'foe' : 'pc'} ${/dead|dying|out/.test(x.state) ? 'down' : ''}"><b class="dex">${x.dex + (x.gun ? 50 : 0)}</b><span>${x.ref ? link(x.ref, 'n', x.name) : x.pc ? `<a href="#/coc/investigators/${x.pc}">${esc(x.name)}</a>` : esc(x.name)}${x.state ? ` <em>${esc(x.state)}</em>` : ''}</span><i>${x.hp !== undefined ? `${x.hp} / ${x.max}` : esc(x.look || '')}</i>
-      ${keep ? `<span class="acts">${x.pc ? '' : `<input type="text" size="5" data-hit="${x.key}" placeholder="1D6" aria-label="Damage to ${esc(x.name)}"><button type="button" class="btn small" data-strike="${x.key}">Hurt</button><button type="button" class="btn small" data-heal="${x.key}">Heal 1</button>`}<label><input type="checkbox" data-gun="${x.key}" ${x.gun ? 'checked' : ''}> gun ready</label><button type="button" class="linklike" data-out="${x.key}" aria-label="Take ${esc(x.name)} out">✕</button></span>` : ''}</li>`).join('')}</ol>
+    <ol class="coc-fight">${l.map(x => `<li class="${x.key === f.turn ? 'now ' : ''}${x.foe ? 'foe' : 'pc'} ${down(x) ? 'down' : ''}"><b class="dex"><small>DEX</small> ${x.dex + (x.gun ? 50 : 0)}</b><span>${x.ref ? link(x.ref, 'n', x.name) : x.pc ? `<a href="#/coc/investigators/${x.pc}">${esc(x.name)}</a>` : esc(x.name)}${x.state ? ` <em>${esc(x.state)}</em>` : ''}</span><i>${x.hp !== undefined ? `${x.hp} / ${x.max}` : esc(x.look || '')}</i>
+      ${keep ? `<span class="acts">${x.pc ? '' : `<input type="text" size="5" data-hit="${x.key}" placeholder="1D6" aria-label="Damage to ${esc(x.name)}"><button type="button" class="btn small" data-strike="${x.key}">Hurt</button><button type="button" class="btn small" data-heal="${x.key}">Heal 1</button><select data-state="${x.key}" aria-label="How ${esc(x.name)} is"><option value="">up</option>${FOE_STATES.map(s => `<option ${s === x.state ? 'selected' : ''}>${s}</option>`).join('')}</select>`}<label><input type="checkbox" data-gun="${x.key}" ${x.gun ? 'checked' : ''}> gun ready</label><button type="button" class="linklike" data-out="${x.key}" aria-label="Take ${esc(x.name)} out">✕</button></span>` : ''}</li>`).join('')}</ol>
     ${keep ? `<p class="coc-add"><input type="text" list="coc-foes" data-foe placeholder="Add someone from the books" aria-label="Who joins the fight"><datalist id="coc-foes">${COC.people.filter(p => p.stats || p.members).map(p => `<option value="${esc(p.name)}">${esc(chapterName(p.chapter))}</option>`).join('')}</datalist><input type="number" min="1" max="20" value="1" data-n aria-label="How many"><button type="button" class="btn" data-do="addfoe">Add</button></p>${pcs.length ? '<p class="hint">Investigators’ hit points are the ones on their sheets.</p>' : ''}` : ''}`;
 }
 
@@ -106,6 +130,8 @@ export function casesView(site, from = '') {
   });
   return root;
 }
+/** Deletes a campaign with everything of yours in it. */
+export const removeCase = id => book.remove([id, ...(book.get(foesId(id)) ? [foesId(id)] : []), ...book.all('a').filter(x => x.d?.g === G && x.d.v === id && x.d.t !== 'pc' && x.d.t !== 'foes' && book.mine(x)).map(x => x.id)], { undo: false });
 const day = at => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 const TABS = { now: 'Now', board: 'Handouts and clues', folk: 'People met', log: 'Journal', fight: 'Fight', set: 'Settings' };
 /** The tabs of a campaign, for the detective board's page: links, because the board has an address of its own. */
@@ -143,14 +169,14 @@ export function caseView(id, site, start = 'now') {
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, v = book.get(id);
     if (d.tab) { tab = d.tab; force(); } if (d.unpin) { book.remove(d.unpin, { undo: false }); force(); }
-    if (d.strike) { const t = val(`[data-hit="${d.strike}"]`), n = roll(t || '0').total; fight(f => { f.list = f.list.map(x => (x.key === d.strike ? strike(x, n) : x)); }); } if (d.heal) fight(f => { f.list = f.list.map(x => (x.key === d.heal ? strike(x, -1) : x)); }); if (d.out) fight(f => { f.list = f.list.filter(x => x.key !== d.out); });
-    if (d.do === 'fight') fight((f, c) => { const l = party(v).filter(p => !p.state.dead).map(p => ({ key: newId(6), pc: p.id, name: p.name, dex: p.chars.dex, hp: p.hp, max: p.hpMax, foe: false, state: '' })); c.fight = { on: true, round: 1, turn: order(l)[0]?.key || '', list: l }; });
-    if (d.do === 'next') fight(f => { const l = order(f.list), up = l.filter(x => !/dead|dying|out/.test(x.state)); if (!up.length) return; const i = l.findIndex(x => x.key === f.turn), n = l.slice(i + 1).find(x => up.includes(x)); if (n) f.turn = n.key; else { f.turn = up[0].key; f.round = (f.round || 1) + 1; } });
-    if (d.do === 'endfight') fight(f => { f.on = false; }); if (d.do === 'addfoe') { const p = named(val('[data-foe]')), n = Math.max(1, Math.min(20, Number(val('[data-n]')) || 1)); if (p) fight((f, c) => { const have = f.list.filter(x => x.ref === p.id).length; f.list = [...f.list, ...Array.from({ length: n }, (_, i) => fighter(p, have + i, c.pulp))]; }); }
+    if (d.strike) { const t = val(`[data-hit="${d.strike}"]`), n = roll(t || '0').total; fight(f => { f.list = f.list.map(x => (x.key === d.strike ? strike(x, n) : x)); }); } if (d.heal) fight(f => { f.list = f.list.map(x => (x.key === d.heal ? strike(x, -1) : x)); }); if (d.out) fight(f => { const before = f.list; f.list = before.filter(x => x.key !== d.out); settle(f, before); });
+    if (d.do === 'fight') fight((f, c) => { const l = party(v).filter(p => !p.state.dead).map(p => ({ key: newId(6), pc: p.id, name: p.name, dex: p.chars.dex, hp: p.hp, max: p.hpMax, foe: false, state: '', skill: Math.max(0, ...p.skills.filter(s => /^(fighting|firearms)/i.test(s.name)).map(s => s.v)) })); c.fight = settle({ on: true, round: 1, turn: '', list: l }); });
+    if (d.do === 'next') fight(f => advance(f, fromSheets(f.list, party(v))));
+    if (d.do === 'endfight') fight(f => { f.on = false; }); if (d.do === 'addfoe') { const p = named(val('[data-foe]')), n = Math.max(1, Math.min(20, Number(val('[data-n]')) || 1)); if (p) fight((f, c) => { const before = f.list, have = before.filter(x => x.ref === p.id).length; f.list = [...before, ...Array.from({ length: n }, (_, i) => fighter(p, have + i, c.pulp))]; settle(f, before); }); }
     if (d.do === 'met') { const p = named(val('[data-met]')); if (p) { mark(id, 'met', p.id, true, `Met ${p.name}`); force(); } }
-    if (d.do === 'remove' && confirm(`Delete ${v.d.name}? Its journal, clues and fight go with it. This can’t be undone.`)) { book.remove([id, ...(book.get(foesId(id)) ? [foesId(id)] : []), ...book.all('a').filter(x => x.d?.g === G && x.d.v === id && x.d.t !== 'pc' && x.d.t !== 'foes' && book.mine(x)).map(x => x.id)], { undo: false }); location.hash = '#/coc/campaigns'; }
+    if (d.do === 'remove' && confirm(`Delete ${v.d.name}? Its journal, clues and fight go with it. This can’t be undone.`)) { removeCase(id); location.hash = '#/coc/campaigns'; }
   });
-  root.addEventListener('change', e => { const t = e.target, d = t.dataset, x = t.type === 'checkbox' ? t.checked : t.value; if (d.set) { edit(id, c => { c[d.set] = typeof x === 'string' ? x.slice(0, 80) : x; }); t.blur(); force(); } if (d.who) edit(id, c => { const n = Number(d.who); c.who = [...new Set([...(c.who || []).filter(y => y !== n), ...(x ? [n] : [])])]; }); if (d.fate) edit(id, c => { c.fate = { ...(c.fate || {}), [d.fate]: x }; }); if (d.gun) fight(f => { f.list = f.list.map(y => (y.key === d.gun ? { ...y, gun: x } : y)); }); });
+  root.addEventListener('change', e => { const t = e.target, d = t.dataset, x = t.type === 'checkbox' ? t.checked : t.value; if (d.set) { edit(id, c => { c[d.set] = typeof x === 'string' ? x.slice(0, 80) : x; }); t.blur(); force(); } if (d.who) edit(id, c => { const n = Number(d.who); c.who = [...new Set([...(c.who || []).filter(y => y !== n), ...(x ? [n] : [])])]; }); if (d.fate) edit(id, c => { c.fate = { ...(c.fate || {}), [d.fate]: x }; }); if (d.gun) fight(f => { const before = f.list; f.list = before.map(y => (y.key === d.gun ? { ...y, gun: x } : y)); settle(f, before); }); if (d.state) fight(f => { f.list = f.list.map(y => (y.key === d.state ? declare(y, x) : y)); }); });
   root.addEventListener('submit', e => {
     e.preventDefault(); const f = e.target, t = (f.t || f.d)?.value.trim(); if (!t) return; const v = book.get(id); (f.t || f.d).value = '';
     if ('note' in f.dataset) book.put({ id: newId(), kind: 'a', see: people(v), d: { g: G, t: 'note', v: id, text: t.slice(0, 4000), at: Date.now() } }, { undo: false }); if ('log' in f.dataset) edit(id, d => line(d, t));

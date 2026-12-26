@@ -284,6 +284,16 @@ export function found(steps) {
 }
 
 // ------------------------------------------------------------------ the list
+/** Makes a voyage of your own and puts your Spacefarers (pcs: their ids) aboard; ship: a ready-made design's id, or none yet. Returns its id. */
+export function newVoyage({ name, mode = 'open', kind = 'standard', who = [], pcs = [], ship = '' }) {
+  const id = newId(), camp = kind === 'campaign', st = ship && get('ships', ship), d = { g: G, t: 'voyage', name, mode, kind, who, at: 0, s: 0, cycle: 0, hexes: {}, used: {}, log: [], quests: [], links: [], ship: { ...SHIP(), ...(st ? { modules: slotted(st.modules), name: st.name } : {}) }, made: Date.now(),
+    sys: camp ? [1, 2, 3].map(n => ({ name: `System ${n}`, type: '', str: {} })) : [{ name, type: '', str: {} }], ...EX.onStart() };
+  book.put({ id, kind: 'a', see: seeOf({ owner: me(), d }), d }); if (d.mode === 'gm') book.put({ id: `gm${id}`, kind: 'a', see: 'none', d: { g: G, t: 'gm', v: id, hexes: {}, notes: '' } }, { undo: false });
+  for (const sid of pcs) { const c = one(sid); if (!c || c.owner !== me()) continue; const was = c.voyage && book.get(c.voyage);
+    if (was && was.d.t === 'voyage' && was.id !== id) book.put({ id: newId(), kind: 'a', see: seeOf(was), d: { g: G, t: 'note', sys: 1, v: was.id, text: `${c.name || 'A Spacefarer'} left the crew for ${name}.`, c: was.d.cycle || 0 } });
+    save({ ...c, voyage: id, history: [...(c.history || []), { at: Date.now(), v: id, vname: name, what: `Joined ${name}` }].slice(-100) }, c.owner); }
+  return id;
+}
 export function voyagesView(site) {
   if (!cloud.who() || cloud.who().off) { site.setTitle('Voyages'); site.view.innerHTML = '<section class="page ap"><h1>Voyages</h1><p>Sign in with your code on the <a href="#/">shelf</a>.</p></section>'; return; }
   site.setTitle('Voyages');
@@ -302,13 +312,8 @@ export function voyagesView(site) {
       <p><button class="btn primary">Start the voyage</button></p></form></section>`;
   const at = location.hash, stop = book.listen(() => { if (location.hash !== at || !site.view.querySelector('[data-now]')) return stop(); site.view.querySelector('[data-now]').innerHTML = cards() || '<li class="hint">No voyage under way.</li>'; const p = site.view.querySelector('[data-past]'); if (p) p.innerHTML = cards(true); });
   site.view.querySelector('form').addEventListener('submit', e => {
-    e.preventDefault(); const btn = e.target.querySelector('button.primary'); if (btn.disabled) return; btn.disabled = true; const f = new FormData(e.target), id = newId(), camp = f.get('kind') === 'campaign', name = String(f.get('name')).trim();
-    const d = { g: G, t: 'voyage', name, mode: f.get('mode'), kind: f.get('kind'), who: f.getAll('who').map(Number), at: 0, s: 0, cycle: 0, hexes: {}, used: {}, log: [], quests: [], links: [], ship: SHIP(), made: Date.now(),
-      sys: camp ? [1, 2, 3].map(n => ({ name: `System ${n}`, type: '', str: {} })) : [{ name, type: '', str: {} }], ...EX.onStart() };
-    book.put({ id, kind: 'a', see: seeOf({ owner: me(), d }), d }); if (d.mode === 'gm') book.put({ id: `gm${id}`, kind: 'a', see: 'none', d: { g: G, t: 'gm', v: id, hexes: {}, notes: '' } }, { undo: false });
-    for (const sid of f.getAll('pc')) { const c = one(sid); if (!c || c.owner !== me()) continue; const was = c.voyage && book.get(c.voyage);
-      if (was && was.d.t === 'voyage' && was.id !== id) book.put({ id: newId(), kind: 'a', see: seeOf(was), d: { g: G, t: 'note', sys: 1, v: was.id, text: `${c.name || 'A Spacefarer'} left the crew for ${name}.`, c: was.d.cycle || 0 } });
-      save({ ...c, voyage: id, history: [...(c.history || []), { at: Date.now(), v: id, vname: name, what: `Joined ${name}` }].slice(-100) }, c.owner); }
+    e.preventDefault(); const btn = e.target.querySelector('button.primary'); if (btn.disabled) return; btn.disabled = true; const f = new FormData(e.target);
+    const id = newVoyage({ name: String(f.get('name')).trim(), mode: f.get('mode'), kind: f.get('kind'), who: f.getAll('who').map(Number), pcs: f.getAll('pc') });
     location.hash = `#/ap/v/${id}`;
   });
 }
@@ -399,7 +404,7 @@ export function voyageView(id, site) {
     if (!e || !holoFits()) return hideHolo();
     const pin = [...(d.pins?.[k] || []).map(x => x.text), ...crewAdds(v, 'pin').filter(x => (x.d.s || 0) === s && x.d.h === n).map(x => x.d.text)].filter(Boolean).join(' · ');
     const log = (d.log || []).filter(l => (l.s || 0) === s && l.h === n).slice(-2).map(l => l.text);
-    showHolo(root.querySelector('.ap-mapbox'), { n, e: sec && !open?.steps ? { ...sec, kind: sec.kind || 'secret' } : e, ring: ringOf(n), style: mapStyle(d.style), log, pin, fought: (d.fight?.done || []).includes(k) || (!!(e.fought || open?.fought) && !(d.fight?.key === k && (d.fight.on || d.fight.fled))), cycleNow: d.cycle || 0 });
+    showHolo(root.querySelector('.ap-mapbox'), { n, e: sec && !open?.steps ? { ...sec, kind: sec.kind || 'secret' } : e, ring: ringOf(n), style: mapStyle(d.style), log, pin, fought: (d.fight?.done || []).includes(k) || (!!(e.fought || open?.fought) && !(d.fight?.key === k && (d.fight.on || d.fight.fled || d.fight.result?.left))), cycleNow: d.cycle || 0 });
   };
   const put = d => putV(id, d);
   /** The HyperLight upgrade at a Hangar, paid by the Spacefarer picked or from the crew purse; says why when it can't. */

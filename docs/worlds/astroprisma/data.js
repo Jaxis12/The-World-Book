@@ -14,7 +14,7 @@ export const FACTIONS = ['warg', 'federation', 'medusa', 'corsair', 'synth'];
 export const GEAR = { ranged: 'Ranged weapons', melee: 'Melee weapons', mod: 'Weapon mods', armor: 'Armor sets', accessory: 'Accessories', shoewear: 'Shoewear', item: 'Items', narco: 'Narcobiotics', cyber: 'Cybertech', hack: 'Hacks', master: 'Master hacks', drone: 'Drones', module: 'Starship modules', quest: 'Quest items' };
 export const MONEY = { serum: 'Serum', scraps: 'Scraps', exp: 'EXP', energy: 'Energy', fuel: 'Fuel', health: 'Health', hull: 'Hull', vyen: 'V-Yen' };
 
-const isPack = p => p && typeof p === 'object' && p.game === 'astroprisma';
+const isPack = p => p && typeof p === 'object' && p.game === 'astroprisma' && !p.tutorial;      // the tutorial's own pack isn't a book: learn.js reads it
 /** Reads the packs this person has. True when there's any content. */
 export async function load() {
   await cloud.packsReady(); let got = cloud.shared().filter(x => isPack(x.pack));

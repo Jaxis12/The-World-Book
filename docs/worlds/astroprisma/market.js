@@ -168,7 +168,7 @@ export function marketView(id, params, site) {
       ${walls.map(w => `<figure class="ap-wall" data-wall="${w.id}" style="aspect-ratio:${w.w} / ${w.h}"><img src="${w.pic}" alt="${esc(w.name)}, as the core book shows them">
         ${w.spots.map((p, i) => { const g = get('gear', p.gear); return g ? `<button type="button" class="ap-spot" data-spot="${i}" data-g="${g.id}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" aria-label="${esc(g.name)}"></button>` : ''; }).join('')}
         <div class="ap-tip" hidden></div></figure>`).join('')}
-      ${walls.length ? '<div class="ap-pinned" data-pinned><p class="hint">Tap a weapon on the wall (or Tab to it) to buy it or read all of it.</p></div>' : ''}
+      ${walls.length ? '<div class="ap-pinned" data-pinned><p class="hint">Tap a weapon on the wall (or Tab to it) to read all of it, and to buy it when you’re at a Settlement.</p></div>' : ''}
       ${rest.length ? `${walls.length ? '<h2 class="ap-group">More weapons</h2>' : ''}<div class="ap-wares">${rest.map(g => card(s, g, c, live)).join('')}</div>` : ''}
       ${live ? sellHtml(s, c) : ''}</div></div>`;
   }

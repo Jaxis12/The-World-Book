@@ -1,0 +1,38 @@
+/* The D&D training book (learn.js) and its guide card (guide.js): wax seals on parchment. Every name starts with dl-. */
+.dl { max-width: 58rem; margin-inline: auto; } .dl .lede { max-width: 40rem; margin-left: 0; text-align: left; }
+.dl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dl-seals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1rem; }
+.dl-seal { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px color-mix(in srgb, var(--gild) 38%, transparent); }
+.dl-seal:has(> label input:is(:checked, :indeterminate)) { box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5px var(--gild); }
+.dl-seal label { display: flex; gap: .8rem; align-items: flex-start; cursor: pointer; } .dl-seal > label > span { display: grid; gap: .2rem; } .dl-seal strong { font-size: 1.15rem; }
+.dl-seal input { width: 1.3rem; height: 1.3rem; margin: .2rem 0 0; flex: none; accent-color: #8d2f1f; }
+.dl-subs { display: grid; gap: .5rem; margin: .8rem 0 0 2.1rem; } .dl-count { margin: .7rem 0 0; color: var(--ink-2); font-size: .9rem; } .dl-seal.won .dl-count { color: var(--ink); font-weight: 700; }
+.dl-wax { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; background: radial-gradient(circle at 35% 30%, #b9503b, #8d2f1f 60%, #6a2015); color: #fbe3c4; font: 700 1.05rem Georgia, serif; box-shadow: inset 0 0 0 4px #7a271a, 0 2px 4px #0004; }
+.dl-seal.won .dl-wax, .dl-wax.won { background: radial-gradient(circle at 35% 30%, #e2bb6d, #b98d45 60%, #8a6428); color: #3b2508; box-shadow: inset 0 0 0 4px #a67c38, 0 2px 4px #0004; } .dl-wax.big { width: 5.5rem; height: 5.5rem; font-size: 2.2rem; margin: 1rem auto; }
+.dl-start { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin: .3rem 0 0; } .dl-seals .status { grid-column: 1 / -1; margin: 0; }
+.dl-list details { border-bottom: 1px solid var(--line); padding: .55rem 0; } .dl-list summary { cursor: pointer; font-weight: 700; } .dl-list small { font-weight: 400; color: var(--ink-2); } .dl-list li { margin: .35rem 0; } .dl-tick { color: var(--accent); font-weight: 700; }
+.dl-bar { display: flex; gap: 4px; margin: .6rem 0 1rem; } .dl-bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); } .dl-bar i.on { background: var(--gild); }
+.dl-page { padding: 1.2rem 1.4rem; } .dl-page h2 { margin-top: 0; outline: none; } .dl-page > p, .dl-page > ul { max-width: 42rem; }
+.dl-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .9rem; margin: 1rem 0; } .dl-two section { border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .9rem; } .dl-two h3 { margin: 0 0 .3rem; font-size: 1rem; color: var(--accent); } .dl-two p { margin: .3rem 0; }
+.dl-prac { border: 2px dashed var(--gild); border-radius: var(--radius); padding: .8rem 1rem; margin: 1rem 0 0; } .dl-prac .btn { margin: .15rem 0; }
+.dl-quiz { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; } .dl-quiz legend { font-weight: 700; margin-bottom: .5rem; padding: 0; }
+.dl-ans { text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .8rem; cursor: pointer; } .dl-ans:hover { border-color: var(--accent); } .dl-ans.yes { border: 2px solid #3f7d3a; } .dl-ans.yes::before { content: '✓ '; font-weight: 700; } .dl-ans.no { opacity: .65; } .dl-ans.no::before { content: '✕ '; }
+.dl-sum input { width: 6rem; } .dl-dice { display: flex; gap: .7rem; margin: .7rem 0; }
+.dl-die { display: grid; place-items: center; width: 3.6rem; height: 4rem; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(145deg, #a9432f, #6d2618); color: #fff6e6; font: 700 1.35rem Georgia, serif; animation: dl-roll .45s ease-out; } .dl-die.off { opacity: .4; } .dl-die.top { background: linear-gradient(145deg, #e2bb6d, #94692a); color: #2c1a04; } .dl-die.low { background: linear-gradient(145deg, #5c5148, #2f2722); }
+@keyframes dl-roll { from { transform: rotate(-200deg) scale(.5); } }
+.dl-own { margin: .4rem 0; } .dl-own summary { cursor: pointer; color: var(--accent); } .dl-own form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: .5rem 0; } .dl-own input { width: 5rem; }
+.dl-now { background: color-mix(in srgb, var(--gild) 16%, transparent); border-radius: var(--radius); padding: .5rem .7rem; }
+.dl-walk body { padding-bottom: min(60vh, 32rem); }      /* room to scroll what the card would cover */
+.dl-scene > div { border-left: 3px solid var(--gild); padding-left: .9rem; margin: .8rem 0; } .dl-real { border-left: 3px solid var(--accent); padding: .4rem .7rem; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.dl-nav { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; } .dl-end { text-align: center; } .dl-end h1 { margin-inline: auto; }
+
+.dl-ring { position: fixed; z-index: 9998; pointer-events: none; border: 3px solid var(--gild, #b98d45); border-radius: 10px; box-shadow: 0 0 0 3px #7b2d1ecc; animation: dl-glow 1.3s ease-in-out infinite alternate; } .dl-ring[hidden], .dl-guide[hidden] { display: none; }
+@keyframes dl-glow { to { box-shadow: 0 0 0 6px #7b2d1e66; } }
+.dl-guide { position: fixed; z-index: 9999; width: min(22rem, calc(100vw - 1.5rem)); max-height: min(60vh, 32rem); display: flex; flex-direction: column; text-align: left; background: var(--card); color: var(--ink); border: 2px solid var(--gild, #b98d45); border-radius: 12px; box-shadow: 0 8px 28px #0007; overflow: hidden; font-size: .97rem; line-height: 1.45; }
+.dl-guide[data-spot=br] { right: .75rem; bottom: .75rem; } .dl-guide[data-spot=bl] { left: .75rem; bottom: .75rem; } .dl-guide[data-spot=tr] { right: .75rem; top: .75rem; } .dl-guide[data-spot=tl] { left: .75rem; top: .75rem; }
+.dl-guide header { display: flex; align-items: center; gap: .4rem; padding: .4rem .5rem .4rem .9rem; background: linear-gradient(#86331f, #6d2618); color: #fff3df; margin: 0; } .dl-guide header b { flex: 1; min-width: 0; } .dl-guide header span { font-size: .82rem; white-space: nowrap; } .dl-guide header button { min-width: 2.2rem; min-height: 2.2rem; border: 0; background: none; color: inherit; font-size: 1rem; cursor: pointer; } .dl-guide header button:focus-visible { outline: 2px solid #ffe0a0; }
+.dl-body { padding: .7rem .9rem 0; overflow: auto; } .dl-body h2 { font-size: 1.1rem; margin: 0 0 .3rem; } .dl-body p { margin: .4rem 0; } .dl-body ul { margin: .4rem 0; padding-left: 1.2rem; }
+.dl-said { margin: .3rem .9rem 0; min-height: 0; } .dl-said.ok { font-weight: 700; } .dl-guide footer { display: flex; justify-content: flex-end; gap: .5rem; padding: .5rem .9rem .8rem; margin: 0; border: 0; }
+@media (max-width: 640px) { .dl-guide { max-height: 40vh; font-size: .95rem; } .dl-walk body { padding-bottom: 42vh; } .dl-guide[data-spot] { left: .5rem; right: .5rem; width: auto; } .dl-page { padding: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .dl-die, .dl-ring { animation: none; } }
+@media print { .dl-guide, .dl-ring { display: none; } }

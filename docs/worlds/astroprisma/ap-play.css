@@ -97,8 +97,8 @@ body[data-book="astroprisma"] .btn:disabled { opacity: .55; cursor: default; }
   /* headings a link or a scroll lands on sit below the sticky status bar */
   .ap-withstrip h2, .ap-withstrip h3, .ap-withstrip [id], .ap-panel { scroll-margin-top: 6em; }
   /* a very long section folds to about a screen (voyage.js adds the class and its Show all button) */
-  .ap-panel.ap-fold { max-height: 90vh; overflow: hidden; position: relative; padding-bottom: 3.2em; }
-  .ap-panel.ap-fold::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5em; background: linear-gradient(transparent, var(--paper-2, #120c2a)); pointer-events: none; }
+  .ap-panel.ap-fold:has(> .ap-foldbtn) { max-height: 90vh; overflow: hidden; position: relative; padding-bottom: 3.2em; }
+  .ap-panel.ap-fold:has(> .ap-foldbtn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5em; background: linear-gradient(transparent, var(--paper-2, #120c2a)); pointer-events: none; }
   .ap-foldbtn { position: absolute; left: 50%; bottom: .6em; transform: translateX(-50%); z-index: 1; }
 }
 .linklike { background: none; border: 0; padding: 0; color: var(--neon); text-decoration: underline; cursor: pointer; font: inherit; min-height: 32px; }

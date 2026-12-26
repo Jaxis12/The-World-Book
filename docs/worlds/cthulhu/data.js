@@ -6,17 +6,18 @@ import { cloud } from '../../js/shared/cloud.js';
 import { esc } from '../../js/shared/text.js';
 
 export const LISTS = ['chapters', 'places', 'people', 'handouts', 'maps', 'timeline', 'rules', 'tables', 'spells', 'tomes', 'artifacts', 'house', 'skills', 'occupations', 'weapons', 'gear', 'art'];
-export const COC = { books: [], by: {} };
+export const COC = { books: [], by: {}, tutorial: null };
 for (const k of LISTS) COC[k] = [];
 export const CHARS = { str: 'STR', con: 'CON', siz: 'SIZ', dex: 'DEX', int: 'INT', app: 'APP', pow: 'POW', edu: 'EDU' };
 
-const isPack = p => p && typeof p === 'object' && p.game === 'cthulhu';
+const ours = p => p && typeof p === 'object' && p.game === 'cthulhu', isPack = p => ours(p) && !p.tutorial;      // the tutorial's lessons (learn-state.js) come as a pack too, but they're no book
+const lessons = got => { const t = got.map(x => x.pack).filter(p => p.tutorial && Array.isArray(p.lessons) && Array.isArray(p.parts)); COC.tutorial = t[t.length - 1] || null; };
 let built = null;      // which packs COC was made from
 /** Reads the packs this person has. True when there's any content. */
 export async function load() {
-  await cloud.packsReady(); let got = cloud.shared().filter(x => isPack(x.pack));
-  if (!got.length && cloud.who() && !cloud.who().off) { await cloud.fresh(0).catch(() => {}); got = cloud.shared().filter(x => isPack(x.pack)); }
-  const now = got.map(x => `${x.id}@${x.changed}`).sort().join(); if (now !== built) { built = now; build(got.map(x => x.pack)); } return COC.books.length > 0;
+  await cloud.packsReady(); let got = cloud.shared().filter(x => ours(x.pack));
+  if (!got.some(x => isPack(x.pack)) && cloud.who() && !cloud.who().off) { await cloud.fresh(0).catch(() => {}); got = cloud.shared().filter(x => ours(x.pack)); }
+  const now = got.map(x => `${x.id}@${x.changed}`).sort().join(); if (now !== built) { built = now; build(got.map(x => x.pack)); lessons(got); } return COC.books.length > 0;
 }
 /** Asks the server what's new, at most once a minute, for a browser that has only some of the packs or old ones. True when the book has changed since it was last read. */
 export async function more() {

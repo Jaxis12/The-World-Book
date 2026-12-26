@@ -154,5 +154,19 @@ const hit = (f, v, tgt, o = {}) => F.fightAct(f, { do: 'attack', by: pcOf(f).id,
   ok(/your ship’s turn/.test(h) && /data-fask="nextdice"/.test(h) && /1 unspent Action Die/.test(h), 'your ship’s turn: a sign, and Next turn warns about the die left');
   ok(F.realFight({ d: { fight: { on: true, sim: true } } }) === false && F.realFight({ d: { fight: { on: true } } }) === true, 'realFight: a Combat Sim doesn’t count'); }
 
+// ---------------------------------------------------------------- the only enemy gets away: nobody has won, but the fight is over and the page says so
+{ const v = voy(); F._dice(seq([5])); let s = F.newFight(v, ['skiff'], [pc('c1')], { first: true, key: '0:4' }); s.pend = []; s.turn = s.list.indexOf(mine(s));
+  F._dice(seq([5, 10, 1])); s = F.fightAct(s, { do: 'next' }, v, run); const st = F.state(s), show = f => F.fightPanel({ ...v, d: { ...v.d, fight: f } }, true);
+  ok(ship(s, 'skiff').gone && st.left && !st.won && !st.lost && !st.fled && st.exp === 0, 'its Escape worked: over, not won, no EXP');
+  const h = show(s); ok(/They got away/.test(h) && /data-fask="end"/.test(h) && !/Nobody has won yet/.test(h) && !/your ship’s turn/.test(h) && !/Roll the loot/.test(h), 'the panel says so, with End the fight, and asks nobody for a turn');
+  ok(F.turnOf({ ...v, d: { ...v.d, fight: s } }).done, 'no “Your turn” on the other pages');
+  let put = null; F._end({ ...v, d: { ...v.d, fight: s, log: [] } }, d => { put = d; }); ok(put.fight.on === false && !put.fight.won && !put.fight.fled && put.fight.unexplored === undefined && put.fight.result.left && !put.fight.done.includes('0:4') && /the enemy got away/.test(put.log.at(-1).text), 'ended: not won, and the hex doesn’t go back to unexplored (the crew didn’t flee)');
+  const back = F.fightAct(s, { do: 'gone', id: ship(s, 'skiff').id }, v, run); ok(back && !F.state(back).left && !/They got away/.test(show(back)), 'brought back by hand: the fight goes on');
+  F._dice(seq([5])); let two = F.newFight(v, ['skiff', 'raider'], [pc('c1')], { first: true }); ship(two, 'skiff').gone = true; ok(!F.state(two).left, 'one of two got away: it goes on'); ship(two, 'raider').hp = 0; ok(F.state(two).won && F.state(two).exp > 0, 'and beating the other wins it'); }
+
+// ---------------------------------------------------------------- what an action did stands on the card, not only in the log
+{ const v = voy(), f = begin(v, ['brute']); F._dice(seq([4])); const g = hit(f, v, foe(f, 'brute').id); let h = F.fightPanel({ ...v, d: { ...v.d, fight: g } }, true);
+  ok(g.just?.by === pcOf(g).id && /Just now:/.test(h), 'the attack’s result is on the card'); F._dice(seq([5])); h = F.fightPanel({ ...v, d: { ...v.d, fight: F.fightAct(g, { do: 'next' }, v, run) } }, true); ok(!/Just now:/.test(h), 'gone with the turn'); }
+
 if (bad) { console.log(`${bad} failed`); process.exit(1); }
 console.log('fight tests (round B3) passed'); process.exit(0);

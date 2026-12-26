@@ -21,26 +21,29 @@ export function crewView(id, params, site) {
   }
   if (id === 'new') { const c = syncSpecies(fresh({ id: newId(), species: get('species', params?.get?.('species')) ? params.get('species') : '', trope: get('tropes', params?.get?.('trope')) ? params.get('trope') : '' })); return maker(c, site, true); }
   const c = charOf(id); if (!c) { site.setTitle('Character'); site.view.innerHTML = '<section class="page ts"><h1>No such character</h1><p>It may have been deleted, or it isn’t shared with you. <a href="#/ts/crew">All characters</a></p></section>'; return; }
-  return !c.made && canEdit(c) ? maker(c, site) : sheet(c, site);
+  return !c.made && canEdit(c) ? maker(c, site, false, true) : sheet(c, site);
 }
 
 // ------------------------------------------------------------------ making one, step by step
 const STEPS = ['Species', 'Trope', 'Dice', 'Flaw', 'Improvements', 'Questions', 'Name'];
-function maker(c, site, isNew = false) {
+/** on: going on with an unfinished one, at the first step that still asks for something. */
+function maker(c, site, isNew = false, on1 = false) {
   const run = ++runs; let step = 0, saved = !isNew, open = c.species || TS.species[0]?.id || ''; site.setTitle('Make a character');
   const keep = () => { if (!saved) { saved = true; history.replaceState(null, '', `#/ts/crew/${c.id}`); } saveChar(c); };
   const says = () => [c.species ? hybridSays(c) || anyLeft(c) : 'Open a file and confirm it to pick a species.', c.trope ? '' : 'Pick a Trope.', '', c.flaw.trim() ? '' : 'Write down a Fatal Flaw.', '', '', c.name.trim() ? '' : 'Give them a name.'];
+  if (on1) { const i = says().findIndex(Boolean); step = i < 0 ? STEPS.length - 1 : i; }
   const draw = () => {
     const s = says(), body = [species, trope, order, flaw, improve, questions, name][step], at = [...site.view.querySelectorAll('.ts-make [data-scroll]')].map(e => [e.dataset.scroll, e.scrollTop, e.scrollLeft]);
     site.view.innerHTML = `<section class="page ts ts-make" data-run="${run}"><p class="ts-crumb"><a href="#/ts/crew">Characters</a></p><h1>Make a character</h1><nav class="ts-steps" aria-label="Steps">${STEPS.map((n, i) => `<button type="button" data-step="${i}" ${i === step ? 'aria-current="step"' : ''} class="${s[i] ? '' : 'done'}">${i + 1}. ${n}</button>`).join('')}</nav>
-      <div class="${step ? 'ts-panel' : ''}">${body(c, open)}</div><p class="ts-said" role="status">${esc(s[step])}</p><p class="ts-line">${step ? '<button type="button" class="btn" data-step="-">Back</button>' : ''}${step < 6 ? '<button type="button" class="btn primary" data-step="+">Next</button>' : `<button type="button" class="btn primary" data-finish ${s.some(Boolean) ? 'disabled' : ''}>Finish</button>${s.some(Boolean) ? `<span class="hint">Still to do: ${esc(s.filter(Boolean).join(' '))}</span>` : ''}`}</p></section>`;
+      <div class="${step ? 'ts-panel' : ''}">${body(c, open)}</div><p class="ts-said" role="status">${esc(s[step])}</p><p class="ts-line">${step ? '<button type="button" class="btn" data-step="-">Back</button>' : ''}${step < 6 ? '<button type="button" class="btn primary" data-step="+">Next</button>' : `<button type="button" class="btn primary" data-finish ${s.some(Boolean) ? 'disabled' : ''}>Finish</button>${s.some(Boolean) ? `<span class="hint">Still to do: ${esc(s.filter(Boolean).join(' '))}</span>` : ''}`}${saved ? '<button type="button" class="btn small danger" data-del>Delete</button>' : ''}</p></section>`;
     if (!step) { wireNames(site.view); if (at.length) for (const [k, y, x] of at) { const e = site.view.querySelector(`[data-scroll="${k}"]`); if (e) { e.scrollTop = y; e.scrollLeft = x; } } else showName(site.view); }
     if (step === 2) wireDice(site.view, (a, b) => { const o = [...orderOf(c)], i = o.indexOf(a), j = o.indexOf(b); [o[i], o[j]] = [o[j], o[i]]; c.order = o.join() === get('tropes', c.trope)?.order.join() ? null : o; keep(); const y = scrollY; draw(); scrollTo(0, y); site.view.querySelector('.ts-said').textContent = `${STATS[a]} has the d${DICE[j]} now, ${STATS[b]} the d${DICE[i]}.`; });
   };
   draw(); const root = site.view.firstElementChild.parentElement;
   const on = (type, f) => { const h = e => { if (!root.querySelector(`.ts-make[data-run="${run}"]`)) return root.removeEventListener(type, h); f(e); }; root.addEventListener(type, h); };
-  on('click', e => {
+  on('click', async e => {
     const b = e.target.closest('button'); if (!b || !b.closest('.ts-make')) return; const d = b.dataset;
+    if ('del' in d) { if (await ask(`Delete ${c.name || 'this character'}?`, '<p>This can’t be undone.</p>', { yes: 'Delete', danger: true })) { removeChar(c); location.hash = '#/ts/crew'; } return; }
     if (d.step) { step = d.step === '+' ? step + 1 : d.step === '-' ? step - 1 : Number(d.step); draw(); window.scrollTo(0, 0); return; }
     if (d.view) { open = d.view; return openFile(root, open, fileOpts(c, open)); }
     if (d.species) { c.species = d.species; c.any = []; c.off = []; c.sym = null; if (c.two === c.species) c.two = ''; syncSpecies(c); }

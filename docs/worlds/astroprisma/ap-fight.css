@@ -142,3 +142,5 @@
 .ap-fwait { margin: .3em 0 .6em; padding: .5em .7em; border-radius: 8px; border: 1px solid var(--warn); background: rgba(255, 210, 90, .1); } .ap-fwait p { margin: .2em 0; }
 .ap-fjoin { margin: .3em 0; }
 .ap-ffor > summary { font-size: .85em; opacity: .8; }
+/* what the last action did, on the card of whoever did it */
+.ap-fjust { margin: .3em 0 .5em; padding: .4em .6em; border-left: 3px solid var(--good); background: rgba(109, 255, 176, .08); font-size: .92em; }
