@@ -67,7 +67,7 @@ async function rolesFor(me, env) {
   return { full, games: await gamesOf(me, env), dmOf, seat, runs: from(dmOf), sits: from(seat) };
 }
 /** The World Books other than D&D, and who may open them: the DM ticks each player. The table is made the first time it's needed. */
-const GAMES = ['astroprisma', 'teensinspace', 'cthulhu'];
+const GAMES = ['astroprisma', 'teensinspace', 'cthulhu', 'cyberpunkred'];
 let gameTable = false;
 async function gameRows(env) { if (!gameTable) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS game_access (player INTEGER NOT NULL, game TEXT NOT NULL, changed INTEGER NOT NULL, PRIMARY KEY (player, game))').run(); gameTable = true; } }
 /** The other players' names and which World Books they have, so a player can ask friends aboard a game they run. */
