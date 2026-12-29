@@ -56,6 +56,14 @@ const sent = (k, who) => viewFor(book.all('a').map(i => ({ up: '', rev: 1, chang
   const k = camp(), pilot = { id: 'pilotaaa1', owner: P2, callsign: 'Tern', reserves: [], copy: true }; T.give(k, pilot, { list: 'systems', id: 'odd-lens' }); const g = sent(k, P2).find(i => i.d.t === 'gift'); ok(g && g.d.name === 'Odd Lens' && g.d.text === 'Sees far.', 'a hidden system goes along with its words'); ok(!sent(k, P3).length, 'nobody else gets it'); ok(!g.d.ref, 'without where it’s from');
   const x = JSON.parse(g.d.x); ok(!('gm' in x) && !('hid' in x) && x.sp === 1, 'its numbers, nothing of the adventure'); same(x.actions[0].a.b.c.d.e.f.g, 'very deep', 'however deep something lies in it, it arrives'); ok(!N.openWords('[[p:vault|the vault]]').includes('[['), 'no address of a hidden place');
 }
+{ // something for the whole party: they decide who gets it
+  const k = camp(), id = T.giveParty(k, { list: 'systems', id: 'odd-lens' }), g = () => book.get(id), tern = { id: 'pilotaaa1', callsign: 'Tern', name: 'T' }, wren = { id: 'pilotbbb1', callsign: 'Wren', name: 'W' };
+  for (const [c, owner] of [[tern, P2], [wren, P3]]) book.map.set(`pc${c.id}`, { id: `pc${c.id}`, kind: 'a', owner, see: [0, P2, P3], seq: 1, d: { g: 'lancer', t: 'pc', v: k.id, ch: c } });
+  ok(sent(k, P2).some(i => i.id === id) && sent(k, P3).some(i => i.id === id), 'everybody at the table sees it'); same(S.holderOf(g()), '', 'it’s nobody’s yet');
+  const by = (p, who) => { const a = S.newId(); book.map.set(a, { id: a, kind: 'a', owner: p, see: [0], seq: 1, d: { g: 'lancer', t: 'act', v: k.id, to: id, on: 'gift', k: 'for', who, when: Date.now() } }); S.foldActs(); return S.holderOf(g()); };
+  same(by(P3, 'pilotaaa1'), 'pilotaaa1', 'anybody can say who gets it'); same(by(P3, 'pilotbbb1'), 'pilotaaa1', 'nobody takes it from somebody else'); same(by(P2, 'pilotbbb1'), 'pilotbbb1', 'who has it passes it on'); same(by(P3, 'stranger1'), 'pilotbbb1', 'only to somebody in the crew'); same(by(99, ''), 'pilotbbb1', 'a stranger has no say');
+  S.act(k, g(), { k: 'for', who: '' }); same(S.holderOf(g()), '', 'the game master can always change it'); ok(T.giveParty(k, { list: 'systems', id: 'odd-lens' }) !== id, 'twice the same thing is two pieces'); ok(!('gm' in JSON.parse(g().d.x)), 'nothing of the adventure in it');
+}
 for (const i of book.all('a').filter(i => i.d.g === 'lancer')) same(tidy('a', i.d), i.d, `the server keeps all of a ${i.d.t}`);
 { // handing a campaign over: the pieces hold everything, only for the one who gets it
   const k = camp(), w = N.addNode(k, { name: 'World', text: 'é'.repeat(4000) }, 'SECRETWORD'); N.addNode(k, { name: 'In it', up: w }); N.handOver(k, P2); const l = book.all('a').filter(i => i.d.t === 'hand' && i.d.v === k.id); ok(l.length && l.every(i => JSON.stringify(i.see) === JSON.stringify([P2])), 'only the one it’s for gets the pieces'); same(l.map(i => tidy('a', i.d)), l.map(i => i.d), 'the server keeps them whole');

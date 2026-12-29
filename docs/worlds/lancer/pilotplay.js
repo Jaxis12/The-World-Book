@@ -2,7 +2,7 @@
 // Every function takes a pilot and gives { p, said, ... } back; p is new, the one handed in stays as it was, so a press can be undone (rules.js, diff and flip).
 import { rollDice, inSpan } from './data.js';
 import { fresh } from './rules.js';
-import { kit, mechStats, pilotStats, tagName, tagNum, tagOf, bare } from './calc.js';
+import { autos, kit, mechStats, pilotStats, tagName, tagNum, tagOf, bare } from './calc.js';
 const n0 = v => (Number.isFinite(Number(v)) ? Number(v) : 0), copy = p => fresh(JSON.parse(JSON.stringify(p))), now = p => p.mechs.find(m => m.id === p.mech) || p.mechs[0], on = (m, s) => { if (!m.statuses.includes(s)) m.statuses.push(s); }, off = (m, ...l) => { m.statuses = m.statuses.filter(s => !l.includes(s)); };
 export const MOST = 4, WRECK = 'wreck';      // Structure and Stress; the mark of a destroyed mech among its statuses
 export const isWreck = m => m.statuses.includes(WRECK);
@@ -10,20 +10,22 @@ const and = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and 
 
 // ------------------------------------------------------------------ dealing damage
 /** The dice of one source, "2d6+3", with the game's extras. crit: all dice twice, the highest count. overkill: every 1 is heat for you and rolled again. */
-export function rollSource(dice, { crit = false, overkill = false, rnd = Math.random } = {}) {
+export function rollSource(dice, { crit = false, overkill = false, max = false, rnd = Math.random } = {}) {
   const m = String(dice).replace(/\s/g, '').match(/^(\d*)d(\d+)([+-]\d+)?$/i); if (!m) return /^\d+$/.test(String(dice)) ? { rolls: [], kept: [], total: n0(dice), heat: 0 } : null;
-  let heat = 0; const n = n0(m[1]) || 1, die = () => { for (;;) { const r = rollDice(`1d${m[2]}`, rnd).total; if (!overkill || r !== 1 || heat >= 50) return r; heat++; } }, rolls = Array.from({ length: crit ? n * 2 : n }, die), kept = crit ? [...rolls].sort((a, b) => b - a).slice(0, n) : rolls;
+  let heat = 0; const n = n0(m[1]) || 1; if (max) { const top = Array(n).fill(n0(m[2])); return { rolls: top, kept: top, total: n * n0(m[2]) + n0(m[3]), heat: 0 }; } const die = () => { for (;;) { const r = rollDice(`1d${m[2]}`, rnd).total; if (!overkill || r !== 1 || heat >= 50) return r; heat++; } }, rolls = Array.from({ length: crit ? n * 2 : n }, die), kept = crit ? [...rolls].sort((a, b) => b - a).slice(0, n) : rolls;
   return { rolls, kept, total: kept.reduce((a, b) => a + b, 0) + n0(m[3]), heat };
 }
 /**
- * A weapon's damage. list: [[dice, type]]. bonus: more of the same shape (never doubled for Reliable). reliable: X, also what a miss does.
+ * A weapon's damage. list: [[dice, type]]. bonus: more of the same shape, or only dice: then it's the weapon's own kind. max: every die its highest. half: rounded up, for each kind. as, bonusAs: another kind of damage (Burn and Heat stay what they are). reliable: X, also what a miss does.
  * { parts: [{ dice, type, total, rolls }], total, heat, least: Reliable counted, open: sources without dice ("???") }
  */
-export function rollDamage(list, { crit = false, overkill = false, reliable = 0, miss = false, bonus = [], rnd = Math.random } = {}) {
-  const main = list.find(([, t]) => !/burn|heat/i.test(t))?.[1] || list[0]?.[1] || ''; if (miss) return { parts: reliable ? [{ dice: '', type: main, total: reliable, rolls: [] }] : [], total: reliable, heat: 0, least: !!reliable, open: [] };
-  let heat = 0; const parts = [], open = []; for (const [dice, type] of [...list, ...bonus.map(b => [b, main])]) { const r = rollSource(dice, { crit, overkill, rnd }); if (!r) { open.push(`${dice} ${type}`); continue; } heat += r.heat; parts.push({ dice, type, total: r.total, rolls: r.rolls }); }
-  const hit = parts.filter(x => !/heat|burn/i.test(x.type)), sum = hit.reduce((a, x) => a + x.total, 0), least = reliable > sum && hit.length > 0; if (least) hit[0].total += reliable - sum; return { parts, total: parts.filter(x => !/heat/i.test(x.type)).reduce((a, x) => a + x.total, 0), heat, least, open };
+export function rollDamage(list, { crit = false, overkill = false, reliable = 0, miss = false, bonus = [], max = false, half = false, as = '', bonusAs = '', rnd = Math.random } = {}) {
+  const main = as || list.find(([, t]) => !/burn|heat/i.test(t))?.[1] || list[0]?.[1] || 'Kinetic', turn = t => (as && !/burn|heat/i.test(t) ? as : t); if (miss) return { parts: reliable ? [{ dice: '', type: main, total: reliable, rolls: [] }] : [], total: reliable, heat: 0, least: !!reliable, open: [] };
+  let heat = 0; const parts = [], open = []; for (const [i, [dice, type]] of [...list.map(([d, t]) => [d, turn(t)]), ...bonus.map(b => (Array.isArray(b) ? [b[0], bonusAs || (b[1] ? turn(b[1]) : main)] : [b, bonusAs || main]))].entries()) { const r = rollSource(dice, { crit, overkill, max, rnd }); if (!r) { open.push(`${dice} ${type}`); continue; } heat += r.heat; parts.push({ dice, type, total: r.total, rolls: r.rolls, ...(i >= list.length ? { bonus: true } : {}) }); }
+  const hit = parts.filter(x => !/heat|burn/i.test(x.type)), sum = hit.reduce((a, x) => a + x.total, 0), least = reliable > sum && hit.length > 0; if (least) hit[0].total += reliable - sum; if (half) for (const x of parts) x.total = Math.ceil(x.total / 2); return { parts, total: parts.filter(x => !/heat/i.test(x.type)).reduce((a, x) => a + x.total, 0), heat, least, open };
 }
+/** The same roll when the attack is aimed at more than one character: its bonus damage is halved. */
+export const fewer = d => { const parts = d.parts.map(x => (x.bonus ? { ...x, total: Math.ceil(x.total / 2) } : x)); return { ...d, parts, total: parts.filter(x => !/heat/i.test(x.type)).reduce((a, x) => a + x.total, 0) }; };
 /** What a weapon's use costs: a charge, its reload, heat for yourself. fired: how much heat Overkill made. */
 export function spendUse(p0, key, LN, { heat = 0, profile } = {}) {
   const p = copy(p0), m = now(p), k = kit(p, m, LN).find(x => x.key === key), said = []; if (!k) return { p, said: '', stress: 0 }; const tags = profile?.tags || k.tags;
@@ -33,12 +35,12 @@ export function spendUse(p0, key, LN, { heat = 0, profile } = {}) {
 
 // ------------------------------------------------------------------ taking it
 /**
- * Damage to the mech, or to the pilot on foot (who: 'pilot'). kinds: [[n, type]]; ap: Armor doesn't count; half: Resistance, or bracing.
+ * Damage to the mech, or to the pilot on foot (who: 'pilot'). kinds: [[n, type]]; ap: Armor doesn't count; half: Resistance, or bracing; resist: Resistance to these kinds only.
  * Order of the book: Exposed doubles, Armor, Resistance, then Overshield before HP. { p, said, structure: how often it fell to 0, heat, stress, down }
  */
-export function hurt(p0, LN, kinds, { ap = false, half = false, who = 'mech' } = {}) {
-  let p = copy(p0); const m = now(p), said = [], pilot = who === 'pilot' || !m, st = pilot ? pilotStats(p, LN) : mechStats(p, m, LN), is = s => !pilot && m.statuses.includes(s); let armor = ap || is('shredded') ? 0 : Math.max(0, st.armor), through = 0, heat = 0, burn = 0;
-  for (const [n, type] of kinds) { let d = n0(n); if (d <= 0) continue; if (/heat/i.test(type)) { heat += half && !is('shredded') ? Math.ceil(d / 2) : d; continue; } const b = /burn/i.test(type); if (!b && is('exposed') && /kinetic|explosive|energy/i.test(type)) { d *= 2; said.push('Exposed doubles it'); } if (!b && armor) { const a = Math.min(armor, d); d -= a; armor -= a; said.push(`Armor takes ${a}`); } if (half && !is('shredded')) d = Math.ceil(d / 2); if (b) burn += d; through += d; }
+export function hurt(p0, LN, kinds, { ap = false, half = false, resist = [], who = 'mech' } = {}) {
+  let p = copy(p0); const m = now(p), said = [], less = t => half || resist.some(r => r.toLowerCase() === String(t).toLowerCase()), pilot = who === 'pilot' || !m, st = pilot ? pilotStats(p, LN) : mechStats(p, m, LN), is = s => !pilot && m.statuses.includes(s); let armor = ap || is('shredded') ? 0 : Math.max(0, st.armor), through = 0, heat = 0, burn = 0;
+  for (const [n, type] of kinds) { let d = n0(n); if (d <= 0) continue; if (/heat/i.test(type)) { heat += less(type) && !is('shredded') ? Math.ceil(d / 2) : d; continue; } const b = /burn/i.test(type); if (!b && is('exposed') && /kinetic|explosive|energy/i.test(type)) { d *= 2; said.push('Exposed doubles it'); } if (!b && armor) { const a = Math.min(armor, d); d -= a; armor -= a; said.push(`Armor takes ${a}`); } if (less(type) && !is('shredded')) d = Math.ceil(d / 2); if (b) burn += d; through += d; }
   if (half && !is('shredded')) said.push('halved'); let structure = 0, down = false; if (!pilot && burn) m.burn += burn;
   if (pilot) { p.lost += through; if (p.lost >= st.hp) { p.lost = st.hp; down = true; } said.unshift(`${through} damage to the pilot, ${Math.max(0, st.hp - p.lost)} HP left`); }
   else { const over = Math.min(m.over, through); m.over -= over; m.lost += through - over; if (over) said.push(`Overshield takes ${over}`); while (m.lost >= st.hp && st.hp > 0 && m.structure < MOST) { m.lost -= st.hp; m.structure++; structure++; } if (m.structure >= MOST) { on(m, WRECK); m.lost = 0; } said.unshift(structure ? `${through} damage. ${structure > 1 ? `${structure} times ` : ''}down to 0 HP` : `${through} damage, ${st.hp - m.lost} HP left`); if (burn) said.push(`Burn is now ${m.burn}`); }
@@ -47,8 +49,8 @@ export function hurt(p0, LN, kinds, { ap = false, half = false, who = 'mech' } =
 export function addHeat(p0, LN, n) { const p = copy(p0), m = now(p), cap = mechStats(p, m, LN).heatcap; let stress = 0; m.heat += n0(n); while (cap > 0 && m.heat > cap && m.stress < MOST) { m.heat -= cap; m.stress++; stress++; } if (m.stress >= MOST) m.heat = Math.min(m.heat, cap); return { p, stress, said: stress ? `${n} heat: over the Heat Cap` : `${n} heat, ${m.heat} of ${cap}` }; }
 
 const rowFor = (t, dice, low) => { const ones = dice.filter(d => d === 1).length, l = t?.rows || []; return ones > 1 ? l.find(r => /multiple/i.test(r[0])) || l.at(-1) : l.find(r => inSpan(r[0], low)); };
-/** NHPs aboard that can cascade: AIs whose own words don't rule it out. */
-export const nhps = (p, m, LN) => kit(p, m, LN).filter(k => (k.x?.tags || []).some(t => tagName(t) === 'AI') && !k.broken && !/can.t enter cascade|comp\/con/i.test(`${bare(k.x.effect)} ${k.name}`));
+/** NHPs aboard that can cascade: AIs whose own words don't rule it out. may: also those a talent holds back, because their pilot may let them. */
+export const nhps = (p, m, LN, may = false) => (!may && autos(p, LN).some(e => e.calm) ? [] : kit(p, m, LN).filter(k => (k.x?.tags || []).some(t => tagName(t) === 'AI') && !k.broken && (may && k.x.cascade !== undefined || (k.x.cascade ?? !/can.t enter cascade|comp\/con/i.test(`${bare(k.x.effect)} ${k.name}`)))));
 /**
  * The check after losing Structure (kind: 'structure') or Stress ('stress'): one die for each point lost, the lowest counts, two or more 1s are the end.
  * { p, dice, low, row, left, next } next: what follows: 'trauma' (a mount or a system is destroyed), 'hull' or 'engineering' (a check decides), 'wreck', 'meltdown', ''. ai: a d20 when an NHP is aboard; 1 is a cascade.
@@ -79,7 +81,7 @@ export function stabilize(p0, LN, first, second) { const p = copy(p0), m = now(p
 const reload = m => { for (const k of Object.keys(m.used)) if (k.endsWith(':load')) delete m.used[k]; };
 export function reloadAll(p0) { const p = copy(p0); reload(now(p)); return p; }
 /** The end of your turn: Burn goes out on 10+, or hurts again without Armor. */
-export function burnOn(p0, LN, good) { const p = copy(p0), m = now(p); if (good) { m.burn = 0; return { p, said: 'The Burn is out.', structure: 0 }; } const had = m.burn, h = hurt(p, LN, [[had, 'Burn']], {}); now(h.p).burn = had; return { ...h, said: `${had} Burn again` }; }
+export function burnOn(p0, LN, good, how = {}) { const p = copy(p0), m = now(p); if (good) { m.burn = 0; return { p, said: 'The Burn is out.', structure: 0 }; } const had = m.burn, h = hurt(p, LN, [[had, 'Burn']], how); now(h.p).burn = had; return { ...h, said: `${had} Burn again` }; }
 export function shutDown(p0) { const p = copy(p0), m = now(p); m.heat = 0; off(m, 'exposed', 'lock-on'); on(m, 'shut-down'); on(m, 'stunned'); return p; }
 export function bootUp(p0) { const p = copy(p0); off(now(p), 'shut-down', 'stunned'); return p; }
 export function eject(p0) { const p = copy(p0), m = now(p); m.ejected = true; on(m, 'impaired'); return p; }

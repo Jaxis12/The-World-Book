@@ -55,3 +55,8 @@ body[data-book="lancer"] .lp-pilots a { display: grid; grid-template-columns: 7.
   .lp-sheet .ln-sky > .ln-fig { display: none; } .lp-sheet.has-fig .ln-head { padding-bottom: 1rem; } .lp-mini { display: block; float: right; height: 8.5rem; max-width: 45%; margin: 0 0 .4rem .6rem; } .lp-vit > h2 { min-height: 8rem; display: flex; flex-direction: column; justify-content: end; } .lp-vit > .lp-meter { clear: both; }
   body[data-book="lancer"] .lp-top .ln-tabs button { padding: .5rem .55rem .35rem; font-size: 1.1rem; } .lp-top .ln-tabs { gap: .25rem; } .lp-four { gap: 0 .7rem; } .lp-act { max-width: 11rem; } .lp-four .ln-gauge { grid-template-columns: 1fr; } .lp-big > b { font-size: 3.8rem; }
 }
+
+/* what talents do: ticks in a window, dice and counters on the sheet */
+.lp-tal { border-left: 6px solid var(--m); padding: .1rem 0 .1rem .8rem; margin: .9rem 0; } .lp-tal h3 { margin: 0 0 .3rem; } .lp-tal .ln-tick, .lp-pick .ln-tick { align-items: start; } .lp-tal .ln-tick input, .lp-pick .ln-tick input { flex: none; margin-top: .2rem; } .lp-tal small, .lp-note small, .lp-win small { display: inline-block; font-size: .95rem; color: var(--ink-2); } .lp-tal .ln-tick small { display: block; }
+.lp-offer + .lp-offer { border-top: 1px solid var(--line); padding-top: .5rem; } .lp-offer p { margin: .3rem 0; } .lp-offer ul { margin: .3rem 0; padding-left: 1.2em; } .lp-pick { border: 0; padding: 0; margin: .4rem 0; } .lp-pick legend { font-weight: 600; padding: 0; }
+.lp-pools { display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; margin: .6rem 0 1rem; } .lp-pools > div { display: grid; gap: .15rem; } .lp-pools b, .lp-name { font: 700 1.35rem/1.1 var(--head); } .lp-opt > div > p { margin: .1rem 0; } .lp-note { margin: .4rem 0; }

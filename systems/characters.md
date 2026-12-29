@@ -61,6 +61,7 @@ Copy files into your own game's folder. Never import from another game's folder.
 | Helpers who may refuse an order | [A hired team with loyalty](#a-hired-team-with-loyalty) |
 | A table that goes by pairs and runs | [Tables read by dice faces](#tables-read-by-dice-faces) |
 | A character and the machine they ride, built from parts in slots | [Pilot and mech builder](#pilot-and-mech-builder-lancer) |
+| Talents or feats whose bonuses apply by themselves, with a tick for what only the table knows | [Talents that apply themselves](#talents-that-apply-themselves-lancer) |
 
 ## Builder: one page per step (D&D)
 **What it does:** Walks a player through eight steps. They can jump to any step, leave, and come back. Each step says what is still open and offers to fill in the rest.
@@ -1322,5 +1323,25 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 **Watch out:** permanent bonuses are read from the entries' wording. Better: give them a field of their own in the pack from the start.
 
 **Example tutorial:** (1) Open "Your pilot" and press "A new pilot". (2) Press "Make a whole pilot for me". (3) Open the step for the mech and change one weapon. Watch what the numbers beside it do. (4) Open the sheet and press the weapon to roll. (5) Press "Take damage", put in 5, and see the bar.
+
+**Tests:** `tests/test_ln_pilot.mjs`.
+
+## Talents that apply themselves (Lancer)
+
+**What it does:** Works a pilot's talents into their own rolls and numbers. What the sheet knows is ticked already; what only the table knows (is the target prone?) is a tick with the question in plain words.
+**Take it when:** abilities give many small conditional bonuses that people forget. **Skip it when:** a character has two or three of them: text is enough.
+**Where:** `docs/worlds/lancer/pilottalent.js` (`rows`, `damageOf`, `madeRoll`, `offers`, `use`, `turnStart`, `sceneEnd`, `repaired`), `docs/worlds/lancer/pilottalentui.js` (`tickRows`, `offerRows`, `stateHtml`, `talentHtml`), the sums in `docs/worlds/lancer/calc.js` (`autos`)
+
+**How it works:**
+- What each talent does is data on the talent (`auto`, in the private pack): a list of effects per rank. The code only knows kinds: changes a roll, something to use, a die that goes up, a state, a choice, a note.
+- A higher rank with the same effect `id` goes over the lower one, naming only what changes.
+- Everything used is one flat list on the pilot. "Start your turn", "The scene is over" and the full repair each empty their own part.
+- Every bonus says which talent it's from and can be unticked for this roll. Undo puts the counters back too.
+- A rule about the whole roll (Lancer halves bonus damage against several targets) is one tick for the roll, not one per talent; the roll marks which part is bonus (`fewer` in `pilotplay.js`).
+
+**To copy it:** write the list of effects first and sort it: always on, on a roll, limited use, only text. Then build only the kinds you found.
+**Watch out:** never read effects from the wording: a reworded sentence changes the sums. Never tick what the sheet can't know. Effects on somebody else's character stay words.
+
+**Example tutorial:** (1) Give your pilot a talent. (2) Open an attack: its bonus is ticked, with the talent's name. (3) Untick it and look at the sum. (4) Roll, then press Undo: the use is back. (5) Press "Start your turn": what works once a round is ready again.
 
 **Tests:** `tests/test_ln_pilot.mjs`.

@@ -5,19 +5,20 @@ import { ask } from '../../js/shared/ui.js';
 import { check, grid, href, inline, md, nameOf, pageTag, plain, signed } from './data.js';
 import { diff, patch } from './rules.js';
 import { bare, gave, tagName, tagWords } from './calc.js';
-import { act, campOf, canEdit, charOf, isDm, isGm, items, me, saveChar, tellRoll } from './store.js';
+import { lifted, tick } from './pilottalent.js';
+import { act, campOf, canEdit, charOf, holderOf, isDm, isGm, items, me, saveChar, tellRoll } from './store.js';
 export const n0 = v => (Number.isFinite(Number(v)) ? Number(v) : 0), clone = x => JSON.parse(JSON.stringify(x));
 
 // ------------------------------------------------------------------ whose pilot, and saving
 /** What a game master handed to this pilot from the hidden packs (galaxytable.js, `gift`): the whole entry comes along as text, because its player doesn't have those packs. Never saved with the pilot. */
 const read = new Map(), giftOf = g => { const key = `${g.id}/${g.d.x || g.d.text}`; if (!read.has(key)) { let x = null; try { x = JSON.parse(g.d.x || ''); } catch { /* too long to come along whole */ } x ||= { name: g.d.name, effect: g.d.text }; x.id ||= g.d.ref || `g-${g.id}`; read.set(key, { id: g.id, gift: `${g.d.list}/${x.id}`, x }); } return read.get(key); };
-export const giftsOf = c => { const camp = campOf(c?.camp); return camp ? items('gift', camp.id).filter(g => g.d.for === c.id && g.owner === camp.owner && g.d.list).map(giftOf) : []; };
+export const giftsOf = c => { const camp = campOf(c?.camp); return camp ? items('gift', camp.id).filter(g => holderOf(g) === c.id && g.owner === camp.owner && g.d.list).map(giftOf) : []; };
 /** A pilot as they are now, with what was given to them. For somebody else's: with what you sent that their own page hasn't taken in yet. */
 export function current(id) {
   let c = charOf(id); if (c?.copy) { const { owner } = c, pc = `pc${id}`.slice(0, 24), done = items('pc').find(i => i.id === pc)?.d.done || []; c = items('act').filter(a => a.d.to === pc && a.owner === me() && a.d.k === 'patch' && !done.includes(a.id)).sort((a, b) => a.d.when - b.d.when).reduce((x, a) => ({ ...patch(x, a.d.p), owner, copy: true }), c); }
   return c && { ...c, gifts: giftsOf(c) };
 }
-export const given1 = (p, list, x) => (gave(p, list, x.id) ? ' <em class="lp-gift">Given to you by your game master.</em>' : '');
+export const given1 = (p, list, x) => (gave(p, list, x.id) ? ' <em class="lp-gift">Handed out by the game master.</em>' : '');
 export const mayEdit = c => canEdit(c) || (!!c?.copy && (isGm(campOf(c.camp)) || (isDm() && !!campOf(c.camp))));
 /** Saves what changed: your own pilot at once, a player's as a note their page takes in. */
 export function save(before, { gifts, ...after }) { if (canEdit(before)) saveChar({ ...after, owner: before.owner }); else if (before.copy) act(campOf(before.camp), before, { k: 'patch', p: diff(before, after) }); }
@@ -70,7 +71,7 @@ export function wire(el, on, ch = {}) {
 }
 /** A window that draws itself again after each press: draw(S) gives its inside, on.* change S. Closes with on.* returning 'close'. Resolves when it's gone. */
 export function win(title, S, draw, on = {}, ch = {}) {
-  return new Promise(done => { let d = null; ask(title, '<div class="lp-win"></div>', { yes: '', wide: true, ready: (f, dia) => { d = dia; const el = f.querySelector('.lp-win'), again = () => redraw(el, draw(S)), wrap = o => Object.fromEntries(Object.entries(o).map(([k, fn]) => [k, (...a) => { if (fn(...a) === 'close') d.close(); else if (d.open) again(); }])); f.addEventListener('submit', e => { if (e.submitter === null || !e.submitter) e.preventDefault(); }); again(); wire(el, wrap({ close: () => 'close', ...on }), wrap(ch)); setTimeout(() => el.querySelector('[data-first]')?.focus(), 0); } }).then(() => done(S)); });
+  const from = document.activeElement?.dataset?.do; return new Promise(done => { let d = null; ask(title, '<div class="lp-win"></div>', { yes: '', wide: true, ready: (f, dia) => { d = dia; const el = f.querySelector('.lp-win'), again = () => { const had = el.contains(document.activeElement); redraw(el, draw(S)); if (had && !el.contains(document.activeElement)) (el.querySelector('[data-first]:not(:disabled)') || el.querySelector('button:not(:disabled), input'))?.focus({ preventScroll: true }); }, wrap = o => Object.fromEntries(Object.entries(o).map(([k, fn]) => [k, (...a) => { if (fn(...a) === 'close') d.close(); else if (d.open) again(); }])); f.addEventListener('submit', e => { if (e.submitter === null || !e.submitter) e.preventDefault(); }); again(); wire(el, wrap({ close: () => 'close', ...on }), wrap(ch)); setTimeout(() => el.querySelector('[data-first]')?.focus(), 0); } }).then(() => { if (from && document.activeElement === document.body) document.querySelector(`#view [data-do="${CSS.escape(from)}"]:not(:disabled)`)?.focus({ preventScroll: true }); done(S); }); });
 }
 /** Choosing one thing from a long list. rows: [{ list, x, says, why }]. Resolves with the entry, or null. */
 export async function choose(title, rows, { lede = '', label = 'Take', kinds = null } = {}) {
@@ -80,22 +81,22 @@ export async function choose(title, rows, { lede = '', label = 'Take', kinds = n
 }
 
 // ------------------------------------------------------------------ a check: d20, a bonus, Accuracy and Difficulty
-/** The two counters. add: what counts already, as [[n, words]]; extra: ticks [[key, n, words]] that whoever rolls knows about. */
-export const accuracyOf = S => { const l = [...(S.add || []).map(([n]) => n), ...(S.extra || []).filter(([k]) => S.on?.[k]).map(([, n]) => n), n0(S.more)]; return { accuracy: l.filter(n => n > 0).reduce((a, b) => a + b, 0), difficulty: -l.filter(n => n < 0).reduce((a, b) => a + b, 0) }; };
+/** The two counters. add: what counts already, as [[n, words, id?]]; tal: ticks of talents (pilottalent.js, rows), which can also lift one of the others by its id; extra: ticks [[key, n, words]] that whoever rolls knows about. */
+export const accuracyOf = S => { const no = lifted(S.tal), l = [...(S.add || []).filter(([, , id]) => !no.has(id)).map(([n]) => n), ...(S.extra || []).filter(([k]) => S.on?.[k] && !(no.has('cover') && /^(soft|hard)$/.test(k))).map(([, n]) => n), ...(S.tal || []).filter(r => r.on).map(r => r.acc), n0(S.more)]; return { accuracy: l.filter(n => n > 0).reduce((a, b) => a + b, 0), difficulty: -l.filter(n => n < 0).reduce((a, b) => a + b, 0) }; };
 export function diceBox(S) {
-  const { accuracy, difficulty } = accuracyOf(S), net = accuracy - difficulty; return `<div class="lp-dice"><p class="lp-net">${net ? `${Math.abs(net)} ${net > 0 ? 'Accuracy' : 'Difficulty'}` : 'No Accuracy or Difficulty'}</p>${step('Accuracy', signed(n0(S.more)), 'less', 'more')}${(S.add || []).length ? `<ul class="lp-why">${S.add.map(([n, w]) => `<li>${signed(n)} ${esc(w)}</li>`).join('')}</ul>` : ''}${(S.extra || []).length ? `<div class="lp-ticks">${S.extra.map(([k, n, w]) => `<label class="ln-tick"><input type="checkbox" data-ch="on ${esc(k)}"${S.on?.[k] ? ' checked' : ''}> ${esc(w)} (${signed(n)})</label>`).join('')}</div>` : ''}</div>`;
+  const { accuracy, difficulty } = accuracyOf(S), net = accuracy - difficulty; return `<div class="lp-dice"><p class="lp-net">${net ? `${Math.abs(net)} ${net > 0 ? 'Accuracy' : 'Difficulty'}` : 'No Accuracy or Difficulty'}</p>${step('Accuracy', signed(n0(S.more)), 'less', 'more')}${(S.add || []).length ? `<ul class="lp-why">${S.add.filter(([, , id]) => !lifted(S.tal).has(id)).map(([n, w]) => `<li>${signed(n)} ${esc(w)}</li>`).join('')}</ul>` : ''}${(S.extra || []).length ? `<div class="lp-ticks">${S.extra.map(([k, n, w]) => `<label class="ln-tick"><input type="checkbox" data-ch="on ${esc(k)}"${S.on?.[k] ? ' checked' : ''}> ${esc(w)} (${signed(n)})</label>`).join('')}</div>` : ''}</div>`;
 }
-export const DICE = S => ({ do: { less: () => { S.more = Math.max(-6, n0(S.more) - 1); }, more: () => { S.more = Math.min(6, n0(S.more) + 1); } }, ch: { on: (v, k) => { S.on = { ...S.on, [k]: v }; } } });
+export const DICE = S => ({ do: { less: () => { S.more = Math.max(-6, n0(S.more) - 1); }, more: () => { S.more = Math.min(6, n0(S.more) + 1); } }, ch: { on: (v, k) => { S.on = { ...S.on, [k]: v }; }, tal: (v, id) => { S.tal = tick(S.tal || [], id, v); } } });
 /** "14 on the die, +2, +5 from Accuracy" */
 export const rollWords = (r, name = '') => [`${r.die} on the d20`, r.bonus ? `${signed(r.bonus)}${name ? ` ${name}` : ''}` : '', r.net ? `${signed(r.top)} from ${r.net > 0 ? 'Accuracy' : 'Difficulty'}${r.extra.length > 1 ? ` (${r.extra.join(', ')})` : ''}` : ''].filter(Boolean).join(', ');
 export const big = (n, words) => `<p class="lp-big" role="status"><b>${n}</b><span>${words}</span></p>`;
 /**
- * Rolls a check. o: { title, bonus, from (what the bonus is), add, extra, says (above), goal: 10 or null, words(total) what a result means, picks: [[value, words, bonus, add?]], tell(title, said), force: a die that isn't rolled }
+ * Rolls a check. o: { title, bonus, from (what the bonus is), add, extra, says (above), goal: 10 or null, words(total) what a result means, picks: [[value, words, bonus, add?]], tell(title, said), tal: ticks of talents, tick: draws them, made(rows) once when it's rolled, after(S) more under the result, on(S, roll) its presses }
  * Resolves with the last roll, or null.
  */
 export async function checkWindow(o) {
-  const S = { more: 0, on: {}, add: o.add || [], extra: o.extra || [], pick: o.pick ?? (o.picks?.[0]?.[0] || ''), r: null }, D = DICE(S), pick = () => o.picks?.find(([v]) => String(v) === String(S.pick)), bonus = () => (pick() ? pick()[2] : 0) + n0(o.bonus);
-  await win(o.title, S, () => `${o.says ? `<div class="ln-text">${o.says}</div>` : ''}${o.picks ? `<label class="lp-field">${esc(o.pickWords || 'Roll with')} <select data-ch="pick">${options(o.picks.map(([v, w, b]) => [v, `${w} (${signed(b)})`]), S.pick)}</select></label>` : ''}<p>d20 ${bonus() ? `${signed(bonus())} ${esc(o.from || '')}` : 'without a bonus'}${o.goal ? `. ${o.goal} or more succeeds.` : '.'}</p>${diceBox(S)}${S.r ? `${big(S.r.total, `${rollWords(S.r)}${o.words ? `<br>${o.words(S.r.total)}` : o.goal ? `<br>${S.r.total >= o.goal ? 'Success.' : 'It fails.'}` : ''}`)}<p>${btn('roll', 'Roll again', '')} ${btn('close', 'Done', 'primary', 'data-first')}</p>` : `<p>${btn('roll', 'Roll', 'primary', 'data-first')}</p>`}`,
-    { ...D.do, roll: () => { S.r = check({ bonus: bonus(), ...accuracyOf(S) }); o.tell?.(pick() ? `${o.title}: ${pick()[1]}` : o.title, `${S.r.total} (${rollWords(S.r)})${o.goal ? `. ${S.r.total >= o.goal ? 'Success' : 'It fails'}` : ''}`); } }, { ...D.ch, pick: v => { S.pick = v; S.r = null; } }); return S.r && { ...S.r, pick: S.pick };
+  const S = { more: 0, on: {}, add: o.add || [], extra: o.extra || [], tal: o.tal || [], n: 0, pick: o.pick ?? (o.picks?.[0]?.[0] || ''), r: null }, D = DICE(S), pick = () => o.picks?.find(([v]) => String(v) === String(S.pick)), bonus = () => (pick() ? pick()[2] : 0) + n0(o.bonus), roll = () => { S.r = check({ bonus: bonus(), ...accuracyOf(S) }); if (!S.n++) o.made?.(S.tal); o.tell?.(pick() ? `${o.title}: ${pick()[1]}` : o.title, `${S.r.total} (${rollWords(S.r)})${o.goal ? `. ${S.r.total >= o.goal ? 'Success' : 'It fails'}` : ''}`); };
+  await win(o.title, S, () => `${o.says ? `<div class="ln-text">${o.says}</div>` : ''}${o.picks ? `<label class="lp-field">${esc(o.pickWords || 'Roll with')} <select data-ch="pick">${options(o.picks.map(([v, w, b]) => [v, `${w} (${signed(b)})`]), S.pick)}</select></label>` : ''}<p>d20 ${bonus() ? `${signed(bonus())} ${esc(o.from || '')}` : 'without a bonus'}${o.goal ? `. ${o.goal} or more succeeds.` : '.'}</p>${diceBox(S)}${o.tick?.(S.tal) || ''}${S.r ? `${big(S.r.total, `${rollWords(S.r)}${o.words ? `<br>${o.words(S.r.total)}` : o.goal ? `<br>${S.r.total >= o.goal ? 'Success.' : 'It fails.'}` : ''}`)}${o.after?.(S) || ''}<p>${btn('roll', 'Roll again', '')} ${btn('close', 'Done', 'primary', 'data-first')}</p>` : `<p>${btn('roll', 'Roll', 'primary', 'data-first')}</p>`}`,
+    { ...D.do, roll, ...(o.on?.(S, roll) || {}) }, { ...D.ch, pick: v => { S.pick = v; S.r = null; } }); return S.r && { ...S.r, pick: S.pick };
 }
 export { esc, inline, md, bare };

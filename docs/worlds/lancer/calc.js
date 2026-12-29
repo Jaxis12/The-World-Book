@@ -3,6 +3,7 @@
 //   canTake(kind, p, x, LN, at)   '' when they may, else the reason in words              problems(p, LN)     what's still open and what's wrong, per step
 //   perksOf(x)            what an entry changes for good ("your mech gains +5 HP"), read from its own words: no list of bonuses stands in this file
 //   kit(p, m, LN)         every weapon and system aboard, those of the frame and of talents too, with uses left and what a mod changes
+//   autos(p, LN)          what the pilot's talents do, as data (`auto` in the packs); what's done with it at the table: pilottalent.js
 //   mountsFor, slotsFor   the mounts a mech should have, and what fits where              fill(p, LN)         the rest, chosen by dice
 // p is a pilot from rules.js (fresh). LN is data.js's, or anything with the same lists.
 import { HASE, fresh, freshMech, grit } from './rules.js';
@@ -48,6 +49,19 @@ export function perksOf(x, own = '') {
   if (!own) { ask(/fewer than (\w+) mounts, not counting integrated mounts, it gains one more: an? (\w+)/i, m => { k.mount = { how: 'extra', under: count(m[1]), type: /^flex/i.test(m[2]) ? 'Flex' : m[2] }; }); ask(/new integrated mount that holds one (\w+)/i, m => { k.mount = { how: 'inside', type: /^aux/i.test(m[1]) ? 'Aux' : m[1] }; }); ask(/Exchange one mount for an? ([\w/]+)/i, m => { k.mount = { how: 'swap', type: m[1] }; }); ask(/^Choose one (mount|weapon)\b.*?(?:has|deal) \+(\d+)(d\d+)? /is, m => { k.choose = { what: m[1], ...(m[3] ? { dice: `${m[2]}${m[3]}` } : { acc: n0(m[2]) }) }; }); }
   seen.set(x, k); return k;
 }
+
+// ------------------------------------------------------------------ what talents do: data in the packs, never read from their words (pack/SCHEMA.md, `auto`)
+/** Every effect of the pilot's talents at the ranks they have. The same id at a higher rank goes over the one before; drop takes it away. t: the talent, key: '<talent>:<id>', from: who says so. */
+export function autos(p, LN) {
+  return Object.entries(p?.talents || {}).flatMap(([t, rank]) => { const x = entry(p, LN, 'talents', t), by = {}; for (const e of [...arr(x?.auto)].filter(o => o?.id && n0(o.r) <= n0(rank)).sort((a, b) => n0(a.r) - n0(b.r))) by[e.id] = { ...by[e.id], ...e, t, key: `${t}:${e.id}`, from: [called(x), called((x.ranks || []).find(r => r.n === e.r))].filter(Boolean).join(': ') }; return Object.values(by).filter(e => !e.drop); });
+}
+const PART = w => new RegExp(String.raw`\((?:\[\[tg:${w.toLowerCase()}(?:\|[^\]]*)?\]\]|${w}\b)`, 'i');
+/** Has this system an effect of that kind ("Mine", "Grenade") among those it lets you choose from? */
+export const holds = (x, word) => has(x, word) || PART(word).test(String(x?.effect || ''));
+/** Is this weapon or system meant? w: { weapon: type or tag, size, near, tag, part, ref, kind }; what isn't there doesn't matter. */
+export const meant = (w, k) => (!w?.weapon || arr(w.weapon).some(v => bare(k.x?.type || '').toLowerCase() === v.toLowerCase() || has(k.x, v))) && (!w?.size || arr(w.size).includes(k.x?.mount)) && (w?.near === undefined || w.near === !!k.near) && (!w?.tag || has(k.x, w.tag)) && (!w?.part || holds(k.x, w.part)) && (!w?.ref || w.ref === (k.ref || k.x?.id)) && (!w?.kind || w.kind === k.kind);
+/** Something chosen for good, or until the next Full Repair: '<list>/<id>'. */
+export const picked = (p, t, way) => { const [list, id] = way.split('/'); return String(p.tal?.[`${t}:${list}:c-pick`] || '').split(',').includes(id); };
 
 // ------------------------------------------------------------------ frames and licenses
 export const baseId = f => f?.variantOf || f?.id;
@@ -101,8 +115,8 @@ export function pilotStats(p, LN) {
   const g = grit(p), worn = p.gear.map(x => entry(p, LN, 'pilotgear', x.ref)).find(x => x?.kind === 'armor'), v = s => (/grit/i.test(String(s)) ? n0(String(s).match(/\d+/)?.[0]) + g : n0(s)), pick = (k, base) => (worn?.[k] !== undefined ? v(worn[k]) : base), w = called(worn);
   const hp = 6 + g + v(worn?.hp); return { grit: g, attack: g, hp, left: Math.max(0, hp - p.lost), armor: pick('armor', 0), evasion: pick('evasion', 10), edef: pick('edef', 10), speed: pick('speed', 4), size: '1/2', worn, why: { hp: [['Everybody', 6], ['Grit', g], ...(v(worn?.hp) ? [[w, v(worn.hp)]] : [])] } };
 }
-/** Everything that changes a mech's numbers: its frame, core bonuses, and systems that aren't broken. */
-function sources(p, m, LN) { const f = entry(p, LN, 'frames', m.frame); return [...(f ? [[called(f), perksOf(f, 'frame')]] : []), ...p.cores.map(id => entry(p, LN, 'corebonuses', id)).filter(Boolean).map(x => [called(x), perksOf(x)]), ...keyed(m.systems.map(s => s.ref)).filter(([, key]) => !m.broken.includes(key)).map(([ref]) => entry(p, LN, 'systems', ref)).filter(x => x && !x.mod).map(x => [called(x), perksOf(x)])]; }
+/** Everything that changes a mech's numbers: its frame, core bonuses, systems that aren't broken, and talents. */
+function sources(p, m, LN) { const f = entry(p, LN, 'frames', m.frame); return [...(f ? [[called(f), perksOf(f, 'frame')]] : []), ...p.cores.map(id => entry(p, LN, 'corebonuses', id)).filter(Boolean).map(x => [called(x), perksOf(x)]), ...keyed(m.systems.map(s => s.ref)).filter(([, key]) => !m.broken.includes(key)).map(([ref]) => entry(p, LN, 'systems', ref)).filter(x => x && !x.mod).map(x => [called(x), perksOf(x)]), ...autos(p, LN).filter(e => e.stat).map(e => [e.from, e.stat])]; }
 /** Two of the same thing on one mech: 'pistol', then 'pistol:2'. used and broken are kept under these. */
 const keyed = (refs, n = {}) => refs.map(r => { n[r] = (n[r] || 0) + 1; return [r, n[r] > 1 ? `${r}:${n[r]}` : r]; });
 
@@ -155,9 +169,14 @@ export const exotics = (p, m, LN) => [...m.mounts.flatMap(t => (t.slots || []).m
 
 // ------------------------------------------------------------------ gear that talents bring
 const SIZE = 'Superheavy|Heavy|Main|Aux(?:iliary)?', KNOWN = ['Unique', 'AI', 'Overkill', 'AP', 'Smart', 'Accurate', 'Inaccurate', 'Loading', 'Arcing', 'Seeking', 'Ordnance'];
-/** A talent's text often hands over a weapon or system: a bold name, and under it a line that says what it is. Later ranks replace or change it. */
+/** Gear a talent gives, from its data. gear: { name, mount, type, tags, range, damage, free, cascade, choose: { type, damage, range }, optional }, text: the ranks whose words belong to it. */
+function gearOf(p, t) {
+  return autos(p, { by: { talents: { [t.id]: t } } }).filter(e => e.gear && e.t === t.id && !(e.optional && p.tal?.[`${e.key}:c-off`])).map(e => { const own = k => p.tal?.[`${e.key}:c-${k}`], r = (e.choose?.range || []).find(o => o.join(' ') === own('range')), d = own('damage');
+    return { id: `t-${t.id}`, name: e.gear, page: t.page, src: t.src, talent: t.id, rank: e.text?.[0] ?? e.r, mount: e.mount || '', type: own('type') || e.type || '', sp: 0, tags: e.tags || [], effect: (e.text || [e.r]).filter(n => n <= n0(p.talents[t.id])).map(n => t[`rank${n}`]).filter(Boolean).join('\n\n'), free: !!e.free, ...(e.cascade === undefined ? {} : { cascade: e.cascade }), ...(e.damage ? { damage: d ? [[e.damage[0][0], d]] : e.damage } : {}), ...(e.mount ? { range: r ? [r] : e.range || [] } : {}), ...(e.choose ? { choose: e.choose } : {}) }; });
+}
+/** For talents without data: a talent's text often hands over a weapon or system: a bold name, and under it a line that says what it is. Later ranks replace or change it. */
 export function talentGear(p, LN) {
-  const out = []; for (const [id, rank] of Object.entries(p.talents)) { const t = get(LN, 'talents', id); if (!t) continue; let last = null;
+  const out = []; for (const [id, rank] of Object.entries(p.talents)) { const t = entry(p, LN, 'talents', id); if (!t) continue; if (Array.isArray(t.auto)) { out.push(...gearOf(p, t)); continue; } let last = null;
     for (let r = 1; r <= Math.min(3, n0(rank)); r++) { const raw = String(t[`rank${r}`] || ''), b = bare(raw);
       for (const m of raw.matchAll(/(?:^|\n)\*\*([^*\n:]+)\*\*\n([^\n]+)((?:\n(?!\*\*[^*\n:]+\*\*\n)[^\n]*)*)/g)) { const line = bare(m[2]), rest = bare(m[3]), gun = line.match(new RegExp(`^(${SIZE})\\b[^,]*`)); if (!gun && !/\b0 SP\b/.test(line)) continue;
         const lim = line.match(/Limited \[?(\d*d\d+(?:\+\d+)?|\d+)\]?/), dmg = `${line}\n${rest}`.match(/damage:? (\d*d?\d+(?:\+\d+)?) (\w+(?:, \w+)*(?: or \w+)?)/i), rng = [...`${line}\n${rest}`.matchAll(/\b(Range|Threat|Line|Cone|Blast|Burst) (\d+)/g)].map(x => [x[1], n0(x[2])]).filter(([k], i, l) => l.findIndex(z => z[0] === k) === i), type = ['Melee', 'CQB', 'Rifle', 'Cannon', 'Launcher', 'Nexus'].filter(k => gun && !/[(]/.test(gun[0]) && gun[0].includes(k));
@@ -173,21 +192,24 @@ export function modGives(x) { const s = String(x?.effect || '').split('\n\n').sl
 const stack = (tags, more) => { const out = [...tags]; for (const t of more) { const i = out.findIndex(o => tagName(o) === tagName(t)); if (i < 0) out.push(t); else if (Array.isArray(t) && Array.isArray(out[i]) && tagName(t) === 'Knockback') out[i] = [out[i][0], n0(out[i][1]) + n0(t[1])]; } return out; };
 /**
  * Weapons and systems aboard: { key, ref, x, name, kind: 'weapon'|'system', from: 'mount'|'system'|'frame'|'talent', at: [mount, slot], mod, tags, range, damage, profiles, most (uses, or 0), used, left, dice, broken, unloaded, ai, acc, extra }
- * most counts Engineering and what else gives charges. dice: uses that are rolled on every Full Repair (m.rolled[key]).
+ * notes: what talents change about it, in words. most counts Engineering and what else gives charges. dice: uses that are rolled on every Full Repair (m.rolled[key]).
  */
 export function kit(p, mech, LN) {
-  const m = freshMech(mech), f = entry(p, LN, 'frames', m.frame), st = mechStats(p, m, LN), out = [], n = {}, put = (ref, x, o) => { const [, key] = keyed([ref], n)[0]; out.push(dress(p, m, st, { key, ref, x, name: called(x) || cap1(String(ref).replace(/-/g, ' ')), ...o }, LN)); };
+  const m = freshMech(mech), f = entry(p, LN, 'frames', m.frame), st = { ...mechStats(p, m, LN), tal: autos(p, LN).filter(e => e.kit) }, out = [], n = {}, put = (ref, x, o) => { const [, key] = keyed([ref], n)[0]; out.push(dress(p, m, st, { key, ref, x, name: called(x) || cap1(String(ref).replace(/-/g, ' ')), ...o }, LN)); };
   m.mounts.forEach((t, i) => (t.slots || []).forEach((s, j) => { if (s?.ref) put(s.ref, entry(p, LN, 'weapons', s.ref), { kind: 'weapon', from: 'mount', at: [i, j], mod: entry(p, LN, 'systems', s.mod), steady: !!t.steady, chosen: !!s.chosen, built: t.type === 'Integrated' }); }));
   for (const w of LN.weapons || []) if (f && w.integrated === f.id) put(w.id, w, { kind: 'weapon', from: 'frame' });
   const pas = f?.core?.passive; if (pas && tagOf(pas, 'Limited')) put(`${f.id}-core`, { ...pas, id: `${f.id}-core`, name: pas.name || f.core.name, effect: f['core-passive'], page: f.page, src: f.src }, { kind: 'system', from: 'frame' });
   for (const s of m.systems) put(s.ref, entry(p, LN, 'systems', s.ref), { kind: 'system', from: 'system', id: s.id }); for (const x of talentGear(p, LN)) put(x.id, x, { kind: x.mount ? 'weapon' : 'system', from: 'talent' }); return out;
 }
+/** Tags a talent gives: a number goes up to theirs, it isn't added. */
+const most1 = (tags, more) => { const out = [...tags]; for (const t of more) { const i = out.findIndex(o => tagName(o) === tagName(t)); if (i < 0) out.push(t); else if (Array.isArray(t)) out[i] = [tagName(t), Math.max(n0(t[1]), n0(tagNum(out[i])))]; } return out; };
 const melee = x => (x?.type ? /melee/i.test(x.type) : (x?.range || []).every(([k]) => k === 'Threat'));
 function dress(p, m, st, k, LN) {
-  const x = k.x || {}, give = k.mod ? modGives(k.mod) : { tags: [], reach: null }, near = melee(x), energy = d => d.some(([, t]) => /energy/i.test(t)), far = (range, dmg) => { const r = (range || []).map(([a, b]) => [a, b]); for (const w of [...st.reach, ...(give.reach ? [{ who: near ? 'melee' : 'ranged', stat: give.reach[0], n: give.reach[1] }] : [])]) { if ((w.who === 'melee') !== near || (w.type && !(dmg || []).some(([, t]) => new RegExp(w.type, 'i').test(t)))) continue; const i = r.findIndex(([a]) => a === w.stat); if (i >= 0 && Number.isFinite(Number(r[i][1]))) r[i][1] = n0(r[i][1]) + w.n; } return r; };
-  const prof = o => ({ name: o.name, tags: stack(o.tags || [], give.tags), range: k.kind === 'weapon' ? far(o.range, o.damage || x.damage) : o.range, damage: o.damage || x.damage || [] }), one = prof(x), lim = tagNum([...(x.tags || []), ...(x.profiles || []).flatMap(o => o.tags || [])].find(t => tagName(t) === 'Limited')), rolled = /d/.test(String(lim ?? '')), base = rolled ? n0(m.rolled?.[k.key]) : n0(lim), most = lim === undefined ? ((x.actions || []).some(o => o.freq === '1/mission') ? 1 : 0) : rolled && !base ? 0 : base + st.limited, used = Math.min(most, n0(m.used[k.key]));
+  const x = k.x || {}, near = melee(x), more = st.tal.filter(e => meant(e.when, { ...k, near }) && (!e.when?.picked || picked(p, e.t, e.when.picked))), give = k.mod ? modGives(k.mod) : { tags: [], reach: null }, energy = d => d.some(([, t]) => /energy/i.test(t)), far = (range, dmg) => { const r = (range || []).map(([a, b]) => [a, b]); for (const w of [...st.reach, ...(give.reach ? [{ who: near ? 'melee' : 'ranged', stat: give.reach[0], n: give.reach[1] }] : [])]) { if ((w.who === 'melee') !== near || (w.type && !(dmg || []).some(([, t]) => new RegExp(w.type, 'i').test(t)))) continue; const i = r.findIndex(([a]) => a === w.stat); if (i >= 0 && Number.isFinite(Number(r[i][1]))) r[i][1] = n0(r[i][1]) + w.n; } return r; };
+  const prof = o => ({ name: o.name, tags: most1(stack(o.tags || [], give.tags), more.flatMap(e => e.kit.tags || [])), range: k.kind === 'weapon' ? far(o.range, o.damage || x.damage) : o.range, damage: o.damage || x.damage || [] }), one = prof(x), lim = tagNum([...(x.tags || []), ...(x.profiles || []).flatMap(o => o.tags || [])].find(t => tagName(t) === 'Limited')), rolled = /d/.test(String(lim ?? '')), base = rolled ? n0(m.rolled?.[k.key]) : n0(lim), most = lim === undefined ? ((x.actions || []).some(o => o.freq === '1/mission') ? 1 : 0) : rolled && !base ? 0 : base + st.limited, used = Math.min(most, n0(m.used[k.key]));
   const pick = p.cores.map(c => entry(p, LN, 'corebonuses', c)).map(c => perksOf(c).choose).filter(Boolean);
-  return { ...k, ...one, name: k.name, tagsPrinted: x.tags || [], profiles: (x.profiles || []).map(prof), near, most, used, left: Math.max(0, most - used), dice: rolled ? String(lim) : '', broken: m.broken.includes(k.key), unloaded: !!m.used[`${k.key}:load`], ai: (x.tags || []).some(t => tagName(t) === 'AI') && !x.free, energy: energy(one.damage), acc: k.steady ? pick.find(c => c.what === 'mount')?.acc || 0 : 0, extra: k.chosen ? pick.find(c => c.what === 'weapon')?.dice || '' : '' };
+  const notes = more.map(e => ({ from: e.from, words: [e.kit.hp ? join((x.deploy || []).map(d => `${d.name} ${n0(d.hp) + e.kit.hp} HP`)) || `+${e.kit.hp} HP` : '', e.kit.say || '', ...(e.kit.tags || []).map(tagWords)].filter(Boolean).join(', ') }));
+  return { ...k, ...one, name: k.name, notes, tagsPrinted: x.tags || [], profiles: (x.profiles || []).map(prof), near, most, used, left: Math.max(0, most - used), dice: rolled ? String(lim) : '', broken: m.broken.includes(k.key), unloaded: !!m.used[`${k.key}:load`], ai: (x.tags || []).some(t => tagName(t) === 'AI') && !x.free, energy: energy(one.damage), acc: k.steady ? pick.find(c => c.what === 'mount')?.acc || 0 : 0, extra: k.chosen ? pick.find(c => c.what === 'weapon')?.dice || '' : '' };
 }
 
 // ------------------------------------------------------------------ what's open, what's wrong

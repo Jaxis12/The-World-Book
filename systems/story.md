@@ -1079,7 +1079,7 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 
 **What it does:** The campaign's map as a projection in a dark room: worlds, then a theater, then places, people and factions as lights with strings between them. Without a campaign it's the setting's own worlds to read about.
 **Take it when:** the story moves between worlds, or a bubble map should look like the game. **Skip it when:** everything happens in one house.
-**Where:** `docs/worlds/lancer/galaxy.js` (`view`, `begin`), `docs/worlds/lancer/galaxymap.js` (`hologram`, `skyHtml`), `docs/worlds/lancer/galaxynodes.js` (`mapOf`, `sweep`, `lead`, `hiddenIn`, `handOver`, `offered`), `docs/worlds/lancer/galaxytable.js` (`give`, `runsBox`), `docs/worlds/lancer/beginnings.js` (`paste`, `adventure`)
+**Where:** `docs/worlds/lancer/galaxy.js` (`view`, `begin`), `docs/worlds/lancer/galaxymap.js` (`hologram`, `skyHtml`), `docs/worlds/lancer/galaxynodes.js` (`mapOf`, `sweep`, `lead`, `hiddenIn`, `handOver`, `offered`), `docs/worlds/lancer/galaxytable.js` (`give`, `giveParty`, `runsBox`), `docs/worlds/lancer/beginnings.js` (`paste`, `adventure`)
 
 **How it works:**
 - Each bubble is an item with `up` (what it's inside). `mapOf` gives what one person may see at one level; strings are only drawn for somebody who sees both ends.
@@ -1087,6 +1087,7 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 - Names are fitted so that none overlap, at every width.
 - A plot start ("Beginning") is built from the entry's own links: bubbles and strings in one go, into a running campaign or as a new one.
 - Hidden gear is handed out as a copy with its words, because the player doesn't have the pack.
+- Rare gear goes to the whole party, one item per piece. Anybody at the table picks who gets it while it's nobody's; after that only that player or the game master passes it on. The players' choice travels as a note that the game master's page checks (`mayPass`, `holderOf` in `docs/worlds/lancer/store.js`), so two people can't both have it.
 
 **To copy it:** take the node and string shapes and `sweep`; draw your own map.
 **Watch out:** if the books print no star map, say on the page that the places are your own choice.

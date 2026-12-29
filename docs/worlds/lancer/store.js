@@ -87,7 +87,11 @@ export function crewOf(camp) {
 }
 
 // ------------------------------------------------------------------ doing something to somebody else's item: a note, which their own page puts in
-const DO = { pc: (c, a) => (a.k === 'patch' ? patch(c, a.p) : undefined) };
+const DO = { pc: (c, a) => (a.k === 'patch' ? patch(c, a.p) : undefined), gift: (d, a, by) => (a.k === 'for' && d.party && mayPass(d, by) && (!a.who || crewOf(campOf(d.v)).some(c => c.id === a.who)) ? { for: a.who || '' } : undefined) };
+/** Something handed to the whole party: anybody at the table says who gets it while it's nobody's. After that only that pilot's player or the game master passes it on. d: the gift */
+export const mayPass = (d, by = me()) => { const camp = campOf(d.v), c = d.for && camp && crewOf(camp).find(x => x.id === d.for); return !!camp && (!c || by === camp.owner || (c.owner ?? me()) === by); };
+/** The pilot who has a gift. For you it changes at once, also before the game master's page has taken it in. */
+export const holderOf = g => items('act', g.d.v).filter(a => a.d.to === g.id && a.owner === me() && a.d.k === 'for' && !(g.d.done || []).includes(a.id)).sort((a, b) => a.d.when - b.d.when).at(-1)?.d.who ?? g.d.for;
 /** What an act does to a kind of item. f(d, act, by) gives the changed fields, or undefined for "not mine". Check here whether `by` may do it: this is the only guard. */
 export const onAct = (t, f) => { const was = DO[t]; DO[t] = was ? (d, a, by) => f(d, a, by) ?? was(d, a, by) : f; };
 /** Your own item changes at once, somebody else's by a note. to: an item, or a character from crewOf(). a: { k: 'patch', p: diff(before, after) } */
