@@ -1,5 +1,5 @@
 {
-  "_": "Every book the tools know. id: its name in commands. name: as shown in the World Book. match: how files and our notes name it (regular expression). kind: core, monsters, options, campaign or adventures. campaign: the folder in personal/campaigns. A new book: add a line.",
+  "_": "Every book the tools know. id: its name in commands. name: as shown in the World Book. match: how files and our notes name it (regular expression). kind: core, monsters, options, campaign or adventures. campaign: the folder in personal/books/dnd/campaigns. A new book: add a line.",
   "books": [
     {"id": "mm2014", "name": "Monster Manual (2014)", "kind": "monsters", "match": "monster manual(?!.*(2024|2025))", "done": true},
     {"id": "mm2024", "name": "Monster Manual (2024)", "kind": "monsters", "match": "monster manual.*(2024|2025)|\\bmm ?(2024|2025)"},

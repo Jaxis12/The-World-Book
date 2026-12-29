@@ -16,6 +16,11 @@ Personal and non-commercial: minis are printed for the user's own games and the 
 No commercial use is planned, so tools and models with non-commercial licences (e.g. FLUX.1-dev) are fine.
 Still credit every art source on the site.
 
+## More than one game
+
+The site holds several games, each in `docs/worlds/<id>/`. This skill is about D&D's World Book and the shared parts. Which game is
+what, and how to add a new game system: `docs/worlds/README.md`.
+
 ## The physical spec (agreed with the user, don't drift from it)
 
 - 32 px = 1 inch, 0.79375 mm per pixel, for every mini. Max art width by size: Medium 32 px (1"),
@@ -81,7 +86,7 @@ Never scrape art from sites that sell minis or from artists who haven't licensed
 
 Dungeon Crawl tiles are 32 px, so Large/Huge/Gargantuan tile minis are enlarged 2–4× and look chunky.
 The user wants these redrawn by ChatGPT from the original tile at full resolution. `wb.py build` puts an
-8× reference of each such tile in `docs/ref/<slug>.png`; `wb.py prompt "Ogre" --redraw` (and the
+8× reference of each such tile in `docs/worlds/dnd/monsters/ref/<slug>.png`; `wb.py prompt "Ogre" --redraw` (and the
 "Redraw at full detail" box on the creature page) gives the prompt to use with it. Ingesting the result
 replaces the tile mini and credits it as redrawn from the tile.
 
@@ -93,7 +98,7 @@ instructions it follows are in `AGENTS.md` at the repo root, so keep that file i
 - `wb.py queue` writes `art/queue.md` and `art/queue.json`: every creature with no art (new) or with an
   enlarged tile (redraw), new Tiny/Small/Medium first by CR, then new Large+, then redraws. Each entry has
   the exact prompt (from `art_prompt`, plus any rejection notes from `art/feedback.json`), the save path
-  `art/inbox/<slug>.png` and, for redraws, the reference `docs/ref/<slug>.png`.
+  `art/inbox/<slug>.png` and, for redraws, the reference `docs/worlds/dnd/monsters/ref/<slug>.png`.
 - `wb.py inbox` converts everything in `art/inbox/` (names are slugified, `_back` marks a back view) into
   `art/pending/<slug>.json` plus a review picture `art/pending/<slug>.png` (drawn image | new mini in
   the default theme | current mini), writes `art/review/PENDING.md` and refreshes the queue. Pending minis
@@ -127,7 +132,7 @@ The user has an RTX 5070 Ti and can run the queue overnight for free: `wb.py gen
 talks to ComfyUI's HTTP API (auto-detects 127.0.0.1:8188 or :8000), builds a Flux (FLUX.1-dev fp8 +
 Modern Pixel art LoRA, trigger `umempart`) or SDXL (Pixel Art XL) workflow, makes N candidates per
 creature (redraws of enlarged tiles and reskins are drawn fresh from their description since 2026-12-15:
-img2img from the `docs/ref` tile only copied the tile; `"redraw_from_tile": true` in a profile turns it
+img2img from the `docs/worlds/dnd/monsters/ref` tile only copied the tile; `"redraw_from_tile": true` in a profile turns it
 back on), scores each by converting it like the
 inbox does, puts the best in `art/inbox/` with a `.meta.json` (source kind `local`, credit) and the rest
 in `art/candidates/<slug>/` (gitignored), then runs the inbox step. Review pictures show the other
@@ -221,12 +226,12 @@ never rename a slug.
   feats change the sheet through `mech` blocks: see `tidyMech` in `packs.js`, and `apply` in `rules.js`. `share.js` makes the character codes: codes people already have must keep opening, so add a new version (WB2-) rather than changing what WB1- means.
   `node tests/test_rules.mjs`, `node tests/test_share.mjs` and `node tests/test_packs.mjs` check it all.
 - Content from the owner's books (Artificer, Blood Hunter, more subclasses, feats, spells) is never in the repo or on the public site. It's in the
-  `packs` table of the online database, and only people signed in with a code get it. On the owner's PC its source is `personal/pack/`:
-  `node personal/build_pack.mjs` checks and builds it, `node personal/test_pack.mjs` tries everything in it, and `node personal/load_pack.mjs` puts it online.
+  `packs` table of the online database, and only people signed in with a code get it. On the owner's PC its source is `personal/books/dnd/pack/`:
+  `node personal/books/dnd/build_pack.mjs` checks and builds it, `node personal/books/dnd/test_pack.mjs` tries everything in it, and `node personal/load_pack.mjs` puts it online.
   Keep the notes short and in our own words, never copied from a book, and keep the content out of commits, tests and docs.
-  The item library is the same: `personal/items/*.json` (layout in its `FORMAT.md`, checked by `check.mjs`), `node personal/build_items.mjs`, then
-  `node personal/load_pack.mjs items-library.pack.json items-library-private` and `items-fans.pack.json items-fans-private`. The DM's campaigns, monsters
-  and campaign items come from `node personal/build_dm.mjs` and go up as `dm-…`, which the server gives to the DM only. It only takes campaigns whose folder has a `checked.md`.
+  The item library is the same: `personal/books/dnd/items/*.json` (layout in its `FORMAT.md`, checked by `check.mjs`), `node personal/books/dnd/build_items.mjs`, then
+  `node personal/load_pack.mjs books/dnd/items-library.pack.json items-library-private` and `books/dnd/items-fans.pack.json items-fans-private`. The DM's campaigns, monsters
+  and campaign items come from `node personal/books/dnd/build_dm.mjs` and go up as `dm-…`, which the server gives to the DM only. It only takes campaigns whose folder has a `checked.md`.
 - `tests/test_generate.py` and `tests/test_chunks.py` run in a throwaway copy of the repo (`tests/sandbox.py`). Keep it that way: never let a test move the real `art/`.
 - Characters saved online: `cloud/worker.js` (a Cloudflare Worker with a D1 database) and `docs/js/shared/cloud.js` (the browser side, which
   saves locally first and sends after). `cd cloud && npm install`, then `node cloud/test_cloud.mjs` tests it on this PC with a throwaway
@@ -271,14 +276,14 @@ https://jaxis12.github.io/The-World-Book/
   In a fight a player's action goes in `ask` of their `n` record, and the DM's answer in `told`. `openFight()` decides what players see of it.
   Tests: `test_live`, `test_itemfx`, `test_tracker`.
 - `templates.js` is the Templates box (`#/story/templates`), "Make it a template", and the list in "Add a template". The DM's own are in the pack `dm-my-templates`,
-  saved with a fresh read first. `docs/blocks/index.json` is made by `scripts/blocks_index.mjs`: don't count by hand. Test: `test_templates`, which checks every template.
+  saved with a fresh read first. `docs/worlds/dnd/blocks/index.json` is made by `scripts/blocks_index.mjs`: don't count by hand. Test: `test_templates`, which checks every template.
   `review: true` in the index shows "To review" until the DM gives a verdict (kept in `dm-my-templates` as `said`; never set one for the owner). `about` holds the words the search looks at besides the name and blurb.
-  Pieces from published books go only in the pack `dm-templates` (`personal/build_templates.mjs`, then `personal/load_pack.mjs`), never in `docs/`.
-- `blocks.js` turns text into bubbles and back (`docs/blocks/format.txt`, samples in `docs/blocks/`, listed in `index.json`). Read `BUILDING-BLOCKS.md` before
+  Pieces from published books go only in the pack `dm-templates` (`personal/books/dnd/build_templates.mjs`, then `personal/load_pack.mjs`), never in `docs/`.
+- `blocks.js` turns text into bubbles and back (`docs/worlds/dnd/blocks/format.txt`, samples in `docs/worlds/dnd/blocks/`, listed in `index.json`). Read `BUILDING-BLOCKS.md` before
   you write content: original things go on the site, notes on a published book only in `personal/`. Labels that only the DM may see are in `MINE`; add new
   ones there and to the format. Test: `test_blocks`, which also checks every sample.
 - `folk.js` is the row of people above a bubble's board, with stats (`folkOf`, `statOf`; the DM only gets the stats), and reads labels such as **Stats:**.
-  The DM's tags on bubbles and pins stay with the DM (`viewFor`). `personal/check_people.mjs`, `test_folk.mjs` and `renamed.mjs` look over the ready-made campaigns.
+  The DM's tags on bubbles and pins stay with the DM (`viewFor`). `personal/books/dnd/check_people.mjs`, `test_folk.mjs` and `renamed.mjs` look over the ready-made campaigns.
 - `people.js` is the campaign tabs on the NPCs page (`#/npcs/in/<campaign>`, DM only), from the bubbles of kind `person` and the pack `dm-people`.
   `corrections()` in `dm.js` compares a campaign that's set up with the ready-made one. Bubbles carry `src` (their id there, and a mark of the text they
   came with) to know what the DM changed. Players never get `src`.

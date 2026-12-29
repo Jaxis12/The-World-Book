@@ -10,7 +10,7 @@
 It can be stopped at any time (close the window) and started again: it goes on where it was. When Claude's usage limit is reached it waits for
 the reset and goes on by itself. It leaves 12.5% of every 5-hour window free for the owner (meter.py): no new session past
 80%, running ones stop at 87.5% and go on after the reset. The computer stays awake while it works. Nothing is deleted or moved in the folder the books come from.
-Everything about the books stays in personal/ (never uploaded): the state is personal/books/pipeline/.
+Everything about the books stays in personal/ (never uploaded): the state is personal/books/dnd/books/pipeline/.
 """
 import ctypes, datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
@@ -26,7 +26,7 @@ STAGES = [('waiting', 'Waiting its turn', 0), ('copied', 'Copied', 5), ('read', 
 
 
 class Progress:
-    """What the progress page shows: personal/books/pipeline/progress.html, which reloads itself every few seconds."""
+    """What the progress page shows: personal/books/dnd/books/pipeline/progress.html, which reloads itself every few seconds."""
     def __init__(s, S): s.lock = __import__('threading').RLock(); s.S = S; s.P = S.setdefault('progress', {}); s.now, s.wait, s.t0, s.ways = '', '', time.time(), S.setdefault('worked', 0.0); [o.update(stage='online', part=1.0, detail='') for k, o in s.P.items() if S['books'].get(k, {}).get('online')]      # sent online by hand after a held check
     def book(s, b, stage, part=0.0, detail=''):
         o = s.P.setdefault(b['id'], {}); s.now = b['id'] if stage != 'writing' or s.now not in s.P or s.P[s.now]['stage'] != 'writing' else s.now; o.update(name=b['name'], kind=b.get('kind', ''), stage=stage, part=round(part, 3), detail=detail); s.write()
@@ -57,7 +57,7 @@ class Progress:
 tr.now td{{background:#2a2117}}tr.now td:first-child:before{{content:"▶ ";color:#e0a84f}}tr.online td{{color:#8fae7d}}tr.online .bar i{{background:#6f9a5a}}tr.held td{{color:#d58a6a}}tr.waiting td{{color:#8a7c66}}</style>
 <h1>Sending the books to the World Book</h1><div class="sub">{done} of {len(rows)} books finished · {total}%{eta}</div><div class="big"><i style="width:{total}%"></i></div>
 <div>{head}</div>{f'<div class="wait">{esc(s.wait)}</div>' if s.wait else ''}<table>{body}</table>
-<p class="sub" style="margin-top:22px">This page updates itself. Closing it changes nothing. Questions for you: personal/books/pipeline/QUESTIONS.md</p>"""
+<p class="sub" style="margin-top:22px">This page updates itself. Closing it changes nothing. Questions for you: personal/books/dnd/books/pipeline/QUESTIONS.md</p>"""
         tmp = HERE / 'progress.tmp'; tmp.write_text(html, encoding='utf8'); os.replace(tmp, HERE / 'progress.html')
     def pause(s, until, why=None): s.ways += time.time() - s.t0; s.wait = why or f'Claude’s usage limit is reached. It goes on by itself at {until:%H:%M}.'; s.write()
     def resume(s): s.t0 = time.time(); s.wait = ''; s.write()
@@ -76,7 +76,7 @@ def left_now(b):
     n = gone + len(C.get('words', [])) + sum(bool(c.get('look')) for c in C.get('creatures', [])) + sum(1 for k in T for o in T[k] if o.get('id') and o['id'] not in W)
     A = load(d / 'added.json', {}); cov = load(d / 'coverage.json', {}); pages = [p['printed'] for p in load(d / 'book.json', {}).get('pages', []) if p.get('printed')]
     n += (0 if A.get('options') else 1) + sum(1 for p in pages if not str(cov.get(str(p), '')).strip())      # the rest of the book: player options, rules, tables, and a line per page
-    camp = ROOT / 'personal' / 'campaigns' / (b.get('campaign') or '-')
+    camp = ROOT / 'personal' / 'books' / 'dnd' / 'campaigns' / (b.get('campaign') or '-')
     if b['kind'] in ('adventures', 'campaign') and camp.exists(): n += sum(f.read_text(encoding='utf8').count('TO WRITE') for f in camp.glob('*.json'))
     return n
 
@@ -157,7 +157,7 @@ def fix_kind(b, log=say):
     more = load(PDFS / 'more-books.json', []); m = next((x for x in more if x['id'] == b['id']), None)
     if not m or not m.get('guessed'): return
     m['kind'] = guess_kind(b); del m['guessed']; save(PDFS / 'more-books.json', more); shelf.cache_clear()
-    ask(f'{b["name"]} wasn’t on the shelf. It was taken for a book of kind "{m["kind"]}" (that decides who sees its items, spells and feats). Change it in personal/books/more-books.json if that’s wrong.'); log(f'{b["name"]}: looks like a book of {m["kind"]}')
+    ask(f'{b["name"]} wasn’t on the shelf. It was taken for a book of kind "{m["kind"]}" (that decides who sees its items, spells and feats). Change it in personal/books/dnd/books/more-books.json if that’s wrong.'); log(f'{b["name"]}: looks like a book of {m["kind"]}')
 
 
 def ask(t):
@@ -207,7 +207,7 @@ def until_reset(text, now=None):
 
 
 def prompt(b, k):
-    left = sheet_state(b); exists = b.get('campaign') and (ROOT / 'personal' / 'campaigns' / b['campaign'] / 'meta.json').exists()
+    left = sheet_state(b); exists = b.get('campaign') and (ROOT / 'personal' / 'books' / 'dnd' / 'campaigns' / b['campaign'] / 'meta.json').exists()
     fill = dict(id=b['id'], name=b['name'], kind=b['kind'], left=left, session=k + 1, campaign=b.get('campaign') or '', exists='yes' if exists else 'no', status=(HERE / f'{b["id"]}.status').as_posix(), notes=(HERE / f'{b["id"]}.md').as_posix(), questions=QUESTIONS.as_posix())
     t = Path(__file__).with_name('pipeline.md').read_text(encoding='utf8')      # only its own {words} are filled in: an example in braces stays as it is
     return re.sub(r'\{(\w+)\}', lambda m: str(fill[m[1]]) if m[1] in fill else m[0], t)
@@ -258,7 +258,7 @@ def write(b, S, log=say, sleep=time.sleep, P=None, keep=None):
         if s == 'BOOK DONE': return True
         if s == 'MORE NEXT TIME': st['fails'] = 0; continue
         st['fails'] += 1; log(f'{b["name"]}: the session ended without saying how far it got (see {run_log.name})'); save(STATE, S)
-    ask(f'{b["name"]}: {TRIES} sessions in a row stopped without finishing. Their output is in personal/books/pipeline/{b["id"]}-*.txt.'); return False
+    ask(f'{b["name"]}: {TRIES} sessions in a row stopped without finishing. Their output is in personal/books/dnd/books/pipeline/{b["id"]}-*.txt.'); return False
 
 
 def hold(log=say, sleep=time.sleep, P=None, start=False):
@@ -287,7 +287,7 @@ def going(b):
 
 def ship(b, log=say):
     """Checks, tests, backs up and sends what changed. A failing check stops only this book."""
-    cmd = os.environ.get('WORLDBOOK_SHIP', '').split('|') if os.environ.get('WORLDBOOK_SHIP') else [sys.executable, 'tools/books/book.py', 'ship', '--online'] + ([b['campaign']] if b.get('campaign') and (ROOT / 'personal' / 'campaigns' / b['campaign'] / 'checked.md').exists() else [])
+    cmd = os.environ.get('WORLDBOOK_SHIP', '').split('|') if os.environ.get('WORLDBOOK_SHIP') else [sys.executable, 'tools/books/book.py', 'ship', '--online'] + ([b['campaign']] if b.get('campaign') and (ROOT / 'personal' / 'books' / 'dnd' / 'campaigns' / b['campaign'] / 'checked.md').exists() else [])
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='utf8', errors='replace'); out = (r.stdout + r.stderr).strip()
     if r.returncode: ask(f'{b["name"]} is finished but didn’t go online: {out.splitlines()[-1][:300] if out else "?"}'); log(f'{b["name"]}: NOT sent, a check failed'); return False
     log(f'{b["name"]}: online. {out.splitlines()[-1][:200] if out else ""}'); return True
@@ -396,8 +396,8 @@ It copies the books to the World Book PC (nothing here is moved or deleted), rea
 and then has Claude finish one book after the other. Each finished book goes online by itself, with a backup first.
 When Claude's usage limit is reached it waits for the reset and goes on. Close the window to stop; SEND IT goes on where it was.
 
-What happened: C:\\WorldBook\\personal\\books\\pipeline\\REPORT.md
-Questions for you: C:\\WorldBook\\personal\\books\\pipeline\\QUESTIONS.md
+What happened: C:\\WorldBook\\personal\\books\\dnd\\books\\pipeline\\REPORT.md
+Questions for you: C:\\WorldBook\\personal\\books\\dnd\\books\\pipeline\\QUESTIONS.md
 '''
 
 

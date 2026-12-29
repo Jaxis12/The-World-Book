@@ -1,5 +1,5 @@
 {
- "_": "Old (2014) spell names and the name the World Book uses. tools/books/things.py and personal/_book.mjs read it.",
+ "_": "Old (2014) spell names and the name the World Book uses. tools/books/things.py and personal/books/dnd/_book.mjs read it.",
  "spells": {
   "bigby's hand": "Arcane Hand",
   "nystul's magic aura": "Arcanist's Magic Aura",

@@ -3,6 +3,7 @@
 //   node tools/site/pages.mjs --live               the real site: first waits until it has the same files as docs/ (after a push)
 //   node tools/site/pages.mjs --save before        also keeps what every page says; after a change, --against before shows which pages differ
 //   node tools/site/pages.mjs --server http://127.0.0.1:8787 --code testmaster99    signed in, on the test server (node cloud/test_cloud.mjs --keep)
+//        --port 8124 serves the site there instead of on 8123, when another agent is using that one (the test server must allow it: its SITES)
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,7 @@ const slugs = JSON.parse(fs.readFileSync(path.join(DOCS, 'worlds/dnd/monsters/cr
 if (names.length < 100 || PAGES.length < 10 || names.some(n => !n)) { console.error('Couldn’t read the list of pages.'); process.exit(1); }
 const list = ['', ...PAGES, 'themes', 'story/campaigns', 'story/templates', 'story/journal', 'story/party', 'mine/notes', 'players/heroes', 'players/content', 'players/legends', 'library?q=fire', ...RACKS.keys().map(r => `library/${r}`), 'library/evocation-3/fireball', 'library/feat-general-battle', 'library/feat-epic-boon', ...names.map(n => `m/${n}`)].map(a => `#/${a}`), few = list.length - names.length;
 
-const here = live ? { url: LIVE, stop() {} } : await serve(DOCS, server ? 8123 : 0), b = await browser(), said = {}, wrong = [], began = Date.now(); let next = 0;
+const here = live ? { url: LIVE, stop() {} } : await serve(DOCS, server ? Number(arg('port')) || 8123 : 0), b = await browser(), said = {}, wrong = [], began = Date.now(); let next = 0;
 try {
   const first = await b.tab(); await first.go(here.url);
   if (server) { await first.run(`localStorage.setItem('worldbook.cloudurl', ${JSON.stringify(server)})`); await first.go(`${here.url}?signin`); await first.run(`const w = await import('${here.url}worlds/dnd/pages.js'); await w.signIn(${JSON.stringify(code)})`); }

@@ -18,7 +18,7 @@ REPO, ART = tg.REPO, tg.ART
 sys.path.insert(0, str(REPO / ".claude/skills/world-book/scripts"))
 
 DIRS = [ART / "pending", ART / "candidates", ART / "sources/local", ART / "inbox", ART / "chunks",
-        ART / "templates", ART / "rejected", REPO / "docs/ref"]
+        ART / "templates", ART / "rejected", REPO / "docs/worlds/dnd/monsters/ref"]
 FILES = [ART / "queue.md", ART / "queue.json", ART / "review/PENDING.md", ART / "generator.json",
          ART / "feedback.json", ART / "review/identical-minis.md", REPO / "docs/worlds/dnd/monsters/art.json"]
 

@@ -284,7 +284,7 @@ def workflow(prof, ckpt, lora, prompt, seed, slug, init_image=None) -> dict:
 
 def reference_png(slug: str) -> bytes | None:
     """The creature's enlarged Dungeon Crawl tile on magenta (the image model has no transparency)."""
-    ref = DOCS / "ref" / f"{slug}.png"
+    ref = DOCS / "worlds/dnd/monsters/ref" / f"{slug}.png"
     if not ref.exists():
         return None
     im = Image.open(ref).convert("RGBA")

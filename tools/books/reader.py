@@ -1,5 +1,5 @@
 # Reads any PDF of a book into plain text, one file per printed page, and says which pages came out badly.
-# Pages without text (photos, scans) go through the text recognition of Windows. Everything it writes stays in personal/books/read/<id>/.
+# Pages without text (photos, scans) go through the text recognition of Windows. Everything it writes stays in personal/books/dnd/books/read/<id>/.
 import hashlib, json, os, re, shutil, subprocess, tempfile, time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor

@@ -175,7 +175,7 @@ def cmd_prompt(a):
     print(f"{c['name']}: {size} {c['type']}, CR {c['crLabel']}. Aim for about {h} px tall "
           f"(= {h * PIXEL_MM:.1f} mm), at most {w} px wide (max {SIZES[size]['max_px']} px).\n")
     if a.redraw:
-        ref = DOCS / "ref" / f"{c['slug']}.png"
+        ref = DOCS / "worlds/dnd/monsters/ref" / f"{c['slug']}.png"
         if not ref.exists():
             raise SystemExit(f"{c['name']} has no enlarged Dungeon Crawl tile to redraw.")
         print(f"Attach this reference image in ChatGPT: {ref}\n")
@@ -317,7 +317,7 @@ def contact_sheet(items, path, title):
 def cmd_build(a, quiet=False):
     """Write docs/worlds/dnd/monsters/art.json. Also: flag minis that came out identical (same template, e.g. several
     creatures sharing one tile), and put an 8x reference image of every enlarged Dungeon Crawl tile in
-    docs/ref/ for the redraw prompt."""
+    docs/worlds/dnd/monsters/ref/ for the redraw prompt."""
     temps = [json.loads(p.read_text()) for p in sorted(TEMPLATES.glob("*.json"))]
     from template import with_stand
     for t in temps:   # the stand is post-processing: join floating art to the bar (see with_stand)
@@ -329,7 +329,7 @@ def cmd_build(a, quiet=False):
     groups = {}
     for t in temps:
         groups.setdefault("\n".join(t["front"]) + "|" + "\n".join(t["back"] or []), []).append(t)
-    ref_dir = DOCS / "ref"
+    ref_dir = DOCS / "worlds/dnd/monsters/ref"
     ref_dir.mkdir(parents=True, exist_ok=True)
     wanted_refs = set()
     art = {}

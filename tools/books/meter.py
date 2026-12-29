@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-HERE = Path(os.environ.get('WORLDBOOK_PRIVATE') or Path(__file__).resolve().parents[2] / 'personal') / 'books' / 'pipeline'      # the tests use a folder of their own
+HERE = Path(os.environ.get('WORLDBOOK_PRIVATE') or Path(__file__).resolve().parents[2] / 'personal' / 'books' / 'dnd') / 'books' / 'pipeline'      # the tests use a folder of their own
 READINGS = HERE / 'meter.json'
 PROJECTS = Path(os.environ.get('WORLDBOOK_TRANSCRIPTS') or Path.home() / '.claude' / 'projects')
 WINDOW = 5 * 3600

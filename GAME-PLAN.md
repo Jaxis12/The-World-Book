@@ -81,7 +81,7 @@ characters completed, and a tab for each campaign on the NPCs page. The Template
 
 ## When the owner's books arrive (agreed 2026-12-21)
 
-The owner puts their own PDFs in `personal/books/`, each named after its book. The tools for all of this are in `tools/books/` (`python tools/books/book.py`), and its README has the order of work. What each book would settle is in `personal/books/checklists/INDEX.md`. Then, one book at a time:
+The owner puts their own PDFs in `personal/books/dnd/books/`, each named after its book. The tools for all of this are in `tools/books/` (`python tools/books/book.py`), and its README has the order of work. What each book would settle is in `personal/books/dnd/books/checklists/INDEX.md`. Then, one book at a time:
 
 1. **Check** that every page can be read (scans may need text recognition first), and note how printed page numbers line up with PDF pages.
 2. **Compare** everything already in the World Book that comes from that book, and correct it. The book is right, plus the publisher's official corrections where they exist. Class tables, creator options and example heroes included.
@@ -115,7 +115,7 @@ legendary action counts (not in the free rules data); different creatures on one
 | Need | File |
 |---|---|
 | Everything decided so far, and why | `PROJECT-NOTES.md` (web: `docs/notes.html`) |
-| How to make new places, people and quests | `BUILDING-BLOCKS.md`, `docs/blocks/format.txt` |
+| How to make new places, people and quests | `BUILDING-BLOCKS.md`, `docs/worlds/dnd/blocks/format.txt` |
 | How everything works (for Claude) | `.claude/skills/world-book/SKILL.md` |
 | Instructions for the PC agent | `CLAUDE.md` → `AGENTS.md`, `PC-SETUP.md` |
 | Local generation by hand | `LOCAL-GENERATION.md` |

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { file } from '../docs/js/shared/world.js';
 import { browser, serve, found } from '../tools/site/browser.mjs';
 const { ROOMS, RACKS, rackOf, inVault } = await import('../docs/worlds/dnd/library/racks.js'), { DRAWN, furniture } = await import('../docs/worlds/dnd/library/furniture.js'), { itemFacts } = await import('../docs/worlds/dnd/items/itemfacts.js');
-const DOCS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs'), read = f => JSON.parse(fs.readFileSync(file(f))), D = read('players'), L = read('lookup'), css = fs.readFileSync(path.join(DOCS, 'css', 'library.css'), 'utf8'); let bad = 0, n = 0;
+const DOCS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs'), read = f => JSON.parse(fs.readFileSync(file(f))), D = read('players'), L = read('lookup'), css = fs.readFileSync(path.join(DOCS, 'worlds/dnd/library/library.css'), 'utf8'); let bad = 0, n = 0;
 const ok = (t, what) => { n++; if (!t) { bad++; console.log('FAIL', what); } }, rack = o => rackOf(o, itemFacts(o));
 
 // 1. where things are kept

@@ -1,5 +1,5 @@
 # A memory of wording. Every trait we once put in our own words is kept beside what the page said. When a book says the same thing again, with other numbers
-# or for another creature, our words are used again with the new numbers. So each book leaves less to write. The memory is private (personal/books/wording.json).
+# or for another creature, our words are used again with the new numbers. So each book leaves less to write. The memory is private (personal/books/dnd/books/wording.json).
 import re
 from difflib import SequenceMatcher
 from common import PDFS, known, load, save

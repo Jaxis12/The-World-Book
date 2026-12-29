@@ -22,6 +22,8 @@ export const DATA = {
   oldspells: 'spells/oldspells.json',            // the 2014 versions
   // rules/: conditions, gear and rules for Look up
   lookup: 'rules/lookup.json',
+  // blocks/: the ready-made templates for the story, one text file each
+  templates: 'blocks/index.json',
 };
 /** The address of a piece of data, in the browser and in Node. */
 export const file = name => { if (!DATA[name]) throw new Error(`This world has no data called ${name}`); return new URL(DATA[name], import.meta.url); };

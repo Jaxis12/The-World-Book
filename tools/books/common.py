@@ -4,7 +4,8 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PRIVATE = Path(os.environ.get('WORLDBOOK_PRIVATE') or ROOT / 'personal')      # never in the repo; the tests point it somewhere else
+PRIVATE = Path(os.environ.get('WORLDBOOK_PRIVATE') or ROOT / 'personal' / 'books' / 'dnd')      # D&D's own folder, never in the repo; the tests point it somewhere else
+SHARED = Path(os.environ.get('WORLDBOOK_PRIVATE') or ROOT / 'personal')      # what every game uses: the backups of the online database, load_pack.mjs
 PDFS, READ, LISTS = PRIVATE / 'books', PRIVATE / 'books' / 'read', PRIVATE / 'books' / 'checklists'
 CAMPAIGNS, TEMPLATES, DM = PRIVATE / 'campaigns', PRIVATE / 'templates', PRIVATE / 'dm'
 WORLD = ROOT / 'docs' / 'worlds' / 'dnd'
@@ -56,7 +57,7 @@ class held:
 
 @lru_cache(None)
 def shelf():
-    """The known books; a line in personal/books/more-books.json with the same id takes the place of the one in shelf.json."""
+    """The known books; a line in personal/books/dnd/books/more-books.json with the same id takes the place of the one in shelf.json."""
     more = load(PDFS / 'more-books.json', []); ids = {b['id'] for b in more}
     return [b for b in load(Path(__file__).with_name('shelf.json'))['books'] if b['id'] not in ids] + more
 
@@ -68,7 +69,7 @@ def book(key):
         if k in (b['id'], b['name'].lower()): return b
     hit = [b for b in shelf() if re.search(b['match'], k, re.I)]
     if hit: return hit[0]
-    raise SystemExit(f'No book called "{key}". Known: {", ".join(b["id"] for b in shelf())}. Add new ones to tools/books/shelf.json (or personal/books/more-books.json).')
+    raise SystemExit(f'No book called "{key}". Known: {", ".join(b["id"] for b in shelf())}. Add new ones to tools/books/shelf.json (or personal/books/dnd/books/more-books.json).')
 
 
 def books_in(text): return [b for b in shelf() if re.search(b['match'], str(text or ''), re.I)]
@@ -121,7 +122,7 @@ def items():
 def words():
     """Words that are real: everything our own texts use. Shows how well a scan was read."""
     out = set()
-    for f in [WORLD / 'monsters/creatures.json', WORLD / 'spells/spells.json', WORLD / 'characters/players.json', WORLD / 'rules/lookup.json', *(ROOT / 'docs/blocks').glob('*.txt'), *CAMPAIGNS.glob('*/[0-9]*.json')]:
+    for f in [WORLD / 'monsters/creatures.json', WORLD / 'spells/spells.json', WORLD / 'characters/players.json', WORLD / 'rules/lookup.json', *(ROOT / 'docs/worlds/dnd/blocks').glob('*.txt'), *CAMPAIGNS.glob('*/[0-9]*.json')]:
         if f.exists(): out.update(re.findall(r'[a-z]{2,}', f.read_text(encoding='utf8').lower().replace('’', "'")))
     return out
 

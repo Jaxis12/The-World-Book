@@ -1,5 +1,5 @@
 // A book's PDF, kept in this browser only: it's never sent anywhere. The DM chooses their own copy once on each device; a button then
-// opens it at the right page. Which PDF page a printed page is on comes from the DM's dm-pdfs pack (personal/build_pdfs.py).
+// opens it at the right page. Which PDF page a printed page is on comes from the DM's dm-pdfs pack (personal/books/dnd/build_pdfs.py).
 import { esc } from './text.js';
 
 let BOOKS = [];

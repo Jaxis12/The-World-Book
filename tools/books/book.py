@@ -84,7 +84,7 @@ def main(argv):
         save(d / 'book.json', I); save(d / 'report.md', reader.report(I)); print('kept. Next: book.py facts ' + b['id'])
     elif cmd == 'lists':
         import checklist
-        rows = checklist.write(); print(sum(r[0] for r in rows), 'open questions; see personal/books/checklists/INDEX.md')
+        rows = checklist.write(); print(sum(r[0] for r in rows), 'open questions; see personal/books/dnd/books/checklists/INDEX.md')
     elif cmd in ('compare', 'briefs'):
         import make
         C = campaign(a[0]); b = book(C['meta'].get('book') or next((x['id'] for x in shelf() if x.get('campaign') == a[0]), a[0]))

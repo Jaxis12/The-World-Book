@@ -1,4 +1,4 @@
-// The template list: the pieces on the site (docs/blocks/index.json) and the DM's own, made from any bubble with "Make it a template".
+// The template list: the pieces on the site (docs/worlds/dnd/blocks/index.json) and the DM's own, made from any bubble with "Make it a template".
 // A template is a block of text (blocks.js), so it goes into any campaign and any bubble, as often as you like. The DM's own are in the pack
 // dm-my-templates, which only the DM gets. Pieces from published adventures are in dm-templates, also for the DM alone. tests/test_templates.mjs checks the list.
 import { esc } from '../shared/text.js';
@@ -35,7 +35,7 @@ export function found(list, at) {
 /** What the DM's list becomes with one more in it. One with the same name is replaced, and keeps its place. */
 export function withOne(list, t) { const i = list.findIndex(x => plain(x.name) === plain(t.name)); return i < 0 ? [...list, { ...t, id: id_() }] : list.map((x, n) => (n === i ? { ...t, id: x.id } : x)); }
 
-let site = null; const ready = () => (site ||= fetch('blocks/index.json').then(r => (r.ok ? r.json() : [])).catch(() => { site = null; return []; }));
+let site = null; const ready = () => (site ||= fetch('worlds/dnd/blocks/index.json').then(r => (r.ok ? r.json() : [])).catch(() => { site = null; return []; }));
 export const own = async () => { if (!cloud.mine().some(p => p.id === PACK)) return []; return ((await dmPack(PACK).catch(() => null))?.list || []).map(x => ({ ...x, mine: true })); };
 /** Pieces from published adventures, which only the DM gets. */
 const books = async () => { if (!cloud.mine().some(p => p.id === BOOKS)) return []; return ((await dmPack(BOOKS).catch(() => null))?.list || []).map(x => ({ ...x, book: x.book || 'A book' })); };
@@ -44,7 +44,7 @@ const verdicts = async () => (cloud.mine().some(p => p.id === PACK) ? (await dmP
 export async function all() { const [said, ...l] = await Promise.all([verdicts(), own(), books(), ready()]); return l.flat().map(x => (x.review ? { ...x, said: said[keyOf(x)] } : x)); }
 /** Still to be looked at by the DM. */
 export const unseen = x => !!x.review && !x.said;
-export async function textOf(x) { if (x.text) return x.text; const r = await fetch(`blocks/${x.file}`); if (!r.ok) throw new Error('That one isn’t there.'); return r.text(); }
+export async function textOf(x) { if (x.text) return x.text; const r = await fetch(`worlds/dnd/blocks/${x.file}`); if (!r.ok) throw new Error('That one isn’t there.'); return r.text(); }
 /** Changes the DM's own list, starting from what's online now, so another device's templates aren't lost. */
 async function save(f, g = s => s) {
   if (!cloud.available()) throw new Error('Templates are kept online, so this needs a connection.'); await cloud.fresh(0); const was = cloud.mine().some(p => p.id === PACK) ? await dmPack(PACK) : null, now = was?.list || [], list = f(now), pack = { format: 'world-book-dm', name: 'My templates', list, said: g(was?.said || {}) };

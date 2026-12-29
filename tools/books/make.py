@@ -2,13 +2,13 @@
 # Nothing here writes story text. That's done by whoever follows the brief, in our own words; this checks that it was done right.
 import hashlib, json, re, subprocess, sys, time
 from collections import Counter, defaultdict
-from common import CAMPAIGNS, DM, PRIVATE, ROOT, TEMPLATES, book, campaign, creatures, load, plain, save, slugify
+from common import CAMPAIGNS, DM, PRIVATE, ROOT, SHARED, TEMPLATES, book, campaign, creatures, load, plain, save, slugify
 from facts import inside
 import reader
 from layout import known_items
 
 TODO = 'TO WRITE'
-RULES = '''## Rules (short; the long ones are in personal/campaigns/FORMAT.md)
+RULES = '''## Rules (short; the long ones are in personal/books/dnd/campaigns/FORMAT.md)
 - Only what the book has: nothing invented, fights exactly as printed, no advice on easier or harder. Not clear on the page: look at the picture (`python tools/books/book.py picture {id} <page>`), never guess.
 - Our own words, always. Never the book's sentences or its read-aloud text. Numbers, names and facts are right as printed.
 - `text` and `name` are safe for players. `secret` holds the rest: **Rooms**, DCs, treasure, what leads where. `read`: 40 to 110 words to say aloud, our own, no spoilers.
@@ -34,7 +34,7 @@ def ident(name, used):
     used.add(k); return k
 
 
-MOST, FRONT = 14, 9      # bubbles directly in one bubble, and at the front (personal/campaigns/check.mjs)
+MOST, FRONT = 14, 9      # bubbles directly in one bubble, and at the front (personal/books/dnd/campaigns/check.mjs)
 
 
 def bubble(used, name, up, page, kind='place', tags=(), **more):
@@ -59,7 +59,7 @@ def facts_of(x, link):
 
 
 def new_campaign(slug, b, title=None, levels=None):
-    """personal/campaigns/<slug>/, laid out from the book: chapters, places with their foes, checks, items and treasure, people where they're met, what leads where, checklists, and a brief per chapter. What needs words says "TO WRITE"."""
+    """personal/books/dnd/campaigns/<slug>/, laid out from the book: chapters, places with their foes, checks, items and treasure, people where they're met, what leads where, checklists, and a brief per chapter. What needs words says "TO WRITE"."""
     d = CAMPAIGNS / slug
     if d.exists(): raise SystemExit(f'{d} is there already')
     bk = reader.Book(b); F = load(bk.dir / 'facts.json'); C = creatures(); used, n = set(), 0
@@ -330,19 +330,19 @@ def digest(f): return hashlib.sha256(f.read_bytes()).hexdigest()
 def ship(slugs=(), online=False):
     """Check, build, test; with online also back up and send what changed. Stops at the first thing that's wrong, before anything goes up."""
     for s in slugs:
-        C = campaign(s); run('node', 'personal/campaigns/check.mjs', s)
+        C = campaign(s); run('node', 'personal/books/dnd/campaigns/check.mjs', s)
         if not (C['dir'] / 'checked.md').exists(): raise SystemExit(f'{s}: nobody checked it yet (checked.md). A second reading comes first.')
         if C['meta'].get('book'):
             n, f = compare(s, book(C['meta']['book']))
             if n['Still to write'] or n['Word for word from the book: rewrite']: raise SystemExit(f'{s}: see {f}')
-    run('node', 'personal/build_dm.mjs'); run('node', 'personal/build_templates.mjs'); run('node', 'tests/run.mjs')
+    run('node', 'personal/books/dnd/build_dm.mjs'); run('node', 'personal/books/dnd/build_templates.mjs'); run('node', 'tests/run.mjs')
     sent = load(DM / '.online' / 'sent.json', {}); now = {k: digest(f) for k, f in packs().items()}; new = [k for k in now if sent.get(k) != now[k]]
     print(f'{len(new)} of {len(now)} packs changed: {", ".join(new) or "none"}')
     if not online or not new: print('Nothing sent.' + (' To send: book.py ship --online' if new else '')); return new
-    day = PRIVATE / 'backups' / time.strftime('%Y-%m-%d'); day.mkdir(parents=True, exist_ok=True); f = day / f'before-{time.strftime("%H%M")}.sql'
+    day = SHARED / 'backups' / time.strftime('%Y-%m-%d'); day.mkdir(parents=True, exist_ok=True); f = day / f'before-{time.strftime("%H%M")}.sql'
     run('node', 'node_modules/wrangler/bin/wrangler.js', 'd1', 'export', 'world-book', '--remote', '--output', str(f), quiet=True, cwd=ROOT / 'cloud')
     if not f.exists() or f.stat().st_size < 1_000_000: raise SystemExit(f'The backup {f} looks too small. Nothing was sent.')
     print(f'backup: {f.name}, {f.stat().st_size // 1024} KB')
     for k in new:
-        run('node', 'personal/load_pack.mjs', packs()[k].relative_to(PRIVATE).as_posix(), k, quiet=True); sent[k] = now[k]; save(DM / '.online' / 'sent.json', sent); print('sent', k)
+        run('node', 'personal/load_pack.mjs', packs()[k].relative_to(SHARED).as_posix(), k, quiet=True); sent[k] = now[k]; save(DM / '.online' / 'sent.json', sent); print('sent', k)
     return new

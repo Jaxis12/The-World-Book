@@ -1,5 +1,5 @@
 // Building blocks: a place, a person, a quest or a whole town as plain text, to paste into a campaign or copy out of one.
-// The format is described in docs/blocks/format.txt (for people and for an AI). parse() reads it, write() makes it, and nothing here knows about the page
+// The format is described in docs/worlds/dnd/blocks/format.txt (for people and for an AI). parse() reads it, write() makes it, and nothing here knows about the page
 // except pasteBlock() and copyBlock(). tests/test_blocks.mjs checks it.
 import { esc } from '../shared/text.js';
 import { ask, say, icon } from '../shared/ui.js';
@@ -139,7 +139,7 @@ export async function pasteBlock(S, up = '', text = '') {
   const known = new Map([...S.by.values()].flatMap(b => [b.d.name, ...b.d.aka.split(',')].filter(t => t.trim()).map(t => [plain(t), b.id]))); let F = null;
   const got = await ask(up ? `Add a template to ${S.by.get(up).d.name}` : 'Add a template', `${text ? '' : '<div class="tl"></div>'}
     <label>${text ? 'The template. You can change it first' : 'Or paste your own'} <textarea name="t" rows="10" spellcheck="false" placeholder="# The Crooked Kettle (place)&#10;Players: A low inn by the harbour that smells of smoked eel.&#10;DM: The cook owes the smugglers money.&#10;&#10;## Marrow Teague (person)&#10;Wants: to be left alone."></textarea></label>
-    <p class="hint">Write # for a bubble and ## for one inside it. What you don’t mark for players stays with you. <a href="blocks/format.txt" target="_blank" rel="noopener">The whole format</a>. <button type="button" class="linklike" data-ai>Copy the instructions for an AI</button></p><div class="bl-seen" aria-live="polite"></div>`, { wide: true, yes: 'Add it', ready: form => {
+    <p class="hint">Write # for a bubble and ## for one inside it. What you don’t mark for players stays with you. <a href="worlds/dnd/blocks/format.txt" target="_blank" rel="noopener">The whole format</a>. <button type="button" class="linklike" data-ai>Copy the instructions for an AI</button></p><div class="bl-seen" aria-live="polite"></div>`, { wide: true, yes: 'Add it', ready: form => {
     const t = form.elements.t; if (text) t.value = text; else listView(form.querySelector('.tl'), text => { t.value = text; t.scrollTop = 0; show(); seen.scrollIntoView({ block: 'nearest' }); }); const seen = form.querySelector('.bl-seen'), yes = form.querySelector('[value=yes]');
     const show = () => {
       F = t.value.trim() ? fit(parse(t.value), S.DB, known) : null; yes.disabled = !F?.bubbles.length; if (!F) { seen.innerHTML = ''; return; } const deep = b => { let n = 0; for (let x = b; x?.up; x = F.bubbles.find(o => o.id === x.up)) n++; return n; };
@@ -148,7 +148,7 @@ export async function pasteBlock(S, up = '', text = '') {
     };
     t.addEventListener('input', show); show(); form.addEventListener('click', async e => {
       const b = e.target.closest('button'), d = b?.dataset; if (!d) return; 
-      if ('ai' in d) { try { await navigator.clipboard.writeText(await (await fetch('blocks/format.txt')).text()); say('Copied. Paste it to an AI, together with your own notes about the place, quest or person.'); } catch { say('Couldn’t copy it. Open “The whole format” and copy it from there.'); } }
+      if ('ai' in d) { try { await navigator.clipboard.writeText(await (await fetch('worlds/dnd/blocks/format.txt')).text()); say('Copied. Paste it to an AI, together with your own notes about the place, quest or person.'); } catch { say('Couldn’t copy it. Open “The whole format” and copy it from there.'); } }
     });
   } });
   if (!got || !F?.bubbles.length) return null; F = stocked(F, await library(S.DB).catch(() => null)); const { items, first } = build(F, S.camp, up, (S.kids.get(up) || []).map(b => b.d));

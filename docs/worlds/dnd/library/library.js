@@ -23,7 +23,7 @@ import { featCases, featPlace, openFeatBook } from './featbooks.js';
 
 const plain = t => String(t || '').toLowerCase().replace(/[’']/g, ''), many = (n, one, more = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`, cmp = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;
 let styled = null;
-const dressed = () => (styled ||= new Promise(done => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../../css/library.css', import.meta.url).href; l.onload = l.onerror = () => done(); document.head.append(l); }));
+const dressed = () => (styled ||= new Promise(done => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./library.css', import.meta.url).href; l.onload = l.onerror = () => done(); document.head.append(l); }));
 
 let kept = null;
 /** What's on every rack, for the person looking: Map(id → rows). What only the campaigns hide is behind the DM's own door, never on the open racks. */

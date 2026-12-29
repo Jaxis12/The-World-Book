@@ -124,8 +124,8 @@ def write_queue():
              "height_px": GEN_HEIGHT[size], "max_px": SIZES[size]["max_px"], "cr": c["crLabel"], "type": c["type"],
              "save_as": f"art/inbox/{c['slug']}.png", "description": descs.get(c["slug"]),
              "prompt": prompt}
-        if kind == "redraw" and (DOCS / "ref" / f"{c['slug']}.png").exists():
-            e["reference"] = f"docs/ref/{c['slug']}.png"
+        if kind == "redraw" and (DOCS / "worlds/dnd/monsters/ref" / f"{c['slug']}.png").exists():
+            e["reference"] = f"docs/worlds/dnd/monsters/ref/{c['slug']}.png"
         out.append(e)
     (ART / "queue.json").write_text(json.dumps(out, indent=1))
     n_new = sum(e["kind"] == "new" for e in out)

@@ -55,7 +55,7 @@ def tasks():
     for f in sorted(TEMPLATES.glob('*.txt')):
         head, _, body = f.read_text(encoding='utf8').partition('\n'); h = [x.strip() for x in head.replace('=== ', '').split('|')]
         for b in books_in(h[3] if len(h) > 3 else '')[:1]:
-            m = sentences(body); T[b['id']]['6 Templates from this book'].append(f'{h[0]} (personal/templates/{f.name})' + (f': {len(m)} open' if m else '')); T[b['id']]['7 Marked in the templates'] += [f'{h[0]}: {s}' for s in m]
+            m = sentences(body); T[b['id']]['6 Templates from this book'].append(f'{h[0]} (personal/books/dnd/templates/{f.name})' + (f': {len(m)} open' if m else '')); T[b['id']]['7 Marked in the templates'] += [f'{h[0]}: {s}' for s in m]
     return T
 
 

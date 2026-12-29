@@ -63,7 +63,7 @@ function miniCard(c, a) {
 function redrawBlock(c, a) {
   return `<details class="redraw"><summary>Redraw at full detail</summary>
     <p>This mini is a 32 px Dungeon Crawl tile enlarged ${a.upscaled}×, so its pixels are chunky. Give ChatGPT the original tile and this prompt to redraw it at the full ${GEN_WIDTH[c.size]} px.</p>
-    <a class="btn small" href="ref/${c.slug}.png" download="${c.slug}-reference.png">Download the original tile</a>
+    <a class="btn small" href="worlds/dnd/monsters/ref/${c.slug}.png" download="${c.slug}-reference.png">Download the original tile</a>
     <pre id="redrawPrompt">${esc(artPrompt(c, { redraw: true }))}</pre>
     <button class="btn small" id="copyRedraw" type="button">Copy prompt</button></details>`;
 }

@@ -9,7 +9,7 @@ let fail = 0; const ok = (v, m) => { if (!v) { fail++; console.log('FAIL', m); }
 const OLD = ['Rowboat', 'The First Lamp', "Tom's Sickle"], known = new Set(), gather = v => { if (Array.isArray(v)) v.forEach(gather); else if (v && typeof v === 'object') { for (const k of ['name', 'n']) if (typeof v[k] === 'string') known.add(v[k].toLowerCase().replace(/[’']/g, '')); Object.values(v).forEach(gather); } }; for (const f of ['lookup', 'players']) gather(JSON.parse(readFileSync(file(f), 'utf8')));
 
 // ---- the pieces on the site
-const dir = 'docs/blocks', index = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8')), names = new Set(), count = {};
+const dir = 'docs/worlds/dnd/blocks', index = JSON.parse(readFileSync(`${dir}/index.json`, 'utf8')), names = new Set(), count = {};
 for (const x of index) {
   const at = x.file, f = fit(parse(readFileSync(`${dir}/${x.file}`, 'utf8')), DB); if (names.has(x.name)) ok(false, `${at}: two with this name`); names.add(x.name); ok(KINDS[x.group], `${at}: unknown kind ${x.group}`); ok(x.blurb && x.blurb.length <= 160, `${at}: a line about it, not too long`); ok(x.levels, `${at}: levels`); ok(!f.notes.length, `${at}: ${f.notes.join(' ')}`);
   const tops = f.bubbles.filter(b => !b.up); ok(tops.length === 1, `${at}: one bubble with everything in it, not ${tops.length}`); const own = facts(parse(readFileSync(`${dir}/${x.file}`, 'utf8'))); ok(Object.keys(own).every(k => own[k] === x[k]) && /^\d{4}-\d\d-\d\d/.test(x.made), `${at}: the list is behind. Run node .claude/skills/world-book/scripts/blocks_index.mjs`); count[x.size] = (count[x.size] || 0) + 1;
