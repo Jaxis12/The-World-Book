@@ -9,8 +9,12 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 | You need | Take |
 |---|---|
 | A group of players with one game master, kept apart from other groups | [Campaigns and roles](#campaigns-and-roles) |
+| One page to sit at during play: crew, rolls, notes, settings | [The table page](#the-table-page) |
+| Somebody else becomes game master, or a player leaves | [Handing a campaign over, and leaving one](#handing-a-campaign-over-and-leaving-one) |
+| Every player may start and run campaigns of their own | [A campaign any player can run](#a-campaign-any-player-can-run) |
 | Places, people and quests on a zoomable map | [Bubble map](#bubble-map) |
 | Notes, pictures, lists and links pinned on a page | [Cork boards](#cork-boards) |
+| Places marked on a picture or map, each opening its own page | [A picture with places marked on it](#a-picture-with-places-marked-on-it) |
 | The map, boards and journal in a game that isn't D&D | [Carrying the storyboard and campaign to a third game](#carrying-the-storyboard-and-campaign-to-a-third-game) |
 | Secrets players can't find, even in the page's data | [Who sees what](#who-sees-what) |
 | The game master shows places one by one, or a quest line does it by itself | [Revealing the story, by hand and along a quest line](#revealing-the-story-by-hand-and-along-a-quest-line) |
@@ -23,14 +27,22 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 | A recap after a session | [Session write-up](#session-write-up) |
 | Teach a new user, without touching their story | [Example story and tutorial tour](#example-story-and-tutorial-tour) |
 | Teach a whole game: characters, stories, rules, and the book itself | [Tutorials: one of its own for every book](#tutorials-one-of-its-own-for-every-book) |
+| Point at the real buttons, step by step, on the real pages | [The guide card that walks along](#the-guide-card-that-walks-along) |
+| Try the dice, answer questions, play a safe fight | [Practice pieces](#practice-pieces) |
 | Drawn floor plans from data | [Plan maps](#plan-maps) |
 | Random tables where they are needed; what to print | [Roll tables in a bubble, and the print list](#roll-tables-in-a-bubble-and-the-print-list) |
 | A game on a map, turn by turn, with or without a game master | [Voyage: the game itself is the campaign](#voyage-the-game-itself-is-the-campaign) |
 | A map that groups fight over | [Campaign mode with territory](#campaign-mode-with-territory) |
 | Quest lines that open level by level | [Faction stories and scripted tales](#faction-stories-and-scripted-tales) |
+| Missions the dice make up, and wanted targets to hunt | [Rolled missions, contracts and renown](#rolled-missions-contracts-and-renown) |
+| A story played on a small board: a grid, stations, or days | [Story boards you walk](#story-boards-you-walk) |
+| Jobs players pick up, drop and get paid for | [Job board: take, drop, get paid](#job-board-take-drop-get-paid) |
 | Build an adventure out of story beats, or roll one | [Beat chart](#beat-chart) |
 | A published investigation with clues and handouts | [Case file](#case-file) |
+| A bought adventure to read as linked pages, place by place | [A published adventure as linked pages](#a-published-adventure-as-linked-pages) |
+| Letters and photos to hand to the players | [Handouts to give out](#handouts-to-give-out) |
 | That investigation as one big wall of papers and red string | [Detective board](#detective-board) |
+| One printed city as the campaign, with a scene behind every pin | [City map with scenes](#city-map-with-scenes) |
 
 ## Campaigns and roles
 
@@ -38,7 +50,8 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **Take it when:** several groups or stories use one book. **Skip it when:** the game is one map or one ship with little written story: see Voyage.
 **Where:**
 - D&D: `docs/js/story/campaigns.js` (`campsView`, `newCampaign`, `readyMade`), with `pickCampaign` and the `Story` class in `docs/js/story/storycore.js`, and `docs/js/story/story.js` (`storyRoute`, `storyOf`).
-- Teens in Space: `docs/worlds/teensinspace/games.js` (`gamesView`, `tableView`, `head`) and `docs/worlds/teensinspace/store.js` (`camps`, `campOf`, `isGm`, `table`, `guests`, `crewOf`). Status: being built.
+- Teens in Space: `docs/worlds/teensinspace/games.js` (`gamesView`, `tableView`, `head`) and `docs/worlds/teensinspace/store.js` (`camps`, `campOf`, `isGm`, `table`, `guests`, `crewOf`).
+- A blank one to start from: `docs/worlds/_template/store.js` (`newCamp`, `invite`, `isGm`, `table`, `crewOf`, `settle`) with a small campaign page in `docs/worlds/_template/pages.js`.
 
 **How it works:**
 - D&D: one item of kind `g`, owned by the DM. `up` on a bubble is `''` (the first campaign's front), a campaign's id (its front), or another bubble's id.
@@ -46,19 +59,94 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
   { id: 'camp7', kind: 'g', owner: 0, d: { name: 'The Lamp Road', who: [3, 5], lv: 4, over: false, dm: 5, seat: false } }
   ```
 - A campaign a player made themself also has `by`, their number: see the next section.
-- `who` = the players in it. `lv` = level cap. `dm` = a player elected to run it. `seat` = the site's DM only plays in it, so its secrets are hidden from them too. `viewAs` in `docs/js/shared/savedrules.js` turns these into what each person gets.
+- `who` = the players in it. `lv` = level cap. `dm` = a player elected to run it. `seat` = the site's DM only plays in it, so its secrets are hidden from them too: see [Handing a campaign over, and leaving one](#handing-a-campaign-over-and-leaving-one). `viewAs` in `docs/js/shared/savedrules.js` turns these into what each person gets.
 - Teens in Space: a kind `a` item, `d.t: 'camp'`. Whoever makes it is its GM and owns it. No election, no seat. The site's DM can always look.
 - D&D shows one campaign at a time and remembers it in `localStorage` (`worldbook.campaign.v1`). Teens in Space puts the campaign id in the address: `#/ts/g/<campaign>/story`. Prefer the second: links always open the right campaign.
 - A character joins one campaign through a field on the character (`ch.camp`).
-- Teens in Space also has a table page for a campaign: crew cards, gauges (a number everyone watches climb to a target), the latest rolls and private notes.
+- Both can close a campaign without losing it, and open it again later (`over`).
+- What people see when they open a campaign: [The table page](#the-table-page).
 
-**To copy it:** take the Teens in Space version. It has no D&D imports and lets any player start a game. Look at the D&D one for extras: finish a campaign, level cap, inviting with codes, a welcome text to copy, elect a player.
+**To copy it:** start from the blank one, and take the Teens in Space version for the full page. It has no D&D imports and lets any player start a game. Look at the D&D one for extras: level cap, inviting with codes, a welcome text to copy, elect a player.
 **Watch out:**
 - D&D's first campaign has no `g` item. Its settings sit in the item `colours0` and its bubbles have `up: ''`. That is history: give every campaign an id from the start.
 - Only an item's owner can change it. A GM can't delete what players made: "Delete campaign" in Teens in Space removes only the GM's own things.
 - A new member must get what was shared before. In D&D the server works that out. In Teens in Space each person's own page must send it again (`settle`).
 
-**Tests:** `tests/test_campaigns.mjs` (kept apart, elected DM, setting up), `tests/test_teensinspace.mjs`.
+**Example tutorial:** (1) Open Campaigns and start one called "The Lamp Road". Tick the friends who play in it. (2) Start a second one, "Salt
+Harbour", with other friends. (3) Open "The Lamp Road" and make a place in it. (4) Now open "Salt Harbour": the place isn't there. Each campaign has
+its own story. (5) In the settings of one of them, mark it as finished. Nothing is lost: you can open it again later.
+**Tests:** `tests/test_campaigns.mjs` (kept apart, elected DM, setting up), `tests/test_teensinspace.mjs`, `tests/test_template_book.mjs`.
+
+## The table page
+
+**What it does:** The page a group keeps open while playing: who is there and how they are, what was rolled, shared counters, notes, and the game master's settings.
+**Take it when:** people play in the same campaign at the same time. **Skip it when:** the map or ship is already the page everybody looks at: see Voyage.
+**Where:**
+- Teens in Space: `docs/worlds/teensinspace/games.js` (`gamesView`, `tableView`, `head`), with `docs/worlds/teensinspace/store.js` (`crewOf`, `tellRoll`).
+- Cyberpunk RED: `docs/worlds/cyberpunkred/camps.js` (`start`), next to its city map.
+
+**How it works:**
+- **Crew:** a card or row for each character in the campaign, read from the copy its player shares, so nobody types it twice. A player puts in one of
+  their own characters here.
+- **Rolls:** each roll is saved as an item of its own, `{ t: 'roll', by: 4, text: 'Wren climbs the wall: 14' }`, and the page shows the latest ones.
+  In Teens in Space "Just roll dice" is there for anything without a button.
+- **Gauges** (Teens in Space): a number everybody watches climb to a target, for example how close the guards are.
+- **Notes:** Teens in Space gives each person a note only they see. Cyberpunk RED has two kinds: "Your own notes", and "Session notes", which the game
+  master writes with "Write up a session". A tick, "The players can read it", decides who gets it, and it can be changed later.
+- **Settings:** name and players, finish, delete. Only the game master sees them.
+- Which to take: Teens in Space when the group watches counters; Cyberpunk RED when a written record matters.
+
+**To copy it:** build it out of your own `crewOf` and roll log. Start with crew, rolls and one note; add the rest when your game has it.
+**Watch out:**
+- The page is redrawn when news comes in. Wait while somebody is typing or a window is open, or their words are gone.
+- A character stays its player's. A game master's button that hurts one is a message to that player's page.
+
+**Example tutorial:** (1) Open your campaign. You see everybody's character on one page. (2) Yours isn't there yet? Pick your character to put it in.
+(3) Roll some dice from the page. The result shows up under the latest rolls, with your name. (4) Your friend rolls something: that appears on your
+page too, a moment later. (5) Write yourself a note. Only you can see it, so guess freely who the thief is.
+**Tests:** none for the page itself. What each person receives: `tests/test_teensinspace.mjs`, `tests/test_cpr_city.mjs`.
+
+## Handing a campaign over, and leaving one
+
+**What it does:** Somebody else becomes the game master of a running campaign, and nothing is lost. A player can also step out by themself.
+**Take it when:** campaigns run for months and people swap roles. **Skip it when:** one person always runs the game.
+**Where:**
+- D&D, the seat moves: `docs/js/story/campaigns.js` (`campsView`), `docs/js/shared/savedrules.js` (`rolesOf`, `viewAs`, `rootsOf`, `viewFor`),
+  `docs/js/shared/cloud.js` (`log`), `cloud/worker.js` (`rolesFor`, `packOk`).
+- Cyberpunk RED, the campaign moves: `docs/worlds/cyberpunkred/pins.js` (`handOver`, `callBack`, `offered`, `takeOver`, `follow`, `leave`, `seats`),
+  page `docs/worlds/cyberpunkred/camps.js`.
+
+**How it works (D&D, the seat):**
+- The items stay with the site's DM. One field says who runs it, another that the DM only plays:
+  `{ name: 'The Lamp Road', who: [3, 5], dm: 5, seat: true }`. `dm` must be one of `who`.
+- In "Settings and players", under "Who runs it", pick a player. They now see and change what the DM does.
+- With somebody else running it, a tick appears: "I play in this one: hide its DM notes and secrets from me". From then on the server holds the
+  secrets back and refuses the DM's changes there.
+- Taking the tick away asks first, and is written in a log that the new runner sees on the campaign's card.
+
+**How it works (Cyberpunk RED, the campaign):**
+- An item can't change owner. So "Let somebody else run it" makes a copy as text, cut into pieces of 9,000 letters, that only the chosen person gets.
+  The campaign notes who it is offered to (`heir`).
+- That person sees the offer and presses "Run it from now on". `takeOver` saves everything as their own with new ids, corrects every link between
+  them, and keeps `from: <old id>`. The old game master becomes a player.
+- Each player's own things (character, notes, pins) move along when they next open the page (`follow`). Then the old campaign is cleared away.
+- Changed your mind before they said yes? "Keep it after all".
+- "Leave the campaign" is a message too: the game master's page takes the player off the list (`seats`).
+
+**Which one to take:** the seat is quicker and can be undone, but needs a server that knows roles, and one account that owns everything. In a kind `a`
+game, where whoever makes a campaign owns it, take Cyberpunk RED's. Astroprisma has a third way for when the runner is only away: see
+[Voyage](#voyage-the-game-itself-is-the-campaign).
+**To copy it:** keep the list of link fields (`AT` in `docs/worlds/cyberpunkred/pins.js`) complete. A field you forget points at the old campaign.
+**Watch out:**
+- `offered` accepts only when every piece has arrived and the sender really owns the campaign. `follow` checks that the old owner really gave it away,
+  so nobody can invent a `from` and collect other people's characters.
+- The hidden seat keeps honest people honest. A site owner can still find things elsewhere; the page says so.
+
+**Example tutorial:** (1) You run "The Lamp Road" and want to play for once. Open its settings and choose the friend who takes over. (2) In a book
+where the campaign itself moves, your friend gets an offer and has to say yes. In D&D the change comes at once, and you tick that you only play. (3)
+Open the campaign again: you're a player now, and hidden places are gone from your map. (4) Your friend sees all of them. (5) Your own character is
+still yours.
+**Tests:** `tests/test_cpr_city.mjs`; for D&D `cloud/test_cloud.mjs`, `tests/test_campaigns.mjs`.
 
 ## A campaign any player can run
 
@@ -71,7 +159,7 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 
 **How it works:**
 - **Owner = game master.** One item of kind `a`: `{ g: '<id>', t: 'camp', name: 'The Lamp Road', who: [4, 5], over: false }`, sent to its owner, to `who`, and to the site's DM (0). No role to ask for, nothing to approve.
-- **Inviting:** the people in `cloud.who().mates`. Codes are the site's DM's: a player never makes one.
+- **Inviting:** the people in `cloud.who().mates`. Codes are the site's DM's: a player never makes one. For the site's DM that list is empty: take `players` for them, as `guests` in `docs/worlds/cyberpunkred/store.js` does.
 - **A character joins from its player's side.** Being named in `who` shows somebody the campaign, but gives its game master nothing of theirs. Only when the player puts a character in it (`ch.camp`) do its health and uses become the game master's to see and change, until it's taken out. Both have to be true: `crewOf`.
 - **Revealing** is the same as for the site's DM: by hand and along a quest line, see the section above.
 - **See it as:** the game master looks as one of the players (`lookAs`), and gets only what the server would send that player.
@@ -85,7 +173,9 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 - Somebody joins or leaves: send what was shared before again, or stop sending it (`settle` in Teens in Space).
 - Deleting: a game master can only delete their own things. What players wrote stays theirs.
 
-**Example tutorial:** (1) Open Campaigns and press "Start a campaign". Call it "The Lamp Road" and tick a friend. (2) Make a place "The inn" and show it to everyone, and a place "The cellar" that stays hidden. (3) Look as your friend: only the inn is there. Go back to yourself. (4) Your friend opens the campaign and puts a character in it. Now you see that character at your table. (5) Show the cellar: it appears for your friend.
+**Example tutorial:** (1) Open Campaigns and press "Start a campaign". Call it "The Lamp Road" and tick a friend. (2) Make a place "The inn" and show
+it to everyone, and a place "The cellar" that stays hidden. (3) Look as your friend: only the inn is there. Go back to yourself. (4) Your friend opens
+the campaign and puts a character in it. Now you see that character at your table. (5) Show the cellar: it appears for your friend.
 **Tests:** `cloud/test_cloud.mjs` ("a player starts a campaign of their own"), `tests/test_starters.mjs`.
 
 ## Who sees what
@@ -95,7 +185,7 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **Where:**
 - Rules: `docs/js/shared/savedrules.js` (`viewFor`, `viewAs`, `sees`, `seeOf`, `tidy`, `merge`), used by both the page and the server, `cloud/worker.js`.
 - D&D buttons: the methods `seeBox`, `readSee`, `askSee` and `share` of `Story` in `docs/js/story/storycore.js`.
-- Kind `a` version: `docs/worlds/teensinspace/store.js` (`seeFor`, `put`, `settle`, `tidyUp`). Status: being built.
+- Kind `a` version: `docs/worlds/teensinspace/store.js` (`seeFor`, `put`, `settle`, `tidyUp`).
 
 **How it works:**
 - `see` on an item is `'none'`, `'all'`, `'dm'` or a list of player numbers. New things start hidden.
@@ -113,6 +203,10 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 - `tidy` gives kind `a` items `up: ''`. Keep nesting in `d.up`.
 - Story kinds get missing fields filled in; kind `a` items don't. Merge defaults when reading.
 
+**Example tutorial:** (1) Make a place "The inn" and one called "The cellar". Both have a dashed edge: hidden. (2) Choose who can see the inn:
+everyone. (3) Write in the inn's "Only you" part: "The cook is a spy." (4) Choose a player under "See it as". The inn is there, the cellar isn't, and
+there's no word about the cook. (5) Go back to yourself and show the cellar to that one player only. (6) Look as somebody else: they still don't have
+it.
 **Tests:** `tests/test_story.mjs`, `tests/test_teensinspace.mjs`, `cloud/test_cloud.mjs` (the server's side).
 
 ## Revealing the story, by hand and along a quest line
@@ -121,7 +215,8 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **Take it when:** always, when a game has campaigns or a story (the owner's rule, 2026-12-28: `WORLD-BOOK-RULES.md`, Rule 4). Take **both** parts. **Skip it when:** solo games.
 **Where:**
 - By hand: "Places this leads to", `docs/worlds/teensinspace/board.js` (`revealBox`) and `docs/js/story/storyboard.js` (`revealBox`).
-- Along a quest line: `systems/starters/quests.js` (`ready`, `give`, `finish`, `takeBack`, `heard`). **No game has it yet**; the owner asked for it as part of the template.
+- Along a quest line: `systems/starters/quests.js` (`ready`, `give`, `finish`, `takeBack`, `heard`). **No game has it yet** (checked 2026-12-29); the owner asked for it as part of the template.
+- The nearest things that exist: Cthulhu's [Detective board](#detective-board) hangs up what a ticked clue leads to, and Astroprisma's [faction stories](#faction-stories-and-scripted-tales) open a level when a number is reached.
 
 **How it works:**
 - By hand: a bubble lists the places it names, the place where somebody it names is, and places tied to it by a string. A tick shows that one place: its name and About text, never what's inside it or the notes.
@@ -141,7 +236,9 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 - Showing a place inside a hidden one: check that your map draws it (D&D moves it out of the hidden one).
 - Hidden story from a book's pack: see "Private packs and expansions" in [foundation.md](foundation.md#private-packs-and-expansions). A pack `game-<id>-...` goes whole to every player.
 
-**Example tutorial:** (1) Make a place "The mill" and leave it hidden. (2) Make a quest "The lost bell" with a step: looking for "Old Mira", shows "The mill". (3) Look as a player: no mill. (4) Write a note as somebody at the inn: "Can you find Old Mira?" (5) Look as a player again: the mill is there, its secrets aren't. (6) Press Undo, then show the mill with its tick instead.
+**Example tutorial:** (1) Make a place "The mill" and leave it hidden. (2) Make a quest "The lost bell" with a step: looking for "Old Mira", shows
+"The mill". (3) Look as a player: no mill. (4) Write a note as somebody at the inn: "Can you find Old Mira?" (5) Look as a player again: the mill is
+there, its secrets aren't. (6) Press Undo, then show the mill with its tick instead.
 **Tests:** the quests part of `tests/test_starters.mjs`; for who gets what, `tests/test_story.mjs`.
 
 ## Bubble map
@@ -155,16 +252,19 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **How it works:**
 - A bubble's `x`, `y` and `r` are fractions of its parent, so moving the parent moves everything in it.
   ```js
-  { kind: 'b', up: 'town1', see: 'none', d: { type: 'place', name: 'The Tin Kettle', x: 0.2, y: -0.3, r: 0.25, color: 'gold', text: 'A noisy inn.', secret: 'The cook is a spy.' } }
+  { kind: 'b', up: 'town1', see: 'none', d: { type: 'place', name: 'The Tin Kettle', x: 0.2, y: -0.3, r: 0.25, color: 'yellow', text: 'A noisy inn.', secret: 'The cook is a spy.' } }
   ```
-- Types: place, person, group, event, item, quest, lore (`TYPES`). Ten colours with names the user can change (`COLORS`).
+- Types: place, person, group, event, item, quest, lore (`TYPES`). Ten colours (parchment, yellow, orange, red, pink, purple, blue, teal, green, grey) with names the user can change (`COLORS`). Any other word is dropped on saving. Pressing a colour in the list of names lights up only the bubbles of that colour.
 - It is one SVG. The camera is kept relative to the bubble you are in, so it stays sharp at any depth.
 - A bubble shows what's inside once it is big enough on screen. A string to something not visible is drawn to its nearest visible parent.
 - `spot` in `docs/js/shared/savedrules.js` finds free room for a new bubble.
 - Works by touch, mouse and keyboard, and respects "less motion".
 
 **To copy it:** for orbits take the two Teens in Space files; for bubbles inside bubbles take D&D's and leave out the template buttons and the fight badge. It needs a `Story` object (`S`) and the shared `docs/js/shared/ui.js`, `docs/js/shared/savedrules.js` and `docs/css/story.css`.
-**Watch out:** don't turn positions into pixels; the nesting breaks. Two people can move bubbles into each other: `Story.refresh` opens such loops, keep that part.
+**Watch out:** don't turn positions into pixels; the nesting breaks. Two people can move bubbles into each other: `Story.refresh` opens such loops, keep that part. Deleting a bubble must ask first: do the ones inside move out, or go too?
+**Example tutorial:** (1) Press "Add a bubble" and call it "Mossbridge", a place. (2) Make a second one, "The Tin Kettle", and drag it onto
+Mossbridge: it slips inside. (3) Zoom in on Mossbridge until you see the inn in it. (4) Make a person, "Marta", next to the town. Press "Tie a
+string", then Marta, then the inn, and write "owns". (5) Drag Mossbridge aside. The inn comes along and the string stretches with it.
 **Tests:** `tests/test_story.mjs` (`spot` and nesting).
 
 ## Cork boards
@@ -173,7 +273,7 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **Take it when:** you take the bubble map, or want a free-form page for one thing. **Skip it when:** plain notes in a list are enough.
 **Where:**
 - D&D: `docs/js/story/storyboard.js` (`boardView`, `WIDE`).
-- Teens in Space: `docs/worlds/teensinspace/board.js` (`boardView`, `PINS`, `WIDE`). Status: being built.
+- Teens in Space: `docs/worlds/teensinspace/board.js` (`boardView`, `PINS`, `WIDE`).
 
 **How it works:**
 - A pin's `up` is its board. `x`, `y`, `w`, `h` are pixels. Its type picks how it is drawn.
@@ -182,17 +282,50 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
   ```
 - The side page: words to read aloud, About (players see it), Only you (secret), what's inside, strings, where it is mentioned.
 - "Places this leads to": the places a bubble names or is tied to, each with a tick that shows that one place to the players.
-- A picture can have marks that open bubbles; a mark can be hidden from players (`look` in `Story`).
-- Double-click for a note. Paste or drop pictures and links. Under 760 px the pins become one column.
+- A picture can have marks that open bubbles: see the next section.
+- Double-click for a note. Paste or drop pictures and links. Under 760 px the pins become one column; a button switches between free and column by hand.
+- "Sort" lines up your own pins by kind, colour, tag, date, name or newest first, with one Undo. In a column it only changes the order on the page.
 - `typing` saves shortly after the last key, and one stretch of typing is one undo.
 
 **To copy it:** take the Teens in Space file. Replace what the `sheet` pin draws, the placeholders and the text formatter `md`. The D&D board also shows fights, shops, treasure, roll tables, a people row, stat block pins and PDF page links: each comes from a D&D file. Add your own version only if the game has such a thing.
 **Watch out:**
 - Don't redraw while someone types or drags. The view returns `{ refresh, busy, end }`, and the page waits while `busy` is true. Always call `end`.
 - For a kind `a` game, `d.t` already says what the item is. The pin's own type moves to `d.kind`.
-- `docs/css/story.css` is made for light paper. On a dark book give pins light cards with dark ink, as in `docs/worlds/teensinspace/ts.css`.
+- `docs/css/story.css` is made for light paper. A dark book must give pins, chips and pop-ups their own background **and** ink. In `docs/worlds/teensinspace/ts.css` pins are dark see-through sheets, tinted with the pin's colour (`--c`), with light ink.
 
+**Example tutorial:** (1) Open a bubble, say "The Tin Kettle". Next to its text is an empty board. (2) Press the button for a note and write "Marta
+owes us a favour". (3) Press "Pin something else" and pick a checklist: "Rope", "Lamp oil". (4) Press "Tie a string", then the note, then the list.
+(5) Drag the note: the string follows. (6) Press "Sort" and choose "By kind". Too tidy? One Undo puts everything back.
 **Tests:** `tests/test_story.mjs`, `tests/test_teensinspace.mjs`.
+
+## A picture with places marked on it
+
+**What it does:** Open a pinned picture big, zoom and drag it, and press on it to mark a place. A mark has a name and can open a bubble. Any drawn map
+becomes a map with links.
+**Take it when:** you have boards and people bring their own maps. **Skip it when:** the map is made from data: a [plan map](#plan-maps) links its rooms by itself.
+**Where:** `look` in the `Story` class of `docs/js/story/storycore.js`, and its copies in `docs/worlds/teensinspace/story.js` (`Story`) and
+`docs/worlds/cthulhu/story.js` (`Story`). What players get of it: `viewFor` in `docs/js/shared/savedrules.js`.
+**How it works:**
+- Marks sit on the picture's pin. `x` and `y` are parts of the picture, so they fit at any size:
+  ```js
+  { t: 'picture', title: 'The valley', marks: [{ x: 0.4, y: 0.7, to: 'mill1', label: 'Old Mill', hid: true }] }
+  ```
+- "Mark a place" is a switch. The next press on the picture opens a small window: which bubble it goes to (or none), its name, and for the game master
+  a tick to hide it. Without a name it takes the bubble's.
+- The game master's new marks start hidden. In D&D the server takes hidden marks out, and marks to bubbles that person can't see.
+- In Teens in Space and Cthulhu hidden marks go into the game master's secret item, because nothing is taken out of a kind `a` item.
+- If the picture is a plan map, a press on a room opens that room's bubble without any mark.
+
+**To copy it:** take `look` from Teens in Space, with the part of `Story` that splits hidden marks off.
+**Watch out:**
+- Keep marks the same size on screen while zooming: the picture is scaled, so scale the marks back.
+- In Teens in Space a mark to a bubble a player can't see is only left out on the page, so its name is in the raw data. Hide the mark as well.
+- A picture of a map can show secrets by itself. Pin a players' version.
+
+**Example tutorial:** (1) Pin a picture of a map on a board. (2) Press "Open it big", then "Mark a place", then press the spot where the mill stands.
+(3) Choose the bubble "Old Mill" and press "Mark it". A little flag appears. (4) Press the flag: you're in the Old Mill. (5) If you are the game
+master, the flag starts hidden. When the players have found the mill, right-click the flag and take away the tick at "Hide this place from players".
+**Tests:** `tests/test_story.mjs` (hidden marks stay hidden).
 
 ## Links between names
 
@@ -208,6 +341,10 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 
 **To copy it:** import it, don't copy it. It is free of game rules. Pass your own `creature` function to look up other pages.
 **Watch out:** `linkUp` writes addresses that start with `#/story/b/`. Another game must rewrite the `href` of every `a[data-wl]` afterwards, as `linked` does in `docs/worlds/teensinspace/story.js`.
+**Example tutorial:** (1) Make a person called "Marta Quill". (2) Open another bubble, "The Tin Kettle", and write in its text: "Marta Quill runs this
+inn." (3) Read the text again: her name is a link now. Hold the mouse over it for a small preview, or press it to go to her. (4) On Marta's page, look
+for where she is mentioned: the inn is in that list, and nobody had to put it there. (5) Write "[[Old Mill]]" somewhere. There's no such place yet, so
+you get a button to make it.
 **Tests:** `tests/test_story.mjs`.
 
 ## Journal
@@ -216,24 +353,27 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **Take it when:** you have boards. **Skip it when:** a dated log is enough: Astroprisma's voyage and Cthulhu's case do that.
 **Where:**
 - D&D: `docs/js/story/journal.js` (`journalView`).
-- Teens in Space: `docs/worlds/teensinspace/journal.js` (`journalView`). Status: being built.
+- Teens in Space: `docs/worlds/teensinspace/journal.js` (`journalView`).
 - A log with a tab for each person: the function `journal` inside `docs/worlds/astroprisma/voyage.js` (not exported).
 
 **How it works:**
-- It stores nothing: it reads the bubbles and pins. "Write an entry" makes a note pin on the front board.
+- It stores nothing: it reads the bubbles and pins. "Write an entry" makes a note pin on the board you pick under "Goes on"; the front board is only the first choice.
 - Filters: about whom, kind, tag, colour. Groups: place, link, kind, tag, date, colour, who sees it. The choice is kept in the address.
 - It draws 300 cards, then "Show the rest".
-- The voyage kind is different: the game writes lines itself (moves, rolls, purchases) and players add their own as separate `note` items.
+- The voyage kind is different: the game writes lines itself (moves, rolls, purchases) and players add their own as separate `note` items. Each person's lines are in their own chat colour, and a line you wrote can be edited or deleted later.
 
-**To copy it:** the Teens in Space file differs from the D&D one only in imports and the missing session button.
+**To copy it:** the Teens in Space file. It differs from the D&D one in imports, the missing session button, its own card colour, and a block "Only you see this" that shows the owner's secret text apart from the rest.
 **Watch out:** players can't write into the game master's item, so each player's line must be an item of its own. Cap an automatic log: voyage and case both keep 400 lines.
+**Example tutorial:** (1) Open the Journal. Every place, person and note of your story is there in one list. (2) Press "Write an entry", call it
+"Session 5: the mill" and choose under "Goes on" which board it is pinned to. (3) Type "mill" in the search field: only what has that word stays. (4)
+Clear it, and group the list by place. Your entry now stands under the board you chose. (5) Go to that board: the same note hangs there.
 **Tests:** `tests/test_story.mjs`.
 
 ## Carrying the storyboard and campaign to a third game
 
 **What it does:** The full map, boards, journal and campaign, in a game of your own. Teens in Space did it first; this is what it took.
 **Take it when:** your game has a game master and a written story. **Skip it when:** Voyage or Case file fits better.
-**Where:** copy from `docs/worlds/teensinspace/story.js` (`Story`, `storyView`, `leave`), `docs/worlds/teensinspace/map.js`, `docs/worlds/teensinspace/board.js`, `docs/worlds/teensinspace/journal.js`, `docs/worlds/teensinspace/store.js`, `docs/worlds/teensinspace/games.js`, and the routes in `docs/worlds/teensinspace/pages.js`. Status: being built, so compare with the newest version first.
+**Where:** copy from `docs/worlds/teensinspace/story.js` (`Story`, `storyView`, `leave`), `docs/worlds/teensinspace/map.js`, `docs/worlds/teensinspace/board.js`, `docs/worlds/teensinspace/journal.js`, `docs/worlds/teensinspace/store.js`, `docs/worlds/teensinspace/games.js`, and the routes in `docs/worlds/teensinspace/pages.js`. Did you start from `docs/worlds/_template/`? Then its `store.js` already has campaigns, `settle`, secrets and the crew: copy only the story files, and compare names.
 
 **D&D and Teens in Space side by side:**
 
@@ -246,7 +386,7 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 | Missing fields | filled in by `tidy` | defaults (`START`) in `docs/worlds/teensinspace/story.js` | kind `a` is saved as given |
 | Secret text, read aloud, hidden marks, GM tags | fields the server strips | a second item `gm<id>`, `see: 'none'` | the server strips nothing from kind `a` |
 | Who sees | `see`, worked out by the server | `d.sh` is the wish, `see` the list of numbers, kept right by `settle` | the server doesn't know the campaign |
-| Runs the game | the site's DM, or an elected player | whoever made the campaign | any player can be GM |
+| Runs the game | the site's DM, a player they chose, or the player who made it (`by`) | whoever made the campaign | any player can be GM |
 | See it as | `viewAs` | `sees`, on the page | same reason |
 | Orphans and loops | `viewFor` | the `Story` class in `docs/worlds/teensinspace/story.js` | same reason |
 | Colour names | one set for the campaign | each person has their own | only the owner can change an item |
@@ -262,7 +402,7 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 1. Read `docs/worlds/README.md`. Set up `docs/worlds/<id>/` and pick your short address `<at>`.
 2. Copy `story.js`, `map.js`, `board.js` and `journal.js` into your folder.
 3. From `store.js` take `me`, `signedIn`, `isDm`, `personName`, `guests`, `items`, `camps`, `campOf`, `isGm`, `table`, `seeFor`, `put`, `settle`, `tidyUp` and `crewOf`. Leave the ship. `tidyUp` also calls ship code: cut that line.
-4. From `games.js` take `head` and the make, invite, leave and delete parts of `gamesView` and `tableView`.
+4. From `games.js` take `head` and the parts of `gamesView` and `tableView` that make, invite, rename, finish, open again and delete. There's no "leave" button there: a player takes a character out on its own sheet. For leaving, see "Handing a campaign over, and leaving one".
    Then add the quest lines, which Teens in Space doesn't have: "Revealing the story, by hand and along a quest line".
 5. Replace: the game id (`G`), every `#/ts/`, the class `ts`, the copy ids that start with `tspc`, the words for game master and crew, the placeholders, the `sheet` pin, and the imports from `data.js`, `rules.js` and `crew.js` (your own `md`, stats and names).
 6. In your `pages.js`: call `styles` from `docs/js/shared/ui.js` first, wait for the book (`book.ready`), call `leave` before every page, then route `#/<at>/g/<campaign>/story`.
@@ -302,25 +442,45 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 - Text without a label, or with an unknown one, goes to the DM only. That is the safe default: keep it.
 - The list is `docs/worlds/dnd/blocks/index.json`, made by `.claude/skills/world-book/scripts/blocks_index.mjs`. It holds facts to filter on (size, levels, fights, shops, people).
 - Your own templates and those from bought books are DM-only packs, never in the repo.
+- A template up for review has "Looks good" and "Needs work", the second with a note for its maker. The answers are kept in the DM's own pack.
 
 **To copy it:** keep the heading, label and nesting parts of `parse` and `write`. Replace the lines for fights, items, shops and coins with your game's own. Save through your `Story.put`, not the book.
 **Watch out:** a template must stand on its own: one top bubble, nothing of a bought book. Saving one with the same name replaces it. A pack has a size limit, so the own-templates pack is capped.
+**Example tutorial:** (1) Open Templates and type "inn" in the search field. (2) Choose one and read what's in it: people, notes, maybe a fight. (3)
+Press "Add it to a campaign" and pick yours. (4) Go to the map: the inn is there with everybody in it, still hidden from the players. (5) Now the
+other way round: choose a bubble of your own and "Copy as a block". Paste it into a text file. It's plain words, and pasting it into a map makes the
+bubble again.
 **Tests:** `tests/test_blocks.mjs` (text to bubbles and back, nothing leaks), `tests/test_templates.mjs`.
 
 ## Ready-made campaigns and known places
 
 **What it does:** Sets up a whole adventure in one press: map, people, fights, maps and strings, all hidden, except the places the characters would already know.
 **Take it when:** the owner has adventure books. **Skip it when:** every story is made at the table.
-**Where:** `docs/js/story/dm.js` (`fromTemplate`, `corrections`, `dmPack`, `templates`), `docs/js/story/campaigns.js` (`readyMade`). Only D&D has it.
-**How it works:**
+**Where:** `docs/js/story/dm.js` (`fromTemplate`, `corrections`, `dmPack`, `templates`), `docs/js/story/campaigns.js` (`readyMade`). Two other games have it in their own way:
+- Cyberpunk RED: `docs/worlds/cyberpunkred/gigs.js` (`setUp`), `docs/worlds/cyberpunkred/pins.js` (`pile`, `hang`, `starter`, `whole`).
+- Call of Cthulhu: `docs/worlds/cthulhu/table.js` (`templates`, `caseFrom`): see "Starting from a story" under [Detective board](#detective-board).
+
+**How it works (D&D):**
 - The adventure is a DM-only pack: `{ bubbles, items, maps, pins, strings, gaps }`. `fromTemplate` makes fresh items with new ids.
 - A bubble marked `known` starts visible to everyone: its name and About text only.
 - Each made bubble keeps `d.src`: where it came from, and a mark of what it said then. When the pack is corrected later, `corrections` changes only what the DM hasn't touched and lists the rest.
 - `gaps` (things the maker couldn't confirm) become a red note for the DM. Nothing is guessed.
+- A person's page shows what a corrected version would add or change, and brings it in with one Undo (`news` in `docs/js/story/people.js`). A bubble can open the owner's own PDF at its page (`bubblePage` in `docs/js/story/dm.js`).
 
-**To copy it:** the idea and the `d.src` mark carry over. `fromTemplate` writes D&D kinds: make yours write through your `Story.put`.
+**How it works (Cyberpunk RED):**
+- "Set it up in a campaign" asks which campaign and whose wall it hangs on. `setUp(camp, 'the-lost-parcel', { person: 'wren', show: false })` gives `{ id, had }`; `had` means it was there already, so nothing is made twice.
+- `pile` collects everything first (people, places, beats), knows what the campaign already has, finds free spots, and saves it all at once with `done()`. A person who is in several books becomes one pin (`whole`).
+- Pins only say which entry of the book they are; the words stay in the pack. So a corrected pack corrects every campaign, and no "news" is needed.
+- All of it is hidden. With `show`, players see only the job and whose wall it hangs on.
+
+**Which one to take:** copy the text in (D&D) when game masters rewrite it. Point at the pack (the other two) when the book's text should stay the book's.
+**To copy it:** for a kind `a` game take `pile` as the pattern. From D&D the idea and the `d.src` mark carry over, but `fromTemplate` writes D&D kinds.
 **Watch out:** the text comes from bought books. It lives in private packs only, never in `docs/`. For a kind `a` game, split the secrets off on the way in.
-**Tests:** `tests/test_campaigns.mjs`, `tests/test_spoilers.mjs`.
+**Example tutorial:** (1) Open the campaigns page and find the ready-made ones. (2) Choose one and press its set-up button. (3) Open the new
+campaign's map or wall: places, people and strings are all there already. (4) Look at it as one of your players. They see nothing, or only what
+everybody in that land knows. (5) Read the first place and show it when the group arrives. (6) Notice that you can still change everything: it's your
+copy now.
+**Tests:** `tests/test_campaigns.mjs`, `tests/test_spoilers.mjs`, `tests/test_cpr_gigs.mjs`, `tests/test_cpr_city.mjs`.
 
 ## People: tabs and the row on a board
 
@@ -330,10 +490,14 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **How it works:**
 - No extra data: a person is a bubble of type `person`. Lines such as `**Who:**` and `**Wants:**` in the DM's text are picked out by `label`.
 - "Here" = inside this bubble but not in a place inside it. "Named" = in its text, pins or strings, at most 12.
-- Stats are shown to the DM only.
+- Stats are shown to the DM only. When a stat block is this very person, not just their kind, it stands on top of their page (`ownBlocks`, `ownBlocksHtml`).
 
 **To copy it:** `folkOf` works on the `Story` shape and is easy to take. Replace the stat link.
 **Watch out:** the lines are read out of free text. If you start fresh, use real fields.
+**Example tutorial:** (1) Open the page with the people of your campaigns and pick the tab of "The Lamp Road". (2) Type "innkeeper" in the search
+field, or part of a name. (3) Choose "Marta Quill". You see who she is, what she wants and where she lives. (4) Go to the board of the inn. Above it
+is a row: Marta is under the people who are here, and "Old Mira", who is only written about, under those who are named. (5) Press a face to open that
+person.
 **Tests:** `tests/test_blocks.mjs` covers `folkOf`, `folkRow` and `statsOf`.
 
 ## Party bubble and treasure pot
@@ -349,6 +513,10 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 
 **To copy it:** the purse's shape and log are general; the prices and coins are D&D. For a kind `a` game make the pot an item of its own, owned by the GM.
 **Watch out:** a page can't write on someone else's sheet. Always send, and let the owner's page take it in.
+**Example tutorial:** (1) As the DM, open Party. Every character is there with their Hit Points. (2) Press "Damage to several", tick two of them and
+fill in 5. Both go down, and their players see it on their own sheets. (3) Make a party bubble with "Add a party bubble". (4) Open it and press "Add
+coins or things": 30 gold and a silver key. (5) Press "Give to…" at the key and choose a character. The list below notes who took what. (6) "Split the
+coins evenly" shares out the rest.
 **Tests:** `tests/test_party.mjs`, `tests/test_shops.mjs`.
 
 ## Session write-up
@@ -360,9 +528,14 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 - `snapNow` is a small picture of the campaign now, kept with the campaign (`g.d.snap`). `writeUp` compares it with the last one: bubbles newly shown, fights done, treasure log, level, players' notes.
 - It is saved as a note tagged `session` on the front board. A second note holds what only the DM should read.
 - No AI, nothing made up: only what the site knows.
+- Cyberpunk RED has the hand-written kind: "Write up a session" on [the table page](#the-table-page). Take that one if your game saves little during play.
 
 **To copy it:** keep the snapshot idea. Choose your own list of what to compare.
 **Watch out:** the first campaign keeps its snapshot in one browser only (`worldbook.snap.v1`). Keep yours with the campaign.
+**Example tutorial:** (1) Play a session: show the players two new places and hand out some treasure. (2) Afterwards open the Journal and press "Write
+up this session". (3) Read what it wrote: the two places, the treasure and who took it. (4) Change the words as you like, and add the joke everybody
+laughed at. (5) Decide whether the players may read it. What only you should know is in a second note. (6) Next time it starts from here, not from the
+beginning.
 **Tests:** none. Write one.
 
 ## Example story and tutorial tour
@@ -377,6 +550,10 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 
 **To copy it:** `tour.js` needs only `esc`. Copy it and write your own `TOURS`. Change its storage key.
 **Watch out:** in the D&D tour, the advanced steps for templates and the party open addresses that `docs/js/story/story.js` doesn't serve inside the example, so they land on the map. Check that every `go` really opens.
+**Example tutorial:** (1) On the story page, press the Tutorial button and choose the simple tools. (2) You land in a made-up story, and a card points
+at the first button. (3) Do what it says: add a bubble and give it a silly name. (4) Press on to the next step, or stop whenever you like. (5) Look at
+the example as one of its two invented players: some places are gone. (6) Leave the example. Your own story is just as it was, and nothing you made
+there was saved.
 **Tests:** none. Check that every step's address and selector exist.
 
 ## Tutorials: one of its own for every book
@@ -403,7 +580,109 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 - Text about a bought book's rules belongs in a private pack. D&D's lessons are public because they use only the free rules.
 - When a button on a page changes, a step can point at nothing. The card then says so and "Skip" still works, but walk the lessons again.
 
-**Tests:** `tests/test_dnd_tutorial.mjs`.
+**The two halves of a tutorial** have sections of their own, where the five games are compared: [The guide card that walks along](#the-guide-card-that-walks-along) and [Practice pieces](#practice-pieces). Read them for ideas, then write your own: no engine is shared.
+**To begin with:** `docs/worlds/_template/pages.js` has a small Tutorial tab with a tick for each part and "done" marks. It only shows text in a window: replace that with a card of your own. The words can start from the "Example tutorial" at the end of each section in this guide, rewritten for your game.
+
+**Example tutorial:** (1) Open Tutorial in the menu. You see a list with a tick box for each thing you can learn. (2) Tick two of them, for example
+making a character and the tour, and start. (3) Read the first lesson and do what it asks. On a real page a small card shows you which button. (4)
+Stop halfway and close the page. (5) Come back later: the Tutorial page offers to go on where you stopped. (6) At the end, look at the list of
+practice things you made and delete them.
+**Tests:** `tests/test_dnd_tutorial.mjs`; the other games' are named with them above.
+
+## The guide card that walks along
+
+**What it does:** During a lesson a small card stays with the user on the real pages. It says what to do, puts a ring around the real button, and
+notices when it's done.
+**Take it when:** a lesson teaches pages and buttons. **Skip it when:** it teaches rules: take [Practice pieces](#practice-pieces).
+**Where:**
+- D&D: `docs/worlds/dnd/tutorial/guide.js` (`walk`, `goTo`, `forward`, `closed`, `upNext`, `lessons`, `keep`, `state`).
+- Teens in Space: `docs/worlds/teensinspace/learncard.js` (`show`, `update`, `hide`, `visible`),
+  `docs/worlds/teensinspace/learntasks.js` (`TASKS`, `around`, `inPop`, `target`, `known`, `canMake`),
+  `docs/worlds/teensinspace/learn.js` (`lessonsPack`, `resume`, `unknown`).
+- Call of Cthulhu: `docs/worlds/cthulhu/learn-guide.js` (`guide`),
+  `docs/worlds/cthulhu/learn-state.js` (`mind`, `begin`, `news`, `make`, `has`, `left`, `fill`, `beside`, `finish`, `pass`, `forget`).
+- Cyberpunk RED: `docs/worlds/cyberpunkred/guide.js` (`state`, `lessons`, `route`, `after`, `finish`, `fill`, `practice`, `pick`, `start`, `wake`, `sleep`).
+- Astroprisma: `docs/worlds/astroprisma/learn.js` (`guide`, `POINTS`, `address`, `lessons`).
+
+**How it works (in all five):**
+- A lesson is a list of steps. Each has an address, a thing to point at, words, and a way to notice it's done. In D&D's shape:
+  ```js
+  { at: '#/story/b/{bub}', on: '[data-do=note]', h: 'A note', t: 'Pin a note.', done: 'see:.pin' }
+  ```
+- Several times a second the card looks for its target, because pages redraw themselves. It scrolls there once, and sits in the corner where it covers least.
+- An open window (`dialog`) makes everything outside it dead, so the card moves into the window.
+- Names in braces stand for what the learner made or picked: `{bub}` above, `{camp}`, `{pc}`.
+- The place is saved, so a lesson goes on after a reload. Next, skip and stop always work. What was made for practice is listed at the end, to delete.
+
+**Where they differ:**
+
+| | Where a step is written | What it does specially |
+|---|---|---|
+| D&D | whole steps in public code files | `needs`: who can't do a step reads it, with the reason. Target gone: "Take me there" or "Open it again" |
+| Teens in Space | the words in a private pack, and only a task's name; address, target and check in `TASKS` | compares with what it saw at the start of a step. Pressing Next too early asks once, and the lesson is then marked as read, not done. On a phone the card is a sheet at the bottom |
+| Call of Cthulhu | the whole step in the pack | something that was so already isn't ticked off by itself: "This is already so." Missing practice things are made at the start of a lesson |
+| Cyberpunk RED | the whole step in the pack: `at` is a selector, `>> words`, `\|\|` for a second choice | doing a later step first moves the card on. F8 jumps to the card. Lessons are strung into one route |
+| Astroprisma | words in the pack, selectors in `POINTS` | the card holds everything, also reading and practice. A practice voyage and hero, so nothing costs a real character |
+
+**Which one to take:** selectors in one code file (Teens in Space, Astroprisma) when buttons still change: you fix one line, and the test can check
+the names. Whole steps in the pack (Cthulhu, Cyberpunk RED) when one person writes lessons and checks them on the page; a renamed button then needs a
+new pack. Steps in public code (D&D) only when the rules are free to show.
+**To copy it:** choose one as your example and write your own file. The owner's rule: every book gets its own tutorial, no shared engine.
+**Watch out:**
+- Pages wait with redrawing while somebody types. So put no fields in the card, or stop its events from reaching the page.
+- Some addresses can't be known before (a page that was just made). Mark such steps (`any` in Cthulhu), or the card sends the learner away.
+- A form that forgets its typing on a redraw must start its steps again (`form` in Cthulhu).
+- No test sees a selector that finds nothing. Walk every lesson on the page after changing buttons.
+- Keep progress per person when several people share a device, as Teens in Space does.
+
+**Example tutorial:** (1) Open Tutorial, tick a lesson about pages, say "Pin a note", and start it. (2) A card appears with one short task, and a ring
+lights up around the button it means. (3) Press that button, not the card. The card notices and goes to the next step by itself. (4) Wander off to
+another page on purpose. The card is still there and can bring you back. (5) Reload the page: you're at the same step. (6) Had enough? Stop. Skipping
+a step is fine too.
+**Tests:** `tests/test_dnd_tutorial.mjs`, `tests/test_ts_learn.mjs`, `tests/test_coc_learn.mjs`, `tests/test_cpr_learn.mjs`, `tests/test_ap_learn.mjs`.
+
+## Practice pieces
+
+**What it does:** Small exercises on the tutorial's own page: roll dice and see what the result means, answer a question and learn why, play a short
+scene, fight a safe fight. Nothing is saved to a real character.
+**Take it when:** the game has rules a beginner must feel, not only read. **Skip it when:** the lesson is about a page: take the guide card.
+**Where:**
+- D&D: `docs/worlds/dnd/tutorial/practice.js` (`practice`, `kinds`, `test`, `deathSave`, `round`),
+  `docs/worlds/dnd/tutorial/battle.js` (`fresh`, `choices`, `act`, `tip`, `ENDINGS`).
+- Teens in Space: `docs/worlds/teensinspace/learnplay.js` (`PLAYS`, `practise`, `chance`).
+- Call of Cthulhu: `docs/worlds/cthulhu/learn-try.js` (`practice`, `kinds`, `put`), `docs/worlds/cthulhu/learn-fight.js` (`fightOf`, `blow`, `MORE`).
+- Cyberpunk RED: `docs/worlds/cyberpunkred/learnplay.js` (`PLAY`, `play`, `told`, `live`, `own`), `docs/worlds/cyberpunkred/learnfight.js` (`Bout`, `FIGHT`).
+- Astroprisma: `docs/worlds/astroprisma/learn.js` (`player`, `work`).
+
+**How it works:**
+- **A drill** teaches one rule: press, see the dice, read what they mean, try again. Every game but Astroprisma has a list of drills by name, and a
+  lesson only says which one: `{ try: 'level' }`. Some let you type in your own real dice.
+- **A question:** a few answers, each with its reason, so a wrong answer teaches too:
+  ```js
+  { k: 'pick', q: 'The guard didn’t hear you. What now?', a: [['Roll again', false, 'You already succeeded.'], ['Walk past', true, 'Yes. The roll settled it.']] }
+  ```
+- **A scene** is a list of small nodes:
+  `{ start: 'a', nodes: { a: { t: 'The door is locked.', go: [{ n: 'Pick it', mod: 5, dc: 12, yes: 'b', no: 'c' }] }, b: { t: 'You’re in.', end: true } } }`.
+- **A fight as pure rules:** one file without any page. It gives the choices, applies one, and says what happened, for example
+  `act(state, choice, rnd)` gives `{ s, said }`. The page only draws it. The dice come in from outside (`rnd`), so a test plays it thousands of times
+  and checks that every ending is reached and has its words.
+- **A script** (Astroprisma): a tiny language in the pack with say, roll, ask, when and table. New practice needs no code.
+
+**Which one to take:** D&D's for the clearest split between rules and page. Teens in Space has the most drills and uses the reader's own character.
+Cthulhu and Cyberpunk RED run on the game's real dice and rules files. Astroprisma's script when somebody writes practice who doesn't write code.
+**To copy it:** start with one drill, one question and the fight file. Write them for your game; share no engine.
+**Watch out:**
+- Use your game's real dice and rules functions. A copy of the sums goes wrong the day a rule is corrected.
+- Tell the page "done" once only, however often somebody tries again.
+- Two things can happen in one step, such as winning and falling down. Decide what is said then.
+- Redraw only the part that changed, and keep the keyboard's focus.
+- Words from a bought book go in the private pack.
+
+**Example tutorial:** (1) Open Tutorial and start a lesson about the rules. (2) Press the button to roll. Read the line under the dice: it says
+whether you made it, and why. (3) Roll again a few times and watch for a very good and a very bad result. (4) Answer the question that follows. Wrong
+is fine: every answer tells you its reason. (5) Play the practice fight. Choose what to do each round, and try leaving instead of fighting. (6) Look
+at your real character: nothing has changed.
+**Tests:** the same five files as the guide card's.
 
 ## Plan maps
 
@@ -420,6 +699,9 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 
 **To copy it:** the easiest file here: it imports nothing. Copy it whole.
 **Watch out:** hidden rooms and secret paths are in the plan's data. In D&D the server cuts secret paths, rooms only they lead to, traps, and links to unseen bubbles (see `docs/js/shared/savedrules.js`). In a kind `a` game nothing is cut: save a players' version apart.
+**Example tutorial:** (1) Open a place that has a drawn plan, say "Old Mill", and open the plan big. (2) Zoom in and drag it around. The lines stay
+sharp, because it's a drawing made from data. (3) Press the room called "Hall": its bubble opens, with what's in there. (4) Go back and look at the
+plan as a player. A secret door and the room behind it are gone. (5) Notice the squares: they tell you how far it is across the hall.
 **Tests:** `tests/test_campaigns.mjs`.
 
 ## Roll tables in a bubble, and the print list
@@ -434,6 +716,10 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 
 **To copy it:** `printList` and `stillToPrint` are plain functions. The roll box needs your own table list and dice.
 **Watch out:** reading creatures out of a sentence is guesswork: longest name first, and a ship isn't its crew. If you make the tables yourself, store what a row calls up as data.
+**Example tutorial:** (1) As the DM, open a place, say "The Reed Marsh". (2) Find its roll tables and press "Add one" to put a table there. (3) Press
+the roll button. One row comes up, for example "2d4 angry geese". (4) If the row has creatures in it, a button makes a fight of it, in a bubble the
+players can't see. (5) Now open "Minis to print" for the campaign. The geese are in the list, counted for the biggest fight, not for all fights
+together.
 **Tests:** `tests/test_rolls.mjs`, `tests/test_printlist.mjs`.
 
 ## Voyage: the game itself is the campaign
@@ -457,6 +743,10 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 - Every act must be safe to apply only once. Keep the ids.
 - The page redraws when others act: keep what someone picked or typed.
 
+**Example tutorial:** (1) Start a voyage, give it a name and choose who comes along. (2) The map is the campaign: press a spot next to your ship and
+move there. What you find is rolled and written in the log. (3) A friend opens the same voyage and presses a button, for example a repair. It happens
+when your page, the runner's, has taken it in. (4) Open the quest log and the journal: everything so far is there. (5) Going away for a week? A friend
+can take over, and the voyage goes on.
 **Tests:** `tests/test_ap_table.mjs`, `tests/test_ap_voyage.mjs`.
 
 ## Campaign mode with territory
@@ -474,6 +764,10 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 
 **To copy it:** take the pattern: owners as a map, everything else worked out, one "why not" function per step. The rules are that game's own.
 **Watch out:** if the wording in a pack changes, a number read from text can be missed. Test it, or store the number as a field in your pack.
+**Example tutorial:** (1) Start a voyage of the campaign kind. The map shows who owns which place. (2) Look at the strength of each group. It's
+counted from the places they hold, so it changes with the map. (3) Travel to a base that isn't yours and try to take it. If a button doesn't work yet,
+it says why: win the fight there first, for example. (4) Take it, and watch the strengths change. (5) Before leaving for the next map, read the
+checklist: it shows what's still missing.
 **Tests:** `tests/test_ap_campaign.mjs`.
 
 ## Faction stories and scripted tales
@@ -484,13 +778,84 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 **How it works:**
 - Levels: progress is on the character's sheet, for example `{ harbour: { done: 2, ending: '', mission: null } }`. The next level opens at a standing number. Later ones are behind a spoiler button.
 - The reward box fills itself in and can be changed before it is taken.
-- Missions are rolled, one die for each column, and land in the quest log.
+- Missions are rolled, one die for each column, and land in the quest log: see [Rolled missions, contracts and renown](#rolled-missions-contracts-and-renown).
 - Tales: one record per story on the voyage: `d.stories[id] = { step: 3, place: 12 }`. A step is passed by doing it (a success, a fight won). The runner may skip one, and the log says so.
-- Shapes used: a place put on the map, a side to choose, a small grid walked with keys and gates, one event a day.
+- Shapes used: a place put on the map, a side to choose, and small boards: see [Story boards you walk](#story-boards-you-walk).
 
 **To copy it:** the level list and the reward box are easy to redo. From the tales take the record and the step bar; the steps are written for certain packs.
 **Watch out:** a story whose pack isn't there must not show. Give each reward a mark so it can be taken once.
+**Example tutorial:** (1) Open your character and find the story of a group, say the Harbour Guild. The first level is open; later ones are closed
+until the guild trusts you more. (2) Read the level and play it at the table. (3) Mark it as done. A box shows the reward, already filled in. Change
+it if your table agreed on something else, then take it. (4) Your sheet has the reward now, and it can't be taken twice. (5) Do more for the guild,
+and the next level opens.
 **Tests:** `tests/test_ap_campaign.mjs`, `tests/test_ap_expansions.mjs`.
+
+## Rolled missions, contracts and renown
+
+**What it does:** Quests nobody has to write. A mission is put together by dice (task, trouble, place, reward). A contract is one wanted target to
+find, beat and bring in. Finished contracts give renown, which opens new goods and brings new danger.
+**Take it when:** people play without a game master, or want something to do between big stories. **Skip it when:** every quest is written by hand.
+**Where:**
+- Missions of your own group: `docs/worlds/astroprisma/banner.js` (`missionPlace`).
+- Missions given by others: `docs/worlds/astroprisma/story.js` (`missionQuest`, `logMission`).
+- Contracts: `docs/worlds/astroprisma/expand.js` (`trackerHtml`, `exDo`). Renown: `docs/worlds/astroprisma/crew.js` (`renownOf`),
+  `docs/worlds/astroprisma/market.js` (`soldAt`).
+
+**How it works:**
+- **Only row numbers are saved**, never the text: `{ from: 14, g: 3, p: 5, r: 1, to: 27 }` is task 3, place 5, reward 1, to be done at spot 27. The
+  words come out of the pack each time.
+- **The place must exist.** `missionPlace` turns "two steps north" or "the nearest village" into a real spot. Never the one you stand on, and never
+  one where a mission was finished. If nothing fits it rolls again, 12 times at most, then says so and takes nothing.
+- **Trouble first:** the mission can only be finished at its place, after its trouble is dealt with: a fight won, a price paid, a roll made. If it is
+  only words, you write down how you solved it.
+- One open at a time. Giving up has a cost in time: the next one can be taken next cycle.
+- **A contract:** `wanted: { open: { target: 2, rolls: {} }, done: { 0: true } }`. "Take the contract" may cost something. Beat the target, bring it
+  to a town, collect the reward: renown goes up by one.
+- **Renown** is one number for the whole crew. Some goods are sold only from a certain number on, the hardest target asks for it, and a town may send
+  a hunter after you when you arrive: a die plus renown decides.
+
+**To copy it:** a table with columns in your pack, a function that finds a place, one record with row numbers. Add renown only if your game has a use for fame.
+**Watch out:**
+- Row numbers point at the wrong row if a table changes order. Add new rows at the end, or give rows ids.
+- If a game master may count a target as caught without a fight, write that in the log.
+- Check every step again where it is applied, not only on the button.
+
+**Example tutorial:** (1) In a town, look at the wanted list and choose a target you dare to fight. (2) Press "Take the contract". It lands in your
+quest log. (3) Travel, find the target and win the fight. (4) Bring it to a town and press "Collect the reward". Notice that your renown went up by
+one. (5) Look in the shop: something new may be for sale. (6) Be careful from now on: famous crews can meet a hunter when they arrive somewhere.
+**Tests:** `tests/test_ap_banner.mjs` (places), `tests/test_ap_expansions.mjs` (contracts, renown).
+
+## Story boards you walk
+
+**What it does:** A long story played on a small board of its own: a grid with keys and gates, a line with stations, or a row of days.
+**Take it when:** a story has a place to explore that doesn't belong on the main map. **Skip it when:** a list of steps is enough (tales, above), or
+the place is rooms with ways between them: see "Side modes" in [maps-and-look.md](maps-and-look.md#side-modes).
+**Where:** `docs/worlds/astroprisma/tales.js` (`serverMap`, `metroLines`, `giftTiles`, `storySteps`, `taleHtml`, `taleRun`).
+**How it works:**
+- **The board is read from the pack's own text**, so nothing of the book is in the code. A grid is a small drawing in letters:
+  ```
+  Layer 1 The old cellar
+  S . K
+  . W G
+  . 3 T
+  ```
+  `S` start, `K` key, `W` wall, `G` gate, `T` way to the next layer; a number is an event, another letter an enemy.
+- **Walking the grid:** one step at a time, no diagonals. A gate uses up a key. What was taken, opened or beaten is saved by its position:
+  `{ L: 0, r: 0, c: 2, keys: 1, got: { '0:0:2': true }, open: {} }`. The last start square is where you come back after falling.
+- **Stations:** lines with stops. A trip costs money, or a ride on a pass that is counted for each character. A stop may ask for a thing you must own.
+- **Days:** each day puts its places on the main map. Is that spot taken already? Then it leaves a note there instead.
+- `taleRun` gives the change or a reason why not. The page shows that reason.
+
+**To copy it:** the grid reader and the saved positions are short and general. Write your own letters list.
+**Watch out:**
+- Save positions with the layer in them, or the key on layer 1 is also gone on layer 2.
+- A story whose pack isn't there must not show.
+- Every square is a button: give it a name that can be read aloud ("Gate"), not only a letter.
+
+**Example tutorial:** (1) Open the story and enter its board. You stand on the start square. (2) Press a square next to you to step there. Farther
+squares don't react, and neither do walls. (3) Find the key. The counter above the board goes up. (4) Walk to a gate: it opens and the key is used.
+(5) Meet an enemy and win the fight to clear its square. (6) Leave, and come back later: open gates stay open, and what you took is gone.
+**Tests:** `tests/test_ap_expansions.mjs`.
 
 ## Case file
 
@@ -503,18 +868,85 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
   { g: 'mygame', t: 'case', name: 'The Quiet Mill', chapter: 'ch1', who: [3], seen: { mill: 1 }, clues: { 'mill:0': 1 }, papers: {}, met: {}, log: [], fight: null }
   ```
 - `leads` = places that found clues or given handouts point to, and that nobody has visited.
-- `mark` can be called from any look-up page. It writes a journal line the first time only.
+- `mark` can be called from any look-up page. A visit or a handout gets a journal line each time it goes from not ticked to ticked, so ticking twice writes it twice. A clue gets no line.
+- The campaign opened last is kept on the device (`current`, `remember`), so look-up pages know where a tick or a roll belongs.
+- People met can get a fate: friend, enemy, hurt, missing, dead. It's kept in `fate`.
 - Players' notes and rolls are items of their own.
+- The story behind the ticks is read on [linked pages](#a-published-adventure-as-linked-pages), and papers are given out on [their own](#handouts-to-give-out).
 - A fight's foe numbers are in an item of the Keeper's own (`t: 'foes'`, `see: 'none'`); the case only says how hurt a foe looks.
 - Tabs: now, handouts and clues, people, journal, fight, settings.
 
 **To copy it:** the shape and `leads` fit any mystery. Your pack needs places with clues, and clues that say where they lead.
 **Watch out:**
 - Clue marks use a place's position in the list. If a clue is added in the middle of the pack, old ticks shift: give clues ids.
+- A player who joins late doesn't get the notes and rolls from before: only what hangs on the wall is sent again. Send all of it again in your copy.
+- A link to a campaign can open before the items have arrived. Wait a few seconds before you say that it isn't there.
 
+**Example tutorial:** (1) Open a campaign made from a book. The page "Now" shows where the group stands. (2) They visit the mill: open the mill's page
+and tick that it was visited. (3) They search the desk and find a letter: tick that clue. (4) Go back to "Now". The open leads list has a new place,
+because the letter points to it. (5) Under "People met", mark the miller as an enemy. (6) Open the Journal: the visit is written down already, and you
+can add a note of your own.
 **Tests:** `tests/test_cthulhu.mjs`.
 
-Ideas that aren't built yet: [ideas.md](ideas.md).
+## A published adventure as linked pages
+
+**What it does:** Turns a bought adventure into pages: chapters, places, people and papers, each linked to the others. Whoever runs the game reads one
+place at a time and ticks what happened, without turning pages in a book.
+**Take it when:** the adventure is places, clues and people. **Skip it when:** you want it as bubbles to rewrite: see
+[Ready-made campaigns and known places](#ready-made-campaigns-and-known-places).
+**Where:** pages in `docs/worlds/cthulhu/ref.js` (`storyView`, `placeView`, `papersView`), finding and linking in
+`docs/worlds/cthulhu/data.js` (`find`, `link`, `nameOf`, `href`, `chapterAt`, `chapterName`, `ticked`), ticks in
+`docs/worlds/cthulhu/table.js` (`mark`, `current`, `clueId`, `isKeeper`).
+**How it works:**
+- The pack holds places, and clues that say where they lead:
+  ```js
+  { id: 'mill', name: 'The Old Mill', chapter: 'ch1', text: '...', people: ['miller'], clues: [{ text: 'A torn letter.', to: ['ferry'], handout: 'letter' }] }
+  ```
+- **The chapter page** has its story, a folded timeline "What happened when", and the places grouped by part, with side stories apart. It also counts:
+  "2 of 9 places and scenes visited in The Quiet Mill".
+- **The place page** has the text, who is there, the clues with links to where they lead, and "What leads here". That last list is worked out
+  backwards from the clues of all other places, so nobody writes it. Buttons go to the previous and next place.
+- **Ticks:** the person who runs the open campaign gets tick boxes for "visited" and for each clue. Players read "Visited" or "Not visited yet".
+  Ticking a clue that has a handout gives the handout too. All of it lands in the [Case file](#case-file).
+- An id that nothing has becomes plain text, not a dead link. So a pack that is half done can already be used.
+
+**To copy it:** the shape of places and clues, and the "leads here" list, fit any mystery. Swap the pages' look for your own.
+**Watch out:**
+- **A tick is a mark, not a lock.** The whole pack goes to everybody who has the book. If players must not be able to read it, put it in a `dm-` pack:
+  "Published campaigns" under [A campaign any player can run](#a-campaign-any-player-can-run).
+- Text out of a bought book lives in private packs only.
+
+**Example tutorial:** (1) Open the adventure and choose its first chapter. Read the start, and open "What happened when" for the order of things. (2)
+Press the first place, "The Old Mill". (3) Look at its clues. One of them has a link to the ferry: that's where it leads. (4) Press it. On the ferry's
+page, "What leads here" names the mill. (5) Your group has been to the mill? Go back and tick it as visited. (6) The chapter page now counts one place
+more.
+**Tests:** `tests/test_cthulhu.mjs` tests the pack and the leads; the pages have none.
+
+## Handouts to give out
+
+**What it does:** Letters, photos and newspaper cuttings with a page of their own. The game master marks one as given, and it turns up in the players'
+campaign, with what it leads to.
+**Take it when:** the adventure has papers the players hold in their hands. **Skip it when:** a picture pinned on a board is enough: see [Cork boards](#cork-boards).
+**Where:** the list `papersView` in `docs/worlds/cthulhu/ref.js`; giving in `docs/worlds/cthulhu/table.js` (`mark`, `leads`, `caseView`). On a wall of
+papers: [Detective board](#detective-board).
+**How it works:**
+- A handout is an entry in the pack, and says where it leads: `{ id: 'letter', name: 'A torn letter', text: 'Meet me at the ferry.', to: ['ferry'] }`.
+  Its picture has the id `h-letter`, a second page `h-letter--2`.
+- On its page, the person who runs the campaign has a tick: "Given to the players in The Quiet Mill". Ticking a clue that has this handout does the same.
+- The campaign keeps only `papers: { letter: 1 }`. The tab "Handouts and clues" shows the paper, the open leads get the ferry, and the journal notes it.
+- The text stands beside the picture, so it can be read aloud, searched, and read on a phone.
+
+**To copy it:** a list in your pack, one page, one mark in the campaign. In a game with a storyboard, giving can also make a picture pin that everyone sees.
+**Watch out:**
+- As with places, the tick hides nothing: the pack is already on the players' devices. Papers that spoil the story need a `dm-` pack, and then giving
+  one must send a copy as an item.
+- Pictures from bought books are private. They go to the server with the pack, never into `docs/`.
+
+**Example tutorial:** (1) Open the list of handouts and choose "A torn letter". Read it yourself first. (2) At the table, somebody searches the desk.
+Tick that the letter is given to the players. (3) Open the campaign's tab "Handouts and clues": the letter is there, picture and text, for everybody.
+(4) Look at the open leads. "The ferry" is new, because the letter names it. (5) Ticked the wrong one? Take the tick away and it's gone from the
+campaign.
+**Tests:** `tests/test_cthulhu.mjs` (given papers become leads).
 
 ## Detective board
 
@@ -526,15 +958,60 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 - `docs/worlds/cthulhu/wall.js` (`boardView`): drawing, dragging, tying. The look is the `wl-` part of `docs/worlds/cthulhu/coc.css`.
 - Ticks: `ticked`, `allTicked`, `setTick` in `docs/worlds/cthulhu/data.js`.
 
-**How it works:** A paper of the book has an id like `pl~inn` and belongs to the Keeper. Only what people change is saved: where it hangs (one item per board), the Keeper's notes on it, and the ticks of the Case file. So a corrected book corrects every wall.
+**How it works:** A paper of the book has an id like `pl~inn` and belongs to the Keeper. Only what people change is saved: where it hangs (one item per board), the Keeper's notes on it, and the ticks of the Case file. So a corrected book corrects every wall. The Keeper can also show a paper by hand, without a tick (`d.shown`), and switch between everything and only what was found.
 
 **Starting from a story:** `templates` in `docs/worlds/cthulhu/table.js` makes the list of ready-made campaigns from the books themselves (a book of more than three chapters is one, a loose scenario is one), and `caseFrom` makes the campaign, with the scene its chapter opens with already on the players' wall. A new book pack appears in the list by itself. `#/coc/campaigns?from=<id>` opens it with one picked.
 **Watch out:**
 - Saved lists keep only keys of letters, digits, `_`, `:` and `-`, 40 long, 300 per list; anything else vanishes silently. Hence `short` and `setTick`.
-- A paper's text is the Keeper's: players get its name only (`refresh` leaves `sub` out).
+- How much a player reads depends on the paper. Found places, scenes and events show their name and the clues that were ticked, no more (`refresh` leaves `sub` out). Found chapters, handouts and people show a short piece of their text. Decide this for each kind in your own game.
 - With many papers, open the wall near the found ones, not zoomed out to all.
 
+**Example tutorial:** (1) Open a campaign's Detective board. A few papers hang there, and red strings show what leads where. (2) A pale string
+means: nobody has found that yet. (3) As the one who runs it, tick a clue at the mill. The string turns solid, and the paper it leads to hangs itself
+up. (4) Look as a player: only what was found is there. (5) Press "Add a paper" and write "Who paid the ferryman?" (6) Press "Tie a string" and join
+your question to the ferry.
+
 **Tests:** `tests/test_cthulhu.mjs`.
+
+## Job board: take, drop, get paid
+
+**What it does:** Jobs hang where the players can see them. A character takes one, may back out, and gets paid when it's done. In a game without a
+game master the site rolls the job itself.
+**Take it when:** the crew chooses its own work. **Skip it when:** there is one story and everybody is in it.
+**Where:**
+- With a game master (Cyberpunk RED): `docs/worlds/cyberpunkred/scenes.js` (`scene`, `doing`), `docs/worlds/cyberpunkred/pins.js` (`payOut`, `ebIn`, `onAct`).
+- Without one (Astroprisma): `docs/worlds/astroprisma/voyage.js` (`sideHere`, `sideWhy`, `sideRange`, `sideOpen`, `sideQuests`).
+
+**How it works (with a game master):**
+- A job is an item pinned to the person who offers it. The truth behind it is in a second item only the game master has:
+  ```js
+  { t: 'job', at: 'pin9', name: 'Night watch at the dock', text: 'Nobody goes in.', pay: '300 each', state: 'open', by: [] }
+  ```
+- `state` goes `open`, `taken`, `done`; `by` lists the characters who took it. Taken jobs stand first, open ones next, done ones last with a stamp.
+- "Take this job" and "Back out" belong to a player's character, and are messages the game master's page applies. When the last one backs out, the job
+  is open again. A job that is done can't be taken.
+- "Done: pay out" asks who gets how much. `ebIn` guesses the amount from the words in `pay`, and it can be changed. Each character's sheet gets its
+  money, and the roll log says so, for all to see only if the job itself is shown.
+- A shown job of a hidden person can't be seen. The page says that, with a button to show the person too.
+
+**How it works (without one):**
+- In a town, "Take a sidequest" rolls a job from that town's own table. Its goals go into the quest log, each with the job's number, because two jobs
+  can have the same words.
+- One at a time. `sideWhy` gives the reason when you can't take one: no list here, one still open, not standing in the town.
+- When all is done, a box offers the reward until it is collected. "Give it up" removes the goals that are still open.
+
+**Which one to take:** the first if people write jobs, the second if tables do. Both can stand side by side: they share only the idea of open, taken, done.
+**To copy it:** the job's shape and the three states. Read the pay from a real number field if you make the jobs yourself.
+**Watch out:**
+- Taking and paying are messages. They land when the other person's page is open, so say "asked", not "done".
+- Pay out once. A second press on a done job must do nothing.
+- Somebody without a character needs a way on: a link to make one.
+
+**Example tutorial:** (1) As the game master, open the person who has work and press "Write a job". Fill in a name, what the players hear, and the
+pay: "300 each". (2) Show the job and the person to the players. (3) A player opens it and presses "Take this job". Their character's name stands on
+it now. (4) Play it at the table. (5) Press "Done: pay out", check who gets how much, and confirm. (6) The players find the money on their sheets, and
+the job has a stamp.
+**Tests:** `tests/test_cpr_city.mjs`, `tests/test_ap_table.mjs`.
 
 ## Beat chart
 
@@ -548,9 +1025,14 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 - A chart is a list of `{ id, kind, ref, note }`. All steps are pure functions that give a new list, so undo is keeping the old one.
 - `problems` only warns. The game master may break the order.
 - The draft lives in the browser until it's hung. Hanging makes everything hidden: the crew's part has names only, the book's text and the notes are in the GM's own items.
-- `foesOf` reads how many foes there are from the words ("half as many as there are Players"). It's a first guess with plus and minus beside it, never a rule.
+- `foesOf` says how many foes there are for this group. It takes the encounter's own `count` when the pack has one: `count: { guard: [0.5, 1, 2] }` is half as many as players, plus one, at least two. Only without it does it read the words ("half as many as there are Players"), and then it's a first guess. Plus and minus stand beside it either way.
 
 **Watch out:** setting up a printed job twice must find the first one, and paying a character of somebody else is only a message until their page opens.
+
+**Example tutorial:** (1) Open the beat chart and press "Roll a whole story". A row of beats appears, from the opening to the ending. (2) Read them in
+order and tell yourself the story in one breath. (3) One doesn't fit? Roll only that one again, or choose another from the list. (4) Move a beat
+earlier or later. If the order is unusual you get a warning, but you may keep it. (5) Write a note at the climax. (6) Press "Hang it on a fixer’s
+wall" and choose the campaign. It hangs there, hidden, until you show it.
 
 **Tests:** `tests/test_cpr_gigs.mjs`.
 
@@ -572,10 +1054,20 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 - A pin's link to the book tells its reader what to look up, so for people, missions and architectures it's in the GM's own item. Always ask `refOf`.
 - Moving sideways changes two elements. Zooming moves the pins, and works out again which ones stand too close: those become one round number to press.
 - A step remembers how each item was, so one Undo takes a whole mission back.
-- An item can't change owner. Handing over sends the new GM a copy to accept; then every player's own things move along on their next visit.
+- An item can't change owner: see [Handing a campaign over, and leaving one](#handing-a-campaign-over-and-leaving-one).
+- In a scene each fact is a line of its own, shown to everybody or to one player. "Tell the crew this" copies a passage of the book as a shown fact.
+- Players stick notes on a scene: for everyone, only for themselves, or for themselves and the GM.
+- A shown thing on a hidden pin stays unseen, and the page says so to the GM: it appears once that pin is shown.
+- The same campaign is also there as a plain list, for small screens and for screen readers.
 
 **Watch out:**
 - What the book gives no address hangs in the water under a tape, for the GM to drag into town.
 - A player taking a job, leaving or getting paid is a message. It lands when the other person's page opens.
 
+**Example tutorial:** (1) Open your campaign's city. Zoom in with the wheel or two fingers, and press a district to read what's there. (2) As the game
+master, put a person on the map. The new pin is hidden: only you see it. (3) Press the pin. You fly into its scene, for example a wall with that
+person's jobs. (4) Write down one fact and show it to the players, and show the pin too. (5) Use "See it as" to look as a player: the person is there
+with that one fact, and nothing else. (6) Changed your mind? Press Undo.
 **Tests:** `tests/test_cpr_city.mjs` (three pretend browsers that each get only what the server would send, then the real page).
+
+Ideas that aren't built yet: [ideas.md](ideas.md).

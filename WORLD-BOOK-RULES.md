@@ -130,5 +130,3 @@ Suggest a rule to the owner when it would make the work faster or better. It onl
   missions are hidden since 2026-12-29 and are the example: "Published campaigns" in `systems/story.md`.
 - **Old hints.** Call of Cthulhu (`docs/worlds/cthulhu/table.js`) still says, where you invite players, that the DM opens the book for each
   player. Its own chat takes that out.
-- **Rule 1, step 4.** The systems in the guide don't have their example tutorials yet, except the reveal system and player-run campaigns. Until they do, start from "Tutorials" in
-  `systems/story.md`, and write the example for each system you use.

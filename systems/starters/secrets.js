@@ -7,7 +7,7 @@ export function split(d, fields) { const shared = {}, secret = {}; for (const [k
 /** The two together again, on the game master's own page. */
 export const join = (shared, secret) => ({ ...shared, ...(secret || {}) });
 /** Who gets an item. wish: 'none', 'gm', 'crew' (everyone in the campaign) or a list of people's numbers. Save the wish in the item too, and work this out again when somebody
-    joins or leaves. Never 'all': that's everyone with a code, also people who can't open this game. Number 0, the site's DM, is always in a list, as in the other games. */
+    joins or leaves. Never 'all': that's everyone with a code, also players who aren't in this campaign. Number 0, the site's DM, is always in a list, as in the other games. */
 export function seeFor(camp, wish) {
   if (wish === 'gm') return [...new Set([0, camp.gm])];
   if (wish === 'crew') return [...new Set([0, camp.gm, ...camp.who])];

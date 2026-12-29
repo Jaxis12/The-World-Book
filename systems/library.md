@@ -16,9 +16,13 @@ All examples here are invented. Never import another game's files: copy them int
 | Filters without tagging every entry by hand | [Facts read from text](#facts-read-from-text) |
 | A place to wander and read, not only a list | [The library as a place](#the-library-as-a-place) |
 | One search over everything, terms as links | [Look up](#look-up) |
+| Lists, entry pages and search for thirty kinds of things, from one table | [Look-up made from the packs](#look-up-made-from-the-packs) |
 | Rules chapters, house rules, unclear rules | [Rules pages and house rules](#rules-pages-and-house-rules) |
 | What does this cost, and why | [Prices and money](#prices-and-money) |
 | A shop the DM runs, or one players use alone | [Shops and market](#shops-and-market) |
+| Stalls, a basket, rare goods to order, haggling, one-night markets | [A market with stalls](#a-market-with-stalls-and-night-markets-rolled-up-cyberpunk-red) |
+| Training, a healer, a practice fight in town | [Town services and training](#town-services-and-training) |
+| Making things from scrap, smuggling, a licence to sell | [Crafting, taking apart and forbidden goods](#crafting-taking-apart-and-forbidden-goods) |
 | Give an item to another player's character | [Sending goods and the shared purse](#sending-goods-and-the-shared-purse) |
 | Roll on a table and use the result | [Roll and loot tables](#roll-and-loot-tables) |
 | Private content, expansions without code | [Content packs and expansions](#content-packs-and-expansions) |
@@ -36,30 +40,42 @@ All examples here are invented. Never import another game's files: copy them int
 - Full, for creatures: `docs/worlds/dnd/monsters/list.js` (`listView`), data in `docs/worlds/dnd/monsters/load.js` (`load`), sizes in `docs/worlds/dnd/monsters/sizes.js` (`crNum`, `linkTo`), pictures in `docs/worlds/dnd/monsters/thumb.js` (`useArt`, `thumb`).
 - Set up by a config object, for items and feats: `docs/worlds/dnd/items/browse.js` (`KIND`, `browseRoute`).
 - Spells, reusable inside other pages: `docs/worlds/dnd/spells/spells.js` (`spellsRoute`, `finder`).
-- Small, hides cards already on the page: `docs/worlds/astroprisma/ref.js` (`gearView`), `docs/worlds/teensinspace/look.js` (`speciesView`). Second one, Status: being built.
-- Middle size, one function for every list: `listPage` inside `docs/worlds/cthulhu/ref.js`. Status: being built.
+- Small, hides cards already on the page: `docs/worlds/astroprisma/ref.js` (`gearView`), `docs/worlds/teensinspace/look.js` (`tropesView`, `improvementsView`, `shipsView`).
+- Middle size, one function for every list: `listPage` inside `docs/worlds/cthulhu/ref.js` (not exported). Wide tables of skills, weapons and gear: `rulesView` there.
+- Made from a table of kinds, with a page per entry: [Look-up made from the packs](#look-up-made-from-the-packs).
 
 **How it works:**
 - Start with `listPage` for a new game. Take the config-object version when one list has many filters. Take the creature list when you also need versions and kinds.
 - A config object holds everything special about a kind of entry. The page code stays the same:
 ```js
-hats: { title: 'Hats', word: 'hat', facts: hatFacts,
-  filters: (R, rows) => [['colour', 'Colour', 'Any colour', ['Red', 'Blue'], (f, v) => f.colour === v]],
-  sorts: { name: ['A-Z', o => o.n[0]], colour: ['Colour', (o, f) => f.colour] } }
+hats: { title: 'Hats', k: ['hat'], hint: 'Red, straw...', word: ['hat', 'hats'], facts: hatFacts, lead: 4,   // k: which kinds of entry; lead: filters always in view
+  filters: (R, rows) => [['colour', 'Colour', 'Any colour', [['red', 'Red'], ['blue', 'Blue']], (f, v, o) => f.colour === v]],
+  sorts: { colour: ['By colour', (f, o) => [f.colour, f.colour]], name: ['A to Z', (f, o) => [o.n[0], o.n[0]]] },   // gives [order, heading]
+  line: (f, o) => [f.colour, o.book], tag: f => f.kind }   // the small line under the name, and the label beside it
 ```
 - Filter choices come from the entries themselves, so no choice gives an empty list. A filter with one choice or none is left out.
 - Every change filters, sorts, draws, and writes the filters into the address with `history.replaceState`. That is why Back works and a filtered list can be shared as a link.
 - The A-Z bar shows only when sorted by name. Other sorts get group headings with jump links.
 - Long lists: `browse.js` draws 300 rows, then "Show all". The text of an entry is drawn when it is opened. Typing waits 90 ms.
 - `browse.js` can also take one of your characters and say per entry: can take now, later, or not, with the reason.
-- `listPage` searches all words of an entry, puts name hits first, and shows chapters as headings when nothing is searched.
+- `listPage` searches all words of an entry, puts name hits first, and shows chapters as headings when nothing is searched. It takes one extra filter
+  (`more`), so three small lists can be one page with a "which kind" filter: Cthulhu's `loreView` does that.
+- The small one: mark each card `data-find="words to search"` and each group of cards `data-group`. One function (`find` in Teens in Space's `look.js`, not exported)
+  hides what doesn't match, hides empty groups and says "Nothing matches."
+- An entry's page can work things out backwards: who knows this spell and where it's found (`loreView`), or which classes can use it (`casters` in `spells.js`).
+  When there's an older version, it says what changed.
 
-**To copy it:** `browse.js` leans on item and feat facts, the character rules and `docs/js/shared/`. Replace `KIND`, the facts functions and the character check. `listPage` needs only the entries, a card function and `docs/js/shared/page.js`.
+**To copy it:** `browse.js` leans on item and feat facts, the character rules and `docs/js/shared/`. Replace `KIND`, the facts functions and the character check.
+`listPage` needs the entries, a card function, `page` from the same file, `esc` from `docs/js/shared/text.js`, and the name and chapter helpers of `data.js`.
 
 **Watch out:**
 - Keep opened drop-downs in a variable of the module, not in the page, or they close when people come back.
 - An entry that was renamed must keep its old address. `load` hides the old name from the list but keeps it in `DB.bySlug`, and search also finds old names.
 - Creature addresses `#/m/<slug>` are on printed NFC tags. Never change an address you have given out.
+
+**Example tutorial:** (1) Open the list "Hats" and type "straw" in the search box. The count above the list drops. (2) Clear the box and pick "Red" in the colour filter.
+Only red hats are left. (3) Change the sorting to "By colour": the hats now stand under headings. (4) Press one hat to read about it. (5) Go to another page, then press Back
+in your browser. Your filter and sorting are still there, because they are in the page's address. You can send that address to a friend, too.
 
 **Tests:** `tests/test_browse.mjs`, `tests/test_spells.mjs`.
 
@@ -120,6 +136,10 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - The same idea exists for characters' races: `docs/worlds/dnd/characters/kins.js`. There the newest book is the entry and older versions are inside it.
 - Spells do it more simply: older versions are a separate file, `docs/worlds/dnd/spells/oldspells.json`, with a line on what changed (`oldSpells` in `spells.js`).
 
+**Example tutorial:** (1) In the list of creatures, find a line that says "3 kinds", such as "Moss Beasts". (2) Press it. The kinds open under it: Moss Beast, Moss Beast Elder,
+Swamp Moss Beast. (3) Look for a kind with small buttons such as "2025" and "2014". That is one creature in two books. (4) Press the newest year and read its numbers.
+(5) Go back: the line is still open. Press the older year and compare. Use the one your game master uses.
+
 **Tests:** `tests/test_kinds.mjs` (nobody lost, nobody twice, no two categories with one name), `tests/test_bodies.mjs`.
 
 ## Which books show
@@ -138,18 +158,23 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **To copy it:** take the file. Replace `bookOf` and the storage key. Add the key to `KEYS` in `docs/js/shared/prefs.js` if it should follow the person. That is a shared file.
 
+**Example tutorial:** (1) Open the list of creatures and press "Which books to show". (2) Take the tick away from "Book of Moss". Its creatures leave the list at once.
+(3) Read the line with the count: it says how many are in books you switched off. (4) Press "Show them too" to see them just this once. (5) Tick the book again to have it back
+for good. It only changes your own lists. A fight that already uses such a creature keeps working, and Look up still finds it.
+
 **Tests:** `tests/test_books.mjs`. How settings follow a person is tested in `tests/test_story.mjs`.
 
 ## Stat blocks
 
 **What it does:** Shows a creature, person or ship as the block players know from the book.
 
-**Take it when:** the game has anything with numbers. Pick the D&D version to read, the Cthulhu version to roll from the block, the Astroprisma version when an enemy rolls a die to choose its move.
+**Take it when:** the game has anything with numbers. Pick the D&D version to read, the Cthulhu or Cyberpunk RED version to roll from the block, the Astroprisma version when an enemy rolls a die to choose its move.
 
 **Where:**
 - D&D: `docs/worlds/dnd/monsters/statblock.js` (`statBlock`, `mod`, `crText`), page around it in `docs/worlds/dnd/monsters/page.js` (`creatureView`), summoned creatures in `docs/worlds/dnd/spells/spellblock.js` (`spellCreature`).
 - Astroprisma: `docs/worlds/astroprisma/ref.js` (`foesView`, `statRow`). One block for enemies and ships.
-- Cthulhu: `docs/worlds/cthulhu/ref.js` (`statBlock`, `wireDice`, `peopleView`). Status: being built.
+- Cthulhu: `docs/worlds/cthulhu/ref.js` (`statBlock`, `wireDice`, `peopleView`).
+- Cyberpunk RED: `docs/worlds/cyberpunkred/ref.js` (`statBlock`, `fightLink`). Its buttons open the roll window, and a link puts the person in a fight.
 
 **How it works:**
 - The entry is plain data. Lists of `{ name, desc }` hold traits and actions. Empty lines are left out, and a missing number says it isn't known:
@@ -159,6 +184,8 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 ```
 - Numbers that depend on something else (a spell's level) are kept as text, not as a number.
 - The rolling version makes each number a button with a data attribute (check, damage, loss). One listener, `wireDice`, rolls them. Shift or Alt click changes the kind of roll. The result also goes in the campaign's log.
+- A group of people can be one entry with `members`: a small table with a row each (Cthulhu). Numbers for a variant of the rules sit in a folded box there.
+  It is open by itself when the campaign you have open uses that variant.
 - The move-table version shows moves as rows by die result.
 - The D&D page adds previous and next, other versions, the bookmark, the mini, and for the DM where the creature is in the campaigns.
 
@@ -166,13 +193,18 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **Watch out:** if several books fill in one creature differently, keep them as versions. Don't mix numbers.
 
+**Example tutorial:** (1) Open the creature "Moss Beast". The top of the block says how much it can take and how hard it is to hit. (2) Read its actions: "Slap" says what
+it rolls and how much it hurts. (3) Where the numbers are buttons, press the one beside "Slap". The dice roll and the result shows on the page. (4) Press the damage
+button to see how hard it hit. (5) Read its traits last. "Damp" may change what your best attack does, so look before you strike.
+
 **Tests:** none for the drawing itself. Write one with an entry that misses half its fields.
 
 ## Spoiler switch
 
 **What it does:** Players can't see bosses. The DM flips one switch and they can, and back again.
 
-**Take it when:** a DM has secrets in the same lists players use. **Skip it when:** the game has no DM, or the owner says everyone may read everything. That is the choice for Cthulhu and Teens in Space (both: Status: being built).
+**Take it when:** a DM has secrets in the same lists players use. **Skip it when:** the game has no DM, or the owner says everyone may read everything. That is the choice for Cthulhu and Teens in Space.
+Cyberpunk RED hides only its printed missions, per player: see [A campaign any player can run](story.md#a-campaign-any-player-can-run).
 
 **Where:** `docs/js/story/dm.js` (`bosses`, `spoilerPack`, `spoilersOn`, `setSpoilers`, `dmMonsters`). The switch itself is in `docs/worlds/dnd/monsters/list.js`.
 
@@ -185,6 +217,10 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 **To copy it:** the pattern is "a second pack that exists only while it's allowed". Write your own function that picks and strips the entries. `dm.js` is D&D code although it is in a shared folder.
 
 **Watch out:** never hide a secret with CSS or a check in the page. If the browser has it, a player can read it.
+
+**Example tutorial:** (for the DM) (1) Open the list of monsters. Above the results is a tick, "Spoilers", with a line that says it is off and how many bosses only you see.
+(2) Tick it. The line now says your players can read their stat blocks. (3) Let a player open the list on their own phone: "The Moss King" is there, without your notes.
+(4) Take the tick away again. The next time their page looks for news, he is gone. Use it after a big fight, when people want to read what beat them.
 
 **Tests:** `tests/test_spoilers.mjs`.
 
@@ -209,6 +245,8 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **Watch out:** print the result for **every** real entry and read it. For `itemfx.js` that list is kept as a file (`tests/itemfx.txt`), so any change shows up in the test.
 
+**Example tutorial:** none of its own: people never see it work, they only use the filters it fills. The tutorial of [Entry list](#entry-list) shows those.
+
 **Tests:** `tests/test_spells.mjs`, `tests/test_browse.mjs`, `tests/test_itemfx.mjs`.
 
 ## The library as a place
@@ -230,11 +268,15 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - The librarian's search covers names and places, and links to the spot.
 - `readBook` shows two pages on a wide screen and one on a phone. Arrow keys and swipes turn pages. Each page has its own address.
 - `?at=` in the address brings people back to the shelf they left.
-- The locked door's page for players holds nothing about what is behind it.
+- The locked door's page for players holds nothing about what is behind it. The guard says each line once, in any order, before one comes back.
 
 **To copy it:** `bookcraft.js` and the styles first. Then write your own "place of an entry" function and rooms. The drawings are SVG made for this site.
 
 **Watch out:** keep one test that every entry has a place and every place a picture. New books bring items no pattern knows.
+
+**Example tutorial:** (1) Open the Grand Library and scroll. You pass shelves of books, then sink through the floor into the cellar. (2) Press a book on a shelf, open its cover
+and press "Turn the page". (3) Go back: you stand at the same shelf. (4) Scroll to the cellar and press a piece of furniture, such as the hat stand. Each tag on it is an item,
+so press one to read it. (5) In a hurry? Type "hat" under "Ask the librarian". Every answer says where the thing stands and takes you there.
 
 **Tests:** `tests/test_library.mjs`.
 
@@ -242,7 +284,8 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **What it does:** One search box over everything: conditions, rules, items, spells, creatures, tables. Words like a condition's name become links wherever they are in a text.
 
-**Take it when:** people need answers in the middle of a session. D&D has it, and Cyberpunk RED has a second one, below. The other games search per page.
+**Take it when:** people need answers in the middle of a session. D&D has it. Cyberpunk RED has a second one, made from its packs:
+[Look-up made from the packs](#look-up-made-from-the-packs). The other games search per page.
 
 **Where:** `docs/worlds/dnd/rules/look.js` (`entries`, `search`, `linkTerms`, `linkTermsIn`, `allEntries`, `openRules`, `lookRoute`), free data in `docs/worlds/dnd/rules/lookup.json`.
 
@@ -258,11 +301,50 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **To copy it:** `search` and `linkTerms` are general. Write your own function that turns your pack's lists into entries. If all your content is in one pack object, that is a short loop over the lists.
 
-**The pack-driven one:** `docs/worlds/cyberpunkred/ref.js` (`KIND`, `search`, `factsOf`, `bodyOf`, `versions`, `rollTable`, `ruling`, `cityMap`). One table, `KIND`, says per list what it's called, its filters, its columns and its facts; every list, entry page and search result is made from it. A field nobody foresaw still shows, with its name in words. Start here when all content sits in packs. The first page is a reading order for somebody who has never played. Tests: `tests/test_cpr_ref.mjs`.
+**Which one:** start from the pack-driven one when all content sits in packs. Take this one when things come from many places (free data, packs, the DM's packs),
+or when you want terms in any text to become links.
 
 **Watch out:** older versions of a rule should fold inside the newest one ("Older version"), or a search gives the same name twice.
 
+**Example tutorial:** (1) Open "Look up" and type "soggy". The entry with that exact name comes first and opens by itself. (2) Read it. A word that is a link is another entry, so
+point at it to see what it means. (3) Type "wet boots": now you get everything with both words, with the text around them. (4) Above the results are buttons for each kind of
+thing, with a number. Press "Rules" to see only those. (5) Press it again to see all kinds.
+
 **Tests:** `tests/test_tables.mjs` (runs a browser).
+
+## Look-up made from the packs
+
+**What it does:** Every kind of thing in the books gets a list with filters, a page per entry and a place in one search, without a page written for each kind.
+A first page tells somebody who has never played what to read first.
+
+**Take it when:** the packs hold many kinds of entries (Cyberpunk RED has over thirty lists). **Skip it when:** there are one or two lists: take `listPage` from [Entry list](#entry-list).
+
+**Where:** `docs/worlds/cyberpunkred/ref.js` (`KIND`, `view`, `search`, `heads`, `ordered`, `versions`, `newest`, `factsOf`, `proseOf`, `bodyOf`, `filtersOf`, `pickRows`, `ruling`,
+`rollTable`, `statBlock`, `spotOf`, `cityMap`, `fightLink`), styles `docs/worlds/cyberpunkred/ref.css`.
+
+**How it works:**
+- `KIND` has one row per list. A filter is `[address, label, entry => value or values]`, a column `[heading, entry => html]`:
+```js
+hats: { t: 'Hats', one: 'hat', color: 'red', say: 'What to wear on your head.', by: x => x.cat, cols: [['Brim', x => esc(x.brim)]], f: [['cat', 'Kind', x => x.cat]] }
+```
+- `by` gives the headings. With `cols` the list is a table; without, it is rows with one `fact`. A field nobody foresaw still shows on the entry's page, with its name in words.
+- Search order: the exact name, names that start with it, words in the name, anywhere in the name, then the text.
+- `same: 'straw-hat'` on an entry of a later book makes it a version of that one. They share a page: newest book first, and one with an `era` (another time in the game's world) last.
+- A filter shows only when it has two or more values. Filters, sorting and search words are in the address.
+- "Also mentioned in" comes from the links in all texts. "Before this" and "After this" follow the order of the books.
+- A house ruling is text with "**The book says:**", "**We use:**" and "**Why:**" in it. `ruling` splits it in three, and the entries it links to point back to it.
+- Tables roll or take a number you typed. Numbers in stat blocks roll, and people can be put in a fight. Places light up on a small map, goods link to the market.
+
+**To copy it:** `ref.js` with the game's `data.js` (`get`, `find`, `md`, `linkTo`, `rollOn`). Replace `KIND`, the words for fields (`LABEL`), which fields point to which list (`REF`)
+and the reading order (`START`, `MORE`). Leave out the map, the market link and the fight link if your game has none.
+
+**Watch out:** text from a pack is escaped before links are made from it. Keep that order. The reading order names ids: one that isn't in the packs is left out quietly.
+
+**Example tutorial:** (1) Open "Look up". Under "Never played? Read this first" are a few short questions. Press one and read the answer. (2) Go back and type "straw hat" in the
+search box. (3) Press the entry. The short facts stand at the side, the text in the middle. (4) If it is in two books, the newest book's text comes first, the other below it.
+(5) Look at "Also mentioned in" at the bottom: every rule or person that has to do with it. (6) Back on the first page, press a list, such as "Gear", and use its filters.
+
+**Tests:** `tests/test_cpr_ref.mjs`.
 
 ## Rules pages and house rules
 
@@ -272,8 +354,9 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **Where:**
 - `docs/worlds/astroprisma/ref.js` (`rulesView`, `tablesView`, `factionsView`, `roleView`, `originView`).
-- `docs/worlds/cthulhu/ref.js` (`rulesView`, `loreView`, `page`). Status: being built.
-- `docs/worlds/teensinspace/look.js` (`rulesView`, `partHtml`, `priceText`, `questionsView`), pure numbers in `docs/worlds/teensinspace/rules.js` (`costOf`, `levelNow`, `statOf`). Status: being built.
+- `docs/worlds/cthulhu/ref.js` (`rulesView`, `loreView`, `page`).
+- `docs/worlds/teensinspace/look.js` (`rulesView`, `partHtml`, `priceText`, `questionsView`), pure numbers in `docs/worlds/teensinspace/rules.js` (`costOf`, `levelNow`, `statOf`). All rules on one page.
+- `docs/worlds/cyberpunkred/ref.js` (`KIND`, `ruling`): rules and house rulings are two of its lists.
 - D&D has no chapters: its rules and house rules are entries in Look up.
 
 **How it works:**
@@ -285,10 +368,15 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 ```
 - An open question shows "waiting for the owner's ruling".
 - Keep rules that are sums (costs, level, limits) in a file with no page code, like `docs/worlds/teensinspace/rules.js`. Node can test it without a browser.
+- Draw the tables for difficulty, results and wounds from the same pack lists the dice read (Teens in Space's `rulesView`). Then the page and the dice can't disagree.
 
 **To copy it:** Astroprisma's `rulesView` for a chapter reader. Teens in Space's split of `rules.js` and `look.js` for a clean start.
 
 **Watch out:** say on the page when something is a house rule or a guess. Never show a guess as the book's rule. This is a permanent rule in `AGENTS.md`.
+
+**Example tutorial:** (1) Open "Rules" and pick the first chapter. Read only the rule at the top, "Taking a turn". (2) See the small tag beside its name: the book and the page,
+in case you want the full text. (3) Press the link to the next rule, or go back and type "damp" in the search box. (4) Open "House rules". Each one says what the book says and
+what we do instead. (5) Read those before your first game, because they win over the book at this table.
 
 **Tests:** `tests/test_astroprisma.mjs`, `tests/test_teensinspace.mjs`.
 
@@ -302,35 +390,44 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - Working out a price: `docs/worlds/dnd/items/itemfacts.js` (`worthOf`, `WORTH`).
 - Coins of one kind of money: `docs/worlds/dnd/items/coins.js` (`cp`, `cpText`, `coins`, `share`, `readCoins`).
 - Several currencies that can't be swapped: `docs/worlds/astroprisma/data.js` (`cost`, `MONEY`).
-- A price grid by quality: `docs/worlds/teensinspace/look.js` (`priceText`) and `docs/worlds/teensinspace/rules.js` (`costOf`). Status: being built.
+- A price that rises with each step, in points: `docs/worlds/teensinspace/rules.js` (`costOf`), in words by `docs/worlds/teensinspace/look.js` (`priceText`).
+- A grid of prices, how good it is by how rare it is: `gearView` inside `docs/worlds/teensinspace/look.js` (not exported, reached with `rulesView('gear', site)`).
+- One price in three qualities, or chosen by the buyer: `docs/worlds/cyberpunkred/wares.js` (`priceOf`, `tierOf`, `choices`, `usual`).
 
 **How it works:**
 - `worthOf` goes down a list: the item's own price, "ask the DM", "not for sale", priceless, then the table by rarity plus the base item. The answer says which one it was.
 - Coins are added up in the smallest coin, as whole numbers. They turn back into bigger coins only to be shown.
 - Several currencies are an object, `{ shells: 50, moss: 2 }`. All of it must be there to pay.
 
-**To copy it:** `coins.js` works with other rates in `RATE`. `cost` is a few lines.
+**To copy it:** `coins.js` is small. For other rates change `RATE`, and also `cp`, `cpText` and `asFields`: they have 100 and 10 written in. `cost` is a few lines.
 
 **Watch out:** print the list of items with no price before you call it done.
+
+**Example tutorial:** (1) Open the item "Damp Hat" and look for its price. (2) If the book gives none, a small line says where the price comes from, for example "by its rarity".
+(3) Open an item with two kinds of money, such as 50 shells and 2 moss. You need all of both to buy it. (4) Compare it with what your character has. (5) If an item says
+"ask the DM" or "not for sale", no shop has a fixed price for it, so talk to your game master.
 
 **Tests:** `tests/test_prices.mjs` (prices), `tests/test_shops.mjs` (coins).
 
 ## Shops and market
 
 **What it does:** Two kinds of shop. In D&D the DM stocks a shop and hands things over. In Astroprisma the players open the shop, buy, sell and craft on their own.
+Cyberpunk RED has a third, [a market with stalls](#a-market-with-stalls-and-night-markets-rolled-up-cyberpunk-red).
 
-**Take it when:** D&D version: there is a DM and a story map. Market version: no DM, or shops follow fixed rules.
+**Take it when:** D&D version: there is a DM and a story map. Market version: no DM, or shops follow fixed rules. The one with stalls: price, contacts and haggling matter.
 
 **Where:**
-- DM's shop: `docs/worlds/dnd/items/shops.js` (`pickHtml`, `editItems`, `sendItem`, `itemsBox`, `itemsClick`, `worth`, `showItem`).
+- DM's shop: `docs/worlds/dnd/items/shops.js` (`pickHtml`, `pickReady`, `editItems`, `sendItem`, `itemsBox`, `itemsClick`, `worth`, `showItem`).
 - Market: `docs/worlds/astroprisma/market.js` (`SHOPS`, `STALLS`, `soldAt`, `notSoldWhy`, `sellPrice`, `sellsAt`, `marketView`), styles `docs/worlds/astroprisma/ap-shop.css`.
-- Teens in Space has a gear and price page only. Status: being built.
+- Teens in Space and Cthulhu have a page of gear and prices only.
 
 **How it works, DM's shop:**
 - A shop is part of a place in the story: `shop: { name, note, open, stock: [{ name, kind, gp, n, hid, out }] }`. No `n` means plenty. `hid` is seen by the DM only.
 - "Fill it for me" puts in a set of goods for a kind of shop. Magic shops get a random pick. DM-only and fan-made items are left out.
 - Players look. The DM presses send. There is no buy button for players.
 - The item's text is copied into the stock only when players can't look it up themselves.
+- `pickHtml` and `pickReady` are one search box for items that goes in any pop-up form: the shop, things to be found, the bag.
+- Sending something unidentified: the form fills in a harmless name from its shape ("An unidentified ring"). A weapon or armour keeps its plain kind, so it still works.
 
 **How it works, market:**
 - Shops are pages by kind of gear. Buying works only while the crew is at a trading place that will serve them. Otherwise people can look around.
@@ -346,7 +443,71 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - `market.js` reads some offers out of the text of the book's rules. If the wording changes, the button is gone. In a new game, put offers in fields.
 - "Is this character alive" and stowing goods are written in both `market.js` and `exkit.js`. Make one copy.
 
+**Example tutorial:** (the DM's shop) (1) DM: pick a place on the story map, "The mill", and press "Set one up" beside "Shop". (2) Choose a kind of shop under "Fill it for me",
+then save. The goods are there with their prices. (3) Tick that players can see what's for sale. (4) Players: open the mill and tell the DM what you want.
+(5) DM: press "Send" beside the hat, tick who gets it and what they pay. It lands in their inventory and the price comes off their money.
+
 **Tests:** `tests/test_shops.mjs`, `tests/test_ap_shop.mjs`.
+
+## Town services and training
+
+**What it does:** A stall in town for what isn't goods: training with a roll, a practice fight, a healer, paying off a bad name.
+
+**Take it when:** a town should be worth a stop without shopping. **Skip it when:** a game master handles it in words.
+
+**Where:**
+- The stall: `docs/worlds/astroprisma/market.js` (`STALLS`, `isSim`), drawn by `servicesStall` and carried out by `service`, both inside `marketView`.
+- What it does to later fights: `docs/worlds/astroprisma/fight.js` (`flightBattles`, `flightLeft`, `flightBonus`, `simVig`, `realFight`). On the sheet: `docs/worlds/astroprisma/crew.js` (`simVigs`).
+
+**How it works:**
+- A service is a row in the pack: `{ id: 'long-run', name: 'Training: long run', text: '...', cost: { shells: 5 } }`.
+- "Once a turn" is a mark on the character's sheet with the turn's number: `svc: { training: 7 }`. The mark is the part of the name before the colon, so all kinds of training share it.
+  It counts per character.
+- A won training is saved as `'won-long-run': 7`. The next battles use it up. The fight writes `seen-long-run: 7` and what is left in `left-long-run`.
+- In a practice fight nobody dies, items aren't used up, and health and energy go back afterwards. A win gives its experience and a bonus for the next real fight against that enemy only.
+- A practice fight never holds up the game: a real fight replaces it, and a win still pays out.
+- When a service can't be used, its button is off or a line says why. What happened goes in the journal.
+
+**To copy it:** the rows, the marks on the sheet and `flightLeft`. Give each row a field that says what it does (`do: 'train'`). Here the button is chosen from the wording of the book's text.
+
+**Watch out:** several people's pages see the same fight. To know if training was used up, compare the turn it was won (`seen` with `won`). A plain tick can't tell last week's training from today's.
+
+**Example tutorial:** (1) Bring the group to a town and open its market. (2) Press the stall "Services" and pick who is shopping. (3) Find "Training: long run" and press its
+roll button. The page shows the dice, what you had to beat and whether it worked. (4) Look at the button again: it is off, because each character can train once a turn.
+Pick another character and it works for them. (5) Start the next battle: the start of it says what the training gives you.
+
+**Tests:** `tests/test_ap_fight.mjs` (training used up, forbidden goods lost), `tests/test_ap_fight3.mjs`, `tests/test_ap_fight4.mjs` and `tests/test_ap_fight6.mjs` (practice fights), `tests/test_ap_shop.mjs`.
+
+## Crafting, taking apart and forbidden goods
+
+**What it does:** Players make things from scrap, take things apart again, and sell forbidden goods only where somebody buys them.
+
+**Take it when:** salvage and smuggling are part of the game. **Skip it when:** there is one kind of money and everything is legal.
+
+**Where:** `docs/worlds/astroprisma/market.js` (`SHOPS`, `soldAt`, `notSoldWhy`, `sellsAt`, `sellPrice`, `licence`, `isContraband`, `gearOf`, `isGrenade`),
+`docs/worlds/astroprisma/fight.js` (`dropContraband`), and for a town of the players' own `docs/worlds/astroprisma/banner.js` (`rollStock`, `stockRow`, `stockPrice`, `sellWhy`).
+
+**How it works:**
+- A shop says what can be made there: `craft: true`, or a test such as `craft: g => g.kind === 'hat'`. Making costs the shop price in scrap; taking apart gives half back, rounded up.
+- The first time a character makes a thing, they learn from it: `crafted: ['smoke-pot']` on the sheet, and a little experience.
+- `sellPrice` is the item's own sell price, else half its cost. No price means nobody buys it.
+- `sellsAt` answers `{ ok, price, extra, why }` for one item, one kind of town and one character.
+- A licence is an item in the bag. Its holder can sell another group's goods in its towns, for a little more, except the kinds it names.
+- Something typed into a sheet by hand is matched to the book's item by its exact name (`gearOf`), so it has a price too.
+- Losing a ship battle loses the forbidden goods, on every sheet and in the hold.
+- The players' own town has rolled special stock (`rollStock`). Some of it stays in the back room until its makers are allies.
+
+**To copy it:** `sellPrice`, `sellsAt` and the craft field. Put `soldIn`, `legal: false` and the licence's rules in fields of the item. Here they are read from the book's sentences.
+
+**Watch out:**
+- One tap, one purchase: the button is off while the sale is worked out.
+- Decide in one place what is forbidden. Here the market and the fight each have their own test (`isContraband`, and `illegal` inside `fight.js`), and they don't match on every wording.
+
+**Example tutorial:** (1) Open the market in a town and pick who is shopping. (2) Find the "Smoke pot". Beside "Buy" is "Craft", with the scrap it costs. (3) Press "Craft".
+The pot is in your bag, and you learned a little, because it was your first. (4) Open the stall "Sell". Everything you carry is there, with what this town pays.
+(5) Look at something with no "Sell" button: a line says where they do buy it. "Dismantle" turns a thing back into half its scrap.
+
+**Tests:** `tests/test_ap_shop.mjs`, `tests/test_ap_expansions.mjs`, `tests/test_ap_banner.mjs` (special stock).
 
 ## Sending goods and the shared purse
 
@@ -367,10 +528,16 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - The noted id stops a parcel from arriving twice, also after a lost connection.
 - Unidentified things carry `un` and the truth in `real`. The server takes `real` out of the player's copy until the DM reveals it (`docs/js/shared/savedrules.js`).
 - The purse is `{ cp, items, log }` on the party. Add, split, spend, give, sell. Someone who can't afford a thing gives a warning, not a stop.
+- Treasure is typed one thing per line, and "3 silver spoons" becomes 3 of them. An even split rounds each share up to the smallest coin and says how much more than the pot that is.
+- A game master's + and − on somebody else's sheet are gifts too: `add: { hp: -5 }`. The sheet keeps each number inside its limits when it takes them (`takeGifts`), and takes each gift once.
 
 **To copy it:** take the parcel idea even if your shop is different. `giftsFor` is the smallest version: it compares the sheet before and after and sends the difference.
 
 **Watch out:** a new kind of saved thing, or a new secret field, needs a rule in `docs/js/shared/savedrules.js`. The server uses the same file. It is shared by all games.
+
+**Example tutorial:** (for the DM) (1) Open the party's treasure and press "Add coins or things". Type 10 gold, and under things "3 silver spoons" and "Damp hat", each on its own line.
+(2) The pot shows the coins, 3 spoons and the hat. (3) Press "Split the coins evenly": you see each share before you say yes. (4) Press "Give to..." beside the hat and pick
+a character. (5) Ask that player to open their inventory: the hat is there. "Who took what" keeps the list, so nobody has to remember it.
 
 **Tests:** `tests/test_shops.mjs`, `tests/test_story.mjs`, `tests/test_ap_expansions.mjs`.
 
@@ -385,7 +552,8 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - Rows as data: `docs/worlds/astroprisma/dice.js` (`roll`, `fits`, `rowFor`, `onTable`), pages in `docs/worlds/astroprisma/ref.js` (`tablesView`, `rowAt`).
 - One table leading to the next: `docs/worlds/astroprisma/chain.js` (`rollChain`, `chainHtml`, `rowCard`).
 - Tables read by the faces of the dice, not the total: `docs/worlds/astroprisma/faces.js` (`facesRow`, `byFaces`, `facesIn`).
-- Rows as simple lists of columns: `docs/worlds/cthulhu/ref.js` (`tablesView`, `rowAt`). Status: being built.
+- Rows as simple lists of columns: `docs/worlds/cthulhu/ref.js` (`tablesView`, `rowAt`); the result goes in the log of the campaign you have open.
+  Cyberpunk RED: `docs/worlds/cyberpunkred/ref.js` (`rollTable`) with `docs/worlds/cyberpunkred/data.js` (`rollOn`, `inSpan`).
 
 **How it works:**
 ```js
@@ -393,15 +561,20 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
   { roll: '1-2', name: 'Nothing', text: '...' },
   { roll: '3-6', name: 'A hat', text: '...', gear: ['damp-hat'], then: ['hat-colour'] }] }
 ```
-- `fits` reads "3", "1-2", "96-00" and "10+". `rollTable` does the same on a drawn table by reading its first column.
-- "I rolled N": people at a real table type their own dice.
+- `fits` reads "3", "1-2", "96-00" and "10+", and so do Cthulhu's `rowAt` and Cyberpunk RED's `inSpan`. On a d100, 00 is 100.
+  D&D's `rollTable` does the same on a drawn table by reading its first column.
+- "I rolled" (Astroprisma) or "type what you rolled" (Cyberpunk RED): people at a real table type their own dice.
 - `rollChain` follows `then` to other tables, up to a fixed number of steps, so a circle can't hang the page.
-- Choices and further rolls in a row are buttons. The result can go to the journal, the quest log or a fight.
+- Choices and further rolls in a row are buttons. "Send to" puts the result in the journal or the quest log, or starts the fight it names (`tablesView` in Astroprisma's `ref.js`).
 - D&D's DM tables are in a DM pack, so players never get them.
 
 **To copy it:** `dice.js` and `faces.js` have no book content and copy as they are. `chain.js` leans on `effects.js`, the gear list and the factions.
 
 **Watch out:** check in your merge script that the rows cover every result of the dice, with no gap and no overlap.
+
+**Example tutorial:** (1) Open the table "Moss finds" and press the roll button. The row you rolled lights up, and its text stands above the table. (2) Playing with real dice?
+Type your number in the box for your own roll instead. (3) Some rows lead to another table. Press "Roll, and the tables it leads to" to get the whole answer at once.
+(4) Read what it gives you: "A hat". (5) Use "Send to" to put it in your journal, so you still know tomorrow where the hat came from.
 
 **Tests:** `tests/test_astroprisma.mjs`, `tests/test_tables.mjs` (runs a browser).
 
@@ -412,8 +585,10 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 **Take it when:** always, for any game with bought books.
 
 **Where:**
-- `docs/worlds/cthulhu/data.js` (`LISTS`, `COC`, `load`, `build`, `get`, `find`, `link`, `md`, `pageTag`). Status: being built.
-- `docs/worlds/teensinspace/data.js` (`LISTS`, `TS`, `load`, `build`, `get`, `md`, `pageTag`). Status: being built.
+- `docs/worlds/cthulhu/data.js` (`LISTS`, `COC`, `load`, `build`, `get`, `find`, `link`, `md`, `pageTag`).
+- `docs/worlds/teensinspace/data.js` (`LISTS`, `TS`, `load`, `build`, `get`, `md`, `pageTag`).
+- `docs/worlds/cyberpunkred/data.js` (`LISTS`, `CPR`, `load`, `more`, `build`, `get`, `find`, `named`, `linkTo`, `md`, `pageTag`). It also reads hidden packs a player was given,
+  and joins two parts of one book that describe the same thing.
 - `docs/worlds/astroprisma/data.js` (`LISTS`, `AP`, `load`, `build`, `get`, `md`, `pageTag`, `bookName`).
 - Checking packs people add themselves: `docs/worlds/dnd/characters/packs.js` (`tidyPack`, `checkPack`, `withoutRepeats`, `KINDS`).
 - Playing an expansion's own rules: `docs/worlds/astroprisma/expand.js` (`exDo`, `applyAct`, `expandClick`, `trackerHtml`, `floorPlan`) and `docs/worlds/astroprisma/exkit.js` (`rowPlayHtml`, `offersOf`, `give`, `recorder`).
@@ -440,7 +615,10 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - Pack text is untrusted. `md` must escape it.
 - Code that knows an expansion's name is a sign that a field is missing in the pack.
 
-**Tests:** `tests/test_astroprisma.mjs`, `tests/test_ap_expansions.mjs`, `tests/test_teensinspace.mjs`, `tests/test_packs.mjs`. All use invented packs, so they run without the private files.
+**Example tutorial:** none of its own: packs load by themselves once somebody has signed in. What they bring is shown in the tutorials of [Entry list](#entry-list)
+and [Rules pages and house rules](#rules-pages-and-house-rules).
+
+**Tests:** `tests/test_astroprisma.mjs`, `tests/test_ap_expansions.mjs`, `tests/test_teensinspace.mjs`, `tests/test_cyberpunkred.mjs`, `tests/test_packs.mjs`. All use invented packs, so they run without the private files.
 
 ## Page references
 
@@ -460,11 +638,17 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **Watch out:** open the new tab directly in the click, then load the PDF. Otherwise the browser blocks it as a pop-up. Write pages down while reading the book: finding them later costs much more.
 
+**Example tutorial:** (for the DM, with the book as a PDF on this device) (1) Open an entry from the "Swamp Book" and find the small button with a page number, such as "p. 12".
+(2) Press it. The first time, it asks you to choose your PDF of that book. (3) Choose the file. A line says it is saved on this device. It is never sent anywhere.
+(4) Press the button again: the book opens in a new tab, at that page. (5) From now on every page button of that book works with one press.
+
 **Tests:** none yet. Write one if you change the page sums.
 
 ## Printing
 
 **What it does:** Tokens, cards with backs, filled-in sheets, and 3D-printed minis.
+
+**Take it when:** people play at a real table. **Skip it when:** everybody plays on a screen.
 
 **Where:**
 - Cards, tokens and sheets on paper: `docs/worlds/astroprisma/art.js` (`tokensView`, `cardPages`, `backOf`, `tileCaption`, `cardFor`, `cardHtml`).
@@ -479,6 +663,10 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 - The print list counts the most of each creature needed in one fight, minus what is ticked as printed.
 
 **To copy it:** `cardPages` is a small pure function. The mini files are shared and need only a pixel picture. The print rules are in `.claude/skills/world-book/SKILL.md`: don't change them.
+
+**Example tutorial:** (paper tokens) (1) Open "Tokens" and pick a set. (2) Press + under "Mill" and "Moss field" until you have as many as you need, or press "One of each in this set".
+(3) Set how wide they should be, in millimetres. Measure your paper map first. (4) Press the print button; it says how many it will print. (5) In the print window choose
+100 percent, not "fit to page", or the sizes are wrong. For cards with backs, print on both sides and flip on the long edge.
 
 **Tests:** `tests/test_export.mjs`, `tests/test_printlist.mjs`.
 
@@ -503,19 +691,48 @@ It returns a Map from slug to group key, with `.kind` (slug to version key) and 
 
 **Watch out:** write the SCHEMA before the first chapter. Unclear rules go in the `house` list with a question for the owner, not as a guess.
 
-**Tests:** `tests/test_books.py`, `tests/test_book_sheets.py`, `tests/test_layout_of_books.py`, `tests/test_pipeline.py`.
+**Example tutorial:** none of its own: only the agents who read the books use it. What comes out of it is shown in the tutorial of [Entry list](#entry-list).
 
-Ideas that aren't built yet: [ideas.md](ideas.md).
+**Tests:** `tests/test_books.py`, `tests/test_book_sheets.py`, `tests/test_layout_of_books.py`, `tests/test_pipeline.py`.
 
 ## A market with stalls, and night markets rolled up (Cyberpunk RED)
 
 **What it is:** a walk past stalls, a basket, one till that checks money, reach and what fits in the body, selling back, and night markets that are rolled up, kept and opened for a campaign.
-**Take it when:** shopping is part of the fun and not everything is always for sale to everyone.
+
+**Take it when:** shopping is part of the fun and not everything is always for sale to everyone. **Skip it when:** a price list with a "Buy" button is enough.
 
 **Where:**
-- `docs/worlds/cyberpunkred/wares.js`: trade as sums, no page
-- `docs/worlds/cyberpunkred/market.js` (`counter`, `atTill`, `sellWindow`, `buyer`) with `docs/worlds/cyberpunkred/market.css`
-- `docs/worlds/cyberpunkred/night.js`: rolling one up, keeping it, printed ones
+- `docs/worlds/cyberpunkred/wares.js` (`STALLS`, `wares`, `wareOf`, `filter`, `priceOf`, `choices`, `streetReach`, `findDv`, `fits`, `deals`, `haggleBase`, `opponent`, `till`, `settleDebt`,
+  `sellable`, `sellOne`, `rollStall`, `rollMarket`, `rollMidnight`, `stockOf`, `boothGoods`): trade as sums, no page
+- `docs/worlds/cyberpunkred/market.js` (`view`, `counter`, `atTill`, `sellWindow`, `buyer`, `wallet`, `walletOn`) with `docs/worlds/cyberpunkred/market.css`
+- `docs/worlds/cyberpunkred/night.js` (`view`): rolling one up, keeping it, printed ones
 
-**To copy it:** start with `wares.js` and replace the price steps and who may buy what. An order to somebody else is an item with a note back (`onAct('order', ...)`).
+**How it works:**
+- `till(ch, lines, { most, open, deal, dry })` buys everything or nothing and gives the changed sheet, so it is tested without a page. With `dry` it changes nothing for real:
+  the counter uses that to show the sum and what goes wrong.
+- Each price belongs to a step, from cheap to very dear. Up to a certain step anybody can buy. The best contact in the crew opens more, and `streetReach` says who that is.
+- Out of reach? Roll to find somebody, or say "we know one". In a campaign that makes an `order` only the buyer and the GM see (asked, here, no). The GM answers, and then it can be bought.
+- `fits(ch, list, x)` gives `[{ ok, text }]`: "Takes strength 8, they have 6". It advises. Only what can't be put in at all stops the sale.
+- Haggling: both sides roll. A win gives a percentage off, one free when you buy enough of the same, or half now and half as a debt on the sheet (`owes`).
+- The basket is kept in memory for this visit, one per market. Selling is at a price you can change.
+- A one-night market is `{ name, zone, when, note, boss, printed, stalls: [{ id, name, rolls, goods: [{ id, list, ref, price? }] }] }`. It is rolled as a draft, kept, put in a campaign hidden,
+  and opened for the crew with one press. The GM can roll a stall again, change a price, and add or take away goods.
+- Goods are drawn 48 at a time, the next ones as you scroll.
+
+**To copy it:** start with `wares.js` and replace the stalls, the price steps, the deals and the tables a market is rolled on. It leans on `rules.js` (putting things on the sheet).
+An order to somebody else is an item with a note back (`onAct('order', ...)`).
+
+**Watch out:**
+- Remember that somebody has haggled, or closing the till gives them a second try.
+- `reachAt`, `deals` and `stockOf` read the pack's sentences. In a new game, use fields.
+- A printed market is only for looking until the GM opens it, and an opened one is for the crew of that campaign only.
+- A draft that isn't kept is gone when the page is loaded again. Say so on the page ("It isn't kept yet").
+- On a phone the panel with the thing in your hand has to be a window of its own, with the list behind it switched off.
+
+**Example tutorial:** (1) Open the market and choose who is buying at the top. You see their money and what they can get. (2) Press a stall, then a thing on it, "Straw hat". The panel says
+what it costs and whether it suits them. (3) Press "Into the basket", then "To the till". Nothing is paid yet. (4) If somebody in the group can haggle, let them try once.
+(5) Press "Pay". The money is gone and the hat is in the bag. (6) Try something dearer: the page says you need a contact, and lets you ask around for one.
+
 **Tests:** `tests/test_cpr_market.mjs`.
+
+Ideas that aren't built yet: [ideas.md](ideas.md).

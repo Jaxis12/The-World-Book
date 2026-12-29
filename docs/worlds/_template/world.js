@@ -1,5 +1,6 @@
 // A new world: copy this folder to docs/worlds/<id>/ and fill it in. What goes in which folder: docs/worlds/README.md
-export const world = { id: 'id-of-the-folder', name: 'Name of the game' };
+// The id is the folder's name: lower-case letters and digits only, no hyphen (the server reads it from game-<id>-<book>).
+export const world = { id: 'idofthefolder', name: 'Name of the game' };
 
 /** name: file, from this folder. Leave out what the game doesn't have. */
 export const DATA = {

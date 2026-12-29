@@ -6,7 +6,6 @@ Once it's built it leaves this page and gets a section in a chapter. From `GAME-
 ## Wanted, for every game
 - **A blank starter book** (the owner, 2026-12-21): the D&D book stripped to its game master and player tools, on the same shared code, as the start of every new game. The starters in `systems/starters/` and `docs/worlds/_template/` are a first step.
 - **Game packs** (the owner): a game's stats, dice, sheet, stat block, combat, item kinds and colours as one set, with automatic checks.
-- **Sign-ins per book** (the owner): each game with its own players and codes. Now one code opens every game.
 - **Bookmarks per book** for the games besides D&D. They carry over between a book's campaigns, never to another game.
 
 ## On hold until the owner asks
@@ -21,6 +20,6 @@ Once it's built it leaves this page and gets a section in a chapter. From `GAME-
 - **Tapping a mini's tag in a fight** to open that creature. `GAME-PLAN.md` still lists it as "maybe later": ask first.
 
 ## Gaps noticed while writing this guide (2026-12-25, not the owner's requests)
-- A search over everything (Look up) exists only in D&D.
-- No sound effects, and no switch of our own for motion: only the device's "less motion" setting counts.
+- A search over everything exists only in D&D (Look up) and Cyberpunk RED (`search` in its `ref.js`).
+- No sound effects, and hardly a switch of our own for motion: the device's "less motion" setting counts, and only the orbits in Teens in Space have a stop button.
 - Carrying templates, building blocks and the session write-up over to the kind of storyboard Teens in Space has.

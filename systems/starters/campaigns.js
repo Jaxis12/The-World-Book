@@ -16,7 +16,9 @@ export const isGm = (camp, me) => !!camp && camp.gm === me;
 export const table = camp => [...new Set([0, camp.gm, ...camp.who])];
 /** The characters that play in it. Both sides said yes: the game master invited the player, and the player put the character in. */
 export const crewOf = (camp, characters) => characters.filter(c => c.camp === camp.id && (c.owner === camp.gm || camp.who.includes(c.owner)));
-/** Whether somebody may see and change what a character has left (health, uses): its own player, and the game master of the campaign it's in. Not the whole sheet. */
+/** Whether somebody may see and change what a character has left (health, uses): its own player, and the game master of the campaign it's in. Not the whole sheet.
+ *  It only answers "may they?". The server lets nobody but the character's player and the site's DM save a character, so a game master's change goes as a note that the
+ *  player's own page puts in: act, onAct and foldActs in docs/worlds/_template/store.js. */
 export const mayTouch = (camp, me, c) => c.owner === me || (isGm(camp, me) && crewOf(camp, [c]).length > 0);
 /** The game master looks as one of the players: only what the server would send that player. things: items with an owner and a see ('none', 'all' or people's numbers). */
 export const lookAs = (camp, player, things) => (camp.who.includes(player) ? things.filter(t => t.owner === player || t.see === 'all' || (Array.isArray(t.see) && t.see.includes(player))) : []);
