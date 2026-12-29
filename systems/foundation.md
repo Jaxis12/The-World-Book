@@ -34,6 +34,7 @@ Folder rules and the steps for a new game are in `docs/worlds/README.md`. Read t
 | A character as one line of text, a QR code | Share codes and QR | copied |
 | Check it all works | Tests and page checks | shared tools, copied tests |
 | One example of a whole game's base, with feature files that arrive when opened | A game's foundation in seven files (Cyberpunk RED) | copied |
+| The same for a game whose copies between players nest deeply | A foundation with sheets sent as text (Lancer) | copied |
 
 ## Shelf, book and pages
 **What it does:** The first page is a shelf of 3D books. Pressing one opens its cover and lists the person's campaigns. A button goes in. Each book then has its own menu, colours and addresses.
@@ -582,3 +583,22 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 **Example tutorial:** none of its own: it's the ground the pages stand on, not something a reader uses. "Shelf, book and pages" shows how a book opens, "Two people at once" how its notes work.
 
 **Tests:** `tests/test_cyberpunkred.mjs`. Two real browsers on the real server code, one for the game master and one for a player, found what stand-in stores didn't: worth copying for any game with a shared table.
+
+## A foundation with sheets sent as text (Lancer)
+
+**What it does:** The base every Lancer page stands on: packs, saving, the look's pieces, the menu, and a front page. Nearly the same seven files as Cyberpunk RED's, with two things more.
+**Take it when:** a character holds things in things in things (a pilot has mechs, a mech has mounts, a mount has slots). **Skip it when:** a sheet is flat: take `docs/worlds/_template/`.
+**Where:** `docs/worlds/lancer/world.js`, `docs/worlds/lancer/data.js` (`build`, `picOf`, `sourceTag`), `docs/worlds/lancer/store.js` (`crewOf`, `act`, `secret`, `settle`), `docs/worlds/lancer/rules.js` (`fresh`, `diff`, `patch`, `flip`, `opened`), `docs/worlds/lancer/look.js` (`page`, `fig`, `sky`), `docs/worlds/lancer/pages.js` (`nav`, `show`)
+
+**How it works:**
+- What lies deeper than eight levels in a shared item arrives as `null` (`docs/js/shared/savedrules.js`), without a word. So the mechs of a shared pilot and a game master's patch travel as JSON text, and `opened` reads them again.
+- A page never reads another player's item itself: `crewOf`, `chars` and `charOf` give whole sheets back.
+- What's lost or used is saved, never what's left: a higher maximum is then never a wound. `diff` and `patch` add up two people's changes; every new field must be in one of their lists.
+- A book that is a game of its own in the same setting (`build` in data.js) goes under the main book in a shared entry, though it's newer.
+
+**To copy it:** start from `docs/worlds/_template/` and take `opened` over if your sheets nest.
+**Watch out:** test a shared sheet by reading it back as the second person, not by looking at your own page.
+
+**Example tutorial:** None of its own: players never see it. Its front page is lesson one of the book's tutorial.
+
+**Tests:** `tests/test_ln_pilot.mjs`.

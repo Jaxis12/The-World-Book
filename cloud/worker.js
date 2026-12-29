@@ -67,7 +67,7 @@ async function rolesFor(me, env) {
   return { full: true, games: new Set(GAMES), dmOf, seat, runs: from(dmOf), sits: from(seat) };
 }
 /** The World Books other than D&D. Everyone with a code may open all of them. (The tables access and game_access are from when the DM ticked them; nothing reads them.) */
-const GAMES = ['astroprisma', 'teensinspace', 'cthulhu', 'cyberpunkred'];
+const GAMES = ['astroprisma', 'teensinspace', 'cthulhu', 'cyberpunkred', 'lancer'];
 /** The other players' names and which World Books they have, so a player can ask friends aboard a game they run. */
 async function mates(me, env) {
   return (await env.DB.prepare('SELECT id, name FROM players WHERE id <> ? AND code IS NOT NULL ORDER BY name COLLATE NOCASE').bind(me.id).all()).results.map(r => ({ ...r, games: GAMES }));

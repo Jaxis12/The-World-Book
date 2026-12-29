@@ -29,6 +29,7 @@ All examples here are invented. Never import another game's files: copy them int
 | Open the owner's book at the page | [Page references](#page-references) |
 | Cards, tokens, sheets or minis on paper | [Printing](#printing) |
 | Turn a PDF into a pack | [From PDF to pack](#from-pdf-to-pack) |
+| Twenty kinds of entries, and a page for each without writing twenty pages | [A library that draws any list](#a-library-that-draws-any-list-lancer) |
 
 ## Entry list
 
@@ -736,3 +737,23 @@ what it costs and whether it suits them. (3) Press "Into the basket", then "To t
 **Tests:** `tests/test_cpr_market.mjs`.
 
 Ideas that aren't built yet: [ideas.md](ideas.md).
+
+## A library that draws any list (Lancer)
+
+**What it does:** One search over every book, a list with filters for each kind of entry, and a page for every single one. A field nobody planned for still shows, under its own name.
+**Take it when:** a game has many kinds of entries with different fields. **Skip it when:** there are three or four kinds.
+**Where:** `docs/worlds/lancer/ref.js` (`view`, `entryPage`), `docs/worlds/lancer/refdraw.js` (`INFO`, `GROUPS`, `body`, `usedBy`, `mentions`), `docs/worlds/lancer/reflist.js` (`listPage`), `docs/worlds/lancer/refroll.js` (`roll`, `canRoll`, `wire`), `docs/worlds/lancer/refpic.js` (`picFor`, `stand`), `docs/worlds/lancer/gear.js` (`framePage`), `docs/worlds/lancer/enemies.js` (`blockPage`)
+
+**How it works:**
+- `INFO` has one line per list: its name, how to sort it, the line under a name, its filters. `refdraw.js` holds which fields are short facts and which are long text.
+- `listPage` keeps search and filters in the address, so Back works and a list can be sent to somebody.
+- `roll` is plain arithmetic for tables with rows, a die per column, several dice, or cards without repeats. The rolled row lights up.
+- An enemy's page takes its tier, its template and its options from the address, so a mission links to exactly that enemy.
+- `usedBy` and `mentions` make the links back: which license a weapon is on, who names this place.
+
+**To copy it:** write `INFO` and the two field lists for your game, then draw every entry by script and compare what's on the page with the pack.
+**Watch out:** two lists can share an id. A picture for one must not turn up at the other: ask with the list's name.
+
+**Example tutorial:** (1) Open "Look up" and type two letters of something you've heard at the table. (2) Open a result. The small line under the name says which book and page it's from. (3) Go back, open a list and set one filter. (4) Open a table and press "Roll". Your row lights up. (5) Roll again if nobody saw that.
+
+**Tests:** `tests/test_ln_ref.mjs`.

@@ -33,6 +33,9 @@ A game may not import another game's files (`docs/worlds/README.md`). Copy what 
 | Changes show up within seconds, and "your turn" on any page | Live updates and turn alerts |
 | "Last time..." written from what happened | Session write-up |
 | One player goes down floor by floor and can't see what's below | A dungeon in first person, floor by floor |
+| A GM fight for a grid game with heat, structure and enemies made from parts | Fight board in two items (Lancer) |
+| Fleets that close in over range bands | Fleet battle board (Lancer) |
+| Yes or no, two words for an idea, and a mission mixed from old ones | Solo page with a diary (Lancer) |
 
 ## Dice text roller
 
@@ -823,3 +826,57 @@ says whether it opened, but not which number you needed. (5) Go down. Something 
 up: now the others move.
 
 **Tests:** `tests/test_cpr_net.mjs` (it plants a leak and must fail).
+
+## Fight board in two items (Lancer)
+
+**What it does:** The game master builds a fight from enemy classes, templates and the number of players, and runs it: rounds, who has acted, damage, heat, zones on a map. Players watch: their own mech, and enemies in words.
+**Take it when:** one person runs the enemies at one table. **Skip it when:** players must act from afar.
+**Where:** `docs/worlds/lancer/fight.js` (`newFight`), `docs/worlds/lancer/fightrules.js` (`muster`, `give`, `hurt`, `startTurn`, `endTurn`, `forPlayers`)
+
+**How it works:**
+- Two items per fight: a secret one with every foe, and a shared one that only `forPlayers` writes. No other line of code puts anything in the shared one.
+- Foes with the same name get their number when they're shown, so "Raider 5" doesn't tell that four are waiting.
+- `muster` reads a published list: counts per number of players, waves, templates, and questions where the book leaves a choice.
+- Every press goes through one function that keeps the state before it: that's Undo.
+
+**To copy it:** `forPlayers` and the two items fit any game; the sums belong to this one.
+**Watch out:** template changes are read out of the entries' wording. Reword an entry and check its sums again.
+
+**Example tutorial:** (1) Open "Fights", choose three players and press "Choose the enemies". (2) Take two different ones. (3) Start. Both are hidden. (4) Show one and ask a player what they see: a name and "unhurt". (5) Give it 5 damage. (6) Press Undo.
+
+**Tests:** `tests/test_ln_fight.mjs`.
+
+## Fleet battle board (Lancer)
+
+**What it does:** Build a fleet with points, then fight on a board of range bands with rounds and phases, small craft, boarding and hidden enemies.
+**Take it when:** a book adds battles between large ships as a game of its own.
+**Where:** `docs/worlds/lancer/fleet.js` (`view`), `docs/worlds/lancer/fleetrules.js` (`budget`, `problems`, `apply`, `mayDo`, `strike`, `interdiction`)
+
+**How it works:**
+- Every change is a small operation that `apply` does. A player's operation travels as a message and is done by whoever runs the battle; `mayDo` says whose ship it may touch.
+- `problems` says in words what's wrong with a fleet, and never blocks.
+- Losses are kept by name, not in a list, so two presses at once don't undo each other.
+
+**To copy it:** the operations and `mayDo`. The limits and points are the book's: read them from the pack.
+**Watch out:** keep it flat: ships with weapons with counters are quickly too deep to arrive.
+
+**Example tutorial:** (1) Open "Fleet battles" and press "Build a fleet". (2) Take one big ship and watch the points. (3) Add small craft until something is said to be too much, and take it off. (4) Start a battle and move one band closer. (5) Fire, and take the enemy's loss off.
+
+**Tests:** `tests/test_ln_fleet.mjs`.
+
+## Solo page with a diary (Lancer)
+
+**What it does:** Ask a question with things that help or hinder, draw two words, see what an enemy does, mix a new mission from the book's hooks. Every answer can go in a diary.
+**Take it when:** a small solo book has a few procedures instead of many tables. **Skip it when:** it has dozens of tables: take the solo page and table chains.
+**Where:** `docs/worlds/lancer/solo.js` (`view`), `docs/worlds/lancer/solorules.js` (`answerOf`, `prompt`, `mix`, `write`, `undo`)
+
+**How it works:**
+- The diary is kept on the device and, if you choose a campaign, in its roll log too. Undo takes it out of both.
+- Mixing counts sentences. Where your own wording breaks them differently from the print, the pack says so (`sentences`) and the player picks by hand.
+
+**To copy it:** the diary; the procedures belong to the book.
+**Watch out:** what the book leaves open stays open. Say so and point to the rules, invent none.
+
+**Example tutorial:** (1) Open "Solo" and type "Is the gate guarded?" (2) Add one thing that makes a yes likelier. (3) Press "Ask". (4) Draw two words and decide what they mean here. (5) Read your diary.
+
+**Tests:** `tests/test_ln_solo.mjs`.

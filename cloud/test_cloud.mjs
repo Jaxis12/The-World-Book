@@ -130,7 +130,7 @@ try {
     ok((await call('', 'GET', '/s/books-private')).s === 401 && (await call('99990000', 'GET', '/s/books-private')).s === 401, 'without a code: nothing');
     // another game's World Book (Astroprisma): open for everyone with a code
     await call(MASTER, 'PUT', '/s/game-astroprisma-core', { data: JSON.stringify({ format: 'world-book-pack', game: 'astroprisma', name: 'AP' }) });
-    r = (await call(SAM, 'GET', '/all')).o; const four = 'astroprisma,teensinspace,cthulhu,cyberpunkred';
+    r = (await call(SAM, 'GET', '/all')).o; const four = 'astroprisma,teensinspace,cthulhu,cyberpunkred,lancer';
     ok(list(r).includes('game-astroprisma-core') && r.me.games.join() === four && (await call(MASTER, 'GET', '/all')).o.players.find(p => p.id === sam).games.join() === four && (await call('', 'GET', '/s/game-astroprisma-core')).s === 401, 'Sam has every game with nothing ticked; without a code there’s none');
     ok((await call(KIT, 'GET', '/all')).o.mates.find(p => p.id === sam)?.games.join() === four, 'Kit sees that Sam has it, so Sam can be asked aboard'); ok((await put(SAM, it('chess1', 'a', '', [0, sam], { g: 'chess', t: 'x' }))).s === 403, 'only games that are there');
     ok((await put(SAM, it('apvoy1', 'a', '', [0, sam, kit], { g: 'astroprisma', t: 'voyage', name: 'V', hexes: { '0:3': { name: 'X' } } }))).s === 200, 'Sam starts a voyage with Kit aboard');
@@ -149,6 +149,10 @@ try {
     ok(JSON.stringify((await call(SAM, 'GET', '/s/game-cyberpunkred-core-1')).o).includes('made-up-thing'), 'the player has it');
     ok((await put(SAM, it('cprcamp1', 'a', '', [0, sam, kit], { g: 'cyberpunkred', t: 'camp', name: 'C', who: [kit] }), it('cprnode1', 'a', '', [0, sam, kit], { g: 'cyberpunkred', t: 'node', v: 'cprcamp1', sh: 'crew', name: 'Bar' }), it('gmcprnode1', 'a', '', 'none', { g: 'cyberpunkred', t: 'gm', of: 'cprnode1', text: 'AMBUSH' }))).s === 200, 'Sam runs a campaign with Kit in it');
     r = (await call(KIT, 'GET', '/i')).o.items; ok(r.some(i => i.id === 'cprnode1') && !JSON.stringify(r).includes('AMBUSH'), 'Kit gets the node, never what the GM keeps about it');
+    // Lancer: the open pack is everybody's; a published adventure only for whoever the DM lets run it
+    await call(MASTER, 'PUT', '/s/game-lancer-core-1', { data: JSON.stringify({ format: 'world-book-pack', game: 'lancer', name: 'LN', frames: [{ id: 'made-up-mech', name: 'M' }] }) }); await call(MASTER, 'PUT', '/s/dm-lancer-made-up-61', { data: JSON.stringify({ format: 'world-book-dm', game: 'lancer', name: 'H', beats: [{ id: 'x', name: 'BETRAYAL' }] }) });
+    ok(JSON.stringify((await call(SAM, 'GET', '/s/game-lancer-core-1')).o).includes('made-up-mech') && (await call(MASTER, 'GET', '/s/dm-lancer-made-up-61')).s === 200 && (await call(SAM, 'GET', '/s/dm-lancer-made-up-61')).s === 404 && !JSON.stringify((await call(SAM, 'GET', '/all')).o).includes('dm-lancer'), 'Sam has the book, and doesn’t even hear of the hidden adventure');
+    await put(MASTER, it('lnruns1', 'a', '', 'none', { g: 'lancer', t: 'runs', from: 'made-up', who: [sam] })); ok(JSON.stringify((await call(SAM, 'GET', '/s/dm-lancer-made-up-61')).o).includes('BETRAYAL') && (await call(KIT, 'GET', '/s/dm-lancer-made-up-61')).s >= 400, 'the DM lets Sam run it: Sam gets it, Kit doesn’t');
     // a player starts a campaign of their own
     await call(MASTER, 'PUT', '/s/dm-camp-mine', dmPack('Their adventure'));
     r = await put(SAM, it('samcam', 'g', '', 'none', { name: 'Sam’s own', who: [kit], dm: kit, by: kit, from: 'mine', seat: true, lv: 1 }), it('samtow', 'b', 'samcam', 'none', { name: 'Hidden town', secret: 'PLOT' }), it('samgat', 'b', 'samcam', 'all', { name: 'Gate', secret: 'TRAP' })); ok(r.o.saved?.length === 3, `Sam makes one, with things in it at once: ${JSON.stringify(r.o)}`);

@@ -1,0 +1,18 @@
+// node tests/test_ln_solo.mjs   Lancer solo play: questions and their three answers, prompts from two dice, enemy pilots, mixing hooks sentence by sentence.
+// Made-up content only: the real books stay private.
+globalThis.window = { addEventListener() {}, removeEventListener() {} }; globalThis.addEventListener = () => {}; globalThis.document = { addEventListener() {}, visibilityState: 'visible', querySelector: () => null };
+globalThis.location = { hash: '', search: '', origin: 'http://x', href: 'http://x/', hostname: 'x' }; globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.sessionStorage = globalThis.localStorage;
+let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL', m); } }, is = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: ${JSON.stringify(a)}, not ${JSON.stringify(b)}`), roll = (...r) => () => (r.length > 1 ? r.shift() : r[0]), d20 = x => (x - 1) / 20 + .001, d6 = x => (x - 1) / 6 + .001;
+const S = await import('../docs/worlds/lancer/solorules.js');
+is([9, 10, 19, 20].map(x => S.question({ rnd: roll(d20(x)) }).answer), ['Unfortunately', 'Fortunately', 'Fortunately', 'Exceptional'], 'the three answers');
+let q = S.question({ accuracy: 3, difficulty: 1, rnd: roll(d20(15), d6(2), d6(5)) }); is([q.net, q.top, q.total, q.step], [2, 5, 20, 2], 'only the highest die counts'); ok(/\+5 from Accuracy \(the highest of 2, 5\): 20/.test(S.rollWords(q)), 'said in words');
+q = S.question({ difficulty: 2, rnd: roll(d20(1), d6(6), d6(3)) }); is([q.total, q.answer], [-5, 'Unfortunately'], 'below 1 is still the first answer');
+const words = { cols: ['Row', '1–5', '6-10', '11–20'], rows: [['1', 'a', 'b', 'c'], ['2–20', 'd', '[[r:egg|Egg]]', 'f']] }; is([S.prompt(words, roll(d20(6), d20(1))).word, S.prompt(words, roll(d20(7), d20(12))).word, S.prompt(words, roll(d20(20), d20(1))).word], ['b', 'Egg', 'c'], 'first the column, then the row');
+for (let a = 1; a <= 20; a++) for (let b = 1; b <= 20; b++) ok(S.prompt(words, roll(d20(a), d20(b))).word, `${a}/${b} lands somewhere`);
+const calm = { rows: [['1-3', '+2 Difficulty', '+1 Accuracy'], ['4-6', '+3 Accuracy', '+3 Difficulty']] }; is([S.pilotDice(calm, 2), S.pilotDice(calm, 2, true), S.pilotDice(calm, 6), S.pilotDice(calm, 9)], [{ accuracy: 0, difficulty: 2 }, { accuracy: 1, difficulty: 0 }, { accuracy: 3, difficulty: 0 }, { accuracy: 0, difficulty: 0 }], 'what a pilot’s number does');
+is(S.sentences('One duck. Two ducks… “Three!” said it. [[r:pond|Ponds]] are wet, e.g. here. 4 ducks?').length, 5, 'sentences');
+const T = { dice: '1d3', rows: [['10', '**A**', 'A one. A two. A three.'], ['11', '**B**', 'B one. B two.'], ['12', '**C**', 'C one. C two. C three. C four.']] }, H = S.hooks(T);
+is(H.map(h => [h.name, h.printed, h.same]), [['A', 3, true], ['B', 2, true], ['C', 4, true]], 'hooks counted'); is(S.mix(H, 0).map(s => [s.line, s.short, s.end]), [['A one.', false, false], ['B two.', false, true]], 'until a hook ends');
+is(S.mix(H, 2).map(s => s.line), ['C one.', 'A two.', 'B two.'], 'around the end of the table'); is(S.mix(H, 2).at(-1).short, true, 'a hook that is too short gives its last sentence'); const odd = S.mix([{ ...H[0], printed: 2, same: false }, H[1]], 0); is(odd.map(s => s.line), [null, 'B two.'], 'no sentence is guessed where the texts break differently');
+let d = S.freshDiary({ list: [{ id: '1', title: 'x' }, null, {}], camp: 4 }); is([d.list.length, d.camp, d.pilots], [1, '', []], 'an old diary'); d = S.write(d, { id: '2', title: 'y' }); const u = S.undo(d); is([u.gone.id, u.d.list.length, S.undo({ list: [] }).gone], ['2', 1, null], 'writing and taking back');
+console.log(bad ? `${bad} of ${n} wrong` : `solo play: all ${n} good`); process.exit(bad ? 1 : 0);

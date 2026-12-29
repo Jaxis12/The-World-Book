@@ -36,6 +36,7 @@ Systems only, no content. Copy a file into your own world's folder and rename it
 | Cards, tokens and sheets on paper | Paper tokens and cards |
 | Two-sided 3D-print figures and their colours | 3D-print minis |
 | Pages that work on a phone at the table | Phone and computer layouts |
+| A sky in the menu's color, and figures lit from behind | A sky per menu, and backlit figures (Lancer) |
 
 ## Hex map
 
@@ -792,3 +793,22 @@ slots the page lists, then print. Glue the flat backs of the two halves together
 **Tests:** none. Despite its name, `tests/test_layout.mjs` checks folders and links between files. Look at a narrow window yourself.
 
 Ideas that aren't built yet: [ideas.md](ideas.md).
+
+## A sky per menu, and backlit figures (Lancer)
+
+**What it does:** Every menu has its own burning sky, and cut-out figures stand before it: at night dim and in their own colors with a rim of the sky's light, by day in full color. One page is a hologram and always dark.
+**Take it when:** a book has many figures on white, and one strong mood. **Skip it when:** its pictures are paintings with a background.
+**Where:** `docs/worlds/lancer/look.js` (`sky`, `fig`, `wear`, `setDay`), `docs/worlds/lancer/ln.css`, `docs/worlds/lancer/refpic.js` (`stand`)
+
+**How it works:**
+- Three colors per sky (`--h`, `--m`, `--d`) are registered with `@property`, so they fade from one menu to the next. Everything else is mixed from them.
+- A figure is one picture and two masks: a thin rim and a soft wrap, both strongest near the light. The masks are filled with the sky's color and laid on with `screen`. So one figure fits every sky.
+- The masks are made beforehand, privately, from the cut-out's edge.
+- A page that's always dark says so with `data-holo`; the switch hides there and the reader's choice comes back on the next page.
+
+**To copy it:** the `.ln-fig` rules and `fig`. Choose your own sky; a burning one is this book's.
+**Watch out:** text in the sky's color needs a darker shade by day: keep one for words (`--t`) apart from those for light. Take out scraps of white paper between legs and hoses before you light them.
+
+**Example tutorial:** None of its own: it's only a look. The switch for day and night is in the lesson about finding your way.
+
+**Tests:** none; look at it at both widths, night and day.

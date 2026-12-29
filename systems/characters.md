@@ -60,6 +60,7 @@ Copy files into your own game's folder. Never import from another game's folder.
 | Pictures, hired helpers, contacts | [Portraits and companions](#portraits-and-companions) |
 | Helpers who may refuse an order | [A hired team with loyalty](#a-hired-team-with-loyalty) |
 | A table that goes by pairs and runs | [Tables read by dice faces](#tables-read-by-dice-faces) |
+| A character and the machine they ride, built from parts in slots | [Pilot and mech builder](#pilot-and-mech-builder-lancer) |
 
 ## Builder: one page per step (D&D)
 **What it does:** Walks a player through eight steps. They can jump to any step, leave, and come back. Each step says what is still open and offers to fill in the rest.
@@ -1304,3 +1305,22 @@ says so. Notice that the dice aren't added up: 1, 2, 3 is a run, however low it 
 **Tests:** `tests/test_ap_expansions.mjs`
 
 Ideas that aren't built yet: [ideas.md](ideas.md).
+
+## Pilot and mech builder (Lancer)
+
+**What it does:** Eight step tabs for a pilot, a bay with several mechs whose mounts are drawn as slots, level up with one change allowed per level, and a play sheet that rolls and walks through what happens when a mech breaks.
+**Take it when:** a character owns a machine with its own numbers, slots and points. **Skip it when:** the vehicle belongs to the group: take Vehicle builder.
+**Where:** `docs/worlds/lancer/calc.js` (`mechStats`, `pilotStats`, `canTake`, `problems`, `fill`, `levelUp`), `docs/worlds/lancer/maker.js` (`view`), `docs/worlds/lancer/pilotbay.js` (`bay`), `docs/worlds/lancer/sheet.js` (`view`), `docs/worlds/lancer/pilotplay.js` (`hurt`, `addHeat`, `crisis`, `stabilize`, `fullRepair`), `docs/worlds/lancer/pilotroll.js` (`attackWindow`, `crisisWindow`), `docs/worlds/lancer/pilotbits.js` (`save`, `checkWindow`), `docs/worlds/lancer/pilotbond.js` (`bondHtml`)
+
+**How it works:**
+- `calc.js` has no page in it: numbers, what may be taken and why not, in words. The same functions serve the builder, the sheet and the fight board.
+- `pilotplay.js` does the procedures: each takes a pilot and gives back the new one and what to say. The windows only ask for dice and save after every step.
+- A roll that isn't finished stays on the sheet (`due`), so closing the page in the middle loses nothing.
+- "Fill in the rest" always gives something legal. Nothing blocks: what's open is counted on its tab.
+
+**To copy it:** the split in three (sums, procedures, windows) and `due`. Write the sums from your book.
+**Watch out:** permanent bonuses are read from the entries' wording. Better: give them a field of their own in the pack from the start.
+
+**Example tutorial:** (1) Open "Your pilot" and press "A new pilot". (2) Press "Make a whole pilot for me". (3) Open the step for the mech and change one weapon. Watch what the numbers beside it do. (4) Open the sheet and press the weapon to roll. (5) Press "Take damage", put in 5, and see the bar.
+
+**Tests:** `tests/test_ln_pilot.mjs`.

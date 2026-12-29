@@ -43,6 +43,8 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 | Letters and photos to hand to the players | [Handouts to give out](#handouts-to-give-out) |
 | That investigation as one big wall of papers and red string | [Detective board](#detective-board) |
 | One printed city as the campaign, with a scene behind every pin | [City map with scenes](#city-map-with-scenes) |
+| Worlds, places and people as lights on a star map | [Hologram map](#hologram-map-lancer) |
+| A campaign as a row of missions, each with steps and scenes | [Mission skyline](#mission-skyline-lancer) |
 
 ## Campaigns and roles
 
@@ -603,6 +605,7 @@ notices when it's done.
   `docs/worlds/cthulhu/learn-state.js` (`mind`, `begin`, `news`, `make`, `has`, `left`, `fill`, `beside`, `finish`, `pass`, `forget`).
 - Cyberpunk RED: `docs/worlds/cyberpunkred/guide.js` (`state`, `lessons`, `route`, `after`, `finish`, `fill`, `practice`, `pick`, `start`, `wake`, `sleep`).
 - Astroprisma: `docs/worlds/astroprisma/learn.js` (`guide`, `POINTS`, `address`, `lessons`).
+- Lancer: `docs/worlds/lancer/guide.js` (`start`, `wake`, `sleep`), `docs/worlds/lancer/learnkit.js` (`practice`, `clear`, `keep`, `snapshot`, `putBack`), the page with the ticks in `docs/worlds/lancer/learn.js` (`view`), practice rolls in `docs/worlds/lancer/learnplay.js` (`play`).
 
 **How it works (in all five):**
 - A lesson is a list of steps. Each has an address, a thing to point at, words, and a way to notice it's done. In D&D's shape:
@@ -1071,3 +1074,42 @@ with that one fact, and nothing else. (6) Changed your mind? Press Undo.
 **Tests:** `tests/test_cpr_city.mjs` (three pretend browsers that each get only what the server would send, then the real page).
 
 Ideas that aren't built yet: [ideas.md](ideas.md).
+
+## Hologram map (Lancer)
+
+**What it does:** The campaign's map as a projection in a dark room: worlds, then a theater, then places, people and factions as lights with strings between them. Without a campaign it's the setting's own worlds to read about.
+**Take it when:** the story moves between worlds, or a bubble map should look like the game. **Skip it when:** everything happens in one house.
+**Where:** `docs/worlds/lancer/galaxy.js` (`view`, `begin`), `docs/worlds/lancer/galaxymap.js` (`hologram`, `skyHtml`), `docs/worlds/lancer/galaxynodes.js` (`mapOf`, `sweep`, `lead`, `hiddenIn`, `handOver`, `offered`), `docs/worlds/lancer/galaxytable.js` (`give`, `runsBox`), `docs/worlds/lancer/beginnings.js` (`paste`, `adventure`)
+
+**How it works:**
+- Each bubble is an item with `up` (what it's inside). `mapOf` gives what one person may see at one level; strings are only drawn for somebody who sees both ends.
+- Everything starts hidden. What's inside something hidden stays hidden. "This leads to" shows the next thing at once or when this one is done; one `sweep` does all of it.
+- Names are fitted so that none overlap, at every width.
+- A plot start ("Beginning") is built from the entry's own links: bubbles and strings in one go, into a running campaign or as a new one.
+- Hidden gear is handed out as a copy with its words, because the player doesn't have the pack.
+
+**To copy it:** take the node and string shapes and `sweep`; draw your own map.
+**Watch out:** if the books print no star map, say on the page that the places are your own choice.
+
+**Example tutorial:** (1) Open the map and press "Start a campaign". Give it a name. (2) Press "Add" and make a world. It's hidden: only you see it. (3) Open it and add a harbor and a smuggler. (4) Tie the two with a string. (5) Look as one of your players: nothing there. (6) Show the harbor and look again.
+
+**Tests:** `tests/test_ln_galaxy.mjs`.
+
+## Mission skyline (Lancer)
+
+**What it does:** All missions of a campaign, played, now and next, and each one through the same steps: briefing, goal and stakes, preparation, scenes, debrief, level up, downtime.
+**Take it when:** the game's rules play in missions with fixed steps. **Skip it when:** the story has no missions: take a beat chart or a bubble map.
+**Where:** `docs/worlds/lancer/missions.js` (`view`), `docs/worlds/lancer/missionskit.js` (`setUp`, `lead`, `reveal`, `finish`, `forTable`, `startFight`), `docs/worlds/lancer/missionsforms.js` (`DO`)
+
+**How it works:**
+- A mission and its scenes are items, all hidden at first. A lead between two scenes shows the next one by itself, or waits for the game master: chosen per lead.
+- `forTable` is the only way from the book's words to the players' item. What only the game master may read lies in a secret item.
+- `setUp` makes a published mission from the packs. Twice gives the same one.
+- A fight scene hands its list of enemies to the fight board and keeps the fight's id.
+
+**To copy it:** the kit file without its look; the steps belong to the game.
+**Watch out:** undo must also hide again what a finished scene had shown.
+
+**Example tutorial:** (1) Open a campaign's missions and add one: "The bridge at dawn". (2) Write the briefing and show it. (3) Add two scenes and let the first lead to the second. (4) Mark the first one done. The second shows up for the players. (5) Press Undo and see it hide again.
+
+**Tests:** `tests/test_ln_missions.mjs`.

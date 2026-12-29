@@ -514,6 +514,10 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
   - Online since 2026-12-25 ("Push it!"). Undo: tag `before-cyberpunkred` and the database backup of that evening in `personal/backups/`.
   - Since 2026-12-29: ten more books, and a new look the owner chose in place of rainy neon, in the style of the video game Cyberpunk 2077's menus, by night and by day. The NET keeps its falling code and ASCII figures. Printed missions are only for the DM and whoever the DM ticks.
   - Like the other books: whoever the DM opens it for reads everything in it, anyone with the book can start a campaign and is its GM. Where the books contradict themselves, the choice made is under house rulings.
+- **Lancer** (the owner, 2026-12-29): the sixth book, from nine PDFs: the core book, Battlegroup, The Long Rim, The Karrakin Trade Baronies, Dustgrave, Solstice Rain, Winter Scar, and two fan-made ones (Enhanced Combat, Mech Rider), each with a small tag that names its book and, if fan-made, its maker. Code `docs/worlds/lancer/`, addresses `#/ln/...`, private files `personal/books/lancer/` (decisions in its `PLAN.md`).
+  - The look the owner chose: a burning sky with a color per menu, machines in their own colors, dimmed and backlit at night, full color by day. The galaxy page is a hologram, always dark, and where campaigns begin.
+  - Both ways to play, with a game master first, then solo. Battlegroup's fleet battles are a switch per campaign, off at first. Plot starts are "Beginnings": templates for a map, or the start of a campaign. "Keep to the book's rules": printed numbers win.
+  - Undo: tag `before-lancer` and the database backup of 2026-12-29 in `personal/backups/`.
 - **Pacing** (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
   other work. `tools/books/meter.py` counts every Claude Code session on this PC in the window; no new book session past 80%,
   running ones stop at 87.5% and go on after the reset. Its scale is learnt from every real limit hit and from the app's meter

@@ -80,16 +80,16 @@ Anything more in shared code (`docs/js/`, `docs/index.html`, `docs/css/`, `cloud
 
 `docs/js/shelf/books.js` is the one list of games. Today:
 
-| | D&D | Astroprisma | Teens in Space | Call of Cthulhu | Cyberpunk RED | A new game |
-|---|---|---|---|---|---|---|
-| id (folder, packs, server) | `dnd` | `astroprisma` | `teensinspace` | `cthulhu` | `cyberpunkred` | `<id>` |
-| Code | `docs/worlds/dnd/` | `docs/worlds/astroprisma/` | `docs/worlds/teensinspace/` | `docs/worlds/cthulhu/` | `docs/worlds/cyberpunkred/` | `docs/worlds/<id>/` |
-| Addresses | no prefix (`#/m/...` is on printed minis) | `#/ap/...` | `#/ts/...` | `#/coc/...` | `#/cpr/...` | `#/<at>/...` |
-| Style names | none of its own | `ap-` | `ts-` | `coc-` | `cpr-` | `<at>-` |
-| Tests | the rest of `tests/` | `test_astroprisma.mjs`, `test_ap_*.mjs` | `test_teensinspace.mjs`, `test_ts_*.mjs` | `test_cthulhu.mjs` | `test_cyberpunkred.mjs`, `test_cpr_*.mjs` | `test_<id>.mjs`, `test_<at>_*.mjs` |
-| Private sources | `personal/books/dnd/` | `personal/books/astroprisma/` | `personal/books/teensinspace/` | `personal/books/cthulhu/` | `personal/books/cyberpunkred/` | `personal/books/<id>/` |
-| Private packs ready to send | `personal/books/dnd/*.pack.json`, `personal/books/dnd/dm/` | `personal/astroprisma-*.pack.json` | `personal/books/teensinspace/pack/teensinspace-*.pack.json` | `personal/books/cthulhu/pack/cthulhu-*.pack.json` | `personal/books/cyberpunkred/pack/cyberpunkred-*.pack.json` | `personal/books/<id>/pack/<id>-*.pack.json` |
-| Packs online | any id that doesn't start with `game-` | `game-astroprisma-<book>` | `game-teensinspace-<book>` | `game-cthulhu-<book>-<part>` | `game-cyberpunkred-<book>-<part>` | `game-<id>-<book>` |
+| | D&D | Astroprisma | Teens in Space | Call of Cthulhu | Cyberpunk RED | Lancer | A new game |
+|---|---|---|---|---|---|---|---|
+| id (folder, packs, server) | `dnd` | `astroprisma` | `teensinspace` | `cthulhu` | `cyberpunkred` | `lancer` | `<id>` |
+| Code | `docs/worlds/dnd/` | `docs/worlds/astroprisma/` | `docs/worlds/teensinspace/` | `docs/worlds/cthulhu/` | `docs/worlds/cyberpunkred/` | `docs/worlds/lancer/` | `docs/worlds/<id>/` |
+| Addresses | no prefix (`#/m/...` is on printed minis) | `#/ap/...` | `#/ts/...` | `#/coc/...` | `#/cpr/...` | `#/ln/...` | `#/<at>/...` |
+| Style names | none of its own | `ap-` | `ts-` | `coc-` | `cpr-` | `ln-` | `<at>-` |
+| Tests | the rest of `tests/` | `test_astroprisma.mjs`, `test_ap_*.mjs` | `test_teensinspace.mjs`, `test_ts_*.mjs` | `test_cthulhu.mjs` | `test_cyberpunkred.mjs`, `test_cpr_*.mjs` | `test_ln_*.mjs` | `test_<id>.mjs`, `test_<at>_*.mjs` |
+| Private sources | `personal/books/dnd/` | `personal/books/astroprisma/` | `personal/books/teensinspace/` | `personal/books/cthulhu/` | `personal/books/cyberpunkred/` | `personal/books/lancer/` | `personal/books/<id>/` |
+| Private packs ready to send | `personal/books/dnd/*.pack.json`, `personal/books/dnd/dm/` | `personal/astroprisma-*.pack.json` | `personal/books/teensinspace/pack/teensinspace-*.pack.json` | `personal/books/cthulhu/pack/cthulhu-*.pack.json` | `personal/books/cyberpunkred/pack/cyberpunkred-*.pack.json` | `personal/books/lancer/pack/lancer-*.pack.json`, hidden ones `dm-lancer-*.pack.json` | `personal/books/<id>/pack/<id>-*.pack.json` |
+| Packs online | any id that doesn't start with `game-` | `game-astroprisma-<book>` | `game-teensinspace-<book>` | `game-cthulhu-<book>-<part>` | `game-cyberpunkred-<book>-<part>` | `game-lancer-<book>-<part>`, hidden ones `dm-lancer-<adventure>-<part>` | `game-<id>-<book>` |
 
 Anything without a game's name on it is D&D's or shared, because D&D was here first. Everything of a newer game carries its name.
 `docs/js/story/` sounds shared, but it is still D&D's campaign tool in practice (see `tests/layout-known.txt`). Astroprisma has its own voyages instead. Teens in Space has its own storyboard, made from D&D's.
