@@ -141,8 +141,6 @@ export const cloud = {
   /** For a player who runs a campaign: what changed about its roles, newest first ([{at, camp, what}]). */
   log() { const o = URL_ && readAll(); return (o && !o.off && o.log) || []; },
   /** The DM gives a player full access (the books), or takes it back. */
-  async setGame(id, game, on) { await next(() => call('PUT', `/p/${id}/game`, { game, on })); await cloud.fresh(0); },
-  async setFull(id, full) { await next(() => call('PUT', `/p/${id}/full`, { full })); await cloud.fresh(0); },
   /** Packs the DM shares with everyone who has a code: [{id, name, pack}] */
   /** Resolves once the packs kept in this browser are read: before that, shared() has none. */
   packsReady: () => packsReady,

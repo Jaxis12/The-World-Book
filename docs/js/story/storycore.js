@@ -42,7 +42,7 @@ export class Story {
   findCamps(list) {
     this.where = new Map(); const find = id => { const path = []; let at = id; while (this.all.get(at)?.kind === 'b' && !this.where.has(at)) { path.push(at); at = this.all.get(at).up; } const w = this.where.has(at) ? this.where.get(at) : at || ''; for (const p of path) this.where.set(p, w); return w; };
     for (const i of list) if (i.kind === 'b') find(i.id); for (const i of list) if (i.kind === 'p' && i.up !== '~') this.where.set(i.id, i.up ? this.where.get(i.up) ?? i.up : '');
-    const k = list.find(i => i.kind === 'k' && i.owner === 0), own = list.filter(i => i.kind === 'g').sort((a, b) => a.d.over - b.d.over || a.d.made - b.d.made || cmp(a.d.name, b.d.name)).map(i => ({ id: i.id, name: i.d.name, who: i.d.who, over: i.d.over, from: i.d.from, lv: i.d.lv || 0, dm: i.d.dm || 0, seat: !!i.d.seat }));
+    const k = list.find(i => i.kind === 'k' && i.owner === 0), own = list.filter(i => i.kind === 'g').sort((a, b) => a.d.over - b.d.over || a.d.made - b.d.made || cmp(a.d.name, b.d.name)).map(i => ({ id: i.id, name: i.d.name, who: i.d.who, over: i.d.over, from: i.d.from, lv: i.d.lv || 0, by: i.d.by || 0, dm: i.d.dm || 0, seat: !!i.d.seat }));
     const out = this.as !== 0 && Array.isArray(k?.d.who) && !k.d.who.includes(this.as), used = [...this.where.values()].includes('');
     this.camps = [...(!own.length || (used && !out) ? [{ id: '', name: k?.d.title || '', who: k?.d.who ?? null, lv: k?.d.lv || 0 }] : []), ...own]; if (!this.camps.some(c => c.id === this.camp)) this.camp = this.camps[0].id;
     const who = this.camps.find(c => c.id === this.camp).who; this.members = who ? this.players.filter(p => who.includes(p.id)) : this.players;

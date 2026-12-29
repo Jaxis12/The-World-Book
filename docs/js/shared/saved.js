@@ -15,15 +15,17 @@ export class Book {
   get(id) { const it = this.map.get(id); return it && !it.gone ? it : undefined; }
   all(kind) { return [...this.map.values()].filter(it => !it.gone && (!kind || it.kind === kind)); }
   mine(it) { return it.owner === this.me(); }
+  /** Whether this person may change it: their own things, and the settings of a campaign they run (saved as the DM's). */
+  may(it) { return this.mine(it) || (it.kind === 'g' && it.owner === 0 && this.me() > 0 && it.d?.dm === this.me()); }
   listen(f) { this.fans.add(f); return () => this.fans.delete(f); }
   tell(why = 'here') { for (const f of [...this.fans]) f(why); }
   /** New or changed items: [{id, kind, up, see, d}]. Only what's given changes. d is merged into what's there. undo: false keeps it out of the undo list. */
   put(list, { undo = true } = {}) {
     const before = [];
     for (const n of [list].flat()) {
-      const was = this.map.get(n.id); if (was && was.owner !== this.me() && !(was.kind === 'n' && this.me() === 0)) continue;
+      const was = this.map.get(n.id); if (was && !this.may(was) && !(was.kind === 'n' && this.me() === 0)) continue;
       before.push({ id: n.id, was: was && !was.gone ? copy({ kind: was.kind, up: was.up, see: was.see, d: was.d }) : null });
-      const it = was || { id: n.id, owner: n.kind === 'n' && this.me() === 0 ? n.owner ?? 0 : this.me(), kind: n.kind, up: '', see: 'none', rev: 0, d: {} };
+      const it = was || { id: n.id, owner: n.kind === 'n' && this.me() === 0 ? n.owner ?? 0 : n.kind === 'g' ? 0 : this.me(), kind: n.kind, up: '', see: 'none', rev: 0, d: {} };
       if (!it.dirty) it.base = was && !was.gone ? copy({ up: was.up, see: was.see, d: was.d }) : undefined;
       Object.assign(it, { up: n.up ?? it.up, see: n.see ?? it.see, d: tidy(it.kind, { ...(it.gone ? {} : it.d), ...n.d }), gone: false, dirty: true, stuck: '', edit: (it.edit || 0) + 1, changed: Date.now() });
       this.map.set(n.id, it); this.kept(it);
@@ -136,7 +138,7 @@ class OnlineBook extends Book {
     }
     for (const there of got.clash || []) {
       const it = this.map.get(there.id); if (!it) continue;
-      if (it.owner !== this.me() && it.kind !== 'n') { it.dirty = false; if (there.gone) it.gone = true; else Object.assign(it, there, { gone: false }); } else if (there.gone) { if (it.gone || !there.rev) { it.dirty = false; it.gone = true; } else it.rev = there.rev; } else if (it.gone) it.rev = there.rev; else { Object.assign(it, merge(it.base, it, there), { rev: there.rev, base: copy({ up: there.up, see: there.see, d: there.d }) }); it.edit++; }
+      if (!this.may(it) && it.kind !== 'n') { it.dirty = false; if (there.gone) it.gone = true; else Object.assign(it, there, { gone: false }); } else if (there.gone) { if (it.gone || !there.rev) { it.dirty = false; it.gone = true; } else it.rev = there.rev; } else if (it.gone) it.rev = there.rev; else { Object.assign(it, merge(it.base, it, there), { rev: there.rev, base: copy({ up: there.up, see: there.see, d: there.d }) }); it.edit++; }
       touched.push(it);
     }
     for (const it of touched) { if (it.gone && !it.dirty && it.owner !== this.me()) { this.map.delete(it.id); disk('items', 'readwrite', s => s.delete(it.id)); } else write('items', it.id, copy(it)); }

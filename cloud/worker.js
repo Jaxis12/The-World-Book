@@ -2,7 +2,7 @@
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
 import { levelOf, atLevel, viewAs, tidy, tidySee, seeOf, KINDS, partiesOf, crewOf, openChar, rolesOf, rootsOf } from '../docs/js/shared/savedrules.js';
-const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 90, name: 40, perOwner: 60, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
+const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 90, name: 40, perOwner: 60, camps: 20, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters
 const NOBODY = -1; // no player has this number
@@ -58,41 +58,35 @@ async function body(req, max = MAX.body, what = 'character') {
 }
 
 /**
- * Who may have which pack. The DM: all of them, but not a ready-made campaign they sit in as a player. A player: the free ones; with full access
- * also the books (*-private, books-private*, dm-full-*); and for a campaign they run, its ready-made pack and the creatures it uses (dm-camp-, dm-for-<slug>).
+ * Who may have which pack. The DM: all of them, but not a ready-made campaign they sit in as a player. A player: everything that's a system's content
+ * (the owner, 2026-12-28: a code opens every World Book), so the free packs, the books (*-private, books-private*, dm-full-*) and every game's (game-*);
+ * and for a campaign they run, its ready-made pack and the creatures it uses (dm-camp-, dm-for-<slug>). Every other dm- pack stays with the DM.
  */
 async function rolesFor(me, env) {
   await catchUp(env); const { dmOf, seat } = rolesOf(held.rows.values(), me.role === 'dm' ? DM : me.id), from = ids => new Set([...ids].map(g => tidy('g', held.rows.get(g).d).from).filter(Boolean));
-  const full = me.role === 'dm' || !!(await env.DB.prepare('SELECT full FROM access WHERE player = ?').bind(me.id).first())?.full;
-  return { full, games: await gamesOf(me, env), dmOf, seat, runs: from(dmOf), sits: from(seat) };
+  return { full: true, games: new Set(GAMES), dmOf, seat, runs: from(dmOf), sits: from(seat) };
 }
-/** The World Books other than D&D, and who may open them: the DM ticks each player. The table is made the first time it's needed. */
+/** The World Books other than D&D. Everyone with a code may open all of them. (The tables access and game_access are from when the DM ticked them; nothing reads them.) */
 const GAMES = ['astroprisma', 'teensinspace', 'cthulhu', 'cyberpunkred'];
-let gameTable = false;
-async function gameRows(env) { if (!gameTable) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS game_access (player INTEGER NOT NULL, game TEXT NOT NULL, changed INTEGER NOT NULL, PRIMARY KEY (player, game))').run(); gameTable = true; } }
 /** The other players' names and which World Books they have, so a player can ask friends aboard a game they run. */
 async function mates(me, env) {
-  await gameRows(env);
-  return (await env.DB.prepare("SELECT p.id, p.name, (SELECT group_concat(g.game) FROM game_access g WHERE g.player = p.id) AS games FROM players p WHERE p.id <> ? AND p.code IS NOT NULL ORDER BY p.name COLLATE NOCASE").bind(me.id).all()).results
-    .map(r => ({ id: r.id, name: r.name, games: r.games ? String(r.games).split(',') : [] }));
-}
-async function gamesOf(me, env) {
-  if (me.role === 'dm') return new Set(GAMES); await gameRows(env);
-  return new Set((await env.DB.prepare('SELECT game FROM game_access WHERE player = ?').bind(me.id).all()).results.map(r => r.game));
+  return (await env.DB.prepare('SELECT id, name FROM players WHERE id <> ? AND code IS NOT NULL ORDER BY name COLLATE NOCASE').bind(me.id).all()).results.map(r => ({ ...r, games: GAMES }));
 }
 const gameOf = id => id.match(/^game-([a-z0-9]+)/)?.[1];
+/** The hidden part of another game's published campaign: dm-<game>-<campaign>, or with a part's number after it. The DM lets a player run one with an item of
+ *  their own: kind a, { g: game, t: 'runs', from: campaign, who: [players] }. Only the DM's own items count, so nobody can let themself in. */
+const mayRun = (id, me) => [...held.rows.values()].some(r => r.kind === 'a' && r.owner === DM && !r.gone && r.raw.includes('"runs"') && r.d.t === 'runs' && GAMES.includes(r.d.g) && r.d.from && Array.isArray(r.d.who) && r.d.who.includes(me.id) && id.replace(/-\d+$/, '') === `dm-${r.d.g}-${r.d.from}`);
 const slugOf = id => id.match(/^dm-(?:camp|for)-(.+)$/)?.[1];
 function packOk(id, me, r) {
   const s = slugOf(id); if (me.role === 'dm') return !s || !r.sits.has(s);
-  if (s) return r.runs.has(s); if (gameOf(id)) return r.games.has(gameOf(id)); if (/^dm-full-|-private$|^books-private/.test(id)) return r.full; return !id.startsWith(OWN);
+  if (s) return r.runs.has(s); if (gameOf(id)) return r.games.has(gameOf(id)); if (/^dm-full-|-private$|^books-private/.test(id)) return r.full; return !id.startsWith(OWN) || mayRun(id, me);
 }
 async function all(me, env) {
   const cols = 'SELECT id, owner, rev, changed, data FROM characters', r = await rolesFor(me, env);
   const chars = me.role === 'dm' ? await env.DB.prepare(cols).all() : await env.DB.prepare(`${cols} WHERE owner = ?`).bind(me.id).all();
   const packs = (await env.DB.prepare('SELECT id, name, changed FROM packs ORDER BY name').all()).results.filter(p => packOk(p.id, me, r)), own = p => p.id.startsWith(OWN);
   const out = { me: { ...me, full: r.full, games: [...r.games], dmOf: [...r.dmOf], seat: [...r.seat] }, characters: chars.results, shared: packs.filter(p => !own(p)), mine: packs.filter(own) };
-  if (me.role === 'dm') { await gameRows(env); const g = (await env.DB.prepare('SELECT player, game FROM game_access').all()).results;
-    out.players = (await env.DB.prepare('SELECT p.id, p.name, p.code, COALESCE(a.full, 0) AS full FROM players p LEFT JOIN access a ON a.player = p.id ORDER BY p.name COLLATE NOCASE').all()).results.map(p => ({ ...p, games: g.filter(x => x.player === p.id).map(x => x.game) })); }
+  if (me.role === 'dm') out.players = (await env.DB.prepare('SELECT id, name, code FROM players ORDER BY name COLLATE NOCASE').all()).results.map(p => ({ ...p, full: 1, games: GAMES }));
   else Object.assign(out, await others(me, env), { mates: await mates(me, env) });      // the other players' names, so a player can ask them aboard a voyage they run
   if (r.dmOf.size) out.log = (await env.DB.prepare('SELECT at, camp, what FROM role_log WHERE camp IN (SELECT value FROM json_each(?)) ORDER BY n DESC LIMIT 20').bind(JSON.stringify([...r.dmOf])).all()).results;
   return out;
@@ -113,7 +107,8 @@ async function others(me, env) {
   const rows = (await env.DB.prepare(`SELECT id, owner, changed, data FROM characters WHERE owner <> ?${parties.size ? '' : ` AND ${legend}`}`).bind(me.id).all()).results.flatMap(r => { try { const data = JSON.parse(r.data); return data?.character ? [{ ...r, data, ch: data.character }] : []; } catch { return []; } });
   const names = rows.length ? new Map((await env.DB.prepare('SELECT id, name FROM players').all()).results.map(p => [p.id, p.name])) : new Map();
   const give = r => ({ id: r.id, owner: r.owner, name: names.get(r.owner) || '', changed: r.changed, data: openChar({ ...r.data, character: atLevel(r.ch, levelOf(held.rows.values(), r.ch, r.owner)?.lv) }) }), party = new Map();
-  for (const [camp, who] of parties) for (const r of crewOf(rows, camp, who)) { if (!party.has(r.id)) { const now = held.rows.get(`nowis${r.id}`), how = now && !now.gone ? now.d.how : 0; party.set(r.id, { ...give(r), camps: [], ...(how ? { how } : {}) }); } party.get(r.id).camps.push(camp); }
+  for (const [camp, who] of parties) for (const r of crewOf(rows, camp, who)) { if (held.rows.get(camp)?.d.by && r.ch.camp !== camp) continue;      // in a campaign a player made: only who was put in it by their own player
+    if (!party.has(r.id)) { const now = held.rows.get(`nowis${r.id}`), how = now && !now.gone ? now.d.how : 0; party.set(r.id, { ...give(r), camps: [], ...(how ? { how } : {}) }); } party.get(r.id).camps.push(camp); }
   return { party: [...party.values()], parties: [...parties.keys()], legends: rows.filter(r => r.ch.legend).map(give) };
 }
 
@@ -180,16 +175,22 @@ async function catchUp(env) {
   }
   return held.seq;
 }
+/** The characters whose players put them in a campaign this player made: the only ones of others whose Hit Points they get. */
+async function joined(me, env) {
+  if (me.role === 'dm') return new Set(); const own = [...held.rows.values()].filter(r => r.kind === 'g' && !r.gone && r.d.by === me.id && r.d.dm === me.id).map(r => r.id); if (!own.length) return new Set();
+  const list = (await env.DB.prepare(`SELECT id, owner, data ->> '$.character.camp' AS camp FROM characters WHERE data ->> '$.character.camp' IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(own)).all()).results;
+  return new Set(list.filter(c => tidy('g', held.rows.get(c.camp).d).who.includes(c.owner)).map(c => c.id));
+}
 async function getItems(me, req, env) {
   const ask = new URL(req.url).searchParams, seq = await catchUp(env), since = Number(ask.get('since')), lite = ask.get('lite') === '1';
   if (ask.has('live')) {      // only what characters have left and the fights that are running, asked for every few seconds during a fight
     const from = Number(ask.get('live')); if (from === seq) return { seq, same: true };
-    const few = viewAs([...held.rows.values()].filter(r => ['n', 'r', 'g', 'k'].includes(r.kind)), me.id).filter(i => i.kind === 'n' || i.kind === 'r');
+    const few = viewAs([...held.rows.values()].filter(r => ['n', 'r', 'g', 'k'].includes(r.kind)), me.id, { chars: await joined(me, env) }).filter(i => i.kind === 'n' || i.kind === 'r');
     return { seq, items: few.filter(i => from > seq || held.rows.get(i.id).seq > from), ids: few.map(i => i.id) };
   }
   if (since === seq) return { seq, same: true };
   let had = since; for (const r of held.rows.values()) if (r.kind === 'g' && r.seq > since) { had = -1; break; }      // a campaign's roles changed: things they had before may have come into sight, so all of it goes again
-  const items = viewAs(held.rows.values(), me.id, { lite }), whose = new Set(items.map(i => i.owner));
+  const items = viewAs(held.rows.values(), me.id, { lite, chars: await joined(me, env) }), whose = new Set(items.map(i => i.owner));
   const names = Object.fromEntries((await env.DB.prepare('SELECT id, name FROM players').all()).results.filter(p => whose.has(p.id)).map(p => [p.id, p.name]));
   if (!lite) return { seq, items, names };
   // Their own things go out as they were saved, and those they already have only by name. A number from the future means the database was put back: send everything.
@@ -203,22 +204,26 @@ async function getItems(me, req, env) {
 async function putItems(me, req, env) {
   const b = await body(req, MAX.items, 'save'), dm = me.role === 'dm' ? 1 : 0, list = Array.isArray(b.items) ? b.items : [], now = Date.now();
   if (!list.length || list.length > MAX.batch) throw new Stop(400, 'There’s nothing to save in that.');
-  if (!dm && list.some(i => i?.kind === 'a')) { const g = await gamesOf(me, env); if (list.some(i => i?.kind === 'a' && !g.has(String(i.d?.g)) && !i.gone)) throw new Stop(403, 'Your DM hasn’t opened that World Book for you.'); }      // another game's things: only for those who may open it
+  if (!dm && list.some(i => i?.kind === 'a')) { if (list.some(i => i?.kind === 'a' && !GAMES.includes(String(i.d?.g)) && !i.gone)) throw new Stop(403, 'There’s no such World Book.'); }      // another game's things
   for (const i of list) if (!(i && /^[a-z0-9]{6,24}$/.test(i.id) && KINDS.includes(i.kind) && /^(~|[a-z0-9]{0,24})$/.test(i.up) && Number.isInteger(i.rev) && i.rev >= 0)) throw new Stop(400, 'Part of that can’t be read.');
   // The campaigns this person runs as an elected DM, or sits in as a player: what's in them, by where it is now and where it goes.
   await catchUp(env); const { dmOf, seat } = rolesOf(held.rows.values(), dm ? DM : me.id), root = rootsOf([...held.rows.values(), ...list.filter(i => !held.rows.has(i.id)).map(i => ({ id: i.id, kind: i.kind, up: i.up, d: i.kind === 's' ? { a: i.d?.a } : {} }))]);
-  const at = x => (held.rows.get(x)?.kind === 'g' ? x : root.get(x) ?? ''), where = i => (i.kind === 's' ? [root.get(i.id) ?? '', at(i.d?.a), at(i.d?.b)] : [root.get(i.id) ?? '', at(i.up)]),      // a string: where both its ends are
-    plays = new Set([...dmOf].flatMap(g => tidy('g', held.rows.get(g).d).who)), runs = i => i.kind !== 'g' && i.kind !== 'n' && where(i).every(g => dmOf.has(g));      // where it is and where it goes: both in a campaign they run
+  // A player starts a campaign of their own: it's saved as the DM's, with them as the one who runs it. Never tied to a ready-made one (from), which would open its secrets.
+  const fresh = new Map(dm ? [] : list.filter(i => i.kind === 'g' && !i.gone && !held.rows.has(i.id)).map(i => { const d = tidy('g', i.d); return [i.id, tidy('g', { name: d.name, lv: d.lv, over: d.over, who: [...new Set([me.id, ...d.who])], made: now, dm: me.id, by: me.id })]; }));
+  if (fresh.size) { let n = fresh.size; for (const r of held.rows.values()) if (r.kind === 'g' && !r.gone && r.d.by === me.id) n++; if (n > MAX.camps) throw new Stop(400, `That’s the most campaigns one player can have (${MAX.camps}). Delete an old one first.`); for (const id of fresh.keys()) dmOf.add(id); }
+  const campOf = g => tidy('g', fresh.get(g) || held.rows.get(g).d), ownCamp = i => !dm && i.kind === 'g' && dmOf.has(i.id) && !fresh.has(i.id) && campOf(i.id).by === me.id, chars = await joined(me, env);
+  const at = x => (held.rows.get(x)?.kind === 'g' || fresh.has(x) ? x : root.get(x) ?? ''), where = i => (i.kind === 's' ? [root.get(i.id) ?? '', at(i.d?.a), at(i.d?.b)] : [root.get(i.id) ?? '', at(i.up)]),      // a string: where both its ends are
+    plays = new Set([...dmOf].flatMap(g => (campOf(g).by ? [] : campOf(g).who))), runs = i => i.kind !== 'g' && i.kind !== 'n' && where(i).every(g => dmOf.has(g));      // where it is and where it goes: both in a campaign they run
   if (dm && list.some(i => i.kind !== 'g' && i.kind !== 'n' && where(i).some(g => seat.has(g)))) throw new Stop(403, 'You play in that campaign, so its DM notes are closed to you. Its Settings and players can open them again.');
-  const was = i => held.rows.get(i.id), theirs = new Set(list.filter(i => (runs(i) && ((was(i)?.owner ?? DM) === DM || (i.gone && was(i).see !== 'none'))) || (i.kind === 'g' && !i.gone && dmOf.has(i.id))).map(i => i.id));      // in a campaign they run, the elected DM adds, changes and deletes as the DM would (what they make there is the DM's), and changes its settings
+  const was = i => held.rows.get(i.id), theirs = new Set(list.filter(i => (runs(i) && ((was(i)?.owner ?? DM) === DM || (i.gone && was(i).see !== 'none'))) || (i.kind === 'g' && !i.gone && dmOf.has(i.id)) || (i.gone && ownCamp(i))).map(i => i.id));      // in a campaign they run, the elected DM adds, changes and deletes as the DM would (what they make there is the DM's), and changes its settings
   const rows = list.map(i => {
-    const g = i.kind === 'g' && theirs.has(i.id) ? tidy('g', was(i).d) : null, data = i.gone ? '{}' : JSON.stringify(g ? (({ seat, ...x }) => ({ ...x, dm: g.dm, ...(g.seat ? { seat: true } : {}), from: g.from, made: g.made, who: [...new Set([...x.who, g.dm])] }))(tidy('g', i.d)) : tidy(i.kind, i.d));      // who runs it, and whether the DM plays in it, only the DM changes
+    const g = i.kind === 'g' && theirs.has(i.id) && !fresh.has(i.id) && !i.gone ? tidy('g', was(i).d) : null, data = i.gone ? '{}' : JSON.stringify(fresh.has(i.id) ? fresh.get(i.id) : g ? (({ seat, by, ...x }) => ({ ...x, dm: g.dm, ...(g.by ? { by: g.by } : {}), ...(g.seat ? { seat: true } : {}), from: g.from, made: g.made, who: [...new Set([...x.who, g.dm])] }))(tidy('g', i.d)) : tidy(i.kind, i.d));      // who runs it, and whether the DM plays in it, only the DM changes
     if (data.length > MAX.item) throw new Stop(413, 'One of those notes is too long to save online. Split it in two.');
     return { id: i.id, kind: i.kind, up: i.up, see: JSON.stringify(i.kind === 'a' ? seeOf(i.see) : tidySee(i.see, !!dm || theirs.has(i.id))), rev: i.rev + 1, gone: i.gone ? 1 : 0, data, ...(theirs.has(i.id) && !held.rows.has(i.id) ? { owner: DM } : {}) };
   });
   // What a character has left belongs to whoever has the character, also when the DM is the first to write it down.
   const now_ = rows.filter(r => r.kind === 'n' && !r.gone), whose = now_.length ? new Map((await env.DB.prepare(`SELECT id, owner FROM characters WHERE id IN (SELECT j.value FROM json_each(?) AS j)`).bind(JSON.stringify(now_.map(r => JSON.parse(r.data).to))).all()).results.map(c => [c.id, c.owner])) : null;
-  for (const r of now_) { const to = JSON.parse(r.data).to, own = whose.get(to) ?? me.id; if (r.id !== `nowis${to}` || (!dm && own !== me.id && !plays.has(own))) throw new Stop(403, 'That isn’t your character.'); r.owner = own; r.see = own ? '"dm"' : '"none"'; if (own !== me.id) theirs.add(r.id); }
+  for (const r of now_) { const to = JSON.parse(r.data).to, own = whose.get(to) ?? me.id; if (r.id !== `nowis${to}` || (!dm && own !== me.id && !plays.has(own) && !chars.has(to))) throw new Stop(403, 'That isn’t your character.'); r.owner = own; r.see = own ? '"dm"' : '"none"'; if (own !== me.id) theirs.add(r.id); }
   const before = await catchUp(env);
   if (!dm && rows.some(r => !r.gone)) { let n = 0; for (const r of held.rows.values()) if (r.owner === me.id && !r.gone) n++; if (n + rows.filter(r => !held.rows.has(r.id)).length > MAX.perPlayer) throw new Stop(400, 'That’s as much as one player can save. Delete some old notes first.'); }
   const done = (await env.DB.prepare(`INSERT INTO items (id, owner, kind, up, see, rev, seq, changed, gone, data)
@@ -227,9 +232,13 @@ async function putItems(me, req, env) {
     WHERE items.rev + 1 = excluded.rev AND items.kind = excluded.kind AND (items.owner = ?2 OR (?4 = 1 AND items.kind = 'n') OR (?4 = 1 AND excluded.gone = 1 AND items.see <> '"none"') OR items.id IN (SELECT value FROM json_each(?5)))
     RETURNING id, rev, seq`).bind(JSON.stringify(rows), me.id, now, dm, JSON.stringify([...theirs])).all()).results;
   if (dm) for (const r of rows) { const was = held.rows.get(r.id); if (r.kind === 'g' && was && !was.gone && was.d.seat && was.d.dm && done.some(x => x.id === r.id) && !JSON.parse(r.data).seat) await env.DB.prepare('INSERT INTO role_log (at, camp, what) VALUES (?, ?, ?)').bind(now, r.id, 'The DM stopped playing in this campaign as a player, so they can see its DM notes again.').run(); }
+  // Their own campaign is deleted: whatever is still in it goes too, in whatever order the rest arrives. Players' own notes stay theirs.
+  const ended = new Set(rows.filter(r => r.kind === 'g' && r.gone && !dm && done.some(x => x.id === r.id)).map(r => r.id));
+  if (ended.size) { const left = [...held.rows.values()].filter(r => !r.gone && r.owner === DM && r.kind !== 'g' && ended.has(root.get(r.id)) && !rows.some(x => x.id === r.id)).map(r => r.id);
+    if (left.length) await env.DB.prepare(`UPDATE items SET gone = 1, data = '{}', rev = rev + 1, changed = ?2, seq = (SELECT MAX(seq) + 1 FROM items) WHERE owner = 0 AND gone = 0 AND id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(left), now).run(); }
   const ok = new Set(done.map(r => r.id)), out = { before, seq: done[0]?.seq || before, saved: done.map(({ id, rev }) => ({ id, rev })), changed: now };
   if (ok.size < rows.length) {
-    await catchUp(env); const view = new Map(viewAs(held.rows.values(), me.id).map(i => [i.id, i]));
+    await catchUp(env); const view = new Map(viewAs(held.rows.values(), me.id, { chars: await joined(me, env) }).map(i => [i.id, i]));
     out.clash = rows.filter(r => !ok.has(r.id)).map(({ id }) => view.get(id) || { id, gone: true, rev: held.rows.get(id)?.owner === me.id ? held.rows.get(id).rev : 0 });
   }
   return out;
@@ -276,18 +285,6 @@ async function route(req, env) {
   if (kind === 'f' && /^[a-z0-9]{20,24}$/.test(id || '') && !extra) {
     if (m === 'GET') return getPicture(id, env);
     if (m === 'PUT') return savePicture(me, id, req, env);
-  }
-  if (kind === 'p' && extra === 'full' && /^[1-9]\d{0,8}$/.test(id || '') && m === 'PUT') {      // full access for a player: the books, not what's only for the DM
-    if (me.role !== 'dm') throw new Stop(403, 'Only the DM can do that.'); const b = await body(req);
-    if (!await env.DB.prepare('SELECT id FROM players WHERE id = ?').bind(Number(id)).first()) throw new Stop(404, 'That player isn’t there any more.');
-    await env.DB.prepare('INSERT INTO access (player, full, changed) VALUES (?1, ?2, ?3) ON CONFLICT (player) DO UPDATE SET full = excluded.full, changed = excluded.changed').bind(Number(id), b.full ? 1 : 0, Date.now()).run(); return { full: !!b.full };
-  }
-  if (kind === 'p' && extra === 'game' && /^[1-9]\d{0,8}$/.test(id || '') && m === 'PUT') {      // a World Book other than D&D, opened or closed for a player
-    if (me.role !== 'dm') throw new Stop(403, 'Only the DM can do that.'); const b = await body(req); if (!GAMES.includes(b.game)) throw new Stop(400, 'There’s no such World Book.');
-    if (!await env.DB.prepare('SELECT id FROM players WHERE id = ?').bind(Number(id)).first()) throw new Stop(404, 'That player isn’t there any more.'); await gameRows(env);
-    if (b.on) await env.DB.prepare('INSERT INTO game_access (player, game, changed) VALUES (?1, ?2, ?3) ON CONFLICT (player, game) DO UPDATE SET changed = excluded.changed').bind(Number(id), b.game, Date.now()).run();
-    else await env.DB.prepare('DELETE FROM game_access WHERE player = ? AND game = ?').bind(Number(id), b.game).run();
-    return { game: b.game, on: !!b.on };
   }
   if (kind === 'p' && !extra) {
     if (me.role !== 'dm') throw new Stop(403, 'Only the DM can do that.');
