@@ -8,9 +8,9 @@ import { styles } from '../../js/shared/ui.js';
 import { CPR, get, load, more, plural } from './data.js';
 import { camps, chars, crewOf, foldActs, me, needed, signedIn, tidyUp } from './store.js';
 import { derived } from './rules.js';
-import { neon, page, poster, rain, sheet, skyline, sticker, tape } from './look.js';
+import { answers, lamp, neon, page, poster, sheet, skyline, sticker, tape } from './look.js';
 
-const NAME = 'Cyberpunk RED', SECTIONS = [['', NAME], ['campaigns', 'Campaigns'], ['crew', 'Characters'], ['gigs', 'Gigs'], ['fight', 'Fights'], ['net', 'Netrunning'], ['market', 'Market'], ['garage', 'Garage'], ['look', 'Look up'], ['learn', 'Tutorial']];
+const NAME = 'Cyberpunk RED', SECTIONS = [['', NAME], ['campaigns', 'Campaigns'], ['crew', 'Characters'], ['gigs', 'Gigs'], ['fight', 'Fights'], ['net', 'Netrunning'], ['market', 'Market'], ['garage', 'Garage'], ['solo', 'Solo'], ['look', 'Look up'], ['learn', 'Tutorial']];
 export const nav = SECTIONS.map(([k, label]) => `<a href="#/cpr${k ? `/${k}` : ''}" data-nav="${k || 'cpr'}">${label}</a>`).join('');
 /** One page per line, indented by two spaces: tests/test_shelf.mjs reads this list. */
 const PAGES = {
@@ -23,10 +23,11 @@ const PAGES = {
   market: (p, q, site) => feature('market', p, q, site),
   garage: (p, q, site) => feature('garage', p, q, site),
   fight: (p, q, site) => feature('fight', p, q, site),
+  solo: (p, q, site) => feature('solo', p, q, site),
   look: (p, q, site) => feature('ref', p, q, site),
   learn: (p, q, site) => feature('learn', p, q, site),
 };
-const WHAT = { camps: 'Campaigns', city: 'The city map', maker: 'Making a character', sheet: 'Characters', gigs: 'Gigs', net: 'Netrunning', market: 'The market', garage: 'The garage', fight: 'Fights', ref: 'Look up', learn: 'Tutorial' };
+const WHAT = { camps: 'Campaigns', city: 'The city map', maker: 'Making a character', sheet: 'Characters', gigs: 'Gigs', net: 'Netrunning', market: 'The market', garage: 'The garage', solo: 'Solo play', fight: 'Fights', ref: 'Look up', learn: 'Tutorial' };
 const files = new Map(); let here = null, turn = 0;
 /** Opens a feature's file and lets it draw, unless somebody turned the page meanwhile. */
 async function feature(name, parts, params, site) {
@@ -42,7 +43,7 @@ async function feature(name, parts, params, site) {
 
 let has = false, tidy = false, chosen = '';
 /** The look, the books' packs and what people saved, once. */
-export async function open() { await Promise.all([sheet('cpr.css'), styles()]); has = await load(); if (signedIn()) await book.ready(); }
+export async function open() { await Promise.all([sheet('cpr.css'), styles()]); lamp(); has = await load(); if (signedIn()) await book.ready(); }
 /** The campaigns of whoever is signed in, for the shelf. */
 export async function campaigns() { if (!signedIn()) return []; await book.ready(); return camps().map(c => ({ id: c.id, name: c.d.name || 'A campaign', over: !!c.d.over, chars: crewOf(c).map(x => x.handle || x.name || 'No name yet') })); }
 export const choose = id => { chosen = id; };
@@ -58,7 +59,7 @@ export async function prepare(again) {
 }
 export function show(parts, params) {
   const site = { view, setTitle }, a = parts[1] || ''; turn++; try { here?.leave?.(); } catch (e) { console.error(e); } here = null; if (!Object.hasOwn(PAGES, a)) return false;
-  document.body.dataset.place = a === 'c' && has ? 'city' : a === 'net' && parts[2] && has ? 'net' : 'street'; if (document.body.dataset.place === 'street') rain();
+  document.body.dataset.place = a === 'c' && has ? 'city' : a === 'net' && parts[2] && has ? 'net' : 'street';
   if (!has && a) page(site, { title: NAME, lede: none() }); else PAGES[a](parts, params, site); guide();
   const mid = () => { const n = document.querySelector('.top .nav'), on = n?.querySelector('a.active'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); }; mid(); document.fonts?.ready.then(mid); return true;
 }
@@ -71,10 +72,12 @@ function home(site) {
   setTitle(NAME); const on = camps().filter(c => !c.d.over), mine = chars().filter(c => c.owner === me() && !c.dead), first = on[0];
   const door = (h, name, body, color, stamp = '') => poster({ title: name, body: `<p>${body}</p>`, href: `#/cpr/${h}`, color, stamp }), n = (k, one, many) => (CPR[k].length ? plural(CPR[k].length, one, many) : '');
   const facts = l => esc(l.filter(Boolean).join(', '));
-  site.view.innerHTML = `<section class="page cpr cpr-front"><header class="cpr-cover">${skyline(11)}<div class="cpr-say">${neon(NAME, { tag: 'h1', color: 'pink', flick: true })}<p class="lede">Loud streets, bad weather, worse employers. Get paid, get out, get the chrome cleaned.</p>
-      <p class="cpr-line">${!has ? '' : first ? `<a class="btn primary" href="#/cpr/c/${first.id}">Go on with ${esc(first.d.name || 'your campaign')}</a>` : '<a class="btn primary" href="#/cpr/campaigns">Start a campaign</a>'}${has ? '<a class="btn" href="#/cpr/crew/new">Make a character</a>' : ''}${has && CPR.tutorial ? `<a class="btn" href="#/cpr/learn">${learning()?.at ? 'Go on with the tutorial' : 'New here? Take the tutorial'}</a>` : ''}</p></div></header>
+  site.view.innerHTML = `<section class="page cpr cpr-front"><header class="cpr-cover">${skyline(11)}<div class="cpr-say">${neon(NAME, { tag: 'h1' })}<p class="lede">Hey, choom. Get paid, get out, get the chrome cleaned. So, what’ll it be?</p>
+      ${!has ? '' : answers([first ? [`Go on with ${first.d.name || 'your campaign'}`, `#/cpr/c/${first.id}`, 'your campaign on the map'] : ['Run the city', '#/cpr/campaigns', 'a campaign on the map'],
+        ['See my crew', mine.length ? '#/cpr/crew' : '#/cpr/crew/new', mine.length ? `${plural(mine.length, 'character')}` : 'make somebody, play them'], ['Go shopping', '#/cpr/market', 'guns, chrome, cars'], ['Jack in', '#/cpr/net', 'netruns'],
+        CPR.tutorial && ['How does this work?', '#/cpr/learn', learning()?.at ? 'go on with the tutorial' : 'take the tutorial']])}</div></header>
     ${has ? '' : `<p class="lede">${none()}</p>`}
     ${has && (on.length || mine.length) ? `<div class="cpr-two">${on.length ? `<section class="cpr-box c-cyan"><h2>Your campaigns</h2><ul class="cpr-rows">${on.slice(0, 5).map(c => `<li><a href="#/cpr/c/${c.id}">${esc(c.d.name || 'A campaign')}</a><span>${esc(crewOf(c).map(x => x.handle || x.name).filter(Boolean).join(', ') || 'No crew yet')}</span></li>`).join('')}</ul></section>` : ''}${mine.length ? `<section class="cpr-box c-sodium"><h2>Your characters</h2><ul class="cpr-rows">${mine.slice(0, 5).map(c => { const v = derived(c); return `<li><a href="#/cpr/crew/${c.id}">${esc(c.handle || c.name || 'No name yet')}</a><span>${c.draft ? 'Not finished' : facts([get('roles', c.role)?.name, `HP ${v.hp} of ${v.max}`])}</span></li>`; }).join('')}</ul></section>` : ''}</div>` : ''}
-    ${has ? `<div class="cpr-wallhead">${tape('Pick a door')}</div><div class="cpr-wall">${door('campaigns', 'The city', 'Run a campaign on the map: fixers, gangs, places and the jobs between them.', 'cyan', on.length ? `${on.length} running` : '')}${door('crew', 'Your crew', 'Play sheets that roll for you, with chrome, wounds and rent.', 'sodium', mine.length ? `${mine.length} yours` : '')}${door('gigs', 'Gigs', facts([n('missions', 'ready job'), n('encounters', 'encounter'), 'the week’s hustle']), 'pink')}${door('net', 'Netrunning', 'Build an architecture, jack in, go down floor by floor.', 'green')}${door('market', 'The market', facts([n('weapons', 'weapon'), n('cyberware', 'piece of cyberware', 'pieces of cyberware'), n('gear', 'piece of gear', 'pieces of gear')]), 'violet')}${door('garage', 'The garage', facts([n('vehicles', 'vehicle'), n('upgrades', 'upgrade')]) || 'Wheels, wings and hulls.', 'sodium')}${door('look', 'Look up', facts([n('rules', 'rule'), n('tables', 'table'), n('people', 'person', 'people'), n('places', 'place')]), 'red')}</div>
-      <footer class="cpr-colophon">${CPR.books.map(b => sticker(b.short || b.name, b.community ? 'violet' : 'cyan')).join('')}<p class="hint">Unofficial companion for the owner’s own books. Lettering: Big Shoulders and Jost, free under the SIL Open Font License.</p></footer>` : ''}</section>`;
+    ${has ? `<div class="cpr-wallhead">${tape('Everything in the book')}</div><div class="cpr-wall">${door('campaigns', 'The city', 'Run a campaign on the map: fixers, gangs, places and the jobs between them.', 'cyan', on.length ? `${on.length} running` : '')}${door('crew', 'Your crew', 'Play sheets that roll for you, with chrome, wounds and rent.', 'sodium', mine.length ? `${mine.length} yours` : '')}${door('gigs', 'Gigs', facts([n('missions', 'ready job'), n('encounters', 'encounter'), 'the week’s hustle']), 'pink')}${door('net', 'Netrunning', 'Build an architecture, jack in, go down floor by floor.', 'green')}${door('fight', 'Fights', 'The queue, the DVs, the armor and the damage, Round by Round.', 'red')}${door('market', 'The market', facts([n('weapons', 'weapon'), n('cyberware', 'piece of cyberware', 'pieces of cyberware'), n('gear', 'piece of gear', 'pieces of gear')]), 'violet')}${door('garage', 'The garage', facts([n('vehicles', 'vehicle'), n('upgrades', 'upgrade')]) || 'Wheels, wings and hulls.', 'sodium')}${door('solo', 'Solo play', 'No GM tonight? The dice answer instead.', 'cyan')}${door('look', 'Look up', facts([n('rules', 'rule'), n('tables', 'table'), n('people', 'person', 'people'), n('places', 'place')]), 'red')}</div>
+      <footer class="cpr-colophon">${CPR.books.map(b => sticker(b.short || b.name, b.community ? 'violet' : 'cyan')).join('')}<p class="hint">Unofficial companion for the owner’s own books. Lettering: Rajdhani and Saira, free under the SIL Open Font License.</p></footer>` : ''}</section>`;
 }

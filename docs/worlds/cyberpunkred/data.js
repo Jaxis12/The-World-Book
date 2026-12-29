@@ -1,7 +1,9 @@
 // What's in the books: packs (game-cyberpunkred-<book>) merged in book order. A later book's entry replaces one with the same id; two parts of the
-// same book that describe the same thing are joined. A table with add: true adds its rows. Whoever may open this book may read all of it;
-// only what people write in a campaign can be hidden (store.js).
+// same book that describe the same thing are joined. A table with add: true adds its rows. Whoever may open this book may read all of that.
+// The printed missions are in packs of their own (dm-cyberpunkred-<mission>), which the server gives only to the DM and to whoever the DM lets run
+// that one (store.js, letRun). On anybody else's page get('missions', ...) finds nothing: what a GM shows carries its own words (pins.js).
 import { cloud } from '../../js/shared/cloud.js';
+import { shelf } from '../../js/shared/saved.js';
 import { esc } from '../../js/shared/text.js';
 
 export const G = 'cyberpunkred';
@@ -12,10 +14,19 @@ for (const k of LISTS) { CPR[k] = []; CPR.by[k] = {}; }
 
 const isPack = p => p && typeof p === 'object' && p.game === G;
 let built = null;
+const kept = new Map(), HID = `dm-${G}-`;
+/** The hidden packs this person may have, kept in this browser until they change: [{ id, changed, pack }]. One that can't be fetched now comes the next time. */
+async function hidden() {
+  const out = []; for (const w of cloud.mine().filter(p => p.id.startsWith(HID))) try {
+    let got = kept.get(w.id); if (got?.changed !== w.changed) got = await shelf.get(`pack:${w.id}`).catch(() => null);
+    if (got?.changed !== w.changed) { const p = await cloud.call('GET', `/s/${w.id}`); got = { changed: w.changed, pack: JSON.parse(p.data) }; shelf.put(`pack:${w.id}`, got).catch(() => {}); } kept.set(w.id, got); out.push({ id: w.id, ...got });
+  } catch { /* the next time */ } return out;
+}
 /** Reads the packs this person has. True when there's any content. */
 export async function load() {
   await cloud.packsReady(); let got = cloud.shared().filter(x => isPack(x.pack));
   if (!got.length && cloud.who() && !cloud.who().off) { await cloud.fresh(0).catch(() => {}); got = cloud.shared().filter(x => isPack(x.pack)); }
+  if (got.length) got = [...got, ...(await hidden()).filter(x => isPack(x.pack))];
   const now = got.map(x => `${x.id}@${x.changed}`).sort().join(); if (now !== built) { built = now; build(got.map(x => x.pack)); } return CPR.books.length > 0;
 }
 /** Asks the server what's new, at most once a minute. True when the book changed since it was last read. */
@@ -31,6 +42,7 @@ export function build(packs) {
       if (!had) { at[k].set(x.id, CPR[k].length); CPR[k].push(e); } else CPR[k][i] = k === 'tables' && x.add ? { ...had, rows: [...(had.rows || []), ...(x.rows || [])] } : had.src === bk.id ? join(had, e) : e;
     }
   }
+  for (const s of CPR.skills) { const more = CPR.rules.filter(r => r.moves && r.id !== s.id && !r.same).map(r => r.title); if (s.pick === 'form' && more.length) s.options = [...new Set([...(s.options || []), ...more])].sort(); }      // a book that brings a new form brings it to the skill
   for (const k of LISTS) CPR.by[k] = Object.assign(Object.create(null), Object.fromEntries(CPR[k].map(x => [x.id, x]))); return CPR;
 }
 export const get = (list, id) => CPR.by[list]?.[id];

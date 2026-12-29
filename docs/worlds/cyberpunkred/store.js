@@ -17,6 +17,12 @@ export const personName = id => (id === me() ? cloud.who()?.me?.name || 'You' : 
 /** Whom a GM can invite: players this book is open for, and the DM. */
 export const guests = () => [...new Map([...people().filter(p => p.games?.includes(G)), ...(me() !== 0 ? [{ id: 0, name: personName(0) }] : [])].filter(p => p.id !== me()).map(p => [p.id, p])).values()];
 
+/** Who may run a printed mission beside the DM: players' numbers. Only an item of the DM's own counts, and the server looks at the same one (worker.js, mayRun). */
+const runsItem = (mission, b = book) => b.all('a').find(x => x.owner === 0 && x.d.g === G && x.d.t === 'runs' && x.d.from === mission);
+export const runners = (mission, b = book) => runsItem(mission, b)?.d.who || [];
+/** The DM lets these players run a mission: the server gives them its pack from now on, and takes it from whoever isn't named any more. */
+export function letRun(mission, who, b = book) { const had = runsItem(mission, b); if (!who.length && !had) return; if (!who.length) { b.remove(had.id, { undo: false }); return; } b.put({ id: had?.id || newId(), kind: 'a', see: 'none', d: { g: G, t: 'runs', from: mission, who } }, { undo: false }); }
+
 /** Items of this game. b: another book (the tests use their own). */
 export const items = (t, v, b = book) => b.all('a').filter(x => x.d.g === G && x.d.t === t && (v === undefined || x.d.v === v));
 export const camps = () => items('camp').sort((a, b) => !!a.d.over - !!b.d.over || (b.d.made || 0) - (a.d.made || 0));

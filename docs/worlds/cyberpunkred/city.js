@@ -1,4 +1,4 @@
-// The campaign's map: the city through a wet window, with everything the GM pinned on it. #/cpr/c/<campaign>, ?z=<district> looks at one
+// The campaign's map: the city as raised blocks, with everything the GM pinned on it. #/cpr/c/<campaign>, ?z=<district> looks at one
 // district, /<pin> flies into a pin (scenes.js), /list is all of it as a list. What a pin is and who sees it: pins.js.
 //
 // The land is one SVG whose <g> gets the camera, so it's sharp at every size; pins are buttons in a layer above it. Moving the camera sideways
@@ -10,10 +10,10 @@ import { ask, calm, gestures, menu, say } from '../../js/shared/ui.js';
 import { CPR, get, href, load, md, nameOf, pageTag, picOf, plain, plural } from './data.js';
 import { campOf, chars, crewOf, isGm, items, me, personName, put, secret, secretOf, settle, signedIn, table } from './store.js';
 import { KINDS, LISTS, Steps, districts, follow, inZone, kindFor, kindOf, nodes, once, pile, refOf, seats, shown, whole, zoneAt } from './pins.js';
-import { page, sheet, spray, sticker, still, tape, wetWindow } from './look.js';
+import { page, sheet, spray, sticker, still, tape } from './look.js';
 import { askNode, choose, doing, eye, here, scene, shape, sign, under } from './scenes.js';
 
-const FILL = { subA: '#ff9d2e', subB: '#ffc35c', rebA: '#22e0d8', rebB: '#6ff7d2', comA: '#ff2d5e', comB: '#ff5f8d', hot: '#ff3b1f', exe: '#a07bff', out: '#6b7fa8' }, WEIGHT = { gig: 9, fixer: 8, fight: 7, netrun: 6, corp: 5, gang: 4, place: 3, person: 2, note: 1 };
+const FILL = k => `var(--z-${/^(hot|exe|out)$/.test(k) ? k : String(k).slice(0, 3)})`, WEIGHT = { gig: 9, fixer: 8, fight: 7, netrun: 6, corp: 5, gang: 4, place: 3, person: 2, note: 1 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CAMS = new Map(), W = () => CPR.map?.w || 870, H = () => CPR.map?.h || 843, typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
 let cur = null, off = 0;
 
@@ -29,14 +29,11 @@ export async function view(parts, params, site) {
 
 function open(id, site) {
   let camp = campOf(id), as = null, at = '', zone = '', list = false, seen = '', linking = false, stale = false, dragging = null, frame = 0, flight = 0, lastK = 0, cam = CAMS.get(id)?.w === innerWidth ? { ...CAMS.get(id).cam } : null;
-  const out = picOf('photo-map') || picOf('bg-drive') || picOf('bg-rain') || picOf('bg-city');
-  site.view.innerHTML = `<section class="ct" aria-label="The city map"><div class="ct-out"${out ? ` style="background-image:url(${out.pic})"` : ''}></div>
-    <div class="ct-map" tabindex="0" role="group" aria-label="Map. Arrow keys move it, plus and minus zoom, 0 shows all of it. Tab goes from pin to pin."><svg class="ct-land" aria-hidden="true">${land()}</svg><div class="ct-pins"></div></div>
-    <svg class="ct-crack" viewBox="0 0 200 200" aria-hidden="true"><path d="M0 171l31-9 13-14 24-3 41-32 28 2 63-41M44 148l9-37 21-24 4-52 17-35M68 145l33 9 29 21 47 4 23 14M44 148L31 163 27 200M74 87L46 74 33 40 0 21M109 113l9-27 34-29 11-57M101 154l6 23 17 23M53 111L20 116 0 107M37 148l9-9 11 4 4 10-9 8-11-3zM130 175l22-31 48-8"/></svg><header class="ct-top"></header><div class="ct-zoom"><button type="button" data-do="nearer" aria-label="Zoom in">+</button><button type="button" data-do="further" aria-label="Zoom out">−</button><button type="button" data-do="fit" aria-label="Show the whole city">All</button></div>
+  site.view.innerHTML = `<section class="ct" aria-label="The city map"><div class="ct-map" tabindex="0" role="group" aria-label="Map. Arrow keys move it, plus and minus zoom, 0 shows all of it. Tab goes from pin to pin."><svg class="ct-land" aria-hidden="true">${land()}</svg><div class="ct-pins"></div></div>
+    <header class="ct-top"></header><div class="ct-zoom"><button type="button" data-do="nearer" aria-label="Zoom in">+</button><button type="button" data-do="further" aria-label="Zoom out">−</button><button type="button" data-do="fit" aria-label="Show the whole city">All</button></div>
     <aside class="ct-zone" hidden></aside><div class="ct-scene" hidden tabindex="-1"></div></section>`;
   const root = site.view.firstElementChild, $ = s => root.querySelector(s), map = $('.ct-map'), g = $('.ct-land > g'), layer = $('.ct-pins'), top = $('.ct-top'), side = $('.ct-zone'), box = $('.ct-scene'), steps = new Steps(camp);
   const fitTop = () => root.style.setProperty('--ct-top', `${Math.round(document.querySelector('.top')?.getBoundingClientRect().bottom || 0)}px`); fitTop();
-  const dry = wetWindow(root, { drops: innerWidth < 700 ? 130 : 420 });
 
   // ---- who's looking
   let X = null; const pins = new Map(), size = () => ({ w: map.clientWidth || innerWidth, h: map.clientHeight || innerHeight });
@@ -75,10 +72,9 @@ function open(id, site) {
 
   // ---- pins, names and strings
   function land() {
-    if (!CPR.map) return '<g></g>'; const m = CPR.map, d = s => shape(s.p), hot = m.shapes.filter(s => s.kind === 'hot'), com = m.shapes.filter(s => /^com/.test(s.kind));
-    return `<defs><pattern id="cthaz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h5v14H0z" fill="#ff3b1f" fill-opacity=".34"/></pattern><pattern id="ctscr" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><path d="M0 1h6M3 5.5h6" stroke="#ff8fb0" stroke-opacity=".34" stroke-width=".7"/></pattern></defs>
-      <g><g class="ct-shapes">${m.shapes.map((s, i) => `<path data-s="${i}" d="${d(s)}" fill="${FILL[s.kind] || '#6b7fa8'}"/>`).join('')}</g><g fill="url(#cthaz)">${hot.map(s => `<path d="${d(s)}"/>`).join('')}</g><g fill="url(#ctscr)">${com.map(s => `<path d="${d(s)}"/>`).join('')}</g>
-      ${['ct-road wide', 'ct-road mid', 'ct-road'].map(c => `<g class="${c}">${(m.roads || []).map(r => `<path d="${r.map(shape).join('')}"/>`).join('')}</g>`).join('')}<g class="ct-edge">${m.shapes.map(s => `<path d="${d(s)}"/>`).join('')}</g><g class="ct-lit-zone"></g><g class="ct-ties"></g><path class="ct-pull" d=""/></g>`;
+    if (!CPR.map) return '<g></g>'; const m = CPR.map, d = s => shape(s.p);
+    return `<g><g class="ct-under-land">${[6, 4, 2].map(y => `<g transform="translate(0 ${y})">${m.shapes.map(s => `<path d="${d(s)}"/>`).join('')}</g>`).join('')}</g><g class="ct-shapes">${m.shapes.map((s, i) => `<path data-s="${i}" d="${d(s)}" fill="${FILL(s.kind)}"/>`).join('')}</g>
+      ${['ct-road'].map(c => `<g class="${c}">${(m.roads || []).map(r => `<path d="${r.map(shape).join('')}"/>`).join('')}</g>`).join('')}<g class="ct-edge">${m.shapes.map(s => `<path d="${d(s)}"/>`).join('')}</g><g class="ct-lit-zone"></g><g class="ct-ties"></g><path class="ct-pull" d=""/></g>`;
   }
   function draw() {
     camp = campOf(id); if (!camp) { say('This campaign is gone.'); location.hash = '#/cpr/campaigns'; return; } steps.camp = camp; if (as !== null && !isGm(camp)) as = null; look();
@@ -215,5 +211,5 @@ function open(id, site) {
   const busy = () => dragging || (root.contains(document.activeElement) && typing() && document.activeElement.type !== 'search') || document.querySelector('dialog[open], .menu'), fresh = () => { if (!root.isConnected) return; if (busy()) { stale = true; return; } stale = false; seats(); if (follow()) { const next = items('camp').find(c => c.d.from === id); if (next && !campOf(id)) { location.hash = `#/cpr/c/${next.id}`; return; } } draw(); };
   const deaf = book.listen(why => { if (why === 'there') calm(fresh); else calm(() => (busy() ? (stale = true) : draw())); }), tick = setInterval(() => { if (stale) fresh(); if (document.visibilityState === 'visible') book.fresh?.(9000); }, 10000);
   root.addEventListener('focusout', () => setTimeout(() => stale && fresh(), 60)); const sized = new ResizeObserver(() => { fitTop(); const w = size().w; if (!cam || !w) return; if (sized.w && Math.abs(w - sized.w) > sized.w * .2) { cut(); cam = overview(); go.back = null; } sized.w = w; paint(true); }); sized.observe(map); sized.observe(document.querySelector('.top')); book.fresh?.(3000); seats(); load();
-  return { id, root, go, stop() { deaf(); clearInterval(tick); cut(); cancelAnimationFrame(frame); dry(); sized.disconnect(); document.removeEventListener('keydown', key); if (cam) CAMS.set(id, { w: innerWidth, cam: go.back && (at || list) ? go.back : cam }); } };
+  return { id, root, go, stop() { deaf(); clearInterval(tick); cut(); cancelAnimationFrame(frame); sized.disconnect(); document.removeEventListener('keydown', key); if (cam) CAMS.set(id, { w: innerWidth, cam: go.back && (at || list) ? go.back : cam }); } };
 }

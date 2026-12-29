@@ -1,8 +1,10 @@
-Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+The font Saira in this folder is used under the licence below (cut down to the letters the site needs).
+Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
+
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://openfontlicense.org
+
+This license is copied below, and is also available with a FAQ at: https://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

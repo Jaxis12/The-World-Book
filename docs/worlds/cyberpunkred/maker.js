@@ -44,7 +44,7 @@ function draw(box) {
 }
 /** The figure at the side, with the numbers as they stand. */
 function side(ch) {
-  const r = get('roles', ch.role), v = derived(ch), has = STATS.some(k => ch.stats[k]); return `<div class="cr-who">${r ? img(`role-${r.id}`, `A ${nameOf(r)}`, 'cr-cut') : ''}<div class="cr-sign">${r ? neon(nameOf(r), { color: 'pink', flick: true }) : neon('Nobody yet', { dead: true })}</div></div>
+  const r = get('roles', ch.role), v = derived(ch), has = STATS.some(k => ch.stats[k]); return `<div class="cr-who">${r ? img(`role-${r.id}`, `A ${nameOf(r)}`, 'cr-cut') : ''}<div class="cr-sign">${r ? neon(nameOf(r), { color: 'pink' }) : neon('Nobody yet', { dead: true })}</div></div>
     ${has ? `<dl class="cr-vitals"><div><dt>Hit Points</dt><dd>${v.max}</dd></div><div><dt>Humanity</dt><dd>${v.hum}</dd></div><div><dt>Armor</dt><dd>${v.armor.body.sp || 0}</dd></div><div><dt>Cash</dt><dd>${ch.method ? money(ch.eb) : '–'}</dd></div></dl>` : ''}`;
 }
 

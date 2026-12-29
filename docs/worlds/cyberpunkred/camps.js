@@ -37,7 +37,7 @@ function listHtml() {
     ${l.filter(offered).map(offerHtml).join('')}${l.length ? `<ul class="cpr-wall cc-camps" style="list-style:none;padding:0">${l.map(c => `<li>${card(c)}</li>`).join('')}</ul>` : empty('You aren’t in a campaign yet. Start one yourself, or ask your GM to invite you.')}`;
 }
 const offerHtml = c => `<section class="cpr-box c-sodium cc-offer"><h2>${esc(personName(c.owner))} wants you to run ${esc(c.d.name)}</h2><p>You get the whole city with every secret in it, and ${esc(personName(c.owner))} becomes a player. If you still want to play in it yourself, don’t: the secrets are in there.</p><p class="cpr-line"><button type="button" class="btn primary" data-do="take:${c.id}">Run it from now on</button></p></section>`;
-const invite = who => { const g = guests(); return g.length ? `<fieldset><legend>Who plays?</legend>${g.map(p => `<label class="tick"><input type="checkbox" name="who" value="${p.id}" ${who.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</fieldset>` : '<p class="hint">There’s nobody to invite yet. The DM opens this book for each player on the shelf, under Players and access.</p>'; };
+const invite = who => { const g = guests(); return g.length ? `<fieldset><legend>Who plays?</legend>${g.map(p => `<label class="tick"><input type="checkbox" name="who" value="${p.id}" ${who.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</fieldset>` : '<p class="hint">There’s nobody to invite yet. Everybody with a player code can be invited: the DM gives those out on the shelf.</p>'; };
 
 /** Makes a campaign. how: 'empty', 'city', or the id of a printed mission. */
 export function start(name, who, how) {

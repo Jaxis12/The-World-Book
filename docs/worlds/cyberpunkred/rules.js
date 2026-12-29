@@ -25,8 +25,13 @@ export const note = (ch, text, more = {}) => ({ ...ch, log: [...(ch.log || []), 
 
 // ------------------------------------------------------------------ what a character has now
 const piece = c => get('cyberware', c.ref) || {}, count = (ch, ref) => ch.cyber.filter(c => c.ref === ref).length;
+/** One wide eye instead of two: whatever is in it counts as a pair by itself. */
+const alwaysPair = (ch, c) => { const h = ch.cyber.find(y => y.id === c.in); return !!h && piece(h).givesFor === 'Cyberoptics'; };
+/** A whole body of metal, or a set of cyberware bought in one go. What came with it has its id in pkg. */
+const WHOLE = 'Full Body Conversion', PACK = 'Exotic package';
+export const isBorg = ch => ch.cyber.some(c => piece(c).cat === WHOLE);
 /** Does a piece do anything? One that only works as a pair needs its twin in another limb or eye; a chip has to be in a socket; some need a number of them. */
-export function works(ch, c) { const x = piece(c); if (x.pair && new Set(ch.cyber.filter(y => y.ref === c.ref).map(y => y.in)).size < 2) return false; if (x.cat === 'Chipware' && !c.in) return false; return !(x.bonusFrom && count(ch, c.ref) < x.bonusFrom); }
+export function works(ch, c) { const x = piece(c); if (x.pair && !alwaysPair(ch, c) && new Set(ch.cyber.filter(y => y.ref === c.ref).map(y => y.in)).size < 2) return false; if (x.cat === 'Chipware' && !c.in) return false; return !(x.bonusFrom && count(ch, c.ref) < x.bonusFrom); }
 /** Injuries whose effect counts now: a Quick Fix holds until the day is over. */
 const sore = ch => ch.injuries.filter(i => !i.fix).map(i => get('injuries', i.ref)).filter(Boolean), wants = (ch, k) => sore(ch).reduce((a, i) => a + num(i.mods?.[k]), 0);
 export const humMost = ch => Math.max(0, ch.stats.EMP * 10 - ch.cyber.reduce((a, c) => a + (num(c.hl) > 0 ? (piece(c).cat === 'Borgware' ? 4 : 2) : 0), 0));
@@ -35,7 +40,7 @@ export const woundOf = (hp, max) => (hp >= max ? 'fine' : hp < 1 ? 'mortal' : hp
 export const WOUND = { fine: { name: 'Unhurt', n: 0 }, light: { name: 'Lightly Wounded', n: 0, dv: 10 }, serious: { name: 'Seriously Wounded', n: -2, dv: 13 }, mortal: { name: 'Mortally Wounded', n: -4, dv: 15 }, dead: { name: 'Dead', n: 0 } };
 /** The armor somebody has on in one place: every layer with what it still stops. Only the best one counts. */
 export function layers(ch, where) {
-  const worn = ch.gear.filter(g => g.list === 'armor' && g.worn && (g.where || 'body') === where).map(g => ({ id: g.id, x: get('armor', g.ref), gone: num(g.gone?.[where]) })), skin = ch.cyber.filter(c => piece(c).sp).map(c => ({ id: c.id, x: piece(c), gone: num(c.gone?.[where]), skin: true }));
+  const worn = ch.gear.filter(g => g.list === 'armor' && g.worn && (g.where || 'body') === where).map(g => ({ id: g.id, x: get('armor', g.ref), gone: num(g.gone?.[where]) })), skin = ch.cyber.filter(c => piece(c).sp && piece(c).cat !== WHOLE).map(c => ({ id: c.id, x: piece(c), gone: num(c.gone?.[where]), skin: true }));
   return [...worn, ...skin].filter(l => l.x?.sp).map(l => ({ ...l, name: l.x.name, max: l.x.sp, sp: Math.max(0, l.x.sp - l.gone) })).sort((a, b) => b.sp - a.sp);
 }
 /**
@@ -44,9 +49,9 @@ export function layers(ch, where) {
  */
 export function derived(c) {
   const ch = c.gear && c.cyber && c.injuries ? c : fresh(c), s = { ...ch.stats }, on = ch.cyber.filter(x => works(ch, x)).map(piece), base = { ...s };
-  for (const x of on) if (x.body) s.BODY = Math.max(s.BODY, Math.min(num(x.bodyMax, 99), s.BODY + x.body)); for (const x of on) if (x.setBody) s.BODY = Math.max(s.BODY, x.setBody);
+  for (const x of on) if (x.body) s.BODY = Math.max(s.BODY, Math.min(num(x.bodyMax, 99), s.BODY + x.body)); for (const x of on) if (x.setBody) s.BODY = Math.max(s.BODY, x.setBody); for (const x of on) for (const [k, v] of Object.entries(x.statsMin || {})) s[k] = Math.max(s[k], num(v));
   const max = 10 + 5 * Math.ceil((s.BODY + s.WILL) / 2), hp = max - ch.lost, state = ch.dead ? 'dead' : woundOf(hp, max), humMax = humMost(ch), hum = ch.hum === null ? ch.stats.EMP * 10 : ch.hum; s.EMP = Math.max(0, Math.min(ch.stats.EMP, Math.floor(hum / 10)));
-  const pen = ch.gear.filter(g => g.list === 'armor' && g.worn).map(g => get('armor', g.ref)?.penalty).filter(Boolean), penalty = Object.fromEntries(['REF', 'DEX', 'MOVE'].map(k => [k, Math.min(0, ...pen.map(p => num(p[k])))])); for (const k of ['REF', 'DEX', 'MOVE']) s[k] = Math.max(0, s[k] + penalty[k]);
+  const pen = ch.gear.filter(g => g.list === 'armor' && g.worn).map(g => get('armor', g.ref)?.penalty).concat(on.filter(x => x.sp && x.cat !== WHOLE).map(x => x.penalty)).filter(Boolean), penalty = Object.fromEntries(['REF', 'DEX', 'MOVE'].map(k => [k, Math.min(0, ...pen.map(p => num(p[k])))])); for (const k of ['REF', 'DEX', 'MOVE']) s[k] = Math.max(0, s[k] + penalty[k]);
   const slow = wants(ch, 'MOVE') + (state === 'mortal' ? -6 : 0); if (slow) s.MOVE = Math.min(s.MOVE, Math.max(1, s.MOVE + slow));
   const at = where => { const l = layers(ch, where); return { sp: l[0]?.sp || 0, max: l[0]?.max || 0, name: l[0]?.name || '', layers: l }; }, sh = ch.gear.find(g => g.list === 'armor' && g.worn && get('armor', g.ref)?.shieldHp), arm = ch.cyber.some(x => piece(x).base && piece(x).cat === 'Cyberarm');
   return { stats: s, base, hp, max, sw: Math.ceil(max / 2), state, ds: s.BODY, dsp: sore(ch).reduce((a, i) => a + num(i.penalty), 0) + ch.dsp, hum, humMax, emp: s.EMP, luck: Math.max(0, s.LUCK - ch.luck), luckMax: s.LUCK, move: s.MOVE, init: s.REF + on.reduce((a, x) => a + num(x.initiative), 0), initMaybe: on.reduce((a, x) => a + num(x.initiativeActive), 0),
@@ -149,36 +154,56 @@ const MORE = { Cyberarm: 'extraArms', Cyberoptics: 'extraEyes' }, limbs = (ch, c
  */
 export function slots(c) {
   const ch = c.gear && c.cyber && c.injuries ? c : fresh(c), take = l => l.reduce((a, x) => a + num(piece(x).slots, 1), 0), out = [], group = (id, cat, name, has, pieces, more = {}) => { const used = take(pieces) + num(more.also); out.push({ id, cat, name, has, used, free: has === null ? null : has - used, pieces, ...more }); };
-  for (const [cat, has] of Object.entries(FREE)) group(cat, cat, cat, has, ch.cyber.filter(x => piece(x).cat === cat));
-  for (const b of ch.cyber.filter(x => piece(x).base)) { const p = piece(b), n = ch.cyber.filter(x => x.ref === b.ref).indexOf(b) + 1; group(b.id, p.cat, `${p.name}${count(ch, b.ref) > 1 ? ` ${n}` : ''}`, num(p.gives) + (p.cat === 'Cyberaudio' ? ch.cyber.reduce((a, x) => a + num(piece(x).extraAudio), 0) : 0), ch.cyber.filter(x => x.in === b.id), { base: b, also: p.cat === 'Neuralware' ? ch.cyber.reduce((a, x) => a + num(piece(x).neuralSlots), 0) : 0 }); }
-  for (const b of ch.cyber.filter(x => piece(x).givesFor)) group(b.id, piece(b).givesFor, piece(b).name, num(piece(b).gives), ch.cyber.filter(x => x.in === b.id), { base: b });      // a hand with room for fingers
+  const twice = isBorg(ch) ? 2 : 1;      // a body of metal has double the room
+  for (const [cat, has] of Object.entries(FREE)) group(cat, cat, cat, has * (cat === 'Fashionware' ? 1 : twice), ch.cyber.filter(x => piece(x).cat === cat));
+  for (const b of ch.cyber.filter(x => piece(x).base)) { const p = piece(b), n = ch.cyber.filter(x => x.ref === b.ref).indexOf(b) + 1; group(b.id, p.cat, `${p.name}${count(ch, b.ref) > 1 ? ` ${n}` : ''}`, num(p.gives) * twice + (p.cat === 'Cyberaudio' ? ch.cyber.reduce((a, x) => a + num(piece(x).extraAudio), 0) : 0), ch.cyber.filter(x => x.in === b.id), { base: b, also: p.cat === 'Neuralware' ? ch.cyber.reduce((a, x) => a + num(piece(x).neuralSlots), 0) : 0 }); }
+  for (const b of ch.cyber.filter(x => piece(x).givesFor)) group(b.id, piece(b).givesFor, piece(b).name, num(piece(b).gives) * (piece(b).givesFor === 'Cyberoptics' ? twice : 1), ch.cyber.filter(x => x.in === b.id), { base: b });      // a hand with room for fingers
   for (const s of ch.cyber.filter(x => piece(x).chips)) { const l = ch.cyber.filter(x => x.in === s.id); out.push({ id: s.id, cat: 'Chipware', name: piece(s).name, has: piece(s).chips, used: l.length, free: piece(s).chips - l.length, pieces: l, socket: s }); }
   for (const cat of ['Cyberarm', 'Cyberleg']) { const l = ch.cyber.filter(x => x.in === `meat:${cat}`); if (l.length) out.push({ id: `meat:${cat}`, cat, name: cat === 'Cyberarm' ? 'Flesh arms' : 'Flesh legs', has: null, used: l.length, free: null, pieces: l }); }
-  for (const [id, name, l] of [['Borgware', 'Borgware', ch.cyber.filter(x => piece(x).cat === 'Borgware')], ['loose', 'Not plugged in', ch.cyber.filter(x => piece(x).cat === 'Chipware' && !x.in)]]) if (l.length) out.push({ id, cat: id === 'loose' ? 'Chipware' : id, name, has: null, used: l.length, free: null, pieces: l });
+  for (const [id, name, l] of [['Borgware', 'Borgware', ch.cyber.filter(x => piece(x).cat === 'Borgware')], ['loose', 'Not plugged in', ch.cyber.filter(x => piece(x).cat === 'Chipware' && !x.in)], ...[WHOLE, PACK, 'Cyberchair'].map(k => [k, k, ch.cyber.filter(x => piece(x).cat === k)])]) if (l.length) out.push({ id, cat: id === 'loose' ? 'Chipware' : id, name, has: null, used: l.length, free: null, pieces: l });
   return out;
 }
 /** Where a piece can go now: ids of slots() groups, best first. A twin for a pair goes in the other limb. Empty: nowhere. */
 export function placesFor(c, x) {
   const ch = fresh(c), all = slots(ch), need = num(x.slots, 1); if (x.base) return ch.cyber.filter(y => y.ref === x.id).length + ch.cyber.filter(y => y.in === `meat:${x.cat}`).length < limbs(ch, x.cat) ? [''] : [];
-  if (FREE[x.cat]) return all.find(g => g.id === x.cat).free >= need ? [x.cat] : []; if (x.cat === 'Borgware') return num(x.slots) ? all.filter(g => g.base && x.needs?.includes(g.base.ref) && g.free >= x.slots).map(g => g.id) : ['Borgware']; if (x.cat === 'Chipware') return [...all.filter(g => g.socket && g.free > 0).map(g => g.id), 'loose'];
+  if (FREE[x.cat]) return all.find(g => g.id === x.cat).free >= need ? [x.cat] : []; if (x.cat === 'Borgware') return num(x.slots) ? all.filter(g => g.base && x.needs?.includes(g.base.ref) && g.free >= x.slots).map(g => g.id) : ['Borgware']; if ([WHOLE, PACK, 'Cyberchair'].includes(x.cat)) return [x.cat]; if (x.cat === 'Chipware') return [...all.filter(g => g.socket && g.free > 0).map(g => g.id), 'loose'];
   const homes = all.filter(g => g.base && (x.needsAny ? x.needsAny.includes(g.base.ref) : g.cat === x.cat) && g.free >= need && !(x.pair && g.pieces.some(p => p.ref === x.id))).map(g => g.id);
   if (x.meat && LIMBS[x.cat]) { const used = ch.cyber.filter(y => (piece(y).base && piece(y).cat === x.cat) || y.in === `meat:${x.cat}`).length; if (used < 2) homes.push(`meat:${x.cat}`); } return homes;
 }
 /** Can they have it put in, and if not, why? { ok, why, places } */
 export function canInstall(c, x) {
-  const ch = fresh(c), no = why => ({ ok: false, why, places: [] }); if (!x) return no('It isn’t in the books.'); if (x.max && count(ch, x.id) >= x.max) return no('One is the most anybody can have.');
+  const ch = fresh(c), no = why => ({ ok: false, why, places: [] }); if (!x) return no('It isn’t in the books.'); if (x.needsFbc && !isBorg(ch)) return no('Only a Full Body Conversion can have it.'); if (x.max && count(ch, x.id) >= x.max) return no('One is the most anybody can have.');
   if (x.speedware && ch.cyber.some(y => piece(y).speedware)) return no('Only one piece of speedware fits.'); if (x.needsBody && derived(ch).stats.BODY < x.needsBody) return no(`It takes BODY ${x.needsBody}.`);
-  for (const r of new Set(x.needs || [])) { const n = x.needs.filter(y => y === r).length; if (count(ch, r) < n) return no(`It needs ${n > 1 ? `${n} times ` : ''}${get('cyberware', r)?.name || r}.`); }
+  for (const r of new Set(x.needs || [])) { const n = x.needs.filter(y => y === r).length; if (isBorg(ch) && r === 'grafted-muscle-and-bone-lace') continue; if (count(ch, r) < n) return no(`It needs ${n > 1 ? `${n} times ` : ''}${get('cyberware', r)?.name || r}.`); }
   if (x.needsAny && !x.needsAny.some(r => count(ch, r))) return no(`It needs ${x.needsAny.map(r => get('cyberware', r)?.name || r).join(' or ')}.`); if (x.neuralSlots && !slots(ch).some(g => g.cat === 'Neuralware' && g.free >= x.neuralSlots)) return no('There’s no Option Slot left for it in the Neuralware.');
+  if (x.cat === PACK) { const left = putSet(copy(ch), x).left; if (left.length) return no(`There’s no room for all of it. This won’t fit: ${[...new Set(left)].map(r => get('cyberware', r)?.name || r).join(', ')}.`); }
   const places = placesFor(ch, x); return places.length ? { ok: true, why: '', places } : no(x.base ? 'There’s no place left for another.' : 'There’s no Option Slot left for it.');
 }
+/** What therapy can't win back for one piece. */
+const mark = x => (num(x.hl) > 0 ? (x.cat === 'Borgware' ? 4 : 2) : 0);
+/**
+ * Everything a set or a whole body comes with goes in: what others are built into first. Changes ch. A set skips what somebody has already, unless more of it adds up,
+ * and then takes less Humanity. { ch, piece, spared (Humanity), left (what found no place) }
+ */
+function putSet(ch, x, choice = '') {
+  const had = {}, whole = x.cat === WHOLE; if (!whole) for (const c of ch.cyber) had[c.ref] = (had[c.ref] || 0) + 1;
+  const top = { id: uid(), ref: x.id, in: '', hl: 0 }, swap = r => (x.choose?.[r]?.includes(choice) ? choice : r), add = (r, at, hl) => ch.cyber.push({ id: uid(), ref: r, in: ['loose', ...Object.keys(FREE), 'Borgware'].includes(at) ? '' : at, hl, pkg: top.id }); let spared = 0; ch.cyber.push(top);
+  let left = [...(x.includes || []).map(r => [r, !whole]), ...(x.includesHl || []).map(r => [r, true])].map(([r, costs]) => ({ r: swap(r), costs })).filter(({ r }) => { const y = get('cyberware', r); if (!y) return false; if (had[r] > 0 && !y.stacks) { had[r]--; spared += mark(y); return false; } return true; });
+  for (let n = -1; left.length && left.length !== n;) { n = left.length; left = left.filter(({ r, costs }) => { const y = get('cyberware', r), can = canInstall(ch, y); if (!can.ok) return true; add(r, can.places.find(p => !p.startsWith('meat:')) ?? can.places[0], costs ? mark(y) : 0); return false; }); }
+  if (whole) { for (const { r, costs } of left) { const y = get('cyberware', r), g = slots(ch).filter(q => q.base && (y.needsAny ? y.needsAny.includes(q.base.ref) : q.cat === y.cat)).sort((a, b) => b.free - a.free)[0]; add(r, g?.id || '', costs ? mark(y) : 0); } left = []; }      // its makers fitted it: a full slot doesn't keep it out
+  return { ch, piece: top, spared, left: left.map(l => l.r) };
+}
+/** Dice for Humanity, also several kinds in a row: "2d6/2+15d6". */
+const lossOf = (x, rnd) => String(x.hlDice).split('+').reduce((a, d1) => a + (x.hlRound === 'down' && /\/2$/.test(d1) ? Math.floor(rollDice(d1.slice(0, -2), rnd).total / 2) : rollDice(d1, rnd).total), 0);
 /** Puts a piece in. making: a new character loses the printed Humanity, afterwards it's rolled. at: one of placesFor(). hl: a number rolled at the table. { ok, why, ch, hl, piece } */
 export function install(c, ref, { making = false, at, hl, pick = '', rnd = Math.random } = {}) {
-  const ch = copy(fresh(c)), x = get('cyberware', ref), can = canInstall(ch, x); if (!can.ok) return { ...can, ch }; const place = at !== undefined && can.places.includes(at) ? at : can.places[0], half = x.hlRound === 'down' && /\/2$/.test(x.hlDice || ''), cost = Math.max(0, hl ?? (making || !x.hlDice ? num(x.hl) : half ? Math.floor(rollDice(x.hlDice.slice(0, -2), rnd).total / 2) : rollDice(x.hlDice, rnd).total));
+  const ch = copy(fresh(c)), x = get('cyberware', ref), can = canInstall(ch, x); if (!can.ok) return { ...can, ch }; const cost = Math.max(0, hl ?? (making || !x.hlDice ? num(x.hl) : lossOf(x, rnd)));
+  if (x.cat === WHOLE || x.cat === PACK) { if (x.cat === WHOLE) ch.cyber = ch.cyber.filter(c1 => x.needs?.includes(c1.ref)); const s = putSet(ch, x, pick), lost = hl === undefined ? Math.max(0, cost - s.spared) : cost; s.piece.took = lost; return { ok: true, why: '', hl: lost, piece: s.piece, ch: lost ? loseHum(s.ch, lost) : s.ch }; }      // a new body: the old one stays behind with everything in it
+  const place = at !== undefined && can.places.includes(at) ? at : can.places[0];
   const p = { id: uid(), ref, in: ['loose', ...Object.keys(FREE), 'Borgware'].includes(place) ? '' : place, hl: cost, ...(pick ? { pick } : {}) }; ch.cyber.push(p); return { ok: true, why: '', hl: cost, piece: p, ch: cost ? loseHum(ch, cost) : ch };
 }
 /** Takes a piece out, with everything built into it. The Humanity isn't given back; it only can be won back further. */
-export function uninstall(c, id) { const ch = copy(fresh(c)), gone = new Set([id]); let n = 0; while (n !== gone.size) { n = gone.size; for (const x of ch.cyber) if (gone.has(x.in)) gone.add(x.id); } ch.cyber = ch.cyber.filter(x => !gone.has(x.id) || (piece(x).cat === 'Chipware' && x.id !== id)).map(x => (gone.has(x.in) ? { ...x, in: '' } : x)); return ch; }
+export function uninstall(c, id) { const ch = copy(fresh(c)), gone = new Set([id]); let n = 0; while (n !== gone.size) { n = gone.size; for (const x of ch.cyber) if (gone.has(x.in) || gone.has(x.pkg)) gone.add(x.id); } ch.cyber = ch.cyber.filter(x => !gone.has(x.id) || (piece(x).cat === 'Chipware' && x.id !== id && !gone.has(x.pkg))).map(x => (gone.has(x.in) ? { ...x, in: '' } : x)); return ch; }
 export { uninstall as remove };
 /** Plugs a chip into a socket, or takes it out (socket ''). */
 export function plug(c, id, socket = '') { const ch = copy(fresh(c)), x = ch.cyber.find(y => y.id === id), g = slots(ch).find(y => y.id === socket && y.socket); if (x && piece(x).cat === 'Chipware' && (!socket || g?.free > 0)) x.in = socket; return ch; }
