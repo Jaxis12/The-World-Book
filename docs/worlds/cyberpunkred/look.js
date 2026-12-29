@@ -4,7 +4,7 @@
 // COLOR      what a colour means: job pink, person sodium, place cyan, gang red, corp violet, net green. As a class: c-pink, c-cyan, c-sodium, c-violet, c-red, c-green.
 //            Only for drawing on a canvas. On a page, use the class: cpr.css knows the colour by night and by day.
 // KIND       the colour of a kind of node: KIND.fixer -> 'sodium'
-// page(site, { title, lede, crumbs: [[words, address]], tools, body, cls })   a whole page with its heading. Returns its element.
+// page(site, { title, lede, crumbs: [[words, address]], tools, body, cls, back })   a whole page with its heading. Returns its element. back: pictures of the packs, the first there is goes behind the heading.
 // neon(words, { color, tag, href, dead })          big letters: the title, a sign
 // box(body, { color, title, tag })                 a panel with one corner cut off
 // poster({ title, body, foot, href, act, stamp, color })   a tile. act: a data-do for a button in place of a link
@@ -17,6 +17,7 @@
 // lamp()                the day and night switch in the header; isDay(), setDay(on). Kept on this device.
 // sheet('net.css')      loads a style file of this book once; wait for it before drawing
 import { esc } from '../../js/shared/text.js';
+import { picOf } from './data.js';
 
 export const COLOR = { pink: '#ff2d78', cyan: '#22e0d8', sodium: '#ff9d2e', violet: '#9a5cff', red: '#ff3b1f', green: '#38ff7a' };
 export const KIND = { job: 'pink', gig: 'pink', mission: 'pink', person: 'sodium', fixer: 'sodium', crew: 'sodium', place: 'cyan', zone: 'cyan', gang: 'red', fight: 'red', corp: 'violet', net: 'green', run: 'green' };
@@ -37,8 +38,9 @@ export const bar = (now, max, { name = '', color = 'pink' } = {}) => `<div class
 export const tabs = (list, on, name = 'Show') => `<div class="cpr-tabs" role="group" aria-label="${esc(name)}">${list.map(([k, w]) => `<button type="button" data-tab="${esc(k)}" aria-pressed="${k === on}">${esc(w)}</button>`).join('')}</div>`;
 export const answers = l => `<nav class="cpr-answers" aria-label="What to do">${l.filter(Boolean).map(([w, a, n], i) => `<a href="${esc(a)}"${i ? '' : ' class="main"'}>${esc(w)}${n ? `<span>${esc(n)}</span>` : ''}</a>`).join('')}</nav>`;
 export const empty = (words, more = '') => `<div class="cpr-empty"><p>${esc(words)}</p>${more}</div>`;
-export function page(site, { title, lede = '', crumbs = [], tools = '', body = '', cls = '', color = 'pink' }) {
-  site.setTitle(title); site.view.innerHTML = `<section class="page cpr ${cls}">${crumbs.length ? `<nav class="cpr-crumb" aria-label="Where you are">${crumbs.map(([w, a]) => `<a href="${esc(a)}">${esc(w)}</a>`).join(' <span aria-hidden="true">/</span> ')}</nav>` : ''}<header class="cpr-head">${spray(title, 'h1', color)}${lede ? `<p class="lede">${lede}</p>` : ''}${tools ? `<div class="cpr-line">${tools}</div>` : ''}</header>${body}</section>`; return site.view.firstElementChild;
+export function page(site, { title, lede = '', crumbs = [], tools = '', body = '', cls = '', color = 'pink', back = [] }) {
+  const a = back.map(picOf).find(Boolean);
+  site.setTitle(title); site.view.innerHTML = `<section class="page cpr ${cls}">${crumbs.length ? `<nav class="cpr-crumb" aria-label="Where you are">${crumbs.map(([w, a]) => `<a href="${esc(a)}">${esc(w)}</a>`).join(' <span aria-hidden="true">/</span> ')}</nav>` : ''}<header class="cpr-head${a ? ' on-pic' : ''}">${a ? `<div class="cpr-back" style="background-image:url(${a.pic})" aria-hidden="true"></div>` : ''}${spray(title, 'h1', color)}${lede ? `<p class="lede">${lede}</p>` : ''}${tools ? `<div class="cpr-line">${tools}</div>` : ''}</header>${body}</section>`; return site.view.firstElementChild;
 }
 
 /** Rows of towers with lit windows under a red sun. The same seed gives the same city; cpr.css colours it by night and by day. */

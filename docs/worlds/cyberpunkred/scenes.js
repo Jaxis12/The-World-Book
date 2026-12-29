@@ -11,6 +11,7 @@ import { CPR, brief, get, href, linkTo, md, money, nameOf, pageTag, picOf, plura
 import { act, change, me, personName, put, remove, secret, secretOf, settle, share, table, tellRoll } from './store.js';
 import { KINDS, ebIn, hang, kindOf, on, payOut, pile, refOf, shown, whole, zoneAt } from './pins.js';
 import { neon, poster, tape } from './look.js';
+import { gallery, shots } from './pics.js';
 
 /** Places have a sign for what they are. */
 const DOOR = [[/bar|club/i, 'M5 4h14l-7 8zM12 12v8M8 20h8M8 7h8'], [/restaurant|food/i, 'M7 3v7a2 2 0 0 0 4 0V3M9 12v9M16 3c-2 2-2 7 0 9v9'], [/hospital|clinic|body/i, 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'], [/police/i, 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4'], [/fire/i, 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 2 3 1-2 1-5 1-8z'], [/office|bank/i, 'M6 21V4h12v17M4 21h16M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2'], [/church/i, 'M12 2v7M9 5h6M5 21v-8l7-5 7 5v8zM10 21v-4h4v4'], [/government|universit|academy/i, 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18'], [/stadium|amusement/i, 'M4 21V6l7 2-7 3M3 21h18M8 21a4 6 0 0 1 8 0M20 21v-9']];
@@ -27,9 +28,13 @@ export const under = n => [roleName(n.d.role), n.d.tag].filter(Boolean).join(', 
 const first = (...l) => l.find(id => id && picOf(id)) || '';
 const LOOK = { bar: ['photo-bar', 'bg-hall'], club: ['bg-club'], restaurant: ['bg-food'], hospital: ['photo-clinic', 'bg-trauma'], clinic: ['photo-clinic', 'bg-ripper'], 'body bank': ['bg-ripper'], office: ['photo-corpo', 'bg-skyline'], bank: ['photo-corpo', 'bg-rich'], 'police station': ['bg-av'], police: ['bg-av'], government: ['bg-av'], stadium: ['bg-crowd'], housing: ['photo-apartment', 'bg-life'], 'apartment building': ['photo-apartment', 'bg-life'], camp: ['photo-badlands', 'bg-badlands'], 'construction site': ['photo-waterfront', 'bg-harbor'], 'amusement park': ['photo-pacifica', 'bg-dusk'], market: ['photo-market', 'bg-market'], 'gang hideout': ['photo-combat-zone', 'bg-ruins'] };
 const AREA = [[/hot/i, ['photo-combat-zone', 'bg-ruins']], [/combat/i, ['photo-combat-zone', 'bg-crowd']], [/suburb/i, ['photo-heywood', 'bg-future']], [/exec/i, ['photo-rich', 'bg-rich']], [/perimeter|road/i, ['photo-badlands', 'bg-badlands']]];
-const paint = n => { const type = get('zones', zoneAt(n.d.x, n.d.y))?.zoneType || ''; return first(n.d.pic, ...(LOOK[n.d.tag] || []), ...(AREA.find(([r]) => r.test(type))?.[1] || []), 'photo-street', 'bg-city'); };
+/** What a pin's book entry looks like. Only from what the pin openly says (d.ref), so a GM who looks as a player sees what players see. */
+const own = n => { const w = n.d.ref && whole(n.d.ref.list, n.d.ref.id); return w ? first(...[...w.all].reverse().map(x => x.id)) : ''; };
+/** The painting of the district a pin stands in: the newer book's. */
+const zonePic = id => { const w = id && whole('zones', id); return w ? first(...[...w.all].reverse().map(x => x.id)) : ''; };
+const paint = n => { const type = get('zones', zoneAt(n.d.x, n.d.y))?.zoneType || ''; return first(n.d.pic, n.d.ref?.list === 'places' && own(n), ...(LOOK[n.d.tag] || []), zonePic(zoneAt(n.d.x, n.d.y)), ...(AREA.find(([r]) => r.test(type))?.[1] || []), 'photo-street', 'bg-city'); };
 const bg = id => (picOf(id) ? `style="background-image:url(${picOf(id).pic})"` : '');
-export const figure = n => { const a = picOf(first(n.d.pic, `role-${n.d.role}`)); return a ? `<img src="${a.pic}" width="${a.w}" height="${a.h}" alt="" loading="lazy">` : sign(n.d.kind, 'big'); };
+export const figure = n => { const a = picOf(first(n.d.pic, own(n), `role-${n.d.role}`)); return a ? `<img${a.id.startsWith('role-') ? '' : ' class="own"'} src="${a.pic}" width="${a.w}" height="${a.h}" alt="" loading="lazy">` : sign(n.d.kind, 'big'); };
 
 // ------------------------------------------------------------------ pieces every scene has
 const inside = (X, n) => X.all('node').filter(x => x.d.up === n.id).sort(byName);
@@ -55,7 +60,8 @@ function stats(x) {
 /** Only on the GM's own screen: secrets, the book's words with a button that tells the crew, and numbers. */
 function back(X, n) {
   if (!X.gm) return ''; const ref = refOf(n), w = ref && whole(ref.list, ref.id), l = bookBits(ref);
-  return `<section class="ct-gm"><h2>Only you see this</h2><label>Your secrets about ${esc(n.d.name)}<textarea data-secret="${n.id}" rows="4" maxlength="20000">${esc(secretOf(n.id)?.text || '')}</textarea></label>
+  const pics = w ? shots(w.all.map(x => x.id)) : [];
+  return `<section class="ct-gm"><h2>Only you see this</h2>${pics.length ? `<h3>Maps and pictures</h3>${gallery(pics, n.d.name)}` : ''}<label>Your secrets about ${esc(n.d.name)}<textarea data-secret="${n.id}" rows="4" maxlength="20000">${esc(secretOf(n.id)?.text || '')}</textarea></label>
     ${w?.x.stats ? `<details open><summary>Numbers</summary>${stats(w.x)}</details>` : ''}${l.map((b, i) => `<details ${i ? '' : 'open'}><summary>${esc(b.name || 'In the book')} ${pageTag(b.x)}</summary><div class="ct-book">${md(b.text)}</div>${btn(`tell:${n.id}:${i}`, 'Tell the crew this')}</details>`).join('')}${ref && !['missions', 'archs'].includes(ref.list) ? `<p><a href="${href(ref.list, ref.id)}">Open it in Look up</a></p>` : ''}</section>`;
 }
 const words = n => { const ref = n.d.ref, w = ref && whole(ref.list, ref.id); return `${n.d.text ? md(n.d.text) : ''}${w ? w.all.map(x => md(x.text || '')).join('') : ''}`; };
@@ -84,7 +90,8 @@ function fixer(X, n) {
 function gang(X, n) {
   const ref = refOf(n), w = X.gm || n.d.ref ? ref && whole(ref.list, ref.id) : null, folk = [...inside(X, n), ...tiesOf(X, n).map(t => t.to).filter(x => ['person', 'fixer'].includes(x.d.kind))], turf = new Set([zoneAt(n.d.x, n.d.y), ...(w?.where || []).map(q => get('places', q)?.zone || q)].filter(Boolean)), spots = tiesOf(X, n).map(t => t.to).filter(x => x.d.kind === 'place' && zoneAt(x.d.x, x.d.y)); for (const s of spots) turf.add(zoneAt(s.d.x, s.d.y));
   const lit = CPR.map?.shapes.filter(s => turf.has(s.id) || get('zones', s.id)?.in && turf.has(get('zones', s.id).in)) || [];
-  return `<div class="ct-brick"><header><h1 class="ct-graf" style="--long:${Math.max(6, n.d.name.length)}"><span>${esc(n.d.name)}</span></h1><p class="ct-stencil">${esc(under(n))}</p></header>
+  const mark = first(n.d.pic, own(n));
+  return `<div class="ct-brick"><header>${mark ? `<img class="ct-mark" src="${picOf(mark).pic}" alt="">` : ''}<h1 class="ct-graf" style="--long:${Math.max(6, n.d.name.length)}"><span>${esc(n.d.name)}</span></h1><p class="ct-stencil">${esc(under(n))}</p></header>
     <div class="ct-two">${words(n) ? `<div class="ct-pasted">${words(n)}</div>` : ''}${CPR.map && lit.length ? `<figure class="ct-turf"><svg viewBox="0 0 ${CPR.map.w} ${CPR.map.h}" role="img" aria-label="Their turf: ${esc(lit.map(s => s.name).join(', '))}">${CPR.map.shapes.map(s => `<path class="${lit.includes(s) ? 'on' : ''}" d="${shape(s.p)}"/>`).join('')}</svg><figcaption>Turf: ${esc([...new Set(lit.map(s => s.name))].join(', '))}</figcaption></figure>` : ''}</div>
     <section class="ct-part"><h2>Who runs with them</h2>${folk.length ? `<ul class="ct-crew">${folk.map(x => `<li><a href="${here(X, x.id)}"><span class="ct-fig">${figure(x)}</span><b>${esc(x.d.name)}</b><small>${esc(under(x))}</small></a>${eye(X, x)}</li>`).join('')}</ul>` : `<p class="hint">${X.gm ? 'Nobody pinned yet.' : 'You don’t know any of them.'}</p>`}${addIn(X, n)}</section></div>
     <div class="ct-cols">${facts(X, n, 'What the street says')}${ties(X, n)}${notes(X, n)}</div>`;
@@ -140,7 +147,7 @@ const field = (name, label, v = '', more = '') => `<label>${label} <input name="
 const val = (f, k) => String(f.get(k) || '').trim(), showIt = '<label class="tick"><input type="checkbox" name="show"> Show it to everyone right away</label>';
 /** Asks for a name and the rest of a new or changed pin. Gives the fields, or null. */
 export async function askNode(X, d, { fresh = false } = {}) {
-  const others = X.all('node').filter(n => n.id !== d.id && !upOf(X, n.id).includes(d.id)).sort(byName), art = CPR.art.filter(a => /^(bg|role|photo)-/.test(a.id));
+  const others = X.all('node').filter(n => n.id !== d.id && !upOf(X, n.id).includes(d.id)).sort(byName), art = CPR.art.filter(a => /^(bg|role|photo)-/.test(a.id) && picOf(a.id));
   const f = await ask(fresh ? `A new ${kindOf({ d }).one.toLowerCase()}` : `Change ${d.name}`, `${field('name', 'Name', d.name, 'maxlength="80" required autofocus')}${fresh ? '' : `<label>What it is <select name="kind">${opt(Object.entries(KINDS).map(([k, v]) => [k, v.one]), d.kind)}</select></label>`}
     ${['person', 'fixer'].includes(d.kind) ? `<label>Role <select name="role">${opt([['', 'None'], ...CPR.roles.map(r => [r.id, r.name])], d.role || '')}</select></label>` : ''}${d.kind === 'note' ? '' : field('tag', 'In a few words', d.tag, 'maxlength="80"')}${area('text', 'What everyone reads who can see it', d.text)}
     ${art.length ? `<label>Picture <select name="pic">${opt([['', 'Choose by itself'], ...art.map(a => [a.id, a.id.replace(/^(bg|role|photo)-/, (m, k) => ({ bg: 'Painting: ', role: 'Person: ', photo: 'Photo: ' })[k])])], d.pic || '')}</select></label>` : ''}${X.gm ? `<label>Where it is <select name="up">${opt([['', 'On the city map'], ...others.map(n => [n.id, `In ${n.d.name}`])], d.up || '')}</select></label>` : ''}${X.gm && fresh ? showIt : ''}${!X.gm && fresh ? '<label class="tick"><input type="checkbox" name="show" checked> The whole crew sees it</label>' : ''}`, { yes: fresh ? 'Pin it' : 'Save', wide: true });
