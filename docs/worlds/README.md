@@ -102,7 +102,7 @@ Astroprisma is the worked example: when a step is unclear, look at how it does i
 
 **Before building.** Ask the owner, and wait for their go: which books, who may see it, how it's played (with a game master, solo, both),
 what the main screen is, what art may be used. Read the books first and put notes in our own words, a plan and the owner's decisions in
-`personal/books/<id>/`. Back up the online database and set a git tag `before-<id>`.
+`personal/books/<id>/`. The first file in that folder is its own `FIX-FIRST.md` (copy `.claude/skills/new-world-book/FIX-FIRST.md`). Back up the online database and set a git tag `before-<id>`.
 
 **What to build it from:** `systems/README.md`, the guide to every system the games already have, with a starting set for each kind of game. Choose from it with the owner before writing code.
 

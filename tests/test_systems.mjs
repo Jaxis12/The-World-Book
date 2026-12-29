@@ -34,5 +34,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isD
 for (const p of ['js', 'worlds'].flatMap(d => walk(path.join(ROOT, 'docs', d))).map(at).filter(p => p.endsWith('.js'))) if (!paths.has(p)) {
   const m = `${p} isn't in the systems guide. Add it to an entry in systems/ (how: systems/README.md, "Keeping it up to date")`; if (kept.has(p) || !kept.size) bad(m); else notes.push(m);
 }
+// 5. every World Book has its own list of problems to correct (the owner's rule). personal/ is only on the owner's computer
+const books = path.join(ROOT, 'personal/books'); if (fs.existsSync(books)) for (const e of fs.readdirSync(books, { withFileTypes: true })) if (e.isDirectory() && !fs.existsSync(path.join(books, e.name, 'FIX-FIRST.md'))) bad(`personal/books/${e.name}/ has no FIX-FIRST.md: copy .claude/skills/new-world-book/FIX-FIRST.md`);
 for (const n of notes) console.log('note (not committed yet, so not counted):', n);
 console.log(fail ? `${fail} wrong` : `ok: ${chapters.length} chapters, ${paths.size} files and ${names} functions named, all there${notes.length ? `, ${notes.length} notes` : ''}`); process.exit(fail ? 1 : 0);

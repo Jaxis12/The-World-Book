@@ -25,6 +25,8 @@ the `new-world-book` skill has the steps.
 - **The override: "all at once"** (the owner, 2026-12-28), for when they have usage left and go to sleep: "check the [name] folder and get started,
   all at once". Then take in as many books at the same time as possible instead of two. It counts
   for that run only, and only when the owner says it. It doesn't replace their choice of a look or their yes before anything goes online.
+- **Each book has its own `FIX-FIRST.md`** (the owner, 2026-12-29), made the moment its folder `personal/books/<id>/` is made: the list of problems to correct
+  in that book only, read before any other work on it. It's never deleted; with nothing to fix it says so. The blank one: `.claude/skills/new-world-book/FIX-FIRST.md`.
 - Copy them to `personal/books/<id>/`; never move, change or delete anything in the owner's folder.
 - Turn them into itemized text an AI can read and use, with page numbers.
 - Take out the art as separate pictures, sorted for later use in the World Book.

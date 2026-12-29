@@ -259,17 +259,17 @@ code and every mini follows.</p>
   wants to do (cast, use something, end their turn, or anything they type) waits until the DM says yes. Round times are kept to compare with
   the reckoning of 2 minutes a monster and 4 a player.</li>
 <li><strong>Building blocks</strong> (2026-12-20): the owner wanted one standard for turning ideas from well-loved adventures, places and characters into bubbles that
-  can be pasted. <code>docs/blocks/format.txt</code> is that standard: plain text, <code>#</code> for a bubble, <code>##</code> for one inside, and labels such as Players, Read aloud, DM,
+  can be pasted. <code>docs/worlds/dnd/blocks/format.txt</code> is that standard: plain text, <code>#</code> for a bubble, <code>##</code> for one inside, and labels such as Players, Read aloud, DM,
   Fight, Items, Shop, Ties and Map. "Add a template" shows what it becomes and what players could read before anything is added, and one Undo takes it
   back. "Copy as a block" does the reverse. Whatever isn't marked for players goes to the DM. Four original samples come with it: a location, a quest, a
   town and an NPC list. <code>BUILDING-BLOCKS.md</code> is the reference: how to get from a source to a block, and why the good ones work.</li>
 <li><strong>The Templates box</strong> (2026-12-20): the owner wanted a favourite NPC's building or a recurring dungeon to move between campaigns easily. "Make it a template"
   on a bubble's board puts it and everything inside in the box (Story, Templates), without its strings to things outside it. The box sorts by date made,
   complexity, size, level and name, and filters by kind, size, level, what's in it and whose it is. The DM's own templates are kept online in a DM-only pack
-  (<code>dm-my-templates</code>); the ready-made ones are in <code>docs/blocks/</code>. Every template is one bubble that needs nothing from a certain campaign.
+  (<code>dm-my-templates</code>); the ready-made ones are in <code>docs/worlds/dnd/blocks/</code>. Every template is one bubble that needs nothing from a certain campaign.
   A template can be read in full in the box before it's added, and the search also looks at what's inside (names, tags, monsters, goods, items).
   New ones carry "To review"; the owner presses "Looks good" or "Needs work" (with a note), and can filter by either. The verdicts are kept in <code>dm-my-templates</code>.
-  Pieces from published adventures are DM-only (pack <code>dm-templates</code>, made from the git-ignored <code>personal/templates/</code>), in our own words, and say what's from the book.
+  Pieces from published adventures are DM-only (pack <code>dm-templates</code>, made from the git-ignored <code>personal/books/dnd/templates/</code>), in our own words, and say what's from the book.
   Owner's rules: leave the maps as they are, and shops sell only things from the item library that make sense there.</li>
 <li><strong>Two lanes for content</strong> (2026-12-20): what's on the public site is original, with its own names, plot, map and words. Notes for running a published book
   stay behind the DM's sign-in and are never committed, because rewording alone doesn't make somebody else's story ours.</li>
@@ -283,7 +283,7 @@ code and every mini follows.</p>
 <li>Not built, on the possible expansion list in <code>GAME-PLAN.md</code>: a session page, and tapping a mini's NFC tag in a fight. Links are stable, so
   that can be added without breaking tags.</li>
 <li><strong>More campaigns</strong> (2026-12-21): Dragon of Icespire Peak, The Wild Beyond the Witchlight, Ghosts of Saltmarsh and Descent into Avernus joined the ready-made campaigns (14 now), and five published one-shots joined the DM-only
-  templates. Each is written by one helper and checked by a second. <code>personal/build_dm.mjs</code> only takes a campaign that has a <code>checked.md</code>, so a half-finished one can't go online.
+  templates. Each is written by one helper and checked by a second. <code>personal/books/dnd/build_dm.mjs</code> only takes a campaign that has a <code>checked.md</code>, so a half-finished one can't go online.
   New ones say "New, to review" in the picker. What isn't confirmed is on the pink note on each front board. A website that refuses automated reading is left alone:
   no API, mirror or cache round it.</li>
 <li><strong>By the book</strong> (2026-12-21, owner's decision): the ready-made campaigns hold only what's in the published adventures. Nothing invented,
@@ -330,7 +330,7 @@ code and every mini follows.</p>
   lighting), with bright, clearly lit colours, black only for outlines and small details, no drop shadow,
   on a flat magenta (#FF00FF) background, nothing floating. Never copy another game's sprites or a
   specific artwork, and never feed found images into the image generator (the only input images are the
-  public-domain tiles in <code>docs/ref/</code>).</li>
+  public-domain tiles in <code>docs/worlds/dnd/monsters/ref/</code>).</li>
 <li><strong>Research step</strong>: before drawing, an agent reads the stat block and looks the creature up (folklore,
   wikis, a range of art) to learn which features people expect, then saves 1–3 sentences in its own
   words (<code>wb.py describe</code>), which go into the prompt.</li>
@@ -393,7 +393,7 @@ researched and not chosen. A sheet of 4 sprites per image was considered and par
   from); a spell scroll at twice what scribing it costs (cantrip 30 GP up to level 9 100,000 GP); an artifact is "Priceless", a
   one-of-a-kind story thing "No market value"; plain campaign things by the rules' gear prices or what they're written on. Where
   nothing in the books or rules prices it, it says "No set price in the book: the DM decides" (31 campaign things). New books must
-  keep this up (<code>node personal/test_item_prices.mjs</code>). The 2024 rules' Longbow 50 GP, Hand Crossbow 75 GP and Dart 5 CP are put
+  keep this up (<code>node personal/books/dnd/test_item_prices.mjs</code>). The 2024 rules' Longbow 50 GP, Hand Crossbow 75 GP and Dart 5 CP are put
   right as the gear list loads (the downloaded data has them wrong).</li>
 <li><strong>Inventories:</strong> sort by cost either way (remembered), "Set aside for sale" moves a thing into a For sale pile at the bottom with its
   worth and about half that as a merchant's offer, still carried; the weight carried is shown against 15 × Strength (more for big
@@ -459,6 +459,9 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 <h3 id="a-home-for-everything-the-owner-2026-12-21">A home for everything (the owner, 2026-12-21)</h3>
 <ul>
 <li>The owner wants it plain where each kind of thing goes, so a new game's World Book can be added without a tangle. Each game is a folder in <code>docs/worlds/</code>, with the same names inside (<code>characters</code>, <code>monsters</code>, <code>combat</code>, <code>spells</code>, <code>items</code>, <code>rules</code>, <code>pages</code>). Everything that isn't about one game is in <code>docs/js/</code>. The guide: <code>docs/worlds/README.md</code>; a start for a new game: <code>docs/worlds/_template/</code>.</li>
+<li><strong>Adding a game system</strong> (the owner, 2026-12-24): the owner may add more games and wants any AI to see at once what belongs to which game and how to add one. The whole guide (which game is what, names, pack format, server, saving, checks) is in <code>docs/worlds/README.md</code>; the other instruction files only point there. Keep it true when that changes.</li>
+<li><strong>D&amp;D has its own folder too</strong> (the owner, 2026-12-25): its private files lay above every other game's, loose in <code>personal/</code>. They're in <code>personal/books/dnd/</code> now, like the other games'. On the site, D&amp;D's templates, reference tiles and library styles moved into <code>docs/worlds/dnd/</code> as well. Addresses and packs online stayed the same.</li>
+<li><strong>The systems guide</strong> (the owner, 2026-12-25): a reference of every system in every World Book, without the content, that agents copy from for a new game and update whenever a system or idea is added. It has all the character builders side by side. <code>systems/README.md</code>, with copyable starters in <code>systems/starters/</code>; <code>tests/test_systems.mjs</code> keeps it true.</li>
 <li>The site works exactly as before. <code>tests/test_layout.mjs</code> keeps it tidy, and <code>node tests/run.mjs</code> runs every test at once.</li>
 </ul>
 <h3 id="tools-for-the-books-the-owner-2026-12-21">Tools for the books (the owner, 2026-12-21)</h3>
@@ -488,13 +491,108 @@ site        → mini.js       head-on and 3D drawing, sizes, the bar and pole
 <li>New creatures of campaigns come from the same draft.</li>
 <li><strong>Versions and book slips</strong> (the owner, 2026-12-21): one entry per thing; the newest (2024) is shown and older book versions (2014) are inside the same entry, as with the monsters. A book that contradicts itself: the stat block or roster wins, the other reading goes in the DM note. A clear misprint is fixed (errata, then the book's own math) and the print noted. Siege engines, ships and summoned creatures are DM creatures in groups of their own. Every campaign gets a Session 0 note of what it holds. The book is the law over the World Book's older records of that book's things.</li>
 <li><strong>All of a book, and tables for the DM</strong> (the owner, 2026-12-21): every part of every book goes somewhere the owner can reach it: player options and rules into the private pack, roll and loot tables into the DM's own pack (Look up, "Roll tables", with a roll button; only the DM gets it). A campaign place links its tables with <code>[[Table name]]</code>, and everything a campaign names that the World Book has is linked. What a scan lost is looked up online (three sources that agree, own words, marked, and asked about in QUESTIONS.md), never from a site that puts up the books without leave.</li>
-<li><strong>SEND IT</strong> (the owner, 2026-12-21): the owner fills <code>D:\World Book Books</code> on the Doomsday Drive with their own PDFs and double-clicks SEND IT there. Nothing starts before that. It copies, names, reads and drafts every book, has Claude finish one after the other, sends each one online when it's done, and waits out usage limits. Once beforehand: SET UP ONCE, to sign Claude Code in. What it couldn't decide is in <code>personal/books/pipeline/QUESTIONS.md</code>.</li>
+<li><strong>SEND IT</strong> (the owner, 2026-12-21): the owner fills <code>D:\World Book Books</code> on the Doomsday Drive with their own PDFs and double-clicks SEND IT there. Nothing starts before that. It copies, names, reads and drafts every book, has Claude finish one after the other, sends each one online when it's done, and waits out usage limits. Once beforehand: SET UP ONCE, to sign Claude Code in. What it couldn't decide is in <code>personal/books/dnd/books/pipeline/QUESTIONS.md</code>.</li>
+<li><strong>Astroprisma</strong> (the owner, 2026-12-22): the second game on the shelf, from the owner's own PDFs (core book 2.0 and
+  expansions; private, in personal/books/astroprisma/, with notes and PLAN.md). Decisions:</li>
+<li><strong>Game modes:</strong> two, chosen per voyage. One has a game master who sees results first; the other is solo or co-op,
+    and everyone sees every roll.</li>
+<li><strong>Star map:</strong> an interactive 36-hex star map.</li>
+<li><strong>Art:</strong> the official tokens, signed in only.</li>
+<li><strong>Book gaps:</strong> a sensible default, marked as a house rule with the page, and listed for the owner.</li>
+<li><strong>Built and online (2026-12-22):</strong> <code>docs/worlds/astroprisma/</code> with addresses <code>#/ap/...</code>. Its shelf book is locked: the DM
+    opens it per player on the Players page (World Books ticks; server table <code>game_access</code>). Content is private packs
+    <code>game-astroprisma-&lt;book&gt;</code> (core plus each expansion), which only the DM and those players get; an entry with the same id
+    replaces the core one, a table with <code>add: true</code> adds rows, so an expansion is only a new pack (personal/books/astroprisma/pack/:
+    part files, <code>merge.py</code>, SCHEMA.md). Spacefarers are characters with <code>game: 'astroprisma'</code>; voyages, the GM's hidden rolls,
+    crew copies and players' journal lines are saved things of kind <code>a</code>.</li>
+<li><strong>All bought content is in (2026-12-22):</strong> the core book, expansions 01 to 07, and the Spacefarer's Journal (its own
+    enemies, ships and d100 tables as the <code>journal</code> pack). 165 house rules in all, under Rules → House rules.</li>
+<li><strong>Starships:</strong> <code>starship.js</code>. A new ship is three Tier 1 modules and one Tier 2 (with a Control and an Engines), or a
+    ready-made design (<code>start: true</code> on a ship); the voyage's Hangar buys and sells modules and whole ships, paid from a
+    Spacefarer's sheet. The Shipyard page (<code>#/ap/shipyard</code>) lists every module and ship and plans a ship.</li>
+<li><strong>Tokens:</strong> the official art is in private packs <code>game-astroprisma-tokens-1..3</code> (made by <code>pack/tokens.py</code>; pictures in a
+    pack's <code>art</code> list use <code>pic</code>, never <code>src</code>, which build() uses for the book). Map hexes show a token picked from what was
+    rolled, faction pages show badges and banners, module cards their pictures, and the Tokens page (<code>#/ap/tokens</code>) prints
+    tokens and the Journal's blank sheets. 3D standees of the tokens wait for art to be off hold.</li>
+<li><strong>Cover</strong> (the owner): the core book's first page is the book's cover on the shelf (no name label over it, as the cover
+    has the title) and on its front page. It is bought art, so it comes from the private art pack (<code>set: 'cover'</code>); people
+    who may not open the book see the drawn cover. The look is a space theme (ap.css, "the space theme" section).</li>
+<li><strong>Market</strong> (the owner): a shop for each kind of gear (Weapons, Weapon Mods, Hacks and Drones, Cybertech, Equipment),
+    each dressed in its book chapter's colours and title art; the Weapons shop is the book's weapon wall, where pointing at
+    a weapon shows it. From a voyage at a Settlement ("Shop at this Settlement") a Spacefarer buys (Trading Hub), crafts
+    or dismantles (Scrapyard), installs cybertech (Wiredoc) and sells at half price, and only what that Settlement's faction
+    sells; each goes in the journal. The art and the weapons' places are the private pack tokens-4
+    (personal/books/astroprisma/pack/walls.py). A new kind of gear is one more entry in SHOPS (market.js).</li>
+<li><strong>Faction stories</strong> (the owner): on a faction's page, each Spacefarer's Favor events are levels seen one at a time; the
+    next appears only once the one before is done, the rest stay "???" behind a Reveal spoilers button; the endings show with
+    the final level. Members roll faction missions there; finishing one pays +1 Favor and 3 EXP, and finishing a level or
+    mission opens a celebration in the faction's colours that unveils what was unlocked (story.js; saved on the sheet as fstory).</li>
+<li><strong>Fan content</strong> (the owner): free fan-made material is welcome when its licence allows it (the ASTROPRISMA Third Party
+    License does). It goes in its own packs, signed-in only, marked fan-made with its maker's name, never mixed into the
+    bought books. First in: the six card sets by John Tan (fluctuating, itch.io): each card is tied to the gear or table row it
+    shows and appears beside rolled results, on gear pages and in the shops, and prints from the Tokens page
+    (personal/books/astroprisma/pack/cards.py → packs fancards-1…6). Downloads are checked before use; nothing in them is run.</li>
+<li><strong>After the playtest</strong> (the owner, 2026-12-23; findings in personal/books/astroprisma/PLAYTEST.md): the Oracle is a chat bar at
+    the bottom of every Astroprisma page (oracle.js): each player picks a colour, asks in public (everyone on the voyage sees the
+    question and the Oracle's answer) or in private, and has dice and a two-sided Challenge Roll. Voyages update live for the whole
+    crew; crew press + and − on the ship, add quests, connections and notes pinned on hexes, and the captain keeps them (table.js
+    "acts"). Anyone can mark a place they were told about, start a fight with any enemy, roll an NPC, take a row's reward, refuel,
+    pay upkeep and roll an Abyssal Scar; a Settlement's Hangar repairs on arrival, +3 Energy at 20 Health is added each cycle, and
+    modules are bought and fitted only at a Settlement. Fights, sheets and shops were reworked to the book's rules (fight.js,
+    crew.js, market.js, starship.js).</li>
+<li><strong>Hex tokens on the map</strong> (the owner): explored hexes fill in by themselves with the book's tile for what was found (art.js</li>
+<li><strong>Page 7 and the faction overlay</strong> (the owner, 2026-12-23): page 7 of the hex sheet is the "Colour coded" style (hex7, an extra choice, not the default): planets in their ring's colour (my reading: inner red, middle purple, outer teal), the ring events coloured, pink encounter ships, and the six plain hexes, which the owner says are the factions; a faction's Settlement shows as its plain colour hex (FACTION_HEX in art.js, a house reading the owner can correct). The <strong>Faction overlay</strong> switch (each viewer's own, kept on the device) lays a see-through faction colour on held hexes: Settlements always; in Campaign Mode the Strength zones of book p.133, a hex claimed twice is neutral; whoever runs the voyage sets any hex by hand ("Faction space" on the hex panel, kept in the voyage's <code>claims</code>). The legend counts hexes per faction for the Turf War (zones.js, tests/test_ap_zones.mjs).</li>
+<li><strong>Hologram</strong> (the owner): on a computer, clicking an explored hex projects a hologram over the map with what was there (holo.js): the token, the rolled rows, faction, fight won, notes and journal lines, only what that viewer may see. It's in the player's Oracle chat colour (the dock sets <code>--ap-me</code>). Phones keep the side panel.</li>
+<li><strong>Table kit and later ideas</strong> (the owner, 2026-12-23): the Tokens page links free fan-made 3D-print tokens (Glychee's 19 mm tokens on MyMiniFactory; linked, not copied). A captured Settlement set by hand shows its new owner's colour. <strong>On the back burner:</strong> a players' own faction ("them vs the world", the sixth teal-green plain hex) waits for the owner's own custom expansion; first the current Astroprisma book must work well. Fonts: the core book is set in Feature Mono, but its licence is unclear (Behance lists a Standard Commercial License), so it isn't used; the OFL fonts from the owner's article (Inconsolata etc.) are the safe choice.
+    hexArt: each ring's planet shape as the book describes it, ring events, Research Outpost = Research Station, the Sleeper Colony
+    = Colony Ship, big ship = hostile, small ship = neutral or faction; a place marked by hand gets its kind's tile). The owner's
+    Hex Tokens sheet gives six styles (packs hexlib-1/2, made by pack/hexlib.py, each tile named by matching it to the named
+    Digital Tokens); the voyage's Map style buttons switch it for everyone. Page 7's colours are not named yet: the owner will say.</li>
+<li><strong>To undo it:</strong> the site before Astroprisma is the git tag <code>before-astroprisma</code>, and the database is
+    <code>personal/backups/d1-20261222-before-astroprisma.sql</code> (and <code>...-before-astroprisma-deploy.sql</code>, just before the server update).</li>
+<li><strong>Teens in Space</strong> (the owner, 2026-12-25): a world of its own, built like D&amp;D's (someone runs the game, characters, campaigns, storyboard) with a space look. From the owner's core book (private, <code>personal/books/teensinspace/</code>; <code>pack/SCHEMA.md</code> says how the pack is made). Code <code>docs/worlds/teensinspace/</code>, addresses <code>#/ts/...</code>, pack online <code>game-teensinspace-core</code>.</li>
+<li>Whoever the DM opens the book for reads all of it, the GM chapter too (the owner: they'd have access to the books anyway). Only a GM's own campaign secrets stay hidden. Signed out or not let in: nothing, not even the cover.</li>
+<li>The book has no ready-made campaigns, so there are none here. Anyone with the book can start one and is its GM.</li>
+<li>The storyboard (map, boards, journal) is this world's own copy of D&amp;D's, without D&amp;D rules. Where the book contradicts itself, the choice made is on the Rules page under house rulings.</li>
+<li><strong>Teens in Space's look</strong> (the owner, 2026-12-25): fully futuristic, two places. The book's own pages are inside a pale ship with paintings in its windows; a campaign is out in space, where the story's bubbles are planets round a sun and a bubble's own bubbles are its moons. Astroprisma stays retrofuturistic; its refresh comes next (<code>personal/books/astroprisma/STYLE.md</code>).</li>
+<li><strong>Call of Cthulhu</strong> (the owner, 2026-12-25): a world of its own from the owner's books: Keeper Rulebook 7e, Investigator Handbook, Malleus Monstrorum 1 and 2, Masks of Nyarlathotep, and the fan-made Androids (marked as fan-made). Code <code>docs/worlds/cthulhu/</code>, addresses <code>#/coc/...</code>, private <code>personal/books/cthulhu/</code> (<code>pack/SCHEMA.md</code>; <code>python pack/build.py</code> makes the packs). <strong>The writing is kept at the book's length</strong> (the owner: "a major part of call of cthulu is the writting"): never shorten a passage, reword it at about 90-110% with every detail. That text is in <code>pack/full/</code>, the rules for writing it in <code>pack/FULL.md</code>.</li>
+<li><strong>Call of Cthulhu, board and looks</strong> (the owner, 2026-12-25): the campaign overview is a detective board ("instead of bubbles, make it the classic detective style connected pages look with the red string"), filled from the book: chapters, scenes, handouts and portraits, strings where clues lead. Players see only what's found and open leads. Looks picked from three mock-ups: "Unravelling" for the front page and scenes, "case file" for the board and the investigator, whose layout stays as it was.</li>
+<li>Whoever the DM opens the book for reads all of it, the Keeper's side too (the owner: they'd have access to the books anyway). Signed out or not let in: nothing.</li>
+<li>Anyone with the book can start a campaign and is its Keeper. Foes' hit points in a fight stay with the Keeper; players get a word for how hurt a foe looks.</li>
+<li>Where two books have the same creature, the Malleus version is used. Masks' own versions keep "(Masks)" in their name. Where a book is unclear: Rules, "Unclear in the book".</li>
+<li><strong>Cyberpunk RED</strong> (the owner, 2026-12-25, "the final world book for now"): a world of its own from the core rulebook (the PDF named "FICTION" is the core book), Black Chrome and the Jumpstart Kit. Code <code>docs/worlds/cyberpunkred/</code>, addresses <code>#/cpr/...</code>, private <code>personal/books/cyberpunkred/</code> (<code>PLAN.md</code>, <code>CODE-PLAN.md</code>, <code>STYLE.md</code>, <code>pack/SCHEMA.md</code>; <code>pack/build.py</code> and <code>pack/art.py</code> make the packs).</li>
+<li>The campaign's main screen is the map of Night City, and what you zoom into has its own look: a fixer's profile is a job board with every job they list, a gang a painted wall, a netrun the inside of the NET.</li>
+<li>The first look was rainy neon, with netrunning in first person inside falling code ("like in the matrix"). Only that last part is left.</li>
+<li>Every tool the books allow: netrunning, Night Markets and shops, encounters and gigs, vehicles. The writing at the books' length, reworded; the netrunning, introduction and Jumpstart world chapters came out shorter.</li>
+<li>The owner takes photo mode pictures in their own Cyberpunk 2077 game for backgrounds: <code>personal/books/cyberpunkred/photos/SHOT-LIST.md</code>. Private packs only.</li>
+<li>Online since 2026-12-25 ("Push it!"). Undo: tag <code>before-cyberpunkred</code> and the database backup of that evening in <code>personal/backups/</code>.</li>
+<li>Since 2026-12-29: ten more books, and a new look the owner chose in place of rainy neon, in the style of the video game Cyberpunk 2077's menus, by night and by day. The NET keeps its falling code and ASCII figures. Printed missions are only for the DM and whoever the DM ticks.</li>
+<li>Like the other books: whoever the DM opens it for reads everything in it, anyone with the book can start a campaign and is its GM. Where the books contradict themselves, the choice made is under house rulings.</li>
 <li><strong>Pacing</strong> (the owner, 2026-12-22): book integration may use 87.5% of every 5-hour window; 12.5% stays free for the owner's
   other work. <code>tools/books/meter.py</code> counts every Claude Code session on this PC in the window; no new book session past 80%,
   running ones stop at 87.5% and go on after the reset. Its scale is learnt from every real limit hit and from the app's meter
   (<code>python tools/books/pipeline.py meter &lt;percent&gt; &lt;resets at&gt;</code>). Until 2027-01-03 usage is doubled: the owner wants every
   book they own in before then.</li>
 </ul>
+<h3 id="every-book-has-its-own-tutorial-the-owner-2026-12-25">Every book has its own tutorial (the owner, 2026-12-25)</h3>
+<p>Each World Book has a Tutorial with five ticks: make a character, build a story (basic and advanced tools), learn the whole game, handle combat, tour the book.
+The owner asked for five made-up beginners per book as a check. What they taught us: every tick must stand on its own, and beginners must learn how the game master plays the enemies.
+<strong>Every book's tutorial is completely its own</strong>: its own code, lessons, practice and look, in that game's folder. No shared engine. A new game gets one too, when its builder,
+story and rules are in place. The lessons of bought games are private packs (<code>game-&lt;id&gt;-tutorial</code>). When a page's buttons change, walk that game's tutorial again: its steps point at real buttons.
+How each one works: "Tutorials" in <code>systems/story.md</code>.</p>
+<h3 id="the-owners-rules-for-world-books-the-owner-2026-12-28">The owner's rules for World Books (the owner, 2026-12-28)</h3>
+<p>A system's books go in two at a time, and on to the next two by itself, so it sets itself up in the background without using all the usage at once. "All at once" is
+the override for a night with usage left. Every book of a system is taken in before the World Book is built. Books come only from <code>D:\World Book Books</code>.</p>
+<p>Nothing in a book is left out: where books conflict, the older version goes under the newer one in the same entry. Every book has a Tutorial tab that lists all its
+tutorials with check marks, to do several in one go. Every chat may add to the template guide beside its own book.</p>
+<p>A player code opens every World Book, with nothing to tick per player, and any player can start and run campaigns of their own in every book. In D&amp;D
+such a campaign is saved as the DM's with its maker as the one who runs it, so the DM can see it too. Its maker sees what another player's character
+has left only once that player puts the character in it. A published adventure's secrets never open that way: for those the DM still elects who runs it.</p>
+<p>Every World Book has its own list of problems to correct, <code>personal/books/&lt;id&gt;/FIX-FIRST.md</code>, made together with its folder and never deleted (the owner, 2026-12-29).</p>
+<p>Six rules for making a World Book and adding features, in <code>WORLD-BOOK-RULES.md</code>: the four steps (intake, itemize, 3 looks and a dark mode, a tutorial
+for every tab), nothing beyond the goal unless ticked on a checklist, each book only affects itself, content only with a player code and then all of the
+system's content (hidden campaign parts stay hidden until revealed), keep the systems organized, and suggest better rules. Later that day the owner added a coverage list,
+page numbers, a beginner's try and an undo point, retired SEND IT, and chose the phrase "check the [name] folder and get started" (the <code>new-world-book</code> skill). They win over older notes here; what's still open is at the end of that file.</p>
 <h2 id="9-open-decisions">9. Open decisions</h2>
 <ul>
 <li>The final stand design, including pinch-to-release: settle once all the art is in.</li>

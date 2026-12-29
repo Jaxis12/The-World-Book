@@ -32,8 +32,9 @@ On Windows the command is usually `python` rather than `python3`.
 from plus a dark mode, and a tutorial for every tab; nothing beyond that unless the owner ticks it on a checklist; each book only
 affects itself; content only with a player code, which opens every World Book, except what a campaign keeps hidden; any player can run campaigns of their own in every book; new systems go in the guide. It wins over older notes.
 
-**Before touching a game** (its `docs/worlds/<id>/` or `personal/books/<id>/`), look for `personal/books/<id>/FIX-FIRST.md`. Is it there? Do that first, but not before
-the time it says: the owner left it for you. Since 2026-12-28 every book had one; Cyberpunk RED's first one is done (2026-12-29); it has a new one since that day.
+**Before touching a game** (its `docs/worlds/<id>/` or `personal/books/<id>/`), read `personal/books/<id>/FIX-FIRST.md` and do what it lists first, but not before the time it says.
+Every World Book has its own (the owner, 2026-12-29), made together with its folder: copy `.claude/skills/new-world-book/FIX-FIRST.md`. Found a problem in a book that isn't yours? Add a line
+to that book's file instead of changing the book. Fixed one? Take its line out, but never delete the file.
 
 **"Check the [name] folder and get started"** means: make a World Book from that subfolder of `D:\World Book Books`. Follow
 `.claude/skills/new-world-book/SKILL.md`. All its books are taken in before anything is built. Two books a round, and on to the next two by itself, without stopping.

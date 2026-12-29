@@ -34,7 +34,7 @@ new game system"). Those say what to do and how to file it; this page is only th
 
 - Look only in `D:\World Book Books`: no other folder or drive, and no other game's subfolder. List it. Match [name] loosely: capitals, spaces and spelling may differ ("cyberpunk" is `CyberpunkjRed`).
   Nothing close, or two that fit? Show the names and ask. No books in it? Say so and stop.
-- **Is there a `personal/books/<id>/FIX-FIRST.md`?** Then do what it says before anything else.
+- **Does the book have a folder already?** Then read its `personal/books/<id>/FIX-FIRST.md` and do what it lists before anything else.
 - **Is the game on the shelf already?** Look in `docs/js/shelf/books.js`. Then this isn't a new book: compare the folder with
   `personal/books/<id>/` (by content, the copies have other names), tell the owner which books aren't in yet, and take those in as expansions, two a round:
   step 1 for all of them, then step 2, then new or changed tabs and their tutorials. Keep its look, and leave what works alone. D&D has its own way:
@@ -45,7 +45,8 @@ new game system"). Those say what to do and how to file it; this page is only th
 
 1. Tell the owner in a few lines: the books found, which is the main one, pages, anything odd (unreadable, not of this game, double), and the
    rounds: which two go first, and the order after that (or that they all go at once). Write the rounds in `PLAN.md`. Go on without waiting.
-2. Pick `<id>` and `<at>` ("Names" in `docs/worlds/README.md`). Copy this round's PDFs to `personal/books/<id>/` with short names. Change nothing on `D:`.
+2. Pick `<id>` and `<at>` ("Names" in `docs/worlds/README.md`). Make the folder `personal/books/<id>/`, and **put its own `FIX-FIRST.md` in it right away**, before anything else:
+   copy `.claude/skills/new-world-book/FIX-FIRST.md` and fill in the name. It stays as long as the book does. Copy this round's PDFs to `personal/books/<id>/` with short names. Change nothing on `D:`.
 3. Read each one to text with page numbers. Start from `personal/books/cyberpunkred/read.py`: copy it into your folder and change the path.
    It prints the pages without text: those are scans, and need text recognition (`tools/books/reader.py`) or your own eyes.
 4. Take out the art: `python .claude/skills/book-style/scripts/look.py <pdf> personal/books/<id>/style/<book>`. Sort what's useful by what it shows.
