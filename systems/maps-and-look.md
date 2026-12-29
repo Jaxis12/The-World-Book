@@ -13,6 +13,8 @@ Systems only, no content. Copy a file into your own world's folder and rename it
 | Fuel, upkeep, turns that pass while travelling | Travel cycles and resources |
 | "Gain 2 of this, lose 3 of that" in book text as buttons | Results as buttons |
 | Colours on the map for who holds what | Territory overlay |
+| A city you can zoom into, down to the streets | Detailed city |
+| Many pictures of one thing, big on a press | Gallery |
 | A picture on the map that fits what was found | Tile art |
 | A fancy pop-up card when a place is clicked | Hologram card |
 | A map of ideas, scenes and places, not of travel | Nested story map |
@@ -140,6 +142,31 @@ Systems only, no content. Copy a file into your own world's folder and rename it
 **To copy it:** Take the pattern: a pure function plus a switch on the device. Write your own claim rules; the ones here and the faction names are this game's.
 **Watch out:** Work the zones out only from what this viewer may see. Otherwise the colours give away hidden places.
 **Tests:** `tests/test_ap_zones.mjs`
+
+## Detailed city
+
+**What it does:** On a computer, a drawn campaign map turns into a city as you zoom in: coast, every street with its name, 11,000 buildings that lean away like seen from the air, traffic, and the book's numbered places at their exact spots. Sharp at any size, by night and by day. Phones keep the simple map.
+**Take it when:** a book has a detailed city map as a picture. **Skip it when:** the picture itself is enough (a big image with zoom).
+**Where:** `docs/worlds/cyberpunkred/streets.js` (`streets`), wired into `docs/worlds/cyberpunkred/city.js` (`deep`, `about`). Data: a private pack, made by `personal/books/cyberpunkred/city/` (`classes.py`, `roads.py`, `fit.py`, `badges.py`, `build.py`).
+
+**How it works:**
+- The picture is traced once into numbers: outlines, middle lines of the streets, the letters, the markers. Nothing of the image is shown. The buildings are ours: rows along each street, by district (`ST` in `build.py`).
+- Numbers go as base64 whole numbers, so the whole city is under 700 KB. Path2D objects are made once; houses are kept in squares of 48 and only those in the window are drawn.
+- It has the same camera as the pins, so saved pins never move. `fit.py` finds how the new map lies on the old one from land and water.
+- Far away roofs are drawn in one go per colour. Closer, each house gets walls, windows and things on its roof, the farthest from the middle first.
+
+**Watch out:**
+- The markers list only places everybody may read. A place from a mission would give itself away by its marker.
+- An odd shape in the book's map can be real: a rectangle that looked like a map legend was a spaceport. Read the book before removing it.
+
+**Tests:** `tests/test_cpr_city.mjs`.
+
+## Gallery
+
+**What it does:** All pictures of an entry: one beside the text, the rest as a row of small ones, each opening big with zoom and drag.
+**Where:** `docs/worlds/cyberpunkred/pics.js` (`shots`, `shot`, `gallery`, `wirePics`); `picOf` in `docs/worlds/cyberpunkred/data.js`.
+**How it works:** a picture's id is its entry's id; more of them are `<id>@2`, `<id>@3`. `{ id, same }` shares another's picture. Pictures of a hidden mission are in that mission's own `dm-` pack, so players never receive them.
+**Tests:** `tests/test_cpr_ref.mjs`.
 
 ## Tile art
 

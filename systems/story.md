@@ -563,6 +563,7 @@ Ideas that aren't built yet: [ideas.md](ideas.md).
 **Where:**
 - `docs/worlds/cyberpunkred/pins.js` (`pile`, `hang`, `starter`, `inZone`, `shown`, `seenBy`, `payOut`, `Steps`, `handOver`, `takeOver`, `follow`): everything without drawing, so Node can test it.
 - `docs/worlds/cyberpunkred/city.js` (`view`): camera, clusters, names, cables, districts, search, list, seeing it as a player.
+- `docs/worlds/cyberpunkred/streets.js` (`streets`): the same map street by street on a canvas, for computers. See "Detailed city" in [maps-and-look.md](maps-and-look.md).
 - `docs/worlds/cyberpunkred/scenes.js` (`scene`, `doing`, `askNode`): one function per kind of pin, and what the buttons do.
 - `docs/worlds/cyberpunkred/camps.js` (`start`): the list, starting one, and the table page. Styles: `docs/worlds/cyberpunkred/city.css`.
 
