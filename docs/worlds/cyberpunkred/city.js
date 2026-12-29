@@ -7,13 +7,17 @@ import { esc } from '../../js/shared/text.js';
 import { book } from '../../js/shared/saved.js';
 import { sees } from '../../js/shared/savedrules.js';
 import { ask, calm, gestures, menu, say } from '../../js/shared/ui.js';
-import { CPR, get, href, load, md, nameOf, pageTag, picOf, plain, plural } from './data.js';
+import { CPR, brief, get, href, img, load, md, nameOf, pageTag, picOf, plain, plural } from './data.js';
 import { campOf, chars, crewOf, isGm, items, me, personName, put, secret, secretOf, settle, signedIn, table } from './store.js';
 import { KINDS, LISTS, Steps, districts, follow, inZone, kindFor, kindOf, nodes, once, pile, refOf, seats, shown, whole, zoneAt } from './pins.js';
-import { page, sheet, spray, sticker, still, tape } from './look.js';
+import { isDay, page, sheet, spray, sticker, still, tape } from './look.js';
+import { streets } from './streets.js';
+import { wirePics } from './pics.js';
 import { askNode, choose, doing, eye, here, scene, shape, sign, under } from './scenes.js';
 
 const FILL = k => `var(--z-${/^(hot|exe|out)$/.test(k) ? k : String(k).slice(0, 3)})`, WEIGHT = { gig: 9, fixer: 8, fight: 7, netrun: 6, corp: 5, gang: 4, place: 3, person: 2, note: 1 };
+/** The streets are for a computer: a big window and a mouse. */
+const near = () => !!CPR.city && matchMedia('(min-width: 900px) and (pointer: fine)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CAMS = new Map(), W = () => CPR.map?.w || 870, H = () => CPR.map?.h || 843, typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
 let cur = null, off = 0;
 
@@ -29,8 +33,8 @@ export async function view(parts, params, site) {
 
 function open(id, site) {
   let camp = campOf(id), as = null, at = '', zone = '', list = false, seen = '', linking = false, stale = false, dragging = null, frame = 0, flight = 0, lastK = 0, cam = CAMS.get(id)?.w === innerWidth ? { ...CAMS.get(id).cam } : null;
-  site.view.innerHTML = `<section class="ct" aria-label="The city map"><div class="ct-map" tabindex="0" role="group" aria-label="Map. Arrow keys move it, plus and minus zoom, 0 shows all of it. Tab goes from pin to pin."><svg class="ct-land" aria-hidden="true">${land()}</svg><div class="ct-pins"></div></div>
-    <header class="ct-top"></header><div class="ct-zoom"><button type="button" data-do="nearer" aria-label="Zoom in">+</button><button type="button" data-do="further" aria-label="Zoom out">−</button><button type="button" data-do="fit" aria-label="Show the whole city">All</button></div>
+  site.view.innerHTML = `<section class="ct" aria-label="The city map"><div class="ct-map" tabindex="0" role="group" aria-label="Map. Arrow keys move it, plus and minus zoom, 0 shows all of it. Tab goes from pin to pin."><canvas class="ct-streets" aria-hidden="true" hidden></canvas><svg class="ct-land" aria-hidden="true">${land()}</svg><div class="ct-pins"></div></div>
+    <header class="ct-top"></header><div class="ct-zoom"><button type="button" data-do="nearer" aria-label="Zoom in">+</button><button type="button" data-do="further" aria-label="Zoom out">−</button><button type="button" data-do="fit" aria-label="Show the whole city">All</button>${near() ? '<button type="button" data-do="street" aria-label="Down to the streets">Street</button>' : ''}</div><aside class="ct-card" hidden></aside>
     <aside class="ct-zone" hidden></aside><div class="ct-scene" hidden tabindex="-1"></div></section>`;
   const root = site.view.firstElementChild, $ = s => root.querySelector(s), map = $('.ct-map'), g = $('.ct-land > g'), layer = $('.ct-pins'), top = $('.ct-top'), side = $('.ct-zone'), box = $('.ct-scene'), steps = new Steps(camp);
   const fitTop = () => root.style.setProperty('--ct-top', `${Math.round(document.querySelector('.top')?.getBoundingClientRect().bottom || 0)}px`); fitTop();
@@ -42,20 +46,22 @@ function open(id, site) {
 
   // ---- the camera: a point of the city is drawn at k * point + (x, y)
   function overview() { const { w, h } = size(), topH = Math.max(50, (top.offsetHeight || 60) - 16), low = innerWidth < 700 ? 64 : 16, k = Math.min((w - 24) / W(), (h - topH - low - 8) / H()); return { k, x: (w - W() * k) / 2, y: topH + (h - topH - low - H() * k) / 2 }; }
-  const most = () => Math.max(6, overview().k * 9), least = () => overview().k * .75;
+  const town = near() ? streets($('.ct-streets'), CPR.city) : null, card = $('.ct-card'); if (town) { $('.ct-streets').hidden = false; town.named(q => nameOf(get('places', q))); }
+  /** 0: the drawn districts, 1: the streets. In between the one fades into the other. */
+  const deep = () => (town ? clamp((cam.k / overview().k - 1.3) / .45, 0, 1) : 0), old = () => Math.max(6, overview().k * 9), most = () => (town ? 32 : old()), least = () => overview().k * .75;
   const frameIt = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; paint(); }); };
   function paint(force = false) {
-    if (!cam) cam = overview(); g.setAttribute('transform', `translate(${cam.x} ${cam.y}) scale(${cam.k})`); layer.style.transform = `translate(${cam.x}px,${cam.y}px)`; if (cam.k === lastK && !force) return;
+    if (!cam) cam = overview(); if (town) { const d = deep(); root.style.setProperty('--deep', d.toFixed(3)); root.classList.toggle('deep', d > .5); if (d) town.draw(cam, size().w, size().h, { day: isDay(), pinned: draw.booked, dim: card.dataset.zone ? new Set([card.dataset.zone]) : null }); } g.setAttribute('transform', `translate(${cam.x} ${cam.y}) scale(${cam.k})`); layer.style.transform = `translate(${cam.x}px,${cam.y}px)`; if (cam.k === lastK && !force) return;
     for (const p of pins.values()) if (!p.off) p.el.style.transform = `translate(${p.x * cam.k}px,${p.y * cam.k}px)`; const jump = Math.abs(Math.log(cam.k / (paint.at || 1e-9))); if (force || jump > .1) { paint.at = cam.k; crowd(); } lastK = cam.k; layer.style.setProperty('--k', clamp(cam.k, .5, 2.1).toFixed(2));
   }
   /** Which pins stand too close for a finger, and which names fit. */
   function crowd() {
-    const k = cam.k, gap = k >= most() * .96 ? 0 : 38, boxes = [], heads = [], room = b => boxes.every(o => b[0] > o[2] || b[2] < o[0] || b[1] > o[3] || b[3] < o[1]), near = k > overview().k * 1.7;
+    const k = cam.k, low = deep() > .5, gap = k >= old() * .96 ? 0 : 38, boxes = [], heads = [], room = b => boxes.every(o => b[0] > o[2] || b[2] < o[0] || b[1] > o[3] || b[3] < o[1]), near = k > overview().k * 1.7;
     const l = [...pins.values()].filter(p => p.pin).sort((a, b) => b.weight - a.weight); for (const p of l) { const x = p.x * k, y = p.y * k, h = p.hot || !gap ? null : heads.find(q => Math.hypot(q.p.x * k - x, q.p.y * k - y) < gap); if (h) h.more.push(p); else heads.push({ p, more: [] }); }
     for (const e of layer.querySelectorAll('.ct-many')) e.remove(); const solo = new Set();
     for (const h of heads) { const x = h.p.x * k, y = h.p.y * k; if (!h.more.length) { solo.add(h.p); boxes.push([x - 17, y - 17, x + 17, y + 17]); continue; } const all = [h.p, ...h.more], c = document.createElement('button'), mx = h.p.x, my = h.p.y; c.type = 'button'; c.className = `ct-many c-${KINDS[h.p.kind].color}`; c.style.transform = `translate(${mx * k}px,${my * k}px)`; c.dataset.do = `spread:${all.map(p => p.id).join(',')}`; c.innerHTML = `<span>${all.length}</span>`; c.setAttribute('aria-label', `${all.length} pins close together: ${all.slice(0, 6).map(p => p.name).join(', ')}${all.length > 6 ? ' and more' : ''}. Zoom in on them.`); layer.append(c); boxes.push([mx * k - 20, my * k - 20, mx * k + 20, my * k + 20]); }
     const names = (test, wide, high, dy) => { for (const p of pins.values()) { if (!test(p)) continue; const x = p.x * k, y = p.y * k + dy, half = wide(p) / 2, b = [x - half, y - high / 2, x + half, y + high / 2], ok = (p.kind === 'zone' || solo.has(p) || p.kind === 'tie') && (p.hot || room(b)); p.el.classList.toggle('named', ok); if (ok) boxes.push(b); } };
-    const zs = clamp(k, .5, 2.1), zones = () => names(p => p.kind === 'zone', p => p.long * 8.4 * zs, 38 * zs, 0), things = () => names(p => p.pin, p => p.name.length * 7.4 + 8, 18, 28); if (near) { things(); zones(); } else { zones(); things(); }
+    const zs = clamp(k, .5, 2.1), zones = () => names(p => p.kind === 'zone' && !!p.deep === low && (!low || k < 9), p => p.long * 8.4 * zs, 38 * zs, 0), things = () => names(p => p.pin, p => p.name.length * 7.4 + 8, 18, 28); if (near) { things(); zones(); } else { zones(); things(); }
     for (const p of pins.values()) if (p.kind === 'tie') { const show = p.len * k > p.name.length * 7 + 70; p.el.classList.toggle('named', show && room([p.x * k - p.name.length * 3.4, p.y * k - 9, p.x * k + p.name.length * 3.4, p.y * k + 9])); }
     for (const p of l) { const away = !solo.has(p); if (away !== p.off) { p.off = away; p.el.classList.toggle('away', away); } if (!away) p.el.style.transform = `translate(${p.x * k}px,${p.y * k}px)`; }
   }
@@ -68,7 +74,7 @@ function open(id, site) {
   }
   const wide = () => innerWidth >= 900;
   function toBox([x0, y0, x1, y1], k0 = 0) { const { w, h } = size(), padR = !side.hidden && wide() ? 430 : 0, padB = !side.hidden && !wide() ? h * .5 : 40, padT = (top.offsetHeight || 60) + 20, k = clamp(k0 || Math.min((w - padR - 60) / Math.max(30, x1 - x0), (h - padB - padT) / Math.max(30, y1 - y0)), least(), most()); return { k, x: (w - padR) / 2 - ((x0 + x1) / 2) * k, y: padT + (h - padB - padT) / 2 - ((y0 + y1) / 2) * k }; }
-  const pan = (dx, dy) => { cut(); cam.x += dx; cam.y += dy; const { w, h } = size(); cam.x = clamp(cam.x, w * .5 - W() * cam.k - 60, w * .5 + 60); cam.y = clamp(cam.y, h * .5 - H() * cam.k - 60, h * .5 + 60); frameIt(); }, zoom = (f, x = size().w / 2, y = size().h / 2) => { cut(); const k = clamp(cam.k * f, least(), most()), q = k / cam.k; cam = { k, x: x - (x - cam.x) * q, y: y - (y - cam.y) * q }; frameIt(); }, city = (x, y) => [(x - cam.x) / cam.k, (y - cam.y) / cam.k];
+  const pan = (dx, dy) => { cut(); cam.x += dx; cam.y += dy; const { w, h } = size(), [a, b, c, d] = deep() > .5 ? town.box : [0, 0, W(), H()]; cam.x = clamp(cam.x, w * .5 - c * cam.k - 60, w * .5 - a * cam.k + 60); cam.y = clamp(cam.y, h * .5 - d * cam.k - 60, h * .5 - b * cam.k + 60); frameIt(); }, zoom = (f, x = size().w / 2, y = size().h / 2) => { cut(); const k = clamp(cam.k * f, least(), most()), q = k / cam.k; cam = { k, x: x - (x - cam.x) * q, y: y - (y - cam.y) * q }; frameIt(); }, city = (x, y) => [(x - cam.x) / cam.k, (y - cam.y) / cam.k];
 
   // ---- pins, names and strings
   function land() {
@@ -80,6 +86,8 @@ function open(id, site) {
     camp = campOf(id); if (!camp) { say('This campaign is gone.'); location.hash = '#/cpr/campaigns'; return; } steps.camp = camp; if (as !== null && !isGm(camp)) as = null; look();
     const l = onMap(), jobs = X.all('job'), want = new Map(), add = (key, p) => want.set(key, p);
     const names = new Set(); for (const s of CPR.map?.shapes || []) { if (names.has(s.id)) continue; names.add(s.id); const w = s.name.split(' '), rows = w.length > 2 ? [w.slice(0, -1).join(' '), w.at(-1)] : w; add(`z:${s.id}`, { kind: 'zone', id: s.id, name: s.name, x: s.c[0], y: s.c[1], weight: 0, long: Math.max(...rows.map(r => r.length)), cls: 'ct-dist', tag: 'button', html: rows.map(esc).join('<br>'), go: `zone:${s.id}` }); }
+    if (town) for (const s of town.zones) { const z = get('zones', s.id); if (!z) continue; const w = nameOf(z).split(' '), rows = w.length > 2 ? [w.slice(0, -1).join(' '), w.at(-1)] : w; add(`n:${s.id}`, { kind: 'zone', deep: true, id: s.id, name: nameOf(z), x: s.x, y: s.y, weight: 0, long: Math.max(...rows.map(r => r.length)), cls: 'ct-dist deep', html: rows.map(esc).join('<br>'), go: CPR.map?.shapes.some(q => q.id === s.id) ? `zone:${s.id}` : `about:zones:${s.id}` }); }
+    draw.booked = new Set(l.flatMap(n => { const r = refOf(n); return r?.list === 'places' && (X.gm || n.d.ref) ? whole('places', r.id)?.all.map(x => x.id) || [] : []; }));
     for (const n of l) { const open1 = n.d.kind === 'fixer' ? jobs.filter(j => j.d.at === n.id && j.d.state === 'open').length : 0, s = X.gm ? shown(camp, n) : null; add(n.id, { kind: KINDS[n.d.kind] ? n.d.kind : 'note', id: n.id, name: n.d.name || 'No name', x: n.d.x, y: n.d.y, weight: WEIGHT[n.d.kind] || 1, pin: true, cls: `ct-pin k-${kindOf(n) === KINDS.note ? 'note' : n.d.kind} c-${kindOf(n).color}${s && !s.open ? ' dark' : ''}`, html: `<span class="ct-dot">${sign(n.d.kind, '', n.d.tag)}${open1 ? `<b>${open1}</b>` : ''}</span><span class="ct-name">${esc(n.d.name || 'No name')}</span>`, say: `${n.d.name}, ${kindOf(n).one.toLowerCase()}${open1 ? `, ${plural(open1, 'open job')}` : ''}${s ? `, ${s.open ? `shown to ${s.said}` : 'hidden'}` : ''}`, go: `open:${n.id}` }); }
     const lost = X.gm ? l.filter(n => n.d.loose && !zoneAt(n.d.x, n.d.y)) : []; if (lost.length) add('loose', { kind: 'loose', id: '', name: '', x: Math.min(...lost.map(n => n.d.x)) - 16, y: Math.min(...lost.map(n => n.d.y)) - 46, weight: 0, cls: 'ct-loose', tag: 'span', html: tape('No address yet') });
     const strings = X.all('link').map(t => { const a = rootOf(X.has(t.d.a)), b = rootOf(X.has(t.d.b)); return a && b && a !== b && want.has(a.id) && want.has(b.id) ? { t, a, b } : null; }).filter(Boolean); draw.ties = strings;
@@ -105,7 +113,7 @@ function open(id, site) {
     for (const n of X.all('node')) if (hit(n.d.name, n.d.tag, n.d.text)) add(n, under(n)); for (const t of ['job', 'beat', 'fact', 'note']) for (const i of X.all(t)) if (hit(i.d.name, i.d.text, i.d.pay)) add(X.has(i.d.at), i.d.name || 'a note'); if (X.gm) for (const n of X.all('node')) if (hit(secretOf(n.id)?.text)) add(n, 'in your secrets');
     return [...out1.values()].sort((a, b) => b.n.d.name.toLowerCase().startsWith(w) - a.n.d.name.toLowerCase().startsWith(w) || a.n.d.name.localeCompare(b.n.d.name)).slice(0, 14);
   }
-  function hits(q) { const el = top.querySelector('.ct-hits'); if (!el) return; const l = find(q), z = q.trim().length > 1 ? CPR.zones.filter(x => x.name.toLowerCase().includes(q.toLowerCase().trim()) && CPR.map?.shapes.some(s => s.id === x.id)).slice(0, 4) : []; el.hidden = q.trim().length < 2; el.innerHTML = l.length || z.length ? `<ul>${l.map(({ n, why }) => `<li class="c-${kindOf(n).color}">${sign(n.d.kind)}<a href="${here(X, n.id)}">${esc(n.d.name)}</a><span>${esc(why)}</span></li>`).join('')}${z.map(x => `<li class="c-cyan"><a href="${here(X)}?z=${x.id}">${esc(x.name)}</a><span>District</span></li>`).join('')}</ul>` : '<p>Nothing on your map has those words.</p>'; }
+  function hits(q) { const el = top.querySelector('.ct-hits'); if (!el) return; const l = find(q), z = q.trim().length > 1 ? CPR.zones.filter(x => x.name.toLowerCase().includes(q.toLowerCase().trim()) && CPR.map?.shapes.some(s => s.id === x.id)).slice(0, 4) : [], b = town && q.trim().length > 1 ? CPR.city.places.map(([i]) => get('places', i)).filter(x => x && nameOf(x).toLowerCase().includes(q.toLowerCase().trim())).slice(0, 7) : []; el.hidden = q.trim().length < 2; el.innerHTML = l.length || z.length || b.length ? `<ul>${l.map(({ n, why }) => `<li class="c-${kindOf(n).color}">${sign(n.d.kind)}<a href="${here(X, n.id)}">${esc(n.d.name)}</a><span>${esc(why)}</span></li>`).join('')}${z.map(x => `<li class="c-cyan"><a href="${here(X)}?z=${x.id}">${esc(x.name)}</a><span>District</span></li>`).join('')}${b.map(x => `<li class="c-cyan"><button type="button" class="linklike" data-do="look:${esc(x.id)}">${esc(nameOf(x))}</button><span>On the street map, ${esc(nameOf(get('zones', x.zone)))}</span></li>`).join('')}</ul>` : '<p>Nothing on your map has those words.</p>'; }
 
   // ---- a district
   function drawSide() {
@@ -144,6 +152,12 @@ function open(id, site) {
       if (!zone && was.zone && !was.at) fly(overview(), 460);
     }
   }
+  // ---- what the book has at an address
+  function about(l, q) {
+    const w = whole(l, q), x = w && [...w.all].reverse().find(y => y.text) || w?.x; if (!x) return; const pic = l === 'places' || l === 'zones' ? [...w.all].reverse().find(y => picOf(y.id)) : null, had = X.gm && l === 'places' ? pile(camp).has('places', q) : '';
+    card.dataset.zone = l === 'zones' ? q : ''; card.innerHTML = `<header><h2 tabindex="-1">${esc(nameOf(x))}</h2><button type="button" class="ct-x linklike" data-do="shutcard">Close</button></header>${pic ? img(pic.id, '', 'ct-card-pic') : ''}<p class="cpr-line">${[x.kind, x.zoneType].filter(Boolean).map(t => sticker(t, 'cyan')).join('')} ${pageTag(x)}</p>${x.text ? `<p>${esc(brief(x.text, 340))}</p>` : ''}<p class="cpr-line"><a class="btn small" href="${href(l, q)}">Read all of it</a>${had ? `<button type="button" class="btn small" data-do="open:${had}">Go to its pin</button>` : X.gm && l === 'places' ? `<button type="button" class="btn small primary" data-do="pin:places:${esc(q)}">Pin it, hidden</button>` : ''}</p>`; card.hidden = false; paint(true); card.querySelector('h2').focus({ preventScroll: true });
+  }
+  const shutCard = () => { if (card.hidden) return false; card.hidden = true; card.dataset.zone = ''; paint(true); return true; };
   const visit = q => { location.hash = q ? here(X, q) : here(X); };
 
   // ---- what the GM does
@@ -169,6 +183,9 @@ function open(id, site) {
   function run(what, el, spot) {
     const [verb, ...a] = what.split(':');
     switch (verb) {
+      case 'street': { const { w, h } = size(), k = cam.k < 8 ? 10 : overview().k * 2.2, z = deep() < .5 && !zone && town.zones.find(s => s.id === 'downtown'), mid = z ? [z.x, z.y] : city(w / 2, h / 2); return void fly({ k, x: w / 2 - mid[0] * k, y: h / 2 - mid[1] * k }, 900); }
+      case 'about': return about(a[0], a[1]); case 'shutcard': shutCard(); map.focus({ preventScroll: true }); return;
+      case 'look': { const s = CPR.city?.spot[a[0]], { w, h } = size(); if (s) fly({ k: 13, x: w / 2 - s[0] * 13, y: h / 2 - s[1] * 13 }, 900, () => about('places', a[0])); return; }
       case 'nearer': return void fly(((k, m) => ({ k, x: m.w / 2 - (m.w / 2 - cam.x) * k / cam.k, y: m.h / 2 - (m.h / 2 - cam.y) * k / cam.k }))(clamp(cam.k * 1.6, least(), most()), size()), 220); case 'further': return void fly(((k, m) => ({ k, x: m.w / 2 - (m.w / 2 - cam.x) * k / cam.k, y: m.h / 2 - (m.h / 2 - cam.y) * k / cam.k }))(clamp(cam.k / 1.6, least(), most()), size()), 220); case 'fit': return void (zone ? visit('') : fly(overview(), 460));
       case 'zone': location.hash = `${here(X)}?z=${a[0]}`; return; case 'open': if (linking) return void pressed(a[0]); return visit(a[0]);
       case 'spread': { const l = a[0].split(',').map(q => pins.get(q)).filter(Boolean), xs = l.map(p => p.x), ys = l.map(p => p.y), to = toBox([Math.min(...xs) - 6, Math.min(...ys) - 6, Math.max(...xs) + 6, Math.max(...ys) + 6]); if (cam.k >= most() * .95) return void choose('Which one?', l.map(p => [p.id, p.name, KINDS[p.kind].one])).then(q => q && visit(q)); if (to.k < cam.k * 1.35) { const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2; return void fly(toBox([cx, cy, cx, cy], cam.k * 1.9), 420); } return void fly(to, 420); }
@@ -187,20 +204,20 @@ function open(id, site) {
     grab: t => { cut(); dragging = t; if (!t.tie) pins.get(t.q)?.el.classList.add('held'); },
     drag: (dx, dy, p, t) => { const it = pins.get(t.q); if (!it) return; if (t.tie) { const [x, y] = city(p.x, p.y); t.end = pinAt(p.x, p.y); pull.setAttribute('d', cable(it, t.end || { x, y })); return; } it.x += dx / cam.k; it.y += dy / cam.k; it.el.style.transform = `translate(${it.x * cam.k}px,${it.y * cam.k}px)`; strung(); },
     drop: t => { dragging = null; const it = pins.get(t.q); pull.setAttribute('d', ''); it?.el.classList.remove('held'); if (!it) return; if (t.tie) { if (t.end && t.end.id !== t.q) { linking = false; root.classList.remove('linking'); drawTop(); tie(t.q, t.end.id); } return; } const x = Math.round(it.x * 10) / 10, y = Math.round(it.y * 10) / 10, n = X.has(t.q); if (n && (n.d.x !== x || n.d.y !== y)) step(`${n.d.name} moved`, () => book.put({ id: t.q, d: { x, y, loose: false } }, { undo: false })); },
-    tap: (e, p) => { if (e.target.closest('button')) return; const z = zoneAt(...city(p.x, p.y)); if (z && z !== zone) location.hash = `${here(X)}?z=${z}`; else if (zone) visit(''); },
+    tap: (e, p) => { if (e.target.closest('button')) return; if (deep() > .5) { const m = town.at(p.x, p.y); if (m) return void about('places', m); if (shutCard()) return; const q = town.zoneAt(...city(p.x, p.y)); if (zone) visit(''); else if (q && cam.k < 6) run(CPR.map?.shapes.some(s => s.id === q) ? `zone:${q}` : `about:zones:${q}`); return; } const z = zoneAt(...city(p.x, p.y)); if (z && z !== zone) location.hash = `${here(X)}?z=${z}`; else if (zone) visit(''); },
     menu: (e, p) => { if (as !== null) return; const q = e.target.closest('[data-pin]')?.dataset.pin, n = q && X.has(q), r = map.getBoundingClientRect(), x = p.x + r.left, y = p.y + r.top; if (n) return menu(x, y, [[`Open ${n.d.name}`, () => visit(q), { icon: 'out' }], ...(X.gm ? [['Who sees it', () => doing(X, S, 'eye', [q], pins.get(q).el), { icon: 'eye' }], ['Tie it to something', () => { linking = q; root.classList.add('linking'); drawTop(); }, { icon: 'string' }]] : []), ...(may(n) ? [['Remove', () => run(`bin:${q}`), { icon: 'bin', danger: true }]] : [])]); const spot = city(p.x, p.y); menu(x, y, X.gm ? [['Pin something here', () => bookOf(spot), { icon: 'pin' }], ['Make your own here', () => { bookOf.tab = 'own'; bookOf(spot); }, { icon: 'plus' }]] : [['Pin a note here', () => own('note', spot), { icon: 'pin' }]]); },
   });
   const key = e => {
-    if (document.querySelector('dialog[open], .menu')) return; if (e.key === 'Escape') { if (linking) { run('string'); return; } if (typing()) { document.activeElement.blur(); return; } if (at || list) { e.preventDefault(); const u = X.has(at)?.d.up; visit(X.has(u) ? u : ''); } else if (zone) visit(''); return; }
+    if (document.querySelector('dialog[open], .menu')) return; if (e.key === 'Escape') { if (linking) { run('string'); return; } if (typing()) { document.activeElement.blur(); return; } if (shutCard()) { map.focus({ preventScroll: true }); return; } if (at || list) { e.preventDefault(); const u = X.has(at)?.d.up; visit(X.has(u) ? u : ''); } else if (zone) visit(''); return; }
     if (typing()) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && X.gm) { e.preventDefault(); undo(!e.shiftKey); return; } if (at || list || !map.contains(document.activeElement) || e.ctrlKey || e.metaKey) return;
     const d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key], q = document.activeElement.dataset?.pin, n = q && X.has(q);
     if (d && e.altKey && may(n)) { e.preventDefault(); step(`${n.d.name} moved`, () => book.put({ id: q, d: { x: Math.round((n.d.x - d[0] * 5) * 10) / 10, y: Math.round((n.d.y - d[1] * 5) * 10) / 10, loose: false } }, { undo: false })); return; }
     if (d) { e.preventDefault(); pan(d[0] * 80, d[1] * 80); } if (e.key === '+' || e.key === '=') zoom(1.3); if (e.key === '-') zoom(1 / 1.3); if (e.key === '0') run('fit');
   };
-  document.addEventListener('keydown', key);
+  document.addEventListener('keydown', key); const lamp = new MutationObserver(() => cam && paint(true)); if (town) { lamp.observe(document.body, { attributes: true, attributeFilter: ['class'] }); map.addEventListener('pointermove', e => { if (e.buttons) return; const r = map.getBoundingClientRect(); map.classList.toggle('hit', deep() > .5 && !e.target.closest('button') && !!town.at(e.clientX - r.left, e.clientY - r.top)); }); document.fonts?.ready.then(() => cam && paint(true)); }
   // a pin reached with Tab comes into sight
   layer.addEventListener('focusin', e => { const p = pins.get(e.target.dataset.pin) || pins.get(`z:${e.target.dataset.do?.split(':')[1]}`); if (!p || !e.target.matches(':focus-visible')) return; map.scrollTo(0, 0); const { w, h } = size(), x = p.x * cam.k + cam.x, y = p.y * cam.k + cam.y; if (x < 30 || x > w - 30 || y < (top.offsetHeight || 60) + 20 || y > h - 40) fly({ k: cam.k, x: w / 2 - p.x * cam.k, y: h / 2 - p.y * cam.k }, 260); });
-  root.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) run(b.dataset.do, b); });
+  wirePics(root); root.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) run(b.dataset.do, b); });
   root.addEventListener('input', e => { if (e.target.type === 'search') hits(e.target.value); if (e.target.dataset.secret) { clearTimeout(root.saving); const t = e.target; root.saving = setTimeout(() => keep(t), 700); } });
   const keep = t => { const q = t.dataset.secret; if (book.get(q)?.owner === me() && (secretOf(q)?.text || '') !== t.value) secret(camp, q, { text: t.value }); };
   root.addEventListener('change', e => { const t = e.target; if ('as' in t.dataset && t.value !== '') { as = Number(t.value); linking = false; t.blur(); draw(); if (at && !X.has(at)) visit(''); } if (t.dataset.secret) { clearTimeout(root.saving); keep(t); } });
@@ -211,5 +228,5 @@ function open(id, site) {
   const busy = () => dragging || (root.contains(document.activeElement) && typing() && document.activeElement.type !== 'search') || document.querySelector('dialog[open], .menu'), fresh = () => { if (!root.isConnected) return; if (busy()) { stale = true; return; } stale = false; seats(); if (follow()) { const next = items('camp').find(c => c.d.from === id); if (next && !campOf(id)) { location.hash = `#/cpr/c/${next.id}`; return; } } draw(); };
   const deaf = book.listen(why => { if (why === 'there') calm(fresh); else calm(() => (busy() ? (stale = true) : draw())); }), tick = setInterval(() => { if (stale) fresh(); if (document.visibilityState === 'visible') book.fresh?.(9000); }, 10000);
   root.addEventListener('focusout', () => setTimeout(() => stale && fresh(), 60)); const sized = new ResizeObserver(() => { fitTop(); const w = size().w; if (!cam || !w) return; if (sized.w && Math.abs(w - sized.w) > sized.w * .2) { cut(); cam = overview(); go.back = null; } sized.w = w; paint(true); }); sized.observe(map); sized.observe(document.querySelector('.top')); book.fresh?.(3000); seats(); load();
-  return { id, root, go, stop() { deaf(); clearInterval(tick); cut(); cancelAnimationFrame(frame); sized.disconnect(); document.removeEventListener('keydown', key); if (cam) CAMS.set(id, { w: innerWidth, cam: go.back && (at || list) ? go.back : cam }); } };
+  return { id, root, go, stop() { deaf(); lamp.disconnect(); clearInterval(tick); cut(); cancelAnimationFrame(frame); sized.disconnect(); document.removeEventListener('keydown', key); if (cam) CAMS.set(id, { w: innerWidth, cam: go.back && (at || list) ? go.back : cam }); } };
 }
