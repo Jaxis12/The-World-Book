@@ -9,10 +9,10 @@ const ok = (t, what) => { n++; if (!t) { bad++; console.log('FAIL', what); } };
 
 const dark = BOOKS.filter(b => b.dark); ok(BOOKS.length > 1 && !BOOKS[0].dark && !BOOKS[0].locked && BOOKS.every(b => b === BOOKS[0] || b.dark || (b.locked && b.at && b.world)), 'the D&D book is open; another game is locked until the DM opens it, or dark'); ok(BOOKS.every(b => b.dark || (b.genre && b.sheets && b.says)), 'every book has a genre and its characters, for the pages with all campaigns and characters'); ok(dark.every(b => Object.keys(b).join() === 'dark'), 'a dark book has no information at all'); ok(bookOf(['m', 'goblin']) === BOOKS[0], 'a creature’s address belongs to the D&D book'); ok(BOOKS.filter(b => b.at).every(b => bookOf([b.at, 'x']) === b), 'each game’s addresses belong to its own book');
 // every link in the site to a section leads to one that exists
-const pages = new Set([...read('worlds/dnd/pages.js').split('const PAGES = {')[1].split('\n};')[0].matchAll(/^ {2}(\w+):/gm)].map(m => m[1]).concat(['m', 'themes', '', 'campaigns', 'characters']));      // the shelf's own pages, over all books
+const pages = new Set([...read('worlds/dnd/pages.js').split('const PAGES = {')[1].split('\n};')[0].matchAll(/^ {2}(\w+):/gm)].map(m => m[1]).concat(['m', 'themes', '', 'campaigns', 'characters', 'mapbuilder']));      // the shelf's own pages, over all books, and the map builder, which app.js adds to every book
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])); let links = 0;
 const keys = f => new Set([...read(f).split('const PAGES = {')[1].split('\n};')[0].matchAll(/^ {2}'?(\w*)'?:/gm)].map(m => m[1]));
-const games = Object.fromEntries(BOOKS.filter(b => b.at).map(b => [b.at, keys(`worlds/${b.id}/pages.js`)]));      // a game's own addresses: #/<at>/<page>
+const games = Object.fromEntries(BOOKS.filter(b => b.at).map(b => [b.at, keys(`worlds/${b.id}/pages.js`).add('mapbuilder')]));      // a game's own addresses: #/<at>/<page>
 for (const f of [path.join(DOCS, 'index.html'), ...walk(path.join(DOCS, 'js')), ...walk(path.join(DOCS, 'worlds'))].filter(f => /\.(js|html)$/.test(f))) for (const [, to, sub] of fs.readFileSync(f, 'utf8').matchAll(/["'`]#\/([a-z]*)(?:\/([a-z]*))?(?=[/?"'`])/g)) {
   links++; if (games[to]) ok(games[to].has(sub || ''), `${path.relative(DOCS, f)} links to #/${to}/${sub}, which isn't a page`); else ok(pages.has(to), `${path.relative(DOCS, f)} links to #/${to}, which isn't a page`);
 }

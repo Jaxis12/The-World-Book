@@ -7,6 +7,7 @@ import { book, newId } from '../../js/shared/saved.js';
 import { COC, get, find, link, nameOf, chapterName, href, img, brief, md, ticked, setTick } from './data.js';
 import { hash } from './web.js';
 import { roll, check } from './dice.js';
+import { savedMaps } from '../../js/maps/list.js';
 
 export const G = 'cthulhu';
 export const me = () => cloud.who()?.me.id ?? 0;
@@ -135,7 +136,10 @@ export const removeCase = id => book.remove([id, ...(book.get(foesId(id)) ? [foe
 const day = at => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 const TABS = { now: 'Now', board: 'Handouts and clues', folk: 'People met', log: 'Journal', fight: 'Fight', set: 'Settings' };
 /** The tabs of a campaign, for the detective board's page: links, because the board has an address of its own. */
-export const tabsOf = (v, on) => `<nav class="coc-tabs" aria-label="Campaign pages"><a href="#/coc/c/${v.id}/wall" ${on === 'wall' ? 'aria-current="page"' : ''}>Detective board</a>${Object.entries(TABS).map(([k, n]) => `<a href="#/coc/c/${v.id}?tab=${k}">${n}${k === 'fight' && v.d.fight?.on ? ' ●' : ''}</a>`).join('')}</nav>`;
+export const tabsOf = (v, on) => `<nav class="coc-tabs" aria-label="Campaign pages"><a href="#/coc/c/${v.id}/wall" ${on === 'wall' ? 'aria-current="page"' : ''}>Detective board</a>${Object.entries(TABS).map(([k, n]) => `<a href="#/coc/c/${v.id}?tab=${k}">${n}${k === 'fight' && v.d.fight?.on ? ' ●' : ''}</a>`).join('')}${isKeeper(v) ? `<a href="#/coc/c/${v.id}/maps" ${on === 'maps' ? 'aria-current="page"' : ''}>Saved maps</a>` : ''}</nav>`;
+/** The maps from the map builder, saved to this campaign (js/maps/), for its Keeper only. */
+let mapsOff = null; export const leaveMaps = () => { mapsOff?.(); mapsOff = null; };
+export function savedView(id, site) { const v = book.get(id); if (!isKeeper(v) || v.d.t !== 'case') return caseView(id, site); remember(id); const root = page(site, `${v.d.name}: saved maps`, `<h1>${esc(v.d.name)}</h1>${tabsOf(v, 'maps')}<div data-maps></div>`); mapsOff = savedMaps(root.querySelector('[data-maps]'), { game: G, camp: id, at: '#/coc/mapbuilder' }); }
 export function caseView(id, site, start = 'now') {
   if (!book.get(id)) { const at = location.hash, root = page(site, 'Campaign', '<p class="loading">Looking for that campaign…</p>'), stop = book.listen(() => { if (location.hash !== at) return stop(); if (book.get(id)) { stop(); caseView(id, site, start); } }); book.fresh?.(0); setTimeout(() => { if (location.hash === at && !book.get(id)) { stop(); root.innerHTML = '<h1>That campaign isn’t here</h1><p><a href="#/coc/campaigns">Your campaigns</a></p>'; } }, 6000); return root; }
   remember(id); const root = page(site, book.get(id).d.name, ''); let tab = TABS[start] ? start : 'now', was = '';

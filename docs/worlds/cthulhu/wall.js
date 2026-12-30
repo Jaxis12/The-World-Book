@@ -7,6 +7,7 @@ import { player, play } from '../../js/shared/music.js';
 import { get as look1, picOf, href as bookHref, brief, link, ticked } from './data.js';
 import { mark, clueId } from './table.js';
 import { tilt } from './web.js';
+import { spotPart, spotPress } from '../../js/maps/play.js';
 
 const colorOf = d => COLORS[d.color] || '#b9a98a', KIND = { folder: 'Chapter', place: 'Place', scene: 'Scene', event: 'Event', setting: 'Background', photo: 'Person', paper: 'Handout' }, DONE = { ch: ['Show it to the players', 'Hide it again'], pl: ['They’ve been here', 'Not visited after all'], ha: ['Give it to the players', 'Take it back'], pe: ['They’ve met', 'Not met after all'] };
 const typeName = t => KIND[t] || TYPES[t] || 'Paper', bookPage = ref => { const [k, id] = ref.split('~'); return { ch: `#/coc/story/${id}`, pl: bookHref('p', id), ha: bookHref('h', id), pe: bookHref('n', id) }[k]; };
@@ -57,13 +58,14 @@ export function boardView(S, host, id) {
   function aside() {
     const b = get(), can = b && edit && S.can(b), kids = S.kids.get(id) || [], ties = b ? S.strings.filter(t => (t.d.a === id || t.d.b === id) && S.by.has(t.d.a === id ? t.d.b : t.d.a)) : [], said = b ? (S.mentions().get(id) || []).filter(m => m.it.up !== id || m.it.kind === 'b') : [];
     const text = (k, title, none) => (b.d[k] || can ? `<section class="t-${k}"><h3>${title}${can ? ` <button type="button" class="linklike" data-write="${k}">${b.d[k] ? 'Edit' : 'Write'}</button>` : ''}</h3><div class="rich" data-rich="${k}">${b.d[k] ? '' : `<p class="hint">${none}</p>`}</div></section>` : '');
-    $('.bd').classList.toggle('whole', !b); side.parentElement.hidden = !b; if (!b) return; side.innerHTML = `${b.ref ? fromBook(b) : ''}${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}` : ''}${b ? text('text', b.ref ? 'Your notes for everyone' : 'On the paper', b.ref ? 'Shown to the players once they’ve found it.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}
-      
+    $('.bd').classList.toggle('whole', !b); side.parentElement.hidden = !b; if (!b) return; side.innerHTML = `${b.ref ? fromBook(b) : ''}${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}` : ''}${b ? text('text', b.ref ? 'Your notes for everyone' : 'On the paper', b.ref ? 'Shown to the players once they’ve found it.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}${placed(b) ? spotPart({ game: 'cthulhu', camp: S.camp.id, node: id, at: '#/coc/mapbuilder' }) : ''}
       <section><h3>${b ? 'On this board' : ''}${edit ? ' <button type="button" class="linklike" data-do="inside">Add a paper</button>' : ''}</h3>${kids.length ? `<div class="chips">${kids.slice().sort((x, y) => sorter(x.d.name, y.d.name)).map(k => `<a class="chip-b${S.can(k) && k.see === 'none' ? ' secret' : ''}" style="--c:${colorOf(k.d)}" href="${S.href(k.id)}" data-wl="${k.id}">${esc(k.d.name)}</a>`).join('')}</div>` : '<p class="hint">No papers yet.</p>'}</section>
       ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#b3171b'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
       ${bookTies(b)}${said.length ? `<section><h3>Mentioned in</h3><ul class="said">${said.map(({ it, said: t }) => `<li><a href="${S.hrefOf(it)}">${esc(S.nameOf(it))}</a> <span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}`;
     for (const r of side.querySelectorAll('[data-rich]')) { const t = b.d[r.dataset.rich]; if (t) S.rich(r, t, id); }
   }
+  /** A paper that can have a battle map: a place, a scene, a chapter; not somebody, nor a handout. Only for the Keeper. */
+  const placed = b => b && S.dm && edit && !['photo', 'paper', 'person', 'group', 'item'].includes(b.d.type);
   const bookTies = b => { const l = S.ties.filter(t => t.a === b.id || t.b === b.id).map(t => [S.by.get(t.a === b.id ? t.b : t.a), t]).filter(x => x[0]); return l.length ? `<section><h3>In the book</h3><ul class="st-ties">${l.map(([o, t]) => `<li><i style="background:#b3171b"></i><a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>${t.why ? ` <small>${esc(t.why)}</small>` : ''}</li>`).join('')}</ul></section>` : ''; };
   /** Writing on the page. It saves as you type, and one Undo takes back the whole edit. */
   function write(k) {
@@ -269,6 +271,7 @@ export function boardView(S, host, id) {
 
   host.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || b.closest('.pins')) return; const d = b.dataset, r = b.getBoundingClientRect();
+    if (d.spot) return spotPress(b, { game: 'cthulhu', camp: S.camp.id, name: get()?.d.name, done: aside });
     if (d.write) return editing === d.write ? document.activeElement.blur() : write(d.write); if (d.tie) return S.tieDialog(S.items.get(d.tie)); if (d.share) return S.share(d.share, 'all'); if (d.make) return S.make(d.make, id); if (d.found) return S.tick(d.found, !!d.on);
     switch (d.do) {
       case 'note': add('note'); break; case 'add': menu(r.left, r.bottom + 4, kinds()); break; case 'tie': if (col) { col = S.col = false; layout(); } setTie(tie === null ? '' : null); break;

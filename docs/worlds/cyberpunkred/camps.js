@@ -9,6 +9,7 @@ import { callBack, follow, handOver, leave as leaveCamp, mine, nodes, offered, p
 import { derived } from './rules.js';
 import { tray } from './dice.js';
 import { empty, page, poster, sheet } from './look.js';
+import { savedMaps } from '../../js/maps/list.js';
 
 let stop = null;
 export function leave() { stop?.(); stop = null; }
@@ -16,6 +17,7 @@ const nick = c => c.handle || c.name || 'No name yet', day = t => new Date(t).to
 export async function view(parts, params, site) {
   const at = location.hash; await sheet('city.css'); if (location.hash !== at) return; leave();
   if (!signedIn()) { page(site, { title: 'Campaigns', lede: 'Sign in with your code on the <a href="#/">shelf</a> first.' }); return; }
+  if (parts[3] === 'maps' && isGm(campOf(parts[2]))) return maps(campOf(parts[2]), site);
   const id = parts[2] || '', root = page(site, { title: 'Campaigns', cls: 'cc', body: '<div></div>' }), box = root; let html = '', stale = false;
   const draw = () => {
     if (follow() && id && !campOf(id)) { const next = mine().find(c => c.d.from === id); if (next) { location.hash = `#/cpr/campaigns/${next.id}`; return; } } seats();
@@ -28,6 +30,8 @@ export async function view(parts, params, site) {
   root.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) doIt(b.dataset.do.split(':'), id && campOf(id)).then(() => again()); });
   root.addEventListener('change', e => { const t = e.target, camp = id && campOf(id); if ('join' in t.dataset && t.value) { const c = chars().find(x => x.id === t.value); t.blur(); if (c && camp) { saveChar({ ...c, camp: id }); say(`${nick(c)} is in ${camp.d.name}.`); } } if ('mine' in t.dataset && camp) keepMine(camp, t.value); });
 }
+/** The maps from the map builder, saved to this campaign (js/maps/), for its GM only. */
+function maps(camp, site) { const root = page(site, { title: 'Saved maps', cls: 'cc', crumbs: [['Campaigns', '#/cpr/campaigns'], [camp.d.name, `#/cpr/campaigns/${camp.id}`], ['The city', `#/cpr/c/${camp.id}`]], body: '<div data-maps></div>' }); stop = savedMaps(root.querySelector('[data-maps]'), { game: G, camp: camp.id, at: '#/cpr/mapbuilder' }); }
 function keepMine(camp, text) { const n = items('note', camp.id).find(x => x.owner === me() && x.d.own); if (n) change(n.id, { text }); else if (text.trim()) put('note', camp, { text, own: true, when: Date.now() }); }
 
 // ------------------------------------------------------------------ the list

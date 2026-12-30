@@ -597,6 +597,18 @@ has left only once that player puts the character in it. A published adventure's
 for every tab), nothing beyond the goal unless ticked on a checklist, each book only affects itself, content only with a player code and then all of the
 system's content (hidden campaign parts stay hidden until revealed), keep the systems organized, and suggest better rules. Later that day the owner added a coverage list,
 page numbers, a beginner's try and an undo point, retired SEND IT, and chose the phrase "check the [name] folder and get started" (the <code>new-world-book</code> skill). They win over older notes here; what's still open is at the end of that file.</p>
+<h3 id="the-map-builder-and-the-live-table-the-owner-2026-12-29-and-30">The map builder and the live table (the owner, 2026-12-29 and 30)</h3>
+<p>Every book has a map builder in its menu, and maps are saved to a campaign (<code>docs/maps/</code>, copied from the owner's private folder, never changed by hand). On top of it is the <strong>live table</strong> (<code>docs/maps/table/</code>):
+one shared battle map per campaign that everybody plays on at the same time, on computers. How it works and how a new game gets it: "The live table" in <code>systems/play.md</code>.</p>
+<ul>
+<li><strong>Who may do what:</strong> whoever runs the campaign is the game master; players move their own mini. Legal actions resolve by themselves. The server (<code>cloud/table.js</code>) decides who somebody is.</li>
+<li><strong>What players see:</strong> only what their party can see, by the game's own rules for sight and light. Never a monster's health, never hidden monsters. Monster rolls are only in the game master's log.</li>
+<li><strong>D&amp;D and Lancer have their fight rules in it.</strong> Cyberpunk RED, Call of Cthulhu and Teens in Space have the board, fog and minis. Astroprisma only has a map of the crew's ship.</li>
+<li><strong>Action cards are only for D&amp;D</strong>, and each player switches them on. Every other game gets a way of choosing actions in its own style later; the owner designs those.</li>
+<li><strong>Ready-made D&amp;D campaigns:</strong> every fight has a map with its monsters on it, except in one campaign the owner left out for now. The maps are private, in the database, only for whoever runs that campaign.</li>
+<li><strong>Don't publish while a group is playing:</strong> it cuts the live connections for a moment.</li>
+<li>Later: items on the table, cards when hovering over the log, fancier cards, spell effects, printing maps at real size.</li>
+</ul>
 <h2 id="9-open-decisions">9. Open decisions</h2>
 <ul>
 <li>The final stand design, including pinch-to-release: settle once all the art is in.</li>

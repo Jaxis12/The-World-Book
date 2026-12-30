@@ -160,7 +160,7 @@ export function seats() { for (const c of camps()) if (isGm(c) && J([...table(c)
   const over = items('hand').filter(i => i.owner === me() && !campOf(i.d.v)?.d.heir).map(i => i.id); if (over.length) book.remove(over, { undo: false }); }      // they said no: the pieces go
 const left = c => items('act', c.id).some(a => a.owner === me() && a.d.on === 'camp' && a.d.k === 'leave' && !list(c.d.done).includes(a.id));
 export function leaveCamp(camp) { for (const c of chars()) if (c.camp === camp.id && c.owner === me()) saveChar({ ...c, camp: '' }); act(camp, camp, { k: 'leave' }); }
-const CUT = 9000, SOME = 8, STAY = ['act', 'pc', 'roll', 'hand'], moved = id => `${id}x`;
+const CUT = 9000, SOME = 8, STAY = ['act', 'pc', 'roll', 'hand', 'table'], moved = id => `${id}x`;
 /** Every id that is in `here`, wherever it stands in saved data, gets its new form. */
 const renamed = (x, here) => JSON.parse(J(x).replace(/"([a-z0-9]{6,23})"(?!:)/g, (m, id) => (here.has(id) ? `"${moved(id)}"` : m)));
 /** Offers a campaign to one of its players. An item can't change owner, so they get a copy of everything, in pieces, and nothing changes until they say yes. */

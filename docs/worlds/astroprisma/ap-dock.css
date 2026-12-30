@@ -176,3 +176,5 @@ body.apd-on .ap-fnext, body.apd-on .ap-pinned { bottom: var(--apd-h, 48px); }
   .apd *, .apd { animation: none !important; transition: none !important; }
 }
 @media print { .apd { display: none !important; } body.apd-on { padding-bottom: 0; } }
+/* The map builder fills the page, down to its buttons at the bottom: the bar would lie over them. */
+body:has(.mb-frame) .apd { display: none; }

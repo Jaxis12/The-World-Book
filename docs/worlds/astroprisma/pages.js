@@ -6,8 +6,9 @@ import { view, setTitle } from '../../js/shared/page.js';
 import { AP, load, md, brief, get } from './data.js';
 import { rulesView, originView, roleView, tablesView, gearView, foesView, factionsView } from './ref.js';
 import { crewView, list as sheetList } from './crew.js';
-import { voyagesView, voyageView, voyages } from './voyage.js';
+import { mapsView, voyagesView, voyageView, voyages } from './voyage.js';
 import { shipyardView } from './starship.js';
+import { shipMapView } from './shipmap.js';
 import { tokensView } from './art.js';
 import { marketView } from './market.js';
 import { idsOf } from './table.js';
@@ -25,7 +26,7 @@ const PAGES = {
   '': (p, q, site) => home(site),
   crew: (p, q, site) => crewView(p[2], site),
   voyages: (p, q, site) => voyagesView(site),
-  v: (p, q, site) => voyageView(p[2], site),
+  v: (p, q, site) => (p[3] === 'maps' ? mapsView(p[2], site) : p[3] === 'ship' ? shipMapView(p[2], site) : voyageView(p[2], site)),
   rules: (p, q, site) => rulesView(p[2], site),
   origin: (p, q, site) => originView(p[2], site),
   role: (p, q, site) => roleView(p[2], site),
@@ -55,6 +56,7 @@ function skipLink() {
   a.addEventListener('click', e => { e.preventDefault(); const m = document.getElementById('view'); if (!m) return; const h = m.querySelector('h1, h2'); (h || m).setAttribute('tabindex', '-1'); (h || m).focus(); });
   document.body.prepend(a);
 }
+export { mapHomes } from './shipmap.js';
 /** The voyages of whoever is signed in, for the shelf: [{ id, name, chars }] */
 export async function campaigns() {
   if (!cloud.who() || cloud.who().off) return []; await book.ready();

@@ -127,7 +127,7 @@ async function takeShared(list, code) {
 export const cloud = {
   /** For saved.js: one call to the server, and what to say when it doesn't work. */
   call, trouble, say: s => { if (s !== 'saved' || !waiting(readAll()).length) say(s); },
-  available: () => !!URL_,
+  available: () => !!URL_, address: () => URL_,
   on: () => !!URL_ && !!readAll(),
   /** { me: {role, id, name}, players: [{id, name, code}] (the DM), mates: [{id, name}] (the other players, for a player), off: the code stopped working } */
   who() { const o = URL_ && readAll(); return o ? { me: o.me, players: o.players || [], mates: o.mates || [], off: !!o.off } : null; },

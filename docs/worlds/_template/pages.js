@@ -7,6 +7,7 @@ import { cloud } from '../../js/shared/cloud.js';
 import { book } from '../../js/shared/saved.js';
 import { view, setTitle } from '../../js/shared/page.js';
 import { ask, styles } from '../../js/shared/ui.js';
+import { savedMaps } from '../../js/maps/list.js';
 import { world } from './world.js';
 import { BOOK, get, load, md, more, nameOf, pageTag } from './data.js';
 import { diff, fresh, left } from './rules.js';
@@ -21,7 +22,7 @@ const PAGES = {
   '': (p, q, site) => home(site),
   crew: (p, q, site) => (p[2] ? sheet(p[2], site) : crew(site)),
   campaigns: (p, q, site) => campaignsPage(site),
-  c: (p, q, site) => campaign(p[2], q, site),
+  c: (p, q, site) => (p[3] === 'maps' ? maps(p[2], site) : campaign(p[2], q, site)),
   look: (p, q, site) => look(p[2], p[3], q, site),
   learn: (p, q, site) => learn(site),
 };
@@ -31,6 +32,7 @@ const KIND = { rules: ['Rules', []], tables: ['Tables', []], items: ['Items', ['
 const LESSONS = [
   ['crew', 'Make a character', 'Open Characters and press “New character”. Give it a name. It’s saved by itself.'],
   ['campaigns', 'Start a campaign', 'Open Campaigns and press “Start a campaign”. Tick who plays. Add a place: it’s hidden until you press “Show”.'],
+  ['maps', 'Keep a battle map with a campaign', 'Open Map builder on a computer, press a ready-made map and change something. Press “Save to a campaign” and choose yours. Then open that campaign and press “Saved maps”: there it is, and only you see it.'],
   ['look', 'Look something up', 'Open Look up, pick a list and type a few letters. Each entry says which book and page it’s from.'],
 ];
 
@@ -108,7 +110,7 @@ function campaign(id, q, site) {
   const c = S.campOf(id); if (!c) return page(site, 'That campaign isn’t here', `<p>It may have been deleted, or you’re not in it. <a href="#/${AT}/campaigns">All campaigns</a></p>`);
   const gm = S.isGm(c), team = S.crewOf(c), spare = mine().filter(x => x.camp !== c.id), again = () => campaign(id, q, site), it = b => book.get(b.dataset.id);
   const place = p => `<li class="${AT}-box"><h3>${esc(p.d.name)}</h3>${md(p.d.text)}${gm ? `${S.secretOf(p.id)?.text ? `<div class="${AT}-secret"><b>Only you:</b> ${md(S.secretOf(p.id).text)}</div>` : ''}<p><button type="button" class="btn small" data-do="show" data-id="${p.id}">${p.d.sh === 'none' ? 'Show' : 'Hide'}</button> <button type="button" class="btn small" data-do="drop" data-id="${p.id}">Delete</button> ${p.d.sh === 'none' ? 'Hidden from the players' : 'Everyone sees this'}</p>` : ''}</li>`;
-  page(site, c.d.name, `<p>${gm ? 'You run this campaign.' : `${esc(S.personName(c.owner))} runs this campaign.`} ${gm ? '<button type="button" class="btn small" data-do="who">Who plays?</button> <button type="button" class="btn small" data-do="end">Delete</button>' : ''}</p>
+  page(site, c.d.name, `<p>${gm ? 'You run this campaign.' : `${esc(S.personName(c.owner))} runs this campaign.`} ${gm ? '<button type="button" class="btn small" data-do="who">Who plays?</button> <button type="button" class="btn small" data-do="end">Delete</button>' : ''}${gm ? ` <a class="btn small" href="#/${AT}/c/${id}/maps">Saved maps</a>` : ''}</p>
     <h2>The crew</h2>${team.length ? cards(team.map(x => card(`crew/${x.id}`, x.name || 'No name yet', `${S.personName(x.owner ?? S.me())}. Health ${health(x)}`))) : '<p>Nobody has put a character in yet.</p>'}<p>${spare.length ? '<button type="button" class="btn" data-do="join">Put a character in</button>' : `<a class="btn" href="#/${AT}/crew">Make a character</a>`} <button type="button" class="btn" data-do="roll">Roll a die</button></p>
     <h2>Places</h2>${gm ? '<p><button type="button" class="btn" data-do="add">Add a place</button></p>' : ''}<ul class="${AT}-list">${S.items('place', c.id).map(place).join('') || '<li>Nothing here yet.</li>'}</ul>
     <h2>Rolls</h2><ul class="${AT}-list">${S.rollsOf(c).slice(0, 10).map(r => `<li>${esc(S.personName(r.owner))}: ${esc(r.d.said)}</li>`).join('') || '<li>No rolls yet.</li>'}</ul>`, {
@@ -119,6 +121,11 @@ function campaign(id, q, site) {
     show: b => { S.share(c, b.dataset.id, it(b)?.d.sh === 'none' ? 'crew' : 'none'); again(); }, drop: async b => { if (await ask(`Delete ${it(b)?.d.name}?`, '', { yes: 'Delete', danger: true })) { S.remove(c, b.dataset.id); again(); } },
     roll: () => { const n = 1 + Math.floor(Math.random() * 6); S.tellRoll(c, { said: `rolled a ${n}` }); again(); },
   });
+}
+/** The battle maps its game master drew in the map builder and saved here. It redraws itself, and stops when the page goes. systems/story.md, "Maps from the map builder". */
+function maps(id, site) {
+  const c = S.campOf(id); if (!S.isGm(c)) return campaign(id, null, site);
+  page(site, 'Saved maps', `<p><a href="#/${AT}/c/${id}">${esc(c.d.name)}</a></p><div data-maps></div>`); const host = site.view.querySelector('[data-maps]'); if (host) savedMaps(host, { game: world.id, camp: id, at: `#/${AT}/mapbuilder` });
 }
 function look(list, id, q, site) {
   const at = `<p><a href="#/${AT}/look">Look up</a></p>`, lists = Object.keys(KIND).filter(k => BOOK[k].length), x = id && get(list, id), facts = e => [...(KIND[list][1] || []).map(k => e[k]), pageTag(e)].filter(Boolean).join(' · ');

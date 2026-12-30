@@ -39,6 +39,15 @@ const sent = (k, who) => viewFor(book.all('a').map(i => ({ up: '', rev: 1, chang
 { // a mission in a hidden place isn't sent with the place's id, and one that was shown gives no secret address away
   const k = camp(), p = N.addNode(k, { name: 'Hush' }), m = S.put('mission', k, { name: 'Job', state: 'now' }); N.moveInto(k, m, p); N.show(k, m); same(N.mapOf(k, P2).all.filter(x => x.name === 'Hush'), [], 'the place stays hidden'); ok(!text(k, P2).includes('Hush'), 'and unnamed');
 }
+{ // a saved map on a bubble (docs/js/maps/play.js): the bubble keeps only its id, among the game master's own words
+  const k = camp(), a = N.addNode(k, { name: 'Dock' }, 'SECRETDOCK'), m = S.put('mission', k, { name: 'Job', state: 'now' }), s = new N.Steps(k.id); S.secret(k, m, { ref: 'ebb' });
+  for (const id of [a, m]) s.step('the map', () => S.secret(k, id, { map: 'mapitem1' })); same([S.secretOf(a).map, S.secretOf(a).text, S.secretOf(m).ref], ['mapitem1', 'SECRETDOCK', 'ebb'], 'beside what was there'); N.show(k, a); N.show(k, m); ok(names(k, P2).includes('Dock') && !text(k, P2).includes('mapitem1'), 'players are never told there is a map'); s.undo(); s.undo(); ok(!S.secretOf(a).map && S.secretOf(a).text === 'SECRETDOCK', 'undo takes it off again');
+}
+{ // the live table says which map is open: only the campaign's players hear of it
+  const { opened, openFor } = await import('../docs/js/maps/play.js'), k = camp(), o = camp(undefined, { who: [P3] }), at = who => { const was = book.me; book.me = () => who; try { return openFor('lancer'); } finally { book.me = was; } };
+  opened({ board: 'b1', name: 'The dock', from: `lancer:${k.id}` }); same([at(P2)?.name, at(P2)?.seat, at(P3)?.seat, at(ME), at(9)], ['The dock', 0, 1, null, null], 'who is asked to join'); ok(names(k, P2).includes('The dock') && !sent(k, 9).length, 'and who is sent it');
+  opened({ board: 'b2', name: 'Else', from: `lancer:${o.id}` }); same([at(P2), at(P3)?.name], [null, 'Else'], 'another campaign’s map takes its place'); opened({}); same(at(P3), null, 'closed'); opened({ board: 'b3', name: 'X', from: 'dnd:nothing' }); same(at(P2), null, 'a campaign that isn’t there');
+}
 { // pins from the books
   const x = N.pinOf('people', 'vela'); same([x.d.text, x.d.ref], ['', undefined], 'a hidden person: only a name for the players'); ok(x.gm.text.includes('SECRETVELA') && x.gm.ref.id === 'vela', 'the words are the game master’s'); const p = N.pinOf('places', 'pier-nine'); ok(p.d.text.includes('Vela sleeps') && !p.d.text.includes('[[pe:') && p.d.ref.id === 'pier-nine', 'an open place: its words, without a link to anybody hidden');
   same(N.placeOf('The Quay, Pier Nine')?.id, 'pier-nine', 'a place by the bigger one behind it');

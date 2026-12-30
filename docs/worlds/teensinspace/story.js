@@ -1,6 +1,6 @@
 // A campaign's story as the person looking at it sees it, and everything you can do to it. The map, the boards and the journal work through this.
 // It's the D&D storyboard's core for this game's own items (kind 'a', t: b bubble, p pin, s string, key colour names, gm what only the maker sees).
-//   #/ts/g/<campaign>/story the map   …/story/b/<id> a bubble's board   …/story/front the front board   …/story/journal
+//   #/ts/g/<campaign>/story the map   …/story/b/<id> a bubble's board   …/story/front the front board   …/story/journal   …/story/maps saved maps (GM)
 import { esc } from '../../js/shared/text.js';
 import { TYPES, COLORS, tagList, webLink } from '../../js/shared/savedrules.js';
 import { linkIndex, linkUp, mentions, previews } from '../../js/shared/textlinks.js';
@@ -14,6 +14,7 @@ import { mapView } from './map.js';
 import { spot } from './orbits.js';
 import { boardView, PINS } from './board.js';
 import { journalView } from './journal.js';
+import { savedMaps } from '../../js/maps/list.js';
 
 const lost = new Map(), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
 const opt = (v, n, on) => `<option value="${esc(v)}" ${v === on ? 'selected' : ''}>${esc(n)}</option>`;
@@ -225,19 +226,21 @@ const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.ta
 let now = null, live = null;      // the page that's open, and its story, so zoom and place are kept between pages
 export function leave() { if (!now) return; const n = now; now = null; n.S.flush(); n.S.page?.end(); n.S.page = null; n.off(); clearInterval(n.timer); document.removeEventListener('keydown', n.key); window.removeEventListener('hashchange', leave); }
 
+/** The maps from the map builder, saved to this campaign (js/maps/), for its GM only. */
+function mapsTab(host, camp) { const stop = savedMaps(host, { game: G, camp, at: '#/ts/mapbuilder' }); return { refresh() {}, busy: () => false, end: stop }; }
 /** camp: the campaign's item. parts: what's after /story in the address. head: the campaign's heading and tabs, for the tab that's open. */
 export async function storyView(camp, parts, params, site, head) {
   leave(); await styles(); const here = location.hash, [a, id] = parts; if (live?.camp.id !== camp.id || live.me !== me()) live = new Story(book, camp); const S = live; S.refresh(); if (location.hash !== here) return;
-  const b = a === 'b' ? S.by.get(id) : null, at = a === 'journal' ? 'journal' : a === 'b' || a === 'front' ? 'board' : 'map'; site.setTitle(b ? b.d.name : `${camp.d.name}: story`); S.jump = params.get('pin') || '';
+  const b = a === 'b' ? S.by.get(id) : null, own = S.dm && S.edit, at = a === 'journal' ? 'journal' : a === 'maps' && own ? 'maps' : a === 'b' || a === 'front' ? 'board' : 'map'; site.setTitle(b ? b.d.name : `${camp.d.name}: story`); S.jump = params.get('pin') || '';
   const tab = (k, href, ic, n, on) => `<a href="${href}" ${on ? 'class="on" aria-current="page"' : ''}>${icon(ic)} ${n}</a>`, seen = S.members.find(p => p.id === S.as);
-  site.view.innerHTML = `<section class="page ts story at-${at}">${head}<header class="st-head"><nav class="st-tabs" aria-label="Story pages">${tab('map', S.href(), 'map', 'Map', at === 'map')}${tab('board', `${S.base}/front`, 'pin', 'Front board', a === 'front')}${tab('journal', S.journal(), 'list', 'Journal', at === 'journal')}</nav>
+  site.view.innerHTML = `<section class="page ts story at-${at}">${head}<header class="st-head"><nav class="st-tabs" aria-label="Story pages">${tab('map', S.href(), 'map', 'Map', at === 'map')}${tab('board', `${S.base}/front`, 'pin', 'Front board', a === 'front')}${tab('journal', S.journal(), 'list', 'Journal', at === 'journal')}${own ? tab('maps', `${S.base}/maps`, 'edit', 'Saved maps', at === 'maps') : ''}</nav>
       <div class="st-do">${S.dm && S.members.length ? `<label class="st-as">See it as <select name="as"><option value="gm">Me, the GM</option>${S.members.map(p => `<option value="${p.id}" ${p.id === S.as ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : ''}${S.edit ? btn('undo', 'undo', 'Undo') + btn('redo', 'redo', 'Redo') : ''}</div></header>
     ${!S.edit ? `<p class="st-banner as">You’re seeing what <b>${esc(seen?.name || 'this player')}</b> sees, apart from anything they keep to themselves. <button type="button" class="linklike" data-do="me">Back to your own view</button></p>` : ''}<div class="st-page"></div></section>`;
   const root = site.view.firstElementChild, host = root.querySelector('.st-page'), again = () => { S.flush(); storyView(camp, parts, new URLSearchParams(location.hash.split('?')[1] || ''), site, head); };
   const state = () => (S.edit && at === 'map' && !S.by.size ? 'empty' : a === 'b' && !S.by.has(id) ? 'missing' : 'page'), shown = state(); let page = null, wait = 0; const who = () => JSON.stringify(S.members), was = who();
   if (shown === 'empty') host.innerHTML = `<div class="ts-panel st-start"><h2>${S.dm ? 'Start your story' : 'Nothing here yet'}</h2><p>${S.dm ? 'Everything in your story is a bubble: a planet, a person, a secret. Your campaign is the sun, and bubbles go round it as planets. Give a planet moons, and the moons their own, as deep as you like, and tie any of them together with string. Click one to open its board, and pin up notes, maps, characters and music.' : 'Your GM hasn’t shown you any of the story yet. When they do, it appears here. You can also start your own bubbles and notes now. Only you see them, unless you share them.'}</p>${S.dm ? '<p>Your players see nothing until you show it to them.</p>' : ''}<p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button></p></div>`;
   else if (shown === 'missing') host.innerHTML = `<div class="ts-panel st-start"><h2>That bubble isn’t here</h2><p>${S.dm && S.edit ? 'It may have been deleted.' : 'It may be gone, or not shown to you yet.'}</p><p><a class="btn" href="${S.href()}">Back to the map</a></p></div>`;
-  else page = at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params); S.page = page;
+  else page = at === 'maps' ? mapsTab(host, camp.id) : at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params); S.page = page;
   const bars = () => { const u = root.querySelector('[data-do=undo]'), r = root.querySelector('[data-do=redo]'); if (u) { u.disabled = !book.past.length; r.disabled = !book.future.length; } }, show = () => { if (!root.isConnected) return; bars(); if (state() !== shown || who() !== was) again(); else page?.refresh(); };
   function changed(why) { clearTimeout(wait); if (why === 'there' && page?.busy()) { wait = setTimeout(() => root.isConnected && changed(why), 400); return; } S.refresh(); calm(show); }
   const key = e => { if (typing() || document.querySelector('dialog[open]') || !(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); S.undo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); S.redo(); } };

@@ -25,6 +25,7 @@ import { dress } from './pages/dark.js';
 import { useArt, thumb } from './monsters/thumb.js';
 import { learnRoute } from './tutorial/learn.js';
 import { walk } from './tutorial/guide.js';
+import { watchTable } from '../../js/maps/play.js';
 
 let DB = null;
 const PAGES = {
@@ -73,6 +74,7 @@ export async function open() { [DB] = await Promise.all([load(), dress()]); useA
 export const sectionOf = ([a, b]) => (a === 'm' ? (DB.bySlug[b]?.npc ? 'npcs' : 'monsters') : a === 'themes' ? 'settings' : a || '');
 /** Brings in what only the DM or the players get. False if somebody turned the page meanwhile. again() draws the page once more. */
 export async function prepare(again) {
+  if (signedIn()) book.ready().then(() => watchTable('dnd'));
   const at = location.hash; await dmMonsters(DB); if (location.hash !== at) return false;
   if (/^#\/(monsters|npcs(?!\/)|m\/)/.test(at)) cloud.fresh(20000).then(async diff => { if (diff && await dmMonsters(DB) && location.hash === at) again(); });      // the DM may have switched Spoilers on or off
   return true;

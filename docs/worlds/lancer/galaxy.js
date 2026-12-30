@@ -3,6 +3,8 @@
 //   #/ln/galaxy/<camp>     the campaign's star map, or the theater it opens on; /stars: always the stars; /<node>: inside that node, or beside it when nothing can stand in it
 // What stands there and who gets it: galaxynodes.js. Drawing: galaxymap.js, stars.css. Below the map: galaxytable.js. Ready bubbles and adventures: beginnings.js.
 import { esc } from '../../js/shared/text.js';
+import { savedMaps } from '../../js/maps/list.js';
+import { mapChoice, mapPart, toTable } from '../../js/maps/play.js';
 import { ask, calm, icon, menu, say, shrink } from '../../js/shared/ui.js';
 import { book } from '../../js/shared/saved.js';
 import { LN, brief, get, href, md, nameOf, pageTag, picOf, plural } from './data.js';
@@ -28,8 +30,10 @@ export async function view(parts, params, site) {
   const at = location.hash; await sheet('stars.css'); if (location.hash !== at) return; leave(); if (signedIn()) { foldActs(); if (follow() && parts[2] && !campOf(parts[2])) { const to = mine().find(c => c.d.from === parts[2]); if (to) { location.hash = `#/ln/galaxy/${to.id}`; return; } } }
   if (!parts[2]) return front(params, site); const camp = signedIn() && campOf(parts[2]);
   if (!camp) { page(site, { title: 'No such campaign', cls: 'ln-g', lede: signedIn() ? 'It was deleted, or you aren’t in it.' : 'Sign in with your code on the <a href="#/">shelf</a> first.', body: `${skyHtml()}<p><a class="btn" href="#/ln/galaxy">The galaxy</a></p>` }); return; }
-  campaign(camp, parts[3] || '', params, site);
+  if (parts[3] === 'maps' && isGm(camp)) return maps(camp, site); campaign(camp, parts[3] || '', params, site);
 }
+/** The maps its game master drew in the map builder and saved here. */
+function maps(camp, site) { const to = `#/ln/galaxy/${camp.id}`, root = page(site, { title: 'Saved maps', cls: 'ln-g', crumbs: crumb('#/ln/galaxy', 'The galaxy') + crumb(to, camp.d.name || 'A campaign'), body: `${skyHtml()}<div data-maps></div>` }); stop = savedMaps(root.querySelector('[data-maps]'), { game: 'lancer', camp: camp.id, at: '#/ln/mapbuilder' }); }
 /** Draws again when something changed, but never under somebody's hands. Gives what stops it. */
 function live(root, draw, busy = () => false) {
   let late = false; const hands = () => busy() || document.querySelector('dialog[open], .menu') || (root.contains(document.activeElement) && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox'), again = () => { if (!root.isConnected) return; if (hands()) { late = true; return; } late = false; draw(); };
@@ -108,7 +112,7 @@ function campaign(first, node, params, site) {
   }
   const barHtml = (c, M, edit, here) => {
     if (tying) return `<p class="ln-g-tip" role="status">${tying.from ? `Tie ${esc(M.by.get(tying.from)?.name || '')} to what?` : 'Choose the first of the two.'}</p>${btn('tie', 'Stop tying')}`;
-    const who = (c.d.who || []).filter(p => p !== c.owner); return `${edit ? `${btn('add', `${icon('plus')} Add`, 'primary')}${btn('pin', 'Pin from the books')}${btn('box', 'Templates')}${M.all.length > 1 ? btn('tie', 'Tie a string') : ''}${btn('undo', 'Undo')}` : ''}${gm && who.length ? `<label class="ln-g-as">Look as <select data-as>${opt(String(me()), 'yourself', String(as))}${who.map(p => opt(String(p), personName(p), String(as))).join('')}</select></label>` : ''}<a class="btn small" href="#/ln/missions/${id}">Mission board</a>${c.d.fleet ? '<a class="btn small" href="#/ln/fleet">Fleet battles</a>' : ''}`;
+    const who = (c.d.who || []).filter(p => p !== c.owner); return `${edit ? `${btn('add', `${icon('plus')} Add`, 'primary')}${btn('pin', 'Pin from the books')}${btn('box', 'Templates')}${M.all.length > 1 ? btn('tie', 'Tie a string') : ''}${btn('undo', 'Undo')}` : ''}${gm && who.length ? `<label class="ln-g-as">Look as <select data-as>${opt(String(me()), 'yourself', String(as))}${who.map(p => opt(String(p), personName(p), String(as))).join('')}</select></label>` : ''}<a class="btn small" href="#/ln/missions/${id}">Mission board</a>${edit ? `<a class="btn small" href="${base}/maps">Saved maps</a>` : ''}${c.d.fleet ? '<a class="btn small" href="#/ln/fleet">Fleet battles</a>' : ''}`;
   };
   const picture = p => { const now = book.pics.get(p); if (typeof now === 'string') return now; book.picture(p).then(u => { if (u && root.isConnected) L.again(); }); return ''; };
 
@@ -128,6 +132,7 @@ function campaign(first, node, params, site) {
       ${n.id === level && kids.length ? `<h3>In here</h3>${listHtml(M, kids, edit)}` : ''}
       ${ties.length ? `<h3>Tied to</h3><ul class="ln-g-ties">${ties.map(l => { const o = M.by.get(l.d.a === n.id ? l.d.b : l.d.a); return `<li><a href="${base}/${o.id}">${esc(o.name)}</a>${l.d.label ? ` <span>${esc(l.d.label)}</span>` : ''}${edit ? `<span class="ln-g-do">${btn(`string:${l.id}`, open(l) ? 'Shown' : 'Hidden')}</span>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${edit ? `<h3>This leads to</h3>${leads.length ? `<ul class="ln-g-ties">${leads.map(l => { const o = M.by.get(l.to); return o ? `<li><a href="${base}/${o.id}">${esc(o.name)}</a> <span>${o.d.sh !== 'none' ? 'shown' : WHEN[l.when]}</span><span class="ln-g-do">${o.d.sh === 'none' ? btn(`show:${o.id}`, 'Show') : ''}${btn(`lead:${n.id}:${l.to}`, 'Change')}</span></li>` : ''; }).join('')}</ul>` : '<p class="hint">Choose what comes into view when the story gets this far.</p>'}<p>${M.all.length > 1 ? btn(`lead:${n.id}`, 'Add what it leads to') : ''}</p>` : ''}
+      ${edit && !['person', 'faction'].includes(n.kind) ? mapPart({ game: 'lancer', camp: id, map: s?.map, btn, at: '#/ln/mapbuilder', node: n.id }) : ''}
       ${edit && own && KINDS[n.kind].holds ? `<label class="ln-tick"><input type="checkbox" data-home="${n.id}" ${c.d.theater === n.id ? 'checked' : ''}> The campaign opens here, not on the stars</label>` : ''}</section>`;
   }
   const listHtml = (M, l, edit) => `<ul class="ln-g-in">${[...l].sort((a, b) => Object.keys(KINDS).indexOf(a.kind) - Object.keys(KINDS).indexOf(b.kind) || a.name.localeCompare(b.name)).map(n => `<li>${sign(n.kind)}<button type="button" data-do="pick:${n.id}">${esc(n.name)}</button><span>${[M.kids(n.id).length ? `${M.kids(n.id).length} inside` : '', n.done ? 'done' : '', edit && !open(n) ? 'hidden' : ''].filter(Boolean).join(', ')}</span></li>`).join('')}</ul>`;
@@ -179,6 +184,8 @@ function campaign(first, node, params, site) {
     else if (verb === 'done') { const n = mapOf(camp()).by.get(a), names = S.step(`finishing ${n.name}`, () => finish(camp(), a, !n.done)); if (names.length) told(names[0], names.slice(1)); else if (!n.done) say(`${n.name} is done.`, 'Undo', () => undo(id)); }
     else if (verb === 'some') { const n = mapOf(camp()).by.get(a), on = Array.isArray(n.d.sh) ? n.d.sh : [], f = await ask(`Who sees ${n.name}?`, `<fieldset><legend>Only these players</legend>${(camp().d.who || []).map(p => `<label class="tick"><input type="checkbox" name="p" value="${p}" ${on.includes(p) ? 'checked' : ''}> ${esc(personName(p))}</label>`).join('')}</fieldset>`); if (f) { const l = f.getAll('p').map(Number); reveal(a, l.length ? l : 'none'); } }
     else if (verb === 'tell') { const f = await ask('What may the players read?', `<p class="hint">Keep what they may know, and take out the rest. Double brackets, like [[p:…|a name]], show the players only the name, as a link to its page.</p><label>Words for the players <textarea name="text" rows="12" maxlength="19000">${esc([mapOf(camp()).by.get(a).text, openWords(secretOf(a)?.text || '')].filter(Boolean).join('\n\n'))}</textarea></label>`, { wide: true }); if (f) S.step('changing what the players read', () => change(a, { text: val(f, 'text') })); }
+    else if (verb === 'map') { const on = secretOf(a)?.map || '', name = mapOf(camp()).by.get(a).name, f = await ask(`A map for ${name}`, mapChoice('lancer', id, on)); if (f) S.step(`the map of ${name}`, () => secret(camp(), a, { map: String(f.get('map') || '') })); }
+    else if (verb === 'play') { try { toTable(secretOf(a)?.map, 'lancer', id); } catch (z) { say(z.message); } }
     else if (verb === 'face') { const n = mapOf(camp()).by.get(a), u = faceOf(n, true).u, { blob } = await shrink(await (await fetch(u)).blob(), 1200, 400000), pic = await book.addPicture(blob); S.step('giving a picture', () => change(a, { pic })); say(open(n) ? 'The players see the picture now.' : 'The players get the picture too, once you show it.', 'Undo', () => undo(id)); }
     else if (verb === 'into') { const M = mapOf(camp()), n = M.by.get(a), f = await ask(`Where is ${n.name}?`, `<label>In <select name="up">${holders(M, a, n.up)}</select></label>`); if (f && String(f.get('up')) !== n.up) put(a, String(f.get('up'))); }
   }

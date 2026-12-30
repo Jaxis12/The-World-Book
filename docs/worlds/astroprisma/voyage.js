@@ -22,6 +22,7 @@ import * as EX from './expand.js';
 import * as BN from './banner.js';
 import { scarOnSheet, scarMarks as scarMarksOf, rowOffers, effectText, laterText, needProblem, applyEffect, fieldEffect, isEmpty, both, empty } from './effects.js';
 import { hangarOp } from './starship.js';
+import { shareShip, shipMapPart } from './shipmap.js';
 import { hexArtSelect, hexStyles, mapStyle, styleSample } from './art.js';
 import { showHolo, placeHolo, hideHolo, holoAt, holoFits } from './holo.js';
 import { zonesOf, turf } from './zones.js';
@@ -321,6 +322,13 @@ export function voyagesView(site) {
 // ------------------------------------------------------------------ one voyage
 const notFound = site => { site.setTitle('Voyage not found'); site.view.innerHTML = '<section class="page ap"><h1>Voyage not found</h1><p>It may not be shared with you. <a href="#/ap/voyages">All voyages</a></p></section>'; };
 let pick = null;
+/** The maps from the map builder, saved to this voyage (js/maps/), for whoever runs it only. */
+export async function mapsView(id, site) {
+  const { savedMaps } = await import('../../js/maps/list.js'); if (!location.hash.startsWith(`#/ap/v/${id}/maps`)) return;
+  const v = book.get(id); if (!v || v.d.g !== G || v.d.t !== 'voyage' || !mine(v)) { location.replace(`#/ap/v/${id}`); return; } remember(id); site.setTitle('Saved maps');
+  site.view.innerHTML = `<section class="page ap"><p class="ap-crumb"><a href="#/ap/voyages">Voyages</a> · <a href="#/ap/v/${id}">${esc(v.d.name || 'Voyage')}</a></p><h1>Saved maps</h1><div data-maps></div></section>`;
+  savedMaps(site.view.querySelector('[data-maps]'), { game: G, camp: id, at: '#/ap/mapbuilder' });      // it stops by itself when the page goes
+}
 export function voyageView(id, site) {
   const v0 = book.get(id);
   if (!v0) {      // just signed in, or opened from a link: the saved things may still be on their way
@@ -330,7 +338,7 @@ export function voyageView(id, site) {
   }
   if (v0.d.g !== G || v0.d.t !== 'voyage') return notFound(site);
   { const nx = latest(id); if (nx !== id && book.get(nx)) { location.replace(`#/ap/v/${nx}`); return; } }      // a new captain took it over: their copy is the voyage now
-  remember(id);
+  remember(id); shareShip(v0);
   // a faction encounter uses the Hostile list when the crew's Favor with it is -1 or lower (book p.95; house rule: the lowest Favor aboard counts)
   chainFavor(f => { const v1 = location.hash.startsWith(`#/ap/v/${id}`) && book.get(id), fav = v1 ? crewOf(v1).filter(c => (c.state || 'alive') === 'alive').map(c => Number(c.favor?.[f]) || 0) : []; return fav.length ? Math.min(...fav) : null; });
   pick = null; let lastScar = null, out = '', npc = null, jEdit = null, preview = false, jTab = '', viewS = null, lastS = null, armed = []; site.view.innerHTML = '<div class="ap-root"></div>'; const root = site.view.firstElementChild;
@@ -370,7 +378,7 @@ export function voyageView(id, site) {
     const crewmates = crewOf(v).filter(c => (c.state || 'alive') === 'alive' && c.owner !== v.owner && c.owner !== undefined), reading = onShip ? stillReading(v, [...new Map(crewmates.map(c => [c.owner, { owner: c.owner, name: nameOf(c.owner) }])).values()], !gm && talky(v)) : [];      // with a game master only who asked to wait
     root.innerHTML = `<section class="page ap ap-voyage"><p class="ap-crumb"><a href="#/ap/voyages">Voyages</a> · ${gm ? `Game master: ${esc(nameOf(v.owner))}` : `No game master · captain: ${esc(nameOf(v.owner))}`}${d.kind === 'campaign' ? ' · Campaign mode' : ''}</p>
       ${preview ? '<p class="ap-preview">You’re seeing the voyage as the crew sees it. <button type="button" class="btn small primary" data-preview="0">Back to the game master’s view</button></p>' : ''}
-      <header class="ap-head"><h1>${esc(d.name || 'Voyage')}</h1><span>Cycle ${d.cycle || 0}${d.kind === 'campaign' ? ` · ${esc(sys.name || `System ${s + 1}`)}` : ''}${d.over ? ' · finished' : ''}</span></header>
+      <header class="ap-head"><h1>${esc(d.name || 'Voyage')}</h1><span>Cycle ${d.cycle || 0}${d.kind === 'campaign' ? ` · ${esc(sys.name || `System ${s + 1}`)}` : ''}${d.over ? ' · finished' : ''}</span>${runs ? `<a class="btn small" href="#/ap/v/${id}/maps">Saved maps</a>` : ''}</header>
       ${d.kind === 'campaign' ? `<nav class="ap-tabs">${(d.sys || []).map((x, i) => `<button type="button" class="${i === s ? 'on' : ''}" data-sys="${i}" ${i <= reached || i === s ? '' : 'disabled'} ${i === shipS ? 'aria-current="location"' : ''}>${esc(x.name || `System ${i + 1}`)}${get('systems', x.type) ? `: ${esc(get('systems', x.type).name)}` : ''}${i === shipS && d.kind === 'campaign' ? ' <small>(the ship)</small>' : ''}</button>`).join('')}</nav>` : ''}
       ${helmPanel(v, crew)}${(d.cycle || 0) < 1 && !d.over ? firstCycle(runs, gm) : ''}${scarPanel(v, ship, crew)}
       <div class="ap-two ap-withstrip"><div class="ap-mapbox"><p class="ap-monhead" aria-hidden="true"><b>star_system.map</b><span>${h ? `HEX <i>${String(h).padStart(2, '0')}</i>` : ''} CYCLE <i>${String(d.cycle || 0).padStart(2, '0')}</i></span></p><div class="ap-tube">${mapSvg({ seen, ship: onShip ? d.at || 0 : -1, can, marks, pick, pins, style: mapStyle(d.style), zones: overlayOn() ? zonesFor(v, seen, s, type) : null, zoneColor: ZONE_COLOR(v), flags: EX.mapMarks ? EX.mapMarks(v, s) : {}, own: BN.mapMarks(v, s) })}<span class="ap-tubeglass"></span></div>${hexStyles().length > 1 && runs ? styleBar(d.style) : ''}${overlayBar(overlayOn() ? zonesFor(v, seen, s, type) : null, runs, v)}
@@ -1238,7 +1246,7 @@ function shipPanel(v, ship, runs) {
     ${built ? repairBox(v, ship) : ''}
     ${runs ? `<details class="ap-hangar"><summary>Change the modules by hand</summary><div class="ap-slots">${SLOTS.map((sl, i) => `<label><small>${sl === 'open' ? 'Weapons / Systems' : sl[0].toUpperCase() + sl.slice(1)}</small><select data-mod="${i}">${opts(['module'], ship.modules[i], sl)}</select></label>`).join('')}</div></details>` : ''}
     <h3>Cargo Hold <small>${ship.cargo.length} of ${F.cargoCap ? F.cargoCap(v) : 6}</small></h3><ul class="ap-inv ap-cargo">${ship.cargo.map((c, i) => { const g = get('gear', c.id); return `<li ${cardAttrs(g)}${c.n > 1 ? ` data-holo-n="${Number(c.n) || 1}"` : ''}><span class="ap-icard-name">${c.id ? `<a href="#/ap/gear/${c.id}">${esc(c.name)}</a>` : esc(c.name)}${c.n > 1 ? ` <small>×${Number(c.n) || 1}</small>` : ''}</span>${runs ? `<button type="button" class="btn small" data-dropcargo="${i}" aria-label="Remove ${esc(c.name || 'this')} from the Cargo Hold">×</button>` : ''}${cardFace(g)}</li>`; }).join('')}</ul>
-    ${runs && ship.cargo.length < (F.cargoCap ? F.cargoCap(v) : 6) ? `<p class="ap-add"><select data-cargog aria-label="Gear">${opts(['item', 'narco', 'armor', 'quest', 'ranged', 'melee', 'mod', 'module', 'cyber'], '')}</select><input data-cargon placeholder="…or type a thing" aria-label="Thing"><button type="button" class="btn small" data-cargo>Add</button></p>` : ''}</fieldset></div>`;
+    ${runs && ship.cargo.length < (F.cargoCap ? F.cargoCap(v) : 6) ? `<p class="ap-add"><select data-cargog aria-label="Gear">${opts(['item', 'narco', 'armor', 'quest', 'ranged', 'melee', 'mod', 'module', 'cyber'], '')}</select><input data-cargon placeholder="…or type a thing" aria-label="Thing"><button type="button" class="btn small" data-cargo>Add</button></p>` : ''}</fieldset>${shipMapPart(v)}</div>`;
 }
 
 /** The crew's purse: money anyone aboard puts in, and anyone can take out (the runner's page hands it over). */

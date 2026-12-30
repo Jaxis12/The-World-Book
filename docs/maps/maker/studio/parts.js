@@ -1,0 +1,62 @@
+// Several things of a drawing at once: choosing them, moving, copying, turning and deleting them together, and keeping them as a template. Knows nothing about the page.
+// A part is a small drawing of its own that starts at column 0, row 0: { v: 1, grid, look, w, h, floors: [{ dz, name, look, rooms, things, marks, doors, walls, paint, heights }], stairs: [{ ..., a, b: dz }], own }
+import { area, cellsOf, edge, endsOn, floor, inside, key, newId, shift, sides, unkey as U } from './model.js';
+const LISTS = ['rooms', 'things', 'marks'], TYPE = { room: 'rooms', thing: 'things', mark: 'marks' }, MAPS = ['doors', 'walls', 'paint', 'heights'], clone = o => structuredClone(o), even = (g, c) => (g === 'hex' ? c - ((c % 2) + 2) % 2 : c);
+const spanOf = (g, o) => (o.cells ? o.cells : area(g, [...o.at, o.w || 1, o.h || 1])).map(q => key(...q));
+/** What lies in a box dragged on this floor: rooms for more than half, everything else by its spaces. Outdoors the painted ground goes along too. */
+export function within(d, f, box) {
+  const g = d.grid, has = new Set(area(g, box).map(q => key(...q))), half = l => l.filter(k => has.has(k)).length > l.length / 2, out = [];
+  for (const r of f.rooms) if (half([...cellsOf(g, r)])) out.push({ type: 'room', id: r.id }); for (const t of f.things) if (half(spanOf(g, t))) out.push({ type: 'thing', id: t.id }); for (const m of f.marks) if (half(spanOf(g, m))) out.push({ type: 'mark', id: m.id });
+  for (const s of d.stairs) if (endsOn(s, f.id).some(p => has.has(key(...p)))) out.push({ type: 'stairs', id: s.id }); if (d.outside && f === d.floors[0]) { const l = Object.keys(f.paint).concat(Object.keys(f.heights)).filter(k => has.has(k)); if (l.length) out.push({ type: 'ground', id: 'ground', cells: [...new Set(l)] }); } return out;
+}
+export const all = (d, f) => [...f.rooms.map(o => ({ type: 'room', id: o.id })), ...f.things.map(o => ({ type: 'thing', id: o.id })), ...f.marks.map(o => ({ type: 'mark', id: o.id })), ...d.stairs.filter(s => endsOn(s, f.id).length).map(o => ({ type: 'stairs', id: o.id })), ...(Object.keys(f.paint).length + Object.keys(f.heights).length ? [{ type: 'ground', id: 'ground', cells: [...new Set([...Object.keys(f.paint), ...Object.keys(f.heights)])] }] : [])];
+/** The chosen things with all that belongs to the rooms among them: { rooms, things, marks, stairs: lists, doors, walls, paint, heights: keys, cells } */
+export function gather(d, f, list) {
+  const o = { rooms: new Set(), things: new Set(), marks: new Set(), stairs: new Set(), doors: new Set(), walls: new Set(), paint: new Set(), heights: new Set(), cells: new Set() };
+  for (const x of list) {
+    if (x.type === 'ground') { for (const k of x.cells) { if (f.paint[k] !== undefined) o.paint.add(k); if (f.heights[k] !== undefined) o.heights.add(k); o.cells.add(k); } continue; } if (x.type === 'stairs') { const s = d.stairs.find(q => q.id === x.id); if (s) { o.stairs.add(s); for (const p of endsOn(s, f.id)) for (const q of area(d.grid, [...p, s.w || 1, s.h || 1])) o.cells.add(key(...q)); } continue; }
+    const it = f[TYPE[x.type]].find(q => q.id === x.id); if (!it) continue; o[TYPE[x.type]].add(it); if (x.type !== 'room') { spanOf(d.grid, it).forEach(k => o.cells.add(k)); continue; }
+    const i = inside(d, f, it); i.cells.forEach(k => o.cells.add(k)); for (const n of ['rooms', 'things', 'marks', 'stairs', ...MAPS]) (i[n] || []).forEach(v => o[n].add(v));
+  }
+  // what two chosen rooms share belongs to both, so it goes along as well
+  const rooms = [...o.rooms].map(r => cellsOf(d.grid, r)), has = k => rooms.some(c => c.has(k)), other = f.rooms.filter(r => !o.rooms.has(r)).map(r => cellsOf(d.grid, r)), mine = k => has(k) && !other.some(c => c.has(k)); if (rooms.length) { for (const n of ['doors', 'walls']) for (const e of Object.keys(f[n])) if (sides(e).some(q => mine(key(...q))) && (n === 'doors' || sides(e).every(q => mine(key(...q))))) o[n].add(e); for (const n of ['paint', 'heights']) for (const k of Object.keys(f[n])) if (mine(k)) o[n].add(k); }
+  return o;
+}
+const boxOf = keys => { const q = [...keys].map(U), x = q.map(p => p[0]), y = q.map(p => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
+const slide = (g, o, by) => { const s = shift(g, o, by); return s; }, edgeBy = (e, [c, r]) => edge(...sides(e).map(q => [q[0] + c, q[1] + r])), cellBy = (k, [c, r]) => { const q = U(k); return key(q[0] + c, q[1] + r); };
+const stairBy = (s, by) => ({ ...s, at: [s.at[0] + by[0], s.at[1] + by[1]], ...(s.to ? { to: [s.to[0] + by[0], s.to[1] + by[1]] } : {}) });
+function floorPart(d, f, o, by, dz) { const p = { dz, name: f.name, look: f.look || d.look }; for (const n of LISTS) p[n] = [...o[n]].map(x => slide(d.grid, clone(x), by)); for (const n of MAPS) p[n] = Object.fromEntries([...o[n]].map(k => [n === 'doors' || n === 'walls' ? edgeBy(k, by) : cellBy(k, by), clone(f[n][k])])); return p; }
+/** The chosen things as a part. floors: take along what lies on the other floors in the same spot. Also gives where it was: from. */
+export function take(d, f, list, { floors = false } = {}) {
+  const got = [[f, gather(d, f, list)]]; if (!got[0][1].cells.size) return null; if (floors) { const [x, y, X, Y] = boxOf(got[0][1].cells); for (const u of d.floors) if (u !== f) { const l = within(d, u, [x - 1, y - 1, X - x + 3, Y - y + 3]).filter(q => q.type !== 'ground'); if (l.length) got.push([u, gather(d, u, l)]); } }
+  const [x, y, X, Y] = boxOf(got.flatMap(([, o]) => [...o.cells])), from = [even(d.grid, x), y], by = [-from[0], -from[1]], z = u => (u.z || 0) - (f.z || 0), has = new Map(got.map(([u]) => [u.id, z(u)])), stairs = [...new Set(got.flatMap(([, o]) => [...o.stairs]))].filter(s => has.has(s.a) && has.has(s.b)).map(s => ({ ...stairBy(clone(s), by), a: has.get(s.a), b: has.get(s.b) }));
+  const part = { v: 1, grid: d.grid, look: d.look, w: X - from[0] + 1, h: Y - y + 1, floors: got.map(([u, o]) => floorPart(d, u, o, by, z(u))), stairs }, own = new Set(part.floors.flatMap(p => [...p.things.map(t => t.kind), ...Object.values(p.paint), ...p.rooms.map(r => r.block)]).filter(k => d.own?.[k])); if (own.size) part.own = Object.fromEntries([...own].map(k => [k, clone(d.own[k])])); return { part, from };
+}
+export function remove(d, f, list) { const o = gather(d, f, list); for (const n of LISTS) f[n] = f[n].filter(x => !o[n].has(x)); d.stairs = d.stairs.filter(s => !o.stairs.has(s)); for (const n of MAPS) for (const k of o[n]) delete f[n][k]; }
+/** Puts a part down with its corner at `at`. keep: with the ids it had (moving). bare(look): how that look's floor is painted, for rooms that come from a place with another floor. Gives back what now stands on this floor, as a list to choose. */
+export function put(d, f, part, at, { keep = false, bare = null, most = 200 } = {}) {
+  const by = [even(d.grid, at[0]), at[1]], list = [], ids = new Map([[0, f.id]]), z0 = f.z || 0; d.cols = Math.min(most, Math.max(d.cols, by[0] + part.w + 2)); d.rows = Math.min(most, Math.max(d.rows, by[1] + part.h + 2));
+  const names = new Map(); for (const [k, o] of Object.entries(part.own || {})) { d.own ||= {}; let n = Object.keys(d.own).find(q => JSON.stringify(d.own[q]) === JSON.stringify(o)); if (!n) { let i = 1; while (d.own[`@${i}`]) i++; n = `@${i}`; d.own[n] = clone(o); } names.set(k, n); } const kind = k => names.get(k) || k;
+  for (const p of part.floors) {
+    let u = f; if (p.dz) { u = d.floors.find(q => (q.z || 0) === z0 + p.dz); if (!u) { u = { ...floor(p.name, newId('f')), z: z0 + p.dz }; if (p.look && p.look !== d.look && part.look !== d.look) u.look = p.look; d.floors.push(u); } ids.set(p.dz, u.id); }
+    const there = new Set(u.rooms.flatMap(r => [...cellsOf(d.grid, r)]));
+    for (const n of LISTS) for (const x of p[n]) { if (!keep && n === 'marks' && x.kind === 'start' && d.floors.some(q => q.marks.some(m => m.kind === 'start'))) continue; const o = slide(d.grid, clone(x), by); if (!keep) o.id = newId(n[0]); if (n === 'things') o.kind = kind(o.kind); if (o.block) o.block = kind(o.block); u[n].push(o); if (!p.dz) list.push({ type: n.slice(0, -1), id: o.id }); }
+    for (const n of MAPS) for (const [k, v] of Object.entries(p[n])) u[n][n === 'doors' || n === 'walls' ? edgeBy(k, by) : cellBy(k, by)] = n === 'paint' ? kind(v) : clone(v);
+    const k0 = bare && p.look !== (u.look || d.look) && bare(p.look); if (k0) for (const r of p.rooms) if (!r.full) for (const k of cellsOf(d.grid, r)) { const q = cellBy(k, by); if (p.paint[k] === undefined && !there.has(q)) u.paint[q] = k0; }
+    const l = Object.keys(p.paint).concat(Object.keys(p.heights)).map(k => cellBy(k, by)); if (!p.dz && l.length && d.outside) list.push({ type: 'ground', id: 'ground', cells: [...new Set(l)] });
+  }
+  for (const s of part.stairs) { const o = { ...stairBy(clone(s), by), a: ids.get(s.a), b: ids.get(s.b) }; if (!keep) o.id = newId('s'); d.stairs.push(o); list.push({ type: 'stairs', id: o.id }); } return list;
+}
+/** Moves the chosen things together. Their stairs stay joined to the floors they lead to. */
+export function move(d, f, list, by) { const t = take(d, f, list), s0 = [...gather(d, f, list).stairs].map(clone); if (!t) return list; by = [even(d.grid, by[0]), by[1]]; const lone = s0.filter(s => !t.part.stairs.some(q => q.id === s.id)); remove(d, f, list); const l = put(d, f, t.part, [t.from[0] + by[0], t.from[1] + by[1]], { keep: true }); for (const s of lone) { if (s.to) { if (s.a === f.id) s.at = [s.at[0] + by[0], s.at[1] + by[1]]; if (s.b === f.id) s.to = [s.to[0] + by[0], s.to[1] + by[1]]; d.stairs.push(s); } else d.stairs.push(stairBy(s, by)); l.push({ type: 'stairs', id: s.id }); } return l; }
+/** A quarter turn to the right. Squares only: hexagons don't fit on each other after a quarter turn. */
+const WAY = { up: 'right', right: 'down', down: 'left', left: 'up', nw: 'ne', ne: 'se', se: 'sw', sw: 'nw' };
+export function turned(part) {
+  if (part.grid === 'hex') return part; const H = part.h, C = ([c, r]) => [H - 1 - r, c], P = ([x, y]) => [H - y, x], B = ([c, r, w, h]) => [H - r - h, c, h, w], q90 = o => (o.turn === undefined ? {} : { turn: (o.turn + 90) % 360 }), lay = o => { const [c, r, w, h] = B([...o.at, o.w || 1, o.h || 1]); return { ...o, at: [c, r], ...(o.w || o.h ? { w, h } : {}), ...(o.cells ? { cells: o.cells.map(C) } : {}), ...q90(o) }; }, e = k => edge(...sides(k).map(C)), k1 = k => key(...C(U(k))), by = (o, fn) => Object.fromEntries(Object.entries(o).map(([k, v]) => [fn(k), v]));
+  const room = r => { const o = { ...r }; if (o.box) o.box = B(o.box); if (o.points) o.points = o.points.map(r.kind === 'hall' ? C : P); if (o.cells) o.cells = o.cells.map(C); if (o.cut) o.cut = o.cut.map(C); if (o.line) o.line = o.line.round ? { round: B(o.line.round) } : { points: o.line.points.map(P) }; if (o.kind === 'triangle') o.way = WAY[o.way || 'up']; if (o.kind === 'hall') { o.first = o.first === 'down' ? 'across' : 'down'; const w = o.w || 2, n = w - 1 - 2 * Math.floor((w - 1) / 2), [p, q] = o.points, up = p[0] === q[0], flat = p[1] === q[1] && !up; if (n && !flat) { if (up || o.first === 'down') p[0] -= n; if (up || o.first !== 'down') q[0] -= n; } } return o; };      // a hallway of even width lies to one side of its line
+  return { ...part, w: part.h, h: part.w, floors: part.floors.map(p => ({ ...p, rooms: p.rooms.map(room), things: p.things.map(lay), marks: p.marks.map(lay), doors: by(p.doors, e), walls: by(p.walls, e), paint: by(p.paint, k1), heights: by(p.heights, k1) })), stairs: part.stairs.map(s => { const o = lay(s); if (s.to) { const [c, r] = B([...s.to, s.w || 1, s.h || 1]); o.to = [c, r]; } return o; }) };
+}
+/** Without what only the DM may know: creatures, traps, notes, secret words. For sharing. */
+export function open(part) { const p = clone(part); for (const f of p.floors) { f.marks = f.marks.filter(m => m.kind === 'area' && m.known).map(m => ({ ...m, note: m.note || '' })); for (const r of f.rooms) { r.note = ''; delete r.to; } for (const o of Object.values(f.doors)) o.note = ''; } for (const s of p.stairs) delete s.secret; return p; }
+/** A part as a drawing of its own, for its little picture. */
+export const drawingOf = part => { const d = { v: 2, id: 't', name: '', game: 'other', grid: part.grid, space: { n: 1, unit: 'space' }, look: part.look, outside: false, cols: part.w + 4, rows: part.h + 4, note: '', ready: false, floors: [{ ...floor(), look: part.floors[0].look }], stairs: [] }; put(d, d.floors[0], part, [2, 2]); return d; };

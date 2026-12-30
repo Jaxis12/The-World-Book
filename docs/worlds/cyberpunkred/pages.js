@@ -8,6 +8,7 @@ import { styles } from '../../js/shared/ui.js';
 import { CPR, get, load, more, plural } from './data.js';
 import { camps, chars, crewOf, foldActs, me, needed, signedIn, tidyUp } from './store.js';
 import { derived } from './rules.js';
+import { watchTable } from '../../js/maps/play.js';
 import { answers, lamp, neon, page, poster, sheet, skyline, sticker, tape } from './look.js';
 
 const NAME = 'Cyberpunk RED', SECTIONS = [['', NAME], ['campaigns', 'Campaigns'], ['crew', 'Characters'], ['gigs', 'Gigs'], ['fight', 'Fights'], ['net', 'Netrunning'], ['market', 'Market'], ['garage', 'Garage'], ['solo', 'Solo'], ['look', 'Look up'], ['learn', 'Tutorial']];
@@ -54,7 +55,7 @@ function redraw(again) { if (!/^#\/cpr(\/|\?|$)/.test(location.hash)) return; if
 async function takeIn() { await Promise.all(needed().map(n => import(new URL(`./${n}.js`, import.meta.url).href).catch(() => {}))); foldActs(); }
 export async function prepare(again) {
   if (!has) has = await load(); more().then(diff => { if (diff) { has = CPR.books.length > 0; redraw(again); } }).catch(() => {});
-  if (signedIn()) { await book.ready(); if (!tidy) { tidy = true; tidyUp(); takeIn(); book.listen(why => { if (why === 'there') takeIn(); }); setInterval(() => { if (/^#\/cpr(\/|\?|$)/.test(location.hash) && document.visibilityState === 'visible') book.fresh(camps().some(c => !c.d.over) ? 9000 : 45000); }, 10000); } }
+  if (signedIn()) { await book.ready(); watchTable('cyberpunkred'); if (!tidy) { tidy = true; tidyUp(); takeIn(); book.listen(why => { if (why === 'there') takeIn(); }); setInterval(() => { if (/^#\/cpr(\/|\?|$)/.test(location.hash) && document.visibilityState === 'visible') book.fresh(camps().some(c => !c.d.over) ? 9000 : 45000); }, 10000); } }
   if (chosen && location.hash === '#/cpr/campaigns') { const id = chosen; chosen = ''; location.hash = `#/cpr/c/${id}`; return false; } return true;
 }
 export function show(parts, params) {

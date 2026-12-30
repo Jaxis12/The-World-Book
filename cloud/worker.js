@@ -2,6 +2,8 @@
 // Players have a code each, made up by the DM. The DM's master code is the MASTER_CODE secret: it is
 // never in this file, because the repo is public.
 import { levelOf, atLevel, viewAs, tidy, tidySee, seeOf, KINDS, partiesOf, crewOf, openChar, rolesOf, rootsOf } from '../docs/js/shared/savedrules.js';
+import { Table, enter, pass } from './table.js';
+export { Table };
 const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 90, name: 40, perOwner: 60, camps: 20, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
 const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters
@@ -204,7 +206,7 @@ async function getItems(me, req, env) {
 async function putItems(me, req, env) {
   const b = await body(req, MAX.items, 'save'), dm = me.role === 'dm' ? 1 : 0, list = Array.isArray(b.items) ? b.items : [], now = Date.now();
   if (!list.length || list.length > MAX.batch) throw new Stop(400, 'There’s nothing to save in that.');
-  if (!dm && list.some(i => i?.kind === 'a')) { if (list.some(i => i?.kind === 'a' && !GAMES.includes(String(i.d?.g)) && !i.gone)) throw new Stop(403, 'There’s no such World Book.'); }      // another game's things
+  if (!dm && list.some(i => i?.kind === 'a')) { if (list.some(i => i?.kind === 'a' && !GAMES.includes(String(i.d?.g)) && !(i.d?.g === 'dnd' && ['map', 'mapat', 'table', 'tpl', 'travel', 'trip'].includes(i.d?.t)) && !i.gone)) throw new Stop(403, 'There’s no such World Book.'); }      // another game's things, and a map for a D&D campaign they run (docs/js/maps/keep.js)
   for (const i of list) if (!(i && /^[a-z0-9]{6,24}$/.test(i.id) && KINDS.includes(i.kind) && /^(~|[a-z0-9]{0,24})$/.test(i.up) && Number.isInteger(i.rev) && i.rev >= 0)) throw new Stop(400, 'Part of that can’t be read.');
   // The campaigns this person runs as an elected DM, or sits in as a player: what's in them, by where it is now and where it goes.
   await catchUp(env); const { dmOf, seat } = rolesOf(held.rows.values(), dm ? DM : me.id), root = rootsOf([...held.rows.values(), ...list.filter(i => !held.rows.has(i.id)).map(i => ({ id: i.id, kind: i.kind, up: i.up, d: i.kind === 's' ? { a: i.d?.a } : {} }))]);
@@ -264,9 +266,31 @@ async function getPicture(id, env) {
   return new Response(new Uint8Array(p.data), { headers: { 'Content-Type': p.type } });
 }
 
+// ---- the live table: who somebody is in a campaign, and the ready-made campaigns' battle maps
+const OWNER = 999999;      // the site's DM as a player: their own number, 0, means the DM at a table
+const TABLE_GAMES = ['dnd', 'lancer', 'cyberpunkred', 'cthulhu', 'teensinspace'];
+/** The same rules as the site's own (docs/js/maps/keep.js, runners()): who runs the campaign is the DM at its table, who's in it is a player, and nobody else gets in. */
+async function seatAt(game, camp, me, env) {
+  const r = await rolesFor(me, env), name = me.role === 'dm' ? 'The DM' : me.name, dm = { role: 'dm', id: 0, name }, player = { role: 'player', id: me.id || OWNER, name }, no = () => { throw new Stop(403, 'You don’t play in that campaign.'); };
+  if (game === 'dnd') {
+    if (camp === 'main') { if (me.role === 'dm') return dm; const k = [...held.rows.values()].find(x => x.kind === 'k' && x.owner === DM && !x.gone), who = k && tidy('k', k.d).who; return !who || who.includes(me.id) ? player : no(); }
+    const g = held.rows.get(camp); if (g?.kind !== 'g' || g.gone || g.owner !== DM) return no(); if (me.role === 'dm') return r.seat.has(camp) ? player : dm; return r.dmOf.has(camp) ? dm : tidy('g', g.d).who.includes(me.id) ? player : no();
+  }
+  const c = held.rows.get(camp); if (c?.kind !== 'a' || c.gone || c.d.g !== game || c.d.t === 'map') return no(); return c.owner === me.id ? dm : Array.isArray(c.d.who) && c.d.who.includes(me.id) ? player : no();
+}
+/** Whose maps somebody may have: like the campaign's own pack (packOk). 'areas' are the maps several campaigns share; 'bible' is how spells and abilities work at the table, for everybody with a code. */
+const mapsOk = (camp, me, r) => camp === 'bible' || (camp === 'areas' ? me.role === 'dm' || r.runs.size > 0 : me.role === 'dm' ? !r.sits.has(camp) : r.runs.has(camp));
+async function getMaps(camp, id, pic, me, env) {
+  const r = await rolesFor(me, env); if (!camp) return { maps: (await env.DB.prepare(`SELECT camp, id, changed, info FROM maps WHERE camp <> 'bible' AND mark <> '' ORDER BY camp, id`).all()).results.filter(m => mapsOk(m.camp, me, r)) };
+  const m = mapsOk(camp, me, r) && await env.DB.prepare(`SELECT ${pic ? 'pic' : 'changed, data'} FROM maps WHERE camp = ? AND id = ? AND mark <> ''`).bind(camp, id).first(); if (!m || (pic && !m.pic)) throw new Stop(404, 'That map isn’t there.');
+  return pic ? new Response(new Uint8Array(m.pic), { headers: { 'Content-Type': 'image/webp' } }) : new Response(`{"changed":${m.changed},"data":${m.data}}`, { headers: { 'Content-Type': 'application/json' } });
+}
+
 async function route(req, env) {
   const [kind, id, extra] = new URL(req.url).pathname.split('/').filter(Boolean), m = req.method;
   const me = await signIn(req, env);
+  if (kind === 't' && m === 'POST' && TABLE_GAMES.includes(id) && /^[a-z0-9]{1,24}$/.test(extra || '')) { const seat = await seatAt(id, extra, me, env); return { pass: await pass(env, `${id}/${extra}`, seat), role: seat.role }; }
+  if (kind === 'm' && m === 'GET') { const [, , , pic] = new URL(req.url).pathname.split('/').filter(Boolean); if (!id || (/^[a-z0-9-]{1,40}$/.test(id) && /^[a-z0-9-]{1,80}$/.test(extra || '') && (!pic || pic === 'pic'))) return getMaps(id, extra, !!pic, me, env); }
   if (kind === 'all' && !id && m === 'GET') return all(me, env);
   if (kind === 'c' && /^[a-z0-9]{1,12}$/.test(id || '') && !extra) {
     if (m === 'PUT') return saveCharacter(me, id, req, env);
@@ -307,6 +331,7 @@ export default {
     const origin = req.headers.get('Origin') || '', ok = String(env.SITES || '').split(',').map(s => s.trim()).filter(Boolean).includes(origin);
     const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin',
       ...(ok ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } : {}) };
+    const room = /^\/table\/([a-z]{1,20}\/[a-z0-9]{1,24})$/.exec(new URL(req.url).pathname)?.[1]; if (room) return enter(req, env, room, ok);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     try { const r = await route(req, env); if (r instanceof Response) { for (const [k, v] of Object.entries(headers)) r.headers.set(k, v); return r; } return Response.json(r, { headers }); } catch (e) {
       if (e instanceof Stop) return Response.json({ error: e.message, ...e.more }, { status: e.status, headers });

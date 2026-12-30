@@ -28,6 +28,7 @@ The site has two halves. A **world** is one game with its rules and data. Everyt
 | `story/` | campaigns, bubbles, cork boards, the map, the journal, the party, templates |
 | `minis/` | drawing and printing minis, and the colour themes |
 
+`docs/js/maps/` is the map builder in every book (`#/<at>/mapbuilder`) and the maps saved to campaigns; the builder itself is `docs/maps/`, a copy that isn't changed by hand. The live table is `docs/maps/table/`, a copy too (only `site.js` and `books.js` there are written by hand), and its room is in `cloud/table.js`.
 `docs/js/app.js` only shows the shelf, or opens a book and turns its pages. `#/` is the shelf, `#/cover` the D&D book's cover.
 
 ## Three rules
@@ -137,6 +138,8 @@ Putting the server online (`npx wrangler deploy` from `cloud/`) needs the owner'
 **6. What people save.** Always marked with the game, or it turns up in another one:
 - Characters: `cloud.put(id, { game: '<id>', character })`. D&D's lists leave out everything that has a `game`.
 - Everything else (campaigns, journals, notes): kind `a`, with `g: '<id>'` and `t` for what it is. The server refuses it from players who don't have the game.
+
+**Battle maps.** The map builder is in every book's menu by itself. The campaign needs a "Saved maps" page for whoever runs it (the blank book has one). All the steps: "Maps from the map builder" in `systems/story.md`.
 
 **7. Signing in and access** are shared and stay in D&D's world for now: the shelf always asks `BOOKS[0]`. A new game doesn't make its own.
 

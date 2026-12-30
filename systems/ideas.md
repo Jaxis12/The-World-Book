@@ -9,6 +9,7 @@ Once it's built it leaves this page and gets a section in a chapter. From `GAME-
 - **Bookmarks per book** for the games besides D&D. They carry over between a book's campaigns, never to another game.
 
 ## On hold until the owner asks
+- **Printing battle maps at real size** (the owner, 2026-12-30: "I like the idea, keep it on a back burner"): a map from the map builder split over several pages with 1-inch squares, for the printed minis. **Suggest it again when the owner asks what else to add to the map builder.**
 - **Table screen:** a second window for a TV that shows only what players may see, with the map, and fights with tokens on it. No game has a fight on a grid yet.
 - **Session page:** plan a session beforehand. The write-up afterwards exists ([story.md](story.md#session-write-up)).
 - **Token art as 3D-print standees**, for games that have tokens.

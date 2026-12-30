@@ -1,6 +1,6 @@
 // The story: a map of bubbles, a cork board in each one, and a journal of it all.
 // The DM sees everything and chooses what players see. Players see that, and can add bubbles and notes of their own.
-//   #/story/templates the Templates box (DM)
+//   #/story/templates the Templates box (DM)   #/story/maps maps saved from the map builder (DM)
 //   #/story/campaigns the games being played   #/story/party everyone's Hit Points and numbers (DM)   #/story/fight the fight that's going on
 //   #/story the map   #/story/b/<id> a bubble's board   #/story/front the front board   #/story/journal   #/story/example/... a made-up one to try
 import { esc } from '../shared/text.js';
@@ -15,6 +15,8 @@ import { boardView } from './storyboard.js';
 import { journalView } from './journal.js';
 import { campsView } from './campaigns.js';
 import { partyView } from './party.js';
+import { savedMaps } from '../maps/list.js';
+import { runs } from '../maps/keep.js';
 import { pasteBlock, parse } from './blocks.js';
 import { boxView } from './templates.js';
 import { trackerView, running, runningIn } from '../../worlds/dnd/combat/tracker.js';
@@ -50,16 +52,19 @@ export async function storyRoute(site) {
   if (location.hash === here) open(site, S, parts, params, isDemo);
 }
 
+/** The maps from the map builder, saved to this campaign (js/maps/). It draws itself again when something changes. */
+function mapsTab(host, camp) { const stop = savedMaps(host, { game: 'dnd', camp, at: '#/mapbuilder' }); return { refresh() {}, busy: () => false, end: stop }; }
+
 function open(site, S, parts, params, isDemo) {
   leave(); const { view, setTitle } = site, [a, id] = parts; if (a === 'b' && !S.by.has(id) && S.all.get(id)?.kind === 'b') S.setCamp(S.where.get(id));      // it's in another campaign
   if (a === 'fight' && !isDemo && !runningIn(S)) { const other = running().find(i => S.camps.some(c => c.id === i.up)); if (other) S.setCamp(other.up); }
   if (a === 'fight' && !isDemo && S.dm && S.edit) { const f = runningIn(S)?.d.from; if (f && S.by.has(f)) { location.replace(S.href(f)); return; } }      // the DM runs it in the bubble
-  const crew = S.partyBubble(), several = S.camps.length > 1, b = a === 'b' ? S.by.get(id) : null, at = !isDemo && (a === 'campaigns' || (!a && several && !S.dm && !S.chosen)) ? 'camps' : a === 'party' && S.dm && S.edit && !isDemo ? 'party' : a === 'templates' && S.dm && S.edit && !isDemo ? 'templates' : a === 'fight' && !isDemo ? 'fight' : a === 'journal' ? 'journal' : a === 'b' || a === 'front' ? 'board' : 'map', B = S.book, again = () => open(site, S, parts, new URLSearchParams(location.hash.split('?')[1] || ''), isDemo);
-  setTitle(b ? b.d.name : at === 'party' ? 'Party' : at === 'templates' ? 'Templates' : at === 'fight' ? 'The fight' : at === 'journal' ? 'Journal' : at === 'camps' ? 'Campaigns' : S.title || 'Story'); S.jump = params.get('pin') || '';
+  const crew = S.partyBubble(), several = S.camps.length > 1, b = a === 'b' ? S.by.get(id) : null, at = !isDemo && (a === 'campaigns' || (!a && several && !S.dm && !S.chosen)) ? 'camps' : a === 'party' && S.dm && S.edit && !isDemo ? 'party' : a === 'templates' && S.dm && S.edit && !isDemo ? 'templates' : a === 'maps' && S.dm && S.edit && !isDemo && runs('dnd', S.camp) ? 'maps' : a === 'fight' && !isDemo ? 'fight' : a === 'journal' ? 'journal' : a === 'b' || a === 'front' ? 'board' : 'map', B = S.book, again = () => open(site, S, parts, new URLSearchParams(location.hash.split('?')[1] || ''), isDemo);
+  setTitle(b ? b.d.name : at === 'party' ? 'Party' : at === 'templates' ? 'Templates' : at === 'maps' ? 'Saved maps' : at === 'fight' ? 'The fight' : at === 'journal' ? 'Journal' : at === 'camps' ? 'Campaigns' : S.title || 'Story'); S.jump = params.get('pin') || '';
   const tab = (k, href, ic, n, on = k === at) => `<a href="${href}" ${on ? 'class="on" aria-current="page"' : ''}>${icon(ic)} ${n}</a>`, seen = S.players.find(p => p.id === S.as);
   const picker = !isDemo && at !== 'camps';      // the heading opens the list of campaigns
   view.innerHTML = `<section class="page story at-${at}"><header class="st-head"><h1>${picker ? `<button type="button" class="st-pick" data-do="pick" aria-haspopup="menu" title="Switch campaign"><span>${esc(S.title || 'The story')}</span> ${icon('drop')}</button>` : esc(at === 'camps' ? 'Campaigns' : S.title || 'The story')}</h1>
-      <nav class="st-tabs" aria-label="Story pages">${tab('map', S.href(), 'map', 'Map')}${tab('board', `${S.base}/front`, 'pin', 'Front board', a === 'front')}${tab('journal', S.journal(), 'list', 'Journal')}${!isDemo && (at === 'fight' || runningIn(S)) ? tab('fight', '#/story/fight', 'swords', 'Fight', at === 'fight' || (S.dm && a === 'b' && runningIn(S)?.d.from === id)) : ''}${isDemo ? '' : S.dm && S.edit ? tab('party', '#/story/party', 'people', 'Party') : crew ? tab('party', S.href(crew.id), 'people', 'Party', a === 'b' && id === crew.id) : ''}${!isDemo && S.dm && S.edit ? tab('templates', '#/story/templates', 'tidy', 'Templates') : ''}${!isDemo ? tab('camps', '#/story/campaigns', 'copy', 'Campaigns') : ''}</nav>
+      <nav class="st-tabs" aria-label="Story pages">${tab('map', S.href(), 'map', 'Map')}${tab('board', `${S.base}/front`, 'pin', 'Front board', a === 'front')}${tab('journal', S.journal(), 'list', 'Journal')}${!isDemo && (at === 'fight' || runningIn(S)) ? tab('fight', '#/story/fight', 'swords', 'Fight', at === 'fight' || (S.dm && a === 'b' && runningIn(S)?.d.from === id)) : ''}${isDemo ? '' : S.dm && S.edit ? tab('party', '#/story/party', 'people', 'Party') : crew ? tab('party', S.href(crew.id), 'people', 'Party', a === 'b' && id === crew.id) : ''}${!isDemo && S.dm && S.edit ? tab('templates', '#/story/templates', 'tidy', 'Templates') : ''}${!isDemo && S.dm && S.edit && runs('dnd', S.camp) ? tab('maps', '#/story/maps', 'edit', 'Saved maps') : ''}${!isDemo ? tab('camps', '#/story/campaigns', 'copy', 'Campaigns') : ''}</nav>
       <div class="st-do">${S.dm && S.members.some(p => p.id !== S.me) ? `<label class="st-as">See it as <select name="as"><option value="${S.me}">Me, the DM</option>${S.members.filter(p => p.id !== S.me).map(p => `<option value="${p.id}" ${p.id === S.as ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : ''}${S.edit ? btn('undo', 'undo', 'Undo') + btn('redo', 'redo', 'Redo') : ''}<button type="button" class="btn small" data-do="tour" aria-haspopup="menu">${icon('list')} Tutorial</button>${btn('more', 'more', 'More', 'aria-haspopup="menu"')}</div></header>
     ${isDemo ? '<p class="st-banner">This is a made-up story, so you can try everything. Nothing here is saved or shown to anyone. <a href="#/story">Go to your own story</a></p>' : ''}
     ${!S.edit ? `<p class="st-banner as">You’re seeing what <b>${esc(seen?.name || 'this player')}</b> sees, apart from anything they keep to themselves. <button type="button" class="linklike" data-do="me">Back to your own view</button></p>` : ''}
@@ -75,7 +80,7 @@ function open(site, S, parts, params, isDemo) {
       ${S.dm ? '<p>Your players see nothing until you show it to them.</p>' : ''}
       <p><button type="button" class="btn primary" data-do="first">${icon('plus')} Add ${S.dm ? 'the first' : 'a'} bubble</button> <a class="btn" href="#/story/example">Look at an example</a> ${S.dm ? '<a class="btn" href="#/story/campaigns">Use a ready-made campaign</a> <button type="button" class="btn" data-do="block">Add a template</button>' : S.me ? '<a class="btn" href="#/story/campaigns">Start a campaign of your own</a>' : ''} ${old ? '<button type="button" class="btn" data-do="old">Bring in my notebook from before</button>' : ''} <button type="button" class="btn" data-do="open">Open a file</button></p></div>`;
   } else if (shown === 'missing') host.innerHTML = `<div class="card st-start"><h2>That bubble isn’t here</h2><p>${S.dm && S.edit ? 'It may have been deleted.' : 'It may be gone, or not shown to you yet.'}</p><p><a class="btn" href="${S.href()}">Back to the map</a></p></div>`;
-  else page = at === 'camps' ? campsView(S, host, () => { if (/^#\/story\/?$/.test(location.hash)) again(); else location.hash = '#/story'; }) : at === 'party' ? partyView(S, host) : at === 'templates' ? boxView(S, host, { parse, paste: pasteBlock }) : at === 'fight' ? trackerView(S, host) : at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params);
+  else page = at === 'camps' ? campsView(S, host, () => { if (/^#\/story\/?$/.test(location.hash)) again(); else location.hash = '#/story'; }) : at === 'party' ? partyView(S, host) : at === 'templates' ? boxView(S, host, { parse, paste: pasteBlock }) : at === 'maps' ? mapsTab(host, S.camp) : at === 'fight' ? trackerView(S, host) : at === 'map' ? mapView(S, host, params.get('at') || undefined) : at === 'board' ? boardView(S, host, b ? id : '') : journalView(S, host, params);
   S.page = page; setTimeout(tourAgain, 200);
 
   const bars = () => { const u = root.querySelector('[data-do=undo]'), r = root.querySelector('[data-do=redo]'); if (u) { u.disabled = !B.past.length; r.disabled = !B.future.length; } };

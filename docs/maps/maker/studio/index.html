@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Map Studio</title><link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css"></head><body>
+<header><button id="home" class="plain" title="All your maps">My maps</button><input id="name" maxlength="60" aria-label="Name of this map. Players can see it" title="Name of this map. Players can see it"><span id="state" role="status"></span>
+<div id="floors" role="group" aria-label="Floors"></div>
+<div class="end"><button id="undo" title="Undo (Ctrl+Z)"></button><button id="redo" title="Redo (Ctrl+Y)"></button><button id="settings">Settings</button><button id="learn">Show me how</button></div></header>
+<nav id="groups" aria-label="Kinds of tools"></nav><section id="tray" aria-label="Tools"></section>
+<main id="pane"><canvas id="c" tabindex="0" aria-label="Your drawing"></canvas><p id="tip" role="status"></p><div id="zoom"><button id="in" title="Closer"></button><button id="out" title="Further away"></button><button id="fit" title="Show the whole map"></button></div><section id="bar" hidden></section></main>
+<aside id="side"><div class="head"><h2>Finished map</h2><div class="switch" role="group" aria-label="Whose view"><button data-view="dm" aria-pressed="true">DM</button><button data-view="players" aria-pressed="false">Players</button></div></div><div id="picture"><canvas id="p"></canvas><p id="empty">Your finished map appears here while you draw.</p></div><section id="coach"></section><div class="acts"><button id="shot">Save as picture</button><button id="file">Save to a file</button><button id="camp" class="main" hidden>Save to a campaign</button><button id="table" class="main" hidden>Send to the live table</button></div></aside>
+<div id="tabs" role="group" aria-label="Show"><button data-tab="draw" aria-pressed="true">Draw</button><button data-tab="map" aria-pressed="false">Finished map</button></div>
+<dialog id="start"></dialog><dialog id="set"></dialog><datalist id="names"></datalist><input type="file" id="pick" accept=".json,.map" hidden><input type="file" id="pic" accept="image/*" hidden><p id="oops" role="alert" hidden></p>
+<script type="module" src="app.js"></script></body></html>

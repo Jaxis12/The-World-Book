@@ -8,6 +8,7 @@ import { bookOf, mayOpen, onShelf } from './shelf/books.js';
 import { shelfPage } from './shelf/shelf.js';
 import { campaignsPage } from './shelf/campaigns.js';
 import { charactersPage } from './shelf/characters.js';
+import { builderPage, tab } from './maps/builder.js';
 
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
@@ -30,12 +31,12 @@ async function route() {
     try { await worlds.get(b.id).open(); ready.add(b.id); } catch (e) { view.innerHTML = `<p class="error">Could not load the book data: ${esc(e.message)}</p>`; return; }
     if (location.hash !== at) return;      // somebody turned the page meanwhile, and that page is on its way
   }
-  if (world !== worlds.get(b.id)) { world = worlds.get(b.id); const n = $('.nav'); if (n) n.innerHTML = world.nav || NAV; document.body.dataset.book = b.id; }      // each book has its own sections
+  if (world !== worlds.get(b.id)) { world = worlds.get(b.id); const n = $('.nav'); if (n) n.innerHTML = (world.nav || NAV) + tab(b); document.body.dataset.book = b.id; }      // each book has its own sections
   if (!await world.prepare(route)) return;
-  const on = world.sectionOf(parts);
+  const maps = (b.at ? parts[1] : parts[0]) === 'mapbuilder', on = maps ? 'mapbuilder' : world.sectionOf(parts);      // the map builder is the same in every book
   document.querySelectorAll('.nav a').forEach(el => el.classList.toggle('active', el.dataset.nav === on));
   for (const n of ['library', 'story', 'mine']) $(`[data-nav=${n}]`)?.toggleAttribute('hidden', !signedIn()); // ?. because a browser can hold an older index.html for a while
-  window.scrollTo(0, 0); if (!world.show(parts, params)) notFound();
+  window.scrollTo(0, 0); if (maps) { world.leave?.(); return builderPage(b, world, params); } if (!world.show(parts, params)) notFound();
 }
 function notFound() {
   setTitle('Not found');

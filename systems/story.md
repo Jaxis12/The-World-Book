@@ -15,6 +15,7 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 | Places, people and quests on a zoomable map | [Bubble map](#bubble-map) |
 | Notes, pictures, lists and links pinned on a page | [Cork boards](#cork-boards) |
 | Places marked on a picture or map, each opening its own page | [A picture with places marked on it](#a-picture-with-places-marked-on-it) |
+| Battle maps you drew, kept with a campaign | [Maps from the map builder, saved to a campaign](#maps-from-the-map-builder-saved-to-a-campaign) |
 | The map, boards and journal in a game that isn't D&D | [Carrying the storyboard and campaign to a third game](#carrying-the-storyboard-and-campaign-to-a-third-game) |
 | Secrets players can't find, even in the page's data | [Who sees what](#who-sees-what) |
 | The game master shows places one by one, or a quest line does it by itself | [Revealing the story, by hand and along a quest line](#revealing-the-story-by-hand-and-along-a-quest-line) |
@@ -328,6 +329,104 @@ becomes a map with links.
 (3) Choose the bubble "Old Mill" and press "Mark it". A little flag appears. (4) Press the flag: you're in the Old Mill. (5) If you are the game
 master, the flag starts hidden. When the players have found the mill, right-click the flag and take away the tick at "Hide this place from players".
 **Tests:** `tests/test_story.mjs` (hidden marks stay hidden).
+
+## Maps from the map builder, saved to a campaign
+
+**What it does:** Every book has a "Map builder" in its menu. Whoever runs a campaign draws a battle map there and saves it to that campaign. On its storyboard,
+"Saved maps" lists them with a picture: open one again, or delete it. Players get nothing of them, not even a name.
+**Take it when:** a game has campaigns that somebody runs. The tab in the menu comes by itself, so without "Saved maps" people could save maps and never find them back.
+**Skip it when:** nobody runs a campaign.
+
+**Where (all SHARED: import it, never copy it):**
+
+| File | What it does |
+|---|---|
+| `docs/js/app.js` | puts "Map builder" in every book's menu and opens it at `#/<at>/mapbuilder` (D&D: `#/mapbuilder`) |
+| `docs/js/maps/builder.js` (`builderPage`, `tab`) | the page with the builder in it, and all that the builder may ask of the book |
+| `docs/js/maps/keep.js` (`saveMap`, `mapsOf`, `drawingOf`, `runs`, `runners`, `settle`) | saving, reading, and who may |
+| `docs/js/maps/list.js` (`savedMaps`) | the "Saved maps" list |
+| `docs/js/maps/play.js` (`spotPart`, `spotPress`, `linkOf`, `putLink`, `mapPart`, `mapChoice`, `toTable`, `anyone`, `opened`, `openFor`, `watchTable`) | a map on a bubble, and the live table |
+| `docs/js/maps/templates.js` (`library`) | everybody's templates: their own, the shared ones, and for the owner every player's |
+| `docs/js/maps/travels.js` | travel maps: saving them to a campaign, and what its players get to see |
+| `docs/css/maps.css` | its looks. It loads itself, and takes its colors from the book |
+| `docs/maps/` | the builder itself: a copy, made in the owner's private folder. Never change it by hand |
+
+**Who has it:** all six games have the tab. A map on a bubble, "Set it up to play" and "Join map" are in D&D, Lancer, Cyberpunk RED, Call of Cthulhu and Teens in Space. Astroprisma has no fights on a map: there the crew can draw their ship instead.
+
+| Book | Where to look | How it fits in |
+|---|---|---|
+| D&D | `mapsTab` in `docs/js/story/story.js` | a tab of the storyboard, for whoever runs that campaign |
+| Teens in Space | `mapsTab` in `docs/worlds/teensinspace/story.js` | the same, in its own storyboard |
+| Call of Cthulhu | `savedView`, `tabsOf` and `leaveMaps` in `docs/worlds/cthulhu/table.js` | one of the campaign's tabs, beside the detective board |
+| Cyberpunk RED | `maps` in `docs/worlds/cyberpunkred/camps.js`, the button in `docs/worlds/cyberpunkred/city.js` | a button above the city, and a page of its own |
+| Astroprisma | `mapsView` in `docs/worlds/astroprisma/voyage.js` | a button in the voyage's heading, and a page of its own |
+| Lancer | `maps` in `docs/worlds/lancer/galaxy.js` | a button above the star map, and a page of its own |
+| The blank book | `maps` in `docs/worlds/_template/pages.js` | the smallest version. A book that starts from the blank one has it already |
+
+### Step by step into a new World Book
+
+1. **The menu.** Nothing to do. When the book is in `docs/js/shelf/books.js`, `docs/js/app.js` adds "Map builder". Don't make a page called `mapbuilder` yourself (`tests/test_maps.mjs` checks).
+2. **The campaigns.** The builder asks the book's `campaigns()` (in its `pages.js`) which ones there are, and shows those this person runs. It has to give `{ id, name, over }`.
+   The campaign has to be an item of kind `a` with `g: '<id>'`, whose **owner is its game master**: that's how `runners` knows who runs it. Does the game decide that some other way? Then add a line to `runners` in `keep.js` and a check to `tests/test_maps.mjs`.
+3. **The server.** Nothing beyond what every game needs: `<id>` in `GAMES` in `cloud/worker.js`. Until that's online, nobody but the owner can save.
+4. **The tab.** Give the storyboard one more address, such as `#/<at>/c/<campaign>/maps`, and a link to it, both **only for whoever runs the campaign**. On that page:
+   ```js
+   import { savedMaps } from '../../js/maps/list.js';
+   const stop = savedMaps(host, { game: '<id>', camp: campaign.id, at: '#/<at>/mapbuilder' });
+   ```
+   `host` is an empty element on the page. `savedMaps` fills it, draws it again when something changes, and has the buttons. Call `stop()` when the page closes.
+   Check on the page itself too, not only on the link: somebody can type the address. A player who does goes to the storyboard.
+5. **"See it as a player".** If the storyboard has that, hide the tab while it's on. It has to look as it does for them.
+6. **Leaving.** If the book draws outside its page (a sky, music, a card that walks along), let `pages.js` export `leave()`. It's called when the builder comes over the page.
+7. **Creatures.** The builder suggests names from the book's packs. Add the game to `FOES` in `builder.js` with the lists that hold its creatures.
+8. **Ready-made looks.** The builder starts in a look and a grid that suit the game, and with its colors. A new game gets the ordinary ones until it's added in the private builder folder (`games.mjs`). Ask the owner's map maker chat, or say so in your report.
+9. **The tutorial.** The owner's rule: every tab has one. The builder teaches itself ("Show me how"). In the book's own tutorial, add a step that points at "Saved maps" and says what it's for.
+10. **Try it as two people:** one runs the campaign, one plays in it. The player has no tab, gets nothing by typing the address, and what the server sends them has no trace of the map.
+
+### A map on a bubble, and playing on it (Lancer)
+
+Whoever runs the campaign gives a bubble one of the saved maps. The bubble keeps only the map's id, **in its secret**, so a map changed later is changed there too and players
+never hear of it. "Set it up to play" makes the drawing into a finished map and hands it to the live table, which makes its own copy for that fight and shows it to the players only
+when the game master says so. How the table itself works: [The live table](play.md#the-live-table-a-shared-battle-map).
+
+**The short way (D&D, Cyberpunk RED, Call of Cthulhu, Teens in Space):** the link is a small item of its own that only goes to whoever runs the campaign.
+- In the panel: `spotPart({ game, camp, node, at })`. It gives nothing to players. Leave it out for people, items and the example story.
+- In the page's click handler: `if (b.dataset.spot) return spotPress(b, { game, camp, name, done })`. The table looks up the game's creatures itself (`foes()` in `docs/maps/table/site.js`).
+- Once, when the book opens and somebody is signed in: `watchTable('<id>')`, for the "Join map" pop-up.
+- `tests/test_maps_books.mjs` checks all of them: add the new game to its list.
+**Another home for a map than a campaign:** export `mapHomes` (`list`, `has`, `get`, `save`) from the book's `pages.js`. The builder then offers it too. Astroprisma: `docs/worlds/astroprisma/shipmap.js` (`mapHomes`, `shipMapPart`, `shipMapView`), the crew's own ship, for everyone aboard to see.
+
+**The long way (Lancer), with the link in the bubble's own secret:**
+
+1. In the bubble's panel, for the game master: `mapPart({ game, camp, map, btn, at, node })`. `map` is the id in the bubble's secret, `btn` the book's own button.
+2. Its buttons say `map:<bubble>` and `play:<bubble>`. On `map`, open a window with `mapChoice(game, camp, on)` and keep the answer in the secret. On `play`, call `toTable(id, game, camp)` straight from the press, or the browser blocks the new page. Both: `press` in `docs/worlds/lancer/galaxy.js`.
+3. **"Join map":** once, when the book's pages start: `watchTable('<id>', () => <is one of its pages open?>)`. When the game master opens the board to the players, the table tells the site, which saves a small item
+   in the campaign (kind `a`, `t: 'table'`) for everybody in it, and their pages show a pop-up that opens the table in 3D. "Not now" leaves a small button. Closing the map takes the item away.
+   Somebody already waiting at the table gets the same question there, and the map stays covered until they join.
+
+### How it works
+
+- A map is an item of kind `a`: `{ g: game, t: 'map', v: campaign, name, did, map: { v, grid, cols, rows, floors, pic, z } }`. `did` is the drawing's own number, `pic` a small picture, `z` the whole drawing, packed (`pack`, `unpack`). D&D's first campaign has no number: there `v` is empty.
+- `see` is the campaign's other runners, or `'none'`. `settle` puts it right after a D&D campaign changes hands.
+- Saving the same drawing to the same campaign again replaces it. A drawing also stays on the computer it was made on.
+- The builder runs in a frame and only talks to the book through `window.worldbookMaps`: `game`, `me`, `creatures`, `camps`, `saved`, `get`, `save`.
+
+- **Templates** (kind `a`, `t: 'tpl'`): part of a map to use again, in any campaign and any book. They belong to a player, not to a campaign. "Add to shared" lets every player use one; the owner has a list of each player's.
+- **Travel maps** (`t: 'travel'`, and `t: 'trip'` for the players): whole regions or star sectors, with the parts nobody has been to covered. Players only get the `trip`: what's uncovered, and nothing of the rest. They find it on the builder's start screen.
+- **Light and special areas, and things that change during play** (a bridge falls, a room floods) are in the drawing itself. In the finished map they're `zones` and `dm.changes`. The live table acts on them.
+- **A picture to trace** stays in the browser it was chosen in. It's never saved to the site.
+
+**Watch out:**
+- The drawing **and its picture** hold the secrets. To show players a map, give them only `map` out of `finish()` in `docs/maps/maker/studio/convert.js`.
+- A map has no `sh`. Code that works out who sees a campaign's items has to leave those without `sh` alone, as `settle` in every game's store does. Otherwise the maps go to everybody.
+- Another game master takes over: Lancer and Cyberpunk RED hand everything in the campaign over, maps too. In Astroprisma, whoever takes the helm doesn't get them; they stay with whoever drew them.
+- A test that runs without a browser may have no `addEventListener`, which `list.js` needs through `ui.js`. Astroprisma therefore loads `list.js` only when the page opens.
+- An item may have 130000 letters. A bigger map is refused in plain words.
+- Drawing needs a computer; a small screen gets a message. "Saved maps" works on a phone.
+
+**Example tutorial:** (1) You run "The Lamp Road". Open "Map builder" and press "Small dungeon". (2) Move a door, add a chest. (3) Press "Save to a campaign"
+and choose The Lamp Road. (4) Open that campaign and press "Saved maps": there it is. (5) Press "Open in the map builder", change something and save it again: still one map.
+**Tests:** `tests/test_maps.mjs`, and the blank book's tab in `tests/test_template_book.mjs`.
 
 ## Links between names
 

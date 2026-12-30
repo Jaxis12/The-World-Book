@@ -771,6 +771,39 @@ for this turn, and comes back for the next one.
 
 **Tests:** `tests/test_live.mjs`, `tests/test_ap_table.mjs`. Browser tests always need a stop system.
 
+## The live table: a shared battle map
+
+**What it does:** One page (`docs/maps/table/index.html?game=<id>&camp=<campaign>`), one live room for each campaign. Whoever runs the campaign is the game master there: they set up maps, place and hide
+creatures, and open a board to the players, who get "Join map". Players only ever get what their characters can see. D&D and Lancer have their fight rules in it; the other games have the board, the fog and the minis.
+
+**Which one to take:** this for playing on a map together. [Fight board in two items](#fight-board-in-two-items-lancer) or the [turn tracker](#turn-tracker-with-a-gm) for a fight without one.
+
+| File | What's in it |
+|---|---|
+| `docs/maps/table/` | The table itself. **Copied** from the owner's private folder (`to_site.mjs` there): never change it here. `rules.js` is the whole board as data and runs on both sides, `fight.js` the turns, `dnd.js` and `lancer.js` each game's rules, `cards.js` turns sheets and stat blocks into numbers, `view3d.js` the 3D view |
+| `docs/maps/table/site.js` (`hello`, `dm`, `waiting`, `open`, `picture`) | what the site gives the table: the way in, the maps, the party, the creatures |
+| `docs/maps/table/books.js` (`ready`, `sheetRules`, `lancerBook`, `beasts`) | the books for the numbers, in the game master's browser |
+| `docs/js/maps/campmaps.js` (`mapsFor`, `fightsOf`, `fightOf`, `entry`) | the maps of ready-made campaigns, and which fight is on which |
+| `docs/js/maps/play.js` (`tableUrl`, `tableLink`, `TABLES`) | links to it from a book |
+| `cloud/table.js` (`pass`, `enter`) and `cloud/room.js` | the room: a Durable Object. `room.js` is copied too |
+| `cloud/worker.js` (`seatAt`, `mapsOk`, `getMaps`) | who sits where, and who may have which map |
+
+**How it works**
+- The page asks for a pass (`POST /t/<game>/<campaign>`), good for one minute, one room and one seat, and brings it along as a WebSocket protocol. It's never in an address. The server decides who is the game master.
+- The game master's browser works out everybody's numbers and sends them with the board. The room checks every move and every roll, and sends each person their own picture of the board.
+- Ready-made maps are in the database table `maps`. A campaign's maps go only to whoever may run it, like its pack.
+
+**Copy it into another game**
+1. Add the game to `TABLES` (`play.js`) and `TABLE_GAMES` (`cloud/worker.js`), and put `tableLink(game, camp)` where the campaign's maps are. That gives the board, the fog and the minis.
+2. For fight rules: a file beside `lancer.mjs` in the table's own folder with the same exports, cards for its characters and creatures in `cards.mjs`, and its party in `party()` in `docs/maps/table/site.js`.
+3. The card deck is only for D&D (the owner, 2026-12-30). Each other game gets an action screen in its own style; ask the owner first.
+
+**Example tutorial:** (1) Open your campaign's "Saved maps" and press "Open the live table". (2) Pick "Empty field", name it "The mill yard" and make the board.
+(3) Add a rat, and see that it's red: only you see it. (4) Press "Show to players". On a player's page "Join map" appears; they press it. (5) Make the rat visible: now they see it too.
+(6) Start the fight. The player drags their mini, picks an action and presses "Confirm" when it's their turn.
+
+**Watch out:** changing `cloud/` restarts the rooms, so don't publish while a group is playing. `tests/test_table_online.mjs` plays it through with a real server.
+
 ## Session write-up
 
 **What it does:** One press writes "last time": places and people shown, fights finished, treasure, a new level. The GM changes it and may show it to the players.

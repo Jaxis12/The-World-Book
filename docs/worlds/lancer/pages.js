@@ -6,6 +6,7 @@ import { book } from '../../js/shared/saved.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { view, setTitle } from '../../js/shared/page.js';
 import { styles } from '../../js/shared/ui.js';
+import { watchTable } from '../../js/maps/play.js';
 import { LN, load, more, picOf, plural } from './data.js';
 import { camps, chars, crewOf, foldActs, me, reseat, signedIn, tidyUp } from './store.js';
 import { SKY, lamp, page, sheet, sky, wear } from './look.js';
@@ -56,10 +57,12 @@ export async function prepare(again) {
   if (!has) has = await load(); more().then(diff => { if (diff) { has = LN.books.length > 0; redraw(again); } }).catch(() => {});
   if (signedIn()) {
     await book.ready();
-    if (!tidy) { tidy = true; tidyUp(); takeIn(); book.listen(why => { if (why === 'there') takeIn(); }); setInterval(() => { if (inBook() && document.visibilityState === 'visible') { book.fresh(camps().some(c => !c.d.over) ? 9000 : 45000); cloud.fresh(30000).then(diff => { if (diff) { tidyUp(); book.tell('there'); } }); } }, 10000); }      // the sheets come from another place than the campaigns: your own, changed on your other device
+    if (!tidy) { tidy = true; watchTable('lancer', inBook); tidyUp(); takeIn(); book.listen(why => { if (why === 'there') takeIn(); }); setInterval(() => { if (inBook() && document.visibilityState === 'visible') { book.fresh(camps().some(c => !c.d.over) ? 9000 : 45000); cloud.fresh(30000).then(diff => { if (diff) { tidyUp(); book.tell('there'); } }); } }, 10000); }      // the sheets come from another place than the campaigns: your own, changed on your other device
   }
   if (chosen && location.hash === '#/ln/galaxy') { const id = chosen; chosen = ''; location.hash = `#/ln/galaxy/${id}`; return false; } return true;
 }
+/** The map builder comes over the page (js/maps/builder.js). */
+export function leave() { turn++; try { here?.leave?.(); } catch (e) { console.error(e); } here = null; document.body.dataset.holo = '0'; wear(); sky('gear'); }
 export function show(parts, params) {
   const site = { view, setTitle }, a = parts[1] || ''; turn++; try { here?.leave?.(); } catch (e) { console.error(e); } here = null; if (!Object.hasOwn(PAGES, a)) return false;
   document.body.dataset.holo = a === 'galaxy' ? '1' : '0'; wear(); sky(a);

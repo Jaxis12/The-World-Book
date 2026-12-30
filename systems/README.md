@@ -36,12 +36,14 @@ Only the shared parts (sign-in, saving, the shelf) are used as they are.
 | Any player can start and run a campaign, and invite others | [story.md](story.md#a-campaign-any-player-can-run) |
 | A tutorial: the card that walks along, practice pieces | [story.md](story.md#the-guide-card-that-walks-along) |
 | A published adventure as pages, handouts, a job board, rolled missions | [story.md](story.md#which-one-to-take) |
+| A map builder, and battle maps saved to a campaign: step by step into a new World Book | [story.md](story.md#maps-from-the-map-builder-saved-to-a-campaign) |
 | Journal, who sees what, templates, ready-made adventures, a case file, voyages | [story.md](story.md) |
 | Dice, checks, roll log, fights, turn tracker, solo play | [play.md](play.md) |
 | Random encounters, gambling, harm without hit points, points for failing | [play.md](play.md#which-one-to-take) |
 | The same creature from several books in one entry | [library.md](library.md#versions-and-kinds-in-one-entry) |
 | Lists with filters, stat blocks, look up, rules pages, prices, shops, roll tables, PDF to pack | [library.md](library.md) |
 | Town services, training, crafting, forbidden goods | [library.md](library.md#which-one-to-take) |
+| A shared battle map everybody plays on together, live | [play.md](play.md#the-live-table-a-shared-battle-map) |
 | A map to explore, travel, ships, modes of their own | [maps-and-look.md](maps-and-look.md) |
 | A garage, holdings that get raided, treaties | [maps-and-look.md](maps-and-look.md#which-one-to-take) |
 | A look for the whole book, motion, covers, printing | [maps-and-look.md](maps-and-look.md) |

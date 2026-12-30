@@ -15,3 +15,5 @@ CREATE TABLE IF NOT EXISTS access (player INTEGER PRIMARY KEY, full INTEGER NOT 
 -- What happened to the campaign roles that a player who runs a campaign should know: the DM stopped sitting in it as a player.
 CREATE TABLE IF NOT EXISTS game_access (player INTEGER NOT NULL, game TEXT NOT NULL, changed INTEGER NOT NULL, PRIMARY KEY (player, game));
 CREATE TABLE IF NOT EXISTS role_log (n INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, camp TEXT NOT NULL, what TEXT NOT NULL);
+-- The ready-made campaigns' battle maps for the live table (personal/load_maps.mjs puts them here). Only for whoever may run that campaign. info: what the list shows; data: { map, dm }; pic: a small picture.
+CREATE TABLE IF NOT EXISTS maps (camp TEXT NOT NULL, id TEXT NOT NULL, changed INTEGER NOT NULL, mark TEXT NOT NULL, info TEXT NOT NULL, data TEXT NOT NULL, pic BLOB, PRIMARY KEY (camp, id));

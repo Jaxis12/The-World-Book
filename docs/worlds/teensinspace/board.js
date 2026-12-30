@@ -4,6 +4,7 @@ import { esc } from '../../js/shared/text.js';
 import { TYPES, COLORS, webLink } from '../../js/shared/savedrules.js';
 import { icon, btn, menu, gestures, say, dots, shrink, calm, trail, ask } from '../../js/shared/ui.js';
 import { player, play } from '../../js/shared/music.js';
+import { spotPart, spotPress } from '../../js/maps/play.js';
 import { colorOf } from './map.js';
 
 /** What can be pinned. */
@@ -45,12 +46,14 @@ export function boardView(S, host, id) {
     const b = get(), can = b && edit && S.can(b), kids = S.kids.get(id) || [], ties = b ? S.strings.filter(t => (t.d.a === id || t.d.b === id) && S.by.has(t.d.a === id ? t.d.b : t.d.a)) : [], said = b ? (S.mentions().get(id) || []).filter(m => m.it.up !== id || m.it.kind === 'b') : [];
     const text = (k, title, none) => (b.d[k] || can ? `<section class="t-${k}"><h3>${title}${can ? ` <button type="button" class="linklike" data-write="${k}">${b.d[k] ? 'Edit' : 'Write'}</button>` : ''}</h3><div class="rich" data-rich="${k}">${b.d[k] ? '' : `<p class="hint">${none}</p>`}</div></section>` : '');
     side.innerHTML = `${b && can && S.dm ? `${b.d.read ? text('read', 'Read aloud', '') : ''}` : ''}${b ? text('text', 'About', S.dm ? 'The page players read once you show them this bubble.' : 'Nothing written yet.') + (can ? text('secret', 'Only you see this', S.dm ? 'Plans, secrets, what’s really going on.' : 'Your own thoughts about it.') + (S.dm && !b.d.read ? text('read', 'Read aloud', 'Words for you to read out when they get here. Only you see them.') : '') : '') : ''}
-      ${b && can && S.dm ? revealBox(b) : ''}
+      ${b && can && S.dm ? revealBox(b) : ''}${placed(b) ? spotPart({ game: 'teensinspace', camp: S.camp.id, node: id, at: '#/ts/mapbuilder' }) : ''}
       <section><h3>${b ? 'Inside' : 'The biggest bubbles'}${edit ? ' <button type="button" class="linklike" data-do="inside">Add a bubble</button>' : ''}</h3>${kids.length ? `<div class="chips">${kids.slice().sort((x, y) => sorter(x.d.name, y.d.name)).map(k => `<a class="chip-b${S.can(k) && k.see === 'none' ? ' secret' : ''}" style="--c:${colorOf(k.d)}" href="${S.href(k.id)}" data-wl="${k.id}">${esc(k.d.name)}</a>`).join('')}</div>` : '<p class="hint">Nothing inside yet.</p>'}</section>
       ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#ff9372'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
       ${said.length ? `<section><h3>Mentioned in</h3><ul class="said">${said.map(({ it, said: t }) => `<li><a href="${S.hrefOf(it)}">${esc(S.nameOf(it))}</a> <span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}`;
     for (const r of side.querySelectorAll('[data-rich]')) { const t = b.d[r.dataset.rich]; if (t) S.rich(r, t, id); }
   }
+  /** A bubble that can have a battle map: not somebody or something you carry, and only for the GM. */
+  const placed = b => b && S.dm && edit && !S.demo && !['person', 'group', 'item'].includes(b.d.type);
   /** The places this bubble's text names: a tick shows one on the players' map once the party learns of it. Only that bubble, never what's in it. */
   function revealBox(b) {
     const up = x => { const o = []; for (let at = S.by.get(x)?.up; at && S.by.has(at) && !o.includes(at); at = S.by.get(at).up) o.push(at); return o; }, mine = new Set([b.id, ...up(b.id)]), place = x => S.by.get(x)?.kind === 'b' && S.by.get(x).d.type === 'place' && S.can(S.by.get(x)), got = new Map();
@@ -243,6 +246,7 @@ export function boardView(S, host, id) {
 
   host.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || b.closest('.pins')) return; const d = b.dataset, r = b.getBoundingClientRect();
+    if (d.spot) return spotPress(b, { game: 'teensinspace', camp: S.camp.id, name: get()?.d.name, done: aside });
     if (d.write) return editing === d.write ? document.activeElement.blur() : write(d.write); if (d.tie) return S.tieDialog(S.items.get(d.tie)); if (d.share) return S.share(d.share, 'all'); if (d.make) return S.make(d.make, id);
     switch (d.do) {
       case 'note': add('note'); break; case 'add': menu(r.left, r.bottom + 4, kinds()); break; case 'tie': if (col) { col = S.col = false; layout(); } setTie(tie === null ? '' : null); break;

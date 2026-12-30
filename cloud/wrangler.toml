@@ -12,3 +12,12 @@ SITES = "https://jaxis12.github.io"
 binding = "DB"
 database_name = "world-book"
 database_id = "fa34957a-137c-4f67-8e9c-6775f8427ab3"
+
+# The live table: a room for each campaign (table.js).
+[[durable_objects.bindings]]
+name = "TABLES"
+class_name = "Table"
+
+[[migrations]]
+tag = "live-table"
+new_sqlite_classes = ["Table"]

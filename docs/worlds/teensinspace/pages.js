@@ -11,6 +11,7 @@ import { charCard, crewView } from './crew.js';
 import { gamesView, head, shipView, tableView } from './games.js';
 import { leave, storyView } from './story.js';
 import { learnView, resume, wayIn } from './learn.js';
+import { watchTable } from '../../js/maps/play.js';
 
 const AT = 'ts', NAME = 'Teens in Space';
 const SECTIONS = [['', NAME], ['crew', 'Characters'], ['games', 'Campaigns'], ['species', 'Species'], ['tropes', 'Tropes'], ['improvements', 'Improvements'], ['ships', 'Ships'], ['rules', 'Rules'], ['learn', 'Tutorial']];
@@ -41,7 +42,7 @@ export const choose = id => { chosen = id; };
 export const sectionOf = ([, b]) => ({ g: 'games', questions: 'rules' })[b] || b || AT;
 /** The pack may arrive after the book opened (the DM just opened it for this player): read it again then. */
 export async function prepare() {
-  if (!has) has = await load(); if (signedIn()) { await book.ready(); if (!tidy) { tidy = true; tidyUp(); book.listen(why => why === 'there' && tidyUp()); } }
+  if (!has) has = await load(); if (signedIn()) { await book.ready(); watchTable('teensinspace'); if (!tidy) { tidy = true; tidyUp(); book.listen(why => why === 'there' && tidyUp()); } }
   if (chosen && location.hash === '#/ts/games') { const id = chosen; chosen = ''; location.hash = `#/ts/g/${id}`; return false; } return true;
 }
 export function show(parts, params) {

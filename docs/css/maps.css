@@ -1,0 +1,11 @@
+/* The map builder's tab and the saved maps of a campaign (docs/js/maps/). Colours come from the book around it. */
+body:has(.mb-frame) { overflow: hidden; } body:has(.mb-frame) .foot { display: none; } body:has(.mb-frame) #view { max-width: none; width: 100%; margin: 0; padding: 0; }
+.mb-frame { position: fixed; inset: var(--mb-top, 4rem) 0 0; width: 100%; height: calc(100% - var(--mb-top, 4rem)); border: 0; display: block; z-index: 2; }
+.mb-join { position: fixed; z-index: 60; left: 50%; top: 22%; transform: translateX(-50%); width: min(24rem, calc(100vw - 2rem)); padding: 1.4rem; text-align: center; color: #f3efe6; background: #1b1918; border: 2px solid currentColor; box-shadow: 0 1rem 4rem #000c; }
+.mb-join p { margin: 0 0 .3rem; } .mb-join b { display: block; font-size: 1.5rem; margin-bottom: 1rem; overflow-wrap: anywhere; } .mb-join div { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.mb-join.small { left: auto; right: 1rem; top: auto; bottom: 1rem; transform: none; width: auto; padding: .7rem 1rem; display: flex; gap: .8rem; align-items: center; } .mb-join.small p { margin: 0; }
+.mb-on { display: block; width: 100%; max-height: 12rem; object-fit: contain; background: #1b1918; }
+.mb-saved ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } .mb-saved li { margin: 0; min-width: 0; }
+.mb-saved li > a { display: block; color: inherit; text-decoration: none; } .mb-saved li > a:hover b { text-decoration: underline; }
+.mb-saved img, .mb-saved i { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #1b1918; } .mb-saved b { display: block; margin-top: .4rem; overflow-wrap: anywhere; } .mb-saved small { display: block; } .mb-saved li p { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 0; }
+.mb-spot { margin: 1rem 0; } .mb-spot .btn { margin: 0 .4rem .4rem 0; } .mb-spot p { margin: .4rem 0; }

@@ -7,9 +7,10 @@ import { COC, load, more, painting, scrawl, brief, get } from './data.js';
 import { shaken, storyView, placeView, peopleView, papersView, mapsView, loreView, rulesView, tablesView } from './ref.js';
 import { sheetsView, list as sheetList } from './sheet.js';
 import { wallView, leave } from './story.js';
-import { casesView, caseView, cases, party, current, leads } from './table.js';
+import { casesView, caseView, leaveMaps, savedView, cases, party, current, leads } from './table.js';
 import { learnView, mark } from './learn.js';
 import { guide } from './learn-guide.js';
+import { watchTable } from '../../js/maps/play.js';
 
 const SECTIONS = [['', 'Call of Cthulhu'], ['investigators', 'Investigators'], ['campaigns', 'Campaigns'], ['story', 'Stories'], ['people', 'People and monsters'], ['papers', 'Handouts'], ['maps', 'Maps'], ['lore', 'Spells and tomes'], ['rules', 'Rules'], ['tables', 'Tables'], ['learn', 'Tutorial']];
 export const nav = SECTIONS.map(([k, label]) => `<a href="#/coc${k ? `/${k}` : ''}" data-nav="${k || 'coc'}">${label}</a>`).join('');
@@ -18,7 +19,7 @@ const PAGES = {
   '': (p, q, site) => home(site),
   investigators: (p, q, site) => sheetsView(p[2], q, site),
   campaigns: (p, q, site) => casesView(site, q?.get('from') || ''),
-  c: (p, q, site) => (p[3] === 'wall' ? wallView(p[2], p.slice(4), q, site) : caseView(p[2], site, q.get?.('tab') || undefined)),
+  c: (p, q, site) => (p[3] === 'wall' ? wallView(p[2], p.slice(4), q, site) : p[3] === 'maps' ? savedView(p[2], site) : caseView(p[2], site, q.get?.('tab') || undefined)),
   story: (p, q, site) => storyView(p[2], site),
   p: (p, q, site) => placeView(p[2], site),
   people: (p, q, site) => peopleView(p[2], site),
@@ -45,6 +46,7 @@ export const choose = id => { chosen = id; };
 export const sectionOf = ([, b]) => ({ c: 'campaigns', p: 'story', s: 'lore', t: 'lore', a: 'lore' })[b] || b || 'coc';
 /** Packs may arrive after the book opened (the DM just sent them): read them again then. */
 export async function prepare(again) {
+  if (cloud.who() && !cloud.who().off) { await book.ready(); watchTable('cthulhu'); }
   if (!has) has = await load(); more().then(diff => { if (diff) { has = COC.books.length > 0; redraw(again); } });
   if (chosen && location.hash === '#/coc/campaigns') { const id = chosen; chosen = ''; location.hash = `#/coc/c/${id}/wall`; return false; } return true;
 }
@@ -53,7 +55,7 @@ const lid = () => { const h = document.querySelector('.top')?.offsetHeight; if (
 if (globalThis.ResizeObserver && document.querySelector('.top')) new ResizeObserver(lid).observe(document.querySelector('.top'));
 
 export function show(parts, params) {
-  leave(); const site = { view, setTitle }, a = parts[1] || ''; if (!Object.hasOwn(PAGES, a)) return false;
+  leave(); leaveMaps(); const site = { view, setTitle }, a = parts[1] || ''; if (!Object.hasOwn(PAGES, a)) return false;
   if (!has && a) { setTitle('Call of Cthulhu'); view.innerHTML = `<section class="page coc"><h1>Call of Cthulhu</h1>${none()}</section>`; return true; }
   PAGES[a](parts, params, site); guide.sync(true); return true;
 }

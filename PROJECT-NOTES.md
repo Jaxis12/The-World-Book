@@ -551,6 +551,19 @@ for every tab), nothing beyond the goal unless ticked on a checklist, each book 
 system's content (hidden campaign parts stay hidden until revealed), keep the systems organized, and suggest better rules. Later that day the owner added a coverage list,
 page numbers, a beginner's try and an undo point, retired SEND IT, and chose the phrase "check the [name] folder and get started" (the `new-world-book` skill). They win over older notes here; what's still open is at the end of that file.
 
+### The map builder and the live table (the owner, 2026-12-29 and 30)
+
+Every book has a map builder in its menu, and maps are saved to a campaign (`docs/maps/`, copied from the owner's private folder, never changed by hand). On top of it is the **live table** (`docs/maps/table/`):
+one shared battle map per campaign that everybody plays on at the same time, on computers. How it works and how a new game gets it: "The live table" in `systems/play.md`.
+
+- **Who may do what:** whoever runs the campaign is the game master; players move their own mini. Legal actions resolve by themselves. The server (`cloud/table.js`) decides who somebody is.
+- **What players see:** only what their party can see, by the game's own rules for sight and light. Never a monster's health, never hidden monsters. Monster rolls are only in the game master's log.
+- **D&D and Lancer have their fight rules in it.** Cyberpunk RED, Call of Cthulhu and Teens in Space have the board, fog and minis. Astroprisma only has a map of the crew's ship.
+- **Action cards are only for D&D**, and each player switches them on. Every other game gets a way of choosing actions in its own style later; the owner designs those.
+- **Ready-made D&D campaigns:** every fight has a map with its monsters on it, except in one campaign the owner left out for now. The maps are private, in the database, only for whoever runs that campaign.
+- **Don't publish while a group is playing:** it cuts the live connections for a moment.
+- Later: items on the table, cards when hovering over the log, fancier cards, spell effects, printing maps at real size.
+
 ## 9. Open decisions
 
 - The final stand design, including pinch-to-release: settle once all the art is in.
