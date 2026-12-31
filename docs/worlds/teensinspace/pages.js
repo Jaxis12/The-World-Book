@@ -12,6 +12,7 @@ import { gamesView, head, shipView, tableView } from './games.js';
 import { leave, storyView } from './story.js';
 import { learnView, resume, wayIn } from './learn.js';
 import { watchTable } from '../../js/maps/play.js';
+export { mapHomes } from './shipmap.js';
 
 const AT = 'ts', NAME = 'Teens in Space';
 const SECTIONS = [['', NAME], ['crew', 'Characters'], ['games', 'Campaigns'], ['species', 'Species'], ['tropes', 'Tropes'], ['improvements', 'Improvements'], ['ships', 'Ships'], ['rules', 'Rules'], ['learn', 'Tutorial']];
@@ -53,8 +54,10 @@ export function show(parts, params) {
 }
 function campaign(p, q, site) {
   const c = campOf(p[2]); if (!c) { site.setTitle('Campaign'); view.innerHTML = '<section class="page ts"><h1>That campaign isn’t here</h1><p>It may have been deleted, or you’re not in it. <a href="#/ts/games">All campaigns</a></p></section>'; return; }
-  return p[3] === 'story' ? storyView(c, p.slice(4), q, site, head(c, '/story')) : p[3] === 'ship' ? shipView(c, site) : tableView(c, site);
+  return p[3] === 'story' ? storyView(c, p.slice(4), q, site, head(c, '/story')) : p[3] === 'ship' ? (p[4] === 'build' ? yard(c, site) : shipView(c, site)) : tableView(c, site);
 }
+/** The shipyard is big and only some come here, so it's fetched when it's asked for. */
+async function yard(c, site) { const here = location.hash; site.view.innerHTML = '<section class="page ts"><p>Opening the yard…</p></section>'; const { yardView } = await import('./shipyard.js'); if (location.hash === here) yardView(c, site, head); }
 function home(site) {
   setTitle(NAME); const art = windowPic('home'), mine = chars().filter(c => c.owner === me()), on = camps().filter(c => !c.d.over);
   const card = (h, b, s) => `<li><a href="#/ts/${h}"><b>${b}</b><span>${s}</span></a></li>`;

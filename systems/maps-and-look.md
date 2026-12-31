@@ -333,6 +333,7 @@ flies there.
 **Where:**
 - **By modules:** `docs/worlds/astroprisma/starship.js` (`SLOTS`, `modules`, `fitsSlot`, `slotted`, `startProblem`, `starters`, `layout`, `shipArt`, `buildHtml`, `buildSay`, `buildPreview`, `intoOpts`)
 - **By crew choices:** `docs/worlds/teensinspace/games.js` (`shipView`), `docs/worlds/teensinspace/rules.js` (`startParts`, `freshShip`, `shipParts`, `costOf`, `fixCost`, `spenders`, `heatMax`, `heatNow`, `lostNow`), `docs/worlds/teensinspace/store.js` (`shipItem`, `makeShip`, `shipOf`, `act`, `setShip`)
+- **The shipyard:** `docs/worlds/teensinspace/shipyard.js` (`yardView`), `docs/worlds/teensinspace/shipplan.js` (`planOf`, `start`, `spotFor`, `furnish`, `grow`), `docs/worlds/teensinspace/shipmodules.js` (`modulesOf`, `brings`, `missing`), `docs/worlds/teensinspace/shipmap.js` (`savePlan`, `planItem`, `lacks`, `mapHomes`, `planPart`)
 
 **Which one:** Modules when parts are items with a slot and a tier, bought and swapped later. Crew choices when the group answers questions together and everyone pays for a piece.
 
@@ -351,9 +352,17 @@ flies there.
 - Using strong parts fills a meter: see [A strain meter on a shared vehicle](#a-strain-meter-on-a-shared-vehicle). Steps can be given up or broken, and mended for a price.
 - People who don't own the ship send acts. All pages count them in at once, and the owner's page writes them down later.
 
+**How it works (the shipyard):**
+- Each step of a part brings furniture or a room (`shipmodules.js`). A bigger ship also has a longer list of rooms and furniture for living in.
+- Rooms go anywhere, in any shape. Where two touch, a door comes by itself, and furniture finds its own place along the walls (`planOf`, `furnish`).
+- The shape never matters. The ship is good to fly when every room the sheet asks for is aboard and its parts fit inside (`lacks`).
+- The result is an ordinary drawing of the map builder, so the crew can draw on it by hand, and the GM can put a copy among the saved maps for the live table. A plan drawn by hand is checked by the names of its rooms.
+- Everybody at the table may save a plan of their own, and the newest one counts.
+
 **To copy it:** The rule checks are pure functions, so copy those and their tests first. Slots, tiers and the start rule are this game's.
 **Watch out:**
 - Refer to modules by id, and show something sensible when the book with that module is not there.
+- A drawing made by code has to pass the map builder's own check (`checked` in its `app.js`): the unit is `space`, not `spaces`, and every kind has to be on the sheet. Its shapes also know no spaces below 0 (`cells` in `shipplan.js`).
 - With payments on the sheets, a sheet that is deleted or made private takes its share of the ship along. Decide what should happen.
 
 **Example tutorial:** **With modules:** (1) On a new journey, look at the ready-made ships, or fill the slots yourself. (2) Read the line beside
@@ -361,7 +370,7 @@ flies there.
 choose its name and kind. (2) Open "Add or improve a part" and press "Pay" at a part. (3) Pay for half a step only, and let a friend pay the rest from
 their own character. The part gets better when the price is full.
 
-**Tests:** `tests/test_astroprisma.mjs`, `tests/test_ap_shop.mjs`, `tests/test_teensinspace.mjs`
+**Tests:** `tests/test_astroprisma.mjs`, `tests/test_ap_shop.mjs`, `tests/test_teensinspace.mjs`, `tests/test_ts_ship.mjs`
 
 ## A strain meter on a shared vehicle
 

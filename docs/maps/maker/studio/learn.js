@@ -33,6 +33,7 @@ export const LESSONS = [
     { say: 'The party needs a way in. Pick “Door” and click an outer wall of a room.', glow: '[data-tool=door]', group: 'Doors', done: d => n(d, 'door') >= 1 },
     { say: 'Now draw one more room right against another one, so that they share a wall.', glow: '[data-tool=rect]', group: 'Rooms', done: (d, was) => solid(d) > solid(was) },
     { say: 'Pick “Secret door” and click the wall between them. What lies behind it stays hidden from the players.', glow: '[data-tool=secret]', group: 'Doors', done: d => n(d, 'secret') >= 1 },
+    { say: 'For a prison, pick “Cell door” and click a wall of a room. It’s made of bars: it shuts like a door, but everyone can see through it. It starts locked; the bar below changes that.', glow: '[data-tool=cell]', group: 'Doors', done: d => n(d, 'cell') >= 1 },
     { say: 'Look at the finished map and choose “Players”. The room behind the secret door is gone. The DM still sees it.', glow: '[data-view=players]', map: true, done: (d, was, ui) => ui.view === 'players' }] },
   { id: 'things', name: 'Objects and ground', make: two, steps: [
     { say: 'Under “Objects”, pick “Table” and click in a room. Drag to make it longer.', glow: '[data-tool="thing:T"]', group: 'Things', done: d => F(d).things.length >= 1 },

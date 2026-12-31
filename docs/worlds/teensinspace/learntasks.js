@@ -9,6 +9,7 @@ import { book } from '../../js/shared/saved.js';
 import { TS, get } from './data.js';
 import { hybridSays, traitsOf } from './rules.js';
 import { campOf, charOf, crewOf, items, me, shipOf } from './store.js';
+import { planItem } from './shipmap.js';
 
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], shown = e => !!e && e.getClientRects().length > 0;
 const dialog = () => $('dialog[open]'), typed = v => !!String(v || '').trim(), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -87,6 +88,7 @@ export const TASKS = {
   'ship.make': ship({ point: () => ['[data-make]'], done: x => !!x.camp && !!shipOf(x.camp) }),
   'ship.ask': ship({ point: () => ['.ts-panel[open] [data-q]', 'details.ts-panel summary'], done: x => !!x.camp && Object.values(shipOf(x.camp)?.d.answers || {}).some(typed) }),
   'ship.part': ship({ saw: x => x.camp && shipOf(x.camp)?.d.parts, point: () => ['[data-free]', '[data-shop]'], done: x => { const p = x.camp && shipOf(x.camp)?.d.parts; return !!p && !!x.saw && Object.entries(p).some(([k, n]) => n > (x.saw[k] || 0)); } }),
+  'ship.build': { at: x => g(x, '/ship'), on: x => !!x.camp && x.hash.startsWith(g(x, '/ship')), point: () => ['[data-save]', '.ts-shipmap a.btn'], done: x => !!x.camp && !!planItem(x.camp) },
   'ship.heat': ship(press('.ts-heat [data-heat="1"]')), 'ship.cool': ship(press('.ts-heat [data-off]')),
   'ship.pay': ship({ none: x => (crew(x).some(c => c.ip > 0) ? '' : 'Nobody here has Improvement Points left. Add one on a sheet with the +, or press Next.'), saw: x => x.camp && shipOf(x.camp)?.gifts.reduce((a, i) => a + i.ip, 0), point: () => ['.ts-panel [data-pay]', '[data-shop]'], done: x => !!x.camp && (shipOf(x.camp)?.gifts.reduce((a, i) => a + i.ip, 0) || 0) > (x.saw || 0) }),
   // the story: map
