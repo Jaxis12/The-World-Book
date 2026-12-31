@@ -1,7 +1,7 @@
 // One body for every kind: a special goblin prints as the goblin, in other filament colours. A creature's own approved mini always comes first.
 const WIDE = { Tiny: 32, Small: 32, Medium: 32, Large: 64, Huge: 96, Gargantuan: 128 };      // how many pixels a size gets, as in app.js
 /** Creatures of the book that can use another's body until they have their own. */
-export const BODIES = { 'bugbear-warrior': ['bugbear-stalker'], incubus: ['succubus'], 'giant-vulture': ['vulture'], 'clay-golem': ['stone-golem'], 'shield-guardian': ['stone-golem'], 'cloud-giant': ['stone-giant'], 'night-hag': ['green-hag'], 'giant-seahorse': ['giant-sea-horse'], warhorse: ['draft-horse', 'riding-horse'] };
+export const BODIES = { 'bugbear-warrior': ['bugbear-stalker'], incubus: ['succubus'], 'weretiger-tiger-form': ['tiger'], 'giant-vulture': ['vulture'], 'clay-golem': ['stone-golem'], 'shield-guardian': ['stone-golem'], 'cloud-giant': ['stone-giant'], 'night-hag': ['green-hag'], 'giant-seahorse': ['giant-sea-horse'], warhorse: ['draft-horse', 'riding-horse'] };
 const grow = (g, k) => (Array.isArray(g) ? g.flatMap(r => Array(k).fill([...r].map(p => p.repeat(k)).join(''))) : g);
 /** How many times bigger a body gets for another creature. 0 if it can't be done in whole pixels. */
 export const times = (from, to) => { const k = WIDE[to] / WIDE[from]; return Number.isInteger(k) ? k : 0; };
