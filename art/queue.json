@@ -1,1 +1,44 @@
-[]
+[
+ {
+  "slug": "giant-eagle",
+  "name": "Giant Eagle",
+  "kind": "new",
+  "size": "Large",
+  "width_px": 64,
+  "height_px": 64,
+  "max_px": 64,
+  "cr": "1",
+  "type": "celestial",
+  "save_as": "art/inbox/giant-eagle.png",
+  "description": "A huge eagle standing with wings half spread, a big hooked beak, a fierce brow and thick talons gripping the ground. It has a keen, intelligent eye, long layered wing feathers, a fanned tail and feathered legs. Bright white head and tail, rich brown body and wings, and golden-yellow beak and feet.",
+  "prompt": "Pixel art sprite of a giant eagle (large celestial) from classic fantasy tabletop RPGs, for a tabletop miniature standee.\n- What it looks like: A huge eagle standing with wings half spread, a big hooked beak, a fierce brow and thick talons gripping the ground. It has a keen, intelligent eye, long layered wing feathers, a fanned tail and feathered legs. Bright white head and tail, rich brown body and wings, and golden-yellow beak and feet.\n- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette and simple shading lit from the top left. Make an original design in that style; don't copy an existing tile.\n- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.\n- At most 64 pixels wide and 64 pixels tall, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). Bright, clearly lit colours: the light and mid tones cover most of the body so its face and features read at a glance (a creature that is black in the stories gets dark grey, not black). A 1-pixel black outline goes around the whole silhouette; inside, black is only for small details like eyes, mouths and inner lines, never for large areas.\n- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n- Background: solid flat pure magenta (#FF00FF), with no magenta tint on the creature. No drop shadow, ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.\n- Earlier attempts were rejected. Fix this: redraw"
+ },
+ {
+  "slug": "giant-vulture",
+  "name": "Giant Vulture",
+  "kind": "new",
+  "size": "Large",
+  "width_px": 64,
+  "height_px": 64,
+  "max_px": 64,
+  "cr": "1",
+  "type": "monstrosity",
+  "save_as": "art/inbox/giant-vulture.png",
+  "description": "A huge, hunched vulture with wings half spread, a bare wrinkled head on a long neck, a heavy hooked beak and a fluffy neck ruff. It has a mean, beady eye, ragged long wing feathers, a short tail and scaly feet with blunt talons. Dark brown feathers, a bright pinkish-red head and neck, and an off-white ruff and beak.",
+  "prompt": "Pixel art sprite of a giant vulture (large monstrosity) from classic fantasy tabletop RPGs, for a tabletop miniature standee.\n- What it looks like: A huge, hunched vulture with wings half spread, a bare wrinkled head on a long neck, a heavy hooked beak and a fluffy neck ruff. It has a mean, beady eye, ragged long wing feathers, a short tail and scaly feet with blunt talons. Dark brown feathers, a bright pinkish-red head and neck, and an off-white ruff and beak.\n- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette and simple shading lit from the top left. Make an original design in that style; don't copy an existing tile.\n- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.\n- At most 64 pixels wide and 64 pixels tall, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). Bright, clearly lit colours: the light and mid tones cover most of the body so its face and features read at a glance (a creature that is black in the stories gets dark grey, not black). A 1-pixel black outline goes around the whole silhouette; inside, black is only for small details like eyes, mouths and inner lines, never for large areas.\n- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n- Background: solid flat pure magenta (#FF00FF), with no magenta tint on the creature. No drop shadow, ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.\n- Earlier attempts were rejected. Fix this: they all look great just need to add more color variation in the orgional so they dont look super flat"
+ },
+ {
+  "slug": "animated-rug-of-smothering",
+  "name": "Animated Rug of Smothering",
+  "kind": "new",
+  "size": "Large",
+  "width_px": 64,
+  "height_px": 64,
+  "max_px": 64,
+  "cr": "2",
+  "type": "construct",
+  "save_as": "art/inbox/animated-rug-of-smothering.png",
+  "description": "A thick, rectangular rug rearing up like a cloak, its top edge curling forward to wrap around prey and its bottom spread on the ground. It has a bold woven pattern of borders and a central medallion, short thick tassels along its ends and deep folds where it bends. Deep red rug, a gold border pattern and tassels, and a dark blue centre medallion.",
+  "prompt": "Pixel art sprite of an animated rug of smothering (large construct) from classic fantasy tabletop RPGs, for a tabletop miniature standee.\n- What it looks like: A thick, rectangular rug rearing up like a cloak, its top edge curling forward to wrap around prey and its bottom spread on the ground. It has a bold woven pattern of borders and a central medallion, short thick tassels along its ends and deep folds where it bends. Deep red rug, a gold border pattern and tassels, and a dark blue centre medallion.\n- Art style: like the monster tiles of the open-source roguelike Dungeon Crawl Stone Soup. Chunky hand-placed pixels, bold black outlines, a strong readable silhouette and simple shading lit from the top left. Make an original design in that style; don't copy an existing tile.\n- Full body, front view (the slight top-down roguelike angle is fine), centred, with empty space around it.\n- At most 64 pixels wide and 64 pixels tall, every art pixel a crisp square block of the same size. No anti-aliasing, no dithering, no gradients, no blur, no texture noise.\n- Exactly 4 flat colours: pure black (#000000) plus 3 others (one light, one mid-tone, one dark, the dark one still clearly lighter than black). Bright, clearly lit colours: the light and mid tones cover most of the body so its face and features read at a glance (a creature that is black in the stories gets dark grey, not black). A 1-pixel black outline goes around the whole silhouette; inside, black is only for small details like eyes, mouths and inner lines, never for large areas.\n- Every part (weapons, horns, tail, wings, effects) must touch the body. No floating pieces and nothing that touches only at a single corner pixel. Thin things like staffs and spears 2 pixels wide.\n- Background: solid flat pure magenta (#FF00FF), with no magenta tint on the creature. No drop shadow, ground line, black bar, base or platform under the creature (the stand is added later), no text, no frame.\n- Earlier attempts were rejected. Fix this: try again"
+ }
+]

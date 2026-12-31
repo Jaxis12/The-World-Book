@@ -1,0 +1,90 @@
+{
+ "slug": "rhinoceros",
+ "name": "Rhinoceros",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\rhinoceros_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 37,
+ "front": [
+  "...................................OOOOO........................",
+  "...............................OOOOMMMMMOO......................",
+  "............................OOOMMMMDDMMMDMO.....................",
+  "............OOOOOOOOOOOOOOOOMMMMMDDMMMDMMMMO..O.................",
+  "...........OMMMMMMMMMMMMMMMMMMMMDDMMMMMDMMMMO.OO................",
+  "..........OMMMMMMMMMMMMMMMMMMMMMDDMMMMMMDMMMMODO............O...",
+  ".........OMMMMMMMMMMMMMMMMMMMMMMDDMMMMMMMDDDDDMO............OO..",
+  "........OMMMMMDMMMMMMMMMMMMMMMMMMDDMMMMMMMDDMMMDO...........OO..",
+  ".......ODDMDMMDMMMMMMMMMMMMMMMMMMDDMMMMMMMDMMMDDDO...........OO.",
+  "......OMMMDMMDMMMMMMMMMMMMMMMMMMMDDMMMMMMMDMMDOODO...........OO.",
+  "......OMMMMMMMMMMMMMMMMMMMMMMMMMMDDMMMMMMMDMMDOODMO..........OO.",
+  ".....OMMMMMMMMMMMMMMMMMMMMMMMMMMMDMMMMMMMMDMMMODDMO..........OLO",
+  ".....OMMMMMMMDDMMMMMMMMMMMMMMMMMDDMMMMMMMMDMMMMDDMO..........OLO",
+  ".....OMMMMDMMDDMMMMMMMMMMMMMMMMMDDMMMMMMMMDMMMMDMMDO.........OLO",
+  "....ODDDDMMMMDDDMMMMMMMMMMMMMMMDDDMMMMMMMMDMMMMDMDMO...O....OLLO",
+  "....ODMMMMMMMDDDMMMMMMMMMMMMMMMDDMMMMMMMMMDDMDMMMMMMO..OO...OLLO",
+  "....OMMMMMMMMDDDDDMMMMMMMMMMMMMDDMMMMMMMMMMDMMMMMMMMMOOLO..OLLLO",
+  "....OMMMMMMMMDDDDDDMMMMMMMMMMMMDDMMMMMMMMMMDDMMMMMMMMLLLO.OLLLLO",
+  "....OMMMMMDDDDDDDDDDDMMMMMMMMDDDDMMMMMMMMMMMDDMMMMMMMMLMO.OLLLLO",
+  "....ODDDMDMMMMDDDDDDDDDMMMMDDDDDDMMMMMMMMMMMDDDMMMMMMMMDDOLLLLMO",
+  "....ODMMMMMMMMDDDDDDDDDDDDDDDDDDDDDDDDMDMMMDDDMMMMMMMMMMLLLLLLMO",
+  ".....OMMMMMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMDODMMMMLLLLLMO.",
+  ".....OMMMDDDDDDDDDDDDDDDDDDDDDDDDDMMDMDDDDDDDDDMMDOODMMMMLLLLMO.",
+  "....ODDDMMMMMDDDDDDDDDDDDDDDDDDDDDMMMMMMMMDDDDDDMDOOOMMMMMMMMO..",
+  ".OOODDMMMMMMMDDDDDDDDDDDDDDDDDDDDDMMMMMMMMDDDDDDDMMMMMMMMMDMMO..",
+  ".ODDDODDMMMMDDDDDDDDDDDDDDDDDDDDDDDMMMMMMDDDDDDDDDMMMMMMMMMDDO..",
+  "OOOOO.ODMMMMDDDOODDDDDDDDDDDDDDDDDDDMMMMDDDDDDDDDDDMDMMDOMMDDO..",
+  "O.....ODDMMMDDDOOODDDDDDDDDDDDDDDDDDDDDDDOOODDDDDDDDDDMDOMMDO...",
+  ".......ODDMDDDDOOOOOOOOODDDDOOOODDDDDDDDDOOOOOODDDDDDDDMMMMDO...",
+  ".......ODDDDDDDOOOO.....OOOO....ODDDDDDDDOOO...OOOODDDDDMDDOO...",
+  ".......ODDDDDDOOOO..............ODDDDDDDOOOO.......OODDDOOOO....",
+  ".......ODDDDDDOOOO..............ODDDDDDOOOOO.........OOOOOO.....",
+  ".......ODDDDDOOOOOO.............ODDDDDDOOOOO....................",
+  ".......ODDDDDOOOOOOO.............ODDDDDOOOOOO...................",
+  ".......ODDDDDDOOOOOO.............ODDDDDDOOOOO...................",
+  ".......ODDDDDDO.................ODDDDDDDO.......................",
+  "......OOOOOOOOO.................OOOOOOOOO......................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "72 near-black detail px use the outline colour",
+   "fitted to 64x37 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 186x109)"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 64,
+  "h": 37,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 283,
+   "L": 42,
+   "M": 715,
+   "D": 552
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\rhinoceros.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D5057B everywhere; removed a 40168 px cast shadow in darker #D5057B",
+   "cell_px": 13.344,
+   "phase": [
+    79,
+    254
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    37
+   ]
+  }
+ }
+}

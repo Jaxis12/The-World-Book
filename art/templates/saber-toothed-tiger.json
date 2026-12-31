@@ -1,0 +1,93 @@
+{
+ "slug": "saber-toothed-tiger",
+ "name": "Saber-Toothed Tiger",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\saber-toothed-tiger_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 38,
+ "front": [
+  ".......................OOOOOOOO.................................",
+  ".....................OOLMMMMMMMOO.....OOO.......................",
+  "...................OOMMLMMMMMMLMMOOO.OMLLOOOO...................",
+  "..................OMMMLLMMMMMLLMMMMMOMLLLMMMMOO.................",
+  "................OOLMMMLLMMMMMLMMMMMMMLLLMMMMMMMO................",
+  "...............OMMLMMMLMMMMMLLMMMMMMLLLMMMMLMLMMOO..............",
+  "...............OMLLMMMLMMMMMLMMMMMMLLLMLMMMLOOMMMMOO..OOO.......",
+  "..............OMMMLLMMMMMMMMLMMMMMMLLLLLMMLLODOLMMLLOOMMO.......",
+  ".............OMMMMLLMMMMMMMMLMMMMMMLLMLLMMLLDDDMMLMMMMMO........",
+  ".............OMMMMLMMMMMMMMMMMMMMMMLMMLMMLLMMODMMMLMLMLO........",
+  "............OMMMMMMLMMMMMMMMMMMMMMMLLMLMMLLMMMMLLMLMMLLLO.......",
+  "............OMMMMMMLLMMMMMMMLMMMMMMLLMLMMMMMMMMMLMLDMLMLO.......",
+  "............OMMMMLMMLMMMMMMMMMMMMMLMLMLLMMMMMMMMMMMMMDDLO.......",
+  "............OMMMMMLMLMMMMMMMMMMMMMMLLLLLMMMMMMMMMMLMMMLMLO......",
+  "............OMMMMMLLMLMMMMMMMMMMMMMMLMLLMMMMMMMLMMMMMMMMDDO.....",
+  "...........OMDMMMMMMLLMDMMMMDMDMMMMMLLLMMMMMMMMLMMMMMMMMMDO.....",
+  "...........ODDMMMMMMLLMDMDMMDMMMMMMMMMMMMDMMMMMLLMMMMMMMOOO.....",
+  "...........ODOMMMMMMMLMOODMMMMMMMMMMMMMMMDMMMMMMMMMMDOOO........",
+  "...........ODOOMMMMMMLMOOODDDMMDMMMMLMMMDDDMMMMMMMMDDDO.........",
+  "..........ODDO.OMMMMMMMOOOOOODDMMMMMMMMMDDDDMDDMMOMDODO.O.......",
+  "..........OMDO..OMMMMMMOOOOOOOOMMMMLLMMDOOOOODDDO.ODOMOOO.......",
+  ".O........OMDO..OMMMMLMOOOOOOO.OMMMLLLMO...ODDDDOOOMMOOMO.......",
+  "OMO.......ODO...OMMMMMO.OOOOOO.OMMMMLLO....ODDDDDOOOOOOO........",
+  "OMO......OMDO...OMMMMO..OOOOO...OMMMLLLO...ODDDDDDO.............",
+  "OMO......OMDO...OMMMMO..OOOOO....OMMMLLO....ODDDDDO.............",
+  "OMO.....OMDO....OMMMO...OOOO......OMMMLO.....ODDDDDO............",
+  "OMMO...OMDO....ODDMMO..OOOOO.......OMMLLO.....OODDDDO...........",
+  ".OMMOOOMMO.....OMMDO...OODDO........OMLMLO......OODDDO..........",
+  "..OMMMMMO......OMLDO...ODDDO.........OLLLO........ODDO..........",
+  "..OOOOOO......OMMMOOOOODDDDDOOOOOOOOODMLLLOOOOOO..ODDDO.........",
+  ".........OOOOODMMMLODDDDDDDDDDDDDDDDDDMMLLLDDDDDOODDDDDOO.......",
+  "......OOODDDDDDMMLLLDDDDDDDDDDDODDDDDDDMMLLLDDDDDDDDDMDDDOOOO...",
+  "....OODDDDDDDDDDMMLMLDDDDDDDDDDDDDDDDDDDMLLLLLDDDDDDDMMDDDDDDOO.",
+  "...ODDDDDDDDDDDDMMLOLDDDDDDDDDDDDDDDDDDDMMLMLDLDDDDDDDDDDDDDDDDO",
+  "....ODDDDDDDDDDDDMMDMDDDDDDDDDDDDDDDDDDDDMMOMDMDDDDDDDDDDDDDDDO.",
+  ".....OOODDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOO..",
+  "........OOOOOODDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDOOOOOO.....",
+  "..............OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO..........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 7 px of tiny detached specks",
+   "58 near-black detail px use the outline colour",
+   "bridged 3 corner-only joint(s) with outline",
+   "fitted to 64x38 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 151x90)"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 64,
+  "h": 38,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 360,
+   "L": 174,
+   "M": 615,
+   "D": 406
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\saber-toothed-tiger.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #BC0057 everywhere",
+   "cell_px": 13.531,
+   "phase": [
+    56,
+    277
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    38
+   ]
+  }
+ }
+}

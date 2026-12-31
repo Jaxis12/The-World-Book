@@ -1,0 +1,88 @@
+{
+ "slug": "allosaurus",
+ "name": "Allosaurus",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\allosaurus_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 34,
+ "front": [
+  ".........................................OO.....................",
+  ".....................................O.O.ODOO......OOOOO........",
+  ".................................OO..OOOOOOOOO.OOOOOOOLLOO......",
+  "................................OODOOODDDMDDDOOOOODDMDLLMDO.....",
+  "...............................OO.OODMMDDMMDMMDDDMMDMDDDMMDO....",
+  "..............................ODOOMMDMMMDMMDMMDDMMMMMMMMMOMO....",
+  "...........................O..OODDMMMMMMMMMMMMMMMMDMMMMMMOOMO...",
+  "........................O..OOODMMDMMMDMMMMMMMMMDMMMMMMODMMDMMO..",
+  "........................OOOODMDDMMDMMMMMMMMMMMMMMMMMMMMODMMMMMO.",
+  "......................O.OODDMMMDDMMDDMMMMDMMDMMMLLLLLDMMOODMMMMO",
+  ".....................OOODMMDMMDDMMMMDMMMMMDMMMLLLLLLLOMMDOLDMMMO",
+  "...................OOODDDMMDMMDDMMMMDMLLMDDMMDLLLLLOO.OMMOOLOMDO",
+  "................OO.ODMMDMMMDDDDDMMMMDDLLLDMMDDLLLLO....OMOLLLOMO",
+  "..............O.OOODDMMDDMDDDDDDMMMMDDLLDMMMDLLLLO......OMOLOOO.",
+  "............OOOODMMDDMDDDDDDDLDDDMMMDDLLMMDDLLLLO........OMO....",
+  "..........O.ODMDMMMDDDDDLLLLLLLDDMMMDDLLDMDLLLLO..........OO....",
+  "........OOOODDMMDDDDLLLLLLLLLLLDDMMMMDLLDDDLLLLO................",
+  ".......OODDMMDDDDLLLLLLLLLLLLLLLDMMMMDLLLDDDLLOOO...............",
+  ".......ODDDDDDLLLOOOOOOOOOOOOOOODMMMMDLLLLDDDO..OO..............",
+  "....OOODMDDLLOOOO...............OMMMMDLLLLDDDMOODO..............",
+  "...ODDMDDLOOO.................OODDDDDDOOODDDDOMOOO..............",
+  "...OMDDOOO...................ODMMDDDDO...OODDODO................",
+  "..ODDOO.....................ODMMDDDDO......ODDDO................",
+  ".OMDO.....................OODDDDDDDO.......ODDDO................",
+  ".ODO......................OODDDOOOO........ODDDO................",
+  "ODO.......................OOOOO............ODDO.................",
+  "OO........................OOOO.............ODDO.................",
+  "OO.......................OOOOO.............OOOOOO...............",
+  ".........................OOOO................OOOOO..............",
+  "........................ODDDDO................OOOOOOO...........",
+  "........................OOOOOOOO..............OOOOOOOOOO........",
+  ".......................OOODOODOOOOOOOOOOOOOOOOOODOOODDOO........",
+  "OOOOOOOOOOOOOOOOOOOOOOODOODOOODOODDDDDDDDDDDDDDDDDDDDDDOOOOOOO..",
+  ".................OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "90 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 64x34 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 177x94)"
+  ],
+  "outline": "recognised built-in outline (82% of the edge was dark)",
+  "tones": 3,
+  "w": 64,
+  "h": 34,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 379,
+   "L": 113,
+   "M": 235,
+   "D": 262
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\allosaurus.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #DD0284 everywhere",
+   "cell_px": 13.422,
+   "phase": [
+    43,
+    389
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    34
+   ]
+  }
+ }
+}

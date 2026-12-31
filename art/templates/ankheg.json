@@ -1,0 +1,92 @@
+{
+ "slug": "ankheg",
+ "name": "Ankheg",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\ankheg_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 61,
+ "h": 39,
+ "front": [
+  "...............................OOOOOOOO......................",
+  ".........................OOOOOODDDDDDDDOOOOO.................",
+  "........................OMMDMMMMMDDDDDDDDDDDOOO..............",
+  ".....................OOOMMMMMMMMMMDDDDDDDDDDDDDO.............",
+  "....................ODMMMMMMMMMMMMMDDDDDDDDDDDDDO............",
+  "............OO...O.ODMMMMMMMMMMMMMMMDDDDDDDDDDDDDO...........",
+  "............OO...OODMMMMMMMDMMDDMMMMDDDDDDDDDDDDDDO..........",
+  "...........OOO..ODODDDDDDDDMMDOODMMDDDDDDDDDDDDDDDDO.........",
+  "...........OOO..ODOODDDDDDDDMMOODMMMMDDDDDDDDDDDODDDO........",
+  "...........OOO.OMLDODLLLLMDDDMDDMDMDDDDDDDDDDDDDODDDO........",
+  "...........OOO.OLLDODLLLLLMDDDDMDMMDDDMMMLLMMDDDDODDOO.......",
+  "...........OODOLLLDODLLLLLLDDDDDDDDDLLLLLLLMLLLLLMDOOO.......",
+  "...........OOOLLLLLODLLLLLLDDDDDDDLLLLLLLDMMMMMMMMMDODO......",
+  "..........OLMDDLLLLDMDLLLLMLDMLLLLLLLMMMDDDDDDMMMMMDOOO......",
+  "..........OLMDMLMLLDDMLLLLMMMLLLLLLMMDDDDMMMDDDDDMDDDOO......",
+  "........OOMLLMLLLLLLMMLLLMMDMMMLMDDDDDMMDMLMDDDDDDDMMDOO.....",
+  "........OLMMLLLLLLLLLLLLLDMDDDDDDMMDDDMLMMMLLLDDDMDDMMOOOOO..",
+  ".........OODLLLLLLLLLMLLMDDDDLLMMLLMDDDMDDMMLLLLDDDDMMDOOOOO.",
+  "...........OMLLMLLMMMDDDDDMMDMMMMMLLLLDDDOODMLLLLDDDDMMDOOO..",
+  "...........ODDDMLMMDDDDDDMLLDDDDDDMLLLLLLOOODMMLLMMDDMMMO....",
+  "...........ODDDMMDDDDDMDDLLLDDDDDDDMLLLLMDOOOODMMLMMDDMMMO...",
+  "...........OMDDDMMDDDDMDDMMLLDDODDDDMMMLMLO...ODLLMDDDMMMMO..",
+  "...........OMDDDDMDMMDMDDDLLLDO.ODDDDOMMLLO....OMLMMMODMMMO..",
+  "..........OMMDDDDDMDDDDDDDMMLO..ODDDO.OMLLO.....OLLMO.ODMMO..",
+  ".........OLMDODLDDDDOODDDDMLLLO.ODDDO.OMLLLO.....OLMO..OMMMO.",
+  "........OMMMO.ODDDDO..ODDDDLLLO.ODDO...OMLLO.....ODDO...OMMO.",
+  ".......OLLMO...ODDO...ODDDMLLLO..ODO...OLLLO......OMO...ODMO.",
+  ".......OLLO...ODDDO...ODDODMLLO..ODO...OLLLO.....OLMO....OMMO",
+  ".......OMMO...ODDDO...ODO.OLLLO..ODO....OLLO......OMO.....OMO",
+  "......OLLO...ODDOO....ODO.OLMO...ODO....OLLO......OMO.....OMO",
+  "......OLMO..ODDO......ODO.OLLO...OO.....OLO.......OMO.....OMO",
+  ".....OLOO...ODO.......ODDOLLLO...OO.....OLO........OO.....OMO",
+  "....OLO....ODO.........ODMLLO.....O.....OLO........OO......O.",
+  "...OLO.....OO..........ODMLO....OOO.....OMO........OO......O.",
+  "...OO...OOOO........OOODDLMO..OODDDOOOOOLDOO.......OO......O.",
+  ".OODOOOODDDDOOOOOOOOOOOODLOOOOOOOOOOOOOOLOOOOOOOOOODDOOOOOOO.",
+  "OOOOOOOOOOOOOOOOOOOOOOOODDOOOOOOOOODDDDDDOOOOOOODDDDDOOOOOOOO",
+  "..........OOOOOOOOOOOMDDDOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.......",
+  ".....................OOOOOOOOOO..O....OO....................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "103 near-black detail px use the outline colour",
+   "fitted to 61x39 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 179x109)"
+  ],
+  "outline": "recognised built-in outline (79% of the edge was dark)",
+  "tones": 3,
+  "w": 61,
+  "h": 39,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 468,
+   "L": 241,
+   "M": 270,
+   "D": 457
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\ankheg.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B60066 everywhere; ignored 938 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 11.906,
+   "phase": [
+    109,
+    279
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    61,
+    39
+   ]
+  }
+ }
+}

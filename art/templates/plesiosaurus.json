@@ -1,0 +1,84 @@
+{
+ "slug": "plesiosaurus",
+ "name": "Plesiosaurus",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\plesiosaurus_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 31,
+ "front": [
+  "..OOOOOOOO......................................................",
+  "OODDDDDDDDOO....................................................",
+  "OODDDDDMMMDDOO..................................................",
+  "..ODDDODMMMMDDO.................................................",
+  "OOOMMMMMMMMMMDDO................................................",
+  "...OOOOOOOMMMDDO................................................",
+  "..........OLMMDDO...............................................",
+  "...........OLMMDDO..............................................",
+  "...........OLMMMDO..............................................",
+  "............OLMMDDO.............................................",
+  ".............OLMMDDO............................................",
+  ".............OLMMMDDO...........................................",
+  "..............OLMMDDO...........................................",
+  "..............OLMMDDDOO.........................................",
+  "...............OLMMDDDDOOOOOOOOOO...............................",
+  "...............OLMMMDDDDDDDDDDDDDOO.............................",
+  "................OLMMMDDDDDDDDDDDDDDOO...........................",
+  "................OLMMMMDDDDDDDDDDDDDDDO..........................",
+  "................OLLMMMMMMDMMDDDDDMDDDDOO........................",
+  ".................OLMMMMMMMMMMMMMMMMDDDDDO.......................",
+  ".................OLMMMMMMMMMMMMMMDMMMMDDDOO.....................",
+  ".................OLLMDMMMMMMMMMMDMMMMMDDDDDOOO..................",
+  "..................OLLDMMMMMMMMMMDMMMMMMMMMDDDDO.................",
+  "..................OLLMMMMLLLLLMMDMMMMMMMMMMMDDDOOO..............",
+  "..................ODLLMMMMLLLLLLDMMMMMMMMMMMMMMDDDOO............",
+  "...................ODLMMMMLLLLLLLMMMMLLLLLMMMMMMMDDDOO..........",
+  "..................ODDDMMMMOOOLLLLMMMMOOOOOOOLMMMMMMMMDOOOO......",
+  "..................ODDDMMMO...ODDDMMMO.......OOOOOOMMMMMMMDOOO...",
+  ".................ODDDMMMOO...ODDDDDMO.............OOOOOMMMMMMOOO",
+  "................OOOOMMMO....OOOOOOOO...................ODDDDDDOO",
+  "....................OOO...............................OOOOOOOO.."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "1 near-black detail px use the outline colour",
+   "fitted to 64x31 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 171x83)"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 64,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 159,
+   "L": 53,
+   "M": 220,
+   "D": 157
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\plesiosaurus.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #BD1D8B everywhere; removed a 9398 px cast shadow in darker #BD1D8B",
+   "cell_px": 13.703,
+   "phase": [
+    84,
+    461
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    31
+   ]
+  }
+ }
+}

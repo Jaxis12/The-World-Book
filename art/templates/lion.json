@@ -1,0 +1,87 @@
+{
+ "slug": "lion",
+ "name": "Lion",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\lion_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 33,
+ "front": [
+  "............O...................................................",
+  ".......O.OOODOOOO...............................................",
+  ".....OODODDDDDDDDOOOOO..........................................",
+  "....ODDDDDDDDDDDDDDDDDO.........................................",
+  "...ODDDDDDDDDDDDDDDDDDDO........................................",
+  "...ODDDDDLMDDDDDDDDDDDDDO.......................................",
+  "..ODDDDDLMMDDDDDDDDDDDDDDO......................................",
+  "..ODDDDDDMLDDDDDDDDDDDDDDDOO.....OO.............................",
+  "..ODDDDDDDDDDDDDDDDDDDDDDDDLOOOOOLLOOOO.........................",
+  "..OMLLLLDDDDDDDDDDDDDDDDDDLLLLLLLLLLLLLOO.......................",
+  "..OLLLLLDDDDDDDDDDDDDDDDDDDLLLLLMLLLLLLLLO......................",
+  "..OLOMLLDDDDDDDDDDDDDDDDDDDLLLLLLLLLLLLLLLO.....................",
+  ".OLLLLLLDDDDDDDDDDDDDDDDDDLLLLLLLLLLLLLLLMMO...............OOO..",
+  "OLLLLLLDDDDDDDDDDDDDDDDDDDLLLLLLLLLLLLLLLLMLO............OODDDO.",
+  "OOMMMLLMDDDDDDDDDDDDDDDDDDDLLLLMLLLLLLLLLLMMLO...........ODDDDDO",
+  "OMMMMLMDDDDDDDDDDDDDDDDDDDDLLLLLMLLLLLLLLLMOMLO...........ODDDDO",
+  ".OMMMODDDDDDDDDDDDDDDDDDDDDLLLMMMMLLLLLLLLMOOMLO..........OOODDO",
+  ".OOOO.ODDDDDDDDDDDDDDDDDDDLMMMMMMMLLLLLLLLMO.OOLO............ODO",
+  "......ODDDDDDDDDDDDDDDDDDMMMMMMMMMMLLLLLLLLO...OLO...........OO.",
+  "......ODDDDDDDDDDDDDDDDDDMMMMMMOOOOMLLLLLLLO....OOOO........OO..",
+  "......ODDDDDDDDDDDDDDDDDDMMMMMOOMOOOMLLLLLLO......OOOOOOOOOOO...",
+  ".......OODDDDDDDDDDDDDDDDMMMOOMMMMOOOLLLLLLO.........OOOOOO.....",
+  ".........ODDDDDDDDDDDDDOOOOOMLLLLMO..OLLLLLLO...................",
+  ".........OODDDDDDDDDDDO....OLLLLLO....OLLLLLO...................",
+  "...........ODDDDDDLLLMO....OLLLLO......OOLLLLOO.................",
+  "...........ODDDDDLLLLO......OLLLO........OOLLLO.................",
+  "............ODODDLLLO........OLLLO.........OLLLO................",
+  "............OMMOOLLLO........OLLLO..........OLLO................",
+  "............OLLO.OLLO........OLLO............OLO................",
+  "...........OLLO..OLLO.......OLLO.............OLO................",
+  "........OOOLLODOOLLO.....OOOLLO.............OMLLO...............",
+  "........OOOMO.OMMMMO.....OOOOOO............OMLLO................",
+  "...........O..OOOOO........................OOOO................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "19 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 64x33 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 175x90)"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 64,
+  "h": 33,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 237,
+   "L": 268,
+   "M": 85,
+   "D": 424
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\lion.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #E51279 everywhere; removed a 6496 px cast shadow in darker #E51279; ignored 204 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 12.609,
+   "phase": [
+    141,
+    384
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    33
+   ]
+  }
+ }
+}

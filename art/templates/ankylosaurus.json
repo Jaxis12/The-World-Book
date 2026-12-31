@@ -1,0 +1,94 @@
+{
+ "slug": "ankylosaurus",
+ "name": "Ankylosaurus",
+ "size": "Huge",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\ankylosaurus_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 94,
+ "h": 43,
+ "front": [
+  "..............................OO........O.....................................................",
+  "..............................ODO......OO.....................................................",
+  ".............................ODDO......ODO....................................................",
+  ".......................O.....ODDDO....ODDO.....OO.............................................",
+  "......................ODO....ODDDO....ODDO....ODO.............................................",
+  "......................ODDO...ODDDDO..ODDDO...ODDO.............................................",
+  "......................ODDO...ODDDDO..ODDDDO..ODDO.....O.......................................",
+  "......................ODDDO..ODDDDDOODDDDDO.ODDDO...OOO.......................................",
+  "......................ODDDDO.ODDDMMLMLLLLLDODDDDO..ODDO.......................................",
+  "..................OO..ODDDDDOLLLLLMMLLLLMLLMLLMDO.ODDDO.......................................",
+  "........O.....O...ODO.ODDMLLLLMMLLMMLLLMMLLMMLLLLODDDO........................................",
+  "........OO.O.OO...ODDODDLLLLLLLMLLMMLLLMMLLLLLMMLLLDDO....O...................................",
+  ".....O..ODODODO...ODDDMLMLLMMLLLLLLLLMLLLLLLLLMMLMMLMO..OODO..................................",
+  ".....OOODDDDDODOO..ODLLLMMLLLLMLLLMLMMMMMMMMLMLLLLLLMLOODDO...................................",
+  ".....ODDDDDDO.ODDOOLLLMMLLLMLMMMMMLLLMLLLLLLMMLLLMLLLLLDDDO...................................",
+  ".....OMMLMOMLOMDDMMLLLLLMLMMMLLLLLLLLLLLMLLLLLLMMMLMLLMMDO.....O..............................",
+  "...OOLLLLLLMLMLMLLLLMLLLMLMLLLMMLLLMLLMMMLLMMLLLLMMLLMLLMO...OOO..............................",
+  "..OMLMMMLLLMMMMMLLLLLLLMMLLLLLMMLMMMLMMLLMLMLMMMMMMMMMLLLLOOODDO..............................",
+  "..OLLLLLLMMMMMMMLMLLLMMMLLLMLLLLLMMMLMMMMMLMLMMMMMLMMMMMLLLMDDDO..............................",
+  "..ODDDDMMLLLMMMMLMLMMMLLLMMMLLLMMMLLMMMLMLMMLMMMLLLLMMLMLLLMLDO...OOO.........................",
+  "..OLLLLLMLLMMMMMMMMLLLLMMMMMMMLMMMMMMLMMMMMMLMMLLLLLLMLLLMLLLLO..ODDO.........................",
+  "..OLLLLLMLMMMMMMMMMMMMMMMMLLLMMMMMMMLMMMMMMMMMLLLLLLMMMMLMMMLLLOODDO....O.....................",
+  "...OOMMLMMMLLLLMMMMMMMMMMLLLLMMMMMMMMMMMMMMMMMLLLLLLMMMMMLLLLLLMLLMO..OODO....................",
+  ".....OOOOLOOLLLLLLMMMMMMLLLLLMMMMMMMMMMMMMMMMMLLLLLLMMMMMMMMLLMMLLLLOODDO...OO................",
+  ".........O..OOOLLLLLMMMMLLLLLLMMMMMMMMMMMMMMMMLLLLLMMMMMMMMMMMLLLLLLLLMDO...OO...OO...O.......",
+  "...............OOOLLLLMMLLLLLLMMMMMMMMMMMMMLLLLLLLLMMMMMMMMMMLMMLMLLLLLMLOOODO..ODO..OO.......",
+  "..................OOLLLLLLLLLLMMMMMMMMMMLLLLLLLLLLLMMMMLMMMMMMMMMMMMMMLMLLLMLLOODDO..OO..O....",
+  "....................OLLLMLLLLLLMMMLMLMMLLLLLLLLLLLLMMMMLLLLLLLLLMMMMMMMMMLLMLLLLLLLOOLLOOLOOO.",
+  "....................OMLLLMLLLLLLMMMLLLLLLLLLLLLLLLMMMMMLLLLLOOLLLLLLLLLMMMMMMMMMMMMMMMMMMOOOOO",
+  ".....................OMLLLMLLLLLLMMMLLLLLLLLLMLLLLMMMMLLLLLO..OOOOOOOOOOOOOOOOOOOOOOOOOOO.....",
+  ".....................OLMLLLLLLLLLLMMLLLLLLLLLMMMLMMMMMLLLMMO..................................",
+  "......................OMMMLMLLLLLLMMMOOLLLLLLLLLLMMMMLMMMMMMOO................................",
+  "......................OLMMMMLLLLLLLMO..OOOOOOLLLLLMMMMMMMMMMMMO...............................",
+  "....................OOLLMMMMMOLLMMMMO........OLLLLLMMMMMMMMMMMMO..............................",
+  "...................OLLLMMMMMO.OLLLLMO.........OLLLLMMMMMMMMMMMMO..............................",
+  "...................OLLLMMMMO..OLLLLMO..........OLLLMMMMOOOOOMMMMO.............................",
+  "..................OLLLMMOOO...OLLLMMO...........OMLMMMO.....OMMMO.............................",
+  "..................OLLMMO......OLLLMO.............OLMMMO.....OMMMO.............................",
+  "..................OLMMO.......OLLLMO............OLMMMMO.....OMMMO.............................",
+  ".................ODDDDO......ODDDDDO...........ODDDDMO......ODDDO.............................",
+  ".................ODDDDO.....ODDDDDDO..........ODDDDDO......ODDDDO...............O.............",
+  ".OOOOOOOOOOOOOOOODDDDDOOOOOODDDDDDDDOOOOOOOOOODDDDDDDOOOOOODDDDOOOOOOOOOOOOOOOOOO.............",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO..........."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "4 near-black detail px use the outline colour"
+  ],
+  "outline": "recognised built-in outline (63% of the edge was dark)",
+  "tones": 3,
+  "w": 94,
+  "h": 43,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 454,
+   "L": 640,
+   "M": 610,
+   "D": 201
+  },
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\ankylosaurus.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B70054 everywhere; removed a 360592 px cast shadow in darker #B70054",
+   "cell_px": 8.1,
+   "phase": [
+    5.94,
+    329.72
+   ],
+   "grid_confidence": 0.68,
+   "native": false,
+   "art_px": [
+    94,
+    43
+   ]
+  }
+ }
+}

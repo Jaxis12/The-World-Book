@@ -1,0 +1,85 @@
+{
+ "slug": "night-hag",
+ "name": "Night Hag",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\night-hag_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 15,
+ "h": 31,
+ "front": [
+  "........O.O....",
+  "......OOO.O....",
+  ".....OLLOOO....",
+  ".....OLMMMO....",
+  "....OMLMMMO....",
+  "....OLLMMMMO...",
+  "...OLLLMMMOO...",
+  "..OLDDLLMO.....",
+  "..OMMDLLDLO....",
+  "..OMMMLLDLLO...",
+  "..OMDMLLDLLO...",
+  ".OMMDMLLDLLO...",
+  ".OMMDMMLDLMO...",
+  ".OMDDMMLDLMDO..",
+  "OMMDDMLMDLLDO..",
+  "OMMMDMMMDMMDO..",
+  ".OMMDDMMDMMDMO.",
+  ".OMMMDMMDMMDDO.",
+  ".OMMDDMMMMMDDDO",
+  ".ODMMDMMMMMMDO.",
+  ".ODMMDMMMMMMDMO",
+  "..OMDMMMMMMMOOO",
+  "..ODMDMMMMMO..O",
+  "..OMMDMMMMMMOOO",
+  "..ODDMMMMMMMO..",
+  ".ODDDMMMMMMMO..",
+  ".ODDDMMMMDMMO..",
+  ".ODDDMMMMDMMO..",
+  "ODDDDMMMMDMMDO.",
+  ".ODDDOOOODDDO..",
+  ".OOOO....OOOO.."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 2 px of tiny detached specks",
+   "1 near-black detail px use the outline colour",
+   "fitted to 15x31 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 74x160)"
+  ],
+  "outline": "recognised built-in outline (81% of the edge was dark)",
+  "tones": 3,
+  "w": 15,
+  "h": 31,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 82,
+   "L": 34,
+   "M": 138,
+   "D": 70
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\night-hag.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #A1006B everywhere; removed a 27850 px cast shadow in darker #A1006B",
+   "cell_px": 28.667,
+   "phase": [
+    291,
+    31
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    15,
+    31
+   ]
+  }
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "slug": "tiger",
+ "name": "Tiger",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\tiger_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 61,
+ "h": 30,
+ "front": [
+  "...........................................OO...O............",
+  "........................................OOODDOOOOOO....OO....",
+  "........................OOOOOOOOOOOOOOOOMDDDMDDDDMMO..ODO....",
+  ".....................OOOMDDDMDDMMDDMDDDMDDMMDDDMLMMMOOODO....",
+  "...................OODDMDDDMDDDMDDMMDDMMDDMDDDMMLLMMMDDDO....",
+  "..................OMDDDMDDMMDDMDDDMMDDMMDMMDDMMMOLLMMMMDMO...",
+  ".................OOMDDMMDDMMDDMDDMMDDDMMDMMDDMMMOMMMMMOMDO...",
+  "................ODMDDDMDDMMMDMMDDMMDDMMMDMMDMMMLDDMMMMLLOMO..",
+  "...............ODOMDDMMDDMMDDMMMDMMDMMMMMMMDMMDLLLMMDDMDOMO..",
+  "...............ODDMDDMMDMMMMDDMMDMMDMMMDMMMDMMLLLLDMDMMOMMMO.",
+  "...............OMMMDDMMDMMMMMDMDDMMDMMMMMMMDMMOLLMDMDDDMLDOOO",
+  "..............OMMMMDDMMDMMMMMDMDDMMDMMMMDMMDMMDLLLDMDDMLLLLLO",
+  "..............ODOMMMMMMMMMMMMMMDDMMDMMMDMMMMMMDLLLMDDLLLLLLLO",
+  ".............ODDOMMDDMMMMMLLMMMMDMMDMMMDMMDMMMLDLLLMDLDOLOOOO",
+  ".............OMMOMMMMDMMMMLLLLMLMMMDMMMDMMMMMLLOLLLLLLOOOOO..",
+  ".............OMOOMMMMMMMMOLLLLLLLMMDMMMDDMMMLLLLOLLLLLOLOOO..",
+  "............ODDODDMMMMMMMDOOLLLLLLLDMMMMDOMMLLLLODOOOLLLLO...",
+  ".OOO........OMDMDDMMMMMMOMMMMOOOLLODMMMMMDMLLLLDMO...OOOO....",
+  "ODDO.......OMMOMMDDDMMMOOMMMMMMMOOODDMMMOOOOLDMMMO...........",
+  "ODDO......ODDODMMMMMMMO..OMMMMMO..OMDDMO....OMMMMO...........",
+  "ODDO.....OMMDODMMMMMOO...ODMMMMO..OMMMMO....OMMMMO...........",
+  "ODDO....ODDDODDMMMMO.....ODDDMMO..OMMMMO....OMMMDO...........",
+  ".ODMOOOODMDOMMMMMOO.....OMMMMMO...OMMMMO.....ODDMMO..........",
+  ".OOMDDMDDMOMMMMMO......ODMMMMO....ODMMMO.....OMMMMO..........",
+  "...OOMMOOOOMMMMO.......ODDDMO.....OMMMMO.....OMMMMO..........",
+  ".....OO...OMMMDO.......ODMMMMO....OMMMMO......ODMMMOO........",
+  ".........OMMMMMO........OMMMMMOOOOMMMMDDOO.....OMMMMMOOOO....",
+  ".........OMMLLLDO........OMMMMLLDLDMMMLLDO.....ODMMMMMDLO....",
+  ".........OMMLLLDLOOOOOOOOODMMMMLDLOMMMLLDLOOOOOOOMMMMMDLLOO..",
+  "........OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 1 px of tiny detached specks",
+   "53 near-black detail px use the outline colour",
+   "fitted to 61x30 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 162x77)"
+  ],
+  "outline": "recognised built-in outline (80% of the edge was dark)",
+  "tones": 3,
+  "w": 61,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 307,
+   "L": 116,
+   "M": 490,
+   "D": 245
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\tiger.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #D2016B everywhere",
+   "cell_px": 13.422,
+   "phase": [
+    55,
+    342
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    62,
+    30
+   ]
+  }
+ }
+}
