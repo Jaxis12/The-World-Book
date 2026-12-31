@@ -1,7 +1,7 @@
 // What every part of a ship looks like from the inside. A small step is a piece of furniture in a room that's there already; a big one is a room of its own.
 // The parts and their steps are the book's. The rooms, the furniture and which step brings what are ours: the book has no floor plans.
 const T = (name, kind, w = 1, h = 1, turn) => ({ name, kind, w, h, ...(turn === undefined ? {} : { turn }) });
-const console_ = n => T(n, 'ship-console', 2, 1), tank = n => T(n, 'ship-tank'), crate = n => T(n, 'ship-crate'), locker = n => T(n, 'ship-locker'), seat = n => T(n, 'ship-seat'), engine = n => T(n, 'ship-engine', 3, 1), plant = n => T(n, 'nature-bush'), car = (n, k) => T(n, k, 4, 2, 90);
+const console_ = n => T(n, 'ship-console', 2, 1), tank = n => T(n, 'ship-tank'), crate = n => T(n, 'ship-crate'), locker = n => T(n, 'ship-locker'), seat = n => T(n, 'ship-seat'), engine = n => T(n, 'ship-engine', 3, 1), plant = n => T(n, 'nature-bush'), gun = n => T(n, 'ship-turret', 2, 2), craft = n => T(n, 'ship-craft', 3, 3);
 /** The rooms parts bring or furnish. need: the ship's sheet asks for it as soon as something stands in it. */
 export const ROOMS = {
   engines: ['Engine room', 'ship-grating'], cockpit: ['Cockpit', ''], quarters: ['Crew quarters', ''], mess: ['Mess', ''], airlock: ['Airlock', 'ship-hazard'],
@@ -12,19 +12,19 @@ export const ROOMS = {
 const STEPS = {
   thrusters: [['engines', engine('an engine')], ['engines', engine('a second engine')], ['engines', engine('a third engine')], ['engines', engine('a fourth engine')], ['engines', tank('a fuel tank')], ['engines', tank('a second fuel tank')]],
   shields: [['engines', tank('a shield generator')], ['engines', tank('a second shield generator')], ['engines', tank('a third shield generator')], ['shields', console_('shield controls'), tank('a big generator')], ['shields', tank('another big generator')], ['shields', tank('another big generator')]],
-  turrets: [['turrets', console_('a gun'), seat('its seat')], ['turrets', crate('ammunition')], ['turrets', console_('a second gun'), seat('its seat')], ['turrets', crate('more ammunition')], ['turrets', console_('a third gun'), seat('its seat')], ['turrets', locker('a gunner’s locker')]],
+  turrets: [['turrets', gun('a gun'), seat('its seat')], ['turrets', crate('ammunition')], ['turrets', gun('a second gun'), seat('its seat')], ['turrets', crate('more ammunition')], ['turrets', gun('a third gun'), seat('its seat')], ['turrets', locker('a gunner’s locker')]],
   sentient: [['cockpit', console_('the autopilot')], ['sentient', console_('a voice of its own'), tank('its memory')], ['sentient', tank('a much bigger memory'), tank('and another')]],
   engine: [['engines', tank('a cooling tank')]],
   lasers: [['cockpit', console_('the laser controls')], ['engines', tank('a power cell')], ['lasers', console_('aiming controls'), tank('a laser')], ['lasers', tank('a second laser')], ['lasers', tank('a third laser')], ['lasers', tank('a fourth laser')]],
   torpedoes: [['torpedoes', console_('the launcher'), tank('a torpedo tube')], ['torpedoes', tank('a second tube')], ['torpedoes', tank('a third tube'), crate('spare torpedoes')]],
   mines: [['mines', crate('a set of mines')]], 'self-destruct': [['engines', console_('a panel nobody may touch')]], 'enhanced-scanners': [['cockpit', console_('the heat scanner')]], 'remote-control': [['airlock', locker('a locker for the remote')]],
   cloaking: [['engines', tank('a cloaking coil')], ['engines', console_('cloaking controls')], ['cloaking', T('the cloaking core', 'ship-reactor', 2, 2)], ['cloaking', tank('a phase coil'), tank('and another')]],
-  rover: [['bay', car('the rover', 'city-car'), locker('tools')]], 'mining-craft': [['bay', car('a mining craft', 'city-cary')]], 'eva-craft': [['bay', car('an EVA craft', 'city-carb')]],
-  'escape-pods': [['escape-pods', seat('a pod for two')]], 'eva-suit': [['airlock', locker('two suits')], ['airlock', locker('two more suits')], ['suits', locker('two more suits')]], 'power-armor': [['suits', locker('a suit of Power Armor')]],
+  rover: [['bay', T('the rover', 'ship-rover', 2, 3), locker('tools')]], 'mining-craft': [['bay', craft('a mining craft')]], 'eva-craft': [['bay', craft('an EVA craft')]],
+  'escape-pods': [['escape-pods', T('a pod for two', 'ship-escapepod', 2, 2)]], 'eva-suit': [['airlock', locker('two suits')], ['airlock', locker('two more suits')], ['suits', locker('two more suits')]], 'power-armor': [['suits', locker('a suit of Power Armor')]],
   armory: [['armory', locker('a weapon rack'), locker('another'), console_('a workbench')]], 'food-synth': [['mess', console_('the Food Synth')]], holodeck: [['holodeck', console_('its controls')]], 'nano-tech': [['engines', crate('a tank of tiny robots')]],
   'medical-bay': [['medical-bay', T('a medical bed', 'ship-medbed', 1, 2), T('another bed', 'ship-medbed', 1, 2), locker('medicine')], ['medical-bay', T('a better bed', 'ship-medbed', 1, 2), console_('medical scanners')]],
-  greenhouse: [['greenhouse', plant('plants'), plant('more plants'), T('flowers', 'nature-flowers')], ['greenhouse', plant('more plants'), T('flowers', 'nature-flowers')]], cryostasis: [['cryostasis', tank('a chamber')]], 'smuggler-holds': [['smuggler-holds', crate('a hidden hold')]],
-  teleporters: [['teleporters', console_('teleporter controls'), T('the pad', 'ship-arrow')], ['teleporters', tank('a booster')]], organic: [['organic', T('something that beats', 'ship-lost-growth', 2, 2), T('more of it', 'ship-lost-growth', 2, 2)]],
+  greenhouse: [['greenhouse', plant('plants'), plant('more plants'), T('flowers', 'nature-flowers')], ['greenhouse', plant('more plants'), T('flowers', 'nature-flowers')]], cryostasis: [['cryostasis', T('a chamber', 'ship-cryo', 1, 2)]], 'smuggler-holds': [['smuggler-holds', crate('a hidden hold')]],
+  teleporters: [['teleporters', console_('teleporter controls'), T('the pad', 'ship-teleporter', 2, 2)], ['teleporters', tank('a booster')]], organic: [['organic', T('something that beats', 'ship-lost-growth', 2, 2), T('more of it', 'ship-lost-growth', 2, 2)]],
 };
 const FEW = 12, stepOf = (id, n) => { const l = STEPS[id]; return l ? l[Math.min(n, l.length) - 1] : null; };
 /** What the next step of a part brings, in words. n: the step it would be. has: the rooms the ship has already. */

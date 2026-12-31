@@ -414,6 +414,8 @@ when the game master says so. How the table itself works: [The live table](play.
 - **Templates** (kind `a`, `t: 'tpl'`): part of a map to use again, in any campaign and any book. They belong to a player, not to a campaign. "Add to shared" lets every player use one; the owner has a list of each player's.
 - **Travel maps** (`t: 'travel'`, and `t: 'trip'` for the players): whole regions or star sectors, with the parts nobody has been to covered. Players only get the `trip`: what's uncovered, and nothing of the rest. They find it on the builder's start screen.
 - **Cell doors** (`kind: 'cell'` in the drawing, `bars: true` on an ordinary door in the finished map): shut like a door, seen through like a window. They start locked.
+- **Railings** (`kind: 'rail'` in the drawing, `rail: true` on a `window` in the finished map): can be climbed over for one extra space, and everyone sees and shoots over them. Drawn by dragging along the lines, also in the middle of a room.
+- **Objects come in sets** (nature, fantasy, spaceship, city, 1920s, battlefield), each in three versions, from new to ruined. `docs/maps/sheets/basic.json` lists them under `themes`. A map may mix them.
 - **Light and special areas, and things that change during play** (a bridge falls, a room floods) are in the drawing itself. In the finished map they're `zones` and `dm.changes`. The live table acts on them.
 - **A picture to trace** stays in the browser it was chosen in. It's never saved to the site.
 

@@ -1,14 +1,14 @@
-// What the objects of the map maker's themes (nature, spaceship, city, 1920s house) look like standing up in the 3D view.
+// What the objects of the map maker's themes (nature, spaceship, city, 1920s house, fantasy, battlefield; the last two and the later pieces are in furniture3d.mjs) look like standing up in the 3D view.
 // Every model is built round 0,0 the way its picture on the texture sheet faces (its front towards +y), and is turned and put down afterwards.
 // Only looks: what a thing does in play comes from the map, never from here.
-import { pen } from './look3d.js';
+import { pen } from './look3d.js'; import { more } from './furniture3d.js';
 
 const WOOD = [.52, .34, .2], DARK = [.33, .21, .13], IRON = [.27, .28, .31], STEEL = [.56, .6, .65], PANEL = [.4, .45, .51], BLACK = [.1, .1, .12], CREAM = [.9, .87, .78], WHITE = [.9, .92, .93], RUBBER = [.13, .13, .14], BRASS = [.85, .66, .28], GLASS = [.13, .19, .25], SNOW = [.93, .96, 1];
-const FLAT = [2, 1], ROUGH = [10, 1], PLANK = [5, 1], SHINE = [2.3, 1], NAME = /^(nature|ship|city|house)-(?:(autumn|snow|worn|lost|tagged|haunted)-)?([a-z0-9]+)$/;
+const FLAT = [2, 1], ROUGH = [10, 1], PLANK = [5, 1], SHINE = [2.3, 1], NAME = /^(nature|ship|city|house|fantasy|field)-(?:(autumn|snow|worn|lost|tagged|haunted|ruined|cursed|burnt)-)?([a-z0-9]+)$/;
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), dim = (c, t) => c.map(v => v * t), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
 /** How a version changes the colour of everything in it. */
-const TONE = { worn: c => dim(mix(c, [.42, .36, .3], .24), .86), lost: c => dim(mix(c, [.27, .34, .2], .34), .72), haunted: c => { const g = (c[0] + c[1] + c[2]) / 3; return dim(mix(c, [g, g, g * 1.12], .55), .62); } };
-const shown = m => m.v !== 'lost' && m.v !== 'worn';
+const TONE = { ruined: c => dim(mix(c, [.36, .35, .3], .34), .8), cursed: c => dim(mix(c, [.3, .2, .36], .36), .72), burnt: c => dim(mix(c, [.15, .13, .12], .6), .8), worn: c => dim(mix(c, [.42, .36, .3], .24), .86), lost: c => dim(mix(c, [.27, .34, .2], .34), .72), haunted: c => { const g = (c[0] + c[1] + c[2]) / 3; return dim(mix(c, [g, g, g * 1.12], .55), .62); } };
+const shown = m => !['lost', 'worn', 'ruined', 'burnt'].includes(m.v);
 
 // ---- pieces that several things share
 const legs = (m, a, b, z, r = .035, c = DARK) => { for (const u of [-1, 1]) for (const v of [-1, 1]) m.box(u * a, v * b, r, r, 0, z, c); };
@@ -93,6 +93,7 @@ const MODELS = {
   dustsheet(m) { const { a, b, t } = m, c = [.84, .83, .8]; m.box(0, .06, a * .84, b * .8, 0, t * .62, c, ROUGH, 0, .84); m.box(0, -b * .48, a * .8, b * .28, 0, t * 1.1, c, ROUGH, 0, .84); for (const u of [-1, 1]) m.box(u * a * .66, .05, a * .15, b * .7, 0, t * .8, dim(c, .95), ROUGH, 0, .84); },
   candles(m) { for (const [x, y, s, h] of [[-.12, -.1, .06, .24], [.14, -.02, .05, .17], [-.02, .16, .045, .11]]) { m.turned(x, y, 0, [[s * 1.7, 0], [s * 1.3, .015], [s, .02], [s, h], [0, h]], CREAM, FLAT, 10); m.turned(x, y, h + .01, [[.012, 0], [.022, .03], [0, .08]], [1.6, 1.05, .4], SHINE, 6); } m.light(0, 0, .4, 2.8, [.8, .5, .2]); },
 };
+Object.assign(MODELS, more({ WOOD, DARK, IRON, STEEL, PANEL, BLACK, CREAM, WHITE, RUBBER, BRASS, GLASS, FLAT, ROUGH, PLANK, SHINE, COVERS, dim, shown, legs, top, wheel, bed, shelves, heap }));
 const kept = new Map();
 /** Whether a kind of thing has a shape of its own here: { set, v, make } or null. */
 export function themed(kind) { if (!kept.has(kind)) { const q = NAME.exec(kind); kept.set(kind, q && Object.hasOwn(MODELS, q[3]) ? { set: q[1], v: q[2] || '', make: MODELS[q[3]] } : null); } return kept.get(kind); }

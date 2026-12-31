@@ -333,7 +333,7 @@ flies there.
 **Where:**
 - **By modules:** `docs/worlds/astroprisma/starship.js` (`SLOTS`, `modules`, `fitsSlot`, `slotted`, `startProblem`, `starters`, `layout`, `shipArt`, `buildHtml`, `buildSay`, `buildPreview`, `intoOpts`)
 - **By crew choices:** `docs/worlds/teensinspace/games.js` (`shipView`), `docs/worlds/teensinspace/rules.js` (`startParts`, `freshShip`, `shipParts`, `costOf`, `fixCost`, `spenders`, `heatMax`, `heatNow`, `lostNow`), `docs/worlds/teensinspace/store.js` (`shipItem`, `makeShip`, `shipOf`, `act`, `setShip`)
-- **The shipyard:** `docs/worlds/teensinspace/shipyard.js` (`yardView`), `docs/worlds/teensinspace/shipplan.js` (`planOf`, `start`, `spotFor`, `furnish`, `grow`), `docs/worlds/teensinspace/shipmodules.js` (`modulesOf`, `brings`, `missing`), `docs/worlds/teensinspace/shipmap.js` (`savePlan`, `planItem`, `lacks`, `mapHomes`, `planPart`)
+- **The shipyard:** `docs/worlds/teensinspace/shipyard.js` (`yardView`), `docs/worlds/teensinspace/shipplan.js` (`planOf`, `start`, `spotFor`, `furnish`, `fill`, `grow`), `docs/worlds/teensinspace/shipmodules.js` (`modulesOf`, `brings`, `missing`), `docs/worlds/teensinspace/shipmap.js` (`savePlan`, `planItem`, `lacks`, `mapHomes`, `planPart`)
 
 **Which one:** Modules when parts are items with a slot and a tier, bought and swapped later. Crew choices when the group answers questions together and everyone pays for a piece.
 
@@ -363,6 +363,7 @@ flies there.
 **Watch out:**
 - Refer to modules by id, and show something sensible when the book with that module is not there.
 - A drawing made by code has to pass the map builder's own check (`checked` in its `app.js`): the unit is `space`, not `spaces`, and every kind has to be on the sheet. Its shapes also know no spaces below 0 (`cells` in `shipplan.js`).
+- Big furniture only fits if the doors come out in the right place. So `start` lays the rooms, checks them and widens the tight ones, and `fill` tries other orders.
 - With payments on the sheets, a sheet that is deleted or made private takes its share of the ship along. Decide what should happen.
 
 **Example tutorial:** **With modules:** (1) On a new journey, look at the ready-made ships, or fill the slots yourself. (2) Read the line beside

@@ -781,6 +781,7 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 | File | What's in it |
 |---|---|
 | `docs/maps/table/` | The table itself. **Copied** from the owner's private folder (`to_site.mjs` there): never change it here. `rules.js` is the whole board as data and runs on both sides, `fight.js` the turns, `dnd.js` and `lancer.js` each game's rules, `cards.js` turns sheets and stat blocks into numbers, `view3d.js` the 3D view |
+| `docs/maps/table/things3d.js` (`themed`, `stand`) and `furniture3d.js` (`more`) | a 3D shape for every standing object on the sheet. A new object on the sheet needs one here, or the table's own test fails |
 | `docs/maps/table/look.css`, `tour.js` (`tour`, `offer`) | how the screen looks and where everything sits, and the short tour behind "How this works" |
 | `docs/maps/table/windows.js` (`windows`) and `link.js` (`link`, `theirs`) | windows that float over the table with real pages of the World Book in them, and what such a page may do on the board |
 | `docs/js/maps/inside.js` (`fightHere`) | the buttons at a fight in the game master's notes, when the book is in such a window |
