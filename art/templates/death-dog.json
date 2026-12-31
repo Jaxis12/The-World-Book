@@ -1,0 +1,82 @@
+{
+ "slug": "death-dog",
+ "name": "Death Dog",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\death-dog_front.png",
+  "credit": "AI-generated image from the site's owner, converted to pixels"
+ },
+ "w": 32,
+ "h": 30,
+ "front": [
+  ".........O......................",
+  ".......OOOOOO...................",
+  ".....OOMDDMDO...................",
+  "..OOODOODOOO....................",
+  "..OLOOLDDDDO....................",
+  "..OOOOOLDOMDO...................",
+  "....OODLLDODOO..................",
+  "...OLOLODDDDO...................",
+  "...OMOO.ODMDO...................",
+  "...OO....OLDMO..................",
+  "...O...O.OLLMO............OOOO..",
+  "..ODOOODODLLDDO.O............OO.",
+  ".OODDMOMDDDMDDDODOO...........O.",
+  "..OMLDDODDDDDDDDDDDOOOOO......OO",
+  ".OOOODDDMDDDDDDDDMDDMMDMO.....OO",
+  "ODLLLLDOMLDDMDDDDDDMDDMDMOO..OO.",
+  "OLLLOLLOOLDDDDMDDDDLDDDDDDMOOLO.",
+  ".OOOOLO..OLDDMDDDMLLMMDDDDDOOO..",
+  "..OOOO..ODLDDDDDDLLODDDDMDO.....",
+  "..OOO...ODDDDDMLLOO.ODDDMMO.....",
+  ".........ODOODDOO...OMMDDMO.....",
+  ".........OO..OO....ODMDOMDO.....",
+  ".........OO.ODDO....OMOOOOMOO...",
+  "........OO..OLO......OMO..OLO...",
+  "........OO..OO.......OMO...OO...",
+  ".......OO...OO.......OO....OO...",
+  ".......OO..OLO......OO.....OO...",
+  ".....OOO..OMLO....OOMO....ODLO..",
+  ".....OOO.OOOO.....OOOO...OOOOO..",
+  "............O..................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "28 near-black detail px use the outline colour",
+   "bridged 2 corner-only joint(s) with outline"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 32,
+  "h": 30,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 208,
+   "L": 40,
+   "M": 42,
+   "D": 130
+  },
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\death-dog.png",
+   "source_px": [
+    640,
+    640
+   ],
+   "background": "keyed out #FF00FF everywhere",
+   "cell_px": 20.0,
+   "phase": [
+    19.0,
+    19.0
+   ],
+   "grid_confidence": 1.0,
+   "native": false,
+   "art_px": [
+    32,
+    30
+   ]
+  }
+ }
+}

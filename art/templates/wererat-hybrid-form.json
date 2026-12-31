@@ -1,0 +1,80 @@
+{
+ "slug": "wererat-hybrid-form",
+ "name": "Wererat, Hybrid Form",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\wererat-hybrid-form_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 31,
+ "h": 26,
+ "front": [
+  ".........OO......OOO...........",
+  "........ODDOOOOOOMMDO..........",
+  ".........OMDLLLDLMMLO..........",
+  ".........ODLLLLLLMMLOO.........",
+  "..........OLLLDLLDLDDDO........",
+  "..........OLLLLLOLDDDDO........",
+  ".......OOOLLLLLOLDDDLDDO.......",
+  ".......OMMLLLLLDDDDLDDDO.......",
+  "...O...OLLLLLOOMDDDDLLDO.......",
+  "...OOOOLOOOOOMMMDDDDLLLO.......",
+  ".OOLOLDODOODMMMMDDDDOLLO....O..",
+  "OO.OOOOODO.OMMMMDDDDOOLDO...O..",
+  ".......ODDOMMMMMDDDDDLLDO...OO.",
+  ".......ODDMMMMMDDDLDLLDDO....O.",
+  "........OOMMMMMDDDODDDDDO....OO",
+  "..........OMMMMDDDDDODDO.....OO",
+  "..........OMMMMDDDLDDODO.....OO",
+  "..........OMMMMDDDDDDDO......OO",
+  ".........ODMMMMDLLDDDDO......OO",
+  ".........OLOMMMDLLDDDOOO....OO.",
+  "..........ODDMMMLLDDDOODO.OOMO.",
+  "...........OOOMOODDDDOMMMODMO..",
+  "...........OODO..OOOOOOOOOOO...",
+  ".......OOOOLDOOO...ODDO........",
+  ".......OOOOOO.....ODDLO........",
+  "..................OOOOO........"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 7 px of tiny detached specks",
+   "33 near-black detail px use the outline colour",
+   "fitted to 31x26 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 147x123)"
+  ],
+  "outline": "turned the edge pixels into the outline (no room to grow)",
+  "tones": 3,
+  "w": 31,
+  "h": 26,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 157,
+   "L": 68,
+   "M": 64,
+   "D": 120
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\wererat-hybrid-form.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #C10278 everywhere; removed a 33739 px cast shadow in darker #C10278",
+   "cell_px": 18.625,
+   "phase": [
+    220,
+    271
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    26
+   ]
+  }
+ }
+}

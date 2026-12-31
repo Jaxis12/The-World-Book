@@ -1,0 +1,109 @@
+{
+ "slug": "otyugh",
+ "name": "Otyugh",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\otyugh_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 62,
+ "h": 55,
+ "front": [
+  ".......................OOO....................................",
+  ".....................OOMDMO...................................",
+  ".....................ODLDMO...................................",
+  "....................OLMMMMO...................................",
+  ".....................OMMDDO...................................",
+  ".....................ODDDDO...................................",
+  "......................ODDDDO..................................",
+  ".....................ODDDDDDO.................................",
+  ".....................OMDDDMMDOOOOOOO..........................",
+  "......................OLLMMDDMMMMMMMOO........................",
+  "......................ODDDDDDLMMMMMMMMOO......................",
+  ".....................OMDDDDDDMLLMMMMMMMMOO....................",
+  "...................OOLLDDDDDDDMLLLMMMMMMMMO...................",
+  "..................OMLLMDDDDDDDMLLLLMMMMMMDMOO.................",
+  ".................OLLLLMDDDDDDMLLLLLLMMMMMMMMDO................",
+  "................OMLLLLLMDDDMMLLLLLLLMMMMMMMMMDO...............",
+  "...............OMLLLLLLLLLLLLLMLLLLLMMMMMMMMDDO...............",
+  "..............OLLLLLLLLLLMMLLMMLLLLLLMMMMMMMMDDO..............",
+  "..............OLLLMLLLLLLLLLLLLLLLLMLMMMMMMMMDDO..............",
+  ".............OLLLLLLLLLLLLLLLLLLMMMLDMMMMMMMMMDDO.............",
+  "............OLLDDLMMLLLLLLLLLLLMMMLDODMMMMMMMMDDDO............",
+  "............OLLODMLLLLLLLLLLLLLLMLLDODMMMMMDDDDDDO............",
+  "............OLLMMLLLLLLLLLLLLLLLLLMMMMMMMMMMDMDDDDO...........",
+  "...........OMLLLLLLMDDDDDDDDDMLMLLMMMMMMMMMMMDDDDDO...........",
+  "...........OMLLLLLMDMMMLOLOLOMDDMLLMMMMMMMMMMMDDDDO...........",
+  "..........OMMMLLLMDOLOOLOLOLOLLMDDMMMMMMMMMMDDDDDDO...........",
+  "..........OMMMMLMDLOOOOOOOOOOOLOMDDMMMMMMDDMMMDDDDDO..........",
+  "..........OMMMMMDOODOOOODDDDDOOOOODMMMDDMDDMMDDDDDDO..........",
+  "..........OMMMMMDOOOOODDDDDDDDDDOOODMMMMMMMMMDDDDDDO..........",
+  "..........ODMMMMDOOOODDDDDDDDDDDDLODDMMMMMDDDDDDDDDO..........",
+  "..........ODMMMMDOOLODLDDDMDLDDDLLMMDMMMDMMDDDDDDDDO..........",
+  ".........ODDDMMMDDMMLMLDLDLDLDLMMDMDDMMDDDDDDDDDDDDO..........",
+  "........OMMDDDMMMDMDDMMLLDLDLDMDDMDDMMDDDDDDDDDDDDDDO.........",
+  "......OOLMMDDDDMMMDDDMMDDDDDDMLMDDMMMDDDDDDDDDDDDDMMMO........",
+  ".....OMMMMMDDDDDDDMMDDMMDMMDDDDDMMMDDDDDDDDDDDDDDDMMMMOO......",
+  "....OMLMMMDDDDDDDDDDMDMMMMMMMMMMDDDDDDDDDDDDDDDDDDDMMMMMO.....",
+  "...OMMMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDMMMMO....",
+  "...OMMMDDOODDDDDDDDDDDDDDDDDDDDDDDDDMDDDDDDDDDDDDDDDDDDDMMO...",
+  "..OMMDDOO..ODDDDDDMDDDDDDDDDDDDDDDMMMMMDDDDDDDDDDDDOODDDDMO...",
+  "..OMDDO....ODDDDDMMMMDDDDDDDDDDDDMDDMDDDDDDDDDDDDDO..OOODDMO..",
+  ".ODDDO.....ODDDDDMMMMMDDDDDDDDDDMDMMLMMDDDDDDDDDDDDO....ODDO..",
+  ".ODDO.....ODDDDDMMMMMDDDDDDDDDDDDMMMMMMMDDDDDDDDDDDO.....ODO..",
+  ".ODDO.....ODDDDDMMMMDDDDDDDDDDDDDMMMMMMMDDODDDDDDDDO.....ODO..",
+  ".OMDO.....ODDDDMMMMDDDDDDDDDDDDDDMMMMMMMDO.ODDDDDDDO......OO..",
+  ".OLMO.....ODDDDMMMDDDDOOODDDDDDDDDMMMMMMDO..ODDDDDDDO....OMMO.",
+  "OMLMO...OODDDDDMMDDDDO...OOODDDDOOMMMMMMDO..ODDDDDDDO....OMLO.",
+  "OOMMMO..ODDDDDMMDDDDDO......OOOO..OMMMMMMO...ODDDDDDO...OMMMLO",
+  "..OOO...OOOODDMDDDDDO.............OMMMMMMO....ODDDDDDOO.OOOOO.",
+  "............ODMDDDDDO.............OMMMMMMO....ODDDDDDDO.......",
+  "...........ODDMODDDDO.............ODDMMMDO....ODDDDDDOO.......",
+  "............OLLMDDDDOO............ODDDDDDDO....OOOOOO.........",
+  "...........OLLMMOOOO..............OMMDMMDMO...................",
+  "............OLMO..................OMDDMMDDDO..................",
+  "............OLLO...................OOOOOOOO...................",
+  "............OOOO.............................................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 3 px of tiny detached specks",
+   "52 near-black detail px use the outline colour",
+   "fitted to 62x55 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 188x167)"
+  ],
+  "outline": "recognised built-in outline (70% of the edge was dark)",
+  "tones": 3,
+  "w": 62,
+  "h": 55,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 295,
+   "L": 229,
+   "M": 487,
+   "D": 761
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\otyugh.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #FC0099 everywhere; removed a 40612 px cast shadow in darker #FC0099; ignored 338 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 13.172,
+   "phase": [
+    98,
+    168
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    55
+   ]
+  }
+ }
+}

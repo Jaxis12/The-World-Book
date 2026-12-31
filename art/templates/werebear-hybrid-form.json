@@ -1,0 +1,111 @@
+{
+ "slug": "werebear-hybrid-form",
+ "name": "Werebear, Hybrid Form",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\werebear-hybrid-form_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 58,
+ "front": [
+  "................................OO......OO......................",
+  "...............................OMDOOOOOODMO.....................",
+  "...............................OODDDDDDDODO.....................",
+  "...............................ODDDDDDDDDDO.....................",
+  "..............................ODDDLDDDLLDDDO....................",
+  ".............................ODODLOLMLLOLDDO....................",
+  "............................ODDODLLLOOLLLDODOO..................",
+  "...........................ODDDODLLLLLLLDDODDDO.................",
+  ".........................OODDDODDDLMOOMLDDDODDO.................",
+  ".......................OOMODDDDDDDLODMOLDDDDDDDOOO..............",
+  ".....................OODOOMODODDDDLOMMOLDDDDODODDDOO............",
+  "....................ODDDDOOOOODDDDLLMMLODDDDODODDDDDO...........",
+  "...................ODDDDDDOOMODDDDOLLLLODDDDOODDDDDDDO..........",
+  "...................ODDDDDDDOMOODDDOOOOOODDDOODDDDDDDDDO.........",
+  "..................ODODDDDDDDOMMODODOOOOODOOODODDDDDDDDO.........",
+  "..................ODDDDDDDDODOMMOMDOOOOOOMMODDDDDDDDDDO.........",
+  "..................ODDDDDDDDDDDOMMMMMMMMMMMMDDDDDDDDDDDO.........",
+  "..................ODDDDDDDODDDOOMMMLLMLLLLLDDDDDDDDDDDDO........",
+  "..................ODDDDDDODDDDLMOMMMLMLLLLLLDDDDDDDDDDDOO.......",
+  ".................OOODODODDDDDDLLLMMMMMLLLLLLLDDDOODDODOOO.......",
+  ".................OOODDDDOODDDMLLLLMOMMLLLLLLLDDDODDDDDOODO......",
+  "................ODDODDDDDODDDLLLLLLMMMMLLLLLLLDDODDDDODDDDO.....",
+  "...............ODDDDDDDDOOODMLLLLLLLMOMOLLLLLLDDOODDDDDDDDDO....",
+  "..............ODDDDDDDDDOOODMMMLLLMLMMMMOLLMMMMDOODDDDDDDDDDO...",
+  ".............ODDDDODDDDDOOOMMMMMLLLLLMMOOOLMMMMOOODDDDOODDDDO...",
+  "............ODDDDDODDDDDOOOMLLLLLLLLLMLMMOOLLLLMOODDDDOODDDDDO..",
+  "............ODDDDDOODDDOOOMMLLLLLLLLLMLLMMMOLLLMMOOODOODDDDDDDO.",
+  "............ODDDDDOOODOO.OOMMLLLLLMMMDMMMMOMOLMMO.OOOODDDDDDDDO.",
+  "...........ODDDDDDDOOOO...OMMMLMMMMMDDMDMMMOMOMO....OODDDDDDDDO.",
+  "...........ODDDDDDDOOO.....OMMMDODDDDDDDDDDDMMO.....OOODODDDDDDO",
+  "...........ODDDDDDOOOO.....ODMDDDDDDDDDDDDODOOO......OODDDDDDDDO",
+  "...........ODDDDDDOOOO.....OMMODDDDDODDDDDDDOMO.......ODDDDDDDOO",
+  "..........ODDDDDODOOO......OMMMMMMMMMMMMMMMMMMO.......ODDDDDDDOO",
+  "..........ODDDDDDDOO.......OMMMMMMMMMMMMMMMMMMO.......ODDDDDDDOO",
+  "..........ODDDDDDOO........OMMOMMMMMMMMMMMMMMMMO.....ODODDODDDO.",
+  "..OOOO....ODDDDDDOO.......OMMMMMMMMOMMOMMMMMMMMMO...OOOLLOOODDO.",
+  ".OMMMOO...ODDDDDDOOO.....OMMMMMMMMMMMMMMMMMMMMMMOO..OO.OOOOODOO.",
+  ".OMMMOOO..ODDDDDDDDLO...ODOMMMMMMMMMMMMMMMMMMMMODO..O..O..OOOOO.",
+  "OMMMOOMLOOLLODODDDOO...ODDDOMMMMMMMMMMMMMMMMMMOODDO.......OOOO..",
+  "OMMOOMMLLLLLOOOOOOO....ODDDDOMMMMMMMMMMMMMMMMMDDDDDO.......OOO..",
+  "OMMOOOOOOOOOOOOOOOO....ODDDDDMMMMMMMMMMMMMMMMDDDDDDO.......OLO..",
+  "OMMOOOOOOO....O.......ODDDDDDDOMMMMMMMMMMMMMDDDDDDDO.....OOOO...",
+  ".OMMOOO.OO............ODDDDDDDOOMMMMOOOMMMMODDDDDDDDO...OO......",
+  ".OMMMOO...............ODDDDDDDOOOMMMMMMMMMOOODDDDDDDO...........",
+  ".OMMMOO..............ODOODDDDOOO.OMMMMMMMOOOODDDOOODO...........",
+  ".OOMMMO..............OOOOOOOOOOO..OMMMMMO..OOODOOOOOO...........",
+  "...OMMOO..............OOOOOOOOO...OOMMMO....OOOOOOOOO...........",
+  "...OOOMMO.............OOOOOOOOO.....OMO....OOOOOOOOO............",
+  "......OOO.............OOOOOOOOO......O.....OOOOOOOOO............",
+  "......................OOOOOOOOO............OOOOOOOOOO...........",
+  ".....................ODDOOOOOOO............OOOOOOOOOO...........",
+  "....................ODODDDDOOOOO...........OOOOOOOODO...........",
+  "....................ODDDDDOOOOOO...........OOOODDDDDOO..........",
+  ".................OOODDDDDDOOOO.............OOOODDDDDDDO.........",
+  ".................OLOOODDDDOOOO..............OOODDDDODOOO........",
+  ".................OOLLOOODOOOO................OOODOOOLOLOO.......",
+  "...................OOOOLOOO...................OOOMOLO.O.O.......",
+  ".......................OO.......................OO.O............"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "408 near-black detail px use the outline colour",
+   "fitted to 64x58 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 188x173)"
+  ],
+  "outline": "recognised built-in outline (83% of the edge was dark)",
+  "tones": 3,
+  "w": 64,
+  "h": 58,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 707,
+   "L": 162,
+   "M": 375,
+   "D": 696
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\werebear-hybrid-form.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #A7026A everywhere; removed a 21732 px cast shadow in darker #A7026A",
+   "cell_px": 12.172,
+   "phase": [
+    62,
+    198
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    58
+   ]
+  }
+ }
+}

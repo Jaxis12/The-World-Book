@@ -1,6 +1,6 @@
 # Minis waiting for review
 
-184 waiting. Approve or reject them by telling Claude or Codex ("approve all except troll and mimic; mimic needs a visible lid"), or run:
+150 waiting. Approve or reject them by telling Claude or Codex ("approve all except troll and mimic; mimic needs a visible lid"), or run:
 
 ```
 python3 .claude/skills/world-book/scripts/wb.py approve --all [--except slug ...]
@@ -145,12 +145,6 @@ Other tries are numbered under the picture: `wb.py pick ancient-white-dragon <n>
 
 Other tries are numbered under the picture: `wb.py pick animated-flying-sword <n>` uses another one.
 
-## Archelon (`archelon`, new)
-
-![Archelon](../pending/archelon.png)
-
-Other tries are numbered under the picture: `wb.py pick archelon <n>` uses another one.
-
 ## Awakened Tree (`awakened-tree`, redraw)
 
 ![Awakened Tree](../pending/awakened-tree.png)
@@ -168,12 +162,6 @@ Other tries are numbered under the picture: `wb.py pick balor <n>` uses another 
 ![Bat](../pending/bat.png)
 
 Other tries are numbered under the picture: `wb.py pick bat <n>` uses another one.
-
-## Bearded Devil (`bearded-devil`, new)
-
-![Bearded Devil](../pending/bearded-devil.png)
-
-Other tries are numbered under the picture: `wb.py pick bearded-devil <n>` uses another one.
 
 ## Behir (`behir`, new)
 
@@ -241,35 +229,11 @@ Other tries are numbered under the picture: `wb.py pick brown-bear <n>` uses ano
 
 Other tries are numbered under the picture: `wb.py pick bugbear-warrior <n>` uses another one.
 
-## Bulette (`bulette`, new)
-
-![Bulette](../pending/bulette.png)
-
-Other tries are numbered under the picture: `wb.py pick bulette <n>` uses another one.
-
-## Chimera (`chimera`, new)
-
-![Chimera](../pending/chimera.png)
-
-Other tries are numbered under the picture: `wb.py pick chimera <n>` uses another one.
-
-## Chuul (`chuul`, new)
-
-![Chuul](../pending/chuul.png)
-
-Other tries are numbered under the picture: `wb.py pick chuul <n>` uses another one.
-
 ## Clay Golem (`clay-golem`, new)
 
 ![Clay Golem](../pending/clay-golem.png)
 
 Other tries are numbered under the picture: `wb.py pick clay-golem <n>` uses another one.
-
-## Cloaker (`cloaker`, new)
-
-![Cloaker](../pending/cloaker.png)
-
-Other tries are numbered under the picture: `wb.py pick cloaker <n>` uses another one.
 
 ## Cloud Giant (`cloud-giant`, new)
 
@@ -289,18 +253,6 @@ Other tries are numbered under the picture: `wb.py pick constrictor-snake <n>` u
 
 Other tries are numbered under the picture: `wb.py pick copper-dragon-wyrmling <n>` uses another one.
 
-## Death Dog (`death-dog`, new)
-
-![Death Dog](../pending/death-dog.png)
-
-Other tries are numbered under the picture: `wb.py pick death-dog <n>` uses another one.
-
-## Deep Gnome (Svirfneblin) (`deep-gnome-svirfneblin`, new)
-
-![Deep Gnome (Svirfneblin)](../pending/deep-gnome-svirfneblin.png)
-
-Other tries are numbered under the picture: `wb.py pick deep-gnome-svirfneblin <n>` uses another one.
-
 ## Dire Wolf (`dire-wolf`, redraw)
 
 ![Dire Wolf](../pending/dire-wolf.png)
@@ -319,12 +271,6 @@ Other tries are numbered under the picture: `wb.py pick djinni <n>` uses another
 
 Other tries are numbered under the picture: `wb.py pick dragon-turtle <n>` uses another one.
 
-## Drider (`drider`, new)
-
-![Drider](../pending/drider.png)
-
-Other tries are numbered under the picture: `wb.py pick drider <n>` uses another one.
-
 ## Earth Elemental (`earth-elemental`, redraw)
 
 ![Earth Elemental](../pending/earth-elemental.png)
@@ -342,12 +288,6 @@ Other tries are numbered under the picture: `wb.py pick efreeti <n>` uses anothe
 ![Elephant](../pending/elephant.png)
 
 Other tries are numbered under the picture: `wb.py pick elephant <n>` uses another one.
-
-## Ettercap (`ettercap`, new)
-
-![Ettercap](../pending/ettercap.png)
-
-Other tries are numbered under the picture: `wb.py pick ettercap <n>` uses another one.
 
 ## Ettin (`ettin`, redraw)
 
@@ -379,12 +319,6 @@ Other tries are numbered under the picture: `wb.py pick frog <n>` uses another o
 
 Other tries are numbered under the picture: `wb.py pick frost-giant <n>` uses another one.
 
-## Giant Ape (`giant-ape`, new)
-
-![Giant Ape](../pending/giant-ape.png)
-
-Other tries are numbered under the picture: `wb.py pick giant-ape <n>` uses another one.
-
 ## Giant Bat (`giant-bat`, redraw)
 
 ![Giant Bat](../pending/giant-bat.png)
@@ -402,12 +336,6 @@ Other tries are numbered under the picture: `wb.py pick giant-boar <n>` uses ano
 ![Giant Constrictor Snake](../pending/giant-constrictor-snake.png)
 
 Other tries are numbered under the picture: `wb.py pick giant-constrictor-snake <n>` uses another one.
-
-## Giant Crocodile (`giant-crocodile`, new)
-
-![Giant Crocodile](../pending/giant-crocodile.png)
-
-Other tries are numbered under the picture: `wb.py pick giant-crocodile <n>` uses another one.
 
 ## Giant Frog (`giant-frog`, redraw)
 
@@ -499,12 +427,6 @@ Other tries are numbered under the picture: `wb.py pick goblin-warrior <n>` uses
 
 Other tries are numbered under the picture: `wb.py pick gold-dragon-wyrmling <n>` uses another one.
 
-## Gorgon (`gorgon`, new)
-
-![Gorgon](../pending/gorgon.png)
-
-Other tries are numbered under the picture: `wb.py pick gorgon <n>` uses another one.
-
 ## Green Dragon Wyrmling (`green-dragon-wyrmling`, redraw)
 
 ![Green Dragon Wyrmling](../pending/green-dragon-wyrmling.png)
@@ -523,12 +445,6 @@ Other tries are numbered under the picture: `wb.py pick griffon <n>` uses anothe
 
 Other tries are numbered under the picture: `wb.py pick guardian-naga <n>` uses another one.
 
-## Hezrou (`hezrou`, new)
-
-![Hezrou](../pending/hezrou.png)
-
-Other tries are numbered under the picture: `wb.py pick hezrou <n>` uses another one.
-
 ## Hill Giant (`hill-giant`, redraw)
 
 ![Hill Giant](../pending/hill-giant.png)
@@ -540,12 +456,6 @@ Other tries are numbered under the picture: `wb.py pick hill-giant <n>` uses ano
 ![Hippogriff](../pending/hippogriff.png)
 
 Other tries are numbered under the picture: `wb.py pick hippogriff <n>` uses another one.
-
-## Hippopotamus (`hippopotamus`, new)
-
-![Hippopotamus](../pending/hippopotamus.png)
-
-Other tries are numbered under the picture: `wb.py pick hippopotamus <n>` uses another one.
 
 ## Hobgoblin Captain (`hobgoblin-captain`, redraw)
 
@@ -594,12 +504,6 @@ Other tries are numbered under the picture: `wb.py pick ice-devil <n>` uses anot
 ![Incubus](../pending/incubus.png)
 
 Other tries are numbered under the picture: `wb.py pick incubus <n>` uses another one.
-
-## Invisible Stalker (`invisible-stalker`, new)
-
-![Invisible Stalker](../pending/invisible-stalker.png)
-
-Other tries are numbered under the picture: `wb.py pick invisible-stalker <n>` uses another one.
 
 ## Iron Golem (`iron-golem`, redraw)
 
@@ -655,23 +559,11 @@ Other tries are numbered under the picture: `wb.py pick marilith <n>` uses anoth
 
 Other tries are numbered under the picture: `wb.py pick merfolk-skirmisher <n>` uses another one.
 
-## Mimic (`mimic`, new)
-
-![Mimic](../pending/mimic.png)
-
-Other tries are numbered under the picture: `wb.py pick mimic <n>` uses another one.
-
 ## Nalfeshnee (`nalfeshnee`, new)
 
 ![Nalfeshnee](../pending/nalfeshnee.png)
 
 Other tries are numbered under the picture: `wb.py pick nalfeshnee <n>` uses another one.
-
-## Nightmare (`nightmare`, new)
-
-![Nightmare](../pending/nightmare.png)
-
-Other tries are numbered under the picture: `wb.py pick nightmare <n>` uses another one.
 
 ## Ochre Jelly (`ochre-jelly`, redraw)
 
@@ -697,29 +589,11 @@ Other tries are numbered under the picture: `wb.py pick ogre <n>` uses another o
 
 Other tries are numbered under the picture: `wb.py pick oni <n>` uses another one.
 
-## Otyugh (`otyugh`, new)
-
-![Otyugh](../pending/otyugh.png)
-
-Other tries are numbered under the picture: `wb.py pick otyugh <n>` uses another one.
-
-## Owlbear (`owlbear`, new)
-
-![Owlbear](../pending/owlbear.png)
-
-Other tries are numbered under the picture: `wb.py pick owlbear <n>` uses another one.
-
 ## Phase Spider (`phase-spider`, redraw)
 
 ![Phase Spider](../pending/phase-spider.png)
 
 Other tries are numbered under the picture: `wb.py pick phase-spider <n>` uses another one.
-
-## Piranha (`piranha`, new)
-
-![Piranha](../pending/piranha.png)
-
-Other tries are numbered under the picture: `wb.py pick piranha <n>` uses another one.
 
 ## Pit Fiend (`pit-fiend`, redraw)
 
@@ -769,29 +643,11 @@ Other tries are numbered under the picture: `wb.py pick remorhaz <n>` uses anoth
 
 Other tries are numbered under the picture: `wb.py pick roc <n>` uses another one.
 
-## Roper (`roper`, new)
-
-![Roper](../pending/roper.png)
-
-Other tries are numbered under the picture: `wb.py pick roper <n>` uses another one.
-
-## Rust Monster (`rust-monster`, new)
-
-![Rust Monster](../pending/rust-monster.png)
-
-Other tries are numbered under the picture: `wb.py pick rust-monster <n>` uses another one.
-
 ## Salamander (`salamander`, redraw)
 
 ![Salamander](../pending/salamander.png)
 
 Other tries are numbered under the picture: `wb.py pick salamander <n>` uses another one.
-
-## Shambling Mound (`shambling-mound`, new)
-
-![Shambling Mound](../pending/shambling-mound.png)
-
-Other tries are numbered under the picture: `wb.py pick shambling-mound <n>` uses another one.
 
 ## Shield Guardian (`shield-guardian`, new)
 
@@ -871,12 +727,6 @@ Other tries are numbered under the picture: `wb.py pick storm-giant <n>` uses an
 
 Other tries are numbered under the picture: `wb.py pick swarm-of-bats <n>` uses another one.
 
-## Swarm of Ravens (`swarm-of-ravens`, new)
-
-![Swarm of Ravens](../pending/swarm-of-ravens.png)
-
-Other tries are numbered under the picture: `wb.py pick swarm-of-ravens <n>` uses another one.
-
 ## Swarm of Spiders (`swarm-of-spiders`, redraw)
 
 ![Swarm of Spiders](../pending/swarm-of-spiders.png)
@@ -907,18 +757,6 @@ Other tries are numbered under the picture: `wb.py pick tarrasque <n>` uses anot
 
 Other tries are numbered under the picture: `wb.py pick treant <n>` uses another one.
 
-## Triceratops (`triceratops`, new)
-
-![Triceratops](../pending/triceratops.png)
-
-Other tries are numbered under the picture: `wb.py pick triceratops <n>` uses another one.
-
-## Troll Limb (`troll-limb`, new)
-
-![Troll Limb](../pending/troll-limb.png)
-
-Other tries are numbered under the picture: `wb.py pick troll-limb <n>` uses another one.
-
 ## Troll (`troll`, redraw)
 
 ![Troll](../pending/troll.png)
@@ -931,35 +769,17 @@ Other tries are numbered under the picture: `wb.py pick troll <n>` uses another 
 
 Other tries are numbered under the picture: `wb.py pick tyrannosaurus-rex <n>` uses another one.
 
-## Unicorn (`unicorn`, new)
-
-![Unicorn](../pending/unicorn.png)
-
-Other tries are numbered under the picture: `wb.py pick unicorn <n>` uses another one.
-
 ## Vampire, Bat Form (`vampire-bat-form`, redraw)
 
 ![Vampire, Bat Form](../pending/vampire-bat-form.png)
 
 Other tries are numbered under the picture: `wb.py pick vampire-bat-form <n>` uses another one.
 
-## Vampire Familiar (`vampire-familiar`, new)
-
-![Vampire Familiar](../pending/vampire-familiar.png)
-
-Other tries are numbered under the picture: `wb.py pick vampire-familiar <n>` uses another one.
-
 ## Venomous Snake (`venomous-snake`, redraw)
 
 ![Venomous Snake](../pending/venomous-snake.png)
 
 Other tries are numbered under the picture: `wb.py pick venomous-snake <n>` uses another one.
-
-## Vrock (`vrock`, new)
-
-![Vrock](../pending/vrock.png)
-
-Other tries are numbered under the picture: `wb.py pick vrock <n>` uses another one.
 
 ## Warhorse Skeleton (`warhorse-skeleton`, redraw)
 
@@ -979,41 +799,17 @@ Other tries are numbered under the picture: `wb.py pick water-elemental <n>` use
 
 Other tries are numbered under the picture: `wb.py pick werebear-bear-form <n>` uses another one.
 
-## Werebear, Hybrid Form (`werebear-hybrid-form`, new)
-
-![Werebear, Hybrid Form](../pending/werebear-hybrid-form.png)
-
-Other tries are numbered under the picture: `wb.py pick werebear-hybrid-form <n>` uses another one.
-
 ## Wereboar, Boar Form (`wereboar-boar-form`, redraw)
 
 ![Wereboar, Boar Form](../pending/wereboar-boar-form.png)
 
 Other tries are numbered under the picture: `wb.py pick wereboar-boar-form <n>` uses another one.
 
-## Wererat, Hybrid Form (`wererat-hybrid-form`, new)
-
-![Wererat, Hybrid Form](../pending/wererat-hybrid-form.png)
-
-Other tries are numbered under the picture: `wb.py pick wererat-hybrid-form <n>` uses another one.
-
-## Weretiger, Hybrid Form (`weretiger-hybrid-form`, new)
-
-![Weretiger, Hybrid Form](../pending/weretiger-hybrid-form.png)
-
-Other tries are numbered under the picture: `wb.py pick weretiger-hybrid-form <n>` uses another one.
-
 ## Weretiger, Tiger Form (`weretiger-tiger-form`, new)
 
 ![Weretiger, Tiger Form](../pending/weretiger-tiger-form.png)
 
 Other tries are numbered under the picture: `wb.py pick weretiger-tiger-form <n>` uses another one.
-
-## Werewolf, Hybrid Form (`werewolf-hybrid-form`, new)
-
-![Werewolf, Hybrid Form](../pending/werewolf-hybrid-form.png)
-
-Other tries are numbered under the picture: `wb.py pick werewolf-hybrid-form <n>` uses another one.
 
 ## Werewolf, Wolf Form (`werewolf-wolf-form`, redraw)
 

@@ -1,0 +1,78 @@
+{
+ "slug": "ettercap",
+ "name": "Ettercap",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\ettercap_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 32,
+ "h": 25,
+ "front": [
+  "..............O.OO..............",
+  ".............ODODDOOO...........",
+  "............ODDDDDDDO...........",
+  "...........ODDDDDDDDDO..........",
+  "...........ODDDDDDDDDO..........",
+  "........OOODDDDDDDDDDDOOOO......",
+  ".......ODDDDLDDDDDDLDDDDDDO.....",
+  "......ODDDDMDDDDDDDDMDDDDDDO....",
+  ".....ODDDDDDDDDLMDDDDDDDDDDO....",
+  ".....ODDDDDDDMMMMMMMDDDDDDDDO...",
+  "....ODDDDDDDMLLLLLLMMDDDODDDO...",
+  "...ODDDDDDDMLLLLLLLMMDDOOODDDO..",
+  "...ODDDDODDMLLLLLLLLMMDDO.ODDO..",
+  "..ODDDDO.OMMLLLLLLLLMMDDO.ODDDO.",
+  ".ODDDDDOODMMLLLLLLLMMMDDO.ODDDO.",
+  "ODDDDDO..OMMMLLLLLMMMMDDO..ODDO.",
+  "ODDOODO..ODMMMMMMMMMMMDDO..ODDO.",
+  "ODO..OO..ODMMMMMMMMMMDDO..ODDDO.",
+  "ODOOOO...ODDMMMMMMMMDDDDO.OODDDO",
+  ".ODO....ODDDDDMMMMMDDDDDO.O.ODDO",
+  "..OO....ODDDDDOODOOODDDDO.O..ODO",
+  "........ODDDDO..O...ODDDO.OOODO.",
+  ".........ODDDO.....ODDDDO...OO..",
+  "......OOODDDOO.....OODODOOO.....",
+  "......OO.OOO.........O.O.OO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "bridged 3 corner-only joint(s) with outline",
+   "fitted to 32x25 px (aim for Medium: up to 32 wide, ~32 tall; the image's own pixel grid gave 170x138)"
+  ],
+  "outline": "recognised built-in outline (100% of the edge was dark)",
+  "tones": 3,
+  "w": 32,
+  "h": 25,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 140,
+   "L": 44,
+   "M": 69,
+   "D": 240
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\ettercap.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #F501AA everywhere; removed a 21720 px cast shadow in darker #F501AA; ignored 212 px of stray marks away from the creature (a signature or logo?)",
+   "cell_px": 26.281,
+   "phase": [
+    100,
+    214
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    32,
+    25
+   ]
+  }
+ }
+}

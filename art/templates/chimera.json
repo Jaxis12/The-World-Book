@@ -1,0 +1,92 @@
+{
+ "slug": "chimera",
+ "name": "Chimera",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\chimera_front.png",
+  "credit": "AI-generated image from the site's owner, converted to pixels"
+ },
+ "w": 63,
+ "h": 39,
+ "front": [
+  "................OOOO............................OOO............",
+  "..........OOOOOOMMMMO..........................OMMMOOOO........",
+  "........OOMMMDDOOOOO............................OOODMMLOO......",
+  "......OOMMDOOOOODO.................OO.....OOOO....OOOOOMLO.....",
+  ".....OMDOOODDDODO.......OOOO.....OOLLO...OLLLLOO..ODODDOOMOO...",
+  "....ODODDDDDOODO......OOMLMMO...OMMMMLO.OLLMMLLLOOODDODDDDDMO..",
+  "...ODDDDDDDOODDO....OOLMMDMMMO.OMMMMMMMOOMMODMLMLO.ODOODDDDDMO.",
+  "..ODDDDDDDDDDDMO...OMMDDDODDOOOMMMMMMLLLLMOMMMLLLLOODDDDDDDDDMO",
+  ".ODDDDMDDDDDDDMO..OMDDDDDDDDMOMMMMMMLLMLLLOLMMLLLMMODDDDDDMMMDO",
+  "OMDMMMDDDDDDDODO..OMMOODDDDDDOMOMMMLMOOMMMMMLLLLLOODDDDDDDMOOO.",
+  "ODOOMMDDDDDDDODO...OOMDDDDDDDMOOMMMLOMOMMOOLLLLLLLODDDDDDDMO...",
+  ".O.OMDDDDDDDDODO....OMDOMMMDDDOMMMMMMMMMMMOLLLMMLLODDDDDDDMO...",
+  "...ODDDDMDDDDODDO..OMMO.OMMDDOOMMMMDMLLMMMLLLLMMLLMDDDDDDDDO...",
+  "...ODDDMDDDDDODDO...OO..OLLDDOOMMMMMOOMMMMLLLLMOOLDDDDDDDDDMO..",
+  "..ODDDMMDDDDDDODDOO......OLMDOOMMMMMMDMMMMLLLLMOODDDDDDMMDDDO..",
+  "..ODOOOMDDDDDDDODDMOO....OMMDDOOOOMDMMMMMMLLLLOMDDDDDDMMOODDO..",
+  "...O..OMDDDDDDDDOODMMOOOOOMLMDDOOOODMMMMMLLLLMDODDDDDDMO..ODO..",
+  ".......ODDMMMDDDDDOODDMMMDDMMMDDOOODMMMMMLLLMOODDDMDDDO....O...",
+  ".......ODOOOOODDDDDOOOOOODMMMMMDDODODMMMMLLMDODDMMOODMO........",
+  "........O.....OMDDDDMMMMMMMMMMLLLMMMDMMMLLMDDDDOOO.OMO.........",
+  "...............OMMLLLMMLLLMMMMMLLLMLMMLLMLMDDOO....OMO.........",
+  "............OOOLMLLLMMMMLLLMMMMMLMMLLLLLMLDMO.......O..........",
+  "..........OOLLMMMLLLMMMMMMMMMMLMMMMLLLLMMLOO...................",
+  "........OOLMMMDMLMLLMMLMMMMDMLLLMMMMMMMMMO.....................",
+  ".......OLLMMMOOMMMLMMMMMMMMMMLMLMMMMMDMMMLO....................",
+  "......OLMMMOO.OMMLLMOOMDMMMMMMLLLMMMOMMMMLO....................",
+  ".....OLMMOO.OOMLMMMOMMMMMMMMMMMLLOOOOMMLMLO....................",
+  "....OMLMO...OMMMMMO.OMMMMOOOOMMLLO...OMMMLO....................",
+  "...OMMLO....OMMOOOOOMMMMO...OMMLLO....OMMLLO...................",
+  "...OMMLO...OLMMO...OMMMO.....OMMLLO...OMMLLO...................",
+  "..OMDMLOOOOLLLLO....OMMLOO...OMMLLOO...OMMLO...................",
+  "..OMDDDMMLOMMMMMO....OMLLLO..OMLMLLLO..OMMLLOO.................",
+  "...ODODDDMMLOOOO.....OMMOMO..OMLMLMLLO..OMMLLLO................",
+  "...OMODODMMMLO........OOOO....OMMMMMMO..OMMMMMMO...............",
+  "....OMDOOOODMMO...............OOOOOOMO...OOOOOO................",
+  ".....OMMDDOODMO................OOOOOO........O.................",
+  "......OOOOMMDMO................................................",
+  "..........OOMMO................................................",
+  "............OO................................................."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 5 px of tiny detached specks",
+   "100 near-black detail px use the outline colour",
+   "bridged 4 corner-only joint(s) with outline"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 63,
+  "h": 39,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 427,
+   "L": 201,
+   "M": 473,
+   "D": 332
+  },
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\chimera.png",
+   "source_px": [
+    992,
+    592
+   ],
+   "background": "keyed out #FF00FF everywhere",
+   "cell_px": 16.0,
+   "phase": [
+    -1.0,
+    15.0
+   ],
+   "grid_confidence": 1.0,
+   "native": false,
+   "art_px": [
+    62,
+    37
+   ]
+  }
+ }
+}

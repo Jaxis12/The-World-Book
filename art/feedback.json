@@ -1,40 +1,14 @@
 {
- "piranha": [
-  "Too long and sleek: it looks like a bass. Make it shorter, with a deep, round, almost disc-shaped body like a real piranha.",
-  "make rounder"
- ],
- "swarm-of-ravens": [
-  "all options given looked to much like a ball, try seperating out a few ravens instead of making so many you canot distuingish any out of the pile"
- ],
- "deep-gnome-svirfneblin": [
-  "should not contain the enemy holding a weapon"
- ],
- "rust-monster": [
-  "please redraw with more texture"
- ],
- "troll-limb": [
-  "Should look like a arm crawling on the floor not a full creature"
- ],
  "bugbear-warrior": [
   "no weapons"
  ],
- "death-dog": [
-  "make the two heads more obvious"
- ],
- "ettercap": [
-  "half human half spider like a centaur"
- ],
- "mimic": [
-  "make it look like a chest hinged open with a big tongue coming out of it"
- ],
- "wererat-hybrid-form": [
-  "make them slightly more huminoid"
- ],
  "bearded-devil": [
-  "no weapon"
+  "no weapon",
+  "all have floating parts"
  ],
  "vampire-familiar": [
-  "make them more huminoid"
+  "make them more huminoid",
+  "fix the between the legs issue"
  ],
  "incubus": [
   "no items held"
@@ -47,5 +21,20 @@
  ],
  "animated-rug-of-smothering": [
   "try again"
+ ],
+ "nightmare": [
+  "the art looks great but the area between its legs is taking up one of the colors and making them all look odd."
+ ],
+ "archelon": [
+  "make more obvious its a turtle"
+ ],
+ "chuul": [
+  "none of these look like the monster, its like a giant lobster but with tentacles in its mouth"
+ ],
+ "giant-crocodile": [
+  "make more obvious its a giant croccodile"
+ ],
+ "triceratops": [
+  "redraw, try 1 looked great but the shadows under its legs got mistaken for one of the main colors"
  ]
 }

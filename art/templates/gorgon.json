@@ -1,0 +1,104 @@
+{
+ "slug": "gorgon",
+ "name": "Gorgon",
+ "size": "Large",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\gorgon_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 64,
+ "h": 49,
+ "front": [
+  "...........................OOOOOOOOOOO..........................",
+  "..........................OLLLLLMMMMMMO.........................",
+  ".....................OOOOOOOOOOLLMMMMMMO........................",
+  ".....................OLLMMMMMMMODMMMMMLO........................",
+  "....OOO.............OOOODMMMMMMMOMLDMMDMO.......................",
+  "....OLLO...........OLLMMOOOLLMDMOOOOOOOOOOO.....................",
+  ".....OLO..........OLLMMMMLLLMMOOODMLMMMMMLDO....................",
+  "....OLO..........OLLMMMMDLLMDOOOOOMMMMMMMLMO....................",
+  "...OLLO.........OLLMMMMMLLMMMMDDOOMMMMMMMMMMO...................",
+  "..OLLMO........OLMMMMMMMLLMMMMMMDOLMMMMMMMMMOOOO................",
+  "..OLMO.........OOOOOLMMMLLMMMMMMDOLMMMMMMMMMMOMMOOO.............",
+  ".OLLO.........ODDDOOOOLMLLMOMMMMMOOLMMMMMMMMMOMMMMMOO...........",
+  ".OLMO.....OOOOOOOOODDOOMMLLMMMMMMDOLMLMMMMLLMOMMMMMMOO..........",
+  "OLLMO..OOOLLLLLDOOOOODOOOLLMMMMMMMDOMDMMMMMDMOMMMMMMMOO.........",
+  "OLLMO.OLMLLLLMDLLLMMOODOMLLMDMMDMMDOLMMMMMMMMOMMMMMMMDOO........",
+  "OLLMMOLDLLLLLDLLLLMDOOOMMLLMOMMDMMDOOMMMMMMMMOLMMMMMMMOO........",
+  "OLLMOLLOLLLLLDDDDMMOOMLLLLMMDDMMMMMOOLMMMMMMMOMMMDMMMMDOO.......",
+  "OLLLOLLLLLLLMLLLMDDOMLLLLLMMOMMMMMMOOLMMMMMMMOLMMMMMMMMOOO......",
+  ".OLMOLMLLLLMDLLLLDOMLLLLLLMMOLMMMMMDOMLMMMMLMOLMMMMMDDMDOO......",
+  ".OOMOOLDLLLDLDDDDDOMLLLLLMMOOLMMMMMDOLMDMMMDMOLMMMMMMDMDOO......",
+  "...OLMLMLLMDLMMMMDDOMLLMMMDOOLMMMMMDOLDDDDDDDOLMMMMMMMMDOOO.....",
+  "....OOMLDMDDMOMOMDMOOMMMOOODOLMMMMMMOLDDDDDDDOLMMMMMMMDOOOOO....",
+  "....OMLOODDMOLLOMMDOOOOOOOOOOLMMMMMDOLDDDDDDDOLMMMMMMMDOOOOOO...",
+  "....OOMLLLLDOMMMMDDOOOODOODOOLMMMMMDODDDDDMMDOLMMMMMMMDOO.ODO...",
+  "....OMLLLLLLOLMMDDDOOOODOODOOLMMMMMDOMDDDDMMDOMMMMMMMDOOO..OO...",
+  ".....OLLLLLDMDDDMDOOOOOOOOOODDMMMMMDOMDDDDDDDOLMMMMMMDOOO...OO..",
+  ".....OLLLLOMDMMMDDOOODOOODOOLMMMMMDDODDDDDDDDOOOMMDMDOOO....OO..",
+  ".....OOMLOOMDMMDOOOODOOOODOOODDMMMDOMDDDDDDDOOOOOOMDOOO.....OO..",
+  ".....OOOMOODDMDOOOOOOOOODOOOOOOOOOOOMDDDDDDDOOOOOOOOOOO.....OO..",
+  "......OOOOOMDDDOOOODDOOOOOOMMMMOOOOODDDDDDDDODDOOOOOOO......OO..",
+  "......OODDDDDOOOOOOOOOOOOOOMDMMOOOODDDDDDDDOOOMOOOOOO.......OO..",
+  "........OOOMMDOOOOOOOOODDOOMMMMOOOODDODDDDOOODDMOOOO.......OOO..",
+  "..........OMDOOOOOO.OOOOOOOMMMMOOOOOOOOOOOOOOOOMOOOOO......OO...",
+  "..........OMMOOOOOO....OOOOMDMMOOOOOOOOOOOOOOOOOMOOOO.....OOO...",
+  "..........OOOOOOOO.........OMMMOOO....OOOOOOOODDOOOOOO....OOOO..",
+  ".........OMOOOOOO..........OOOOOOO...OOOOOOO.OODMMOOOO....OOOOO.",
+  ".........OMOOOOO...........OMMMDOO..OOOOOOO...OMDMDOOO....ODOOOO",
+  "........OMMOOOOO...........OMMMOOO..OOOOOO....OMMMMOOO....ODO...",
+  "........OMDOOOO............OMMMOOO..OOOOOO.....OMMDOO......OOO..",
+  "........ODDOOO.............OMMMOOO..OOOOOO.....OODOOO.......OO..",
+  "........OOOOOOO............OOOOOOO..OOOOO......OOOOOOO..........",
+  ".......OMMMOOO.............OLLMOOO.OOOOOOO.....OMMMDOO..........",
+  ".......OMMDOOO............OMMMMOOO.OOOOOOO.....ODMMDOO..........",
+  ".......OOOOOOO............OMMMOOOO..OOOOO......OOOOOO...........",
+  ".......OOOOOO..............OOOOOOO.OOOOOO.....OMOOOO............",
+  ".......ODOMOO.............OLODOOO..OOOOOO.....OMOMDOO...........",
+  "......ODOMDOO............OLDOLDOO.OOOOOOOOO..OLDOMDOO...........",
+  "......ODODOOOO...........OLOOMDOOOOOOOOOO.OOOMOOOMOOOOO.OO......",
+  ".......OOOOOOO...........OOOOOOO.....O......OO..OOOOOOOOOOOO...."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "removed 4 px of tiny detached specks",
+   "587 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 64x49 px (aim for Large: up to 64 wide, ~64 tall; the image's own pixel grid gave 163x126)"
+  ],
+  "outline": "recognised built-in outline (86% of the edge was dark)",
+  "tones": 3,
+  "w": 64,
+  "h": 49,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 910,
+   "L": 218,
+   "M": 560,
+   "D": 257
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\gorgon.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #A0005C everywhere; removed a 11937 px cast shadow in darker #A0005C",
+   "cell_px": 14.422,
+   "phase": [
+    72,
+    194
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    64,
+    49
+   ]
+  }
+ }
+}

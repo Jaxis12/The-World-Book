@@ -1,0 +1,85 @@
+{
+ "slug": "mimic",
+ "name": "Mimic",
+ "size": "Medium",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\mimic_front.png",
+  "credit": "AI-generated image from the site's owner, converted to pixels"
+ },
+ "w": 30,
+ "h": 34,
+ "front": [
+  "......OOOOOOOOOOOOOOOOOO......",
+  ".....OOOMMOOOOOOOOOOMMOOO.....",
+  "....OODMMMDDDDDDDDDDMMMDDO....",
+  "...OMDDMMMDDDDDDDDDDOMMDDMO...",
+  "..OMMDDMMODDDDDDDDDDDMMDDDMO..",
+  ".OOMDDOMMDDDDDDDDDDDDMMODDMOO.",
+  ".OMMDDDMMDDDDDDDDDDDDMMODDOMO.",
+  ".OMMOMMMMMMMMMMMMMMMMMMMMMMMO.",
+  "OMMMMMOMMOOOOOOOOOOOOMMOMMMMMO",
+  "OMMOLLLLLLLLLLLLLLLLLLLLLLOMMO",
+  "OOLLLLLLLLLLOLLLLOLLLLLLLLLLOO",
+  "OOLOLLOLOOLOOOLLOOOLOOLOLLOLOO",
+  ".OOLOLOOOOLOOOLLOOOLOOOOLOLOO.",
+  "..OLOOOOOOOOOOOOOOOOOOOOOOLOO.",
+  "..OOLOOOOOOOOOOOOOOOOOOOOLOO..",
+  "..OOOOLLOOOOLLLLLLOOOOLLOOLO..",
+  ".OOLOOLLOOLLLLLLLLLOLOLLLOLOO.",
+  "OOLLLLLLOLLLLLLLLLLLLOLLLOLLOO",
+  "OMMLLLLLLLLOLLLLLLLLLLLLLLLMMO",
+  "OOMLOLLLLMLLLLLLLLLLLLLLLOLMOO",
+  "OOMMMMMMMMMMMMLLLLLLLMMMMMMMOO",
+  ".OMMMMMMMMMMMMLLLLLLLMMMMMMMOO",
+  ".OOMDDDMOOMODDOLLLLLLDDDDDMOO.",
+  ".OMMDDDMOOMDDDDLLLLLLDDDDDMMO.",
+  ".OMMODMLMMMDODOLLLLLLDDDDOMMO.",
+  ".OMMDDMMMOMDDDDLLLLLLDDDDDMMO.",
+  ".OMMDDMMMOMDDDDLLLLLLLDDDDMMO.",
+  ".OMMODOMMMMOODDOLLLLLLLLOOMMO.",
+  ".OMMMDDDDDODDDDDLLLLLLLLLOMMO.",
+  ".OMMMMMMMMMMMMMMOLLLLLLLLLMMO.",
+  ".OOMMMMMMMMMMMMMMOLLLLLLLLMOO.",
+  "..OOOOOOOOOOOOOOOOOOLLLLLOOO..",
+  "...................OOOOOOO....",
+  "......................OOO....."
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "190 near-black detail px use the outline colour"
+  ],
+  "outline": "added a 1-px outline around the art",
+  "tones": 3,
+  "w": 30,
+  "h": 34,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 294,
+   "L": 250,
+   "M": 203,
+   "D": 139
+  },
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\mimic.png",
+   "source_px": [
+    560,
+    640
+   ],
+   "background": "keyed out #FF00FF everywhere",
+   "cell_px": 20.0,
+   "phase": [
+    19.0,
+    19.0
+   ],
+   "grid_confidence": 1.0,
+   "native": false,
+   "art_px": [
+    28,
+    32
+   ]
+  }
+ }
+}

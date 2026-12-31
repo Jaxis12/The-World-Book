@@ -1,0 +1,67 @@
+{
+ "slug": "troll-limb",
+ "name": "Troll Limb",
+ "size": "Small",
+ "source": {
+  "kind": "local",
+  "file": "art\\sources\\local\\troll-limb_front.png",
+  "credit": "Generated locally with FLUX.1-dev and the Modern Pixel art LoRA"
+ },
+ "w": 29,
+ "h": 13,
+ "front": [
+  "...........OOO...............",
+  ".........OODDDOOO............",
+  "......OOODDDLLLMLO...........",
+  ".....ODDDDMMLLMMLLO..........",
+  ".....OMMMMLLMMLMMMMO.........",
+  "....ODMMMDMMMDDMMMLLO........",
+  "....OLLDDLMDMMOLMDLLMO.......",
+  "....OLLDDDDDOO.OMMDMDO.......",
+  "....OLMOOOOO....ODMDOO....O..",
+  "....OLO...OOO....OOODDOOOOOO.",
+  "....OMMO...OOO......OODDOOO..",
+  "..OOMMMMOOOOOOO.......OO..OO.",
+  "OOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+ ],
+ "back": null,
+ "report": {
+  "notes": [
+   "8 near-black detail px use the outline colour",
+   "bridged 1 corner-only joint(s) with outline",
+   "fitted to 29x13 px (aim for Small: up to 32 wide, ~26 tall; the image's own pixel grid gave 219x89)"
+  ],
+  "outline": "recognised built-in outline (83% of the edge was dark)",
+  "tones": 3,
+  "w": 29,
+  "h": 13,
+  "pieces": 1,
+  "too_wide": false,
+  "counts": {
+   "O": 102,
+   "L": 23,
+   "M": 40,
+   "D": 31
+  },
+  "fitted": true,
+  "source_info": {
+   "path": "C:\\WorldBook\\art\\inbox\\troll-limb.png",
+   "source_px": [
+    1024,
+    1024
+   ],
+   "background": "keyed out #B81A6D everywhere",
+   "cell_px": 28.062,
+   "phase": [
+    35,
+    363
+   ],
+   "grid_confidence": null,
+   "native": false,
+   "art_px": [
+    29,
+    13
+   ]
+  }
+ }
+}
