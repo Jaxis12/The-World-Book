@@ -2,7 +2,7 @@
 // It only shows and asks. What a card does, and why it can't be used, comes from play.mjs. Its look is in deck.css.
 import { ICONS, iconSvg } from './icons.js';
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-export const PACKS = [['basic', 'Basic'], ['class', 'Class'], ['attack', 'Attack'], ['spell', 'Spells'], ['item', 'Items']], packOf = a => (a.item ? 'item' : a.spell ? 'spell' : a.basic ? 'basic' : a.kind === 'attack' || a.weapon || (a.shape && a.kind === 'save') ? 'attack' : 'class');
+export const PACKS = [['basic', 'Basic'], ['class', 'Class'], ['attack', 'Attack'], ['spell', 'Spells'], ['item', 'Items']], packOf = a => (a.pack ? a.pack : a.item ? 'item' : a.spell ? 'spell' : a.basic ? 'basic' : a.kind === 'attack' || a.weapon || (a.shape && a.kind === 'save') ? 'attack' : 'class');
 /** What this person likes, on this computer only. */
 export const likes = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(`table:${k}`)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(`table:${k}`, JSON.stringify(v)); } catch { /* only for next time */ } } };
 /** "8d6" one level up from "1d6": "9d6". */

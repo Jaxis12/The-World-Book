@@ -14,6 +14,8 @@ export function shapeOf(text, self = false) {
   if ((m = hit(/(\d+)-foot cube/i)) || (m = hit(/(\d+)[- ]foot[- ]square/i)) || (m = hit(/(\d+) feet (?:square|on (?:a|each) side)/i))) return { kind: 'cube', size: n(m[1]), self };
   return null;
 }
+/** How much of the book's own unit one space is: feet in D&D, metres in Cyberpunk RED (2 by the book, and a map drawn in feet is turned into metres), spaces in Lancer. */
+export const unitOf = m => { const g = m.games?.[0], s = m.grid.space; return g === 'dnd' ? s?.n || 5 : g === 'cyberpunkred' ? (/^(ft|feet)/i.test(s?.unit || '') ? Math.max(1, Math.round((s.n || 5) * .3048)) : s?.n || 2) : 1; };
 const EPS = .011;
 /** Where an area starts, from where somebody points (in map spaces, not a cell). Squares: the nearest corner for a round area, so that it's as big as the book says. */
 export function aimSpot(g, sh, p, ft = 1) {

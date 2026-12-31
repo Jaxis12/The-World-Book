@@ -774,19 +774,19 @@ for this turn, and comes back for the next one.
 ## The live table: a shared battle map
 
 **What it does:** One page (`docs/maps/table/index.html?game=<id>&camp=<campaign>`), one live room for each campaign. Whoever runs the campaign is the game master there: they set up maps, place and hide
-creatures, and open a board to the players, who get "Join map". Players only ever get what their characters can see. D&D and Lancer have their fight rules in it; the other games have the board, the fog and the minis.
+creatures, and open a board to the players, who get "Join map". Players only ever get what their characters can see. D&D, Lancer and Cyberpunk RED have their fight rules in it; the other games have the board, the fog and the minis.
 
 **Which one to take:** this for playing on a map together. [Fight board in two items](#fight-board-in-two-items-lancer) or the [turn tracker](#turn-tracker-with-a-gm) for a fight without one.
 
 | File | What's in it |
 |---|---|
-| `docs/maps/table/` | The table itself. **Copied** from the owner's private folder (`to_site.mjs` there): never change it here. `rules.js` is the whole board as data and runs on both sides, `fight.js` the turns, `dnd.js` and `lancer.js` each game's rules, `cards.js` turns sheets and stat blocks into numbers, `view3d.js` the 3D view |
+| `docs/maps/table/` | The table itself. **Copied** from the owner's private folder (`to_site.mjs` there): never change it here. `rules.js` is the whole board as data and runs on both sides, `fight.js` the turns, `dnd.js`, `lancer.js` and `cyberpunk.js` each game's rules, `cards.js` (with `cprcards.js` for Cyberpunk) turns sheets and stat blocks into numbers, `view3d.js` the 3D view |
 | `docs/maps/table/things3d.js` (`themed`, `stand`) and `furniture3d.js` (`more`) | a 3D shape for every standing object on the sheet. A new object on the sheet needs one here, or the table's own test fails |
 | `docs/maps/table/look.css`, `tour.js` (`tour`, `offer`) | how the screen looks and where everything sits, and the short tour behind "How this works" |
 | `docs/maps/table/windows.js` (`windows`) and `link.js` (`link`, `theirs`) | windows that float over the table with real pages of the World Book in them, and what such a page may do on the board |
 | `docs/js/maps/inside.js` (`fightHere`) | the buttons at a fight in the game master's notes, when the book is in such a window |
 | `docs/maps/table/site.js` (`hello`, `dm`, `waiting`, `open`, `picture`, `windows`) | what the site gives the table: the way in, the maps, the party, the creatures |
-| `docs/maps/table/books.js` (`ready`, `sheetRules`, `lancerBook`, `beasts`) | the books for the numbers, in the game master's browser |
+| `docs/maps/table/books.js` (`ready`, `sheetRules`, `lancerBook`, `cyberBook`, `beasts`) | the books for the numbers, in the game master's browser |
 | `docs/js/maps/campmaps.js` (`mapsFor`, `fightsOf`, `fightOf`, `entry`) | the maps of ready-made campaigns, and which fight is on which |
 | `docs/js/maps/play.js` (`tableUrl`, `tableLink`, `TABLES`) | links to it from a book |
 | `cloud/table.js` (`pass`, `enter`) and `cloud/room.js` | the room: a Durable Object. `room.js` is copied too |
@@ -795,6 +795,7 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 **How it works**
 - The page asks for a pass (`POST /t/<game>/<campaign>`), good for one minute, one room and one seat, and brings it along as a WebSocket protocol. It's never in an address. The server decides who is the game master.
 - The game master's browser works out everybody's numbers and sends them with the board. The room checks every move and every roll, and sends each person their own picture of the board.
+- **Another game's fight rules** are one file with the same functions as `cyberpunk.js`, the shortest newer example: `fresh`, `budget`, `pay`, `aim`, `needs`, `use`, `answer`, `react`, `start`, `end`, `bars`, `edit`. The book's numbers come in on the cards, never in that file, because it's public. `openHp` lets players see an enemy's health bar, `initDie` is the die for initiative.
 - Ready-made maps are in the database table `maps`. A campaign's maps go only to whoever may run it, like its pack.
 
 - The panel has a few parts (Everybody, Chosen, Fog & light, Map, Notes), one at a time. God emperor mode puts them side by side on a very wide screen (`body.emperor` in `look.css`).

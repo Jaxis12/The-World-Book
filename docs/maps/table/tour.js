@@ -9,7 +9,7 @@ const DM = g => [
   ['[data-pane=fog]', 'fog', 'Fog & light', 'Fog clears by itself as the party walks. Here you can wipe it away by hand, make a place dark, and check what players see.'],
   ['[data-pane=map]', 'map', 'Map', 'Doors, and special areas such as fire, mud or a trap. Draw one whenever you need it, also in the middle of a fight.'],
   ['#turns', '', 'Running a fight', 'Show the monsters, then press Start a fight. Everybody rolls initiative, and this bar shows whose turn it is. You can end or skip a turn, and Undo takes back the last thing that happened.'],
-  ['#hud', '', 'A monster’s turn', 'Click a monster and its attacks appear down here. Pick one, then click its target. Shift-click several monsters to let them act together.'],
+  ['#hud', '', 'A monster’s turn', 'Click a monster and its attacks appear down here. Pick one, then click its target. Shift-click several monsters to let them act together.' + (g === 'cyberpunkred' ? ' At 0 HP they keep fighting, badly, and roll their own death saves. In the dice box you can take 1 to 4 off a roll for darkness or smoke.' : '')],
   ['#wins', '', 'The World Book, on top', 'Opens the World Book in a window over the table. Drag it where you like, pull its corner to resize it, and put it away with –. It comes back just as you left it.'],
   ['#logs', '', 'The game log', 'Everything that happens is written here. Purple lines are only for you, such as a monster’s rolls.'],
 ];
@@ -17,9 +17,9 @@ const PLAYER = g => [
   ['#map', '', 'The map', 'Drag your figure to move it: the blue area is how far you can go. Drag the ground to look around, and scroll to zoom. Click a door beside you to open it.'],
   ['#view', '', 'Your own view', 'Look at the map flat or in 3D. Focus brings you back to your character, and Easier to see makes the grid and figures stand out. It only changes your screen.'],
   ['#turns', '', 'Whose turn it is', 'In a fight everybody stands here in order. At the right you choose: roll your own dice and type in the result, or let the table roll.'],
-  ['#hud', '', 'What you can do', `Your health and what’s left of your turn, with your actions under it.${g === 'dnd' ? ' Prefer cards? Tick Cards, open a pack, and drag a card onto the map.' : ''}`],
+  ['#hud', '', 'What you can do', `Your health and what’s left of your turn, with your actions under it.${g === 'dnd' ? ' Prefer cards? Tick Cards, open a pack, and drag a card onto the map.' : ''}${g === 'cyberpunkred' ? ' While you aim, every target shows how far it is and the number to beat. LUCK goes in before you roll.' : ''}`],
   ['#hud', '', 'Plan, then confirm', 'Move and pick actions whenever you like, also before your turn: it’s only a plan, shown as a ghost. When it’s your turn, press Confirm and it happens.'],
-  ['[data-pane=pick]', 'pick', 'You', 'Your conditions and numbers. Adjust them here if something changes outside the fight.'],
+  ['[data-pane=pick]', 'pick', 'You', 'Your conditions and numbers. Adjust them here if something changes outside the fight.' + (g === 'cyberpunkred' ? ' If you’re quick enough to dodge bullets, you’re asked each time. Switch the question off and the table picks whatever is likelier.' : '')],
   ['#wins', '', 'Your sheet and notes', 'Open them in a window over the table. Drag it where you like, pull its corner to resize it, and put it away with –.'],
   ['#logs', '', 'The game log', 'What everybody did and rolled. Write to the table at the bottom.'],
 ];

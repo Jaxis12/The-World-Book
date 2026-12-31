@@ -14,11 +14,15 @@ export const LANCER = {
   engaged: { n: 'Engaged', i: '⚔', c: '#ff9a62' }, exposed: { n: 'Exposed', i: '💢', c: '#ff5a3a' }, hidden: { n: 'Hidden', i: '🌫', c: '#7f93a8', clear: 1 }, invisible: { n: 'Invisible', i: '👻', c: '#a9e6ff', clear: 1 }, prone: { n: 'Prone', i: '⬇', c: '#c9a27a' }, 'shut-down': { n: 'Shut Down', i: '⏻', c: '#59616b', grey: 1 }, immobilized: { n: 'Immobilized', i: '⚓', c: '#d8d2c0' }, impaired: { n: 'Impaired', i: '🌀', c: '#b0a0ff' }, jammed: { n: 'Jammed', i: '📵', c: '#ff6ad5', look: 'spark' }, 'lock-on': { n: 'Lock On', i: '🎯', c: '#ff3b3b' }, shredded: { n: 'Shredded', i: '💥', c: '#ffb04a' }, slowed: { n: 'Slowed', i: '🐌', c: '#8f9be0' }, stunned: { n: 'Stunned', i: '💫', c: '#ffd34d', look: 'spark' },
   burning: { n: 'Burn', i: '🔥', c: '#ff7a1a', look: 'fire', loud: 1, own: 1 }, hot: { n: 'Danger Zone', i: '🌡', c: '#ff9b3a', own: 1 }, braced: { n: 'Braced', i: '🛡', c: '#5aa9ff' }, frozen: { n: 'Frozen', i: '🧊', c: '#bff1ff', look: 'frost', loud: 1 },
 };
+export const CYBER = {
+  prone: { n: 'Prone', i: '⬇', c: '#c9a27a' }, unconscious: { n: 'Unconscious', i: '😴', c: '#6c7bd6', numb: 1 }, held: { n: 'Held', i: '✊', c: '#c98d50' }, holding: { n: 'Holding somebody', i: '🤼', c: '#d8a878' }, pinned: { n: 'Must get to cover', i: '⚠', c: '#ffd34d' },
+  burning: { n: 'On fire', i: '🔥', c: '#ff7a1a', look: 'fire', loud: 1, own: 1 }, serious: { n: 'Seriously wounded', i: '🩸', c: '#ff5a4a', own: 1 }, mortal: { n: 'Mortally wounded', i: '💀', c: '#ff2038', loud: 1, own: 1 }, injured: { n: 'Critical injury', i: '🩹', c: '#ffb0a0', own: 1 },
+};
 const HUE = { fire: ['🔥', '#ff7a1a'], frost: ['❄', '#8fe3ff'], spark: ['⚡', '#8ab4ff'], poison: ['🤢', '#7ddb4a'], holy: ['✨', '#ffe58a'], dark: ['🌑', '#8a3fd1'], web: ['🕸', '#d8d2c0'], wind: ['💨', '#b0d6e6'] };
 /** An effect from the combat bible carries its own name and look in its id: "fx-fire-shield~fire". */
 export const madeUp = k => { const m = /^fx-([a-z0-9-]*)(?:~(\w+))?$/.exec(k); if (!m) return undefined; const w = m[1].replace(/-/g, ' '), [i, c] = HUE[m[2]] || ['✦', '#c9a5ff']; return { n: w[0]?.toUpperCase() + w.slice(1), i, c, ...(m[2] ? { look: m[2] } : {}) }; };
-const open1 = l => new Proxy(l, { get: (o, k) => (typeof k === 'string' ? o[k] ?? madeUp(k) : o[k]) }), LISTS = { lancer: open1(LANCER), dnd: open1(DND) };
-export const listFor = game => (game === 'lancer' ? LISTS.lancer : LISTS.dnd);
+const open1 = l => new Proxy(l, { get: (o, k) => (typeof k === 'string' ? o[k] ?? madeUp(k) : o[k]) }), LISTS = { lancer: open1(LANCER), dnd: open1(DND), cyberpunkred: open1(CYBER) };
+export const listFor = game => LISTS[game] || LISTS.dnd;
 /** The colours of what's on somebody, the loudest first: { rings: [colours], tint, look, clear, grey }. */
 export function lookOf(game, conds) {
   const E = listFor(game), l = (conds || []).map(k => E[k]).filter(Boolean).sort((a, b) => (b.loud || 0) - (a.loud || 0) || (b.numb || 0) - (a.numb || 0)); if (!l.length) return null; return { rings: [...new Set(l.map(e => e.c))].slice(0, 4), tint: l[0].c, look: l.find(e => e.look)?.look || '', clear: l.some(e => e.clear), grey: l.some(e => e.grey) };

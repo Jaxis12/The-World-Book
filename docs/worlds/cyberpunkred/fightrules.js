@@ -87,6 +87,8 @@ export function arms(S, f) {
 export function carArms(car) { const g = garage() || {}, x = get('vehicles', car.ref); let mounts = [...arr(car.mounted), ...arr(x?.with).filter(w => get('weapons', w))]; return arr(car.ups).flatMap((u, i) => { const e = g.ups?.[u] || {}; if (e.mount) { const w = mounts.shift(); return w ? [{ id: `u${i}`, weapon: w, by: 'gunner' }] : []; } return e.weapon ? [{ id: `u${i}`, weapon: e.weapon, mag: e.mag, autoOnly: e.autoOnly, by: e.by }] : []; }); }
 const carFx = (car, k) => arr(car?.ups).some(u => garage()?.ups?.[u]?.[k]);
 
+/** What an attack hits first when nobody said: the best thing in the way. Somebody held up as a shield doesn't help in melee or against a shot at the head. '' = the body. */
+export function inFront(S, f, { melee, head } = {}) { const l = f && f.kind !== 'car' ? covers(S, f) : []; return (melee || head ? l.find(c => c.kind !== 'human') : l[0])?.kind || ''; }
 /** What's between somebody and a bullet, best first: [{ kind: 'shield'|'human'|'cover'|'glass', name, hp, max }]. */
 export function covers(S, f) {
   const u = unit(S, f), out = [], car = f.inCar && fighter(S.F, f.inCar); if (f.human && f.hold) out.push({ kind: 'human', name: fighter(S.F, f.hold)?.name || 'Whoever they hold', hp: null });
@@ -197,7 +199,7 @@ class Table {
     const d = this.dice(p.dice, op.dmg), x = p.times > 1 ? burst(r?.by ?? 1, p.times) : 1; let dmg = d.total * x, why = `${d.rolls.join(' + ')}${x > 1 ? `, × ${x} for beating it by ${r.by}` : ''}`; if (aw.firstHitDamage && f.spot !== this.F.round) { dmg += num(aw.firstHitDamage.n); f.spot = this.F.round; why += `, ${aw.firstHitDamage.name} ${signed(aw.firstHitDamage.n)}`; } if (num(op.more)) { dmg = Math.max(0, dmg + num(op.more)); why += `, by hand ${signed(num(op.more))}`; }
     const crit = d.sixes >= 2; this.out = { ...this.out, dmg, crit6: crit }; this.say(`Damage: ${why === String(dmg) ? '' : `${why} = `}${dmg}${crit && !arm.noCrit && !fx.rubber ? '. Two sixes: a Critical Injury' : ''}.`, f.pc ? `${dmg} damage.` : null);
     for (const t of hits) {
-      const hit = { dmg, crit, half: p.half, where: p.aimed && ['head', 'weak'].includes(op.at) ? op.at : 'body' }, res = this.land(t, hit, { fx, arm, block: op.block?.[t.id] || '', blast: arm.blast }), through = res?.through > 0;
+      const hit = { dmg, crit, half: p.half, where: p.aimed && ['head', 'weak'].includes(op.at) ? op.at : 'body' }, res = this.land(t, hit, { fx, arm, block: op.block?.[t.id] ?? inFront(this.S, t, { melee: p.melee, head: p.aimed && op.at === 'head' }), blast: arm.blast }), through = res?.through > 0;
       if (p.move) { if (p.move.fx.prone) { t.prone = true; if (t.inCar) this.leave(t); this.say(`${nm(t)} is on the ground.`, `${pubName(t)} is on the ground.`); } let i = op.at === 'head' ? p.move.fx.head : p.move.fx.injury; if (i === '@body') for (let k = 0; k < 20 && (i === '@body' || i === p.move.fx.not); k++) i = injuryFor(arr(t.pc ? this.chars[t.pc].injuries : t.injuries), 'body', this.rnd)?.id; if (i && res) this.injure(t, i); }      // @body: whichever the table gives, but one
       else if (p.aimed && through && t.kind !== 'car') { if (op.at === 'leg') this.injure(t, n.aim.leg); if (op.at === 'item') this.say(`${nm(t)} drops one thing ${nm(f)} picks.`, `${pubName(t)} drops what they were holding.`); }
     }

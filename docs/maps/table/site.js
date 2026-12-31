@@ -24,7 +24,7 @@ export async function hello() {
 // ---------------------------------------------------------------- who plays: their own sheets, as they are now
 const item = () => (camp ? book.get(camp) : null), who = () => (dnd ? (camp ? item()?.d.who : book.all('k').find(k => k.owner === 0)?.d.who) : item()?.d.who) || null, seat = n => n || OWNER;
 const called = n => cloud.who()?.players.find(p => p.id === n)?.name || cloud.who()?.mates.find(p => p.id === n)?.name || book.names?.[n] || (n ? 'A player' : 'The DM');
-async function party(g, { heroCard, mechCard }) {
+async function party(g, { heroCard, mechCard, pcCard }) {
   if (g !== game) return []; await Promise.all([book.fresh(), cloud.fresh()].map(p => Promise.resolve(p).catch(() => {}))); const out = [], add = (o, name, card, ref) => out.push({ owner: seat(o), key: `${seat(o)}-${out.length}`, name, card, ref });
   if (dnd) {
     const me = book.me(), boss = me === 0 && !item()?.d.seat, in_ = who(), key = camp || 'main', { R } = await B.sheetRules(), { rulesWith } = await import('../../worlds/dnd/characters/players.js');
@@ -32,7 +32,7 @@ async function party(g, { heroCard, mechCard }) {
     const here = all.filter(x => x.ch.camp === key), l = [...here, ...all.filter(x => !x.ch.camp && !here.some(y => y.owner === x.owner))];
     for (const x of l) try { const lv = levelOf(book.map.values(), x.ch, x.owner)?.lv, r = x.pack ? rulesWith(x.pack) : R, ch = tidy(atLevel(x.ch, lv), x.ch.id), name = ch.name || called(x.owner); add(x.owner, name, heroCard(r.resolve(ch), r, name), ch.look?.mini || ''); } catch (e) { console.error(e); add(x.owner, x.ch.name || called(x.owner)); }
   } else if (game === 'lancer') { const S = await import('../../worlds/lancer/store.js'), L = await B.lancerBook(), c = S.campOf(camp); for (const p of c ? S.crewOf(c) : []) { const o = p.owner ?? book.me(), name = p.callsign || p.name || called(o); try { add(o, name, p.mechs?.length ? mechCard(p, L, name) : undefined); } catch (e) { console.error(e); add(o, name); } } }
-  else for (const i of book.all('a').filter(x => x.d.g === game && x.d.t === 'pc' && x.d.v === camp)) add(i.owner, i.d.ch?.handle || i.d.ch?.callsign || i.d.ch?.name || called(i.owner));
+  else for (const i of book.all('a').filter(x => x.d.g === game && x.d.t === 'pc' && x.d.v === camp)) if (game === 'cyberpunkred' && i.d.ch) { const name = i.d.ch.handle || i.d.ch.name || called(i.owner); try { add(i.owner, name, pcCard(await B.cyberBook(), i.d.ch, name)); } catch (e) { console.error(e); add(i.owner, name); } } else add(i.owner, i.d.ch?.handle || i.d.ch?.callsign || i.d.ch?.name || called(i.owner));
   for (const n of who() || (dnd ? cloud.who()?.players || [] : []).map(p => p.id)) if (!runs(game, camp) || n !== book.me()) if (!out.some(x => x.owner === seat(n)) && !(dnd && !who())) add(n, called(n)); return out.slice(0, 12);      // somebody without a character yet still gets a mini
 }
 /** The windows over the table (windows.js): the World Book, and for a player their own sheet and notes. */
@@ -46,12 +46,12 @@ const numbers = async refs => (await import('./cards.js')).numbers(game, refs);
 
 // ---------------------------------------------------------------- what only whoever runs the game gets
 const own = i => ({ id: i.id, name: i.d.name, size: [i.d.map.cols, i.d.map.rows], hex: i.d.map.grid === 'hex', floors: i.d.map.floors, own: true, game, light: [], waves: [], notes: [], monsters: null });
-const foes = () => (dnd ? B.ready('dnd').then(() => new Map(B.everyBeast().map(c => [c.slug, { slug: c.slug, name: c.name, size: c.size }]))) : game === 'lancer' ? B.lancerBook().then(L => new Map(L.LN.npcs.filter(x => !x.template).map(x => [x.id, { name: x.name, slug: x.id }]))) : Promise.resolve(null));
+const foes = () => (dnd ? B.ready('dnd').then(() => new Map(B.everyBeast().map(c => [c.slug, { slug: c.slug, name: c.name, size: c.size }]))) : game === 'lancer' ? B.lancerBook().then(L => new Map(L.LN.npcs.filter(x => !x.template).map(x => [x.id, { name: x.name, slug: x.id }]))) : game === 'cyberpunkred' ? B.cyberBook().then(L => new Map(L.F.fightable().map(x => [x.id, { name: x.name, slug: x.id }]))) : Promise.resolve(null));
 const SIZES = { Large: 2, Huge: 3, Gargantuan: 4 }, slug = () => (dnd && item()?.d.from) || '';
 export async function dm(p) {
   if (!runs(game, camp)) throw new Error('Only the DM can do that.'); const u = new URL(p, 'http://x/'), path = u.pathname.slice(1);
   if (path === 'cards.json') return numbers((u.searchParams.get('refs') || '').split(',').filter(Boolean).slice(0, 300));
-  if (path === 'creatures.json') return dnd ? B.ready('dnd').then(() => B.everyBeast().filter(c => c.slug && c.name).map(c => [c.slug, c.name, SIZES[c.size] || 1]).sort((a, b) => a[1].localeCompare(b[1]))) : [];
+  if (path === 'creatures.json') return dnd ? B.ready('dnd').then(() => B.everyBeast().filter(c => c.slug && c.name).map(c => [c.slug, c.name, SIZES[c.size] || 1]).sort((a, b) => a[1].localeCompare(b[1]))) : game === 'cyberpunkred' ? B.cyberBook().then(L => L.F.fightable().map(x => [x.id, x.name, 1]).sort((a, b) => a[1].localeCompare(b[1]))) : [];
   if (path === 'library.json') { const mine = mapsOf(game, camp).map(own), l = dnd ? await mapsFor(slug()) : []; return [...(mine.length ? [{ id: 'own', name: 'Saved to this campaign', maps: mine }] : []), ...l]; }
   const [c, id] = path.split('/'); if (c === 'own') return mapReady(id, await foes()); const { data: m } = await cloud.call('GET', `/m/${c}/${id}`), n = await numbers([...new Set(m.dm.creatures.map(x => x.ref).filter(Boolean))]); return { ...m, party: n.party, cards: n.cards };
 }
