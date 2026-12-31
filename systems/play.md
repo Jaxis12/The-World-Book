@@ -781,7 +781,10 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 | File | What's in it |
 |---|---|
 | `docs/maps/table/` | The table itself. **Copied** from the owner's private folder (`to_site.mjs` there): never change it here. `rules.js` is the whole board as data and runs on both sides, `fight.js` the turns, `dnd.js` and `lancer.js` each game's rules, `cards.js` turns sheets and stat blocks into numbers, `view3d.js` the 3D view |
-| `docs/maps/table/site.js` (`hello`, `dm`, `waiting`, `open`, `picture`) | what the site gives the table: the way in, the maps, the party, the creatures |
+| `docs/maps/table/look.css`, `tour.js` (`tour`, `offer`) | how the screen looks and where everything sits, and the short tour behind "How this works" |
+| `docs/maps/table/windows.js` (`windows`) and `link.js` (`link`, `theirs`) | windows that float over the table with real pages of the World Book in them, and what such a page may do on the board |
+| `docs/js/maps/inside.js` (`fightHere`) | the buttons at a fight in the game master's notes, when the book is in such a window |
+| `docs/maps/table/site.js` (`hello`, `dm`, `waiting`, `open`, `picture`, `windows`) | what the site gives the table: the way in, the maps, the party, the creatures |
 | `docs/maps/table/books.js` (`ready`, `sheetRules`, `lancerBook`, `beasts`) | the books for the numbers, in the game master's browser |
 | `docs/js/maps/campmaps.js` (`mapsFor`, `fightsOf`, `fightOf`, `entry`) | the maps of ready-made campaigns, and which fight is on which |
 | `docs/js/maps/play.js` (`tableUrl`, `tableLink`, `TABLES`) | links to it from a book |
@@ -793,6 +796,10 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 - The game master's browser works out everybody's numbers and sends them with the board. The room checks every move and every roll, and sends each person their own picture of the board.
 - Ready-made maps are in the database table `maps`. A campaign's maps go only to whoever may run it, like its pack.
 
+- The panel has a few parts (Everybody, Chosen, Fog & light, Map, Notes), one at a time. God emperor mode puts them side by side on a very wide screen (`body.emperor` in `look.css`).
+- In a fight a figure is dragged no further than its movement, with that area shown. The game master too; holding Ctrl lets them move somebody anyway, free of charge.
+- The windows show the site itself with `?inside=1`: no footer, no "Join map". A fight in the notes finds the board as `parent.worldbookTable` and reveals exactly its own creatures: in ready-made campaigns by the list of figures in `fights`, in the game master's own by creature and number.
+
 **Copy it into another game**
 1. Add the game to `TABLES` (`play.js`) and `TABLE_GAMES` (`cloud/worker.js`), and put `tableLink(game, camp)` where the campaign's maps are. That gives the board, the fog and the minis.
 2. For fight rules: a file beside `lancer.mjs` in the table's own folder with the same exports, cards for its characters and creatures in `cards.mjs`, and its party in `party()` in `docs/maps/table/site.js`.
@@ -803,6 +810,17 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 (6) Start the fight. The player drags their mini, picks an action and presses "Confirm" when it's their turn.
 
 **Watch out:** changing `cloud/` restarts the rooms, so don't publish while a group is playing. `tests/test_table_online.mjs` plays it through with a real server.
+
+## A layout for one person's very wide screen
+
+**What it does:** a switch in the game master's own menu on the shelf ("God emperor mode"). On a window of 2400 px or wider it lays out some pages side by side. Everybody else's pages stay as they are.
+**Where:** `docs/js/shared/emperor.js` (`emperor`, `setEmperor`, `start`), `docs/css/emperor.css`; the live table reads the same setting. It follows the person's code through `docs/js/shared/prefs.js`.
+
+**To copy it:** every rule starts with `body.emperor`, so a page is added with CSS only. Keep pages for reading narrow: long lines read badly.
+**Example tutorial:** (1) On the shelf open the menu "Signed in as the DM" and tick "God emperor mode". (2) Open a bubble on the storyboard: the board stands left, and everything about "The old mill" beside it in three columns.
+(3) Make the window narrow: the normal page is back.
+
+**Tests:** `tests/test_emperor.mjs`.
 
 ## Session write-up
 

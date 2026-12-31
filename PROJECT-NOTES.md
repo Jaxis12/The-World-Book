@@ -562,6 +562,9 @@ one shared battle map per campaign that everybody plays on at the same time, on 
 - **Action cards are only for D&D**, and each player switches them on. Every other game gets a way of choosing actions in its own style later; the owner designs those.
 - **Ready-made D&D campaigns:** every fight has a map with its monsters on it, except in one campaign the owner left out for now. The maps are private, in the database, only for whoever runs that campaign.
 - **Don't publish while a group is playing:** it cuts the live connections for a moment.
+- **God emperor mode** (the owner, 2026-12-30): a switch in the DM's menu on the shelf that lays out the live table, the storyboard and D&D's lists for the owner's very wide screen. It does nothing on a normal screen.
+- **The table's own screen:** a few parts instead of one long bar, a short tour, and windows over the map: the World Book for the DM, the sheet and notes for players. A fight in the DM's notes there reveals its own monsters and rolls initiative.
+- **Movement in a fight is a limit for the DM too**, shown in blue while dragging. Ctrl moves somebody anyway, for a shove or a teleport.
 - Later: items on the table, cards when hovering over the log, fancier cards, spell effects, printing maps at real size.
 
 ## 9. Open decisions

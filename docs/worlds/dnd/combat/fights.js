@@ -58,8 +58,8 @@ export function fightsBox(S, b, can) {
 /** Wires that part up again after it's drawn. */
 export function fightsReady(S, side, id) {
   for (const r of side.querySelectorAll('[data-note]')) S.rich(r, S.by.get(id).d.fights[r.dataset.note].note, id);
-  const from = S.camps.find(c => c.id === S.camp)?.from, spots = [...side.querySelectorAll('[data-onmap]')]; if (!from || !spots.length || S.book.demo) return;      // a ready-made campaign: its fights stand ready on battle maps
-  Promise.all([import('../../../js/maps/campmaps.js'), import('../../../js/maps/play.js')]).then(async ([{ entry, fightsOf }, { tableLink }]) => { const l = await fightsOf(from); for (const el of spots) if (el.isConnected && entry(l, S.by.get(id), Number(el.dataset.onmap))) el.outerHTML = `${tableLink('dnd', S.camp, 'Set up on the map', { fight: `${id}.${el.dataset.onmap}` })} `; }).catch(() => {});
+  const from = S.camps.find(c => c.id === S.camp)?.from, spots = [...side.querySelectorAll('[data-onmap]')]; if (spots.length && !S.book.demo && window.parent !== window) import('../../../js/maps/inside.js').then(({ fightHere }) => fightHere(S, id, spots, from)).catch(() => {}); if (!from || !spots.length || S.book.demo) return;      // a ready-made campaign: its fights stand ready on battle maps
+  Promise.all([import('../../../js/maps/campmaps.js'), import('../../../js/maps/play.js')]).then(async ([{ entry, fightsOf }, { tableLink }]) => { const l = await fightsOf(from); for (const el of spots) if (el.isConnected && entry(l, S.by.get(id), Number(el.dataset.onmap))) el.innerHTML = `${tableLink('dnd', S.camp, 'Set up on the map', { fight: `${id}.${el.dataset.onmap}` })} `; }).catch(() => {});
 }
 /** A stat block, right here. */
 export function showStats(S, slug) {

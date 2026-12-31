@@ -493,3 +493,4 @@ details.older { margin-top: .8rem; border-top: 1px solid var(--line, #8884); pad
 @media (max-width: 600px) { .hero-bar { top: 0; } .hero-bar label { flex: 1 1 8rem; } .hero-bar input { width: 0; } .hero-bar .primary { flex: 1 1 100%; } }
 
 .bag-sale { margin-top: 1rem; padding: .6rem .9rem; } .bag-sale > summary { cursor: pointer; } .bag-sell { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 0 0 .5rem; } .it-worth { margin: .3rem 0; } .coin-boxes input { width: 100%; }
+/* a page shown in a window over the live table (docs/maps/table/windows.js) */ body.inside .foot { display: none; } body.inside main { padding: .6rem; }

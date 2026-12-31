@@ -25,7 +25,7 @@ export async function hello() {
 const item = () => (camp ? book.get(camp) : null), who = () => (dnd ? (camp ? item()?.d.who : book.all('k').find(k => k.owner === 0)?.d.who) : item()?.d.who) || null, seat = n => n || OWNER;
 const called = n => cloud.who()?.players.find(p => p.id === n)?.name || cloud.who()?.mates.find(p => p.id === n)?.name || book.names?.[n] || (n ? 'A player' : 'The DM');
 async function party(g, { heroCard, mechCard }) {
-  if (g !== game) return []; const out = [], add = (o, name, card, ref) => out.push({ owner: seat(o), key: `${seat(o)}-${out.length}`, name, card, ref });
+  if (g !== game) return []; await Promise.all([book.fresh(), cloud.fresh()].map(p => Promise.resolve(p).catch(() => {}))); const out = [], add = (o, name, card, ref) => out.push({ owner: seat(o), key: `${seat(o)}-${out.length}`, name, card, ref });
   if (dnd) {
     const me = book.me(), boss = me === 0 && !item()?.d.seat, in_ = who(), key = camp || 'main', { R } = await B.sheetRules(), { rulesWith } = await import('../../worlds/dnd/characters/players.js');
     const all = [...cloud.items().filter(i => !i.data.game).map(i => ({ owner: i.owner ?? me, data: i.data })), ...(boss ? [] : cloud.party().filter(p => p.camps?.includes(key)))].map(x => ({ owner: x.owner, pack: x.data.pack, ch: x.data.character })).filter(x => x.ch && !x.ch.legend && (!in_ || in_.includes(x.owner)) && !(me === 0 && !x.owner));
@@ -34,6 +34,13 @@ async function party(g, { heroCard, mechCard }) {
   } else if (game === 'lancer') { const S = await import('../../worlds/lancer/store.js'), L = await B.lancerBook(), c = S.campOf(camp); for (const p of c ? S.crewOf(c) : []) { const o = p.owner ?? book.me(), name = p.callsign || p.name || called(o); try { add(o, name, p.mechs?.length ? mechCard(p, L, name) : undefined); } catch (e) { console.error(e); add(o, name); } } }
   else for (const i of book.all('a').filter(x => x.d.g === game && x.d.t === 'pc' && x.d.v === camp)) add(i.owner, i.d.ch?.handle || i.d.ch?.callsign || i.d.ch?.name || called(i.owner));
   for (const n of who() || (dnd ? cloud.who()?.players || [] : []).map(p => p.id)) if (!runs(game, camp) || n !== book.me()) if (!out.some(x => x.owner === seat(n)) && !(dnd && !who())) add(n, called(n)); return out.slice(0, 12);      // somebody without a character yet still gets a mini
+}
+/** The windows over the table (windows.js): the World Book, and for a player their own sheet and notes. */
+export async function windows(boss) {
+  const { BOOKS } = await import('../../js/shelf/books.js'), { ownOf } = await import('../../js/shelf/characters.js'), b = BOOKS.find(x => x.id === game), url = '../../index.html?inside=1'; if (!b) return [];
+  const out = [{ id: 'book', label: 'World Book', tip: 'Look something up without leaving the table', url, page: dnd ? (boss ? '#/story' : '#/spells') : b.enter, keep: true }]; if (boss) return out;
+  const me = book.me(), key = dnd ? camp || 'main' : camp, w = await b.world().catch(() => null), l = (w?.characters ? await w.characters().catch(() => []) : ownOf(cloud.items(), game, me)).filter(x => !x.end && !x.ch.legend), at = x => x.ch.camp || x.ch.voyage || x.ch.case || '', one = l.find(x => at(x) === key) || l.find(x => !at(x)) || (l.length === 1 ? l[0] : null);
+  out.unshift({ id: 'sheet', label: 'My sheet', tip: 'Your character, in a window you can move', url, page: one ? `${b.sheet || `${b.sheets}/`}${encodeURIComponent(one.ch.id)}` : b.sheets }); if (dnd) out.splice(1, 0, { id: 'notes', label: 'My notes', tip: 'Your own notes, in a window you can move', url, page: '#/mine/notes' }); return out;
 }
 const numbers = async refs => (await import('./cards.js')).numbers(game, refs);
 

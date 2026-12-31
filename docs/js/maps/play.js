@@ -46,7 +46,7 @@ export function openFor(game, b = book, now = Date.now()) {
 /** Shows "Join map" on this game's pages while a map is open; asking again changes nothing. inBook: () => is one of its pages open? */
 const watched = new Set();
 export function watchTable(game, inBook = () => document.body.dataset.book === game, b = book) {
-  if (!TABLES.includes(game) || watched.has(game)) return; watched.add(game); let card = null, was = ''; const small = k => { try { return sessionStorage.getItem('worldbook.join') === k; } catch { return false; } };
+  if (!TABLES.includes(game) || watched.has(game) || new URLSearchParams(location.search).has('inside')) return; watched.add(game); let card = null, was = ''; const small = k => { try { return sessionStorage.getItem('worldbook.join') === k; } catch { return false; } };
   const draw = () => {
     const o = inBook() ? openFor(game, b) : null, k = o ? `${o.board}|${o.when}|${o.name}` : '', now = k && `${k}|${small(k)}`; if (now === was) return; was = now; card?.remove(); card = null; if (!k) return; look();
     card = document.createElement('div'); card.className = `mb-join${small(k) ? ' small' : ''}`; card.setAttribute('role', 'status'); card.innerHTML = `<p>${small(k) ? 'The map is open' : 'Your game master has opened a map'}</p>${small(k) ? '' : `<b>${esc(o.name)}</b>`}<div><a class="btn primary" target="worldbook-join" href="${esc(tableUrl(game, o.camp, { join: 1 }))}">Join map</a>${small(k) ? '' : '<button type="button" class="btn">Not now</button>'}</div>`;

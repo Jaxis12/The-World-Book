@@ -3,6 +3,7 @@ import './shared/view.js';      // first: in the player view it puts the browser
 import { esc } from './shared/text.js';
 import { cloud } from './shared/cloud.js';
 import { start } from './shared/prefs.js';
+import { start as wide } from './shared/emperor.js';
 import { view, setTitle, $ } from './shared/page.js';
 import { bookOf, mayOpen, onShelf } from './shelf/books.js';
 import { shelfPage } from './shelf/shelf.js';
@@ -50,4 +51,4 @@ document.addEventListener('keydown', e => {
   }
 });
 route();
-start();      // the bookmarks, notes and settings saved under this person's code
+document.body.classList.toggle('inside', new URLSearchParams(location.search).has('inside')); wide(); start();      // the bookmarks, notes and settings saved under this person's code

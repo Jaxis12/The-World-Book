@@ -4,6 +4,7 @@ import { cloud } from '../shared/cloud.js';
 import { view, setTitle, $ } from '../shared/page.js';
 import { BOOKS, mayOpen, wordOf } from './books.js';
 import { access } from './access.js';
+import { emperor, setEmperor } from '../shared/emperor.js';
 
 let cur = 0, open = -1, camps = null, touch = false, drawn = 0, campsOf = {};
 const world = () => BOOKS[0].world(), who = () => cloud.who(), inside = () => !!who() && !who().off;
@@ -12,12 +13,12 @@ export function shelfPage(said = '') {
   setTitle(''); open = -1; const now = ++drawn, me = who();
   view.innerHTML = `<div class="sh-page">
     <header class="sh-top"><h1>Pick a World Book</h1>${!cloud.available() ? '' : inside() ? `<details class="sh-me"><summary>${me.me.role === 'dm' ? 'Signed in as the DM' : `Signed in as ${esc(me.me.name)}`}</summary><div>
-        ${me.me.role === 'dm' ? '<button type="button" data-do="access">Players and access</button>' : ''}<a href="#/campaigns">Campaigns</a><a href="#/characters">Your characters</a><button type="button" data-do="out">Sign out</button></div></details>`
+        ${me.me.role === 'dm' ? '<button type="button" data-do="access">Players and access</button>' : ''}<a href="#/campaigns">Campaigns</a><a href="#/characters">Your characters</a>${me.me.role === 'dm' ? `<label title="Lays out the live table and the campaign pages for a very wide screen. Other screens stay as they are."><input type="checkbox" role="switch" data-emperor ${emperor() ? 'checked' : ''}> God emperor mode</label>` : ''}<button type="button" data-do="out">Sign out</button></div></details>`
     : `<form class="sh-in"><label for="shCode">Your code</label><input id="shCode" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="sh-btn go">Sign in</button></form>`}</header>
     <p class="sh-said" role="status">${esc(said) || (me?.off ? `The code for ${esc(me.me.name)} stopped working. Ask your DM for a new one. Your characters are safe in this browser.` : '')}</p>
     <div class="sh-books">${BOOKS.map(cell).join('')}</div>
     <div class="sh-foot"><div><h2></h2><p></p></div><div class="sh-acts"></div></div></div>`;
-  const root = view.firstElementChild; root.addEventListener('click', press); root.addEventListener('submit', signIn);
+  const root = view.firstElementChild; root.addEventListener('click', press); root.addEventListener('submit', signIn); root.addEventListener('change', e => { if ('emperor' in e.target.dataset) { setEmperor(e.target.checked); say(e.target.checked ? `God emperor mode is on.${innerWidth < 2400 ? ' You’ll see it on your wide screen.' : ''}` : 'God emperor mode is off.'); } });
   root.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; });
   root.addEventListener('pointerover', e => { const c = e.target.closest('.sh-cell'); if (c && e.pointerType === 'mouse' && open < 0) pick(+c.dataset.b); });
   root.addEventListener('focusin', e => { const c = e.target.closest('.sh-book'); if (c && !touch) pick(+c.parentNode.dataset.b); });
