@@ -86,7 +86,7 @@ export async function editItems(S, id, shop = true) {
 
 const SHAPE = /\b(ring|cloak|boots|gloves|gauntlets|bracers|amulet|necklace|periapt|medallion|brooch|belt|helm|hat|circlet|crown|goggles|eyes|robe|staff|wand|rod|orb|stone|gem|figurine|horn|pipes|bag|cube|lantern|carpet|rug|broom|mirror|deck|tome|manual|book|scroll|potion|oil|dust|rope|chain|shield|armou?r|mail|dagger|mace|hammer|axe|bow|sword|blade|spear|trident|staff|instrument|tattoo|crystal|mask|coin|key)\b/i, AN = w => `${/^[aeiou]/i.test(w) ? 'An' : 'A'} ${w}`;
 /** What someone sees who doesn't know the item: "An unidentified ring". */
-const looksLike = x => { const w = (SHAPE.exec(x.kind?.split('(')[1] || '') || SHAPE.exec(x.name) || SHAPE.exec(x.kind || ''))?.[1].toLowerCase() || 'thing', many = /^(boots|gloves|gauntlets|bracers|goggles|eyes|pipes)$/.test(w); return many ? `Unidentified ${w === 'eyes' ? 'lenses' : w}` : AN(`unidentified ${w}`); };
+export const looksLike = x => { const w = (SHAPE.exec(x.kind?.split('(')[1] || '') || SHAPE.exec(x.name) || SHAPE.exec(x.kind || ''))?.[1].toLowerCase() || 'thing', many = /^(boots|gloves|gauntlets|bracers|goggles|eyes|pipes)$/.test(w); return many ? `Unidentified ${w === 'eyes' ? 'lenses' : w}` : AN(`unidentified ${w}`); };
 /** Its kind without giving anything away: a sword still works as a sword. */
 const plainKind = (x, R) => { const b = bagPiece(R, { n: x.name.replace(/ ?\+\d.*/, ''), k: x.kind }); return b ? `${b.w ? 'weapon' : b.a.kind === 'shield' ? 'shield' : 'armor'} (${b.base.toLowerCase()})` : String(x.kind || '').split(/[(,]/)[0].trim(); };
 

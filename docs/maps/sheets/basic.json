@@ -11246,10 +11246,831 @@
     "tall": 1.2
    }
   },
-  "city-ladder": {
+  "city-pooltable": {
    "thing": [
     13,
     60,
+    1,
+    2
+   ],
+   "color": "#345b48",
+   "cat": "furniture",
+   "tall": 0.5,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-arcade": {
+   "thing": [
+    31,
+    60,
+    1,
+    1
+   ],
+   "color": "#516174",
+   "cat": "machines",
+   "tall": 1.1,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.1
+   }
+  },
+  "city-pinball": {
+   "thing": [
+    31,
+    61,
+    1,
+    2
+   ],
+   "color": "#483e61",
+   "cat": "furniture",
+   "tall": 0.6,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 0.6
+   }
+  },
+  "city-booth": {
+   "thing": [
+    29,
+    76,
+    2,
+    2
+   ],
+   "color": "#793f4d",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "most"
+   }
+  },
+  "city-drums": {
+   "thing": [
+    29,
+    78,
+    2,
+    2
+   ],
+   "color": "#a9866e",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-amp": {
+   "thing": [
+    13,
+    62,
+    1,
+    1
+   ],
+   "color": "#39373b",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-mic": {
+   "thing": [
+    31,
+    63,
+    1,
+    1
+   ],
+   "color": "#444a52",
+   "cat": "furniture",
+   "tall": 0.8,
+   "lift": true
+  },
+  "city-curtain": {
+   "thing": [
+    0,
+    84,
+    4,
+    1
+   ],
+   "color": "#802033",
+   "cat": "furniture",
+   "tall": 1.4,
+   "lift": true
+  },
+  "city-freezershelf": {
+   "thing": [
+    29,
+    80,
+    3,
+    1
+   ],
+   "color": "#b4aeaf",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-shower": {
+   "thing": [
+    31,
+    64,
+    1,
+    1
+   ],
+   "color": "#b7c0c3",
+   "cat": "furniture",
+   "tall": 1.2,
+   "lift": true
+  },
+  "city-hottub": {
+   "thing": [
+    30,
+    81,
+    2,
+    2
+   ],
+   "color": "#60a5b8",
+   "cat": "furniture",
+   "tall": 0.4,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-washer": {
+   "thing": [
+    31,
+    65,
+    1,
+    1
+   ],
+   "color": "#869398",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-target": {
+   "thing": [
+    31,
+    66,
+    1,
+    1
+   ],
+   "color": "#ab817a",
+   "cat": "machines",
+   "tall": 1.0,
+   "lift": true
+  },
+  "city-extinguisher": {
+   "thing": [
+    31,
+    67,
+    1,
+    1
+   ],
+   "color": "#884545",
+   "cat": "machines",
+   "tall": 0.4,
+   "lift": true
+  },
+  "city-gunrack": {
+   "thing": [
+    30,
+    83,
+    2,
+    1
+   ],
+   "color": "#464950",
+   "cat": "storage",
+   "tall": 0.9,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 0.9
+   }
+  },
+  "city-autoturret": {
+   "thing": [
+    8,
+    68,
+    1,
+    1
+   ],
+   "color": "#505056",
+   "cat": "machines",
+   "tall": 0.8,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-girder": {
+   "thing": [
+    4,
+    84,
+    3,
+    1
+   ],
+   "color": "#654c43",
+   "cat": "structure",
+   "tall": 0.4,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-pickup": {
+   "thing": [
+    16,
+    84,
+    2,
+    4
+   ],
+   "color": "#6d2e32",
+   "cat": "vehicles",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-roadsign": {
+   "thing": [
+    31,
+    68,
+    1,
+    1
+   ],
+   "color": "#406e5d",
+   "cat": "structure",
+   "tall": 1.4,
+   "lift": true
+  },
+  "city-lift": {
+   "thing": [
+    8,
+    69,
+    1,
+    1
+   ],
+   "color": "#797c7b",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-bomb": {
+   "thing": [
+    31,
+    69,
+    1,
+    1
+   ],
+   "color": "#783631",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-camera": {
+   "thing": [
+    8,
+    70,
+    1,
+    1
+   ],
+   "color": "#6a6467",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-clothesrack": {
+   "thing": [
+    18,
+    84,
+    2,
+    1
+   ],
+   "color": "#6f575f",
+   "cat": "storage",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-mannequin": {
+   "thing": [
+    31,
+    70,
+    1,
+    1
+   ],
+   "color": "#824e5e",
+   "cat": "furniture",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-showcase": {
+   "thing": [
+    20,
+    84,
+    2,
+    1
+   ],
+   "color": "#404f59",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-limbrack": {
+   "thing": [
+    22,
+    84,
+    2,
+    1
+   ],
+   "color": "#5f6162",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-medshelf": {
+   "thing": [
+    24,
+    84,
+    2,
+    1
+   ],
+   "color": "#adb7af",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-ripperchair": {
+   "thing": [
+    31,
+    71,
+    1,
+    2
+   ],
+   "color": "#5a343b",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-capsule": {
+   "thing": [
+    31,
+    73,
+    1,
+    2
+   ],
+   "color": "#7c7f89",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-reception": {
+   "thing": [
+    0,
+    85,
+    3,
+    1
+   ],
+   "color": "#809297",
+   "cat": "furniture",
+   "tall": 0.7,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-bottles": {
+   "thing": [
+    30,
+    84,
+    2,
+    1
+   ],
+   "color": "#674551",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-holo": {
+   "thing": [
+    31,
+    75,
+    1,
+    1
+   ],
+   "color": "#594f62",
+   "cat": "lights",
+   "tall": 1.2,
+   "lift": true
+  },
+  "city-grill": {
+   "thing": [
+    3,
+    85,
+    2,
+    1
+   ],
+   "color": "#846c5f",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-growbed": {
+   "thing": [
+    5,
+    85,
+    2,
+    1
+   ],
+   "color": "#646a5a",
+   "cat": "nature",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-plushbin": {
+   "thing": [
+    31,
+    76,
+    1,
+    1
+   ],
+   "color": "#8c7b60",
+   "cat": "storage",
+   "tall": 0.5,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-recordbin": {
+   "thing": [
+    18,
+    85,
+    2,
+    1
+   ],
+   "color": "#694c45",
+   "cat": "storage",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-conveyor": {
+   "thing": [
+    20,
+    85,
+    3,
+    1
+   ],
+   "color": "#4c4948",
+   "cat": "machines",
+   "tall": 0.5,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-foodbelt": {
+   "thing": [
+    23,
+    85,
+    3,
+    1
+   ],
+   "color": "#725b49",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-robotarm": {
+   "thing": [
+    30,
+    85,
+    2,
+    2
+   ],
+   "color": "#82543b",
+   "cat": "machines",
+   "tall": 1.5,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.5
+   }
+  },
+  "city-press": {
+   "thing": [
+    0,
+    86,
+    2,
+    2
+   ],
+   "color": "#63716a",
+   "cat": "machines",
+   "tall": 1.3,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.3
+   }
+  },
+  "city-mixer": {
+   "thing": [
+    2,
+    86,
+    3,
+    3
+   ],
+   "color": "#9a886e",
+   "cat": "machines",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-palletrack": {
+   "thing": [
+    5,
+    86,
+    3,
+    1
+   ],
+   "color": "#766152",
+   "cat": "storage",
+   "tall": 1.8,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.8
+   }
+  },
+  "city-pallet": {
+   "thing": [
+    31,
+    77,
+    1,
+    1
+   ],
+   "color": "#9c8161",
+   "cat": "storage",
+   "tall": 0.6,
+   "model": "crates",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-forklift": {
+   "thing": [
+    31,
+    78,
+    1,
+    2
+   ],
+   "color": "#746137",
+   "cat": "vehicles",
+   "tall": 1.1,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 1.1
+   }
+  },
+  "city-silo": {
+   "thing": [
+    18,
+    86,
+    3,
+    3
+   ],
+   "color": "#bbbebf",
+   "cat": "structure",
+   "tall": 2.6,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 2.6
+   }
+  },
+  "city-pipes": {
+   "thing": [
+    21,
+    86,
+    3,
+    1
+   ],
+   "color": "#796c62",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-seatrow": {
+   "thing": [
+    5,
+    87,
+    3,
+    1
+   ],
+   "color": "#76252e",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-bigscreen": {
+   "thing": [
+    21,
+    87,
+    4,
+    1
+   ],
+   "color": "#4f6d84",
+   "cat": "furniture",
+   "tall": 1.2,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 1.2
+   }
+  },
+  "city-mat": {
+   "thing": [
+    25,
+    87,
+    4,
+    4
+   ],
+   "color": "#885461",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-track": {
+   "thing": [
+    29,
+    87,
+    3,
+    4
+   ],
+   "color": "#625246",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-railcar": {
+   "thing": [
+    5,
+    88,
+    3,
+    8
+   ],
+   "color": "#843f2f",
+   "cat": "vehicles",
+   "tall": 2.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 2.0
+   }
+  },
+  "city-carframe": {
+   "thing": [
+    0,
+    88,
+    2,
+    4
+   ],
+   "color": "#6a6e75",
+   "cat": "vehicles",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 0.7
+   }
+  },
+  "city-sewing": {
+   "thing": [
+    24,
+    86,
+    2,
+    1
+   ],
+   "color": "#695e61",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-ladder": {
+   "thing": [
+    16,
+    80,
     1,
     1
    ],
@@ -11259,8 +12080,8 @@
   },
   "city-hatch": {
    "thing": [
-    31,
-    60,
+    16,
+    81,
     1,
     1
    ],
@@ -11270,8 +12091,8 @@
   },
   "city-worn-car": {
    "thing": [
-    29,
-    76,
+    8,
+    88,
     2,
     4
    ],
@@ -11287,8 +12108,8 @@
   },
   "city-worn-carb": {
    "thing": [
-    30,
-    80,
+    10,
+    88,
     2,
     4
    ],
@@ -11304,8 +12125,8 @@
   },
   "city-worn-cary": {
    "thing": [
-    0,
-    84,
+    12,
+    88,
     2,
     4
    ],
@@ -11321,8 +12142,8 @@
   },
   "city-worn-dumpster": {
    "thing": [
-    2,
-    84,
+    14,
+    88,
     2,
     1
    ],
@@ -11338,8 +12159,8 @@
   },
   "city-worn-vending": {
    "thing": [
-    13,
-    61,
+    16,
+    82,
     1,
     1
    ],
@@ -11355,8 +12176,8 @@
   },
   "city-worn-barrier": {
    "thing": [
-    4,
-    84,
+    16,
+    88,
     2,
     1
    ],
@@ -11371,8 +12192,8 @@
   },
   "city-worn-bench": {
    "thing": [
-    6,
-    84,
+    21,
+    88,
     2,
     1
    ],
@@ -11387,8 +12208,8 @@
   },
   "city-worn-lamp": {
    "thing": [
-    31,
-    61,
+    16,
+    83,
     1,
     1
    ],
@@ -11399,8 +12220,8 @@
   },
   "city-worn-neon": {
    "thing": [
-    16,
-    84,
+    2,
+    89,
     3,
     1
    ],
@@ -11411,8 +12232,8 @@
   },
   "city-worn-ac": {
    "thing": [
-    13,
-    62,
+    7,
+    84,
     1,
     1
    ],
@@ -11427,8 +12248,8 @@
   },
   "city-worn-bags": {
    "thing": [
-    31,
-    62,
+    7,
+    85,
     1,
     1
    ],
@@ -11443,8 +12264,8 @@
   },
   "city-worn-cone": {
    "thing": [
-    31,
-    63,
+    23,
+    88,
     1,
     1
    ],
@@ -11455,8 +12276,8 @@
   },
   "city-worn-counter": {
    "thing": [
-    19,
-    84,
+    14,
+    89,
     3,
     1
    ],
@@ -11472,8 +12293,8 @@
   },
   "city-worn-shelf": {
    "thing": [
-    22,
-    84,
+    17,
+    89,
     3,
     1
    ],
@@ -11489,8 +12310,8 @@
   },
   "city-worn-table": {
    "thing": [
-    31,
-    64,
+    24,
+    88,
     1,
     1
    ],
@@ -11506,8 +12327,8 @@
   },
   "city-worn-stool": {
    "thing": [
-    31,
-    65,
+    20,
+    89,
     1,
     1
    ],
@@ -11518,8 +12339,8 @@
   },
   "city-worn-line": {
    "thing": [
-    31,
-    66,
+    21,
+    89,
     1,
     2
    ],
@@ -11529,8 +12350,8 @@
   },
   "city-worn-crossing": {
    "thing": [
-    30,
-    84,
+    22,
+    89,
     2,
     4
    ],
@@ -11540,8 +12361,8 @@
   },
   "city-worn-manhole": {
    "thing": [
-    8,
-    68,
+    24,
+    89,
     1,
     1
    ],
@@ -11551,8 +12372,8 @@
   },
   "city-worn-pink": {
    "thing": [
-    2,
-    85,
+    14,
+    90,
     4,
     4
    ],
@@ -11562,8 +12383,8 @@
   },
   "city-worn-blue": {
    "thing": [
-    16,
-    85,
+    18,
+    91,
     4,
     4
    ],
@@ -11573,8 +12394,8 @@
   },
   "city-worn-container": {
    "thing": [
-    6,
-    85,
+    2,
+    90,
     2,
     4
    ],
@@ -11590,8 +12411,8 @@
   },
   "city-worn-van": {
    "thing": [
-    20,
-    85,
+    24,
+    91,
     2,
     4
    ],
@@ -11607,8 +12428,8 @@
   },
   "city-worn-truck": {
    "thing": [
-    22,
-    85,
+    26,
+    91,
     3,
     6
    ],
@@ -11624,8 +12445,8 @@
   },
   "city-worn-motorcycle": {
    "thing": [
-    31,
-    68,
+    4,
+    90,
     1,
     2
    ],
@@ -11640,8 +12461,8 @@
   },
   "city-worn-aerocar": {
    "thing": [
-    25,
-    87,
+    8,
+    92,
     4,
     6
    ],
@@ -11657,8 +12478,8 @@
   },
   "city-worn-computer": {
    "thing": [
-    0,
-    88,
+    18,
+    90,
     2,
     1
    ],
@@ -11673,8 +12494,8 @@
   },
   "city-worn-server": {
    "thing": [
-    8,
-    69,
+    20,
+    90,
     1,
     1
    ],
@@ -11690,8 +12511,8 @@
   },
   "city-worn-optable": {
    "thing": [
-    31,
-    70,
+    29,
+    91,
     1,
     2
    ],
@@ -11707,8 +12528,8 @@
   },
   "city-worn-vat": {
    "thing": [
-    8,
-    70,
+    24,
+    90,
     1,
     1
    ],
@@ -11724,8 +12545,8 @@
   },
   "city-worn-chainlink": {
    "thing": [
-    8,
-    88,
+    30,
+    91,
     2,
     1
    ],
@@ -11738,10 +12559,831 @@
     "tall": 1.2
    }
   },
+  "city-worn-pooltable": {
+   "thing": [
+    0,
+    92,
+    1,
+    2
+   ],
+   "color": "#324b3e",
+   "cat": "furniture",
+   "tall": 0.5,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-arcade": {
+   "thing": [
+    1,
+    92,
+    1,
+    1
+   ],
+   "color": "#3c303d",
+   "cat": "machines",
+   "tall": 1.1,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.1
+   }
+  },
+  "city-worn-pinball": {
+   "thing": [
+    4,
+    92,
+    1,
+    2
+   ],
+   "color": "#3e384e",
+   "cat": "furniture",
+   "tall": 0.6,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 0.6
+   }
+  },
+  "city-worn-booth": {
+   "thing": [
+    12,
+    92,
+    2,
+    2
+   ],
+   "color": "#603a43",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "most"
+   }
+  },
+  "city-worn-drums": {
+   "thing": [
+    30,
+    92,
+    2,
+    2
+   ],
+   "color": "#866f61",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-amp": {
+   "thing": [
+    1,
+    93,
+    1,
+    1
+   ],
+   "color": "#333134",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-mic": {
+   "thing": [
+    22,
+    93,
+    1,
+    1
+   ],
+   "color": "#3d4045",
+   "cat": "furniture",
+   "tall": 0.8,
+   "lift": true
+  },
+  "city-worn-curtain": {
+   "thing": [
+    0,
+    94,
+    4,
+    1
+   ],
+   "color": "#622431",
+   "cat": "furniture",
+   "tall": 1.4,
+   "lift": true
+  },
+  "city-worn-freezershelf": {
+   "thing": [
+    12,
+    94,
+    3,
+    1
+   ],
+   "color": "#969393",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-shower": {
+   "thing": [
+    23,
+    93,
+    1,
+    1
+   ],
+   "color": "#989d9f",
+   "cat": "furniture",
+   "tall": 1.2,
+   "lift": true
+  },
+  "city-worn-hottub": {
+   "thing": [
+    15,
+    94,
+    2,
+    2
+   ],
+   "color": "#5c8894",
+   "cat": "furniture",
+   "tall": 0.4,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-washer": {
+   "thing": [
+    29,
+    93,
+    1,
+    1
+   ],
+   "color": "#72777b",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-target": {
+   "thing": [
+    4,
+    94,
+    1,
+    1
+   ],
+   "color": "#856b67",
+   "cat": "machines",
+   "tall": 1.0,
+   "lift": true
+  },
+  "city-worn-extinguisher": {
+   "thing": [
+    17,
+    94,
+    1,
+    1
+   ],
+   "color": "#684140",
+   "cat": "machines",
+   "tall": 0.4,
+   "lift": true
+  },
+  "city-worn-gunrack": {
+   "thing": [
+    22,
+    94,
+    2,
+    1
+   ],
+   "color": "#3e3f44",
+   "cat": "storage",
+   "tall": 0.9,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 0.9
+   }
+  },
+  "city-worn-autoturret": {
+   "thing": [
+    29,
+    94,
+    1,
+    1
+   ],
+   "color": "#44474b",
+   "cat": "machines",
+   "tall": 0.8,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-girder": {
+   "thing": [
+    0,
+    95,
+    3,
+    1
+   ],
+   "color": "#4e403b",
+   "cat": "structure",
+   "tall": 0.4,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-pickup": {
+   "thing": [
+    30,
+    94,
+    2,
+    4
+   ],
+   "color": "#552d2f",
+   "cat": "vehicles",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-worn-roadsign": {
+   "thing": [
+    3,
+    95,
+    1,
+    1
+   ],
+   "color": "#415f53",
+   "cat": "structure",
+   "tall": 1.4,
+   "lift": true
+  },
+  "city-worn-lift": {
+   "thing": [
+    4,
+    95,
+    1,
+    1
+   ],
+   "color": "#656666",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-worn-bomb": {
+   "thing": [
+    12,
+    95,
+    1,
+    1
+   ],
+   "color": "#53322f",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-worn-camera": {
+   "thing": [
+    13,
+    95,
+    1,
+    1
+   ],
+   "color": "#5a5a5d",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-worn-clothesrack": {
+   "thing": [
+    17,
+    95,
+    2,
+    1
+   ],
+   "color": "#59494f",
+   "cat": "storage",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-mannequin": {
+   "thing": [
+    14,
+    95,
+    1,
+    1
+   ],
+   "color": "#6c4953",
+   "cat": "furniture",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-showcase": {
+   "thing": [
+    19,
+    95,
+    2,
+    1
+   ],
+   "color": "#3a434a",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-limbrack": {
+   "thing": [
+    21,
+    95,
+    2,
+    1
+   ],
+   "color": "#555556",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-worn-medshelf": {
+   "thing": [
+    23,
+    95,
+    2,
+    1
+   ],
+   "color": "#909590",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-worn-ripperchair": {
+   "thing": [
+    25,
+    95,
+    1,
+    2
+   ],
+   "color": "#4a3135",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-capsule": {
+   "thing": [
+    29,
+    95,
+    1,
+    2
+   ],
+   "color": "#67676f",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-reception": {
+   "thing": [
+    0,
+    96,
+    3,
+    1
+   ],
+   "color": "#717275",
+   "cat": "furniture",
+   "tall": 0.7,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-bottles": {
+   "thing": [
+    3,
+    96,
+    2,
+    1
+   ],
+   "color": "#583f47",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-worn-holo": {
+   "thing": [
+    5,
+    96,
+    1,
+    1
+   ],
+   "color": "#494550",
+   "cat": "lights",
+   "tall": 1.2,
+   "lift": true
+  },
+  "city-worn-grill": {
+   "thing": [
+    6,
+    96,
+    2,
+    1
+   ],
+   "color": "#6c5c53",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-growbed": {
+   "thing": [
+    12,
+    96,
+    2,
+    1
+   ],
+   "color": "#56594f",
+   "cat": "nature",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-plushbin": {
+   "thing": [
+    14,
+    96,
+    1,
+    1
+   ],
+   "color": "#746958",
+   "cat": "storage",
+   "tall": 0.5,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-recordbin": {
+   "thing": [
+    15,
+    96,
+    2,
+    1
+   ],
+   "color": "#584540",
+   "cat": "storage",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-conveyor": {
+   "thing": [
+    17,
+    96,
+    3,
+    1
+   ],
+   "color": "#413e3e",
+   "cat": "machines",
+   "tall": 0.5,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-foodbelt": {
+   "thing": [
+    20,
+    96,
+    3,
+    1
+   ],
+   "color": "#5d4f44",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-robotarm": {
+   "thing": [
+    23,
+    96,
+    2,
+    2
+   ],
+   "color": "#6d4d3c",
+   "cat": "machines",
+   "tall": 1.5,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.5
+   }
+  },
+  "city-worn-press": {
+   "thing": [
+    0,
+    97,
+    2,
+    2
+   ],
+   "color": "#555f5a",
+   "cat": "machines",
+   "tall": 1.3,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.3
+   }
+  },
+  "city-worn-mixer": {
+   "thing": [
+    2,
+    97,
+    3,
+    3
+   ],
+   "color": "#7a6f5e",
+   "cat": "machines",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-worn-palletrack": {
+   "thing": [
+    5,
+    97,
+    3,
+    1
+   ],
+   "color": "#605249",
+   "cat": "storage",
+   "tall": 1.8,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.8
+   }
+  },
+  "city-worn-pallet": {
+   "thing": [
+    12,
+    97,
+    1,
+    1
+   ],
+   "color": "#7c6954",
+   "cat": "storage",
+   "tall": 0.6,
+   "model": "crates",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-forklift": {
+   "thing": [
+    13,
+    97,
+    1,
+    2
+   ],
+   "color": "#615335",
+   "cat": "vehicles",
+   "tall": 1.1,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 1.1
+   }
+  },
+  "city-worn-silo": {
+   "thing": [
+    14,
+    97,
+    3,
+    3
+   ],
+   "color": "#9b9b9c",
+   "cat": "structure",
+   "tall": 2.6,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 2.6
+   }
+  },
+  "city-worn-pipes": {
+   "thing": [
+    17,
+    97,
+    3,
+    1
+   ],
+   "color": "#665c55",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-seatrow": {
+   "thing": [
+    20,
+    97,
+    3,
+    1
+   ],
+   "color": "#5d272d",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-worn-bigscreen": {
+   "thing": [
+    25,
+    97,
+    4,
+    1
+   ],
+   "color": "#465968",
+   "cat": "furniture",
+   "tall": 1.2,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 1.2
+   }
+  },
+  "city-worn-mat": {
+   "thing": [
+    5,
+    98,
+    4,
+    4
+   ],
+   "color": "#6d4c55",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-worn-track": {
+   "thing": [
+    9,
+    98,
+    3,
+    4
+   ],
+   "color": "#51463e",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-worn-railcar": {
+   "thing": [
+    17,
+    98,
+    3,
+    8
+   ],
+   "color": "#683a30",
+   "cat": "vehicles",
+   "tall": 2.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 2.0
+   }
+  },
+  "city-worn-carframe": {
+   "thing": [
+    20,
+    98,
+    2,
+    4
+   ],
+   "color": "#5c5e62",
+   "cat": "vehicles",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 0.7
+   }
+  },
+  "city-worn-sewing": {
+   "thing": [
+    22,
+    98,
+    2,
+    1
+   ],
+   "color": "#574f50",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
   "city-worn-ladder": {
    "thing": [
-    31,
-    72,
+    29,
+    97,
     1,
     1
    ],
@@ -11751,8 +13393,8 @@
   },
   "city-worn-hatch": {
    "thing": [
-    31,
-    73,
+    12,
+    98,
     1,
     1
    ],
@@ -11762,8 +13404,8 @@
   },
   "city-worn-crater": {
    "thing": [
-    10,
-    88,
+    24,
+    98,
     2,
     2
    ],
@@ -11776,8 +13418,8 @@
   },
   "city-worn-heap": {
    "thing": [
-    12,
-    88,
+    26,
+    98,
     2,
     1
    ],
@@ -11793,8 +13435,8 @@
   },
   "city-worn-sandbags": {
    "thing": [
-    14,
-    88,
+    28,
+    98,
     2,
     1
    ],
@@ -11809,8 +13451,8 @@
   },
   "city-worn-casings": {
    "thing": [
-    31,
-    74,
+    30,
+    98,
     1,
     1
    ],
@@ -11820,8 +13462,8 @@
   },
   "city-worn-scorch": {
    "thing": [
-    29,
-    88,
+    0,
+    99,
     2,
     2
    ],
@@ -11831,8 +13473,8 @@
   },
   "city-tagged-car": {
    "thing": [
-    0,
-    89,
+    12,
+    99,
     2,
     4
    ],
@@ -11848,8 +13490,8 @@
   },
   "city-tagged-carb": {
    "thing": [
-    2,
-    89,
+    22,
+    99,
     2,
     4
    ],
@@ -11865,8 +13507,8 @@
   },
   "city-tagged-cary": {
    "thing": [
-    4,
-    89,
+    26,
+    99,
     2,
     4
    ],
@@ -11882,8 +13524,8 @@
   },
   "city-tagged-dumpster": {
    "thing": [
-    6,
-    89,
+    28,
+    99,
     2,
     1
    ],
@@ -11900,7 +13542,7 @@
   "city-tagged-vending": {
    "thing": [
     31,
-    75,
+    98,
     1,
     1
    ],
@@ -11916,8 +13558,8 @@
   },
   "city-tagged-barrier": {
    "thing": [
-    8,
-    89,
+    30,
+    99,
     2,
     1
    ],
@@ -11932,8 +13574,8 @@
   },
   "city-tagged-bench": {
    "thing": [
-    12,
-    89,
+    2,
+    100,
     2,
     1
    ],
@@ -11948,8 +13590,8 @@
   },
   "city-tagged-lamp": {
    "thing": [
-    31,
-    76,
+    4,
+    100,
     1,
     1
    ],
@@ -11961,7 +13603,7 @@
   "city-tagged-neon": {
    "thing": [
     14,
-    89,
+    100,
     3,
     1
    ],
@@ -11972,8 +13614,8 @@
   },
   "city-tagged-ac": {
    "thing": [
-    31,
-    77,
+    24,
+    100,
     1,
     1
    ],
@@ -11988,8 +13630,8 @@
   },
   "city-tagged-bags": {
    "thing": [
-    31,
-    78,
+    25,
+    100,
     1,
     1
    ],
@@ -12004,8 +13646,8 @@
   },
   "city-tagged-cone": {
    "thing": [
-    31,
-    79,
+    28,
+    100,
     1,
     1
    ],
@@ -12016,8 +13658,8 @@
   },
   "city-tagged-counter": {
    "thing": [
-    17,
-    89,
+    29,
+    100,
     3,
     1
    ],
@@ -12033,8 +13675,8 @@
   },
   "city-tagged-shelf": {
    "thing": [
-    6,
-    90,
+    0,
+    101,
     3,
     1
    ],
@@ -12050,8 +13692,8 @@
   },
   "city-tagged-table": {
    "thing": [
-    16,
-    80,
+    3,
+    101,
     1,
     1
    ],
@@ -12067,8 +13709,8 @@
   },
   "city-tagged-stool": {
    "thing": [
-    29,
-    80,
+    4,
+    101,
     1,
     1
    ],
@@ -12079,8 +13721,8 @@
   },
   "city-tagged-line": {
    "thing": [
-    16,
-    81,
+    14,
+    101,
     1,
     2
    ],
@@ -12090,8 +13732,8 @@
   },
   "city-tagged-crossing": {
    "thing": [
-    20,
-    89,
+    15,
+    101,
     2,
     4
    ],
@@ -12101,8 +13743,8 @@
   },
   "city-tagged-manhole": {
    "thing": [
-    16,
-    83,
+    24,
+    101,
     1,
     1
    ],
@@ -12112,8 +13754,8 @@
   },
   "city-tagged-pink": {
    "thing": [
-    9,
-    90,
+    28,
+    101,
     4,
     4
    ],
@@ -12123,8 +13765,8 @@
   },
   "city-tagged-blue": {
    "thing": [
-    13,
-    90,
+    0,
+    102,
     4,
     4
    ],
@@ -12134,8 +13776,8 @@
   },
   "city-tagged-container": {
    "thing": [
-    17,
-    90,
+    4,
+    102,
     2,
     4
    ],
@@ -12151,8 +13793,8 @@
   },
   "city-tagged-van": {
    "thing": [
-    29,
-    90,
+    6,
+    102,
     2,
     4
    ],
@@ -12168,8 +13810,8 @@
   },
   "city-tagged-truck": {
    "thing": [
-    6,
-    91,
+    8,
+    102,
     3,
     6
    ],
@@ -12186,7 +13828,7 @@
   "city-tagged-motorcycle": {
    "thing": [
     25,
-    84,
+    101,
     1,
     2
    ],
@@ -12201,8 +13843,8 @@
   },
   "city-tagged-aerocar": {
    "thing": [
-    0,
-    93,
+    11,
+    103,
     4,
     6
    ],
@@ -12218,8 +13860,8 @@
   },
   "city-tagged-computer": {
    "thing": [
-    22,
-    91,
+    20,
+    102,
     2,
     1
    ],
@@ -12234,8 +13876,8 @@
   },
   "city-tagged-server": {
    "thing": [
-    25,
-    86,
+    11,
+    102,
     1,
     1
    ],
@@ -12251,8 +13893,8 @@
   },
   "city-tagged-optable": {
    "thing": [
-    31,
-    88,
+    24,
+    102,
     1,
     2
    ],
@@ -12268,8 +13910,8 @@
   },
   "city-tagged-vat": {
    "thing": [
-    29,
-    87,
+    20,
+    103,
     1,
     1
    ],
@@ -12285,8 +13927,8 @@
   },
   "city-tagged-chainlink": {
    "thing": [
-    22,
-    92,
+    21,
+    103,
     2,
     1
    ],
@@ -12299,10 +13941,831 @@
     "tall": 1.2
    }
   },
-  "city-tagged-ladder": {
+  "city-tagged-pooltable": {
+   "thing": [
+    23,
+    103,
+    1,
+    2
+   ],
+   "color": "#3a5f52",
+   "cat": "furniture",
+   "tall": 0.5,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-arcade": {
+   "thing": [
+    25,
+    103,
+    1,
+    1
+   ],
+   "color": "#4e6272",
+   "cat": "machines",
+   "tall": 1.1,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.1
+   }
+  },
+  "city-tagged-pinball": {
+   "thing": [
+    26,
+    103,
+    1,
+    2
+   ],
+   "color": "#594c5f",
+   "cat": "furniture",
+   "tall": 0.6,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 0.6
+   }
+  },
+  "city-tagged-booth": {
+   "thing": [
+    20,
+    104,
+    2,
+    2
+   ],
+   "color": "#71464f",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "most"
+   }
+  },
+  "city-tagged-drums": {
+   "thing": [
+    24,
+    104,
+    2,
+    2
+   ],
+   "color": "#9f816c",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-amp": {
+   "thing": [
+    27,
+    103,
+    1,
+    1
+   ],
+   "color": "#374347",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-mic": {
+   "thing": [
+    22,
+    104,
+    1,
+    1
+   ],
+   "color": "#495a4e",
+   "cat": "furniture",
+   "tall": 0.8,
+   "lift": true
+  },
+  "city-tagged-curtain": {
+   "thing": [
+    26,
+    105,
+    4,
+    1
+   ],
+   "color": "#7e2d44",
+   "cat": "furniture",
+   "tall": 1.4,
+   "lift": true
+  },
+  "city-tagged-freezershelf": {
+   "thing": [
+    0,
+    106,
+    3,
+    1
+   ],
+   "color": "#ab9aa0",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-shower": {
+   "thing": [
+    27,
+    104,
+    1,
+    1
+   ],
+   "color": "#aeaf9f",
+   "cat": "furniture",
+   "tall": 1.2,
+   "lift": true
+  },
+  "city-tagged-hottub": {
+   "thing": [
+    15,
+    105,
+    2,
+    2
+   ],
+   "color": "#71999b",
+   "cat": "furniture",
+   "tall": 0.4,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-washer": {
+   "thing": [
+    22,
+    105,
+    1,
+    1
+   ],
+   "color": "#878c83",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-target": {
+   "thing": [
+    23,
+    105,
+    1,
+    1
+   ],
+   "color": "#a98984",
+   "cat": "machines",
+   "tall": 1.0,
+   "lift": true
+  },
+  "city-tagged-extinguisher": {
+   "thing": [
+    30,
+    105,
+    1,
+    1
+   ],
+   "color": "#6b5f3f",
+   "cat": "machines",
+   "tall": 0.4,
+   "lift": true
+  },
+  "city-tagged-gunrack": {
+   "thing": [
+    3,
+    106,
+    2,
+    1
+   ],
+   "color": "#47524a",
+   "cat": "storage",
+   "tall": 0.9,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 0.9
+   }
+  },
+  "city-tagged-autoturret": {
+   "thing": [
+    31,
+    105,
+    1,
+    1
+   ],
+   "color": "#496269",
+   "cat": "machines",
+   "tall": 0.8,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-girder": {
+   "thing": [
+    5,
+    106,
+    3,
+    1
+   ],
+   "color": "#60534a",
+   "cat": "structure",
+   "tall": 0.4,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-pickup": {
+   "thing": [
+    17,
+    106,
+    2,
+    4
+   ],
+   "color": "#683234",
+   "cat": "vehicles",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-tagged-roadsign": {
    "thing": [
     19,
-    90,
+    106,
+    1,
+    1
+   ],
+   "color": "#436d51",
+   "cat": "structure",
+   "tall": 1.4,
+   "lift": true
+  },
+  "city-tagged-lift": {
+   "thing": [
+    20,
+    106,
+    1,
+    1
+   ],
+   "color": "#6f7a6d",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-tagged-bomb": {
+   "thing": [
+    21,
+    106,
+    1,
+    1
+   ],
+   "color": "#6b3f32",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-tagged-camera": {
+   "thing": [
+    22,
+    106,
+    1,
+    1
+   ],
+   "color": "#7a7476",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-tagged-clothesrack": {
+   "thing": [
+    23,
+    106,
+    2,
+    1
+   ],
+   "color": "#6c585b",
+   "cat": "storage",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-mannequin": {
+   "thing": [
+    25,
+    106,
+    1,
+    1
+   ],
+   "color": "#8a5e4d",
+   "cat": "furniture",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-showcase": {
+   "thing": [
+    26,
+    106,
+    2,
+    1
+   ],
+   "color": "#415558",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-limbrack": {
+   "thing": [
+    28,
+    106,
+    2,
+    1
+   ],
+   "color": "#616661",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-tagged-medshelf": {
+   "thing": [
+    30,
+    106,
+    2,
+    1
+   ],
+   "color": "#a8a49d",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-tagged-ripperchair": {
+   "thing": [
+    0,
+    107,
+    1,
+    2
+   ],
+   "color": "#5c3e44",
+   "cat": "furniture",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-capsule": {
+   "thing": [
+    1,
+    107,
+    1,
+    2
+   ],
+   "color": "#78767d",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-reception": {
+   "thing": [
+    2,
+    107,
+    3,
+    1
+   ],
+   "color": "#758c8e",
+   "cat": "furniture",
+   "tall": 0.7,
+   "model": "table",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-bottles": {
+   "thing": [
+    5,
+    107,
+    2,
+    1
+   ],
+   "color": "#694a4c",
+   "cat": "storage",
+   "tall": 1.0,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-tagged-holo": {
+   "thing": [
+    7,
+    107,
+    1,
+    1
+   ],
+   "color": "#685d5a",
+   "cat": "lights",
+   "tall": 1.2,
+   "lift": true
+  },
+  "city-tagged-grill": {
+   "thing": [
+    15,
+    107,
+    2,
+    1
+   ],
+   "color": "#84675a",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-growbed": {
+   "thing": [
+    19,
+    107,
+    2,
+    1
+   ],
+   "color": "#626660",
+   "cat": "nature",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-plushbin": {
+   "thing": [
+    21,
+    107,
+    1,
+    1
+   ],
+   "color": "#876d5f",
+   "cat": "storage",
+   "tall": 0.5,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-recordbin": {
+   "thing": [
+    22,
+    107,
+    2,
+    1
+   ],
+   "color": "#674546",
+   "cat": "storage",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-conveyor": {
+   "thing": [
+    24,
+    107,
+    3,
+    1
+   ],
+   "color": "#504d46",
+   "cat": "machines",
+   "tall": 0.5,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-foodbelt": {
+   "thing": [
+    27,
+    107,
+    3,
+    1
+   ],
+   "color": "#6b5f4a",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-robotarm": {
+   "thing": [
+    30,
+    107,
+    2,
+    2
+   ],
+   "color": "#795e43",
+   "cat": "machines",
+   "tall": 1.5,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.5
+   }
+  },
+  "city-tagged-press": {
+   "thing": [
+    2,
+    108,
+    2,
+    2
+   ],
+   "color": "#636c63",
+   "cat": "machines",
+   "tall": 1.3,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.3
+   }
+  },
+  "city-tagged-mixer": {
+   "thing": [
+    4,
+    108,
+    3,
+    3
+   ],
+   "color": "#898068",
+   "cat": "machines",
+   "tall": 1.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.0
+   }
+  },
+  "city-tagged-palletrack": {
+   "thing": [
+    7,
+    108,
+    3,
+    1
+   ],
+   "color": "#6e6157",
+   "cat": "storage",
+   "tall": 1.8,
+   "model": "rack",
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 1.8
+   }
+  },
+  "city-tagged-pallet": {
+   "thing": [
+    10,
+    108,
+    1,
+    1
+   ],
+   "color": "#917b61",
+   "cat": "storage",
+   "tall": 0.6,
+   "model": "crates",
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-forklift": {
+   "thing": [
+    15,
+    108,
+    1,
+    2
+   ],
+   "color": "#6e6036",
+   "cat": "vehicles",
+   "tall": 1.1,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 1.1
+   }
+  },
+  "city-tagged-silo": {
+   "thing": [
+    19,
+    108,
+    3,
+    3
+   ],
+   "color": "#aeb2b2",
+   "cat": "structure",
+   "tall": 2.6,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 2.6
+   }
+  },
+  "city-tagged-pipes": {
+   "thing": [
+    22,
+    108,
+    3,
+    1
+   ],
+   "color": "#7c6f61",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-seatrow": {
+   "thing": [
+    25,
+    108,
+    3,
+    1
+   ],
+   "color": "#6b3136",
+   "cat": "furniture",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-bigscreen": {
+   "thing": [
+    7,
+    109,
+    4,
+    1
+   ],
+   "color": "#586679",
+   "cat": "furniture",
+   "tall": 1.2,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 1.2
+   }
+  },
+  "city-tagged-mat": {
+   "thing": [
+    11,
+    109,
+    4,
+    4
+   ],
+   "color": "#7d515c",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-tagged-track": {
+   "thing": [
+    22,
+    109,
+    3,
+    4
+   ],
+   "color": "#5c5044",
+   "cat": "marks",
+   "flat": true
+  },
+  "city-tagged-railcar": {
+   "thing": [
+    25,
+    109,
+    3,
+    8
+   ],
+   "color": "#773e31",
+   "cat": "vehicles",
+   "tall": 2.0,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "most",
+    "tall": 2.0
+   }
+  },
+  "city-tagged-carframe": {
+   "thing": [
+    28,
+    108,
+    2,
+    4
+   ],
+   "color": "#696b6c",
+   "cat": "vehicles",
+   "tall": 0.7,
+   "lift": true,
+   "play": {
+    "solid": true,
+    "cover": "some",
+    "tall": 0.7
+   }
+  },
+  "city-tagged-sewing": {
+   "thing": [
+    0,
+    109,
+    2,
+    1
+   ],
+   "color": "#655d58",
+   "cat": "machines",
+   "tall": 0.6,
+   "lift": true,
+   "play": {
+    "slow": true,
+    "cover": "some"
+   }
+  },
+  "city-tagged-ladder": {
+   "thing": [
+    16,
+    108,
     1,
     1
    ],
@@ -12312,8 +14775,8 @@
   },
   "city-tagged-hatch": {
    "thing": [
-    31,
-    90,
+    16,
+    109,
     1,
     1
    ],
@@ -12323,8 +14786,8 @@
   },
   "city-tagged-tag1": {
    "thing": [
-    4,
-    93,
+    30,
+    109,
     2,
     1
    ],
@@ -12334,8 +14797,8 @@
   },
   "city-tagged-tag2": {
    "thing": [
-    19,
-    93,
+    0,
+    110,
     2,
     1
    ],
@@ -12345,8 +14808,8 @@
   },
   "city-tagged-tag3": {
    "thing": [
-    19,
-    91,
+    2,
+    110,
     1,
     1
    ],
@@ -12356,8 +14819,8 @@
   },
   "city-tagged-splash": {
    "thing": [
-    21,
-    93,
+    7,
+    110,
     2,
     2
    ],
@@ -12367,8 +14830,8 @@
   },
   "city-tagged-litter": {
    "thing": [
-    24,
-    91,
+    3,
+    110,
     1,
     1
    ],
@@ -12378,8 +14841,8 @@
   },
   "city-tagged-tape": {
    "thing": [
-    23,
-    93,
+    15,
+    110,
     3,
     1
    ],
@@ -12390,40 +14853,40 @@
   "house-parquet": {
    "fill": [
     [
-     26,
-     93
+     0,
+     111
     ],
     [
-     27,
-     93
+     1,
+     111
     ],
     [
-     28,
-     93
+     2,
+     111
     ],
     [
-     26,
-     94
+     0,
+     112
     ],
     [
-     27,
-     94
+     1,
+     112
     ],
     [
-     28,
-     94
+     2,
+     112
     ],
     [
-     26,
-     95
+     0,
+     113
     ],
     [
-     27,
-     95
+     1,
+     113
     ],
     [
-     28,
-     95
+     2,
+     113
     ]
    ],
    "wide": 3,
@@ -12432,328 +14895,328 @@
   "house-worn-parquet": {
    "fill": [
     [
-     9,
-     94
+     3,
+     113
     ],
     [
-     10,
-     94
+     4,
+     113
     ],
     [
-     11,
-     94
+     5,
+     113
     ],
     [
-     12,
-     94
+     6,
+     113
     ],
     [
-     13,
-     94
+     7,
+     113
     ],
     [
-     14,
-     94
-    ],
-    [
-     15,
-     94
-    ],
-    [
-     16,
-     94
-    ],
-    [
-     17,
-     94
+     8,
+     113
     ],
     [
      9,
-     95
+     113
     ],
     [
      10,
-     95
+     113
     ],
     [
      11,
-     95
+     113
     ],
     [
-     12,
-     95
+     3,
+     114
     ],
     [
-     13,
-     95
+     4,
+     114
     ],
     [
-     14,
-     95
+     5,
+     114
     ],
     [
-     15,
-     95
+     6,
+     114
     ],
     [
-     16,
-     95
+     7,
+     114
     ],
     [
-     17,
-     95
+     8,
+     114
     ],
     [
      9,
-     96
+     114
     ],
     [
      10,
-     96
+     114
     ],
     [
      11,
-     96
+     114
     ],
     [
-     12,
-     96
+     3,
+     115
     ],
     [
-     13,
-     96
+     4,
+     115
     ],
     [
-     14,
-     96
+     5,
+     115
     ],
     [
-     15,
-     96
+     6,
+     115
     ],
     [
-     16,
-     96
+     7,
+     115
     ],
     [
-     17,
-     96
+     8,
+     115
     ],
     [
      9,
-     97
+     115
     ],
     [
      10,
-     97
+     115
     ],
     [
      11,
-     97
+     115
     ],
     [
-     12,
-     97
+     3,
+     116
     ],
     [
-     13,
-     97
+     4,
+     116
     ],
     [
-     14,
-     97
+     5,
+     116
     ],
     [
-     15,
-     97
+     6,
+     116
     ],
     [
-     16,
-     97
+     7,
+     116
     ],
     [
-     17,
-     97
+     8,
+     116
     ],
     [
      9,
-     98
+     116
     ],
     [
      10,
-     98
+     116
     ],
     [
      11,
-     98
+     116
     ],
     [
-     12,
-     98
+     3,
+     117
     ],
     [
-     13,
-     98
+     4,
+     117
     ],
     [
-     14,
-     98
+     5,
+     117
     ],
     [
-     15,
-     98
+     6,
+     117
     ],
     [
-     16,
-     98
+     7,
+     117
     ],
     [
-     17,
-     98
+     8,
+     117
     ],
     [
      9,
-     99
+     117
     ],
     [
      10,
-     99
+     117
     ],
     [
      11,
-     99
+     117
     ],
     [
-     12,
-     99
+     3,
+     118
     ],
     [
-     13,
-     99
+     4,
+     118
     ],
     [
-     14,
-     99
+     5,
+     118
     ],
     [
-     15,
-     99
+     6,
+     118
     ],
     [
-     16,
-     99
+     7,
+     118
     ],
     [
-     17,
-     99
+     8,
+     118
     ],
     [
      9,
-     100
+     118
     ],
     [
      10,
-     100
+     118
     ],
     [
      11,
-     100
+     118
     ],
     [
-     12,
-     100
+     3,
+     119
     ],
     [
-     13,
-     100
+     4,
+     119
     ],
     [
-     14,
-     100
+     5,
+     119
     ],
     [
-     15,
-     100
+     6,
+     119
     ],
     [
-     16,
-     100
+     7,
+     119
     ],
     [
-     17,
-     100
+     8,
+     119
     ],
     [
      9,
-     101
+     119
     ],
     [
      10,
-     101
+     119
     ],
     [
      11,
-     101
+     119
     ],
     [
-     12,
-     101
+     3,
+     120
     ],
     [
-     13,
-     101
+     4,
+     120
     ],
     [
-     14,
-     101
+     5,
+     120
     ],
     [
-     15,
-     101
+     6,
+     120
     ],
     [
-     16,
-     101
+     7,
+     120
     ],
     [
-     17,
-     101
+     8,
+     120
     ],
     [
      9,
-     102
+     120
     ],
     [
      10,
-     102
+     120
     ],
     [
      11,
-     102
+     120
     ],
     [
-     12,
-     102
+     3,
+     121
     ],
     [
-     13,
-     102
+     4,
+     121
     ],
     [
-     14,
-     102
+     5,
+     121
     ],
     [
-     15,
-     102
+     6,
+     121
     ],
     [
-     16,
-     102
+     7,
+     121
     ],
     [
-     17,
-     102
+     8,
+     121
+    ],
+    [
+     9,
+     121
+    ],
+    [
+     10,
+     121
+    ],
+    [
+     11,
+     121
     ]
    ],
    "wide": 9,
@@ -12762,328 +15225,328 @@
   "house-haunted-parquet": {
    "fill": [
     [
-     18,
-     96
+     12,
+     113
     ],
     [
-     19,
-     96
+     13,
+     113
     ],
     [
-     20,
-     96
+     14,
+     113
     ],
     [
-     21,
-     96
+     15,
+     113
     ],
     [
-     22,
-     96
+     16,
+     113
     ],
     [
-     23,
-     96
-    ],
-    [
-     24,
-     96
-    ],
-    [
-     25,
-     96
-    ],
-    [
-     26,
-     96
+     17,
+     113
     ],
     [
      18,
-     97
+     113
     ],
     [
      19,
-     97
+     113
     ],
     [
      20,
-     97
+     113
     ],
     [
-     21,
-     97
+     12,
+     114
     ],
     [
-     22,
-     97
+     13,
+     114
     ],
     [
-     23,
-     97
+     14,
+     114
     ],
     [
-     24,
-     97
+     15,
+     114
     ],
     [
-     25,
-     97
+     16,
+     114
     ],
     [
-     26,
-     97
+     17,
+     114
     ],
     [
      18,
-     98
+     114
     ],
     [
      19,
-     98
+     114
     ],
     [
      20,
-     98
+     114
     ],
     [
-     21,
-     98
+     12,
+     115
     ],
     [
-     22,
-     98
+     13,
+     115
     ],
     [
-     23,
-     98
+     14,
+     115
     ],
     [
-     24,
-     98
+     15,
+     115
     ],
     [
-     25,
-     98
+     16,
+     115
     ],
     [
-     26,
-     98
+     17,
+     115
     ],
     [
      18,
-     99
+     115
     ],
     [
      19,
-     99
+     115
     ],
     [
      20,
-     99
+     115
     ],
     [
-     21,
-     99
+     12,
+     116
     ],
     [
-     22,
-     99
+     13,
+     116
     ],
     [
-     23,
-     99
+     14,
+     116
     ],
     [
-     24,
-     99
+     15,
+     116
     ],
     [
-     25,
-     99
+     16,
+     116
     ],
     [
-     26,
-     99
+     17,
+     116
     ],
     [
      18,
-     100
+     116
     ],
     [
      19,
-     100
+     116
     ],
     [
      20,
-     100
+     116
     ],
     [
-     21,
-     100
+     12,
+     117
     ],
     [
-     22,
-     100
+     13,
+     117
     ],
     [
-     23,
-     100
+     14,
+     117
     ],
     [
-     24,
-     100
+     15,
+     117
     ],
     [
-     25,
-     100
+     16,
+     117
     ],
     [
-     26,
-     100
+     17,
+     117
     ],
     [
      18,
-     101
+     117
     ],
     [
      19,
-     101
+     117
     ],
     [
      20,
-     101
+     117
     ],
     [
-     21,
-     101
+     12,
+     118
     ],
     [
-     22,
-     101
+     13,
+     118
     ],
     [
-     23,
-     101
+     14,
+     118
     ],
     [
-     24,
-     101
+     15,
+     118
     ],
     [
-     25,
-     101
+     16,
+     118
     ],
     [
-     26,
-     101
+     17,
+     118
     ],
     [
      18,
-     102
+     118
     ],
     [
      19,
-     102
+     118
     ],
     [
      20,
-     102
+     118
     ],
     [
-     21,
-     102
+     12,
+     119
     ],
     [
-     22,
-     102
+     13,
+     119
     ],
     [
-     23,
-     102
+     14,
+     119
     ],
     [
-     24,
-     102
+     15,
+     119
     ],
     [
-     25,
-     102
+     16,
+     119
     ],
     [
-     26,
-     102
+     17,
+     119
     ],
     [
      18,
-     103
+     119
     ],
     [
      19,
-     103
+     119
     ],
     [
      20,
-     103
+     119
     ],
     [
-     21,
-     103
+     12,
+     120
     ],
     [
-     22,
-     103
+     13,
+     120
     ],
     [
-     23,
-     103
+     14,
+     120
     ],
     [
-     24,
-     103
+     15,
+     120
     ],
     [
-     25,
-     103
+     16,
+     120
     ],
     [
-     26,
-     103
+     17,
+     120
     ],
     [
      18,
-     104
+     120
     ],
     [
      19,
-     104
+     120
     ],
     [
      20,
-     104
+     120
     ],
     [
-     21,
-     104
+     12,
+     121
     ],
     [
-     22,
-     104
+     13,
+     121
     ],
     [
-     23,
-     104
+     14,
+     121
     ],
     [
-     24,
-     104
+     15,
+     121
     ],
     [
-     25,
-     104
+     16,
+     121
     ],
     [
-     26,
-     104
+     17,
+     121
+    ],
+    [
+     18,
+     121
+    ],
+    [
+     19,
+     121
+    ],
+    [
+     20,
+     121
     ]
    ],
    "wide": 9,
@@ -13092,68 +15555,68 @@
   "house-boards": {
    "fill": [
     [
-     27,
-     96
-    ],
-    [
      28,
-     96
+     112
     ],
     [
      29,
-     96
+     112
     ],
     [
      30,
-     96
+     112
     ],
     [
-     27,
-     97
+     31,
+     112
     ],
     [
      28,
-     97
+     113
     ],
     [
      29,
-     97
+     113
     ],
     [
      30,
-     97
+     113
     ],
     [
-     27,
-     98
+     31,
+     113
     ],
     [
      28,
-     98
+     114
     ],
     [
      29,
-     98
+     114
     ],
     [
      30,
-     98
+     114
     ],
     [
-     27,
-     99
+     31,
+     114
     ],
     [
      28,
-     99
+     115
     ],
     [
      29,
-     99
+     115
     ],
     [
      30,
-     99
+     115
+    ],
+    [
+     31,
+     115
     ]
    ],
    "wide": 4,
@@ -13162,260 +15625,260 @@
   "house-worn-boards": {
    "fill": [
     [
-     0,
-     99
+     21,
+     117
     ],
     [
-     1,
-     99
+     22,
+     117
     ],
     [
-     2,
-     99
+     23,
+     117
     ],
     [
-     3,
-     99
+     24,
+     117
     ],
     [
-     4,
-     99
+     25,
+     117
     ],
     [
-     5,
-     99
+     26,
+     117
     ],
     [
-     6,
-     99
+     27,
+     117
     ],
     [
-     7,
-     99
+     28,
+     117
     ],
     [
-     0,
-     100
+     21,
+     118
     ],
     [
-     1,
-     100
+     22,
+     118
     ],
     [
-     2,
-     100
+     23,
+     118
     ],
     [
-     3,
-     100
+     24,
+     118
     ],
     [
-     4,
-     100
+     25,
+     118
     ],
     [
-     5,
-     100
+     26,
+     118
     ],
     [
-     6,
-     100
+     27,
+     118
     ],
     [
-     7,
-     100
+     28,
+     118
     ],
     [
-     0,
-     101
+     21,
+     119
     ],
     [
-     1,
-     101
+     22,
+     119
     ],
     [
-     2,
-     101
+     23,
+     119
     ],
     [
-     3,
-     101
+     24,
+     119
     ],
     [
-     4,
-     101
+     25,
+     119
     ],
     [
-     5,
-     101
+     26,
+     119
     ],
     [
-     6,
-     101
+     27,
+     119
     ],
     [
-     7,
-     101
+     28,
+     119
     ],
     [
-     0,
-     102
+     21,
+     120
     ],
     [
-     1,
-     102
+     22,
+     120
     ],
     [
-     2,
-     102
+     23,
+     120
     ],
     [
-     3,
-     102
+     24,
+     120
     ],
     [
-     4,
-     102
+     25,
+     120
     ],
     [
-     5,
-     102
+     26,
+     120
     ],
     [
-     6,
-     102
+     27,
+     120
     ],
     [
-     7,
-     102
+     28,
+     120
     ],
     [
-     0,
-     103
+     21,
+     121
     ],
     [
-     1,
-     103
+     22,
+     121
     ],
     [
-     2,
-     103
+     23,
+     121
     ],
     [
-     3,
-     103
+     24,
+     121
     ],
     [
-     4,
-     103
+     25,
+     121
     ],
     [
-     5,
-     103
+     26,
+     121
     ],
     [
-     6,
-     103
+     27,
+     121
     ],
     [
-     7,
-     103
+     28,
+     121
     ],
     [
-     0,
-     104
+     21,
+     122
     ],
     [
-     1,
-     104
+     22,
+     122
     ],
     [
-     2,
-     104
+     23,
+     122
     ],
     [
-     3,
-     104
+     24,
+     122
     ],
     [
-     4,
-     104
+     25,
+     122
     ],
     [
-     5,
-     104
+     26,
+     122
     ],
     [
-     6,
-     104
+     27,
+     122
     ],
     [
-     7,
-     104
+     28,
+     122
     ],
     [
-     0,
-     105
+     21,
+     123
     ],
     [
-     1,
-     105
+     22,
+     123
     ],
     [
-     2,
-     105
+     23,
+     123
     ],
     [
-     3,
-     105
+     24,
+     123
     ],
     [
-     4,
-     105
+     25,
+     123
     ],
     [
-     5,
-     105
+     26,
+     123
     ],
     [
-     6,
-     105
+     27,
+     123
     ],
     [
-     7,
-     105
+     28,
+     123
     ],
     [
-     0,
-     106
+     21,
+     124
     ],
     [
-     1,
-     106
+     22,
+     124
     ],
     [
-     2,
-     106
+     23,
+     124
     ],
     [
-     3,
-     106
+     24,
+     124
     ],
     [
-     4,
-     106
+     25,
+     124
     ],
     [
-     5,
-     106
+     26,
+     124
     ],
     [
-     6,
-     106
+     27,
+     124
     ],
     [
-     7,
-     106
+     28,
+     124
     ]
    ],
    "wide": 8,
@@ -13424,260 +15887,260 @@
   "house-haunted-boards": {
    "fill": [
     [
-     8,
-     103
+     0,
+     122
     ],
     [
-     9,
-     103
+     1,
+     122
     ],
     [
-     10,
-     103
+     2,
+     122
     ],
     [
-     11,
-     103
+     3,
+     122
     ],
     [
-     12,
-     103
+     4,
+     122
     ],
     [
-     13,
-     103
+     5,
+     122
     ],
     [
-     14,
-     103
+     6,
+     122
     ],
     [
-     15,
-     103
+     7,
+     122
     ],
     [
-     8,
-     104
+     0,
+     123
     ],
     [
-     9,
-     104
+     1,
+     123
     ],
     [
-     10,
-     104
+     2,
+     123
     ],
     [
-     11,
-     104
+     3,
+     123
     ],
     [
-     12,
-     104
+     4,
+     123
     ],
     [
-     13,
-     104
+     5,
+     123
     ],
     [
-     14,
-     104
+     6,
+     123
     ],
     [
-     15,
-     104
+     7,
+     123
     ],
     [
-     8,
-     105
+     0,
+     124
     ],
     [
-     9,
-     105
+     1,
+     124
     ],
     [
-     10,
-     105
+     2,
+     124
     ],
     [
-     11,
-     105
+     3,
+     124
     ],
     [
-     12,
-     105
+     4,
+     124
     ],
     [
-     13,
-     105
+     5,
+     124
     ],
     [
-     14,
-     105
+     6,
+     124
     ],
     [
-     15,
-     105
+     7,
+     124
     ],
     [
-     8,
-     106
+     0,
+     125
     ],
     [
-     9,
-     106
+     1,
+     125
     ],
     [
-     10,
-     106
+     2,
+     125
     ],
     [
-     11,
-     106
+     3,
+     125
     ],
     [
-     12,
-     106
+     4,
+     125
     ],
     [
-     13,
-     106
+     5,
+     125
     ],
     [
-     14,
-     106
+     6,
+     125
     ],
     [
-     15,
-     106
+     7,
+     125
     ],
     [
-     8,
-     107
+     0,
+     126
     ],
     [
-     9,
-     107
+     1,
+     126
     ],
     [
-     10,
-     107
+     2,
+     126
     ],
     [
-     11,
-     107
+     3,
+     126
     ],
     [
-     12,
-     107
+     4,
+     126
     ],
     [
-     13,
-     107
+     5,
+     126
     ],
     [
-     14,
-     107
+     6,
+     126
     ],
     [
-     15,
-     107
+     7,
+     126
     ],
     [
-     8,
-     108
+     0,
+     127
     ],
     [
-     9,
-     108
+     1,
+     127
     ],
     [
-     10,
-     108
+     2,
+     127
     ],
     [
-     11,
-     108
+     3,
+     127
     ],
     [
-     12,
-     108
+     4,
+     127
     ],
     [
-     13,
-     108
+     5,
+     127
     ],
     [
-     14,
-     108
+     6,
+     127
     ],
     [
-     15,
-     108
+     7,
+     127
     ],
     [
-     8,
-     109
+     0,
+     128
     ],
     [
-     9,
-     109
+     1,
+     128
     ],
     [
-     10,
-     109
+     2,
+     128
     ],
     [
-     11,
-     109
+     3,
+     128
     ],
     [
-     12,
-     109
+     4,
+     128
     ],
     [
-     13,
-     109
+     5,
+     128
     ],
     [
-     14,
-     109
+     6,
+     128
     ],
     [
-     15,
-     109
+     7,
+     128
     ],
     [
-     8,
-     110
+     0,
+     129
     ],
     [
-     9,
-     110
+     1,
+     129
     ],
     [
-     10,
-     110
+     2,
+     129
     ],
     [
-     11,
-     110
+     3,
+     129
     ],
     [
-     12,
-     110
+     4,
+     129
     ],
     [
-     13,
-     110
+     5,
+     129
     ],
     [
-     14,
-     110
+     6,
+     129
     ],
     [
-     15,
-     110
+     7,
+     129
     ]
    ],
    "wide": 8,
@@ -13686,40 +16149,40 @@
   "house-checker": {
    "fill": [
     [
-     27,
-     100
+     21,
+     113
     ],
     [
-     28,
-     100
+     22,
+     113
     ],
     [
-     29,
-     100
+     23,
+     113
     ],
     [
-     27,
-     101
+     21,
+     114
     ],
     [
-     28,
-     101
+     22,
+     114
     ],
     [
-     29,
-     101
+     23,
+     114
     ],
     [
-     27,
-     102
+     21,
+     115
     ],
     [
-     28,
-     102
+     22,
+     115
     ],
     [
-     29,
-     102
+     23,
+     115
     ]
    ],
    "wide": 3,
@@ -13728,328 +16191,328 @@
   "house-worn-checker": {
    "fill": [
     [
-     16,
-     105
+     8,
+     122
     ],
     [
-     17,
-     105
+     9,
+     122
     ],
     [
-     18,
-     105
+     10,
+     122
     ],
     [
-     19,
-     105
+     11,
+     122
     ],
     [
-     20,
-     105
+     12,
+     122
     ],
     [
-     21,
-     105
+     13,
+     122
     ],
     [
-     22,
-     105
+     14,
+     122
     ],
     [
-     23,
-     105
-    ],
-    [
-     24,
-     105
+     15,
+     122
     ],
     [
      16,
-     106
+     122
     ],
     [
-     17,
-     106
+     8,
+     123
     ],
     [
-     18,
-     106
+     9,
+     123
     ],
     [
-     19,
-     106
+     10,
+     123
     ],
     [
-     20,
-     106
+     11,
+     123
     ],
     [
-     21,
-     106
+     12,
+     123
     ],
     [
-     22,
-     106
+     13,
+     123
     ],
     [
-     23,
-     106
+     14,
+     123
     ],
     [
-     24,
-     106
-    ],
-    [
-     16,
-     107
-    ],
-    [
-     17,
-     107
-    ],
-    [
-     18,
-     107
-    ],
-    [
-     19,
-     107
-    ],
-    [
-     20,
-     107
-    ],
-    [
-     21,
-     107
-    ],
-    [
-     22,
-     107
-    ],
-    [
-     23,
-     107
-    ],
-    [
-     24,
-     107
+     15,
+     123
     ],
     [
      16,
-     108
+     123
     ],
     [
-     17,
-     108
+     8,
+     124
     ],
     [
-     18,
-     108
+     9,
+     124
     ],
     [
-     19,
-     108
+     10,
+     124
     ],
     [
-     20,
-     108
+     11,
+     124
     ],
     [
-     21,
-     108
+     12,
+     124
     ],
     [
-     22,
-     108
+     13,
+     124
     ],
     [
-     23,
-     108
+     14,
+     124
     ],
     [
-     24,
-     108
-    ],
-    [
-     16,
-     109
-    ],
-    [
-     17,
-     109
-    ],
-    [
-     18,
-     109
-    ],
-    [
-     19,
-     109
-    ],
-    [
-     20,
-     109
-    ],
-    [
-     21,
-     109
-    ],
-    [
-     22,
-     109
-    ],
-    [
-     23,
-     109
-    ],
-    [
-     24,
-     109
+     15,
+     124
     ],
     [
      16,
-     110
+     124
     ],
     [
-     17,
-     110
+     8,
+     125
     ],
     [
-     18,
-     110
+     9,
+     125
     ],
     [
-     19,
-     110
+     10,
+     125
     ],
     [
-     20,
-     110
+     11,
+     125
     ],
     [
-     21,
-     110
+     12,
+     125
     ],
     [
-     22,
-     110
+     13,
+     125
     ],
     [
-     23,
-     110
+     14,
+     125
     ],
     [
-     24,
-     110
-    ],
-    [
-     16,
-     111
-    ],
-    [
-     17,
-     111
-    ],
-    [
-     18,
-     111
-    ],
-    [
-     19,
-     111
-    ],
-    [
-     20,
-     111
-    ],
-    [
-     21,
-     111
-    ],
-    [
-     22,
-     111
-    ],
-    [
-     23,
-     111
-    ],
-    [
-     24,
-     111
+     15,
+     125
     ],
     [
      16,
-     112
+     125
     ],
     [
-     17,
-     112
+     8,
+     126
     ],
     [
-     18,
-     112
+     9,
+     126
     ],
     [
-     19,
-     112
+     10,
+     126
     ],
     [
-     20,
-     112
+     11,
+     126
     ],
     [
-     21,
-     112
+     12,
+     126
     ],
     [
-     22,
-     112
+     13,
+     126
     ],
     [
-     23,
-     112
+     14,
+     126
     ],
     [
-     24,
-     112
+     15,
+     126
     ],
     [
      16,
-     113
+     126
     ],
     [
-     17,
-     113
+     8,
+     127
     ],
     [
-     18,
-     113
+     9,
+     127
     ],
     [
-     19,
-     113
+     10,
+     127
     ],
     [
-     20,
-     113
+     11,
+     127
     ],
     [
-     21,
-     113
+     12,
+     127
     ],
     [
-     22,
-     113
+     13,
+     127
     ],
     [
-     23,
-     113
+     14,
+     127
     ],
     [
-     24,
-     113
+     15,
+     127
+    ],
+    [
+     16,
+     127
+    ],
+    [
+     8,
+     128
+    ],
+    [
+     9,
+     128
+    ],
+    [
+     10,
+     128
+    ],
+    [
+     11,
+     128
+    ],
+    [
+     12,
+     128
+    ],
+    [
+     13,
+     128
+    ],
+    [
+     14,
+     128
+    ],
+    [
+     15,
+     128
+    ],
+    [
+     16,
+     128
+    ],
+    [
+     8,
+     129
+    ],
+    [
+     9,
+     129
+    ],
+    [
+     10,
+     129
+    ],
+    [
+     11,
+     129
+    ],
+    [
+     12,
+     129
+    ],
+    [
+     13,
+     129
+    ],
+    [
+     14,
+     129
+    ],
+    [
+     15,
+     129
+    ],
+    [
+     16,
+     129
+    ],
+    [
+     8,
+     130
+    ],
+    [
+     9,
+     130
+    ],
+    [
+     10,
+     130
+    ],
+    [
+     11,
+     130
+    ],
+    [
+     12,
+     130
+    ],
+    [
+     13,
+     130
+    ],
+    [
+     14,
+     130
+    ],
+    [
+     15,
+     130
+    ],
+    [
+     16,
+     130
     ]
    ],
    "wide": 9,
@@ -14058,328 +16521,328 @@
   "house-haunted-checker": {
    "fill": [
     [
-     0,
-     111
+     17,
+     125
     ],
     [
-     1,
-     111
+     18,
+     125
     ],
     [
-     2,
-     111
+     19,
+     125
     ],
     [
-     3,
-     111
+     20,
+     125
     ],
     [
-     4,
-     111
+     21,
+     125
     ],
     [
-     5,
-     111
+     22,
+     125
     ],
     [
-     6,
-     111
+     23,
+     125
     ],
     [
-     7,
-     111
+     24,
+     125
     ],
     [
-     8,
-     111
+     25,
+     125
     ],
     [
-     0,
-     112
+     17,
+     126
     ],
     [
-     1,
-     112
+     18,
+     126
     ],
     [
-     2,
-     112
+     19,
+     126
     ],
     [
-     3,
-     112
+     20,
+     126
     ],
     [
-     4,
-     112
+     21,
+     126
     ],
     [
-     5,
-     112
+     22,
+     126
     ],
     [
-     6,
-     112
+     23,
+     126
     ],
     [
-     7,
-     112
+     24,
+     126
     ],
     [
-     8,
-     112
+     25,
+     126
     ],
     [
-     0,
-     113
+     17,
+     127
     ],
     [
-     1,
-     113
+     18,
+     127
     ],
     [
-     2,
-     113
+     19,
+     127
     ],
     [
-     3,
-     113
+     20,
+     127
     ],
     [
-     4,
-     113
+     21,
+     127
     ],
     [
-     5,
-     113
+     22,
+     127
     ],
     [
-     6,
-     113
+     23,
+     127
     ],
     [
-     7,
-     113
+     24,
+     127
     ],
     [
-     8,
-     113
+     25,
+     127
     ],
     [
-     0,
-     114
+     17,
+     128
     ],
     [
-     1,
-     114
+     18,
+     128
     ],
     [
-     2,
-     114
+     19,
+     128
     ],
     [
-     3,
-     114
+     20,
+     128
     ],
     [
-     4,
-     114
+     21,
+     128
     ],
     [
-     5,
-     114
+     22,
+     128
     ],
     [
-     6,
-     114
+     23,
+     128
     ],
     [
-     7,
-     114
+     24,
+     128
     ],
     [
-     8,
-     114
+     25,
+     128
     ],
     [
-     0,
-     115
+     17,
+     129
     ],
     [
-     1,
-     115
+     18,
+     129
     ],
     [
-     2,
-     115
+     19,
+     129
     ],
     [
-     3,
-     115
+     20,
+     129
     ],
     [
-     4,
-     115
+     21,
+     129
     ],
     [
-     5,
-     115
+     22,
+     129
     ],
     [
-     6,
-     115
+     23,
+     129
     ],
     [
-     7,
-     115
+     24,
+     129
     ],
     [
-     8,
-     115
+     25,
+     129
     ],
     [
-     0,
-     116
+     17,
+     130
     ],
     [
-     1,
-     116
+     18,
+     130
     ],
     [
-     2,
-     116
+     19,
+     130
     ],
     [
-     3,
-     116
+     20,
+     130
     ],
     [
-     4,
-     116
+     21,
+     130
     ],
     [
-     5,
-     116
+     22,
+     130
     ],
     [
-     6,
-     116
+     23,
+     130
     ],
     [
-     7,
-     116
+     24,
+     130
     ],
     [
-     8,
-     116
+     25,
+     130
     ],
     [
-     0,
-     117
+     17,
+     131
     ],
     [
-     1,
-     117
+     18,
+     131
     ],
     [
-     2,
-     117
+     19,
+     131
     ],
     [
-     3,
-     117
+     20,
+     131
     ],
     [
-     4,
-     117
+     21,
+     131
     ],
     [
-     5,
-     117
+     22,
+     131
     ],
     [
-     6,
-     117
+     23,
+     131
     ],
     [
-     7,
-     117
+     24,
+     131
     ],
     [
-     8,
-     117
+     25,
+     131
     ],
     [
-     0,
-     118
+     17,
+     132
     ],
     [
-     1,
-     118
+     18,
+     132
     ],
     [
-     2,
-     118
+     19,
+     132
     ],
     [
-     3,
-     118
+     20,
+     132
     ],
     [
-     4,
-     118
+     21,
+     132
     ],
     [
-     5,
-     118
+     22,
+     132
     ],
     [
-     6,
-     118
+     23,
+     132
     ],
     [
-     7,
-     118
+     24,
+     132
     ],
     [
-     8,
-     118
+     25,
+     132
     ],
     [
-     0,
-     119
+     17,
+     133
     ],
     [
-     1,
-     119
+     18,
+     133
     ],
     [
-     2,
-     119
+     19,
+     133
     ],
     [
-     3,
-     119
+     20,
+     133
     ],
     [
-     4,
-     119
+     21,
+     133
     ],
     [
-     5,
-     119
+     22,
+     133
     ],
     [
-     6,
-     119
+     23,
+     133
     ],
     [
-     7,
-     119
+     24,
+     133
     ],
     [
-     8,
-     119
+     25,
+     133
     ]
    ],
    "wide": 9,
@@ -14388,40 +16851,40 @@
   "house-bathroom": {
    "fill": [
     [
-     27,
-     103
+     0,
+     114
     ],
     [
-     28,
-     103
+     1,
+     114
     ],
     [
-     29,
-     103
+     2,
+     114
     ],
     [
-     27,
-     104
+     0,
+     115
     ],
     [
-     28,
-     104
+     1,
+     115
     ],
     [
-     29,
-     104
+     2,
+     115
     ],
     [
-     27,
-     105
+     0,
+     116
     ],
     [
-     28,
-     105
+     1,
+     116
     ],
     [
-     29,
-     105
+     2,
+     116
     ]
    ],
    "wide": 3,
@@ -14430,148 +16893,148 @@
   "house-worn-bathroom": {
    "fill": [
     [
-     25,
-     106
-    ],
-    [
      26,
-     106
+     125
     ],
     [
      27,
-     106
+     125
     ],
     [
      28,
-     106
+     125
     ],
     [
      29,
-     106
+     125
     ],
     [
      30,
-     106
+     125
     ],
     [
-     25,
-     107
+     31,
+     125
     ],
     [
      26,
-     107
+     126
     ],
     [
      27,
-     107
+     126
     ],
     [
      28,
-     107
+     126
     ],
     [
      29,
-     107
+     126
     ],
     [
      30,
-     107
+     126
     ],
     [
-     25,
-     108
+     31,
+     126
     ],
     [
      26,
-     108
+     127
     ],
     [
      27,
-     108
+     127
     ],
     [
      28,
-     108
+     127
     ],
     [
      29,
-     108
+     127
     ],
     [
      30,
-     108
+     127
     ],
     [
-     25,
-     109
+     31,
+     127
     ],
     [
      26,
-     109
+     128
     ],
     [
      27,
-     109
+     128
     ],
     [
      28,
-     109
+     128
     ],
     [
      29,
-     109
+     128
     ],
     [
      30,
-     109
+     128
     ],
     [
-     25,
-     110
+     31,
+     128
     ],
     [
      26,
-     110
+     129
     ],
     [
      27,
-     110
+     129
     ],
     [
      28,
-     110
+     129
     ],
     [
      29,
-     110
+     129
     ],
     [
      30,
-     110
+     129
     ],
     [
-     25,
-     111
+     31,
+     129
     ],
     [
      26,
-     111
+     130
     ],
     [
      27,
-     111
+     130
     ],
     [
      28,
-     111
+     130
     ],
     [
      29,
-     111
+     130
     ],
     [
      30,
-     111
+     130
+    ],
+    [
+     31,
+     130
     ]
    ],
    "wide": 6,
@@ -14580,148 +17043,148 @@
   "house-haunted-bathroom": {
    "fill": [
     [
-     9,
-     111
+     0,
+     130
     ],
     [
-     10,
-     111
+     1,
+     130
     ],
     [
-     11,
-     111
+     2,
+     130
     ],
     [
-     12,
-     111
+     3,
+     130
     ],
     [
-     13,
-     111
+     4,
+     130
     ],
     [
-     14,
-     111
+     5,
+     130
     ],
     [
-     9,
-     112
+     0,
+     131
     ],
     [
-     10,
-     112
+     1,
+     131
     ],
     [
-     11,
-     112
+     2,
+     131
     ],
     [
-     12,
-     112
+     3,
+     131
     ],
     [
-     13,
-     112
+     4,
+     131
     ],
     [
-     14,
-     112
+     5,
+     131
     ],
     [
-     9,
-     113
+     0,
+     132
     ],
     [
-     10,
-     113
+     1,
+     132
     ],
     [
-     11,
-     113
+     2,
+     132
     ],
     [
-     12,
-     113
+     3,
+     132
     ],
     [
-     13,
-     113
+     4,
+     132
     ],
     [
-     14,
-     113
+     5,
+     132
     ],
     [
-     9,
-     114
+     0,
+     133
     ],
     [
-     10,
-     114
+     1,
+     133
     ],
     [
-     11,
-     114
+     2,
+     133
     ],
     [
-     12,
-     114
+     3,
+     133
     ],
     [
-     13,
-     114
+     4,
+     133
     ],
     [
-     14,
-     114
+     5,
+     133
     ],
     [
-     9,
-     115
+     0,
+     134
     ],
     [
-     10,
-     115
+     1,
+     134
     ],
     [
-     11,
-     115
+     2,
+     134
     ],
     [
-     12,
-     115
+     3,
+     134
     ],
     [
-     13,
-     115
+     4,
+     134
     ],
     [
-     14,
-     115
+     5,
+     134
     ],
     [
-     9,
-     116
+     0,
+     135
     ],
     [
-     10,
-     116
+     1,
+     135
     ],
     [
-     11,
-     116
+     2,
+     135
     ],
     [
-     12,
-     116
+     3,
+     135
     ],
     [
-     13,
-     116
+     4,
+     135
     ],
     [
-     14,
-     116
+     5,
+     135
     ]
    ],
    "wide": 6,
@@ -14730,40 +17193,40 @@
   "house-red": {
    "fill": [
     [
-     0,
-     107
+     29,
+     116
     ],
     [
-     1,
-     107
+     30,
+     116
     ],
     [
-     2,
-     107
+     31,
+     116
     ],
     [
-     0,
-     108
+     29,
+     117
     ],
     [
-     1,
-     108
+     30,
+     117
     ],
     [
-     2,
-     108
+     31,
+     117
     ],
     [
-     0,
-     109
+     29,
+     118
     ],
     [
-     1,
-     109
+     30,
+     118
     ],
     [
-     2,
-     109
+     31,
+     118
     ]
    ],
    "wide": 3,
@@ -14772,148 +17235,148 @@
   "house-worn-red": {
    "fill": [
     [
-     25,
-     112
+     6,
+     131
     ],
     [
-     26,
-     112
+     7,
+     131
     ],
     [
-     27,
-     112
+     8,
+     131
     ],
     [
-     28,
-     112
+     9,
+     131
     ],
     [
-     29,
-     112
+     10,
+     131
     ],
     [
-     30,
-     112
+     11,
+     131
     ],
     [
-     25,
-     113
+     6,
+     132
     ],
     [
-     26,
-     113
+     7,
+     132
     ],
     [
-     27,
-     113
+     8,
+     132
     ],
     [
-     28,
-     113
+     9,
+     132
     ],
     [
-     29,
-     113
+     10,
+     132
     ],
     [
-     30,
-     113
+     11,
+     132
     ],
     [
-     25,
-     114
+     6,
+     133
     ],
     [
-     26,
-     114
+     7,
+     133
     ],
     [
-     27,
-     114
+     8,
+     133
     ],
     [
-     28,
-     114
+     9,
+     133
     ],
     [
-     29,
-     114
+     10,
+     133
     ],
     [
-     30,
-     114
+     11,
+     133
     ],
     [
-     25,
-     115
+     6,
+     134
     ],
     [
-     26,
-     115
+     7,
+     134
     ],
     [
-     27,
-     115
+     8,
+     134
     ],
     [
-     28,
-     115
+     9,
+     134
     ],
     [
-     29,
-     115
+     10,
+     134
     ],
     [
-     30,
-     115
+     11,
+     134
     ],
     [
-     25,
-     116
+     6,
+     135
     ],
     [
-     26,
-     116
+     7,
+     135
     ],
     [
-     27,
-     116
+     8,
+     135
     ],
     [
-     28,
-     116
+     9,
+     135
     ],
     [
-     29,
-     116
+     10,
+     135
     ],
     [
-     30,
-     116
+     11,
+     135
     ],
     [
-     25,
-     117
+     6,
+     136
     ],
     [
-     26,
-     117
+     7,
+     136
     ],
     [
-     27,
-     117
+     8,
+     136
     ],
     [
-     28,
-     117
+     9,
+     136
     ],
     [
-     29,
-     117
+     10,
+     136
     ],
     [
-     30,
-     117
+     11,
+     136
     ]
    ],
    "wide": 6,
@@ -14922,148 +17385,148 @@
   "house-haunted-red": {
    "fill": [
     [
-     15,
-     114
+     26,
+     131
     ],
     [
-     16,
-     114
+     27,
+     131
     ],
     [
-     17,
-     114
+     28,
+     131
     ],
     [
-     18,
-     114
+     29,
+     131
     ],
     [
-     19,
-     114
+     30,
+     131
     ],
     [
-     20,
-     114
+     31,
+     131
     ],
     [
-     15,
-     115
+     26,
+     132
     ],
     [
-     16,
-     115
+     27,
+     132
     ],
     [
-     17,
-     115
+     28,
+     132
     ],
     [
-     18,
-     115
+     29,
+     132
     ],
     [
-     19,
-     115
+     30,
+     132
     ],
     [
-     20,
-     115
+     31,
+     132
     ],
     [
-     15,
-     116
+     26,
+     133
     ],
     [
-     16,
-     116
+     27,
+     133
     ],
     [
-     17,
-     116
+     28,
+     133
     ],
     [
-     18,
-     116
+     29,
+     133
     ],
     [
-     19,
-     116
+     30,
+     133
     ],
     [
-     20,
-     116
+     31,
+     133
     ],
     [
-     15,
-     117
+     26,
+     134
     ],
     [
-     16,
-     117
+     27,
+     134
     ],
     [
-     17,
-     117
+     28,
+     134
     ],
     [
-     18,
-     117
+     29,
+     134
     ],
     [
-     19,
-     117
+     30,
+     134
     ],
     [
-     20,
-     117
+     31,
+     134
     ],
     [
-     15,
-     118
+     26,
+     135
     ],
     [
-     16,
-     118
+     27,
+     135
     ],
     [
-     17,
-     118
+     28,
+     135
     ],
     [
-     18,
-     118
+     29,
+     135
     ],
     [
-     19,
-     118
+     30,
+     135
     ],
     [
-     20,
-     118
+     31,
+     135
     ],
     [
-     15,
-     119
+     26,
+     136
     ],
     [
-     16,
-     119
+     27,
+     136
     ],
     [
-     17,
-     119
+     28,
+     136
     ],
     [
-     18,
-     119
+     29,
+     136
     ],
     [
-     19,
-     119
+     30,
+     136
     ],
     [
-     20,
-     119
+     31,
+     136
     ]
    ],
    "wide": 6,
@@ -15072,40 +17535,40 @@
   "house-blue": {
    "fill": [
     [
-     3,
-     107
+     0,
+     117
     ],
     [
-     4,
-     107
+     1,
+     117
     ],
     [
-     5,
-     107
+     2,
+     117
     ],
     [
-     3,
-     108
+     0,
+     118
     ],
     [
-     4,
-     108
+     1,
+     118
     ],
     [
-     5,
-     108
+     2,
+     118
     ],
     [
-     3,
-     109
+     0,
+     119
     ],
     [
-     4,
-     109
+     1,
+     119
     ],
     [
-     5,
-     109
+     2,
+     119
     ]
    ],
    "wide": 3,
@@ -15114,148 +17577,148 @@
   "house-worn-blue": {
    "fill": [
     [
-     9,
-     117
-    ],
-    [
-     10,
-     117
-    ],
-    [
-     11,
-     117
-    ],
-    [
      12,
-     117
+     134
     ],
     [
      13,
-     117
+     134
     ],
     [
      14,
-     117
+     134
     ],
     [
-     9,
-     118
+     15,
+     134
     ],
     [
-     10,
-     118
+     16,
+     134
     ],
     [
-     11,
-     118
+     17,
+     134
     ],
     [
      12,
-     118
+     135
     ],
     [
      13,
-     118
+     135
     ],
     [
      14,
-     118
+     135
     ],
     [
-     9,
-     119
+     15,
+     135
     ],
     [
-     10,
-     119
+     16,
+     135
     ],
     [
-     11,
-     119
+     17,
+     135
     ],
     [
      12,
-     119
+     136
     ],
     [
      13,
-     119
+     136
     ],
     [
      14,
-     119
+     136
     ],
     [
-     9,
-     120
+     15,
+     136
     ],
     [
-     10,
-     120
+     16,
+     136
     ],
     [
-     11,
-     120
+     17,
+     136
     ],
     [
      12,
-     120
+     137
     ],
     [
      13,
-     120
+     137
     ],
     [
      14,
-     120
+     137
     ],
     [
-     9,
-     121
+     15,
+     137
     ],
     [
-     10,
-     121
+     16,
+     137
     ],
     [
-     11,
-     121
+     17,
+     137
     ],
     [
      12,
-     121
+     138
     ],
     [
      13,
-     121
+     138
     ],
     [
      14,
-     121
+     138
     ],
     [
-     9,
-     122
+     15,
+     138
     ],
     [
-     10,
-     122
+     16,
+     138
     ],
     [
-     11,
-     122
+     17,
+     138
     ],
     [
      12,
-     122
+     139
     ],
     [
      13,
-     122
+     139
     ],
     [
      14,
-     122
+     139
+    ],
+    [
+     15,
+     139
+    ],
+    [
+     16,
+     139
+    ],
+    [
+     17,
+     139
     ]
    ],
    "wide": 6,
@@ -15264,148 +17727,148 @@
   "house-haunted-blue": {
    "fill": [
     [
-     21,
-     118
+     18,
+     134
     ],
     [
-     22,
-     118
+     19,
+     134
     ],
     [
-     23,
-     118
-    ],
-    [
-     24,
-     118
-    ],
-    [
-     25,
-     118
-    ],
-    [
-     26,
-     118
+     20,
+     134
     ],
     [
      21,
-     119
+     134
     ],
     [
      22,
-     119
+     134
     ],
     [
      23,
-     119
+     134
     ],
     [
-     24,
-     119
+     18,
+     135
     ],
     [
-     25,
-     119
+     19,
+     135
     ],
     [
-     26,
-     119
+     20,
+     135
     ],
     [
      21,
-     120
+     135
     ],
     [
      22,
-     120
+     135
     ],
     [
      23,
-     120
+     135
     ],
     [
-     24,
-     120
+     18,
+     136
     ],
     [
-     25,
-     120
+     19,
+     136
     ],
     [
-     26,
-     120
+     20,
+     136
     ],
     [
      21,
-     121
+     136
     ],
     [
      22,
-     121
+     136
     ],
     [
      23,
-     121
+     136
     ],
     [
-     24,
-     121
+     18,
+     137
     ],
     [
-     25,
-     121
+     19,
+     137
     ],
     [
-     26,
-     121
+     20,
+     137
     ],
     [
      21,
-     122
+     137
     ],
     [
      22,
-     122
+     137
     ],
     [
      23,
-     122
+     137
     ],
     [
-     24,
-     122
+     18,
+     138
     ],
     [
-     25,
-     122
+     19,
+     138
     ],
     [
-     26,
-     122
+     20,
+     138
     ],
     [
      21,
-     123
+     138
     ],
     [
      22,
-     123
+     138
     ],
     [
      23,
-     123
+     138
     ],
     [
-     24,
-     123
+     18,
+     139
     ],
     [
-     25,
-     123
+     19,
+     139
     ],
     [
-     26,
-     123
+     20,
+     139
+    ],
+    [
+     21,
+     139
+    ],
+    [
+     22,
+     139
+    ],
+    [
+     23,
+     139
     ]
    ],
    "wide": 6,
@@ -15413,8 +17876,8 @@
   },
   "house-desk": {
    "thing": [
-    4,
-    94,
+    9,
+    110,
     2,
     1
    ],
@@ -15430,8 +17893,8 @@
   },
   "house-chair": {
    "thing": [
-    31,
-    91,
+    18,
+    110,
     1,
     1
    ],
@@ -15442,8 +17905,8 @@
   },
   "house-armchair": {
    "thing": [
-    19,
-    92,
+    30,
+    110,
     1,
     1
    ],
@@ -15458,8 +17921,8 @@
   },
   "house-sofa": {
    "thing": [
-    18,
-    94,
+    3,
+    111,
     2,
     1
    ],
@@ -15474,8 +17937,8 @@
   },
   "house-books": {
    "thing": [
-    23,
-    94,
+    5,
+    111,
     2,
     1
    ],
@@ -15492,8 +17955,8 @@
   },
   "house-dining": {
    "thing": [
-    29,
-    94,
+    15,
+    111,
     3,
     2
    ],
@@ -15509,8 +17972,8 @@
   },
   "house-tea": {
    "thing": [
-    24,
-    92,
+    31,
+    110,
     1,
     1
    ],
@@ -15526,8 +17989,8 @@
   },
   "house-bed2": {
    "thing": [
-    4,
-    95,
+    9,
+    111,
     2,
     2
    ],
@@ -15544,7 +18007,7 @@
   "house-hearth": {
    "thing": [
     18,
-    95,
+    111,
     2,
     1
    ],
@@ -15562,8 +18025,8 @@
   },
   "house-piano": {
    "thing": [
-    4,
-    97,
+    20,
+    111,
     2,
     2
    ],
@@ -15579,8 +18042,8 @@
   },
   "house-gramophone": {
    "thing": [
-    31,
-    92,
+    30,
+    111,
     1,
     1
    ],
@@ -15596,7 +18059,7 @@
   "house-clock": {
    "thing": [
     31,
-    93,
+    111,
     1,
     1
    ],
@@ -15611,8 +18074,8 @@
   },
   "house-floorlamp": {
    "thing": [
-    20,
-    94,
+    3,
+    112,
     1,
     1
    ],
@@ -15623,8 +18086,8 @@
   },
   "house-plant": {
    "thing": [
-    25,
-    94,
+    4,
+    112,
     1,
     1
    ],
@@ -15639,8 +18102,8 @@
   },
   "house-stove": {
    "thing": [
-    20,
-    95,
+    5,
+    112,
     1,
     1
    ],
@@ -15656,8 +18119,8 @@
   },
   "house-sink": {
    "thing": [
-    21,
-    95,
+    6,
+    112,
     1,
     1
    ],
@@ -15672,8 +18135,8 @@
   },
   "house-bath": {
    "thing": [
-    31,
-    96,
+    24,
+    113,
     1,
     2
    ],
@@ -15688,8 +18151,8 @@
   },
   "house-toilet": {
    "thing": [
-    22,
-    95,
+    7,
+    112,
     1,
     1
    ],
@@ -15704,8 +18167,8 @@
   },
   "house-rug": {
    "thing": [
-    6,
-    97,
+    29,
+    119,
     3,
     2
    ],
@@ -15715,8 +18178,8 @@
   },
   "house-rugb": {
    "thing": [
-    21,
-    114,
+    0,
+    120,
     3,
     2
    ],
@@ -15726,8 +18189,8 @@
   },
   "house-runner": {
    "thing": [
-    31,
-    98,
+    29,
+    121,
     1,
     4
    ],
@@ -15738,7 +18201,7 @@
   "house-oldcar": {
    "thing": [
     30,
-    102,
+    121,
     2,
     3
    ],
@@ -15754,8 +18217,8 @@
   },
   "house-oldtruck": {
    "thing": [
-    6,
-    107,
+    24,
+    134,
     2,
     4
    ],
@@ -15771,8 +18234,8 @@
   },
   "house-trainseat": {
    "thing": [
-    23,
-    95,
+    18,
+    112,
     2,
     1
    ],
@@ -15787,8 +18250,8 @@
   },
   "house-luggage": {
    "thing": [
-    25,
-    95,
+    8,
+    112,
     1,
     1
    ],
@@ -15803,8 +18266,8 @@
   },
   "house-museumcase": {
    "thing": [
-    16,
-    103,
+    21,
+    116,
     2,
     1
    ],
@@ -15820,8 +18283,8 @@
   },
   "house-mummycase": {
    "thing": [
-    8,
-    99,
+    24,
+    115,
     1,
     2
    ],
@@ -15837,8 +18300,8 @@
   },
   "house-idol": {
    "thing": [
-    30,
-    100,
+    23,
+    116,
     1,
     1
    ],
@@ -15854,8 +18317,8 @@
   },
   "house-telephone": {
    "thing": [
-    8,
-    101,
+    28,
+    116,
     1,
     1
    ],
@@ -15866,8 +18329,8 @@
   },
   "house-radio": {
    "thing": [
-    30,
-    101,
+    17,
+    122,
     1,
     1
    ],
@@ -15878,8 +18341,8 @@
   },
   "house-typewriter": {
    "thing": [
-    8,
-    102,
+    18,
+    122,
     1,
     1
    ],
@@ -15890,8 +18353,8 @@
   },
   "house-closet": {
    "thing": [
-    16,
-    104,
+    19,
+    122,
     1,
     1
    ],
@@ -15907,8 +18370,8 @@
   },
   "house-mirror": {
    "thing": [
-    17,
-    104,
+    20,
+    122,
     1,
     1
    ],
@@ -15923,8 +18386,8 @@
   },
   "house-filing": {
    "thing": [
-    25,
-    105,
+    17,
+    123,
     1,
     1
    ],
@@ -15940,8 +18403,8 @@
   },
   "house-boiler": {
    "thing": [
-    21,
-    116,
+    18,
+    123,
     2,
     2
    ],
@@ -15958,7 +18421,7 @@
   "house-labbench": {
    "thing": [
     30,
-    105,
+    124,
     2,
     1
    ],
@@ -15974,8 +18437,8 @@
   },
   "house-ladder": {
    "thing": [
-    26,
-    105,
+    20,
+    123,
     1,
     1
    ],
@@ -15985,8 +18448,8 @@
   },
   "house-hatch": {
    "thing": [
-    31,
-    106,
+    17,
+    124,
     1,
     1
    ],
@@ -15996,8 +18459,8 @@
   },
   "house-worn-desk": {
    "thing": [
-    0,
-    110,
+    6,
+    130,
     2,
     1
    ],
@@ -16013,8 +18476,8 @@
   },
   "house-worn-chair": {
    "thing": [
-    31,
-    107,
+    20,
+    124,
     1,
     1
    ],
@@ -16025,8 +18488,8 @@
   },
   "house-worn-armchair": {
    "thing": [
-    31,
-    108,
+    12,
+    131,
     1,
     1
    ],
@@ -16041,8 +18504,8 @@
   },
   "house-worn-sofa": {
    "thing": [
-    2,
-    110,
+    13,
+    131,
     2,
     1
    ],
@@ -16057,8 +18520,8 @@
   },
   "house-worn-books": {
    "thing": [
-    4,
-    110,
+    15,
+    131,
     2,
     1
    ],
@@ -16075,8 +18538,8 @@
   },
   "house-worn-dining": {
    "thing": [
-    27,
-    118,
+    12,
+    132,
     3,
     2
    ],
@@ -16092,8 +18555,8 @@
   },
   "house-worn-tea": {
    "thing": [
-    31,
-    109,
+    15,
+    132,
     1,
     1
    ],
@@ -16109,8 +18572,8 @@
   },
   "house-worn-bed2": {
    "thing": [
-    23,
-    116,
+    0,
+    136,
     2,
     2
    ],
@@ -16126,8 +18589,8 @@
   },
   "house-worn-hearth": {
    "thing": [
-    30,
-    118,
+    15,
+    133,
     2,
     1
    ],
@@ -16145,8 +18608,8 @@
   },
   "house-worn-piano": {
    "thing": [
-    30,
-    119,
+    2,
+    136,
     2,
     2
    ],
@@ -16162,8 +18625,8 @@
   },
   "house-worn-gramophone": {
    "thing": [
-    31,
-    110,
+    16,
+    132,
     1,
     1
    ],
@@ -16178,8 +18641,8 @@
   },
   "house-worn-clock": {
    "thing": [
-    15,
-    111,
+    4,
+    136,
     1,
     1
    ],
@@ -16194,8 +18657,8 @@
   },
   "house-worn-floorlamp": {
    "thing": [
-    31,
-    111,
+    5,
+    136,
     1,
     1
    ],
@@ -16206,8 +18669,8 @@
   },
   "house-worn-plant": {
    "thing": [
-    15,
-    112,
+    4,
+    137,
     1,
     1
    ],
@@ -16222,8 +18685,8 @@
   },
   "house-worn-stove": {
    "thing": [
-    31,
-    112,
+    5,
+    137,
     1,
     1
    ],
@@ -16239,8 +18702,8 @@
   },
   "house-worn-sink": {
    "thing": [
-    15,
-    113,
+    6,
+    137,
     1,
     1
    ],
@@ -16255,8 +18718,8 @@
   },
   "house-worn-bath": {
    "thing": [
-    31,
-    113,
+    7,
+    137,
     1,
     2
    ],
@@ -16271,8 +18734,8 @@
   },
   "house-worn-toilet": {
    "thing": [
-    24,
-    114,
+    8,
+    137,
     1,
     1
    ],
@@ -16287,8 +18750,8 @@
   },
   "house-worn-rug": {
    "thing": [
-    0,
-    120,
+    9,
+    137,
     3,
     2
    ],
@@ -16298,8 +18761,8 @@
   },
   "house-worn-rugb": {
    "thing": [
-    3,
-    120,
+    26,
+    137,
     3,
     2
    ],
@@ -16309,8 +18772,8 @@
   },
   "house-worn-runner": {
    "thing": [
-    6,
-    120,
+    29,
+    137,
     1,
     4
    ],
@@ -16320,8 +18783,8 @@
   },
   "house-worn-oldcar": {
    "thing": [
-    7,
-    120,
+    30,
+    137,
     2,
     3
    ],
@@ -16337,8 +18800,8 @@
   },
   "house-worn-oldtruck": {
    "thing": [
-    15,
-    120,
+    0,
+    138,
     2,
     4
    ],
@@ -16354,8 +18817,8 @@
   },
   "house-worn-trainseat": {
    "thing": [
-    17,
-    120,
+    2,
+    138,
     2,
     1
    ],
@@ -16370,8 +18833,8 @@
   },
   "house-worn-luggage": {
    "thing": [
-    24,
-    115,
+    4,
+    138,
     1,
     1
    ],
@@ -16386,8 +18849,8 @@
   },
   "house-worn-museumcase": {
    "thing": [
-    19,
-    120,
+    5,
+    138,
     2,
     1
    ],
@@ -16403,8 +18866,8 @@
   },
   "house-worn-mummycase": {
    "thing": [
-    31,
-    115,
+    8,
+    138,
     1,
     2
    ],
@@ -16420,8 +18883,8 @@
   },
   "house-worn-idol": {
    "thing": [
-    31,
-    117,
+    24,
+    138,
     1,
     1
    ],
@@ -16437,8 +18900,8 @@
   },
   "house-worn-telephone": {
    "thing": [
-    27,
-    120,
+    25,
+    138,
     1,
     1
    ],
@@ -16449,8 +18912,8 @@
   },
   "house-worn-radio": {
    "thing": [
-    28,
-    120,
+    2,
+    139,
     1,
     1
    ],
@@ -16461,8 +18924,8 @@
   },
   "house-worn-typewriter": {
    "thing": [
-    29,
-    120,
+    3,
+    139,
     1,
     1
    ],
@@ -16473,8 +18936,8 @@
   },
   "house-worn-closet": {
    "thing": [
-    17,
-    121,
+    4,
+    139,
     1,
     1
    ],
@@ -16490,8 +18953,8 @@
   },
   "house-worn-mirror": {
    "thing": [
-    18,
-    121,
+    5,
+    139,
     1,
     1
    ],
@@ -16506,8 +18969,8 @@
   },
   "house-worn-filing": {
    "thing": [
-    19,
-    121,
+    6,
+    139,
     1,
     1
    ],
@@ -16523,8 +18986,8 @@
   },
   "house-worn-boiler": {
    "thing": [
-    27,
-    121,
+    9,
+    139,
     2,
     2
    ],
@@ -16540,8 +19003,8 @@
   },
   "house-worn-labbench": {
    "thing": [
-    29,
-    121,
+    24,
+    139,
     2,
     1
    ],
@@ -16557,8 +19020,8 @@
   },
   "house-worn-ladder": {
    "thing": [
-    20,
-    121,
+    7,
+    139,
     1,
     1
    ],
@@ -16568,8 +19031,8 @@
   },
   "house-worn-hatch": {
    "thing": [
-    31,
-    121,
+    11,
+    139,
     1,
     1
    ],
@@ -16579,8 +19042,8 @@
   },
   "house-worn-glass": {
    "thing": [
-    0,
-    122,
+    26,
+    139,
     1,
     1
    ],
@@ -16590,8 +19053,8 @@
   },
   "house-worn-plaster": {
    "thing": [
-    1,
-    122,
+    27,
+    139,
     2,
     1
    ],
@@ -16607,8 +19070,8 @@
   },
   "house-worn-planks": {
    "thing": [
-    3,
-    122,
+    2,
+    140,
     2,
     1
    ],
@@ -16618,8 +19081,8 @@
   },
   "house-worn-dustsheet": {
    "thing": [
-    5,
-    122,
+    4,
+    140,
     1,
     1
    ],
@@ -16634,8 +19097,8 @@
   },
   "house-worn-stain": {
    "thing": [
-    17,
-    122,
+    5,
+    140,
     2,
     2
    ],
@@ -16645,8 +19108,8 @@
   },
   "house-haunted-desk": {
    "thing": [
-    19,
-    122,
+    7,
+    140,
     2,
     1
    ],
@@ -16662,8 +19125,8 @@
   },
   "house-haunted-chair": {
    "thing": [
-    29,
-    122,
+    11,
+    140,
     1,
     1
    ],
@@ -16674,8 +19137,8 @@
   },
   "house-haunted-armchair": {
    "thing": [
-    30,
-    122,
+    12,
+    140,
     1,
     1
    ],
@@ -16690,8 +19153,8 @@
   },
   "house-haunted-sofa": {
    "thing": [
-    0,
-    123,
+    13,
+    140,
     2,
     1
    ],
@@ -16706,8 +19169,8 @@
   },
   "house-haunted-books": {
    "thing": [
-    2,
-    123,
+    15,
+    140,
     2,
     1
    ],
@@ -16724,8 +19187,8 @@
   },
   "house-haunted-dining": {
    "thing": [
-    7,
-    123,
+    17,
+    140,
     3,
     2
    ],
@@ -16741,8 +19204,8 @@
   },
   "house-haunted-tea": {
    "thing": [
-    31,
-    122,
+    20,
+    140,
     1,
     1
    ],
@@ -16758,8 +19221,8 @@
   },
   "house-haunted-bed2": {
    "thing": [
-    4,
-    123,
+    21,
+    140,
     2,
     2
    ],
@@ -16775,8 +19238,8 @@
   },
   "house-haunted-hearth": {
    "thing": [
-    10,
-    123,
+    23,
+    140,
     2,
     1
    ],
@@ -16794,8 +19257,8 @@
   },
   "house-haunted-piano": {
    "thing": [
-    12,
-    123,
+    25,
+    140,
     2,
     2
    ],
@@ -16811,8 +19274,8 @@
   },
   "house-haunted-gramophone": {
    "thing": [
-    14,
-    123,
+    27,
+    140,
     1,
     1
    ],
@@ -16827,8 +19290,8 @@
   },
   "house-haunted-clock": {
    "thing": [
-    19,
-    123,
+    28,
+    140,
     1,
     1
    ],
@@ -16843,8 +19306,8 @@
   },
   "house-haunted-floorlamp": {
    "thing": [
-    20,
-    123,
+    30,
+    140,
     1,
     1
    ],
@@ -16855,8 +19318,8 @@
   },
   "house-haunted-plant": {
    "thing": [
-    27,
-    123,
+    31,
+    140,
     1,
     1
    ],
@@ -16871,8 +19334,8 @@
   },
   "house-haunted-stove": {
    "thing": [
-    28,
-    123,
+    2,
+    141,
     1,
     1
    ],
@@ -16888,8 +19351,8 @@
   },
   "house-haunted-sink": {
    "thing": [
-    29,
-    123,
+    3,
+    141,
     1,
     1
    ],
@@ -16904,8 +19367,8 @@
   },
   "house-haunted-bath": {
    "thing": [
-    30,
-    123,
+    4,
+    141,
     1,
     2
    ],
@@ -16920,8 +19383,8 @@
   },
   "house-haunted-toilet": {
    "thing": [
-    31,
-    123,
+    7,
+    141,
     1,
     1
    ],
@@ -16936,8 +19399,8 @@
   },
   "house-haunted-rug": {
    "thing": [
-    0,
-    124,
+    8,
+    141,
     3,
     2
    ],
@@ -16947,8 +19410,8 @@
   },
   "house-haunted-rugb": {
    "thing": [
-    14,
-    124,
+    11,
+    141,
     3,
     2
    ],
@@ -16958,8 +19421,8 @@
   },
   "house-haunted-runner": {
    "thing": [
-    3,
-    124,
+    14,
+    141,
     1,
     4
    ],
@@ -16969,8 +19432,8 @@
   },
   "house-haunted-oldcar": {
    "thing": [
-    10,
-    124,
+    15,
+    141,
     2,
     3
    ],
@@ -16986,8 +19449,8 @@
   },
   "house-haunted-oldtruck": {
    "thing": [
-    17,
-    124,
+    23,
+    141,
     2,
     4
    ],
@@ -17003,8 +19466,8 @@
   },
   "house-haunted-trainseat": {
    "thing": [
-    19,
-    124,
+    27,
+    141,
     2,
     1
    ],
@@ -17019,8 +19482,8 @@
   },
   "house-haunted-luggage": {
    "thing": [
-    6,
-    124,
+    20,
+    141,
     1,
     1
    ],
@@ -17035,8 +19498,8 @@
   },
   "house-haunted-museumcase": {
    "thing": [
-    21,
-    124,
+    29,
+    141,
     2,
     1
    ],
@@ -17052,8 +19515,8 @@
   },
   "house-haunted-mummycase": {
    "thing": [
-    23,
-    124,
+    31,
+    141,
     1,
     2
    ],
@@ -17069,8 +19532,8 @@
   },
   "house-haunted-idol": {
    "thing": [
-    24,
-    124,
+    0,
+    142,
     1,
     1
    ],
@@ -17086,8 +19549,8 @@
   },
   "house-haunted-telephone": {
    "thing": [
-    25,
-    124,
+    1,
+    142,
     1,
     1
    ],
@@ -17098,8 +19561,8 @@
   },
   "house-haunted-radio": {
    "thing": [
-    26,
-    124,
+    2,
+    142,
     1,
     1
    ],
@@ -17110,8 +19573,8 @@
   },
   "house-haunted-typewriter": {
    "thing": [
-    27,
-    124,
+    3,
+    142,
     1,
     1
    ],
@@ -17122,8 +19585,8 @@
   },
   "house-haunted-closet": {
    "thing": [
-    28,
-    124,
+    5,
+    142,
     1,
     1
    ],
@@ -17139,8 +19602,8 @@
   },
   "house-haunted-mirror": {
    "thing": [
-    29,
-    124,
+    6,
+    142,
     1,
     1
    ],
@@ -17155,8 +19618,8 @@
   },
   "house-haunted-filing": {
    "thing": [
-    31,
-    124,
+    7,
+    142,
     1,
     1
    ],
@@ -17172,8 +19635,8 @@
   },
   "house-haunted-boiler": {
    "thing": [
-    4,
-    125,
+    17,
+    142,
     2,
     2
    ],
@@ -17189,8 +19652,8 @@
   },
   "house-haunted-labbench": {
    "thing": [
-    6,
-    125,
+    19,
+    142,
     2,
     1
    ],
@@ -17206,8 +19669,8 @@
   },
   "house-haunted-ladder": {
    "thing": [
-    8,
-    125,
+    21,
+    142,
     1,
     1
    ],
@@ -17217,8 +19680,8 @@
   },
   "house-haunted-hatch": {
    "thing": [
-    9,
-    125,
+    22,
+    142,
     1,
     1
    ],
@@ -17228,8 +19691,8 @@
   },
   "house-haunted-blood": {
    "thing": [
-    12,
-    125,
+    25,
+    142,
     2,
     1
    ],
@@ -17239,8 +19702,8 @@
   },
   "house-haunted-circle": {
    "thing": [
-    19,
-    125,
+    27,
+    142,
     3,
     3
    ],
@@ -17250,8 +19713,8 @@
   },
   "house-haunted-candles": {
    "thing": [
-    22,
-    125,
+    30,
+    142,
     1,
     1
    ],
@@ -17263,8 +19726,8 @@
   },
   "house-haunted-claws": {
    "thing": [
-    24,
-    125,
+    0,
+    143,
     1,
     1
    ],
@@ -17274,8 +19737,8 @@
   },
   "house-haunted-web": {
    "thing": [
-    25,
-    125,
+    1,
+    143,
     2,
     2
    ],
@@ -17285,8 +19748,8 @@
   },
   "field-powergen": {
    "thing": [
-    27,
-    125,
+    3,
+    143,
     1,
     1
    ],
@@ -17302,8 +19765,8 @@
   },
   "field-bunker": {
    "thing": [
-    28,
-    125,
+    4,
+    143,
     3,
     3
    ],
@@ -17319,8 +19782,8 @@
   },
   "field-mechwall": {
    "thing": [
-    31,
-    125,
+    7,
+    143,
     1,
     1
    ],
@@ -17336,8 +19799,8 @@
   },
   "field-dropship": {
    "thing": [
-    6,
-    126,
+    8,
+    143,
     4,
     4
    ],
@@ -17353,8 +19816,8 @@
   },
   "field-radar": {
    "thing": [
-    0,
-    126,
+    12,
+    143,
     1,
     1
    ],
@@ -17370,8 +19833,8 @@
   },
   "field-worn-powergen": {
    "thing": [
-    1,
-    126,
+    13,
+    143,
     1,
     1
    ],
@@ -17387,8 +19850,8 @@
   },
   "field-worn-bunker": {
    "thing": [
-    12,
-    126,
+    19,
+    143,
     3,
     3
    ],
@@ -17404,8 +19867,8 @@
   },
   "field-worn-mechwall": {
    "thing": [
-    2,
-    126,
+    22,
+    143,
     1,
     1
    ],
@@ -17421,8 +19884,8 @@
   },
   "field-worn-dropship": {
    "thing": [
-    22,
-    127,
+    15,
+    144,
     4,
     4
    ],
@@ -17438,8 +19901,8 @@
   },
   "field-worn-radar": {
    "thing": [
-    15,
-    126,
+    25,
+    143,
     1,
     1
    ],
@@ -17455,8 +19918,8 @@
   },
   "field-burnt-powergen": {
    "thing": [
-    16,
-    126,
+    26,
+    143,
     1,
     1
    ],
@@ -17473,7 +19936,7 @@
   "field-burnt-bunker": {
    "thing": [
     0,
-    127,
+    145,
     3,
     3
    ],
@@ -17489,8 +19952,8 @@
   },
   "field-burnt-mechwall": {
    "thing": [
-    22,
-    126,
+    30,
+    143,
     1,
     1
    ],
@@ -17506,8 +19969,8 @@
   },
   "field-burnt-dropship": {
    "thing": [
-    15,
-    128,
+    22,
+    145,
     4,
     4
    ],
@@ -17523,8 +19986,8 @@
   },
   "field-burnt-radar": {
    "thing": [
-    23,
-    126,
+    31,
+    143,
     1,
     1
    ],
@@ -18326,6 +20789,324 @@
      [
       "chainlink",
       "Chain-link fence",
+      2,
+      1
+     ],
+     [
+      "pooltable",
+      "Pool table",
+      1,
+      2
+     ],
+     [
+      "arcade",
+      "Arcade machine",
+      1,
+      1
+     ],
+     [
+      "pinball",
+      "Pinball machine",
+      1,
+      2
+     ],
+     [
+      "booth",
+      "Booth with a table",
+      2,
+      2
+     ],
+     [
+      "drums",
+      "Drum kit",
+      2,
+      2
+     ],
+     [
+      "amp",
+      "Amplifier",
+      1,
+      1
+     ],
+     [
+      "mic",
+      "Microphone",
+      1,
+      1
+     ],
+     [
+      "curtain",
+      "Curtain",
+      4,
+      1
+     ],
+     [
+      "freezershelf",
+      "Freezer shelf",
+      3,
+      1
+     ],
+     [
+      "shower",
+      "Shower",
+      1,
+      1
+     ],
+     [
+      "hottub",
+      "Hot tub",
+      2,
+      2
+     ],
+     [
+      "washer",
+      "Washing machine",
+      1,
+      1
+     ],
+     [
+      "target",
+      "Shooting target",
+      1,
+      1
+     ],
+     [
+      "extinguisher",
+      "Fire extinguisher",
+      1,
+      1
+     ],
+     [
+      "gunrack",
+      "Gun rack",
+      2,
+      1
+     ],
+     [
+      "autoturret",
+      "Automated turret",
+      1,
+      1
+     ],
+     [
+      "girder",
+      "Fallen girders",
+      3,
+      1
+     ],
+     [
+      "pickup",
+      "Pickup truck",
+      2,
+      4
+     ],
+     [
+      "roadsign",
+      "Road sign",
+      1,
+      1
+     ],
+     [
+      "lift",
+      "Elevator",
+      1,
+      1
+     ],
+     [
+      "bomb",
+      "Bomb",
+      1,
+      1
+     ],
+     [
+      "camera",
+      "Camera",
+      1,
+      1
+     ],
+     [
+      "clothesrack",
+      "Clothes rack",
+      2,
+      1
+     ],
+     [
+      "mannequin",
+      "Mannequin",
+      1,
+      1
+     ],
+     [
+      "showcase",
+      "Glass case with chrome",
+      2,
+      1
+     ],
+     [
+      "limbrack",
+      "Rack of cyberlimbs",
+      2,
+      1
+     ],
+     [
+      "medshelf",
+      "Medicine shelf",
+      2,
+      1
+     ],
+     [
+      "ripperchair",
+      "Surgery chair",
+      1,
+      2
+     ],
+     [
+      "capsule",
+      "Sleeping cube",
+      1,
+      2
+     ],
+     [
+      "reception",
+      "Front desk",
+      3,
+      1
+     ],
+     [
+      "bottles",
+      "Wall of bottles",
+      2,
+      1
+     ],
+     [
+      "holo",
+      "Hologram",
+      1,
+      1
+     ],
+     [
+      "grill",
+      "Street grill",
+      2,
+      1
+     ],
+     [
+      "growbed",
+      "Bed with grow light",
+      2,
+      1
+     ],
+     [
+      "plushbin",
+      "Bin of toys",
+      1,
+      1
+     ],
+     [
+      "recordbin",
+      "Record bins",
+      2,
+      1
+     ],
+     [
+      "conveyor",
+      "Conveyor belt",
+      3,
+      1
+     ],
+     [
+      "foodbelt",
+      "Belt with plates",
+      3,
+      1
+     ],
+     [
+      "robotarm",
+      "Robot arm",
+      2,
+      2
+     ],
+     [
+      "press",
+      "Press",
+      2,
+      2
+     ],
+     [
+      "mixer",
+      "Open mixing vat",
+      3,
+      3
+     ],
+     [
+      "palletrack",
+      "Pallet rack",
+      3,
+      1
+     ],
+     [
+      "pallet",
+      "Loaded pallet",
+      1,
+      1
+     ],
+     [
+      "forklift",
+      "Forklift",
+      1,
+      2
+     ],
+     [
+      "silo",
+      "Storage tank",
+      3,
+      3
+     ],
+     [
+      "pipes",
+      "Pipes",
+      3,
+      1
+     ],
+     [
+      "seatrow",
+      "Row of seats",
+      3,
+      1
+     ],
+     [
+      "bigscreen",
+      "Big screen",
+      4,
+      1
+     ],
+     [
+      "mat",
+      "Training mat",
+      4,
+      4
+     ],
+     [
+      "track",
+      "Railway track",
+      3,
+      4
+     ],
+     [
+      "railcar",
+      "Freight car",
+      3,
+      8
+     ],
+     [
+      "carframe",
+      "Unfinished car",
+      2,
+      4
+     ],
+     [
+      "sewing",
+      "Sewing table",
       2,
       1
      ],

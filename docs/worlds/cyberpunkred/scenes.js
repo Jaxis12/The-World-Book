@@ -13,6 +13,7 @@ import { KINDS, ebIn, hang, kindOf, on, payOut, pile, refOf, shown, whole, zoneA
 import { neon, poster, tape } from './look.js';
 import { gallery, shots } from './pics.js';
 import { spotPart } from '../../js/maps/play.js';
+import { fromBook, fromPin, insideButton } from './placemaps.js';
 
 /** Places have a sign for what they are. */
 const DOOR = [[/bar|club/i, 'M5 4h14l-7 8zM12 12v8M8 20h8M8 7h8'], [/restaurant|food/i, 'M7 3v7a2 2 0 0 0 4 0V3M9 12v9M16 3c-2 2-2 7 0 9v9'], [/hospital|clinic|body/i, 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'], [/police/i, 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4'], [/fire/i, 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 2 3 1-2 1-5 1-8z'], [/office|bank/i, 'M6 21V4h12v17M4 21h16M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2'], [/church/i, 'M12 2v7M9 5h6M5 21v-8l7-5 7 5v8zM10 21v-4h4v4'], [/government|universit|academy/i, 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18'], [/stadium|amusement/i, 'M4 21V6l7 2-7 3M3 21h18M8 21a4 6 0 0 1 8 0M20 21v-9']];
@@ -138,9 +139,11 @@ function note(X, n) { return `<div class="ct-glassnote"><h1>${esc(n.d.name)}</h1
 const SCENES = { fixer, gang, corp, place, person, gig, netrun, fight, note };
 export const shape = p => `M${p.map(q => q.join(' ')).join('L')}Z`;
 
+/** What a pin is as a place to walk into: the book's entry behind it, or what the GM wrote. null for anything else. */
+export function insideOf(n) { const r = refOf(n); return !['place', 'corp'].includes(n.d.kind) ? null : ['places', 'corps'].includes(r?.list) ? fromBook(r.list, r.id) : fromPin(n); }
 export function scene(X, n) {
   const up = X.has(n.d.up), mine = X.gm || (!X.look && n.owner === me()), k = SCENES[n.d.kind] ? n.d.kind : 'note';
-  return `<div class="ct-bar"><a class="btn small" href="${up ? here(X, up.id) : here(X)}">Back to ${esc(up ? up.d.name : 'the city')}</a>${mine ? `<span class="ct-do">${eye(X, n)}${plainBtn(`edit:${n.id}`, 'Change')}${plainBtn(`bin:${n.id}`, 'Remove')}</span>` : ''}</div>${SCENES[k](X, n)}${X.gm && ['place', 'corp', 'gang', 'fight', 'gig'].includes(k) ? spotPart({ game: 'cyberpunkred', camp: X.camp.id, node: n.id, at: '#/cpr/mapbuilder' }) : ''}${back(X, n)}`;
+  return `<div class="ct-bar"><a class="btn small" href="${up ? here(X, up.id) : here(X)}">Back to ${esc(up ? up.d.name : 'the city')}</a>${mine ? `<span class="ct-do">${eye(X, n)}${plainBtn(`edit:${n.id}`, 'Change')}${plainBtn(`bin:${n.id}`, 'Remove')}</span>` : ''}</div>${SCENES[k](X, n)}${X.gm && insideOf(n) ? (b => (b ? `<p class="cpr-line ct-goin">${b}<span class="hint">Only you see this.</span></p>` : ''))(insideButton(insideOf(n), `pin:${n.id}`, 'primary')) : ''}${X.gm && ['place', 'corp', 'gang', 'fight', 'gig'].includes(k) ? spotPart({ game: 'cyberpunkred', camp: X.camp.id, node: n.id, at: '#/cpr/mapbuilder' }) : ''}${back(X, n)}`;
 }
 
 // ------------------------------------------------------------------ what the buttons do

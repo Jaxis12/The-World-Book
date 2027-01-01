@@ -5,7 +5,7 @@ export const id = 'lancer', order = 'sides';
 import { LANCER as E } from './effects.js';
 export const CONDS = Object.fromEntries(Object.entries(E).filter(([, e]) => !e.own).map(([k, e]) => [k, e.n]));
 export const ICONS = [['acts', 'Quick action', 2], ['reaction', 'Reaction']];
-export const fresh = card => ({ ...freshState(), used: {}, reps: card.repairs || 0, hot: 0, out: false }); const any = (now, ...l) => l.some(x => has(now.statuses, x));
+export const fresh = card => ({ ...freshState(), used: {}, reps: card.repairs || 0, hot: 0, out: false, ...structuredClone(card.start || {}) }); /** What of it belongs on a pilot's sheet (sheets.mjs). */ export const snap = now => structuredClone({ ...Object.fromEntries(['lost', 'heat', 'structure', 'stress', 'burn', 'over', 'hot', 'reps'].map(k => [k, now[k] || 0])), used: Object.fromEntries(Object.entries(now.used).filter(([, n]) => n > 0).sort()), out: !!now.out }); const any = (now, ...l) => l.some(x => has(now.statuses, x));
 export const speed = (card, now) => (now.out || any(now, 'immobilized', 'stunned', 'shut-down') ? 0 : card.speed);
 export const budget = (card, now) => ({ cap: speed(card, now), move: 0, acts: any(now, 'braced') ? 1 : 2, reaction: any(now, 'braced') ? 0 : 1, hits: 0, bonus: 0, did: [], fired: [], once: [], trail: [] });
 export const times = now => (any(now, 'prone') ? 2 : 1), down = (card, now) => now.out;

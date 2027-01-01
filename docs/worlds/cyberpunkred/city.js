@@ -12,9 +12,10 @@ import { campOf, chars, crewOf, isGm, items, me, personName, put, secret, secret
 import { KINDS, LISTS, Steps, districts, follow, inZone, kindFor, kindOf, nodes, once, pile, refOf, seats, shown, whole, zoneAt } from './pins.js';
 import { isDay, page, sheet, spray, sticker, still, tape } from './look.js';
 import { spotPress } from '../../js/maps/play.js';
+import { fromBook, goIn, insideButton, loadAtlas } from './placemaps.js';
 import { streets } from './streets.js';
 import { wirePics } from './pics.js';
-import { askNode, choose, doing, eye, here, scene, shape, sign, under } from './scenes.js';
+import { askNode, choose, doing, eye, here, insideOf, scene, shape, sign, under } from './scenes.js';
 
 const FILL = k => `var(--z-${/^(hot|exe|out)$/.test(k) ? k : String(k).slice(0, 3)})`, WEIGHT = { gig: 9, fixer: 8, fight: 7, netrun: 6, corp: 5, gang: 4, place: 3, person: 2, note: 1 };
 /** The streets are for a computer: a big window and a mouse. */
@@ -83,6 +84,7 @@ function open(id, site) {
     return `<g><g class="ct-under-land">${[6, 4, 2].map(y => `<g transform="translate(0 ${y})">${m.shapes.map(s => `<path d="${d(s)}"/>`).join('')}</g>`).join('')}</g><g class="ct-shapes">${m.shapes.map((s, i) => `<path data-s="${i}" d="${d(s)}" fill="${FILL(s.kind)}"/>`).join('')}</g>
       ${['ct-road'].map(c => `<g class="${c}">${(m.roads || []).map(r => `<path d="${r.map(shape).join('')}"/>`).join('')}</g>`).join('')}<g class="ct-edge">${m.shapes.map(s => `<path d="${d(s)}"/>`).join('')}</g><g class="ct-lit-zone"></g><g class="ct-ties"></g><path class="ct-pull" d=""/></g>`;
   }
+  loadAtlas().then(a => { if (a && root.isConnected && camp && isGm(camp)) { draw(); const c = card.dataset.at; if (c && !card.hidden) about('places', c); } });      // the battle maps of the places, for a GM who has them
   function draw() {
     camp = campOf(id); if (!camp) { say('This campaign is gone.'); location.hash = '#/cpr/campaigns'; return; } steps.camp = camp; if (as !== null && !isGm(camp)) as = null; look();
     const l = onMap(), jobs = X.all('job'), want = new Map(), add = (key, p) => want.set(key, p);
@@ -156,7 +158,7 @@ function open(id, site) {
   // ---- what the book has at an address
   function about(l, q) {
     const w = whole(l, q), x = w && [...w.all].reverse().find(y => y.text) || w?.x; if (!x) return; const pic = l === 'places' || l === 'zones' ? [...w.all].reverse().find(y => picOf(y.id)) : null, had = X.gm && l === 'places' ? pile(camp).has('places', q) : '';
-    card.dataset.zone = l === 'zones' ? q : ''; card.innerHTML = `<header><h2 tabindex="-1">${esc(nameOf(x))}</h2><button type="button" class="ct-x linklike" data-do="shutcard">Close</button></header>${pic ? img(pic.id, '', 'ct-card-pic') : ''}<p class="cpr-line">${[x.kind, x.zoneType].filter(Boolean).map(t => sticker(t, 'cyan')).join('')} ${pageTag(x)}</p>${x.text ? `<p>${esc(brief(x.text, 340))}</p>` : ''}<p class="cpr-line"><a class="btn small" href="${href(l, q)}">Read all of it</a>${had ? `<button type="button" class="btn small" data-do="open:${had}">Go to its pin</button>` : X.gm && l === 'places' ? `<button type="button" class="btn small primary" data-do="pin:places:${esc(q)}">Pin it, hidden</button>` : ''}</p>`; card.hidden = false; paint(true); card.querySelector('h2').focus({ preventScroll: true });
+    card.dataset.at = l === 'places' ? q : ''; card.dataset.zone = l === 'zones' ? q : ''; card.innerHTML = `<header><h2 tabindex="-1">${esc(nameOf(x))}</h2><button type="button" class="ct-x linklike" data-do="shutcard">Close</button></header>${pic ? img(pic.id, '', 'ct-card-pic') : ''}<p class="cpr-line">${[x.kind, x.zoneType].filter(Boolean).map(t => sticker(t, 'cyan')).join('')} ${pageTag(x)}</p>${x.text ? `<p>${esc(brief(x.text, 340))}</p>` : ''}<p class="cpr-line">${X.gm && l === 'places' ? insideButton(fromBook('places', q), `places:${q}`, 'primary') : ''}<a class="btn small" href="${href(l, q)}">Read all of it</a>${had ? `<button type="button" class="btn small" data-do="open:${had}">Go to its pin</button>` : X.gm && l === 'places' ? `<button type="button" class="btn small primary" data-do="pin:places:${esc(q)}">Pin it, hidden</button>` : ''}</p>`; card.hidden = false; paint(true); card.querySelector('h2').focus({ preventScroll: true });
   }
   const shutCard = () => { if (card.hidden) return false; card.hidden = true; card.dataset.zone = ''; paint(true); return true; };
   const visit = q => { location.hash = q ? here(X, q) : here(X); };
@@ -185,6 +187,7 @@ function open(id, site) {
     const [verb, ...a] = what.split(':');
     switch (verb) {
       case 'street': { const { w, h } = size(), k = cam.k < 8 ? 10 : overview().k * 2.2, z = deep() < .5 && !zone && town.zones.find(s => s.id === 'downtown'), mid = z ? [z.x, z.y] : city(w / 2, h / 2); return void fly({ k, x: w / 2 - mid[0] * k, y: h / 2 - mid[1] * k }, 900); }
+      case 'inside': { const n = a[0] === 'pin' && X.has(a[1]), p = a[0] === 'pin' ? n && insideOf(n) : fromBook(a[0], a[1]); if (p) goIn(p, id).catch(e => say(e.message)); return; }
       case 'about': return about(a[0], a[1]); case 'shutcard': shutCard(); map.focus({ preventScroll: true }); return;
       case 'look': { const s = CPR.city?.spot[a[0]], { w, h } = size(); if (s) fly({ k: 13, x: w / 2 - s[0] * 13, y: h / 2 - s[1] * 13 }, 900, () => about('places', a[0])); return; }
       case 'nearer': return void fly(((k, m) => ({ k, x: m.w / 2 - (m.w / 2 - cam.x) * k / cam.k, y: m.h / 2 - (m.h / 2 - cam.y) * k / cam.k }))(clamp(cam.k * 1.6, least(), most()), size()), 220); case 'further': return void fly(((k, m) => ({ k, x: m.w / 2 - (m.w / 2 - cam.x) * k / cam.k, y: m.h / 2 - (m.h / 2 - cam.y) * k / cam.k }))(clamp(cam.k / 1.6, least(), most()), size()), 220); case 'fit': return void (zone ? visit('') : fly(overview(), 460));

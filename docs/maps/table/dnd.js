@@ -5,7 +5,9 @@ import { has, take } from '../../worlds/lancer/fightrules.js';
 import { DND as E } from './effects.js';
 export const id = 'dnd', order = 'init', CONDS = Object.fromEntries(Object.entries(E).map(([k, e]) => [k, e.n]));
 export const ICONS = [['action', 'Action'], ['bonus', 'Bonus action'], ['reaction', 'Reaction']];
-export const fresh = card => ({ hp: card.hp, temp: 0, statuses: [], used: {}, slots: {}, conc: '', death: [0, 0], out: false });
+export const fresh = card => ({ hp: card.hp, temp: 0, statuses: [], used: {}, slots: {}, conc: '', death: [0, 0], out: false, ...structuredClone(card.start || {}) });
+/** What of it belongs on a player's sheet (sheets.mjs). */
+export const snap = now => structuredClone({ hp: now.hp, temp: now.temp || 0, slots: some(now.slots), used: some(now.used), conc: now.conc || '', death: now.death || [0, 0], out: !!now.out, statuses: of(now).filter(s => LASTS.includes(s.id)).map(s => ({ id: s.id, till: '' })) }); const some = o => Object.fromEntries(Object.entries(o || {}).filter(([, n]) => n > 0).sort()), LASTS = ['blinded', 'charmed', 'deafened', 'frightened', 'paralyzed', 'petrified', 'poisoned', 'restrained', 'stunned', 'unconscious', 'prone'];
 const of = now => (now?.statuses || []).map(s => (typeof s === 'string' ? { id: s } : s)), any = (now, ...l) => l.some(x => has(now?.statuses, x)), nm = s => E[s.id]?.n || s.fx?.n || s.id, now1 = (card, now, f) => ({ raging: any(now, 'raging'), bloodied: now.hp <= card.hp / 2, unhurt: now.hp >= card.hp, hidden: any(now, 'hidden'), noarmor: true })[f.if] ?? !f.if,
   /** What works on somebody: what's on them, and with a card also what they always have (card.always, from the combat bible). */
   eff = (now, card) => [...of(now).map(s => ({ ...E[s.id], ...s.fx, s })), ...(card?.always || []).filter(f => now1(card, now, f)).map(f => ({ ...f, s: { id: 'always' } }))], numb = now => eff(now).some(e => e.numb), can = c => c?.can || {};

@@ -5,7 +5,7 @@ export const SCREENS = {
   dnd: { cards: true, groups: [['attack', 'Attacks'], ['spell', 'Spells'], ['class', 'Features'], ['item', 'Items'], ['basic', 'Basics']] },
   lancer: { cards: false, groups: [['attack', 'Attacks'], ['spell', 'Spells'], ['class', 'Systems'], ['item', 'Items'], ['basic', 'Basics']] },
   // Cyberpunk RED: plain buttons for now (the owner, 2026-12-31: working first, the look later)
-  cyberpunkred: { cards: false, groups: [['attack', 'Attacks'], ['aimed', 'Aimed shots'], ['item', 'Reload'], ['class', 'Now'], ['basic', 'Basics']] },
+  cyberpunkred: { cards: false, groups: [['attack', 'Attacks'], ['aimed', 'Aimed shots'], ['move', 'Special moves'], ['item', 'Reload'], ['class', 'Now'], ['basic', 'Basics']] },
 };
 const PLAIN = { cards: false, groups: [['attack', 'Attacks'], ['spell', 'Spells'], ['class', 'Features'], ['item', 'Items'], ['basic', 'Basics']] };
 export const screenOf = game => (Object.hasOwn(SCREENS, game || '') ? SCREENS[game] : PLAIN);

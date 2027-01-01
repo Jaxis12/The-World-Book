@@ -15,6 +15,7 @@ export const LANCER = {
   burning: { n: 'Burn', i: '🔥', c: '#ff7a1a', look: 'fire', loud: 1, own: 1 }, hot: { n: 'Danger Zone', i: '🌡', c: '#ff9b3a', own: 1 }, braced: { n: 'Braced', i: '🛡', c: '#5aa9ff' }, frozen: { n: 'Frozen', i: '🧊', c: '#bff1ff', look: 'frost', loud: 1 },
 };
 export const CYBER = {
+  netrun: { n: 'In the NET', i: '🕶', c: '#4dffb0', own: 1 }, driving: { n: 'Engine running', i: '🚗', c: '#7fd0ff', own: 1 },
   prone: { n: 'Prone', i: '⬇', c: '#c9a27a' }, unconscious: { n: 'Unconscious', i: '😴', c: '#6c7bd6', numb: 1 }, held: { n: 'Held', i: '✊', c: '#c98d50' }, holding: { n: 'Holding somebody', i: '🤼', c: '#d8a878' }, pinned: { n: 'Must get to cover', i: '⚠', c: '#ffd34d' },
   burning: { n: 'On fire', i: '🔥', c: '#ff7a1a', look: 'fire', loud: 1, own: 1 }, serious: { n: 'Seriously wounded', i: '🩸', c: '#ff5a4a', own: 1 }, mortal: { n: 'Mortally wounded', i: '💀', c: '#ff2038', loud: 1, own: 1 }, injured: { n: 'Critical injury', i: '🩹', c: '#ffb0a0', own: 1 },
 };

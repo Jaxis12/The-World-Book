@@ -8,16 +8,23 @@ let list = null, when = 0; const kept = new Map();
 /** Every map this person may have: [{ camp, id, changed, info }]. Asked again after ten minutes. */
 async function all() { if (!list || Date.now() - when > 600000) { when = Date.now(); list = cloud.call('GET', '/m').then(o => o.maps.map(m => ({ ...m, info: JSON.parse(m.info) }))).catch(e => { list = null; throw e; }); } return list; }
 /** For the table's list: this campaign first, then the shared places, then the other campaigns. */
-export async function mapsFor(slug) {
-  const [l, names] = await Promise.all([all(), templates().catch(() => [])]), by = new Map(); for (const m of l) if (m.id !== 'fights') { if (!by.has(m.camp)) by.set(m.camp, []); by.get(m.camp).push({ id: m.id, ...m.info }); }
-  const first = c => (c === slug ? 0 : c === 'areas' ? 1 : 2), name = c => (c === 'areas' ? 'Places any campaign can use' : names.find(n => n.slug === c)?.name || c[0].toUpperCase() + c.slice(1)); return [...by].map(([id, maps]) => ({ id, name: name(id), maps })).sort((a, b) => first(a.id) - first(b.id) || a.name.localeCompare(b.name));
+export async function mapsFor(slug, game = 'dnd') {
+  const [l, names] = await Promise.all([all(), templates().catch(() => [])]), by = new Map(); for (const m of l) if (!['fights', 'ways', 'places'].includes(m.id) && (m.info.game || 'dnd') === game) { if (!by.has(m.camp)) by.set(m.camp, []); by.get(m.camp).push({ id: m.id, ...m.info }); }
+  const first = c => (c === slug ? 0 : c === 'areas' ? 1 : 2), name = c => (c === 'cyberpunkred' ? 'Places out of the books' : c === 'areas' ? 'Places any campaign can use' : names.find(n => n.slug === c)?.name || c[0].toUpperCase() + c.slice(1)); return [...by].map(([id, maps]) => ({ id, name: name(id), maps })).sort((a, b) => first(a.id) - first(b.id) || a.name.localeCompare(b.name));
 }
 /** The fights of a campaign that have a map, kept in this browser until they change. [] when there are none, or no connection. */
-export async function fightsOf(slug) {
-  if (!slug) return []; if (kept.has(slug)) return kept.get(slug); const p = (async () => {
-    const m = (await all()).find(x => x.camp === slug && x.id === 'fights'); if (!m) return []; const key = `maps:${slug}`, was = await shelf.get(key).catch(() => null); if (was?.changed === m.changed) return was.list;
-    const o = await cloud.call('GET', `/m/${slug}/fights`); shelf.put(key, { changed: o.changed, list: o.data }).catch(() => {}); return o.data;
-  })().catch(() => { kept.delete(slug); return []; }); kept.set(slug, p); return p;
+export const fightsOf = slug => row(slug, 'fights');
+/** Which maps the way leads to from this one ('<campaign>/<map>'): [{ src, name, why }]. */
+export async function waysFrom(map) { const slug = map.split('/')[0], l = await row(slug, 'ways'), maps = await all(), seen = new Set([map]), out = []; for (const w of l) { const to = w.from === map ? w.to : w.to === map ? w.from : ''; if (!to || seen.has(to)) continue; const [c, id] = to.split('/'), m = maps.find(x => x.camp === c && x.id === id); if (!m) continue; seen.add(to); out.push({ src: to, name: m.info.name || id, why: w.text || '' }); } return out; }
+/** The maps for the places of a city: { exact, general, info(map) }, or null when this person has none. Only maps that are really there. */
+export async function placesOf(slug) { const l = await row(slug, 'places'); if (!l?.exact) return null; const by = new Map((await all()).filter(m => m.camp === slug).map(m => [m.id, m.info])), there = x => by.has(x.map); return { exact: l.exact.filter(there), general: l.general.filter(there), info: id => by.get(id) }; }
+/** The small picture of a ready-made map ('<campaign>/<map>'), or null. */
+export async function pictureOf(id) { let code = ''; try { code = String(JSON.parse(localStorage.getItem('worldbook.online.v1')).code || '').replace(/[^a-z0-9]/gi, ''); } catch { /* not signed in */ } const r = await fetch(`${cloud.address()}/m/${id}/pic`, { headers: { Authorization: `Bearer ${code}` } }); return r.ok ? r.blob() : null; }
+async function row(slug, id) {
+  const at = `${slug}/${id}`; if (!slug) return []; if (kept.has(at)) return kept.get(at); const p = (async () => {
+    const m = (await all()).find(x => x.camp === slug && x.id === id); if (!m) return []; const key = id === 'fights' ? `maps:${slug}` : `maps:${at}`, was = await shelf.get(key).catch(() => null); if (was?.changed === m.changed) return was.list;
+    const o = await cloud.call('GET', `/m/${slug}/${id}`); shelf.put(key, { changed: o.changed, list: o.data }).catch(() => {}); return o.data;
+  })().catch(() => { kept.delete(at); return []; }); kept.set(at, p); return p;
 }
 const plain = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /** The entry of one fight of a bubble. A bubble knows where in the book it's from (d.src); a fight goes by its name, or by its place when the names were never changed. */

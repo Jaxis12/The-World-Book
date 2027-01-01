@@ -1,6 +1,6 @@
 // node tests/run.mjs [words]   Runs every test, side by side, and says plainly whether all of them finished and passed.
 // With words, only the tests whose name has one of them: node tests/run.mjs kinds fights
-// The private tests (personal/books/dnd/test_*.mjs) join in when they're on this computer. A test that says it takes "[part parts]" on its first line is split up.
+// The private tests (personal/books/dnd/test_*.mjs) join in when they're on this computer. A test that says it takes "[part parts]" on its first line is split up, and one that says "[each of: a, b]" runs once for each word.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), only = process.argv.slice(2), PARTS = 8, LIMIT = 300_000, AT_ONCE = Math.max(2, Math.min(10, os.cpus().length - 4)), PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 const list = (dir, test) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)).filter(test).map(f => `${dir}/${f}`) : []);
 const files = [...list('tests', f => /^test_.*\.(mjs|py)$/.test(f)), ...list('cloud', f => /^test_.*\.mjs$/.test(f)), ...['personal', 'personal/books/dnd'].flatMap(d => list(d, f => /^(test|check)_.*\.mjs$/.test(f)))].filter(f => !only.length || only.some(w => f.includes(w)));
-const jobs = files.flatMap(f => { const first = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n', 1)[0]; return first.includes('[part parts]') ? Array.from({ length: PARTS }, (_, i) => ({ f, args: [String(i + 1), String(PARTS)], name: `${f} (${i + 1} of ${PARTS})`, slow: 1 })) : [{ f, args: [], name: f, slow: f.endsWith('.py') || f.startsWith('cloud') ? 2 : 0 }]; }).sort((a, b) => b.slow - a.slow);
+const jobs = files.flatMap(f => { const first = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n', 1)[0], each = first.match(/\[each of: ([^\]]+)\]/)?.[1].split(', '); if (each) return each.map(a => ({ f, args: [a], name: `${f} (${a})`, slow: 2 })); return first.includes('[part parts]') ? Array.from({ length: PARTS }, (_, i) => ({ f, args: [String(i + 1), String(PARTS)], name: `${f} (${i + 1} of ${PARTS})`, slow: 1 })) : [{ f, args: [], name: f, slow: f.endsWith('.py') || f.startsWith('cloud') ? 2 : 0 }]; }).sort((a, b) => b.slow - a.slow);
 if (!jobs.length) { console.error('No test has that name.'); process.exit(1); }
 
 const run = job => new Promise(done => {

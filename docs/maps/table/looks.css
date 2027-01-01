@@ -1,0 +1,107 @@
+/* Each World Book's own look on the live table. board.mjs puts the game's id on the page (body[data-look]); a game without a part here keeps the plain look of look.css.
+   Only colours, lettering and shapes: where things sit, and what they do, is the same in every book. The looks are the ones the owner chose for each book's own pages.
+   A new book: copy a part, change the names at the top, and add it to test_looks.mjs, which also measures whether everything can be read. */
+@font-face{font-family:"Big Shoulders";src:url(../../worlds/lancer/fonts/BigShoulders.ttf) format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(../../worlds/lancer/fonts/Archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Rajdhani;src:url(../../worlds/cyberpunkred/fonts/Rajdhani-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Rajdhani;src:url(../../worlds/cyberpunkred/fonts/Rajdhani-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Rajdhani;src:url(../../worlds/cyberpunkred/fonts/Rajdhani-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Saira;src:url(../../worlds/teensinspace/fonts/Saira.woff2) format("woff2");font-weight:100 900;font-stretch:50% 125%;font-display:swap}
+
+/* what every look shares */
+body[data-look],body[data-look] *{scrollbar-color:var(--edge) transparent;scrollbar-width:thin}
+body[data-look]{font-family:var(--sans);--act:#5fd07a;--bon:#f59a3c;--rea:#b48cf5}
+:where(body[data-look]) :is(h1,h2,h3){font-family:var(--head);color:var(--title)}
+:where(body[data-look]) :is(#map){background:var(--well)}
+:where(body[data-look]) dialog::backdrop{background:var(--shade)}
+:where(body[data-look]) :is(.go,.main,button[aria-pressed=true]){color:var(--on)}
+body[data-look] .box .name{color:var(--title);font-family:var(--head);font-size:21px}
+body[data-look] .aloud p{font-family:var(--read)}
+body[data-look] #turns .yours{background:var(--go);color:var(--on);font-family:var(--head)}
+body[data-look] .group{background:var(--box)}
+body[data-look] .group h3{color:var(--title)}
+body[data-look] #bar .me>b{font-family:var(--head);font-size:18px;line-height:1.1;color:var(--title);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-look] #join div{min-width:min(560px,90vw)}
+body[data-look] #join h2{font-size:clamp(30px,4vw,54px);line-height:1.05}
+
+/* ---- Dungeons & Dragons: an old rulebook by candlelight. Oxblood leather, gold, and parchment for what's read or played */
+body[data-look=dnd]{--back:#140e0a;--card:#211711;--box:#2d2018;--line:#533d2c;--edge:#8a6a48;--well:#120c08;--pit:#0b0705;--strip:#1a120d;--btn:#3a2a1f;--btn2:#4b3727;--glass:#211711f0;--off:#4a392b;--nowbg:#55391a;--shade:#0a0604c8;
+  --ink:#f4e8d0;--dim:#cbb798;--go:#dfae4c;--go2:#f0c56b;--gold:#dfae4c;--on:#231505;--bad:#ff9a85;--title:#ecc67c;
+  --head:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--read:var(--head);--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-look=dnd] body>header,body[data-look=dnd]>header{background:linear-gradient(#5c2015,#45170f);border-bottom:3px double #c79a4b}
+body[data-look=dnd]>header h1{color:#fbe9c6;font-size:21px;font-variant:small-caps;letter-spacing:.01em}
+body[data-look=dnd]>header button{background:#2f110b;border-color:#a9713f}body[data-look=dnd]>header button:hover:not(:disabled){background:#70301f}body[data-look=dnd]>header #line{color:#ecd3b4}body[data-look=dnd]>header #who span{border-color:#a9713f}
+body[data-look=dnd] :is(.box,#logs,#evening,#book,.tourcard,#check,#waiting) :is(h2){font-size:17px;font-variant:small-caps;padding-bottom:3px;border-bottom:2px solid;border-image:linear-gradient(90deg,#b0452e,#b0452e00) 1}
+body[data-look=dnd] .group h3{font-size:15px;font-variant:small-caps}
+body[data-look=dnd] #hud{border-top:3px double #8a6a48;background:linear-gradient(#241912,#17100b)}
+body[data-look=dnd] .aloud,body[data-look=dnd] #shown article{background:#f6efdf;color:#2b2118;border-color:#c9a77a}
+body[data-look=dnd] .aloud{border:0;border-left:4px solid #7b2d1e;border-radius:0 6px 6px 0;padding:8px 12px}body[data-look=dnd] .aloud p{color:#2b2118}
+body[data-look=dnd] #shown article{--ink:#2b2118;--dim:#66523d;--title:#7b2d1e;--box:#fffaf0;--line:#c9a77a;border:0;box-shadow:0 0 0 1px #c9a77a,0 0 0 7px #f6efdf,0 0 0 8px #a87f4d,0 18px 50px #000c;border-radius:3px;margin:9px}
+body[data-look=dnd] #shown h2{font-size:27px;font-variant:small-caps;border-bottom:2px solid;border-image:linear-gradient(90deg,#7b2d1e,#7b2d1e14) 1}body[data-look=dnd] #shown button{background:#7b2d1e;border-color:#7b2d1e;color:#fff6e4}body[data-look=dnd] #shown button:hover:not(:disabled){background:#97402c}body[data-look=dnd] #shown .said{font-family:var(--read);font-size:19px}
+body[data-look=dnd] :is(#join div,.tourcard,#check,dialog){box-shadow:0 0 0 4px #211711,0 0 0 5px #a97f45,0 20px 60px #000c}
+body[data-look=dnd] #join{background:radial-gradient(ellipse at 50% 42%,#5a2f16,#1c110b 62%,#0f0906)}body[data-look=dnd] #join h2{font-variant:small-caps}
+body[data-look=dnd] .p-class{--c:#8f630f}
+/* its cards: parchment, with the pack's colour for the head and a gilt line */
+body[data-look=dnd] .pcard{color:#2b2118}body[data-look=dnd] .pcard .face{background:linear-gradient(#fbf4e4,#efe2c5);box-shadow:0 0 0 1px #0009,inset 0 0 0 .22em #efe2c5,inset 0 0 0 .32em #b88f52,0 2px 6px #0008}body[data-look=dnd] .pcard .title,body[data-look=dnd] .fl h3,body[data-look=dnd] .pack b{font-family:var(--head);font-weight:700}
+body[data-look=dnd] .pcard .title{border-bottom:.14em solid #d9b36c}body[data-look=dnd] .pcard.casting .face{box-shadow:0 0 0 .35em var(--gold)}body[data-look=dnd] .words p{color:#43352a}body[data-look=dnd] .fl .front{background:#f8f0de;color:#2b2118}body[data-look=dnd] .fl p{color:#43352a}body[data-look=dnd] .fl h3{color:#fff}
+body[data-look=dnd] #hand .pack .out{box-shadow:inset 0 0 0 3px #0003,inset 0 0 0 4px #f3d79a99}
+
+/* ---- Lancer: the burning horizon. Square, heavy condensed lettering, and a band of ember light where the ground meets the sky */
+body[data-look=lancer]{--h:#ffb25a;--m:#e2571e;--d:#7a2113;--back:#130b09;--card:#1f1210;--box:#2b1814;--line:#59352b;--edge:#93604d;--well:#0f0807;--pit:#080403;--strip:#170d0b;--btn:#33201b;--btn2:#4a2b22;--glass:#1f1210f0;--off:#513a33;--nowbg:#6b2712;--shade:#0a0504c8;
+  --ink:#f0e4d8;--dim:#cfc2b6;--go:#ffb25a;--go2:#f0e4d8;--gold:#ffb25a;--on:#140d0b;--bad:#ff9d8c;--title:#ffb25a;
+  --head:"Big Shoulders",Impact,"Arial Narrow",sans-serif;--read:Archivo,system-ui,sans-serif;--sans:Archivo,system-ui,sans-serif}
+body[data-look=lancer] :is(button,input,select,textarea,.box,.group,.win,.tourcard,#check,#waiting,#shown article,#join div,#floors,.card,.board,.picked,.chase .sq,.whorow,.bar,.mini-bar,#only,#say,#dice,dialog,.letters,.seg3,#turns .dice,#keys summary,.tabs button){border-radius:0}
+body[data-look=lancer] :is(h1,h2,h3){font-weight:800;line-height:1;letter-spacing:.005em}body[data-look=lancer]>header h1{font-size:27px;color:var(--ink)}
+body[data-look=lancer]>header{background:var(--back);border-bottom:0;box-shadow:inset 0 -5px var(--m)}body[data-look=lancer]>header{padding-bottom:12px}
+body[data-look=lancer] :is(.box,#logs,#evening,#book,.tourcard,#check,#waiting) h2{font-size:21px}body[data-look=lancer] .group h3{font-size:18px}body[data-look=lancer] #shown h2{font-size:36px}
+body[data-look=lancer] :is(header button,#turns button:not(.who),#view button,#view summary,.box button:not(.face),.go,.main,.tabs button,#floors button,#tools button){font-family:var(--head);font-weight:700;font-size:17px;line-height:1.1}body[data-look=lancer] .tabs button{font-size:14px;letter-spacing:-.01em}body[data-look=lancer] #turns button:not(.who){font-size:16px;padding-inline:8px}body[data-look=lancer] .act{font-weight:600}body[data-look=lancer] #bar .big{font-size:25px;font-weight:800}
+body[data-look=lancer] #turns{background:radial-gradient(ellipse 60% 190% at 62% 120%,#e2571e8c,#7a21137a 46%,transparent 82%),var(--strip);border-bottom-color:#7a2113}
+body[data-look=lancer] #hud{border-top:4px solid;border-image:linear-gradient(90deg,#ffb25a,#e2571e 45%,#7a2113) 1;background:linear-gradient(#2a130e,#130b09 70%)}body[data-look=lancer] #bar{padding-top:10px;height:100px}
+body[data-look=lancer] .tabs{background:var(--back)}body[data-look=lancer] .tabs button[aria-selected=true]{box-shadow:inset 0 -5px var(--m);color:var(--ink)}
+body[data-look=lancer] .box{border-top:3px solid var(--d)}body[data-look=lancer] :is(.tourcard,#check,#waiting,#shown article,#join div,.win,dialog){border:0;border-top:8px solid var(--m)}
+body[data-look=lancer] .aloud{border-left:6px solid var(--m)}
+body[data-look=lancer] #join{background:linear-gradient(0deg,#130b09 24%,transparent 44%),radial-gradient(ellipse 70% 44% at 50% 72%,#ffb25a,#e2571e 34%,#7a2113 62%,#130b09 100%)}
+
+/* ---- Cyberpunk RED: the menus of the game. Red titles, cyan for what can be pressed, and every box with its corner cut off */
+body[data-look=cyberpunkred]{--red:#f75049;--back:#0b0b12;--card:#120e17;--box:#1c111b;--line:#4c2029;--edge:#8c3038;--well:#09090f;--pit:#050508;--strip:#0e0e17;--btn:#0f2b33;--btn2:#164751;--glass:#120e17f0;--off:#3a2630;--nowbg:#0f3a43;--shade:#08050cc8;
+  --ink:#ffe9e6;--dim:#e0b3ae;--go:#5ef6ff;--go2:#d8fdff;--gold:#5ef6ff;--on:#0e0e17;--bad:#ff8a83;--title:#f9655f;
+  --head:Rajdhani,Bahnschrift,"Arial Narrow",sans-serif;--read:Rajdhani,Bahnschrift,sans-serif;--sans:Rajdhani,Bahnschrift,system-ui,sans-serif;font-weight:500;font-size-adjust:.52}
+body[data-look=cyberpunkred] :is(h1,h2,h3){font-weight:700;line-height:1.1}body[data-look=cyberpunkred]>header{background:var(--strip);border-bottom:2px solid var(--red)}body[data-look=cyberpunkred]>header h1{font-size:21px}
+body[data-look=cyberpunkred] :is(button,input,select,textarea,.box,.group,.win,.tourcard,#check,#waiting,#shown article,#join div,#floors,.card,.board,.picked,.whorow,.bar,.mini-bar,#only,#say,#dice,dialog,.letters,.seg3,#turns .dice,#keys summary,.chase .sq){border-radius:0}
+/* the cut corner: the shape is clipped, and the slanting edge is painted in, so the frame goes all the way round */
+body[data-look=cyberpunkred] :where(button:not(.who,.face,.pack,.pin,.tabs button,.fl button),#keys summary,.box,.group,.tourcard,#check,#waiting,#shown article,#join div,.picked,.board){--cut:9px;--fr:var(--line);--gr:var(--btn)}body[data-look=cyberpunkred] :is(button:not(.who,.face,.pack,.pin,.tabs button,.fl button),#keys summary,.box,.group,.tourcard,#check,#waiting,#shown article,#join div,.picked,.board){clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);background:linear-gradient(-45deg,var(--fr) calc(var(--cut)*.7071 + 1px),var(--gr) 0)}
+body[data-look=cyberpunkred] button:not(.who,.face,.pack,.pin,.tabs button,.fl button){--fr:#2c7c88;border-color:#2c7c88;font-weight:600;color:#9af9ff}body[data-look=cyberpunkred] button:not(.who,.face,.pack,.pin,.tabs button,.fl button):hover:not(:disabled){--gr:var(--btn2);--fr:var(--go);border-color:var(--go);background:linear-gradient(-45deg,var(--fr) calc(var(--cut)*.7071 + 1px),var(--gr) 0)!important;color:#fff}
+body[data-look=cyberpunkred] :is(.go,.main,button[aria-pressed=true],#join button,#help.new):not(.who,.face,.pack,.pin,.tabs button){--gr:var(--go);--fr:var(--go);border-color:var(--go);color:var(--on)!important;font-weight:700}body[data-look=cyberpunkred] :is(.go,.main,button[aria-pressed=true],#join button,#help.new):not(.who,.face,.pack,.pin,.tabs button):hover:not(:disabled){--gr:var(--go2);--fr:var(--go2)}
+body[data-look=cyberpunkred] :is(.red,.risky):is(button){--fr:var(--edge);--gr:#2a1019;border-color:var(--edge)!important;color:var(--bad)!important}
+body[data-look=cyberpunkred] :is(.box,.group,.picked,.board){--cut:16px;--gr:var(--box);--fr:var(--edge);border:1px solid var(--edge)}body[data-look=cyberpunkred] :is(.tourcard,#check,#waiting,#shown article,#join div){--cut:22px;--gr:var(--card);--fr:var(--red);border:1px solid var(--red);border-top-width:4px}
+body[data-look=cyberpunkred] #waiting:empty{border:0}body[data-look=cyberpunkred] :is(button,summary):focus-visible{outline:2px solid #fff;outline-offset:-4px}
+body[data-look=cyberpunkred] #hud{border-top:2px solid var(--red);background:radial-gradient(60rem 14rem at 40% 0,#4a121c,transparent 75%),var(--strip)}body[data-look=cyberpunkred] #turns{background:var(--strip)}
+body[data-look=cyberpunkred] .act{border-left-width:5px!important}body[data-look=cyberpunkred] .act.action{border-left-color:var(--act)!important}body[data-look=cyberpunkred] .act.free{border-left-color:#8fa3a8!important}body[data-look=cyberpunkred] .act.go small{color:#143a40}
+body[data-look=cyberpunkred] .tabs button{color:var(--title);font-weight:600}body[data-look=cyberpunkred] .tabs button[aria-selected=true]{color:var(--go);box-shadow:inset 0 -3px var(--go)}
+body[data-look=cyberpunkred] #bar .big{box-shadow:none}body[data-look=cyberpunkred] .aloud{border-left:4px solid var(--red)}body[data-look=cyberpunkred] :is(.win,dialog){border:1px solid var(--red);border-top-width:3px}
+body[data-look=cyberpunkred] #join{background:radial-gradient(70rem 34rem at 50% 30%,#4a121c,transparent 75%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 4px),var(--back)}body[data-look=cyberpunkred] #join h2,body[data-look=cyberpunkred] #shown h2{font-family:Saira,var(--head);font-weight:800;font-stretch:72%;letter-spacing:-.02em;font-size-adjust:none}
+
+/* ---- Call of Cthulhu: one warm lamp in deep water-green dark, and papers out of the case file for what the Keeper shows */
+body[data-look=cthulhu]{--back:#061014;--card:#0c1d23;--box:#12282f;--line:#24444b;--edge:#4d7274;--well:#050d10;--pit:#030809;--strip:#08161b;--btn:#17323a;--btn2:#21434c;--glass:#0c1d23f0;--off:#2b454a;--nowbg:#4a3716;--shade:#02080ac8;
+  --ink:#dde3d6;--dim:#afbeb4;--go:#eaa950;--go2:#f4c988;--gold:#eaa950;--on:#14100a;--bad:#f0917f;--title:#f4c988;
+  --head:Centaur,"Cormorant Garamond","Palatino Linotype",Palatino,Georgia,serif;--read:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size-adjust:.5}
+body[data-look=cthulhu] :is(h1,h2,h3){font-weight:600}body[data-look=cthulhu]>header h1{font-size:19px}body[data-look=cthulhu] :is(button,input,select,textarea){border-radius:4px}
+body[data-look=cthulhu]>header{background:radial-gradient(34rem 9rem at 10% 0,#553810,transparent 72%),var(--strip);border-bottom-color:#4d5a40}body[data-look=cthulhu] #side{background:radial-gradient(26rem 20rem at 50% 0,#1c3a3d,transparent 80%),var(--card)}
+body[data-look=cthulhu] .box{border:1px solid var(--line);border-radius:6px}body[data-look=cthulhu] .face :is(img,.letters){border-radius:50%;border:1px solid var(--edge);width:36px;height:36px}
+body[data-look=cthulhu] .aloud,body[data-look=cthulhu] #shown article{background:#f3ecd9;color:#1f2a3a}body[data-look=cthulhu] .aloud{border-left:4px solid #8a1c1a;padding:8px 12px}body[data-look=cthulhu] .aloud p{color:#1f2a3a}
+body[data-look=cthulhu] #shown article{--ink:#1f2a3a;--dim:#4b5363;--title:#8a1c1a;--box:#fbf7ec;--line:#c3b995;border:0;border-radius:2px;transform:rotate(-.5deg);box-shadow:5px 6px 0 -1px #d9cda9,9px 11px 0 -2px #b9a878,0 20px 50px #000d}body[data-look=cthulhu] #shown button{background:#8a1c1a;border-color:#8a1c1a;color:#fff8ea}body[data-look=cthulhu] #shown button:hover:not(:disabled){background:#a5302c}
+body[data-look=cthulhu] #shown h2{font:700 30px "Tw Cen MT Condensed","Arial Narrow",sans-serif;font-size-adjust:none}body[data-look=cthulhu] #shown .said{font-family:"Courier New",Courier,monospace;font-size:17px;font-size-adjust:none}
+body[data-look=cthulhu] #join{background:radial-gradient(34rem 26rem at 50% 38%,#8a5d22,#1d3236 58%,#061014)}body[data-look=cthulhu] #join div{background:#0c1d23e8}
+
+body[data-look=lancer] #turns .yours,body[data-look=cyberpunkred] #turns .yours,body[data-look=lancer] #turns .more :is(summary,div),body[data-look=cyberpunkred] #turns .more :is(summary,div){border-radius:0}body[data-look=lancer] #turns .more summary{font:700 16px/1.1 var(--head)}body[data-look=cyberpunkred] #turns .more summary{color:#9af9ff;border-color:#2c7c88;font-weight:600}body[data-look=teensinspace] #turns .more summary{border-radius:99px}
+
+/* ---- Teens in Space: the ship at night. Round panels, soft teal, coral for what matters */
+body[data-look=teensinspace]{--back:#0a2328;--card:#0f343b;--box:#164850;--line:#35686b;--edge:#6da6a3;--well:#0a2429;--pit:#061a1e;--strip:#0c2b31;--btn:#1a4d55;--btn2:#27646c;--glass:#0f343bf0;--off:#35595c;--nowbg:#6a3b31;--shade:#04161ac8;
+  --ink:#eefbf7;--dim:#b9d8d4;--go:#ff9372;--go2:#ffb39b;--gold:#ff9372;--on:#0c272c;--bad:#ffa9a2;--title:#d2f58a;
+  --head:Saira,system-ui,sans-serif;--read:Saira,system-ui,sans-serif;--sans:Saira,system-ui,sans-serif}
+body[data-look=teensinspace] :is(h1,h2,h3){font-weight:560;font-stretch:118%}body[data-look=teensinspace]>header{border-bottom:0;background:linear-gradient(#17505a,#0f343b)}body[data-look=teensinspace]>header h1{color:var(--ink);font-size:20px}
+body[data-look=teensinspace] button:not(.who,.face,.tabs button,.wide,.act,.card,#found button){border-radius:99px;padding-inline:13px}body[data-look=teensinspace] :is(.wide,.act,#found button){border-radius:14px}body[data-look=teensinspace] :is(input,select,textarea){border-radius:9px}
+body[data-look=teensinspace] #turn button{padding-inline:9px}body[data-look=teensinspace] :is(.box,.picked){border-radius:18px;padding:13px 15px 12px}body[data-look=teensinspace] :is(.win,.tourcard,#check,#waiting,#shown article,#join div,dialog,.card,#floors){border-radius:22px;border-color:var(--edge)}
+body[data-look=teensinspace] .tabs{background:var(--strip);padding:7px;gap:4px;border:0}body[data-look=teensinspace] .tabs button{border-radius:14px}body[data-look=teensinspace] .tabs button[aria-selected=true]{background:var(--box);box-shadow:none;color:var(--title)}
+body[data-look=teensinspace] .aloud{border-left:4px solid var(--go);border-radius:4px}body[data-look=teensinspace] #join{background:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#d2f58a,transparent),radial-gradient(1px 1px at 64% 82%,#fff,transparent),radial-gradient(1.5px 1.5px at 24% 74%,#fff,transparent),radial-gradient(1px 1px at 90% 58%,#fff,transparent),radial-gradient(ellipse at 50% 120%,#2b7f82,#0a2328 62%)}
+@media(prefers-reduced-motion:reduce){body[data-look=cthulhu] #shown article{transform:none}}
