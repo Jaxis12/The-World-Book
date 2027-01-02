@@ -9,7 +9,7 @@ import { tidy } from '../../worlds/dnd/characters/rules.js';
 import * as B from './books.js';
 import { mapsOf, runs } from '../../js/maps/keep.js';
 import { opened, ready as mapReady } from '../../js/maps/play.js';
-import { fightOf, fightsOf, mapsFor, pictureOf as mapPicture, waysFrom } from '../../js/maps/campmaps.js';
+import { fightOf, fightsOf, mapsFor, pictureOf as mapPicture, placesOf, waysFrom } from '../../js/maps/campmaps.js';
 import * as Places from '../../js/maps/places.js';
 
 const q = new URLSearchParams(location.search), game = q.get('game') || 'dnd', at = q.get('camp') || 'main', camp = game === 'dnd' && at === 'main' ? '' : at, dnd = game === 'dnd', OWNER = 999999;
@@ -97,14 +97,24 @@ export async function dm(p) {
 }
 export const picture = async id => { if (id.startsWith('own/')) { const p = book.get(id.slice(4))?.d.map?.pic; return p ? (await fetch(p)).blob() : null; } return mapPicture(id); };
 /** A place of the city, on its own map or a general one. Its notes come along, and pressing the button again goes back to the same board: src is the place and the map together. */
-async function walkIn(id, spot) {
+export async function walkIn(id, spot) {
+  if (id === 'picture') return pictured(spot);
   if (dnd) return walkInto(id, spot);
   if (!/^[\w-]{1,60}$/.test(id)) throw new Error('That map isn’t there.'); const { data: m } = await cloud.call('GET', `/m/${game}/${id}`), pin = spot && book.get(spot), known = pin ? null : spot && game === 'cyberpunkred' ? Places.fromCyber(await B.cyberBook(), spot) : null, name = pin?.d.name || known?.name || m.map.name;
-  return { ...m, src: `${(spot || game).slice(0, 40)}/${id}`, name, what: name === m.map.name ? 'The map of this place.' : `The map: ${m.map.name}.`, from: `${game}:${at}`, again: true, tie: known ? { id: known.id, name: known.name } : null };
+  const C = spot && game === 'cyberpunkred' ? await city() : null; if (C?.keepers) { const { fromBook } = await import('../../worlds/cyberpunkred/placemaps.js'), at1 = pin ? [pin.d.ref?.id || pin.d.of || ''].filter(Boolean) : [spot], ids = [...new Set([...at1.flatMap(x => fromBook('places', x)?.ids || [x]), ...(C.exact.find(x => x.map === id)?.places || [])])], more = C.K.standing(C.keepers, ids, m, x => C.nameOf(C.get('people', x))); m.dm = { ...m.dm, creatures: [...m.dm.creatures, ...more] }; }
+  return { ...m, calm: true, src: `${(spot || game).slice(0, 40)}/${id}`, name, what: name === m.map.name ? 'The map of this place.' : `The map: ${m.map.name}.`, from: `${game}:${at}`, again: true, tie: known ? { id: known.id, name: known.name } : null };
 }
+/** A location without a map: its picture over everybody's screen, or its name when there's none. { title, blob? } */
+export async function sceneOf(spot) { boss(); const own = book.get(spot), n = await Promise.resolve(note(spot)).catch(() => null), name = own?.d.name || n?.name || 'This place', pics = [...(own?.d.pic ? [{ name, pic: own.d.pic }] : []), ...(n?.pics || []).filter(p => !p.plan)].map(p => ({ name: p.name, blob: () => pictureOf(p.pic) })); return { title: name, pics, ...(pics[0] ? { blob: pics[0].blob } : {}) }; }
+async function pictured(spot) {
+  if (!/^[\w-]{1,40}$/.test(spot)) throw new Error('That place isn’t there.'); const [scene, { plain }] = await Promise.all([sceneOf(spot), import('./library.js')]), m = plain({ name: scene.title, game, kind: game === 'lancer' ? 'hex' : 'square', cols: 30, rows: 20, look: 'dust' });
+  return { ...m, scene, src: `${spot}/picture`, name: scene.title, from: `${game}:${at}`, again: true, tie: { id: spot, name: scene.title } };
+}
+/** What the campaign calls the battles of a map ('<campaign>/<map>'): [{ name, foes, wave, note }]. */
+export async function battles(src) { if (!dnd || !runs(game, camp)) return []; const c = src.split('/')[0], l = (await Promise.all([...new Set([slug(), c])].filter(x => x && x !== 'own' && x !== 'areas').map(x => fightsOf(x)))).flat(); return l.flatMap(f => [f, ...(f.also || []).map(a => ({ ...a, fight: f.fight, note: '' }))]).filter(f => f.map === src && f.foes?.length).map(f => ({ name: f.fight, foes: f.foes, wave: f.wave || 0, note: f.note || '' })); }
 /** D&D: a place on its own map, which comes whole, or on a map lent by another place: then without that place's monsters, traps and notes, and with this place's own notes beside it. */
 async function walkInto(id, spot) {
-  if (!/^[a-z0-9-]{1,40}\/[a-z0-9-]{1,80}$/.test(id)) throw new Error('That map isn’t there.'); const { data: m } = await cloud.call('GET', `/m/${id}`), b = spot && book.get(spot), own = id.split('/')[0] === slug(); if (own || !b) return { ...m, src: id, name: m.map.name, what: 'The map of this place.', from: `${game}:${at}`, again: true };
+  if (!/^[a-z0-9-]{1,40}\/[a-z0-9-]{1,80}$/.test(id)) throw new Error('That map isn’t there.'); const { data: m } = await cloud.call('GET', `/m/${id}`), b = spot && book.get(spot), own = id.split('/')[0] === slug(); if (own || !b) return { ...m, calm: true, src: id, name: m.map.name, what: 'The map of this place.', from: `${game}:${at}`, again: true };
   const dm = { ...m.dm, creatures: [], traps: [], reveals: [], notes: [], rooms: (m.dm.rooms || []).map(({ n, name, cells, level }) => ({ n, name, cells, ...(level ? { level } : {}) })) };
   return { ...m, dm, src: `${spot.slice(0, 24)}/${id.replace('/', '-')}`, name: b.d.name || m.map.name, what: `The map: ${m.map.name}. It fits this place, which has none of its own. Nobody is on it yet.`, from: `${game}:${at}`, again: true, tie: { id: b.id, name: b.d.name } };
 }
@@ -120,17 +130,38 @@ export function waiting(got, say = () => {}) {
 const boss = () => { if (!runs(game, camp)) throw new Error('Only the DM can do that.'); };
 /** Your notes for a room. D&D only: the other games have no ready-made maps with rooms yet. */
 const cyber = game === 'cyberpunkred';
-export const place = async (to, map) => (!runs(game, camp) ? null : dnd ? Places.place(to, { camp, from: slug(), map }) : cyber ? Places.fromCyber(await B.cyberBook(), to) : null);
+/** The Cyberpunk book, with who sells what in the city (keepers.js): only for whoever runs the game, the server gives it to nobody else. */
+async function city() { const C = await B.cyberBook(); if (!C.keepers) { const [K, a] = await Promise.all([import('../../worlds/cyberpunkred/keepers.js'), placesOf(game).catch(() => null)]); if (a?.keepers) C.keepers = a.keepers; C.K = K; C.exact = a?.exact || []; C.sells = x => K.sellsAt(C.keepers, x); } return C; }
+/** What somebody of the book sells, by who a figure on the map is: { id, name } or null. */
+export const keeper = cyber ? async ref => { if (!runs(game, camp) || !ref) return null; const C = await city(), x = C.K.keeperOf(C.keepers, ref); return x?.only.length ? { id: `keeper:${x.who}`, name: x.name } : null; } : null;
+export const place = async (to, map) => (!runs(game, camp) ? null : dnd ? Places.place(to, { camp, from: slug(), map }) : cyber ? Places.fromCyber(await city(), to) : null);
 const STORY = { teensinspace: () => import('../../worlds/teensinspace/data.js').then(async D => { await D.load(); return Promise.all([import('../../worlds/teensinspace/story.js'), import('../../worlds/teensinspace/store.js')]); }), cthulhu: () => import('../../worlds/cthulhu/data.js').then(async D => { await D.load(); return [await import('../../worlds/cthulhu/story.js')]; }) }[game];
 /** The story of this campaign as whoever runs it sees it, read again every time: it may just have changed. */
 const story = async () => { const [{ Story }] = await STORY(), c = book.get(camp); return c && runs(game, camp) ? new Story(book, c) : null; };
 export const search = dnd ? async t => (runs(game, camp) ? Places.search(t, camp) : []) : cyber ? async t => (runs(game, camp) ? Places.inCyber(await B.cyberBook(), t) : []) : STORY ? async t => { const S = await story(); return S ? Places.inStory(S, t) : []; } : null;
-export const note = async id => { if (!runs(game, camp)) return null; if (dnd) return Places.note(id); if (cyber) return Places.fromCyber(await B.cyberBook(), id); const S = STORY && await story(); return S ? Places.fromStory(S, id) : null; };
+export const note = async id => { if (!runs(game, camp)) return null; if (dnd) return Places.note(id); if (cyber) return Places.fromCyber(await city(), id); const S = STORY && await story(); return S ? Places.fromStory(S, id) : null; };
 /** Calls fn when anything of the campaign changed, here, in the World Book window or on another device. */
 export const listen = fn => { let t = 0; book.listen(() => { clearTimeout(t); t = setTimeout(fn, 250); }); setInterval(() => { if (!document.hidden) book.fresh(20000)?.catch?.(() => {}); }, 30000); };
 export const pictureOf = id => book.pictureBlob(id).then(b => { if (!b) throw new Error('That picture isn’t here.'); return b; });
 export async function loot(id, i, plain) { boss(); const x = book.get(id)?.d.loot?.[i]; return { told: Places.find(id, i, camp, plain && x ? (await import('../../worlds/dnd/items/shops.js')).looksLike(x) : '') }; }
-export const shop = async id => { boss(); return { show: Places.sell(id) }; };
+/** Opens a shop for the players. D&D: a bubble's id. Cyberpunk RED: 'stall:<kind>' or 'stall:' (the street) and 'night:<market>' (market.js, night.js). */
+export const shop = async id => {
+  boss(); if (!cyber) return { show: Places.sell(id) }; const [k, ref] = id.split(':'), { STALLS } = await import('../../worlds/cyberpunkred/wares.js'), say1 = (title, text, page) => ({ show: { kind: 'page', title, text, page } }); const one = (name, only, text) => say1(name, text || 'Have a look at what’s for sale.', `#/cpr/market?only=${encodeURIComponent(only.join(','))}&by=${encodeURIComponent(name)}&c=${camp}`);
+  if (k === 'stall') { const s = STALLS.find(x => x.id === ref); return s ? one(s.name, s.lists, s.note) : say1('The market', 'Have a look at what’s for sale.', `#/cpr/market?c=${camp}`); } const C = await city(); if (k === 'keeper' || k === 'kind') { const x = C.K.shopBy(C.keepers, id); if (!x) throw new Error('That shop isn’t there any more.'); return one(x.name, x.only); }
+  const X = await import('../../worlds/cyberpunkred/store.js'), l = X.items('market', camp), m = l.find(x => x.id === ref) || l.find(x => x.d.printed === ref), p = C.get('markets', ref); if (!m && !p) throw new Error('That market isn’t there any more.'); if (m && m.d.sh !== 'crew' && m.owner === book.me()) X.share(X.campOf(camp), m.id, 'crew'); return say1(m?.d.name || p.name, 'Have a look at what’s on the tables.', `#/cpr/market/night/${m?.id || ref}?c=${camp}`);
+};
+/** What somebody can be given to sell. key: 'p:<their page>' or 'n:<a place>'. { list: [{ id, name, note }], kinds: [[k, name]] to fill a new one with } */
+const ownBubble = key => (/^p:#\/story\/b\/(.+)$/.exec(key) || /^n:([^.]+)$/.exec(key))?.[1] || '';
+export const shops = dnd ? async key => { boss(); const b = book.get(ownBubble(key)); return { list: Places.shops(camp), kinds: b && !b.d.shop ? (await import('../../worlds/dnd/items/shops.js')).shopKinds() : [] }; } : cyber ? async () => {
+  boss(); const C = await city(), { STALLS } = await import('../../worlds/cyberpunkred/wares.js'), X = await import('../../worlds/cyberpunkred/store.js'), own = X.items('market', camp); return { kinds: [], list: [...own.map(m => ({ id: `night:${m.id}`, name: m.d.name, note: 'Your Night Market' })), ...STALLS.map(s => ({ id: `stall:${s.id}`, name: s.name, note: s.note })), { id: 'stall:', name: 'The whole street', note: 'Every stall at once' }, ...(C.keepers?.people || []).filter(x => x.only.length).map(x => ({ id: `keeper:${x.who}`, name: x.name, note: `${C.nameOf(C.get('people', x.who)) || ''}, out of the book` })), ...(C.CPR.markets || []).filter(m => !own.some(o => o.d.printed === m.id)).map(m => ({ id: `night:${m.id}`, name: m.name, note: 'A Night Market from the book' }))] };
+} : null;
+export const shopNew = async (key, k) => { boss(); const id = ownBubble(key), b = book.get(id), S = await import('../../worlds/dnd/items/shops.js'), goods = await S.goodsFor(await B.itemsFrom(), k); return Places.stock(id, `${b?.d.name || 'The'}’s ${b?.d.type === 'person' ? 'shop' : 'store'}`, goods); };
+/** Somebody of the campaign to put on the map as a figure. sellers: everybody with a shop. ref: their numbers, when a stat block has their name. */
+export const folk = dnd ? async (t, sellers) => { boss(); await B.ready('dnd').catch(() => {}); const by = new Map(B.everyBeast().map(c => [String(c.name).toLowerCase(), c])); return Places.folk(t, camp, sellers).map(p => { const c = p.id && by.get(p.name.toLowerCase()); return { ...p, ref: c?.slug || '', size: SIZES[c?.size] || 1 }; }); } : cyber ? async (t, sellers) => {
+  boss(); const C = await city(), w = String(t).toLowerCase(), sells = new Map((C.keepers?.people || []).map(x => [x.who, x])), at = x => C.nameOf(C.get('places', sells.get(x.id)?.at[0] || (x.where || [])[0]) || null); return C.CPR.people.filter(x => (sellers ? sells.get(x.id)?.only.length : String(C.nameOf(x)).toLowerCase().includes(w))).map(x => ({ id: '', ref: x.id, name: C.nameOf(x), note: [at(x), sells.get(x.id)?.name].filter((y, i, a) => y && a.indexOf(y) === i).join(', '), shop: null })).sort((a, b) => a.name.localeCompare(b.name)).slice(0, sellers ? 100 : 12);
+} : null;
+export const folkKinds = async () => (await import('../../worlds/dnd/items/shops.js')).shopKinds();
+export const folkNew = dnd ? async (name, kind) => { boss(); const S = kind && await import('../../worlds/dnd/items/shops.js'); return Places.person(name, camp, kind ? await S.goodsFor(await B.itemsFrom(), kind) : null); } : null;
 export const next = async map => (dnd && runs(game, camp) && map.includes('/') && !map.startsWith('/') ? waysFrom(map) : []);
 /** A fight is over: whatever in the campaign that was, is ticked off when everybody in it is down. map: '<campaign>/<map>', down: which monsters of that map lie there. */
 export async function finished(map, down) { if (!dnd || !runs(game, camp) || !slug() || !map) return { names: [] }; const l = (await fightsOf(slug())).filter(f => (f.map.includes('/') ? f.map : `${slug()}/${f.map}`) === map && f.foes?.length && f.foes.every(id => down.includes(id))); return Places.finish(l, camp); }

@@ -28,7 +28,7 @@ export function settle(p, who, m, api) {
   if (m.t === 'castpic') { if (!isDm(who) && p.now !== m.id) no('That isn’t there any more.'); const c = one(p.cast); api.tell({ t: 'castpic', id: c.id, pic: api.get(`cast:${c.id}`).pic || '' }); return false; }
   boss();
   if (m.t === 'cast') {
-    const name = str(m.name, 60) || no('Give them a name first.'), pic = m.pic ? String(m.pic) : ''; if (pic && (pic.length > 60000 || !PIC.test(pic))) no('That picture is too big.'); const old = p.cast.find(x => x.key && x.key === str(m.key, 120)), c = old || { id: id8(), key: str(m.key, 120) }; c.name = name; if (pic || !old) { c.pic = !!pic; c.v = (c.v || 0) + 1; api.keep(`cast:${c.id}`, pic ? { pic } : undefined); } if (!old) { if (p.cast.length >= 60) no('That’s 60 people. Take somebody away first.'); p.cast.push(c); } if (m.speak) p.now = c.id; return true;
+    const name = str(m.name, 60) || no('Give them a name first.'), pic = m.pic ? String(m.pic) : ''; if (pic && (pic.length > 60000 || !PIC.test(pic))) no('That picture is too big.'); const old = p.cast.find(x => x.key && x.key === str(m.key, 120)), c = old || { id: id8(), key: str(m.key, 120) }; c.name = name; if (m.shop !== undefined) { const at = str(m.shop?.page, 1500); if (at.startsWith('#/')) c.shop = { name: str(m.shop.name, 80) || 'The shop', page: at }; else delete c.shop; } if (pic || !old) { c.pic = !!pic; c.v = (c.v || 0) + 1; api.keep(`cast:${c.id}`, pic ? { pic } : undefined); } if (!old) { if (p.cast.length >= 60) no('That’s 60 people. Take somebody away first.'); p.cast.push(c); } if (m.speak) p.now = c.id; return true;
   }
   if (m.t === 'uncast') { const c = one(p.cast); p.cast = p.cast.filter(x => x !== c); if (p.now === c.id) p.now = null; api.keep(`cast:${c.id}`, undefined); return true; }
   if (m.t === 'speak') { const to = m.id ? one(p.cast).id : null; if (p.now === to) return false; p.now = to; return true; }
@@ -46,7 +46,7 @@ export function settle(p, who, m, api) {
   return false;
 }
 /** What one person gets of all that. */
-export const partyFor = (p, who) => { const c = p.cast.find(x => x.id === p.now); return { t: 'party', at: Date.now(), hands: p.hands, now: c ? { id: c.id, name: c.name, pic: c.pic, v: c.v } : null, jam: p.jam, pens: p.pens, clocks: p.clocks.filter(x => isDm(who) || !x.hid), ...(isDm(who) ? { cast: p.cast } : {}) }; };
+export const partyFor = (p, who) => { const c = p.cast.find(x => x.id === p.now); return { t: 'party', at: Date.now(), hands: p.hands, now: c ? { id: c.id, name: c.name, pic: c.pic, v: c.v, ...(c.shop ? { shop: c.shop } : {}) } : null, jam: p.jam, pens: p.pens, clocks: p.clocks.filter(x => isDm(who) || !x.hid), ...(isDm(who) ? { cast: p.cast } : {}) }; };
 /** Drawing on one board. l: its strokes, changed in place. Answers what changed: { add, gone }. */
 export function ink(l, who, m, pens) {
   if (m.t === 'draw' && m.k === 'flag') {      // a marked spot with a few words, for everybody; the pens have nothing to do with it

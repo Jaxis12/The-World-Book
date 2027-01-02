@@ -29,6 +29,9 @@ const reading = async () => { book1 = await readBible(); }; export const bible =
 export async function sheetRules() { await ready('dnd'); return { Rules, D, SP, heroes, heroAt, packs, R }; }
 export const allRules = async () => (await sheetRules()).R;
 export const beasts = () => beasts1, creatures = () => free, everyBeast = () => DB.list, saved = () => [];
+/** The item library of the D&D book, for filling a shop (site.js). */
+export async function itemsFrom() { await ready('dnd'); return DB; }
+/** What a place of the city sells: keepers.js, once whoever runs the game has the list of who sells what (site.js puts it there). */
 let cy; export async function cyberBook() {
   if (cy) return cy; const [D, R1, F] = await Promise.all(['data', 'rules', 'fightrules'].map(n => import(`../../worlds/cyberpunkred/${n}.js`))); if (!await D.load() && !D.CPR.people.length) throw new Error('The Cyberpunk RED book isn’t here. Open Cyberpunk RED once and try again.'); return (cy = { ...D, R: R1, F, making: () => import('../../worlds/cyberpunkred/making.js') });
 }

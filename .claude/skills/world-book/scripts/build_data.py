@@ -124,6 +124,12 @@ def fixed(c):
         c["condImmune"] = sorted({*c["condImmune"], "Deafened"})
     if c["slug"] == "giant-rat-diseased":  # 1d4 + 2 is 4 on average
         c["actions"][0]["desc"] = c["actions"][0]["desc"].replace("3 (1d4 + 2)", "4 (1d4 + 2)")
+    if c["slug"] == "deep-gnome-svirfneblin":  # Challenge 1/2 is 100 XP
+        c["xp"] = 100
+    if c["slug"] == "mule":  # the data has the octopus's traits and attacks here (SRD 5.2)
+        c["traits"] = [{"name": "Beast of Burden", "desc": "The mule counts as one size larger for the purpose of determining its carrying capacity."}]
+        c["actions"] = [{"name": "Hooves", "desc": "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Bludgeoning damage."}]
+        c["reactions"] = []
     return c
 
 

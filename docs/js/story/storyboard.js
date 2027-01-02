@@ -62,6 +62,7 @@ export function boardView(S, host, id) {
   }
 
   // ---- the page beside the board
+  let toShop = /\?shop\b/.test(location.hash);      // straight to what's for sale, from the live table
   function aside() {
     const b = get(), can = b && edit && S.can(b), kids = S.kids.get(id) || [], ties = b ? S.strings.filter(t => (t.d.a === id || t.d.b === id) && S.by.has(t.d.a === id ? t.d.b : t.d.a)) : [], said = b ? (S.mentions().get(id) || []).filter(m => m.it.up !== id || m.it.kind === 'b') : [];
     const text = (k, title, none) => (b.d[k] || can ? `<section class="t-${k}"><h3>${title}${can ? ` <button type="button" class="linklike" data-write="${k}">${b.d[k] ? 'Edit' : 'Write'}</button>` : ''}</h3><div class="rich" data-rich="${k}">${b.d[k] ? '' : `<p class="hint">${none}</p>`}</div></section>` : '');
@@ -72,6 +73,7 @@ export function boardView(S, host, id) {
       ${b && (ties.length || edit) ? `<section><h3>Strings${edit ? ' <button type="button" class="linklike" data-do="tieb">Tie one</button>' : ''}</h3>${ties.length ? `<ul class="st-ties">${ties.map(t => { const from = t.d.a === id, o = S.by.get(from ? t.d.b : t.d.a), link = `<a href="${S.href(o.id)}" data-wl="${o.id}">${esc(o.d.name)}</a>`; return `<li><i style="background:${COLORS[t.d.color] || '#9b3b2a'}"></i>${t.d.label ? (from ? `${esc(t.d.label)} ${link}` : `${link} ${esc(t.d.label)} this`) : link}${edit && S.can(t) ? ` <button type="button" class="linklike" data-tie="${t.id}">Change</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="hint">Not tied to anything yet.</p>'}</section>` : ''}
       ${said.length ? `<section><h3>Mentioned in</h3><ul class="said">${said.map(({ it, said: t }) => `<li><a href="${S.hrefOf(it)}">${esc(S.nameOf(it))}</a> <span>${esc(t)}</span></li>`).join('')}</ul></section>` : ''}`;
     for (const r of side.querySelectorAll('[data-rich]')) { const t = b.d[r.dataset.rich]; if (t) S.rich(r, t, id); } if (b && can) fightsReady(S, side, id);
+    if (toShop && side.querySelector('.shop')) { toShop = false; const see = () => side.querySelector('.shop')?.scrollIntoView({ block: 'start' }); see(); setTimeout(see, 400); }
     const inmap = side.querySelector('[data-inmap]'), book1 = inmap && S.camps.find(c => c.id === S.camp)?.from; if (book1) import('../maps/placebutton.js').then(({ placeButtons }) => placeButtons(inmap, b, book1, S.camp)).catch(() => {});
   }
   /** A bubble that can have a battle map: not somebody or something you carry, and only for whoever runs the campaign. */

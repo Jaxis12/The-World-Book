@@ -25,7 +25,7 @@ async function route() {
   document.body.classList.toggle('at-shelf', onShelf(parts));
   if (onShelf(parts)) { window.scrollTo(0, 0); delete document.body.dataset.book; world = null; return !parts.length || !signedIn() ? shelfPage() : parts[0] === 'characters' ? charactersPage() : campaignsPage(); }      // the shelf wears no book's colours
   const b = bookOf(parts);
-  if (!mayOpen(b, cloud.who()) && cloud.available()) { location.hash = '#/'; return; }      // a book the DM hasn't opened for them: back to the shelf
+  if (!mayOpen(b, cloud.who()) && cloud.available()) { location.hash = '#/'; return; }      // a book that needs a player code: back to the shelf
   if (!ready.has(b.id)) {
     view.innerHTML = '<p class="loading">Opening the book…</p>';
     try { if (!worlds.has(b.id)) worlds.set(b.id, await b.world()); } catch { window.again?.(); return; }      // a file didn't arrive: index.html tries again

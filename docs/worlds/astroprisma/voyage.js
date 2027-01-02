@@ -5,7 +5,7 @@
 import { esc } from '../../js/shared/text.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { book, newId } from '../../js/shared/saved.js';
-import { AP, get, md, FACTIONS, STATS, GEAR } from './data.js';
+import { AP, get, md, long, FACTIONS, STATS, GEAR } from './data.js';
 import { rollChain, chainHtml, chainFavor } from './chain.js';
 import { mapSvg, near, ringOf, toward } from './map.js';
 import { fightPanel, fightEvents, startFight } from './fight.js';
@@ -1185,7 +1185,7 @@ function sideBox(v, runs) {
   // "Defeat an ISF Sentinel in the Combat Sim": it's fought as a Combat Sim (a won sim records its key and sim:<enemy id>)
   const inSim = /\bCombat\s+Sim\b/i.test(String(row.text || '')), doneL = d.fight?.done || [], won = doneL.includes(sq.key) || (inSim && fights.some(r => r.filter(x => typeof x === 'string').every(x => doneL.includes(`sim:${x}`))));
   const fb = runs && !won && !(d.fight?.on && !d.fight.sim) ? fights.map(r => `<button type="button" class="btn small primary" data-ex-fight='${esc(JSON.stringify({ refs: r, key: sq.key, ...(inSim ? { sim: true } : {}) }))}'>${inSim ? 'Combat Sim' : 'Fight'}: ${esc(r.map(nameOfThing).join(', '))}</button>`).join('') : '';
-  return `<div class="ap-side-quest"><h3>Sidequest <small>${esc(get('factions', sq.f)?.name || sq.f)}, taken in cycle ${sq.c || 0}</small></h3>${md(row.text || row.name || '')}${won ? '<p class="hint">Its fight is won.</p>' : ''}${fb ? `<p class="ap-rollbar">${fb}</p>` : ''}
+  return `<div class="ap-side-quest"><h3>Sidequest <small>${esc(get('factions', sq.f)?.name || sq.f)}, taken in cycle ${sq.c || 0}</small></h3>${md(long(row) || row.name || '')}${won ? '<p class="hint">Its fight is won.</p>' : ''}${fb ? `<p class="ap-rollbar">${fb}</p>` : ''}
     ${offersHtml(v, sq.key, { steps: [{ table: sq.t, at: sq.at }], at: sq.at0 || 0, fought: won }, runs, won)}${sideOpen(v) && !d.over ? '<p><button type="button" class="btn tiny" data-sidedrop>Give it up</button></p>' : ''}</div>`;
 }
 /** A person met on the way: one roll on each NPC table, ready to keep as a connection. */

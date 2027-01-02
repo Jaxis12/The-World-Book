@@ -41,14 +41,14 @@ export async function open() {
 export async function campaigns() { if (!signedIn()) return []; await book.ready(); return camps().map(c => ({ id: c.id, name: c.d.name, over: !!c.d.over, chars: crewOf(c).map(x => x.name || 'No name yet') })); }
 export const choose = id => { chosen = id; };
 export const sectionOf = ([, b]) => ({ g: 'games', questions: 'rules' })[b] || b || AT;
-/** The pack may arrive after the book opened (the DM just opened it for this player): read it again then. */
+/** The pack may arrive after the book opened (it's on its way after signing in): read it again then. */
 export async function prepare() {
   if (!has) has = await load(); if (signedIn()) { await book.ready(); watchTable('teensinspace'); if (!tidy) { tidy = true; tidyUp(); book.listen(why => why === 'there' && tidyUp()); } }
   if (chosen && location.hash === '#/ts/games') { const id = chosen; chosen = ''; location.hash = `#/ts/g/${id}`; return false; } return true;
 }
 export function show(parts, params) {
   const site = { view, setTitle }, a = parts[1] || ''; leave(); document.body.dataset.place = a === 'g' ? 'space' : 'ship';      // ts.css: a campaign is out in space, the rest is inside the ship
-  if (!has) { setTitle(NAME); view.innerHTML = `<section class="page ts"><h1>${NAME}</h1><p>${signedIn() ? 'This book isn’t open for you yet, or it hasn’t arrived. Ask your DM.' : 'Sign in with your code on the <a href="#/">shelf</a> to open Teens in Space.'}</p></section>`; return true; }
+  if (!has) { setTitle(NAME); view.innerHTML = `<section class="page ts"><h1>${NAME}</h1><p>${signedIn() ? 'This book hasn’t arrived yet. Check your connection and open the page again.' : 'Sign in with your code on the <a href="#/">shelf</a> to open Teens in Space.'}</p></section>`; return true; }
   if (!Object.hasOwn(PAGES, a)) return false; PAGES[a](parts, params, site); resume();      // the tutorial's guide comes along
   const middle = () => { const n = document.querySelector('.top .nav'), on = n?.querySelector('a.active'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); }; middle(); document.fonts?.ready.then(middle); return true;
 }

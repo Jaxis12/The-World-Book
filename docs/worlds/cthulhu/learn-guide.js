@@ -1,6 +1,6 @@
 // The tutorial's guide card: it stays with the reader on the game's real pages, points at the real button, and notices when a step is done.
 // A step: { say, go: the page it's on, at: what to point at (a selector), done: how it's noticed, after: said when it's done, form: its page forgets
-// what was typed when it's left, any: its page can't be known beforehand, make: 'pc' | 'case' | 'story' it creates }. done: { click | change | drag | press | see | gone: selector },
+// what was typed when it's left, any: its page can't be known beforehand, make: 'pc' | 'case' | 'story' it creates }. done: { click | change | drag | see | gone: selector },
 // { to: address } or { save: 'pc' | 'case' | 'story' }. Pop-ups (dialogs) make everything behind them unusable, so the card moves into an open one.
 import { esc } from '../../js/shared/text.js';
 import { md } from './data.js';

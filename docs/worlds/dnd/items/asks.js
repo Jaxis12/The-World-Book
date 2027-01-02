@@ -12,6 +12,7 @@ import { md } from '../characters/builder.js';
 import { reveal } from '../characters/bag.js';
 import { library, take, sendItem } from './shops.js';
 import { makeItem } from './maker.js';
+import { coins, cp } from './coins.js';
 import { tables, nameIn, numbers, madeMore, madeOne } from './made.js';
 import { answerDeal, dmTrade, listed, move } from './trade.js';
 
@@ -22,17 +23,26 @@ const side = s => `${(s.things || []).map(t => inFull(t)).join('')}${s.cp ? `<p>
 const replyTo = i => of('reply').find(r => r.d.to === i.id && !book.mine(r) && (r.owner === 0 || r.owner === at(i.d.camp)?.dm)), mineTo = i => of('reply').find(r => r.d.to === i.id && book.mine(r));
 const go = (S, camp) => { if (main(S) !== camp) S.setCamp(camp === 'main' ? '' : camp); };
 
+/** A player buys something from a shop: the price the shop has now, which the DM can still change, comes off their gold, and there's one less on the shelf. */
+async function sell(S, i, to, answer) {
+  const d = i.d, line = () => book.get(d.shop)?.d.shop?.stock.find(x => x.name === d.name && !x.out), now = line(), each = now ? now.gp || 0 : d.gp || 0, n = Math.max(1, now?.n ? Math.min(now.n, d.n) : d.n); if (!now) say('The shop doesn’t have it any more. You can still sell it.');
+  const f = await ask(`Sell ${n > 1 ? `${n} × ` : ''}${d.name}?`, `<p>It goes to <b>${esc(nameIn(to))}</b>${n < d.n ? `. They asked for ${d.n}, and there ${n === 1 ? 'is' : 'are'} only ${n} left` : ''}.</p><label>They pay, in GP each <input name="each" type="number" min="0" step="any" value="${each}"></label><label>A line with it, if you like <input name="said" maxlength="300"></label>`, { yes: 'Sell it' }); if (!f || mineTo(book.get(i.id) || i)) return;
+  const L = await library(S.DB), row = (d.made && L.rows.find(r => r.e.o.made === d.made)) || L.find(d.name), x = now ? { ...(row ? take(row) : {}), ...(({ n: left, hid, out, ...rest }) => rest)(now), d: row && !row.e.o.dm && !row.e.o.made ? '' : now.d || row?.e.o.d || '' } : row ? { ...take(row), d: row.e.o.made || row.e.o.dm ? row.e.o.d : '' } : d.thing, paid = cp(Math.max(0, Number(f.get('each')) || 0)) * n / 100, said = String(f.get('said')).trim();
+  book.put([{ id: `${i.id}gv`, kind: 'i', up: book.me() === 0 ? '~' : d.camp, see: [i.owner], d: { ...x, to: to.id, n, from: d.from || 'a shop', paid, note: said } }], { undo: false }); answer({ ok: true, said, name: x.name });
+  const b = book.get(d.shop), at1 = b?.d.shop?.stock.findIndex(s => s.name === d.name && !s.out) ?? -1; if (at1 >= 0 && b.d.shop.stock[at1].n) { const shop = structuredClone(b.d.shop), s = shop.stock[at1]; s.n = Math.max(0, s.n - n); if (!s.n) s.out = true; book.put([{ id: b.id, d: { shop } }]); } say(`${nameIn(to)} gets ${n > 1 ? `${n} × ` : ''}${x.name}${paid ? ` for ${coins(paid)}` : ''}.`);
+}
 // ---- a player asks for an item
 inboxKind('ask', {
   list: () => of('ask').flatMap(i => {
     const d = i.d, n = d.n > 1 ? `${d.n} × ` : '';
-    if (!book.mine(i)) { const t = runs(d.camp), p = t?.people.find(x => x.id === d.for && x.owner === i.owner); return !p || mineTo(i) ? [] : [{ id: i.id, at: i.changed, wait: true, title: `${nameIn(p)} asks for ${n}${d.name}`, body: `<p class="hint">In ${esc(t.name)}${d.made ? `. Made by ${esc(madeOne(d.made)?.owner === i.owner ? 'this player' : 'somebody else')}` : ''}</p>${quote(d.note)}${inFull({ ...d.thing, n: d.n })}`, acts: [['give', 'Give it', true], ['change', 'Give it with a change'], ['no', 'No']] }]; }
+    if (!book.mine(i)) { const t = runs(d.camp), p = t?.people.find(x => x.id === d.for && x.owner === i.owner); return !p || mineTo(i) ? [] : [{ id: i.id, at: i.changed, wait: true, title: d.shop ? `${nameIn(p)} wants to buy ${n}${d.name}` : `${nameIn(p)} asks for ${n}${d.name}`, body: `<p class="hint">In ${esc(t.name)}${d.shop ? `, from ${esc(d.from)}` : ''}${d.made ? `. Made by ${esc(madeOne(d.made)?.owner === i.owner ? 'this player' : 'somebody else')}` : ''}</p>${quote(d.note)}${inFull({ ...d.thing, n: d.n })}`, acts: d.shop ? [['give', 'Sell it', true], ['no', 'No']] : [['give', 'Give it', true], ['change', 'Give it with a change'], ['no', 'No']] }]; }
     const r = replyTo(i); return [r ? { id: i.id, at: r.changed, wait: true, title: r.d.ok ? `You get ${n}${r.d.name || d.name}` : `Not this time: ${d.name}`, body: `<p>${r.d.ok ? 'It’s in the inventory, or on its way there.' : 'The DM said no.'}</p>${quote(r.d.said, 'the DM')}`, acts: [['ok', 'All right', true]] } : { id: i.id, at: i.changed, title: `You asked for ${n}${d.name}`, body: `<p class="hint">In ${esc(at(d.camp)?.name || 'a campaign')}. The DM hasn’t answered yet.</p>${quote(d.note)}`, acts: [['back', 'Take it back']] }];
   }),
   async act(id, k, S) {
     const i = book.get(id); if (!i) return; const d = i.d, t = runs(d.camp); if (k === 'ok' || k === 'back') return book.remove(id, { undo: false }); const to = t?.people.find(p => p.id === d.for && p.owner === i.owner); if (!to || mineTo(i)) return say('That’s been answered already.');
     const answer = more => book.put([{ id: newId(), kind: 'a', up: '~', see: [i.owner], d: { g: 'dnd', t: 'reply', to: id, name: d.name, ...more } }], { undo: false });
     if (k === 'no') { const f = await ask(`No to ${d.name}`, '<label>A line with it, if you like <input name="said" maxlength="300" placeholder="Not yet. Ask me again in the next city." autofocus></label>', { yes: 'Say no' }); if (f) { answer({ ok: false, said: String(f.get('said')).trim() }); say(`${nameIn(to)} hears it’s a no.`); } return; }
+    if (d.shop) return sell(S, i, to, answer);
     const L = await library(S.DB); let row = (d.made && L.rows.find(r => r.e.o.made === d.made)) || L.find(d.name), said = '';
     if (k === 'change') { if (!row) return say('It isn’t in Items any more, so it can’t be changed. You can still give it as it is.'); const made = await makeItem(S.DB, { camp: d.camp, row, quiet: true }); if (!made) return; row = (await library(S.DB)).rows.find(r => r.e.o.made === made); if (!row) return; }
     const f = await ask(`Give ${d.n > 1 ? `${d.n} × ` : ''}${row?.e.n || d.name}?`, `<p>It goes to <b>${esc(nameIn(to))}</b>.</p><label>A line with it, if you like <input name="said" maxlength="300" value="${esc(k === 'change' && row ? `It’s called ${row.e.n} now.` : '')}"></label>`, { yes: 'Give it' }); if (!f) return; said = String(f.get('said')).trim(); if (mineTo(book.get(id) || i)) return;

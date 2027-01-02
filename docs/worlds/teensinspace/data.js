@@ -29,6 +29,10 @@ export function build(packs) {
 }
 export const get = (k, id) => TS.by[k]?.get(id);
 export const nameOf = (k, id) => get(k, id)?.name || id || '';
+/** What people read: the text written out in full where the pack has it, otherwise the short one. at: 'text', 'questions.0.t'... */
+export const long = (x, at = 'text') => x?.full?.[at] || at.split('.').reduce((o, k) => o?.[k], x) || '';
+/** The same as HTML, without a paragraph around a single line. */
+export const longIn = (x, at = 'text') => { const h = md(long(x, at)); return h.indexOf('<p>', 1) < 0 && !/<[uo]l>/.test(h) ? h.replace(/^<p>|<\/p>$/g, '') : h; };
 const short = id => TS.books.find(b => b.id === id)?.short || 'Core';
 /** Where it is in the book. */
 export const pageTag = x => (x?.page ? `<span class="ts-page" title="Where it is in the book">${esc(short(x.src))} p.${x.page}</span>` : '');

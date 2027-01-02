@@ -682,7 +682,7 @@ text. (4) Open the sheet: it is still straight, because you need it in play. (5)
 **Watch out:**
 - There is no "motion off" switch for the whole site, only the device's own setting. The turning orbits in `docs/worlds/teensinspace/map.js` do have a button,
   "Stop the orbits", which that device remembers. A new game with much motion should add one like it.
-- There are no sound effects anywhere. If you add some: off by default, with a visible switch.
+- Sound effects exist only on the live table (the sound board, `docs/maps/table/sounds.js`), with everybody's own volume and switch.
 - Never start music by itself.
 
 **Example tutorial:** (1) Open a board of your story, pin "Music" to it and paste a link to a song. (2) Press it. A small box appears in the corner

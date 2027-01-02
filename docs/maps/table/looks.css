@@ -14,7 +14,7 @@ body[data-look]{font-family:var(--sans);--act:#5fd07a;--bon:#f59a3c;--rea:#b48cf
 :where(body[data-look]) :is(h1,h2,h3){font-family:var(--head);color:var(--title)}
 :where(body[data-look]) :is(#map){background:var(--well)}
 :where(body[data-look]) dialog::backdrop{background:var(--shade)}
-:where(body[data-look]) :is(.go,.main,button[aria-pressed=true]){color:var(--on)}
+:where(body[data-look]) :is(.go,.main,button[aria-pressed=true]){color:var(--on)}body[data-look=dnd]>header button[aria-pressed=true]{background:var(--go);border-color:var(--go)}
 body[data-look] .box .name{color:var(--title);font-family:var(--head);font-size:21px}
 body[data-look] .aloud p{font-family:var(--read)}
 body[data-look] #turns .yours{background:var(--go);color:var(--on);font-family:var(--head)}

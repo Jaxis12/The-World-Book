@@ -111,4 +111,9 @@ const R2 = await import('../docs/worlds/astroprisma/ref.js');
 ok(R2.rowAt(get('tables', 'loot'), 5) === 1 && R2.rowAt(get('tables', 'loot'), 9) === -1 && R2.rowAt(get('tables', 'loot'), 7) === 2, 'your own roll finds its row');
 ok(R2.rowLine(get('tables', 'loot'), { name: 'Cache', text: 'Find **two** crates, then [[t:more]].' }) === 'Loot: Cache: Find two crates, then More.', 'a row as one plain line');
 
+// the chapters in full: people read the long text, the sums keep reading the short one
+const { long, longCell } = await import('../docs/worlds/astroprisma/data.js'), { rowHtml } = await import('../docs/worlds/astroprisma/chain.js'), T3 = { cols: ['Goal', 'Reward'] }, mission = { cells: ['Win', '80 Scraps'], full: 'Win the race | 80 Scraps and a cheer' };
+ok(long({ text: 'a', full: 'b' }) === 'b' && long({ text: 'a' }) === 'a' && long({ note: 'n', noteFull: 'm' }, 'note') === 'm' && longCell(mission, 1) === '80 Scraps and a cheer' && longCell({ cells: ['x', 'y'], full: 'one' }, 1) === 'y', 'the long text where there is one');
+ok(rowHtml(T3, mission).includes('Win the race') && !rowHtml(T3, mission).includes(' | ') && rowHtml({}, { text: 'Short', full: 'Long one' }).includes('Long one'), 'rows show it, missions by column');
+
 console.log(bad ? `${bad} failed` : 'ok: Astroprisma packs, dice, map and voyages'); process.exit(bad ? 1 : 0);

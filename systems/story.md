@@ -352,7 +352,7 @@ master, the flag starts hidden. When the players have found the mill, right-clic
 | `docs/css/maps.css` | its looks. It loads itself, and takes its colors from the book |
 | `docs/maps/` | the builder itself: a copy, made in the owner's private folder. Never change it by hand. A room's "Above it" says whether it has a roof; the live table guesses the rest (`docs/maps/table/roofs.js`) |
 
-**Who has it:** all six games have the tab. A map on a bubble, "Set it up to play" and "Join map" are in D&D, Lancer, Cyberpunk RED, Call of Cthulhu and Teens in Space. Astroprisma has no fights on a map: there the crew can draw their ship instead.
+**Who has it:** all six games have the tab. A map on a bubble, "Open location" and "Join map" are in D&D, Lancer, Cyberpunk RED, Call of Cthulhu and Teens in Space. Astroprisma has no fights on a map: there the crew can draw their ship instead.
 
 | Book | Where to look | How it fits in |
 |---|---|---|
@@ -387,7 +387,7 @@ master, the flag starts hidden. When the players have found the mill, right-clic
 ### A map on a bubble, and playing on it (Lancer)
 
 Whoever runs the campaign gives a bubble one of the saved maps. The bubble keeps only the map's id, **in its secret**, so a map changed later is changed there too and players
-never hear of it. "Set it up to play" makes the drawing into a finished map and hands it to the live table, which makes its own copy for that fight and shows it to the players only
+never hear of it. "Open location" makes the drawing into a finished map and hands it to the live table, which makes its own copy for that fight and shows it to the players only
 when the game master says so. How the table itself works: [The live table](play.md#the-live-table-a-shared-battle-map).
 
 **The short way (D&D, Cyberpunk RED, Call of Cthulhu, Teens in Space):** the link is a small item of its own that only goes to whoever runs the campaign.

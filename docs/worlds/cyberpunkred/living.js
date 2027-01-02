@@ -37,10 +37,10 @@ export function wear(c, id) { const ch = copy(c), g = ch.gear.find(x => x.id ===
 /** What a month costs: { home, life, rent, food, ownHome, corp }. A Corporation pays for the place of its own people. */
 export function month(ch) { const home = get('housing', ch.home), life = get('lifestyle', ch.life), corp = !!home?.byCorp && n0(ch.roles?.exec) >= 2; return { home, life, ownHome: !!ch.homeOwned, corp, rent: ch.homeOwned || corp ? 0 : n0(home?.cost), food: n0(life?.cost) }; }
 const debts = ch => String(ch.due || '').split(' ').filter(Boolean);
-/** The 1st: pays what's ticked, what isn't stays open. pay: { rent, food } */
-export function newMonth(c, pay) { const ch = fresh(c), m = month(ch), sum = (pay.rent ? m.rent : 0) + (pay.food ? m.food : 0), due = [...new Set([...debts(ch), ...(m.rent && !pay.rent ? ['rent'] : []), ...(m.food && !pay.food ? ['life'] : [])])].join(' '); if (sum > ch.eb) return { ok: false, why: `That’s ${sum - ch.eb}eb more than there is.`, ch }; return { ok: true, why: '', ch: note({ ...ch, eb: ch.eb - sum, due, paid: Date.now() }, due ? 'The 1st of the month, not everything paid' : 'Paid for the month', { eb: -sum }) }; }
-/** Pays what was still open. what: 'rent' | 'life' */
-export function settle(c, what) { const ch = fresh(c), m = month(ch), n = what === 'rent' ? n0(m.home?.cost) : m.food; if (n > ch.eb) return { ok: false, why: `That’s ${n - ch.eb}eb more than there is.`, ch }; return { ok: true, why: '', ch: note({ ...ch, eb: ch.eb - n, due: debts(ch).filter(x => x !== what).join(' ') }, what === 'rent' ? 'Paid the rent that was open' : 'Paid the Lifestyle that was open', { eb: -n }) }; }
+/** The 1st: pays what's ticked, what isn't stays open, once for every month. pay: { rent, food } */
+export function newMonth(c, pay) { const ch = fresh(c), m = month(ch), sum = (pay.rent ? m.rent : 0) + (pay.food ? m.food : 0), due = [...debts(ch), ...(m.rent && !pay.rent ? ['rent'] : []), ...(m.food && !pay.food ? ['life'] : [])].join(' '); if (sum > ch.eb) return { ok: false, why: `That’s ${sum - ch.eb}eb more than there is.`, ch }; return { ok: true, why: '', ch: note({ ...ch, eb: ch.eb - sum, due, paid: Date.now() }, due ? 'The 1st of the month, not everything paid' : 'Paid for the month', { eb: -sum }) }; }
+/** Pays one month of what was still open. what: 'rent' | 'life' */
+export function settle(c, what) { const ch = fresh(c), m = month(ch), n = what === 'rent' ? n0(m.home?.cost) : m.food; if (n > ch.eb) return { ok: false, why: `That’s ${n - ch.eb}eb more than there is.`, ch }; return { ok: true, why: '', ch: note({ ...ch, eb: ch.eb - n, due: debts(ch).filter((x, i, l) => i !== l.indexOf(what)).join(' ') }, what === 'rent' ? 'Paid the rent that was open' : 'Paid the Lifestyle that was open', { eb: -n }) }; }
 
 // ------------------------------------------------------------------ the head, the body
 /** Therapy as the table has it: [{ name, cost, dice, text }] */

@@ -40,7 +40,10 @@ ok(goes().map(x => x.id).sort().join() === 'camp01,mapaaa,townaa' && !/SPY|villa
 ok(S.by.get('planet').d.secret === 'SPY' && S.by.get('planet').d.tags[0] === 'villain' && S.items.get('mapaaa').d.marks.length === 2 && S.kids.get('planet')[0].id === 'townaa', 'their maker still has all of it');
 S.as = 4; S.refresh(); ok(S.by.size === 1 && S.by.get('townaa').up === '' && !S.pins.get('planet') && S.items.get('mapaaa').d.marks.length === 1 && !S.strings.length, 'seen as a player: the town stands on its own'); S.as = 3; S.refresh();
 S.save({ id: 'planet', see: 'all' }); ok(goes().some(x => x.id === 'pinaaa') && goes().some(x => x.id === 'tieaaa') && !/SPY|villain|TRAP/.test(sent()), 'shown: its pins and strings come along, never the secret'); S.undo(); ok(!goes().some(x => x.id === 'pinaaa') && !goes().some(x => x.id === 'planet'), 'and Undo hides them again');
-b.put({ id: 'camp01', d: { who: [4, 5] } }); settle(b.get('camp01'), b); ok(b.get('townaa').see.join() === '0,3,4,5' && b.get('gmplanet').see === 'none', 'someone who joins gets what everyone has'); S.refresh(); S.drop('planet'); ok(!b.get('planet') && !b.get('gmplanet') && S.by.get('townaa').up === '', 'deleting a bubble takes its secret along, what’s inside moves out');
+b.put({ id: 'camp01', d: { who: [4, 5] } }); settle(b.get('camp01'), b); ok(b.get('townaa').see.join() === '0,3,4,5' && b.get('gmplanet').see === 'none', 'someone who joins gets what everyone has'); S.refresh();
+S.save({ id: 'mapaaa', d: { marks: [{ x: 0, y: 0, label: 'LAIR', to: 'planet' }, { x: 0, y: 0, label: 'Inn', to: '' }] } }); ok(!/LAIR/.test(sent()) && /Inn/.test(sent()) && S.items.get('mapaaa').d.marks.length === 2, 'a place on a picture that leads to a hidden bubble stays with its maker');
+S.save({ id: 'planet', see: 'all' }); ok(/LAIR/.test(sent()), 'and goes along once that bubble is shown'); S.save({ id: 'planet', see: 'none' }); ok(!/LAIR/.test(sent()) && S.items.get('mapaaa').d.marks.length === 2, 'and comes back when it’s hidden again');
+S.drop('planet'); ok(!b.get('planet') && !b.get('gmplanet') && S.by.get('townaa').up === '', 'deleting a bubble takes its secret along, what’s inside moves out');
 
 const m = merge({ up: '', see: 'none', d: { g: 'teensinspace', t: 'ship', parts: { a: 1 }, heat: 1 } }, { kind: 'a', up: '', see: 'none', d: { g: 'teensinspace', t: 'ship', parts: { a: 2 }, heat: 1 } }, { kind: 'a', up: '', see: 'none', d: { g: 'teensinspace', t: 'ship', parts: { a: 1, b: 1 }, heat: 3 } }); ok(m.d.parts.a === 2 && m.d.parts.b === 1 && m.d.heat === 3, 'two devices at the same ship: both changes stay');
 // what you pick from
@@ -55,5 +58,9 @@ ok([1, 2, 5, 9, 30].every(n => [true, false].every(moon => [1, 0.55, 1.2].every(
 ok([1, 4, 7, 20].every(n => [true, false].every(m => O.shares(n, m).reduce((a, b) => a + b, 0) === n)), 'every bubble has an orbit');
 const five = many(5), lands = (ring, moon) => { const d = O.landing(five, ring, 1, moon), s = O.system([...five, { id: 'new', r: 0.2, ...d }], { moon }); return s.at.get('new').ring === ring && Math.abs(Math.atan2(d.y, d.x) - 1) < 1e-9; }; ok([0, 1, 2].every(r => lands(r, false)) && [0, 1].every(r => lands(r, true)), 'dropped on an orbit, it stays on that one');
 const row = []; for (let i = 0; i < 25; i++) row.push({ id: `r${i}`, ...O.spot(row, true) }); ok(row.every(b => Math.hypot(b.x, b.y) < 0.97) && O.reachOf(id => (id === 'a' ? [{ id: 'b', d: { x: 0, y: 0, r: 0.2 } }] : id === 'b' ? [{ id: 'a', d: { x: 0, y: 0, r: 0.2 } }] : []), 'a') > 1, 'new moons stay in range, and a ring of moons doesn’t hang');
+
+// the chapters in full: people read the long text, the sums keep reading the short one
+const { long, longIn } = await import('../docs/worlds/teensinspace/data.js'), q = { text: 'Short.', questions: [{ t: 'Why?' }, { t: 'Who?' }], full: { text: 'A long text.\n\nWith more.', 'questions.0.t': 'Why, and since when?' } };
+ok(long(q).startsWith('A long') && long(q, 'questions.0.t') === 'Why, and since when?' && long(q, 'questions.1.t') === 'Who?' && long({ questions: ['How?'] }, 'questions.0') === 'How?' && long(undefined) === '' && longIn(q, 'questions.1.t') === 'Who?' && longIn(q).startsWith('<p>'), 'the long text where there is one, otherwise the short one');
 
 if (bad) { console.log(`${bad} failed`); process.exit(1); } console.log('Teens in Space: all good'); process.exit(0);

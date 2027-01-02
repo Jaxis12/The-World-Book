@@ -1,6 +1,6 @@
 // The reference pages: rules, roll tables, gear, enemies, ships, factions, origins and crew roles, and the house rules.
 import { esc } from '../../js/shared/text.js';
-import { AP, get, md, cost, brief, pageTag, pageOf, GEAR, STATS, bookName } from './data.js';
+import { AP, get, md, long, cost, brief, pageTag, pageOf, GEAR, STATS, bookName } from './data.js';
 import { rollChain, chainHtml, rowHtml, rowCard } from './chain.js';
 import * as dice from './dice.js';
 import { cloud } from '../../js/shared/cloud.js';
@@ -65,7 +65,7 @@ export function rulesView(id, site) {
   if (id === 'house') return houseView(site);
   if (id) { const r = get('rules', id); if (!r) return notFound(site, 'rule');
     const same = AP.rules.filter(x => x.ch === r.ch), i = same.indexOf(r);
-    site.setTitle(r.title); site.view.innerHTML = page(esc(r.title), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · ${esc(r.ch || '')} ${pageTag(r)}</p><div class="ap-text">${tx(r.text)}</div>${AP.art.filter(a => a.of === r.id).map(a => `<p class="ap-mapart"><a href="${a.pic}" target="_blank" rel="noopener">${img(a, '', a.name)}</a></p>`).join('')}
+    site.setTitle(r.title); site.view.innerHTML = page(esc(r.title), `<p class="ap-crumb"><a href="#/ap/rules">Rules</a> · ${esc(r.ch || '')} ${pageTag(r)}</p><div class="ap-text">${tx(long(r))}</div>${AP.art.filter(a => a.of === r.id).map(a => `<p class="ap-mapart"><a href="${a.pic}" target="_blank" rel="noopener">${img(a, '', a.name)}</a></p>`).join('')}
       <nav class="ap-next">${i > 0 ? `<a href="#/ap/rules/${same[i - 1].id}">← ${esc(same[i - 1].title)}</a>` : '<span></span>'}${i < same.length - 1 ? `<a href="#/ap/rules/${same[i + 1].id}">${esc(same[i + 1].title)} →</a>` : ''}</nav>`); return; }
   site.setTitle('Rules'); const ch = by(AP.rules, 'ch');
   site.view.innerHTML = page('Rules', `<p class="lede">Everything the books say about how to play, in short. ${AP.house.length ? `Where the books are unclear, the World Book uses <a href="#/ap/rules/house">${AP.house.length} house rules</a>.` : ''}</p>${filterBox('Find a rule…')}
@@ -125,7 +125,7 @@ function tableView(id, site) {
   }
   site.setTitle(t.name);
   const noDice = /^(none|-|)$/i.test(String(t.dice || '').trim());      // a list read as it is (the levels table), not rolled
-  site.view.innerHTML = page(esc(t.name), `<p class="ap-crumb"><a href="#/ap/tables">Roll tables</a> · ${esc(GROUPS[t.group] || t.group || '')} · ${esc(t.dice)} ${pageTag(t)}</p>${t.note ? `<div class="ap-text">${tx(t.note)}</div>` : ''}
+  site.view.innerHTML = page(esc(t.name), `<p class="ap-crumb"><a href="#/ap/tables">Roll tables</a> · ${esc(GROUPS[t.group] || t.group || '')} · ${esc(t.dice)} ${pageTag(t)}</p>${t.note ? `<div class="ap-text">${tx(long(t, 'note'))}</div>` : ''}
     ${noDice ? '' : `<p class="ap-rollbar">${String(t.dice || '').split('/').map((w, i) => `<button type="button" class="btn primary" data-roll="${i}">Roll ${esc(w.trim())}</button>`).join(' ')} <button type="button" class="btn" data-chain>Roll, and the tables it leads to</button></p>`}
     ${noDice ? '' : `<form class="ap-rollbar ap-ownroll" data-own><label>I rolled <input type="number" inputmode="numeric" min="0" max="1000" data-ownn aria-describedby="ownhint-${esc(t.id)}"></label><button type="submit" class="btn">Show that row</button><small class="hint" id="ownhint-${esc(t.id)}">With your own dice at the table: type the number, and its row is picked.</small></form>`}
     <div class="ap-result" aria-live="polite"></div>
@@ -249,7 +249,7 @@ import { mountStory } from './story.js';
 import { roleFavor, list as sheets, statOf } from './crew.js';
 export function factionsView(id, site) {
   if (id) { const f = get('factions', id); if (!f) return notFound(site, 'faction'); site.setTitle(f.name);
-    site.view.innerHTML = page(esc(f.name), `<p class="ap-crumb"><a href="#/ap/factions">Factions</a> ${pageTag(f)}</p>${art('banner', f.id) ? `<div class="ap-banner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}${f.short ? `<p class="lede">${esc(f.short)}</p>` : ''}<div class="ap-text">${tx(f.text)}</div>
+    site.view.innerHTML = page(esc(f.name), `<p class="ap-crumb"><a href="#/ap/factions">Factions</a> ${pageTag(f)}</p>${art('banner', f.id) ? `<div class="ap-banner">${img(art('banner', f.id), '', `${f.name} banner`)}${img(art('faction', f.id), 'badge', `${f.name} badge`)}</div>` : ''}${f.short ? `<p class="lede">${esc(f.short)}</p>` : ''}<div class="ap-text">${tx(long(f))}</div>
       ${f.events?.length || f.endings?.length ? '<div data-fstory></div>' : ''}
       ${f.tables?.length ? `<h2>Their tables</h2><ul class="ap-list">${f.tables.map(t => get('tables', t)).filter(Boolean).map(t => item(`#/ap/tables/${t.id}`, t.name, t.dice)).join('')}</ul>` : ''}
       ${f.roles?.length ? `<h2>Their crew</h2><ul class="ap-list">${f.roles.map(r => get('roles', r)).filter(Boolean).map(r => item(`#/ap/role/${r.id}`, r.name, `Needs Favor ${roleFavor()}`)).join('')}</ul>` : ''}

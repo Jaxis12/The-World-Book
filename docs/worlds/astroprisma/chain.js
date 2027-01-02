@@ -1,5 +1,5 @@
 // The exploration chain: one roll leads to the next ("then roll on…"), as the tables' rows say. Used by the tables page and the voyages.
-import { AP, get, md, cost } from './data.js';
+import { AP, get, md, cost, long, longCell } from './data.js';
 import { onTable } from './dice.js';
 import { cardFor, cardHtml } from './art.js';
 import { esc } from '../../js/shared/text.js';
@@ -27,8 +27,8 @@ export function rowHtml(t, row, { links = true } = {}) {
   if (!row) return '<p class="hint">Nothing on the table for that roll.</p>';
   const name = (list, id, at) => { const x = get(list, id); return links ? `<a href="${at}${id}">${esc(x?.name || id)}</a>` : esc(x?.name || id); };
   const bits = [
-    row.cells?.length ? `<dl class="ap-cells">${row.cells.map((c, i) => `<dt>${esc(t.cols?.[i] || '')}</dt><dd>${md(c)}</dd>`).join('')}</dl>` : '',
-    row.text ? md(row.text) : '',
+    row.cells?.length ? `<dl class="ap-cells">${row.cells.map((c, i) => `<dt>${esc(t.cols?.[i] || '')}</dt><dd>${md(longCell(row, i))}</dd>`).join('')}</dl>` : '',
+    row.text && !(row.full && row.cells?.length) ? md(long(row)) : '',
     row.fight?.length ? `<p class="ap-do fight">Fight: ${row.fight.map(id => (get('enemies', id) ? name('enemies', id, '#/ap/e/') : name('ships', id, '#/ap/s/'))).join(', ')}</p>` : '',
     row.gear?.length ? `<p class="ap-do gear">Gain: ${row.gear.map(id => name('gear', id, '#/ap/gear/')).join(', ')}</p>` : '',
     row.gain && cost(row.gain) ? `<p class="ap-do gain">Gain: ${esc(cost(row.gain))}</p>` : '',

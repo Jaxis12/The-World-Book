@@ -459,6 +459,18 @@ class Build:
                 odd = [n for n, _ in g['items'] if n not in known]
                 if odd:
                     self.notes.append(f"{x['name']}: not in the gear list (fine if it is a choice): {odd}")
+        # slips in the open data: two texts of the Circle of the Land one place too far on (SRD 5.2), and spell names in lists that aren't spelled as the spells are
+        for sub in data['subclasses']:
+            if sub['name'] == 'Circle of the Land':
+                f = {x['n']: x for x in sub['features']}
+                if f["Nature's Ward"]['d'].startswith('As a Magic action'):
+                    f["Nature's Sanctuary"]['d'] = f["Nature's Ward"]['d']
+                    f["Nature's Ward"]['d'] = ('You are immune to the Poisoned condition, and you have Resistance to a damage type associated with your current land choice '
+                                               'in the Circle Spells feature: Fire for Arid, Cold for Polar, Lightning for Temperate and Poison for Tropical.')
+        text = json.dumps(data, ensure_ascii=False)
+        for a, b in (('Crown of madness', 'Crown of Madness'), ('Destructive wave', 'Destructive Wave'), ('Branding smite', 'Shining Smite')):
+            text = text.replace(json.dumps(a), json.dumps(b))
+        data = json.loads(text)
         for name, d in (('players', data), ('spells', spells)):
             p = world_file(name)
             p.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8', newline='\n')

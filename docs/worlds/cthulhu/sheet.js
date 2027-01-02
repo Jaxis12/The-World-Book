@@ -40,7 +40,7 @@ export const copyId = id => `coc${id}`;
 export function save(c, owner) {
   const ch = fresh(c), own = owner ?? cloud.get(ch.id)?.owner ?? who()?.me.id; cloud.put(ch.id, { game: G, character: ch }, owner);
   const v = ch.case && book.get(ch.case), was = book.get(copyId(ch.id));
-  if (v && (!was || book.mine(was))) book.put({ id: copyId(ch.id), kind: 'a', see: [...new Set([0, v.owner, ...(v.d.who || [])])], d: { g: G, t: 'pc', v: ch.case, owner: own, ch } }, { undo: false });
+  if (v && (!was || book.mine(was))) book.put({ id: copyId(ch.id), kind: 'a', see: [...new Set([0, v.owner, ...(v.d.who || [])])], d: { g: G, t: 'pc', v: ch.case, owner: own, ch: { ...ch, notes: '' } } }, { undo: false });      // the others see the sheet, never the player's own notes
   else if (was && book.mine(was) && !v) book.remove(copyId(ch.id), { undo: false });
   return ch;
 }
@@ -90,7 +90,7 @@ export function jobHas(skills, name) {
 }
 /** Making one: characteristics, age, occupation, skills, story. Everything stays on one page, so nothing is lost going back. */
 function maker(q, site) {
-  const from = get('people', q.get('from') || ''); if (from) { const c = save(fromBook(from)); location.replace(`#/coc/investigators/${c.id}`); return; }
+  const from = get('people', q.get('from') || ''); if (from) { const made = fromBook(from), had = list().find(c => c.owner === who()?.me.id && c.name === made.name && c.job === made.job), c = had || save(made); if (had) setTimeout(() => toast(`You have ${had.name} already.`), 300); location.replace(`#/coc/investigators/${c.id}`); return; }
   const m = { chars: rollChars(), age: 30, job: '', put: {}, luck: (die(6) + die(6) + die(6)) * 5, extra: [], aged: '' }, jobs = [...COC.occupations].sort((a, b) => a.name.localeCompare(b.name));
   const root = page(site, 'Make an investigator', '<h1>Make an investigator</h1><div data-out></div>', 'coc-file'), out = root.querySelector('[data-out]');
   const job = () => jobs.find(j => j.id === m.job), all = () => [...choices().map(s => ({ name: s.name, base: baseOf(s, m.chars) })), ...m.extra.map(n => ({ name: n, base: baseOf(skillNamed(n), m.chars) }))];
@@ -112,13 +112,14 @@ function maker(q, site) {
         <p><button type="button" class="btn primary" data-do="done">Save this investigator</button> <span class="coc-warn" role="status"></span></p></div>`;
   };
   const ageing = () => {
+    m.young = { chars: { ...m.chars }, luck: m.luck };      // before the years: another age starts from here again
     const a = ageRules(m.age), said = []; m.chars.edu = clamp(m.chars.edu - a.eduLess, 1, 99); if (a.eduLess) said.push(`EDU −${a.eduLess}`);
     for (let i = 0; i < a.edu; i++) { const r = improve(m.chars.edu); m.chars.edu = Math.min(99, r.now); said.push(r.up ? `EDU +${r.up}` : 'the EDU check didn’t raise it'); }
     let t = a.take, i = 0; while (t > 0 && a.from.some(k => m.chars[k] > 5)) { const k = a.from[i++ % a.from.length]; if (m.chars[k] > 5) { m.chars[k] -= 5; t -= 5; } } if (a.take) said.push(`−${a.take} over ${a.from.map(k => CHARS[k]).join(', ')}`);
     m.chars.app = Math.max(1, m.chars.app - a.app); if (a.app) said.push(`APP −${a.app}`); if (a.luck) { m.luck = Math.max(m.luck, (die(6) + die(6) + die(6)) * 5); said.push(`Luck ${m.luck}`); } m.aged = `Done: ${said.join(', ')}`;
   };
   root.addEventListener('change', e => {
-    const t = e.target, d = t.dataset, y = window.scrollY; if (d.ch) m.chars[d.ch] = clamp(n0(t.value, m.chars[d.ch]), 1, 99); else if ('luck' in d) m.luck = clamp(n0(t.value, 50), 1, 99); else if ('age' in d) { m.age = clamp(n0(t.value, 30), 15, 89); } else if ('job' in d) m.job = t.value; else if (d.put) (m.put[d.s] ||= {})[d.put] = clamp(n0(t.value), 0, 99); else if (d.w) { m[d.w] = t.value; return; } else return;
+    const t = e.target, d = t.dataset, y = window.scrollY; if (d.ch) m.chars[d.ch] = clamp(n0(t.value, m.chars[d.ch]), 1, 99); else if ('luck' in d) m.luck = clamp(n0(t.value, 50), 1, 99); else if ('age' in d) { const now = clamp(n0(t.value, 30), 15, 89); if (m.aged && now !== m.age) { Object.assign(m, { chars: { ...m.young.chars }, luck: m.young.luck, aged: '' }); } m.age = now; } else if ('job' in d) m.job = t.value; else if (d.put) (m.put[d.s] ||= {})[d.put] = clamp(n0(t.value), 0, 99); else if (d.w) { m[d.w] = t.value; return; } else return;
     const key = d.put ? `[data-put="${d.put}"][data-s="${CSS.escape(d.s)}"]` : ''; draw(); window.scrollTo(0, y); if (key) { const rows = [...root.querySelectorAll(`[data-put="${d.put}"]`)], i = rows.findIndex(x => x.dataset.s === d.s); rows[i]?.focus(); }
   });
   root.addEventListener('click', e => {

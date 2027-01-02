@@ -73,14 +73,23 @@ export class Story {
   save(x, undo = true) {
     const out = []; for (const n of [x].flat()) {
       const was = this.items.get(n.id), t = n.kind || was?.kind; if (!t || (was && was.owner !== this.me)) continue; const d = { ...n.d }, own = {};
-      for (const k of ['secret', 'read', 'dm']) if (k in d) { own[k] = d[k]; delete d[k]; } if (d.marks) { own.hid = d.marks.filter(m => m.hid); d.marks = d.marks.filter(m => !m.hid); } if (this.dm && d.tags) { own.tags = d.tags; d.tags = []; }
+      for (const k of ['secret', 'read', 'dm']) if (k in d) { own[k] = d[k]; delete d[k]; } if (d.marks) { const sh = n.see !== undefined ? toSh(n.see) : was ? toSh(was.see) : 'none', home = m => m.hid || (m.to && !this.sees2(m.to, { owner: this.me, d: { sh } })); own.hid = d.marks.filter(home); d.marks = d.marks.filter(m => !home(m)); } if (this.dm && d.tags) { own.tags = d.tags; d.tags = []; }
       if (t === 'p' && 't' in d) { d.kind = d.t; delete d.t; } const sh = n.see !== undefined ? toSh(n.see) : was ? toSh(was.see) : 'none', up = n.up ?? was?.up ?? '';
       out.push({ id: n.id, kind: 'a', see: seeFor(this.camp, sh), d: { ...d, g: G, t, v: this.camp.id, sh, up } }); const gid = `gm${n.id}`; if (Object.values(own).some(v => v?.length) || (this.real.get(gid) && Object.keys(own).length)) out.push({ id: gid, kind: 'a', see: 'none', d: { ...own, g: G, t: 'gm', v: this.camp.id, of: n.id } });
     }
     this.real.put(out, { undo }); this.settle(); this.refresh();
   }
   drop(ids, o) { const l = [ids].flat(); this.real.remove([...l, ...l.map(i => `gm${i}`).filter(i => this.real.get(i))], o); this.settle(); this.refresh(); }
-  settle() { settle(this.camp, this.real); }
+  settle() { settle(this.camp, this.real); this.settleMarks(); }
+  /** Can everybody who gets this pin also see that bubble? */
+  sees2(to, pin) { const b = this.real.get(to), a = seeFor(this.camp, pin.d.sh), z = b ? b.see : 'none'; return !b || a === 'none' || z === 'all' || (Array.isArray(z) && a.every(n => n === pin.owner || n === b.owner || z.includes(n))); }
+  /** A place marked on a picture that leads to a bubble somebody can't see yet is kept with your own half, so its name isn't sent to them. It goes along once the bubble is shown. */
+  settleMarks() {
+    const out = [];
+    for (const p of this.real.all('a')) { if (p.d.g !== G || p.d.t !== 'p' || p.d.v !== this.camp.id || p.owner !== this.me) continue; const gm = this.real.get(`gm${p.id}`), pub = p.d.marks || [], own = gm?.d.hid || [], all = [...pub, ...own]; if (!all.length) continue; const show = all.filter(m => !m.hid && (!m.to || this.sees2(m.to, p))), keep = all.filter(m => !show.includes(m)); if (show.length === pub.length && show.every(m => pub.includes(m))) continue;
+      out.push({ id: p.id, d: { marks: show } }, { id: `gm${p.id}`, kind: 'a', see: 'none', d: { ...(gm?.d || { g: G, t: 'gm', v: this.camp.id, of: p.id }), hid: keep } }); }
+    if (out.length) this.real.put(out, { undo: false });
+  }
   undo() { if (!this.real.undo()) return say('There’s nothing to undo.'); this.settle(); }
   redo() { if (!this.real.redo()) return say('There’s nothing to redo.'); this.settle(); }
   async keyDialog() {

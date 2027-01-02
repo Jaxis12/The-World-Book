@@ -6,7 +6,7 @@
 import { esc } from '../../js/shared/text.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { book, newId } from '../../js/shared/saved.js';
-import { AP, get, md, FACTIONS } from './data.js';
+import { AP, get, md, long, longCell, FACTIONS } from './data.js';
 import { list, one, save, addInv, toast } from './crew.js';
 import { art, img } from './art.js';
 
@@ -69,15 +69,15 @@ export function mountStory(el, f) {
       const isFinal = i === events.length - 1 && endings.length, state = i < done ? 'done' : i === done ? 'next' : 'locked';
       if (state === 'locked' && !spoil) return `<div class="ap-level locked"><span class="ap-lvl">Level ${i + 1}</span><b>???</b><p class="hint">${e.favor ? `At Favor ${esc(String(e.favor))}. ` : ''}Finish the level before to see what happens here.</p></div>`;
       const ready = favor >= (Number(e.favor) || 0);
-      const ends = isFinal && (state !== 'locked' || spoil) ? `<div class="ap-ends"><h4>Choose your ending</h4>${endings.map(x => `<div class="ap-move ${s.ending === x.name ? 'chosen' : ''}"><b>${esc(x.name)}</b>${s.ending === x.name ? ' <span class="ap-tick">your ending</span>' : ''}${md(x.text)}${state === 'next' && edit && ready ? `<p><button type="button" class="btn small primary" data-ending="${esc(x.name)}">This is how it ends</button></p>` : ''}</div>`).join('')}</div>` : '';
+      const ends = isFinal && (state !== 'locked' || spoil) ? `<div class="ap-ends"><h4>Choose your ending</h4>${endings.map(x => `<div class="ap-move ${s.ending === x.name ? 'chosen' : ''}"><b>${esc(x.name)}</b>${s.ending === x.name ? ' <span class="ap-tick">your ending</span>' : ''}${md(long(x))}${state === 'next' && edit && ready ? `<p><button type="button" class="btn small primary" data-ending="${esc(x.name)}">This is how it ends</button></p>` : ''}</div>`).join('')}</div>` : '';
       const rw = rewardOf(e), unpaid = state === 'done' && edit && hasReward(rw) && !(s.paid || []).includes(i);
-      return `<div class="ap-level ${state}"><span class="ap-lvl">Level ${i + 1}${e.favor ? ` · Favor ${esc(String(e.favor))}` : ''}</span><b>${esc(e.name)}</b>${state === 'done' ? ` <span class="ap-tick">done</span>${(s.paid || []).includes(i) ? ' <span class="ap-tick">reward taken</span>' : ''}` : ''}${md(e.text)}${unpaid ? rewardBox(rw, i) : ''}
+      return `<div class="ap-level ${state}"><span class="ap-lvl">Level ${i + 1}${e.favor ? ` · Favor ${esc(String(e.favor))}` : ''}</span><b>${esc(e.name)}</b>${state === 'done' ? ` <span class="ap-tick">done</span>${(s.paid || []).includes(i) ? ' <span class="ap-tick">reward taken</span>' : ''}` : ''}${md(long(e))}${unpaid ? rewardBox(rw, i) : ''}
         ${state === 'next' && !isFinal ? (edit ? (ready ? `<p><button type="button" class="btn primary" data-level="${i}">We did it</button></p>` : `<p class="hint">Unlocks at Favor ${esc(String(e.favor))}: ${esc(c.name || 'this Spacefarer')} has ${favor}.</p>`) : '') : ''}
         ${state === 'next' && isFinal && !ready && c ? `<p class="hint">Unlocks at Favor ${esc(String(e.favor))}: ${esc(c.name || 'this Spacefarer')} has ${favor}.</p>` : ''}${ends}</div>`;
     };
     const t = missionTable(f), member = c && (c.joined === f.id || done >= 1), m = s.mission;
     const mission = !t ? '' : `<div class="ap-panel ap-mission"><h3>Missions</h3>${!c ? '<p class="hint">Pick a Spacefarer above.</p>' : !member ? `<p class="hint">Members only: join ${esc(f.name)} first (Level 1).</p>` : m
-      ? `<dl class="ap-cells">${m.cells.map((x, i) => `<dt>${esc(t.cols?.[i] || '')} <small>d10: ${esc(String(m.rolls?.[i] ?? ''))}</small></dt><dd>${md(x)}</dd>`).join('')}</dl>${c.voyage && book.get(c.voyage) ? '<p class="hint">It’s in the voyage’s quest log too.</p>' : ''}${edit ? '<p><button type="button" class="btn primary" data-mwin>Mission complete</button> <button type="button" class="btn small" data-mdrop>Give it up</button></p>' : ''}`
+      ? `<dl class="ap-cells">${m.cells.map((x, i) => `<dt>${esc(t.cols?.[i] || '')} <small>d10: ${esc(String(m.rolls?.[i] ?? ''))}</small></dt><dd>${md(longCell(t.rows.find(r => r.cells?.[i] === x), i) || x)}</dd>`).join('')}</dl>${c.voyage && book.get(c.voyage) ? '<p class="hint">It’s in the voyage’s quest log too.</p>' : ''}${edit ? '<p><button type="button" class="btn primary" data-mwin>Mission complete</button> <button type="button" class="btn small" data-mdrop>Give it up</button></p>' : ''}`
       : `<p class="hint">${s.missions ? `${s.missions} done so far. ` : ''}Get one at their Headquarters: a d10 for each column. Success is +1 Favor, 3 EXP and the reward.</p>${edit ? '<p><button type="button" class="btn primary" data-mget>Get a mission</button></p>' : ''}`}</div>`;
     el.innerHTML = `<div class="ap-story">
       <div class="ap-panel"><h2>Your story with them</h2>${party.length ? `<p class="ap-add"><label>Spacefarer <select data-who>${party.map(x => `<option value="${esc(x.id)}" ${x.id === pick ? 'selected' : ''}>${esc(x.name || 'Unnamed')}</option>`).join('')}</select></label>${c ? `<span class="ap-favor">Favor <b>${favor}</b></span><span class="hint">${finished ? 'Their story is finished.' : `Level ${Math.min(done + 1, events.length)} of ${events.length}`}</span>` : ''}</p>` : '<p class="hint">Make a Spacefarer to follow their story with this faction.</p>'}

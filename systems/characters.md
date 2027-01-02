@@ -151,7 +151,6 @@ form isn't saved until you press that button.
 - The draft lives in memory only. Leaving the page loses it. If you copy this one, save the draft (see Teens in Space).
 - A button that applies age changes the numbers for good. Remember that it was pressed, or it's applied twice. Here it makes way for "Done: ..." until the numbers
   are rolled again or set to the quick set, also when the age is changed afterwards.
-- The ready-made address saves a new sheet every time it is opened. Ask first, or look whether that person is there already.
 - `fromBook` reads weapons by their name, so one it doesn't recognise gets a stand-in skill. Put the skill in the data.
 - Typing in a number box and redrawing the panel fight each other. Put focus and scroll back, or redraw only the totals.
 
@@ -1020,7 +1019,7 @@ go at once. Notice that a complete new body replaces what you had, so read the w
 - On the sheet: `{ home: 'attic-room', life: 'soup-and-bread', homeOwned: false, due: 'rent', paid: 0, owes: [{ id: 'd1', eb: 250, what: 'A stove' }] }`. Prices are in the pack.
 - `month(ch)` says what a month costs now: `{ home, life, rent, food, ownHome, corp }`. A home of your own, or one an employer pays for, costs nothing.
 - `newMonth(ch, { rent, food })` pays what's ticked. The rest goes into `due`. With too little money it does nothing and says how much is missing.
-- `settle(ch, 'rent')` pays one open thing later.
+- `settle(ch, 'rent')` pays one open month later.
 - What happens if you don't pay is said in words beside the open bill. The site doesn't throw anybody out by itself: that's for the GM.
 - The builder already chooses a first home and lifestyle, so nobody begins with an empty page.
 - No clock runs this. Somebody presses the button when the month in the story is over.
@@ -1028,7 +1027,7 @@ go at once. Notice that a complete new body replaces what you had, so read the w
 **To copy it:** take the three functions. For another rhythm (a week, a season) only the words change.
 
 **Watch out:**
-- `due` only says that rent is open, not for how many months or how much. Two unpaid months count as one, at today's price. If that matters, store a line per month.
+- `due` has a word for every unpaid month (`rent rent` is two), not how much it was: an old month is paid at today's price.
 - Write each payment in the character's log, so a question about money can be answered.
 
 **Example tutorial:** (1) Open your sheet at the tab about money and home. It says where you live and what a month costs. (2) Press "Pay the month…". Two lines are

@@ -2,7 +2,7 @@
 import { esc } from '../../js/shared/text.js';
 import { ask, say } from '../../js/shared/ui.js';
 import { book } from '../../js/shared/saved.js';
-import { TS, STATS, DICE, get, md, nameOf, pageTag, plural, signed, windowPic } from './data.js';
+import { TS, STATS, DICE, get, md, long, nameOf, pageTag, plural, signed, windowPic } from './data.js';
 import { fresh, statOf, traits, traitsOf, hybridSays, syncSpecies, buy, giveBack, sacrifice, restore, costOf, fixCost, tokenUses, START, again } from './rules.js';
 import { chars, charOf, canEdit, saveChar, removeChar, campOf, camps, shipOf, act, tellRoll, newId, me, personName, signedIn } from './store.js';
 import { rollWindow } from './dice.js';
@@ -46,7 +46,7 @@ function maker(c, site, isNew = false, on1 = false) {
     if ('del' in d) { if (await ask(`Delete ${c.name || 'this character'}?`, '<p>This can’t be undone.</p>', { yes: 'Delete', danger: true })) { removeChar(c); location.hash = '#/ts/crew'; } return; }
     if (d.step) { step = d.step === '+' ? step + 1 : d.step === '-' ? step - 1 : Number(d.step); draw(); window.scrollTo(0, 0); return; }
     if (d.view) { open = d.view; return openFile(root, open, fileOpts(c, open)); }
-    if (d.species) { c.species = d.species; c.any = []; c.off = []; c.sym = null; if (c.two === c.species) c.two = ''; syncSpecies(c); }
+    if (d.species) { if (c.species !== d.species) c.answers = Object.fromEntries(Object.entries(c.answers).filter(([k]) => !k.startsWith('s'))); c.species = d.species; c.any = []; c.off = []; c.sym = null; if (c.two === c.species) c.two = ''; syncSpecies(c); }
     else if (d.trope) { c.trope = d.trope; c.order = null; c.answers = Object.fromEntries(Object.entries(c.answers).filter(([k]) => !k.startsWith('t'))); }
     else if ('tropeorder' in d) c.order = null;
     else if (d.buy) { const x = get('improvements', d.buy), pick = again(x) ? root.querySelector(`[data-pick="${d.buy}"]`).value.trim() : ''; const bad = buy(c, d.buy, pick); if (bad) return say(bad); } else if (d.back) giveBack(c, Number(d.back));
@@ -57,7 +57,7 @@ function maker(c, site, isNew = false, on1 = false) {
     const t = e.target, d = t.dataset; if (!t.closest('.ts-make')) return;
     if (d.f) c[d.f] = t.value; else if (d.any) c.any[Number(d.any)] = t.value; else if (d.off) { c.off = t.checked ? c.off.filter(x => x !== d.off) : [...c.off, d.off]; syncSpecies(c); } else if (d.q) c.answers[d.q] = t.value; else if (d.sym) c.sym = t.value ? { stat: t.value } : null; else return;
     if (d.f === 'variant' && t.value !== 'hybrid') { c.two = ''; c.off = []; } if (['variant', 'two'].includes(d.f)) { c.off = []; syncSpecies(c); } keep();
-    if (['variant', 'two'].includes(d.f) || d.off || d.any) { const y = scrollY; draw(); scrollTo(0, y); } else root.querySelector('.ts-said').textContent = says()[step];
+    if (['variant', 'two'].includes(d.f) || d.off || d.any || d.sym) { const y = scrollY; draw(); scrollTo(0, y); } else root.querySelector('.ts-said').textContent = says()[step];
   });
 }
 const anyLeft = c => { const want = traitsOf(c).filter(t => t.any !== undefined), got = want.map(t => c.any[t.any]); return got.some(x => !x) ? 'Pick the stats your species raises.' : new Set(got).size < got.length ? 'Pick different stats.' : ''; };
@@ -66,7 +66,7 @@ const opt = (list, on, none) => `<option value="">${none}</option>${list.map(([v
 function choices(c) {
   const s = get('species', c.species), any = traitsOf(c).filter(t => t.any !== undefined), two = get('species', c.two);
   return `<section class="ts-choices"><h3>Your ${esc(s.name)}</h3>${any.map(t => `<p><label>${esc(t.text)} <select data-any="${t.any}">${opt(Object.entries(STATS).filter(([k]) => !t.not.includes(k)), c.any[t.any], 'Pick a stat')}</select></label></p>`).join('')}
-    <p><label>Something else as well <select data-f="variant">${opt(TS.variants.map(v => [v.id, v.name]), c.variant, 'No')}</select></label> ${c.variant === 'hybrid' ? `<label>The other half <select data-f="two">${opt(TS.species.filter(x => x.id !== c.species).map(x => [x.id, x.name]), c.two, 'Pick one')}</select></label>` : ''}</p>${c.variant ? md(get('variants', c.variant)?.about) : ''}
+    <p><label>Something else as well <select data-f="variant">${opt(TS.variants.map(v => [v.id, v.name]), c.variant, 'No')}</select></label> ${c.variant === 'hybrid' ? `<label>The other half <select data-f="two">${opt(TS.species.filter(x => x.id !== c.species).map(x => [x.id, x.name]), c.two, 'Pick one')}</select></label>` : ''}</p>${c.variant ? md(get('variants', c.variant)?.about) : ''}${bond(c)}
     ${c.variant === 'hybrid' && two ? `<p>Which traits did they get? At least one bonus and one drawback from each.</p><div class="ts-ticks">${[...traits(s), ...traits(two)].map(t => `<label class="tick ${t.good ? 'good' : 'bad'}"><input type="checkbox" data-off="${t.key}" ${c.off.includes(t.key) ? '' : 'checked'}> ${esc(t.text)} <small>${esc(get('species', t.sp).name)}</small></label>`).join('')}</div>` : ''}</section>`;
 }
 const fileOpts = (c, on) => ({ chosen: c.species, more: on === c.species ? choices(c) : '', confirm: id => (id === c.species ? `<span class="ts-ok">✓ ${esc(nameOf('species', id))} confirmed</span>` : `<button type="button" class="btn primary" data-species="${id}">Confirm ${esc(nameOf('species', id))}</button>`) });
@@ -74,7 +74,7 @@ const species = (c, on) => filesHtml(on, fileOpts(c, on));
 const trope = c => `<h2>Which Trope?</h2><ul class="ts-tropes">${TS.tropes.map(t => `<li><button type="button" data-trope="${t.id}" aria-pressed="${t.id === c.trope}" aria-label="${esc(tropeSays(t))}"><b>${esc(t.name)}</b>${fan(t)}</button></li>`).join('')}</ul>`;
 const orderOf = c => c.order || get('tropes', c.trope)?.order || Object.keys(STATS);
 const order = c => `<h2>Your dice</h2><p>Drag a die onto another stat and the two trade places. You can also press one die, then the other.</p>${slotsHtml(c, orderOf(c))}${c.order && c.trope ? '<p><button type="button" class="btn small" data-tropeorder>Back to the Trope’s order</button></p>' : ''}`;
-const rule = id => { const r = get('rules', id); return r ? md(r.text) : ''; };
+const rule = id => { const r = get('rules', id); return r ? md(long(r)) : ''; };
 const flaw = c => `<h2>Fatal Flaw</h2>${rule('flaw')}<p><label>Fatal Flaw <input data-f="flaw" maxlength="300" value="${esc(c.flaw)}"></label></p><p><label>Something they always do or have <input data-f="always" maxlength="300" value="${esc(c.always)}"></label></p>`;
 /** The Improvements to buy, with what the next step costs. */
 function shop(c) {
@@ -83,7 +83,9 @@ function shop(c) {
 const impName = x => { const i = get('improvements', x.id); return i?.pick === 'stat' ? `${i.name}: ${STATS[x.pick] || x.pick}` : i?.pick ? `${i.name.replace('…', '')} ${x.pick}` : i?.name || x.id; };
 const improve = c => `<h2>Improvements</h2><p class="ts-ip"><b>${c.ip} IP left.</b> Points from the start that you don’t spend are lost. You can also spend them on the crew’s ship, from the campaign’s page.</p>${c.imps.length ? `<ul class="ts-have">${c.imps.map((x, i) => `<li><b>${esc(impName(x))}</b>${x.n > 1 ? ` ×${x.n}` : ''}${x.free ? ' <small>from your species</small>' : ''}${x.n > x.free ? ` <button type="button" class="linklike" data-back="${i}">Give back</button>` : ''}</li>`).join('')}</ul>` : ''}${shop(c)}`;
 /** Every question that goes with this character: [key, text]. */
-const asked = c => [...(get('tropes', c.trope)?.questions || []).map((t, i) => [`t${i}`, t]), ...(get('species', c.species)?.questions || []).map((q, i) => [`s${i}`, q.t, q.who]), ...(get('species', c.two)?.questions || []).map((q, i) => [`h${i}`, q.t, q.who]), ...(get('variants', c.variant)?.questions || []).map((q, i) => [`v${i}`, q.t, q.who])];
+const asked = c => [...(get('tropes', c.trope)?.questions || []).map((t, i) => [`t${i}`, long(get('tropes', c.trope), `questions.${i}`)]), ...(get('species', c.species)?.questions || []).map((q, i) => [`s${i}`, long(get('species', c.species), `questions.${i}.t`), q.who]), ...(get('species', c.two)?.questions || []).map((q, i) => [`h${i}`, long(get('species', c.two), `questions.${i}.t`), q.who]), ...(get('variants', c.variant)?.questions || []).map((q, i) => [`v${i}`, long(get('variants', c.variant), `questions.${i}.t`), q.who]), ...(c.sym ? get('species', 'viscosean')?.questions || [] : []).map((q, i) => [`y${i}`, q.t, q.who])];
+/** A Viscosean isn't a character of its own: with the GM's permission it bonds with one, and raises any one stat but the one it can't. */
+function bond(c) { const x = get('species', 'viscosean'), no = x?.give?.any?.not || []; return x && c.species && c.species !== x.id ? `<p><label>Bonded with a ${esc(x.name.replace(/s$/, ''))} <select data-sym="1">${opt(Object.entries(STATS).filter(([k]) => !no.includes(k)).map(([k, n]) => [k, `Yes: +1 ${n}`]), c.sym?.stat || '', 'No')}</select></label> <small>Only if your GM agrees.</small></p>${c.sym ? md(`${x.about}\n\n**What it gives:** ${x.bonus}\n\n**What it costs:** ${x.drawback}\n\n${x.note || ''}`) : ''}` : ''; }
 const NOTE = { crew: 'the others answer this one', gm: 'the GM answers this one' };
 const questions = c => `<h2>Questions</h2><p>Answer what you like. You can come back to these.</p>${asked(c).map(([k, t, who]) => `<p><label>${esc(t)}${NOTE[who] ? ` <small>(${NOTE[who]})</small>` : ''}<textarea data-q="${k}" rows="2" maxlength="3000">${esc(c.answers[k] || '')}</textarea></label></p>`).join('')}`;
 const name = c => `<h2>Who are they?</h2>${get('species', c.species)?.names?.length ? `<p class="hint">Names from the book: ${esc(get('species', c.species).names.join(', '))}</p>` : ''}<p><label>Name <input data-f="name" maxlength="80" value="${esc(c.name)}"></label></p><p><label>Pronouns <input data-f="pronouns" maxlength="40" value="${esc(c.pronouns)}"></label></p><p><label>What they look like <textarea data-f="look" rows="3" maxlength="3000">${esc(c.look)}</textarea></label></p>`;

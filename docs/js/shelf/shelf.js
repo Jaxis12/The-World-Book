@@ -38,7 +38,7 @@ function cell(b, i) {
 }
 /** The first page of an open book: the campaigns, and who's in them. */
 function leaf(i) {
-  const b = BOOKS[i], camps = campsOf[i]; if (b.locked && !mayOpen(b, who())) return `<strong>${inside() ? 'Not opened for you yet' : 'Sign in to open it'}</strong><span>${inside() ? 'Ask your DM to open this World Book for you.' : 'This World Book is only for players the DM has opened it for.'}</span>`;
+  const b = BOOKS[i], camps = campsOf[i]; if (b.locked && !mayOpen(b, who())) return `<strong>${inside() ? 'Not here yet' : 'Sign in to open it'}</strong><span>${inside() ? 'This World Book hasn’t arrived. Check your connection and open the page again.' : 'Every player code opens this World Book.'}</span>`;
   if (!inside() && cloud.available()) return '<strong>Open to everyone</strong><span>Creatures, NPCs, items, feats and minis.</span><span>Sign in for characters, spells and your story.</span>';
   if (!camps) return '<strong>Your campaigns</strong><span>Looking…</span>';
   const word = wordOf(b);

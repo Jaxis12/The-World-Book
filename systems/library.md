@@ -634,7 +634,7 @@ Pick another character and it works for them. (5) Start the next battle: the sta
 
 **Watch out:**
 - One tap, one purchase: the button is off while the sale is worked out.
-- Decide in one place what is forbidden. Here the market and the fight each have their own test (`isContraband`, and `illegal` inside `fight.js`), and they don't match on every wording.
+- Decide in one place what is forbidden. Here that's `illegal` in `fight.js`; the market's `isContraband` asks it too.
 
 **Example tutorial:** (1) Open the market in a town and pick who is shopping. (2) Find the "Smoke pot". Beside "Buy" is "Craft", with the scrap it costs. (3) Press "Craft".
 The pot is in your bag, and you learned a little, because it was your first. (4) Open the stall "Sell". Everything you carry is there, with what this town pays.

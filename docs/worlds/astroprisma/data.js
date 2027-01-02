@@ -46,6 +46,10 @@ export const pageTag = x => (pageOf(x) ? `<span class="ap-page" title="Where it 
 const LINK = { t: ['tables', '#/ap/tables/'], g: ['gear', '#/ap/gear/'], e: ['enemies', '#/ap/e/'], s: ['ships', '#/ap/s/'], r: ['rules', '#/ap/rules/'] };
 /** A cost like { serum: 50, exp: 3 } as words. */
 export const cost = c => (c && typeof c === 'object' ? Object.entries(c).filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== 0).map(([k, v]) => `${v} ${MONEY[k] || k}`).join(' + ') : '');
+/** What people read: the text written out in full where the pack has it, otherwise the short one. The short one is what the site's own sums read. */
+export const long = (x, k = 'text') => x?.[k === 'text' ? 'full' : `${k}Full`] || x?.[k] || '';
+/** One column of a row that is made of columns (a mission). */
+export const longCell = (row, i) => { const l = row?.full?.split(' | '); return l && l.length === row.cells?.length ? l[i] : row?.cells?.[i] || ''; };
 /** Book text (a little markdown, and [[t:id]] links) as HTML. */
 export function md(t) {
   const inline = s => esc(s).replace(/\[\[([tgesr]):([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g, (m, k, id, label) => { let [list, at] = LINK[k], x = get(list, id); if (!x) for (const o of Object.keys(LINK)) { const [l2, a2] = LINK[o], y = get(l2, id); if (y) { [list, at, x] = [l2, a2, y]; break; } }      // a link to the wrong kind (a rule written as a table) still opens

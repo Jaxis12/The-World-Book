@@ -208,6 +208,7 @@ m = X.onMove(voyage({ renown: 1 }), 0, 9, { '0:9': settle }, { entry: settle, sh
 ok(m.fields.gifts?.[0]?.add?.hyper === 2 && /Nose/.test(m.text), 'a skill’s Hyperdrive for a Settlement found, as a gift its owner collects');
 ok(/Renown check/.test(m.text) && /no hunters/.test(m.text), 'the Renown check at a Settlement is in the journal, hit or miss');
 ok(!X.onMove(voyage({ hexes: { '0:9': settle } }), 0, 9, { '0:9': settle }, { entry: settle, sheets: [{ ...ann(), skills: ['Nose'] }] }).fields.gifts, 'only for a Settlement found for the first time');
+{ const at = n => { reset(); X.exDo(voyage({ mode: 'gm', flagships: { warg: { s: 0, n: 7 } } }), { k: 'flagmove', f: 'warg', n }, ctxOf(true, [ann()])); return put?.flagships?.warg?.n; }, { near } = await import('../docs/worlds/astroprisma/map.js'), far = [...Array(20).keys()].find(n => n > 0 && n !== 7 && !near(7).includes(n)); ok(at(near(7).find(n => n > 0)) > 0 && at(far) === undefined, 'a flagship is moved one hex at a time'); }
 ok(JSON.stringify(X.mapMarks(voyage({ flagships: { warg: { s: 0, n: 7 }, synth: { down: 0 } } }))) === '{"7":"warg"}', 'an alerted flagship for the map');
 ok(X.foughtThisCycle(voyage({ cycle: 3, log: [{ c: 3, text: 'A fight ended: won.' }] })) && !X.foughtThisCycle(voyage({ cycle: 3, log: [{ c: 2, text: 'A fight ended: won.' }] })), '“fought a combat this cycle” from the journal');
 

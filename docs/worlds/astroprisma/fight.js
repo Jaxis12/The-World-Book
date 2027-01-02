@@ -203,7 +203,7 @@ export function flightBonus(crew) {
   }
   return out;
 }
-const illegal = g => !!g && (/contraband/i.test(g.name || '') || /^\s*(?:illegal|contraband)\b/i.test(g.text || ''));
+export const illegal = g => !!g && (/contraband/i.test(`${g.id || ''} ${g.name || ''}`) || /^\s*(?:illegal|contraband)\b|\bis contraband\b/i.test(g.text || ''));      // the same everywhere: also what the market calls contraband
 /** A sheet without its contraband (lost with a space battle): { c, lost: [names] }. */
 export function dropContraband(c) {
   const lost = [], inv = (c.inv || []).filter(x => { const g = get('gear', x.id); if (illegal(g) || /contraband/i.test(x.name || '')) { lost.push(x.name || g?.name || x.id); return false; } return true; });

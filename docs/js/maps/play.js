@@ -55,10 +55,12 @@ export function watchTable(game, inBook = () => document.body.dataset.book === g
   b.listen(draw); addEventListener('hashchange', () => { draw(); setTimeout(draw, 700); }); draw(); setInterval(() => { draw(); if (inBook() && document.visibilityState === 'visible') b.fresh?.(9000); }, 10000);
 }
 /** The map's part of a bubble's panel, for whoever runs the campaign. btn: the book's own button, (verb, words, look) -> html. at: that book's map builder. */
-export function mapPart({ game, camp, map, btn, at, node }) {
-  look(); const it = mapOn(game, camp, map); if (!it) return mapsOf(game, camp).length ? `<h3>Map</h3><p>${btn(`map:${node}`, 'Give it a saved map')}</p>` : `<h3>Map</h3><p class="hint">Draw one in the <a href="${at}?camp=${esc(camp)}">map builder</a> and save it to this campaign. Then you can put it here.</p>`;
-  if (it.gone) return `<h3>Map</h3><p class="hint">The map that was here has been deleted.</p><p>${btn(`map:${node}`, 'Choose another')}</p>`; const m = it.d.map;
-  return `<h3>Map</h3>${/^data:image\/(webp|png|jpeg);base64,/.test(m.pic || '') ? `<img class="mb-on" src="${esc(m.pic)}" alt="">` : ''}<p><b>${esc(it.d.name)}</b><span class="hint"> ${m.cols} × ${m.rows}${m.floors > 1 ? `, ${m.floors} floors` : ''}. Only you see this.</span></p><p class="ln-g-do">${btn(`play:${node}`, 'Set it up to play', 'primary')}<a class="btn small" href="${at}?open=${esc(it.id)}">Change the map</a>${btn(`map:${node}`, 'Another map')}</p>`;
+/** scene: this book can show a place without a map as its picture. */
+export function mapPart({ game, camp, map, btn, at, node, scene = false }) {
+  const bare = scene ? `<p>${btn(`look:${node}`, 'Open location', 'primary')} <small class="hint">It has no map, so players see its picture.</small></p>` : '';
+  look(); const it = mapOn(game, camp, map); if (!it) return mapsOf(game, camp).length ? `<h3>Location</h3>${bare}<p>${btn(`map:${node}`, 'Give it a saved map')}</p>` : `<h3>Location</h3>${bare}<p class="hint">Draw one in the <a href="${at}?camp=${esc(camp)}">map builder</a> and save it to this campaign. Then you can put it here.</p>`;
+  if (it.gone) return `<h3>Location</h3>${bare}<p class="hint">The map that was here has been deleted.</p><p>${btn(`map:${node}`, 'Choose another')}</p>`; const m = it.d.map;
+  return `<h3>Location</h3>${/^data:image\/(webp|png|jpeg);base64,/.test(m.pic || '') ? `<img class="mb-on" src="${esc(m.pic)}" alt="">` : ''}<p><b>${esc(it.d.name)}</b><span class="hint"> ${m.cols} × ${m.rows}${m.floors > 1 ? `, ${m.floors} floors` : ''}. Only you see this.</span></p><p class="ln-g-do">${btn(`play:${node}`, 'Open location', 'primary')}<a class="btn small" href="${at}?open=${esc(it.id)}">Change the map</a>${btn(`map:${node}`, 'Another map')}</p>`;
 }
 export const mapChoice = (game, camp, on) => `<fieldset><legend>Which one?</legend>${mapsOf(game, camp).map((i, n) => `<label class="tick"><input type="radio" name="map" value="${esc(i.id)}" ${i.id === on || (!n && !mapsOf(game, camp).some(x => x.id === on)) ? 'checked' : ''}> ${esc(i.d.name)}</label>`).join('')}${on ? '<label class="tick"><input type="radio" name="map" value=""> No map</label>' : ''}</fieldset><p class="hint">Only you see it. If you change the map later, it changes here too.</p>`;
 
@@ -72,12 +74,13 @@ export function putLink(game, camp, node, map, b = book) {
 }
 /** The Map part of a bubble's page, or '' for anybody who doesn't run the campaign. Its buttons go to spotPress(). */
 export function spotPart({ game, camp, node, at }) {
-  if (!runs(game, camp)) return ''; return `<section class="mb-spot">${mapPart({ game, camp, map: linkOf(game, camp, node), at, node, btn: (verb, words, look = '') => `<button type="button" class="btn small ${look}" data-spot="${esc(verb)}">${words}</button>` })}</section>`;
+  if (!runs(game, camp)) return ''; return `<section class="mb-spot">${mapPart({ game, camp, scene: true, map: linkOf(game, camp, node), at, node, btn: (verb, words, look = '') => `<button type="button" class="btn small ${look}" data-spot="${esc(verb)}">${words}</button>` })}</section>`;
 }
 /** A press on one of those buttons: false if it was another button. name: the bubble's. foes: not used any more, the table looks them up itself. done: draws the page again. */
 export async function spotPress(button, { game, camp, name = 'this', done = () => {} }) {
   const said = button?.dataset?.spot; if (!said) return false; const { ask, say } = await import('../shared/ui.js'); const cut = said.indexOf(':'), verb = said.slice(0, cut), node = said.slice(cut + 1), on = linkOf(game, camp, node);
   if (verb === 'map') { const f = await ask(`A map for ${name}`, mapChoice(game, camp, on)); if (f) { putLink(game, camp, node, String(f.get('map') || '')); done(); } }
+  else if (verb === 'look') { if (!window.open(tableUrl(game, camp, { place: 'picture', spot: node }), 'worldbook-table')) say('The browser stopped the new page. Allow pop-ups for this site, then try again.'); }
   else if (verb === 'play') try { toTable(on, game, camp); } catch (e) { say(e.message); }
   return true;
 }

@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), lim
 // what lies on top of what, with the World Book's windows (windows.mjs) in the same pile. Below 40: what the DM shows and what has to be answered stays in front
 const pile = []; export const leave = k => { const i = pile.findIndex(p => p.k === k); if (i >= 0) pile.splice(i, 1); }, front = (k, set) => { leave(k); pile.push({ k, set }); pile.forEach((p, i) => p.set(Math.min(39, 23 + i))); };
 /** What can be taken out: [id, name, where it is, grows with what's in it]. The tabs come on top of these. */
-const PARTS = [['logs', 'Game log', '#logs'], ['turns', 'Turn order', '#turns', true], ['hud', 'Actions', '#hud'], ['dice', 'Rolls', '#dice', true], ['waiting', 'Waiting for', '#waiting', true], ['floors', 'Floors', '#floors', true], ['with', 'Together', '#with', true]];
+const PARTS = [['logs', 'Game log', '#logs'], ['turns', 'Turn order', '#turns', true], ['hud', 'Actions', '#hud'], ['dice', 'Rolls', '#dice', true], ['waiting', 'Waiting for', '#waiting', true], ['floors', 'Floors', '#floors', true], ['with', 'Together', '#with', true], ['sounds', 'Sound board', '#sounds', true]];
 /** S: the table's state. h: { tabs() -> [[id, name]], role(), side(): draws the panel again, menu: where the list goes }. */
 export function panels(S, h) {
   const KEEP = 'worldbook.table.panels.v1', key = () => h.role(); let all = {}; try { all = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch { /* everything in its place */ } const mine = () => (all[key()] ||= {}), save = () => { try { localStorage.setItem(KEEP, JSON.stringify(all)); } catch { /* not remembered */ } };

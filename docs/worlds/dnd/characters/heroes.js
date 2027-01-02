@@ -1,6 +1,6 @@
 // Example heroes: one ready-made character for every class, planned from level 1 to 20 (#/players/heroes[/<class>[/<level>]]).
 // Players slide through the levels to see what changes, and take one at any level to play or to change.
-// The open ones are in data/heroes.json. The ones for classes that only the table has come with the DM's packs (R.heroes).
+// The open ones are in heroes.json, in this folder. The ones for classes that only the table has come with the DM's packs (R.heroes).
 import { data } from '../../../js/shared/world.js';
 import { esc } from '../../../js/shared/text.js';
 import { ABIL, ABIL_NAME, blank, signed } from './rules.js';

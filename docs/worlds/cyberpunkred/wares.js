@@ -33,6 +33,9 @@ export function wares() {
   }
   return made;
 }
+/** Only some goods, for one seller: 'drugs' (a whole list), 'gear:Tools' (one group), 'gear/skateboard' (one thing). A style's pieces come with its list. */
+export const onlyOf = text => String(text || '').split(',').map(t => t.trim()).filter(Boolean).slice(0, 40);
+export const among = only => { const s = new Set(only); return w => s.has(w.list) || s.has(`${w.list}:${w.group}`) || s.has(w.key); };
 export const wareOf = key => wares().find(w => w.key === key);
 /** The price category a price without one falls in: the first whose market price covers it. */
 export function tierOf(cost) { if (cost === null || cost === undefined) return ''; const rows = get('tables', 'price-categories')?.rows || []; return rows.find(r => num(r[1]) >= cost)?.[0] || (rows.length ? TIERS.at(-1) : ''); }

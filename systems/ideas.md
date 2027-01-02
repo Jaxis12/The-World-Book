@@ -22,5 +22,5 @@ Once it's built it leaves this page and gets a section in a chapter. From `GAME-
 
 ## Gaps noticed while writing this guide (2026-12-25, not the owner's requests)
 - A search over everything exists only in D&D (Look up) and Cyberpunk RED (`search` in its `ref.js`).
-- No sound effects, and hardly a switch of our own for motion: the device's "less motion" setting counts, and only the orbits in Teens in Space have a stop button.
+- No sound effects outside the live table, and hardly a switch of our own for motion: the device's "less motion" setting counts, and only the orbits in Teens in Space have a stop button.
 - Carrying templates, building blocks and the session write-up over to the kind of storyboard Teens in Space has.

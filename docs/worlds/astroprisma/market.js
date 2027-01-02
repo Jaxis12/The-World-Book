@@ -20,6 +20,7 @@ import * as CM from './campaign.js';
 import * as BN from './banner.js';
 import { isCasino, casinoOpen } from './tales.js';
 import { latest } from './table.js';
+import { illegal } from './fight.js';
 
 /** The shops: which kinds of gear each sells. `craft`: what the Scrapyard can make of them (p.62). */
 export const SHOPS = [
@@ -81,7 +82,7 @@ export function sellsAt(g, f, c, o = {}) {
   return { ok: false, price, extra: 0 };
 }
 /** Contraband: a Contraband Package, or gear that says it is contraband. */
-export const isContraband = g => !!g && (/contraband/i.test(`${g.id} ${g.name}`) || /\bis contraband\b/i.test(g.text || ''));
+export const isContraband = g => illegal(g);
 const GEAR_KIND = { narco: 'narcobiotics', hack: 'hacks', drone: 'drones', mod: 'mods', armor: 'armor', cyber: 'cybertech' };
 /** The faction a Settlement hex belongs to, from what was rolled there. */
 export function factionOf(entry) {
@@ -181,7 +182,9 @@ export function marketView(id, params, site) {
       <p class="ap-buy">${live && ok ? buttons(s, g, c) : ''}${pageTag(g)}</p>${saidAt(`g:${g.id}`)}</article>`;
   }
   const short = (c, price) => !!price && Object.entries(price).some(([k, n]) => (Number(c?.[k]) || 0) < (Number(n) || 0));
-  const buttons = (s, g, c) => `${g.cost && Object.keys(g.cost).length ? `<button type="button" class="btn small primary" data-buy="${g.id}" ${short(c, g.cost) ? 'disabled title="Not enough to pay for it"' : ''}>Buy</button>` : ''}${crafts(s, g) ? `<button type="button" class="btn small" data-craft="${g.id}" title="Scrapyard: Scraps equal to its Serum cost" ${short(c, { scraps: g.cost.serum }) ? 'disabled' : ''}>Craft (${g.cost.serum} Scraps)</button>` : ''}`;
+  /** What's missing once everything that can pay has paid: an alliance's price, and the crew purse when it's ticked (as in `act`). */
+  const cantPay = (c, g) => { const vv = vNow() || v0, price = { ...g.cost }; if (price.serum && v0) price.serum = BN.serumAt(vv, v0.d.s || 0, shipAt, price.serum); if (usePurse && vv && book.mine(vv)) for (const k of ['serum', 'scraps']) if (price[k]) price[k] = Math.max(0, price[k] - (Number(vv.d.purse?.[k]) || 0)); return short(c, price); };
+  const buttons = (s, g, c) => `${g.cost && Object.keys(g.cost).length ? `<button type="button" class="btn small primary" data-buy="${g.id}" ${cantPay(c, g) ? 'disabled title="Not enough to pay for it"' : ''}>Buy</button>` : ''}${crafts(s, g) ? `<button type="button" class="btn small" data-craft="${g.id}" title="Scrapyard: Scraps equal to its Serum cost" ${short(c, { scraps: g.cost.serum }) ? 'disabled' : ''}>Craft (${g.cost.serum} Scraps)</button>` : ''}`;
   /** One row of the things carried, with what can be done with it here. */
   const sellRow = (c, x, s) => { const sa = sellsAt(x.g, casino ? '' : faction, c, { casino }), shopOf = SHOPS.find(y => y.kinds.includes(x.g.kind));
     return `<li><span>${esc(x.g.name)}${x.n > 1 ? ` ×${x.n}` : ''}</span>

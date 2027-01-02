@@ -478,7 +478,8 @@ function runOp(tx, o) {
       let at = d.at || 0, star = '';
       if (!at) { const spots = flagSpots(tx.v, f); if (!spots.length) return tx.no('No hex next to the Star can hold it. Alert it when the ship has moved.'); at = spots[roll(`d${spots.length}`, tx.rng).total - 1]; star = ' (the ship is at the Star, which no flagship enters: it waits next to it, a house rule)'; }
       tx.set('flagships', { ...(d.flagships || {}), [f]: { s, n: at, c: cyc } }); return tx.say(`The ${flagshipOf(f)?.name || fname(f)} appeared on hex ${at}${star}${Number.isFinite(to) ? `; Favor with the ${fname(f)} is at most ${to}` : ''}.`); }
-    case 'flagmove': { const f = o.f, n = Number(o.n), x = d.flagships?.[f]; if (!x || x.down || x.n === undefined) return tx.no('It isn’t on the map.');      // one left at the Star (hex 0) by an older version can still move off it if (!near(x.n).includes(n)) return tx.no('One hex at a time.');
+    case 'flagmove': { const f = o.f, n = Number(o.n), x = d.flagships?.[f]; if (!x || x.down || x.n === undefined) return tx.no('It isn’t on the map.');      // one left at the Star (hex 0) by an older version can still move off it
+      if (!near(x.n).includes(n)) return tx.no('One hex at a time.');
       tx.set('flagships', { ...d.flagships, [f]: { ...x, n } }); return tx.say(`The ${flagshipOf(f)?.name || fname(f)} moved to hex ${n}.`); }
     case 'flagdown': {
       const f = o.f, t = ruleText('flagship-defeated'), set = Number(/set to \*\*(-?\d+)\*\*/i.exec(t)?.[1]), plus = Number(/\*\*\+(\d+) Favor with every other faction\*\*/i.exec(t)?.[1]) || 0; if (!d.flagships?.[f]) return tx.no('It isn’t on the map.');

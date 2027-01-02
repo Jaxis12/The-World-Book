@@ -11,7 +11,7 @@ export const BOOKS = [
   },
   {
     id: 'astroprisma', name: 'Astroprisma', genre: 'Sci-fi', sheets: '#/ap/crew', says: c => [c.origin, c.role], cover: '#1d1240', trim: '#ff4f9a', back: 'Spacefarers, star maps and old tech.', at: 'ap', enter: '#/ap', story: '#/ap/voyages', locked: true,
-    about: 'A star system to map, hex by hex: Spacefarers and their ships, voyages with or without a game master, fights in space and aboard, factions to side with. Only for players the DM has opened it for.',
+    about: 'A star system to map, hex by hex: Spacefarers and their ships, voyages with or without a game master, fights in space and aboard, factions to side with.',
     world: () => import('../../worlds/astroprisma/pages.js'),
     // its cover picture is bought art, so it only shows to those who may open the book (from its private packs); others see `art`
     coverPic: () => import('../../worlds/astroprisma/art.js').then(m => m.coverPic()),
@@ -19,7 +19,7 @@ export const BOOKS = [
   },
   {
     id: 'teensinspace', name: 'Teens in Space', genre: 'Sci-fi', sheets: '#/ts/crew', says: c => [c.species, c.trope], cover: '#14204d', trim: '#ffa24d', back: 'A mostly working ship and a mostly trustworthy crew.', at: 'ts', enter: '#/ts', story: '#/ts/games', locked: true,
-    about: 'Young, far from home and in charge of a spaceship: characters made step by step, a ship the crew builds together, exploding dice, and campaigns with a storyboard. Only for players the DM has opened it for.',
+    about: 'Young, far from home and in charge of a spaceship: characters made step by step, a ship the crew builds together, exploding dice, and campaigns with a storyboard.',
     world: () => import('../../worlds/teensinspace/pages.js'),
     coverPic: () => import('../../worlds/teensinspace/data.js').then(m => m.coverPic()),
     art: svg('<rect width="200" height="280" fill="#0e1738"/><g fill="#fff"><circle cx="26" cy="34" r="1.5"/><circle cx="168" cy="26" r="1.8"/><circle cx="184" cy="120" r="1.2"/><circle cx="16" cy="140" r="1.4"/><circle cx="60" cy="18" r="1"/><circle cx="130" cy="44" r="1.2"/></g><circle cx="152" cy="82" r="30" fill="#58e0d0"/><ellipse cx="152" cy="82" rx="48" ry="9" fill="none" stroke="#ffa24d" stroke-width="4" transform="rotate(-18 152 82)"/><path d="M40 196 118 118 146 112 140 140 62 218z" fill="#f2f4ff"/><path d="M118 118 146 112 140 140z" fill="#ffa24d"/><circle cx="108" cy="150" r="11" fill="#26326a"/><circle cx="108" cy="150" r="7" fill="#58e0d0"/><path d="M74 162 46 160 40 196zM96 184 98 212 62 218z" fill="#d8622f"/><path d="M40 196 62 218 26 232z" fill="#ffd166"/><path d="M0 244h200v36H0z" fill="#ffa24d"/><text x="100" y="268" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="1" fill="#0e1738" font-family="sans-serif">TEENS IN SPACE</text>'),

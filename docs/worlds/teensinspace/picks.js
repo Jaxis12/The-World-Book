@@ -1,6 +1,6 @@
 // What you pick from: the species files (a list on the left, the whole file beside it), the Tropes that fold out their dice, and the dice you drag.
 import { esc } from '../../js/shared/text.js';
-import { TS, STATS, DICE, get, md, nameOf, pageTag, signed } from './data.js';
+import { TS, STATS, DICE, get, md, long, longIn, nameOf, pageTag, signed } from './data.js';
 import { statOf } from './rules.js';
 
 /** A die in its own shape: [corners, how high the text sits]. */
@@ -11,7 +11,7 @@ export const dieIcon = n => `<svg class="ts-d d${n}" viewBox="0 0 40 40" aria-hi
 const WHO = { you: 'Individual', crew: 'For the others', gm: 'For the GM' };
 const part = (title, html, cls = '') => (html ? `<section class="${cls}"><h3>${title}</h3>${html}</section>` : '');
 const list = (kind, ids, links) => ((ids || []).length ? `<ul class="ts-tags">${ids.map(i => `<li>${links ? `<a href="#/ts/${kind}/${i}">${esc(nameOf(kind, i))}</a>` : esc(nameOf(kind, i))}</li>`).join('')}</ul>` : '');
-const ques = qs => (qs?.length ? `<ul class="ts-q">${qs.map(q => `<li><b>${WHO[q.who] || WHO.you}:</b> ${esc(q.t)}</li>`).join('')}</ul>` : '');
+const ques = x => (x.questions?.length ? `<ul class="ts-q">${x.questions.map((q, i) => `<li><b>${WHO[q.who] || WHO.you}:</b> ${longIn(x, `questions.${i}.t`)}</li>`).join('')}</ul>` : '');
 /** What the species does to the six stats, at a glance. */
 function readout(g = {}) {
   return `<div class="ts-read">${Object.entries(STATS).map(([k, n]) => { const die = g.die?.[k], add = g.stats?.[k]; return `<span class="${die || add < 0 ? 'bad' : add ? 'good' : ''}"><small>${n}</small><b>${die ? `d${die}` : add ? signed(add) : '–'}</b></span>`; }).join('')}</div>${g.any ? `<p class="hint">Also +1 to ${g.any.n === 1 ? 'a stat' : `${g.any.n} stats`} you pick${g.any.when ? `, ${esc(g.any.when)}` : ''}.</p>` : ''}`;
@@ -20,12 +20,12 @@ function readout(g = {}) {
 export function fileHtml(id, { more = '', links = false } = {}) {
   const s = get('species', id), v = s ? null : get('variants', id), x = s || v; if (!x) return '';
   const head = `<header><p>${s ? `Species file ${TS.species.indexOf(s) + 1} of ${TS.species.length}` : 'Goes on top of a species'}</p><h2>${esc(x.name)} ${pageTag(x)}</h2>${x.short ? `<p class="ts-short">${esc(x.short)}</p>` : ''}</header>`;
-  if (v) return `${head}${part('Briefing', md(v.about), 'brief')}${part('Questions', ques(v.questions))}`;
+  if (v) return `${head}${part('Briefing', md(long(v, 'about')), 'brief')}${part('Questions', ques(v))}`;
   const free = (s.give?.imps || []).map(i => ({ x: get('improvements', i.id || i), pick: i.pick })).filter(i => i.x);
-  return `${head}${more}${s.npc ? '<p class="ts-note">The book keeps this one for characters the GM plays, unless your GM agrees.</p>' : ''}${part('Stats', readout(s.give), 'wide')}<div class="ts-two">${part('Briefing', md(s.about), 'brief')}${part('Appearance', md(s.look))}</div>
-    <div class="ts-two">${part('Bonus', `<p>${esc(s.bonus)}</p>`, 'plus')}${part('Drawback', `<p>${esc(s.drawback)}</p>`, 'minus')}</div>
+  return `${head}${more}${s.npc ? '<p class="ts-note">The book keeps this one for characters the GM plays, unless your GM agrees.</p>' : ''}${part('Stats', readout(s.give), 'wide')}<div class="ts-two">${part('Briefing', md(long(s, 'about')), 'brief')}${part('Appearance', md(long(s, 'look')))}</div>
+    <div class="ts-two">${part('Bonus', md(long(s, 'bonus')), 'plus')}${part('Drawback', md(long(s, 'drawback')), 'minus')}</div>
     ${part(free.length > 1 ? 'Improvements you get' : 'Improvement you get', free.map(i => `<div class="ts-free"><b>${esc(i.x.name.replace('…', ''))}${i.pick ? ` ${esc(i.pick)}` : ''}</b>${md(i.x.text)}</div>`).join(''))}
-    <div class="ts-two">${part('Suggested Tropes', list('tropes', s.tropes, links))}${part('Suggested Improvements', list('improvements', s.imps, links))}</div>${part('Questions', ques(s.questions))}${part('Names', s.names?.length ? `<p>${esc(s.names.join(', '))}</p>` : '')}${part('Note', s.note ? `<p>${esc(s.note)}</p>` : '')}`;
+    <div class="ts-two">${part('Suggested Tropes', list('tropes', s.tropes, links))}${part('Suggested Improvements', list('improvements', s.imps, links))}</div>${part('Questions', ques(s))}${part('Names', s.names?.length ? `<p>${esc(s.names.join(', '))}</p>` : '')}${part('Note', s.note ? md(long(s, 'note')) : '')}`;
 }
 const names = (xs, on, chosen) => xs.map(x => `<li><button type="button" data-view="${x.id}" ${x.id === on ? 'aria-current="true"' : ''} class="${x.id === chosen ? 'chosen' : ''}">${esc(x.name)}${x.id === chosen ? ' <span aria-label="confirmed">✓</span>' : ''}</button></li>`).join('');
 /** The whole screen. confirm(id) gives the button for the top right corner. */
