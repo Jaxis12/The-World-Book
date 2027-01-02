@@ -137,6 +137,42 @@ export default [
     { h: 'How much magic?', t: 'A character can be **attuned** to three magic items at most, and the strongest ones need it. So be generous with small, strange, useful things, and careful with a permanent +1. A cloak that always smells of rain gets used more than you’d think.' },
   ], end: 'Your players will search every barrel from now on.' },
 
+  { id: 'a-make', part: 'advanced', needs: 'in', name: 'Make an item of your own', steps: [
+    { at: '#/items', on: '[data-make]', h: 'Start one', t: 'We’ll make a letter that not everybody can read. Press “Make an item”. Everybody has this button.' },
+    { on: `${dlg}.mk-kinds [value=book]`, h: 'What is it?', t: 'Press “Book or letter”. For a magic sword you could also search for a longsword below, and start from a copy of it.' },
+    { on: `${dlg}input[name=name]`, done: 'typed', eg: 'Letter with a blue seal', h: 'A name', t: 'Give it a name that nothing else in the book has.' },
+    { on: `${dlg}textarea[name=words]`, done: 'typed', eg: 'Meet me where the river forgets its name.', h: 'What it says', t: 'Write a line or two.' },
+    { on: `${dlg}select[name=lang]`, done: 'changed', h: 'In which language?', t: 'Everything is in **Common** until you choose something else. Choose Elvish.', yes: 'Now only those who know it can read it.' },
+    { on: `${dlg}input[name=sign]`, done: false, h: 'What the others see', t: 'A character who doesn’t know the language only sees that there’s writing, and what you put here. “Flowing letters, like ivy”, for example. The rules don’t say what each language looks like, so that’s up to you.' },
+    { h: 'Who can look it up', t: 'What a player makes goes in the **DIY zone**: under Items, and on the DIY floor of the Grand Library. If you run a campaign you choose at the bottom of the form: **secret**, only for your players, or **public**. You can change that later under the item. What’s written on it stays hidden either way.' },
+    { on: `${dlg}footer .btn.primary`, done: 'gone', real: 'This saves the letter under Items. Delete it there later with “Delete it”.', h: 'Make it', t: 'Press “Make it”. Or close the window if you don’t want to keep it.', yes: 'That’s a real item now.' },
+    { h: 'How a player gets it', t: 'Making something doesn’t put it in your inventory. Open it under Items and press “Ask the DM for it”. The DM finds that in their inbox, and can give it, give it with a change, or say no.' },
+    { h: 'How a DM hands it out', t: 'You find it in every search for items: for a shop, for things to be found, and for an inventory. Send it to a player, and the words go along if their character can read them. A weapon you made gets its own attack on the character’s sheet.' },
+  ], end: 'The best treasure is the kind nobody else has.' },
+
+  { id: 'a-trade', part: 'advanced', needs: 'in', name: 'Give, trade and ask: the inbox', steps: [
+    { at: '#/story/inbox', on: '.inbox', done: false, h: 'Your inbox', t: 'Whatever waits for an answer from you is here, with a number on “Story” in the menu. Only you see it.' },
+    { h: 'Give something away', t: 'Open a thing in a character’s inventory and press “Give or trade”. Choose who gets it: somebody in your campaign, or the DM. They can take it or say “No, thanks”, and it stays yours until they take it.' },
+    { h: 'Or trade it', t: 'Choose “Trade it” and say what you’d like. They answer with what they give for it, and you agree or you don’t. Nothing moves before you both said yes.', w: { k: 'pick', q: 'You offered your rope for a ruby. They answered with a potato. Who has the rope now?', a: [['You do', true, 'Right. It stays yours until you press “Agree and trade”.'], ['They do', false, 'Not yet: you still have to agree to the potato.'], ['Nobody, it’s on its way', false, 'Nothing travels before you both agree.']] } },
+    { h: 'Ask the DM', t: 'Saw something somebody made? Open it under Items and press “Ask the DM for it”, with a line about why. The DM’s answer comes back here.' },
+    { h: 'For the DM', t: 'Requests come with the whole item: press “Give it”, “Give it with a change” or “No”. What players give you waits here too, until you send it on, put it in the party’s treasure or clear it away. The **Trade log** button at the top shows who gave or traded what, and when.' },
+  ], end: 'Fair trades only. Well, mostly.' },
+
+  { id: 'a-middle', part: 'advanced', needs: 'in', name: 'Group analysis', steps: [
+    { at: '#/story/middle', on: '.middle', done: false, h: 'Group analysis', t: 'What somebody puts here, everybody in the campaign can look at and work out together. It stays with whoever put it there.' },
+    { on: '.middle [data-note]', done: false, h: 'A note', t: 'This puts up a note. For a thing, open it in your inventory and press “Put it up for group analysis”.' },
+    { h: 'Who can read it?', t: 'If there’s writing on it, only those who know the language see the words. They get a button to read it out to everybody. The others can say what they think of it underneath.' },
+    { h: 'Nobody can?', t: 'The DM can ask for a check, and then ticks who made it. Those get the words, and whatever else there is to find out. Players see which check it is, never the number to reach.' },
+  ], end: 'Somebody at the table always speaks Goblin.' },
+
+  { id: 'a-ours', part: 'advanced', needs: 'in', name: 'Our notes, the guide and tonight', steps: [
+    { at: '#/story/together', on: '.tg', done: false, h: 'Our notes', t: 'These pages belong to the whole party. On the **board** everybody can add bubbles: clues, questions, plans. Everybody in the campaign sees them.' },
+    { h: 'Mark a place', t: 'On the story map, right-click a bubble (or hold it, on a phone) and press **Mark it for the party**. A small flag shows who marked it and why.' },
+    { at: '#/story/together/guide', on: '.tg', skip: () => !document.querySelector('a[href="#/story/together/guide"]'), done: false, h: 'The story guide', t: 'Only whoever runs the campaign sees this: the story, step by step, in order. A ready-made campaign brings its own. For your own story you write it yourself, and “[[” links a name.' },
+    { at: '#/story/together/tonight', on: '.tg', skip: () => !document.querySelector('a[href="#/story/together/tonight"]'), done: false, h: 'What I need tonight', t: 'The places, people, fights and maps for what comes next, on one page. Good for a real table as well.' },
+    { h: 'Too many pages?', t: 'Whoever runs the campaign chooses what it uses, such as a calendar: when starting one, or later with **What it uses** on the campaign’s card. Switching something off deletes nothing.' },
+  ], end: 'The party has a memory now.' },
+
   { id: 'a-maps', part: 'advanced', needs: 'in', name: 'Maps, pictures and minis', steps: [
     { at: `${B}town`, on: '[data-look]', h: 'A map on a board', t: 'Hollowmere has a map. Press it to open it large.', yes: 'Drag it, and zoom in.' },
     { on: 'dialog.look [data-do=mark], dialog.look .flag', done: false, h: 'Flags', t: 'You can put flags on a map, and tie a flag to a bubble. One press on the inn then opens the inn. Hidden flags are only for you.' },

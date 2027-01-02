@@ -8,6 +8,9 @@ import { DAMAGE } from '../spells/spellfacts.js';
 import { marked } from '../../../js/shared/marks.js';
 import { star, refOf } from '../characters/choose.js';
 import { coins } from './coins.js';
+import { canMake, madeItems } from './made.js';
+import { makeItem, makerBar, makerClick } from './maker.js';
+import { book } from '../../../js/shared/saved.js';
 
 const cap = x => x[0].toUpperCase() + x.slice(1), plain = t => String(t || '').toLowerCase().replace(/[’']/g, ''), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare, MANY = 300;
 const pairs = o => Object.entries(o), said = list => list.map(x => [x, cap(x)]);
@@ -56,6 +59,7 @@ export const KIND = {
       ['bonus', 'Bonus', 'Any bonus', [['1', '+1'], ['2', '+2'], ['3', '+3']], (f, v) => f.bonus === v],
       ['more', 'Also', 'Anything', [['charges', 'Has charges'], ['once', 'Used up'], ['lasts', 'Not used up'], ['cursed', 'Can be cursed'], ['safe', 'No curse']], (f, v) => ({ charges: f.charges, once: f.once, lasts: !f.once, cursed: f.cursed, safe: !f.cursed })[v]],
       ...(rows.some(r => r.e.o.fan) ? [['made', 'Official or fan-made', 'Either', [['book', 'From the books'], ['fan', 'Fan-made'], ['top', 'The best-rated and most-used fan-made']], (f, v, o) => (v === 'book' ? !o.fan : v === 'fan' ? o.fan : o.top > 0)]] : []),
+      ['maker', 'Who made it', 'Anybody', [...new Set(rows.map(r => r.e.o.maker).filter(Boolean))].sort(cmp).map(b => [b, b]), (f, v, o) => o.maker === v],
       ['book', 'Where it’s from', 'Any book', [...new Set(rows.map(r => bookOf(r.e.o)))].sort(cmp).map(b => [b, b]), (f, v, o) => bookOf(o) === v],
     ],
     sorts: {
@@ -63,7 +67,7 @@ export const KIND = {
       cheap: ['Cost: cheapest first', f => [priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => (a.f.gp || 1e12) - (b.f.gp || 1e12)], dear: ['Cost: most expensive first', f => [-priceOf(f.gp) || 99, PRICE[priceOf(f.gp)][1]], false, (a, b) => b.f.gp - a.f.gp],
       does: ['By what it does', f => (f.does.length ? f.does.map(d => [Object.keys(ITEM_DOES).indexOf(d), ITEM_DOES[d]]) : [[99, 'Something else']]), true], book: ['By book', (f, o) => [bookOf(o), bookOf(o)]], name: ['A to Z', (f, o) => letter(o.n || o.name)],
     },
-    line: (f, o) => [f.magic && o.rarity, o.w && [o.w.dmg, o.w.type.toLowerCase(), ...o.w.props].join(', '), f.group === 'armour' && f.armour && `${f.armour} armour`, (f.price || (f.gp ? coins(f.gp) : '')), f.attune !== 'no' && 'needs attunement', bookOf(o)], tag: f => ONE[f.group],
+    line: (f, o) => [f.magic && o.rarity, o.w && [o.w.dmg, o.w.type.toLowerCase(), ...o.w.props].join(', '), f.group === 'armour' && f.armour && `${f.armour} armour`, (f.price || (f.gp ? coins(f.gp) : '')), f.attune !== 'no' && 'needs attunement', bookOf(o), o.made && `made by ${o.maker}`], tag: f => ONE[f.group],
   },
 };
 
@@ -81,13 +85,14 @@ function itemFit(s, f, o) {
 export async function browseRoute(which, params, { view, setTitle, DB }) {
   const K = KIND[which], at = location.hash, feats = which === 'feats', wait = () => { view.innerHTML = `<p class="loading">Getting the ${K.word[1]}…</p>`; }; setTitle(K.title); let R, O;
   try { [R, O] = await Promise.all([bookRules(wait), openRules()]); } catch (e) { view.innerHTML = `<p class="error">Could not load the ${K.word[1]}: ${esc(e.message)}</p>`; return; }
-  if (location.hash !== at) return;
+  if (!feats && signedIn()) try { await book.ready(); } catch { /* then only what the book has */ }
+  if (location.hash !== at) return; const mades = madeItems();
   const rows = allEntries(R, O, DB).filter(e => K.k.includes(e.k)).map(e => ({ e, f: K.facts(e.o) })).sort((a, b) => cmp(a.e.n, b.e.n)), names = feats ? FEAT_DOES : ITEM_DOES;
   rows.forEach((r, i) => { r.i = i; r.hay = ` ${plain(`${r.e.n} ${(r.e.alt || []).join(' ')} ${r.e.s} ${K.tag(r.f, r.e.o)} ${K.line(r.f, r.e.o, R).filter(Boolean).join(' ')} ${r.f.does.map(d => names[d]).join(' ')} ${r.f.hurts.join(' ')} ${r.f.base || ''}`).replace(/[^\p{L}\p{N}+]+/gu, ' ')}`; });
   // Only choices that something in the list fits, so no menu leads nowhere.
   const filters = K.filters(R, rows).map(([k, n, any, list, fits]) => [k, n, any, list.filter(([v]) => rows.some(r => fits(r.f, v, r.e.o))), fits]).filter(f => f[3].length > 1), lead = filters.slice(0, K.lead), rest = filters.slice(K.lead), first = Object.keys(K.sorts)[0];
   const chars = store.all().filter(c => c.cls && !c.legend), opts = l => l.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
-  view.innerHTML = `<section class="page spell-page"><h1>${K.title}</h1><div class="finder"><form class="filters" autocomplete="off">
+  view.innerHTML = `<section class="page spell-page"><h1>${K.title}</h1>${!feats && canMake() ? `<p class="mk-top"><button type="button" class="btn primary" data-make>Make an item</button>${mades.some(i => i.open && !i.shut) ? ` <a class="btn" href="#/items?book=DIY+zone">The DIY zone (${mades.filter(i => i.open && !i.shut).length})</a>` : ''}${mades.some(i => i.mine) ? ` <a class="btn" href="#/items?maker=you">What you made (${mades.filter(i => i.mine).length})</a>` : ''}</p>` : ''}<div class="finder"><form class="filters" autocomplete="off">
       <input type="search" name="q" placeholder="${K.hint}" aria-label="Search">${lead.map(([k, n, any, l]) => `<select name="${k}" aria-label="${n}"><option value="">${any}</option>${opts(l)}</select>`).join('')}
       <select name="sort" aria-label="Sort">${opts(pairs(K.sorts).map(([k, v]) => [k, v[0]]))}</select><label class="check"><input type="checkbox" name="text" value="1"> Search the descriptions too</label>${signedIn() ? '<label class="check"><input type="checkbox" name="mine" value="1"> My bookmarks</label>' : ''}
       ${chars.length ? `<div class="fit"><label>${feats ? 'What can' : 'What suits'} <select name="char"><option value="">pick a character</option>${opts(chars.map(c => [c.id, `${c.name || 'No name yet'} (${R.cls.get(c.cls)?.name || c.cls} ${c.level})`]))}</select>${feats ? ' take?' : '?'}</label>
@@ -117,12 +122,16 @@ export async function browseRoute(which, params, { view, setTitle, DB }) {
     }).join('') || `<p class="none">Nothing matches. Try fewer filters, or search the descriptions too.${s && v.show !== 'all' ? ' You can also choose “All” next to the character to see what’s missing.' : ''}</p>`;
     if (list.length === 1) $('.srow').open = true;
   }
-  root.addEventListener('toggle', e => { const d = e.target; if (!d.matches?.('.srow') || !d.open || d.querySelector('.sbody')) return; const r = rows[d.dataset.i]; d.insertAdjacentHTML('beforeend', `<div class="sbody">${r.e.body()}</div>`); linkTerms(d.querySelector('.sbody'), R, O, r.e.n); }, true);
-  root.addEventListener('click', e => {
+  root.addEventListener('toggle', e => { const d = e.target; if (!d.matches?.('.srow') || !d.open || d.querySelector('.sbody')) return; const r = rows[d.dataset.i]; d.insertAdjacentHTML('beforeend', `<div class="sbody">${r.e.body()}${feats ? '' : makerBar(r.e.o)}</div>`); linkTerms(d.querySelector('.sbody'), R, O, r.e.n); }, true);
+  const turn = n => { if (!root.isConnected) return; const to = `#/items${n ? `?q=${encodeURIComponent(n)}` : ''}`; if (n && location.hash !== to) location.hash = to; else window.dispatchEvent(new Event('hashchange')); };      // the list again, open at what was made or changed
+  root.addEventListener('click', async e => {
+    const mk = e.target.closest('[data-make], [data-mk]'); if (mk) { const id = 'make' in mk.dataset ? await makeItem(DB) || null : await makerClick(DB, mk.dataset.mk, rows[mk.closest('.srow').dataset.i]); if (id !== null) turn(id ? madeItems().find(i => i.id === id)?.name : ''); return; }
     const b = e.target.closest('[data-to], [data-whole], [data-clear]'); if (!b) return; e.preventDefault();
     if ('to' in b.dataset) { const find = () => root.querySelector(`[data-group="${CSS.escape(b.dataset.to)}"]`); if (!find().querySelector('.srow')) { whole = true; render(); } return find().scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     if ('whole' in b.dataset) { whole = true; return render(); }
     for (const el of form.elements) if (el.type === 'checkbox') el.checked = false; else if (el.name) el.value = el.name === 'sort' ? first : el.name === 'show' ? 'now' : ''; whole = false; render(); form.elements.q.focus();
   });
   form.addEventListener('input', e => { clearTimeout(t); whole = false; if (e.target.type === 'search') t = setTimeout(render, 90); else render(); }); form.addEventListener('submit', e => e.preventDefault()); render();
+  if (!feats && params.get('make') && canMake()) { history.replaceState(null, '', '#/items'); root.querySelector('[data-make]')?.click(); }      // from the DIY floor of the library
+  if (!feats) { const off = book.listen(why => { if (!root.isConnected) return off(); if (why === 'there' && !document.querySelector('dialog[open]') && document.activeElement?.tagName !== 'INPUT' && madeItems() !== mades) { off(); window.dispatchEvent(new Event('hashchange')); } }); }      // something was made or shared on another device
 }

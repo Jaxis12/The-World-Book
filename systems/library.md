@@ -24,6 +24,10 @@ All examples here are invented. Never import another game's files: copy them int
 | Training, a healer, a practice fight in town | [Town services and training](#town-services-and-training) |
 | Making things from scrap, smuggling, a licence to sell | [Crafting, taking apart and forbidden goods](#crafting-taking-apart-and-forbidden-goods) |
 | Give an item to another player's character | [Sending goods and the shared purse](#sending-goods-and-the-shared-purse) |
+| Players make their own items, with writing not everybody can read | [Items people make themselves](#items-people-make-themselves-and-writing-in-a-language) |
+| Players give and trade things safely, and only the DM gives made ones | [Giving and trading](#giving-and-trading-without-doubling-anything-and-only-the-dm-gives-made-things) |
+| Ask the DM for something and get an answer | [An inbox](#an-inbox-and-asking-the-dm-for-something) |
+| Put something up for the whole party to work out | [Group analysis](#group-analysis) |
 | Roll on a table and use the result | [Roll and loot tables](#roll-and-loot-tables) |
 | Private content, expansions without code | [Content packs and expansions](#content-packs-and-expansions) |
 | Open the owner's book at the page | [Page references](#page-references) |
@@ -449,6 +453,118 @@ then save. The goods are there with their prices. (3) Tick that players can see 
 (5) DM: press "Send" beside the hat, tick who gets it and what they pay. It lands in their inventory and the price comes off their money.
 
 **Tests:** `tests/test_shops.mjs`, `tests/test_ap_shop.mjs`.
+
+## Items people make themselves, and writing in a language
+
+**What it does:** Everybody makes their own weapon, potion, letter or anything else, from nothing or from a copy. It then works everywhere a printed one does, and stands in a DIY zone
+with its maker's name. Nobody can put a made thing in their own inventory: it comes from the DM (next section).
+What's written on something is in a language, and only players whose character can read it are sent the words.
+
+**Take it when:** a game has loot, shops or handouts. **Skip it when:** gear is a few lines of text on a sheet. The language part also works alone, for letters.
+
+**Where:**
+- The data and who sees what: `docs/worlds/dnd/items/made.js` (`canMake`, `runsNow`, `saveMade`, `madeItems`, `wordsOn`, `readersOf`, `settle`, `writing`, `madeMore`).
+- The form: `docs/worlds/dnd/items/maker.js` (`makeItem`, `copyOf`, `readForm`, `wrongWith`, `makerBar`).
+- What goes along into a bag, shop or parcel: `docs/js/shared/savedrules.js` (`madeOf`).
+- The DIY floor: `diyOf` in `docs/worlds/dnd/library/racks.js`, its pictures in `docs/worlds/dnd/library/furniture.js`.
+- The buttons: `docs/worlds/dnd/items/browse.js` (the Items tab) and `pickHtml` with its second argument in `docs/worlds/dnd/items/shops.js` (loot and shops).
+
+**How it works:**
+- Three saved things of kind `a`: `made` (the item), `words` (the text and its language) and `tongue` (a campaign's usual language; without one it's Common).
+- `words` is apart so the server can keep it back. Its `see` only names players who can read it. The item itself only carries `wr` (the words' id) and `sign` (what the letters look like).
+- `open: true` with `see: 'all'` is the DIY zone. Whoever runs a campaign marks a thing secret or public when they make it, and can switch later; a player's is always public. The DM takes something out with a row of their own, `shut: { ids }`; the server then sends those only to their makers (`shutOut` in `docs/js/shared/savedrules.js`).
+- `settle` runs in the maker's browser, and for everybody's things in the DM's, when something is sent and whenever a character changes: who has it, who knows the language, who was let in by hand. It adds readers.
+  Changing the language or who was let in starts that list again from nothing.
+- `m` on a bag item, a parcel, loot or stock holds the numbers: `{ w: { dmg: '1d8', type: 'Cold', props: [] }, plus: 1, ch: { max: 3, back: 'all', when: 'dawn' } }`. The sheet reads it before the library.
+- Players never get the `m` of something in a shop, nor of something unidentified or on somebody else's open sheet.
+- The library matches by name, so a made item needs a name nothing else has. The form says so.
+
+**To copy it:** keep the three saved things and `writing`. Replace the form's fields, `copyOf` and the numbers in `madeOf` with the game's own. A new kind of `a` for D&D also has to be let in by `cloud/worker.js`.
+
+**Watch out:**
+- Things already handed out are copies: changing the item later doesn't change them. Its words do change, because they stay in one place.
+- A player who learns the language gets the words once the maker or the DM has the book open (it looks every 15 seconds). Nothing on the server works this out.
+- Somebody who could read it once keeps the words, also after giving the letter away.
+- One player with two characters: the server sends the words for either of them, and the page hides them on the one who can't read it.
+- An option or button named `yes` inside an `ask()` form gets mixed up with the form's own button. Use another word.
+
+**Example tutorial:** (1) In Items, press "Make an item", then "Book or letter". (2) Call it "Snail's letter" and write "The lettuce is ready". (3) Choose a language that only one hero knows,
+and write "Shiny trails" under what others see. (4) Send it to two players. (5) One reads about the lettuce. The other sees shiny trails, and has to ask a friend.
+
+**Tests:** `tests/test_dnd_items_made.mjs`, and in `cloud/test_cloud.mjs` that the server keeps the words back.
+
+## Giving and trading without doubling anything, and only the DM gives made things
+
+**What it does:** Players give things to each other and to the DM, or trade. A gift can be refused, both agree to a trade before anything moves, and nothing is ever doubled or lost, whoever is offline or presses twice.
+A thing somebody made only gets into an inventory when the DM gave it.
+
+**Take it when:** characters own things and players may move them without the DM. **Skip it when:** only the DM hands things out: a parcel ("Sending goods and the shared purse") is enough.
+
+**Where:**
+- The sums, without page code: `docs/worlds/dnd/items/deals.js` (`takeOut`, `owing`, `lacks`, `onlyGiven`).
+- The server: `cloud/exchange.js` (`POST /x`), and `addUp` in `cloud/worker.js`, which checks a character each time it's saved.
+- The pop-ups: `docs/worlds/dnd/items/trade.js` (`giveFrom`, `dmTrade`, `answerDeal`, `askFor`). Taking in and out on the page: `takeIn` in `docs/worlds/dnd/characters/bag.js`.
+
+**How it works:**
+- A deal is one saved row that only the server writes: `{ st: 'open', a: { c, o, name, things, cp }, b: {...} }`, then `back`, `done` or `no`. A gift (`trade: false`) goes from `open` to `done` when the other one takes it. What's for the DM, or for somebody's own other character, is done at once.
+- The trade log (`tradeLog` in `docs/worlds/dnd/items/asks.js`, `#/story/trades`) is for whoever runs the campaign. They're in the deal's `see`. After a month a finished deal becomes a few words (`t: 'past'`), but only once the things have left the giver's inventory.
+- `done` and the parcels are written in one go, and only if nothing else was saved since it was checked. Otherwise it's checked again.
+- The receiver's character takes a parcel in once (`got`). The giver's takes the things out once (`gave`). The server does that second part too, so an old copy on another device can't bring something back.
+- `onlyGiven` compares a character with how it was saved before and with the parcels it was sent. Made things with no right to be there are taken out, the rest is saved, and the page says so.
+
+**To copy it:** keep the deal's states and the two lists. Replace what "a thing in a bag" is (`thingOf`) and where coins are kept.
+
+**Watch out:**
+- The site and the server have to go online together: the page calls an address an older server doesn't have.
+- The server can't check starting gear or coins somebody gives, because it doesn't know the rules. It only stops made things there.
+- A character from a file, or a copy of one, loses its made things. The DM gives them again.
+- A player who runs a campaign isn't told when a parcel has arrived.
+
+**Example tutorial:** (1) Give Ana's rope to Ben, and press twice. Ben has one rope. (2) Offer Ben's ruby for a potato. (3) Before anybody agrees, Ben throws the ruby away.
+(4) Press "Agree": nothing moves, and both are told why. (5) Ana keeps the potato.
+
+## An inbox, and asking the DM for something
+
+**What it does:** One page with everything that waits for your answer, and the answers to what you asked. A number on the menu says how many.
+
+**Take it when:** people ask each other things while they aren't on the same page. **Skip it when:** it's about the running fight: that has its own requests.
+
+**Where:** `docs/js/story/inbox.js` (`inboxKind`, `inboxTop`, `letters`, `waiting`) knows nothing about the game. `docs/worlds/dnd/items/asks.js` adds D&D's kinds: asked for an item, trades, things given to the DM.
+`docs/js/story/morepages.js` (`addPage`) is how a World Book adds a page to the Story without the Story knowing it.
+
+**How it works:**
+- A kind gives a `list()` of letters, `{ id, at, wait, title, body, acts: [['yes', 'Give it', true], ['no', 'No']] }`, and an `act(id, key, S)`.
+- A request is a saved row of the player's that names only whoever runs the campaign in `see`. The answer is a row of the DM's that names only that player.
+- What's given gets its number from the request's (`<id>gv`), so two presses or two devices can't give it twice.
+- No extra calls to the server: it reads what the book already fetched.
+
+**To copy it:** keep both files in `docs/js/story/`, and write kinds of your own.
+
+**Watch out:** `list()` runs on every change, so it must be quick and may not fetch anything. Check who wrote an answer: only the DM's counts.
+
+**Example tutorial:** (1) Make a kind `snack` that lists one letter: "Ben asks for a biscuit". (2) Give it "Yes" and "Crumbs only". (3) Open the inbox: the menu says 1. (4) Press "Crumbs only". (5) Ben is told, and the number goes.
+
+## Group analysis
+
+**What it does:** (The code calls it the middle of the table.) Somebody lays a thing or a note where everybody in the campaign can look at it, while it stays theirs. Who knows the language reads it, the others only see that there's writing.
+
+**Take it when:** players compare what they found, or nobody knows who can read something. **Skip it when:** everybody may read everything: a pin on a shared board does it.
+
+**Where:** `docs/worlds/dnd/items/middle.js` (`middleView`, `putDown`, `lying`), and `MIDDLE` in `docs/js/shared/savedrules.js`.
+
+**How it works:**
+- Four rows of kind `a`: `mid` (what lies there), `say` (a remark, or the words read out), `chk` (a check the DM asks for) and `dc` (its number, which only the DM has).
+- `see: 'all'` on the first three means everybody in `d.camp`, and only from somebody who's in it. The server sees to that, because a player's browser doesn't know who else plays.
+- The thing is a copy without its words. `settle` gives the words to whoever plays there and knows the language.
+- After a check the DM ticks who made it. They become readers, and may get a line only they see.
+
+**To copy it:** keep the four rows, and add their names to `MIDDLE`, with the game's own id where it says `dnd`.
+
+**Watch out:** once read, always read: taking the thing away doesn't take the words back. A player who runs a campaign can't add readers to words that the site's DM wrote.
+
+**Example tutorial:** (1) Lay "Snail's letter" in the middle. (2) Somebody says "Looks like a map". (3) Ask for an Investigation check against 15. (4) Tick the one who made it. (5) They press "Read it out": the lettuce is ready.
+
+**Tests:** for these three, `tests/test_dnd_items_made.mjs` and the block about dealing in `cloud/test_cloud.mjs`.
 
 ## Town services and training
 

@@ -10,7 +10,8 @@ import { player } from '../../js/shared/music.js';
 import { book, newId } from '../../js/shared/saved.js';
 import { get, md, picOf, nameOf } from './data.js';
 import { G, me, mark, edit, party, whoIs as personName, remember, tabsOf } from './table.js';
-import { web, known, isRef, hash } from './web.js';
+import { web, known, given, isRef, hash } from './web.js';
+import { soon as shareSoon } from './reveal.js';
 import { boardView, PINS } from './wall.js';
 
 const lost = new Map(), cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
@@ -29,12 +30,10 @@ export const noteId = (camp, ref) => `cb${camp.slice(0, 10)}${short(ref)}`;
 export const short = ref => hash(ref).toString(36), spotsId = (camp, up) => `cw${camp.slice(0, 10)}${short(up)}`;
 /** Who each of your things goes to, worked out again: what's pinned on a paper the players haven't found, or tied to one, goes to nobody but you. */
 export function settle(camp, b = book) {
-  const all = new Map(b.all('a').filter(i => i.d.g === G && i.d.v === camp.id && i.d.sh !== undefined).map(i => [i.d.ref || i.id, i])), found = { ...known(camp.d), ...shown(camp.d) }, late = [];
+  const all = new Map(b.all('a').filter(i => i.d.g === G && i.d.v === camp.id && i.d.sh !== undefined).map(i => [i.d.ref || i.id, i])), found = { ...known(camp.d), ...given(camp.d) }, late = [];
   const reach = (i, deep = 0) => { let s = i.d.ref ? (found[i.d.ref] ? table(camp) : 'none') : seeFor(camp, i.d.sh); for (const id of i.d.t === 'p' ? [i.d.up] : i.d.t === 's' && deep < 3 ? [i.d.a, i.d.b] : []) { const x = all.get(id); if (isRef(id)) s = both(s, found[id] ? table(camp) : [i.owner]); else if (x) { const o = reach(x, deep + 1); s = both(s, o === 'none' ? [x.owner] : [...new Set([...o, x.owner])]); } } return s; };
   for (const i of all.values()) if (i.owner === b.me()) { const see = reach(i); if (!same(see, i.see)) late.push({ id: i.id, see, d: {} }); } if (late.length) b.put(late, { undo: false }); return late.length;
 }
-/** Papers the Keeper hung up for everyone although nothing led there. */
-const shown = d => (Object.values(d.shown || {}).some(Boolean) ? Object.fromEntries(web(d).papers.filter(p => d.shown[short(p.ref)]).map(p => [p.ref, 'found'])) : {});
 
 export class Story {
   constructor(real, camp, as = null) {
@@ -48,7 +47,7 @@ export class Story {
     const raw = raw0, mine = new Map(raw.filter(i => i.d.t === 'gm' && i.owner === this.me).map(i => [i.d.of, i.d])), seen = i => i.owner === as || (this.edit ? true : Array.isArray(i.see) ? i.see.includes(as) : this.sees(i, raw, as));
     const list = raw.filter(i => KINDS.includes(i.d.t) && !i.d.ref && seen(i)).map(i => { const x = mine.get(i.id) || {}, own = i.owner === this.me && this.edit, d = { ...structuredClone(START[i.d.t]), ...i.d, tags: [...(own && x.tags ? x.tags : i.d.tags || [])] }; if (own) { for (const k of PRIVATE) if (k !== 'hid' && x[k]) d[k] = x[k]; if (x.hid?.length) d.marks = [...d.marks, ...x.hid]; } if (i.d.t === 'p') d.t = i.d.kind || 'note'; return { id: i.id, owner: i.owner, kind: i.d.t, up: i.d.up || '', see: fromSh(i.d.sh), changed: i.changed || 0, d }; });
     // The book's papers: the Keeper sees them all (or only what's found), a player what the investigators know.
-    const full = web(c.d), found = { ...known(c.d), ...shown(c.d) }, spots = Object.assign({}, ...raw.filter(i => i.d.t === 'spots').map(i => i.d.at || {})), keeper = this.dm && this.edit, notes = new Map(raw.filter(i => i.d.ref).map(i => [i.d.ref, i])); this.found = found;
+    const full = web(c.d), found = { ...known(c.d), ...given(c.d) }, spots = Object.assign({}, ...raw.filter(i => i.d.t === 'spots').map(i => i.d.at || {})), keeper = this.dm && this.edit, notes = new Map(raw.filter(i => i.d.ref).map(i => [i.d.ref, i])); this.found = found;
     for (const p of full.papers) {
       if (!found[p.ref] && !(keeper && this.all)) continue; const n = notes.get(p.ref), x = (n && mine.get(n.id)) || {}, at = spots[short(p.ref)] || [];
       list.push({ id: p.ref, ref: p.ref, owner: gm, kind: 'b', up: p.up, see: found[p.ref] ? 'all' : 'none', changed: n?.changed || 0, d: { ...structuredClone(START.b), ...(n?.d || {}), name: p.name, type: p.type, sub: keeper || !['place', 'scene', 'event', 'setting'].includes(p.type) ? p.sub : '', art: p.pic, w: p.width, x: at[0] ?? p.x, y: at[1] ?? p.y, z: at[2] || 0, tags: [...(keeper && x.tags ? x.tags : n?.d.tags || [])], secret: keeper ? x.secret || '' : '', read: keeper ? x.read || '' : '', state: found[p.ref] || '' } });
@@ -274,7 +273,7 @@ export async function wallView(id, parts, params, site) {
   const bars = () => { const u = root.querySelector('[data-do=undo]'), r = root.querySelector('[data-do=redo]'); if (u) { u.disabled = !book.past.length; r.disabled = !book.future.length; } }, show = () => { if (!root.isConnected) return; if (!book.get(id)) { location.hash = '#/coc/campaigns'; return; } bars(); if (missing() !== was || who() !== table0) again(); else page?.refresh(); };
   function changed(why) { clearTimeout(wait); if (why === 'there' && page?.busy()) { wait = setTimeout(() => root.isConnected && changed(why), 400); return; } S.refresh(); calm(show); }
   const key = e => { if (typing() || document.querySelector('dialog[open]') || !(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); S.undo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); S.redo(); } };
-  bars(); previews(root, x => S.by.get(x)); document.addEventListener('keydown', key); window.addEventListener('hashchange', leave); if (S.edit) S.settle();
+  bars(); previews(root, x => S.by.get(x)); document.addEventListener('keydown', key); window.addEventListener('hashchange', leave); if (S.edit) { S.settle(); shareSoon(camp.id); }
   now = { S, key, off: book.listen(changed), timer: setInterval(() => { if (document.visibilityState === 'visible') book.fresh(9000); }, 10000) }; book.fresh(3000);
   const seeAs = as => { S.flush(); S.as = as; S.cams = {}; S.refresh(); if (at && !S.by.has(at)) location.hash = S.href(); else again(); };
   root.querySelector('[name=as]')?.addEventListener('change', e => seeAs(e.target.value === 'gm' ? S.me : Number(e.target.value))); root.querySelector('[name=all]')?.addEventListener('change', e => { S.all = !!e.target.value; S.cams = {}; S.refresh(); if (at && !S.by.has(at)) location.hash = S.href(); else again(); });

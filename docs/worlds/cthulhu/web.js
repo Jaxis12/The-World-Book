@@ -11,7 +11,7 @@ export const hash = s => { let h = 2166136261; for (const c of String(s)) h = Ma
 export const tilt = id => ((hash(id) % 90) / 10 - 4.5) * 0.8;
 
 /** The chapters one campaign can move through: all of a campaign book, or only the scenario itself (a rulebook has one or two loose ones). */
-export function chaptersOf(d) { const c = get('chapters', d.chapter); if (!c) return []; const all = COC.chapters.filter(x => x.src === c.src); return all.length > 3 ? all : [c]; }
+export function chaptersOf(d) { const c = get('chapters', d.chapter); if (!c) return []; const all = COC.chapters.filter(x => x.src === c.src); return all.length > 3 || c.many ? all : [c]; }
 
 /** What the investigators know: { ref: 'found' | 'lead' }. */
 export function known(d) {
@@ -22,7 +22,7 @@ export function known(d) {
 }
 /** Everything on the board of a campaign: { papers: [{ ref, up, type, name, sub, pic, width, x, y }], ties: [{ a, b, why, found }] }. */
 export function web(d) {
-  const chapters = chaptersOf(d), one = chapters.length < 2, papers = [], ties = new Map(), by = new Map();
+  const chapters = chaptersOf(d), one = chapters.length < 2 && !chapters[0]?.many, papers = [], ties = new Map(), by = new Map();
   const add = p => { by.set(p.ref, p); papers.push({ width: WIDTH[p.type], ...p }); };
   const tie = (a, b, why, found) => { if (a === b || !by.has(a) || !by.has(b)) return; const k = [a, b].sort().join('|'), had = ties.get(k); if (!had) ties.set(k, { a, b, why, found }); else if (found && !had.found) Object.assign(had, { found, why }); };
   if (!one) for (const c of chapters) add({ ref: `ch~${c.id}`, up: '', type: 'folder', name: c.name, sub: [c.where, c.when].filter(Boolean).join(', ') });
@@ -50,8 +50,11 @@ export function web(d) {
     }
   }
   const list = [...ties.values()]; for (const up of new Set(papers.map(p => p.up))) arrange(papers.filter(p => p.up === up), list, homes);
+  for (const p of papers) { const [k, id] = p.ref.split('~'), x = get({ ch: 'chapters', pl: 'places', ha: 'handouts', pe: 'people' }[k], id); if (x?.at) [p.x, p.y] = x.at; }      // shown by a Keeper: it hangs where it hangs for them
   return { papers, ties: list };
 }
+/** Papers the Keeper hung up for everyone although nothing led there. */
+export const given = d => (Object.values(d.shown || {}).some(Boolean) ? Object.fromEntries(web(d).papers.filter(p => d.shown[hash(p.ref).toString(36)]).map(p => [p.ref, 'found'])) : {});
 /** A place's text for its paper: without the list of links the book starts some scenes with, unless there is nothing else. */
 const gist = t => { const l = String(t || '').split('\n').filter(x => !/^\s*[-*]\s*(\*\*)?links?\b/i.test(x)).join('\n').trim(); return l || String(t || '').replace(/^\s*[-*]\s*/, ''); };
 /** Hangs papers in rows: each place with its handouts and photos beside it, places that a clue connects close together, loose background last. */

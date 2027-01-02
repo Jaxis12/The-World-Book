@@ -49,9 +49,9 @@ export function boardView(S, host, id) {
   /** What the book has on a paper, short: its clues to tick, who is there, what a handout shows. */
   function fromBook(b) {
     const [k, i] = b.ref.split('~'), x = look1({ ch: 'chapters', pl: 'places', ha: 'handouts', pe: 'people' }[k], i); if (!x) return ''; const keeper = S.dm && edit, open = keeper || b.d.state === 'found', a = b.d.art && picOf(b.d.art);
-    if (!open) return '<section><h3>A lead</h3><p>Something points here. Nobody has been yet.</p></section>'; if (k === 'ch') return `<section><p>${esc(brief(x.text, 420))}</p></section>`;
+    if (!open) return '<section><h3>A lead</h3><p>Something points here. Nobody has been yet.</p></section>'; if (k === 'ch') return keeper ? `<section><p>${esc(brief(x.text, 420))}</p></section>` : '';
     const clues = (x.clues || []).map((c, n) => ({ c, n, on: ticked(S.camp.d, 'clues', clueId(i, n)) })).filter(c => keeper || c.on), who = keeper ? x.people || [] : (x.people || []).filter(p => ticked(S.camp.d, 'met', p));
-    return `<section>${a ? `<a href="${bookPage(b.ref)}"><img class="wl-big" alt="" src="${a.pic}"></a>` : ''}${k === 'pl' && !keeper ? '' : `<p>${esc(brief(x.text, 420))}</p>`}</section>
+    return `<section>${a ? `<a href="${bookPage(b.ref)}"><img class="wl-big" alt="" src="${a.pic}"></a>` : ''}${['pl', 'pe'].includes(k) && !keeper ? '' : `<p>${esc(brief(x.text, 420))}</p>`}</section>
       ${clues.length ? `<section><h3>Clues</h3><ul class="wl-clues">${clues.map(({ c, n, on }) => `<li>${keeper ? `<label class="tick"><input type="checkbox" data-clue="${n}" ${on ? 'checked' : ''}> <span>${esc(brief(c.text, 160))}</span></label>` : `<span>${esc(brief(c.text, 160))}</span>`}${c.to?.length ? `<small>Leads to ${c.to.map(t => link(t, 'p')).join(', ')}</small>` : ''}</li>`).join('')}</ul></section>` : ''}
       ${who.length ? `<section><h3>Who’s here</h3><p>${who.map(p => link(p, 'n')).join(', ')}</p></section>` : ''}`;
   }

@@ -54,7 +54,17 @@ export const ROOMS = [
     ['art', 'The treasure heap', 'Crowns, statuettes, paintings and other fine things to sell.'],
     ['goods', 'The merchant’s scales', 'Trade goods by the pound: metals, cloth and spices.'],
     ['keys', 'The key hooks', 'Keys, tokens and odd relics.'] ] },
+  // a floor of its own under the cellar: what the people of this book made themselves (items/made.js)
+  { id: 'diy', n: 'The DIY floor', say: 'Made by you and your friends. Some of it even works.', floor: true, has: [
+    ['diy-arms', 'The anvil', 'Weapons, armour and shields somebody thought up.'],
+    ['diy-wear', 'The sewing table', 'Rings, cloaks, wands, and other magic to wear or wave.'],
+    ['diy-brew', 'The bubbling pot', 'Potions, poisons and things that go bang.'],
+    ['diy-paper', 'The writing desk', 'Books, letters and scrolls. Not everybody can read all of them.'],
+    ['diy-odd', 'The tinker’s bench', 'Gear, tools, treasures and whatever this is.'] ] },
 ];
+/** Where a thing somebody made stands, by what its maker said it is. */
+const DIY = { weapon: 'arms', armour: 'arms', shield: 'arms', ammo: 'arms', ring: 'wear', wand: 'wear', staff: 'wear', rod: 'wear', wondrous: 'wear', clothes: 'wear', potion: 'brew', poison: 'brew', bomb: 'brew', scroll: 'paper', book: 'paper' };
+export const diyOf = f => `diy-${DIY[f.group] || 'odd'}`;
 export const RACKS = new Map(ROOMS.flatMap(r => r.has.map(([id, n, say]) => [id, { id, n, say, room: r.n }])));
 RACKS.set('vault', { id: 'vault', n: 'The vault', say: 'Every legendary item and artifact in the building, together behind one door.', room: 'The Vault' });
 RACKS.set('locked', { id: 'locked', n: 'The Dungeon Master’s room', say: 'What your campaigns hide, one chest for each. Only you get past the guard.', room: 'Only for you' });

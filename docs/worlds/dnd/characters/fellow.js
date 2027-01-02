@@ -46,7 +46,7 @@ export function partyBox(S, again) {
   const R = S.rules(again); if (!R) return '<p class="hint">Getting the characters…</p>';
   const all = partyOf(S), list = all.flatMap(e => { try { const s = rulesWith(e.pack).resolve(e.ch); return s.cls ? [{ ...e, s }] : []; } catch { return []; } }), rest = all.length - list.length, dm = boss();
   const card = e => { const me = e.mine && !dm; return `<li class="${me ? 'mine' : ''}">${face(e, S.DB, S.thumb, 48)}<div><h4><a href="#/players/${me ? 'c' : 'with'}/${e.id}">${esc(e.ch.name || 'No name yet')}</a></h4><p>${esc(line(e, e.s))}</p><p class="hint">${me ? 'You' : esc(e.name || 'No player')}${hurtChip(e)}</p><p><b>Best at</b> ${best(e.s).slice(0, 3).map(k => `${esc(k.n)} ${signed(k.v)}`).join(', ')}</p></div></li>`; };
-  return `<h3>The party <small>${dm ? 'what your players see of each other: no Hit Points, gold, notes or secret items' : 'press a name to see what they can do'}</small></h3>
+  return `<h3>The party <small>${dm ? 'what your players see of each other: no Hit Points, gold, notes or secret items' : 'press a name to see what they can do'}</small></h3>${S.edit && !S.book.demo ? '<p><a class="btn small" href="#/story/middle">Group analysis</a> <a class="btn small" href="#/story/inbox">Inbox</a></p>' : ''}
     ${list.length ? `<ul>${list.map(card).join('')}</ul><details><summary>What the party can do together</summary>${together(list, R)}</details>` : '<p class="hint">Nobody plays in this campaign yet.</p>'}${rest ? `<p class="hint">${rest} still being made.</p>` : ''}`;
 }
 

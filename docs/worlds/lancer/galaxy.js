@@ -2,8 +2,10 @@
 //   #/ln/galaxy            your campaigns, starting one, and the setting's own worlds to read about (?in=<place>: inside one)
 //   #/ln/galaxy/<camp>     the campaign's star map, or the theater it opens on; /stars: always the stars; /<node>: inside that node, or beside it when nothing can stand in it
 // What stands there and who gets it: galaxynodes.js. Drawing: galaxymap.js, stars.css. Below the map: galaxytable.js. Ready bubbles and adventures: beginnings.js.
+import { optionsBox, readOptions, saveOptions } from '../../js/together/options.js';
 import { esc } from '../../js/shared/text.js';
 import { savedMaps } from '../../js/maps/list.js';
+import { together } from './together.js';
 import { mapChoice, mapPart, toTable } from '../../js/maps/play.js';
 import { ask, calm, icon, menu, say, shrink } from '../../js/shared/ui.js';
 import { book } from '../../js/shared/saved.js';
@@ -30,7 +32,7 @@ export async function view(parts, params, site) {
   const at = location.hash; await sheet('stars.css'); if (location.hash !== at) return; leave(); if (signedIn()) { foldActs(); if (follow() && parts[2] && !campOf(parts[2])) { const to = mine().find(c => c.d.from === parts[2]); if (to) { location.hash = `#/ln/galaxy/${to.id}`; return; } } }
   if (!parts[2]) return front(params, site); const camp = signedIn() && campOf(parts[2]);
   if (!camp) { page(site, { title: 'No such campaign', cls: 'ln-g', lede: signedIn() ? 'It was deleted, or you aren’t in it.' : 'Sign in with your code on the <a href="#/">shelf</a> first.', body: `${skyHtml()}<p><a class="btn" href="#/ln/galaxy">The galaxy</a></p>` }); return; }
-  if (parts[3] === 'maps' && isGm(camp)) return maps(camp, site); campaign(camp, parts[3] || '', params, site);
+  if (parts[3] === 'maps' && isGm(camp)) return maps(camp, site); if (parts[3] === 'together') { const to = `#/ln/galaxy/${camp.id}`, root = page(site, { title: 'Our notes', cls: 'ln-g', crumbs: crumb('#/ln/galaxy', 'The galaxy') + crumb(to, camp.d.name || 'A campaign'), body: `${skyHtml()}<div data-together></div>` }); stop = together(root.querySelector('[data-together]'), camp, parts[4]); return; } campaign(camp, parts[3] || '', params, site);
 }
 /** The maps its game master drew in the map builder and saved here. */
 function maps(camp, site) { const to = `#/ln/galaxy/${camp.id}`, root = page(site, { title: 'Saved maps', cls: 'ln-g', crumbs: crumb('#/ln/galaxy', 'The galaxy') + crumb(to, camp.d.name || 'A campaign'), body: `${skyHtml()}<div data-maps></div>` }); stop = savedMaps(root.querySelector('[data-maps]'), { game: 'lancer', camp: camp.id, at: '#/ln/mapbuilder' }); }
@@ -76,14 +78,14 @@ async function start() {
   const f = await ask('Start a campaign', `<label>What’s it called? <input name="name" maxlength="60" required autofocus></label>${inviteBox([])}
     <fieldset><legend>How does it start?</legend>${tick('how', '', 'With an empty map. You fill it as you go', true)}${bs.length ? tick('how', 'beginnings', 'From a Beginning: an opening with its places, people and factions') : ''}${as.length ? tick('how', 'missions', 'From a published adventure, with its missions') : ''}${sel('beginnings', bs, 'Which Beginning?')}${sel('missions', as, 'Which adventure?')}<p class="hint" data-says>${hasReady() ? 'Players see nothing of it until you show it.' : noneYet()}</p></fieldset>
     <fieldset><legend>Where does the map open?</legend>${tick('at', 'stars', 'On the stars, with worlds to travel between', true)}${tick('at', 'theater', 'Straight on one theater: a city, a planet, wherever the fighting is')}<label data-for="theater" hidden>What’s that theater called? <input name="theater" maxlength="80"></label></fieldset>
-    <label class="tick"><input type="checkbox" name="fleet"> Use Battlegroup (fleet battles)</label><p class="hint">All of this can be changed later.</p>`, { yes: 'Start it', wide: true, ready: x => {
+    <label class="tick"><input type="checkbox" name="fleet"> Use Battlegroup (fleet battles)</label>${optionsBox('lancer')}<p class="hint">All of this can be changed later.</p>`, { yes: 'Start it', wide: true, ready: x => {
     let ours = false;      // the tick for fleet battles came with the adventure that was chosen, so it goes when another one is
     const see = () => { const how = x.elements.how?.value ?? '', at = x.elements.at.value; x.querySelector('[data-for=beginnings]').hidden = how !== 'beginnings'; x.querySelector('[data-for=missions]').hidden = how !== 'missions'; x.querySelector('[data-for=theater]').hidden = at !== 'theater' || !!how; const e = how && get(how, x.elements[how].value); if (hasReady()) x.querySelector('[data-says]').textContent = e ? `${how === 'beginnings' ? `With ${many(thingsIn(e).map(t => nameOf(t.x)), 6) || 'nothing but its own words'}. ` : brief(proseOf(e), 190)} Players see nothing of it until you show it.` : 'Players see nothing of it until you show it.'; };
     x.addEventListener('change', e => { if (e.target.name === 'how' && e.target.value) x.elements.at.value = 'theater'; if (e.target.name === 'who') return; if (e.target.name === 'fleet') ours = false; const box = x.elements.fleet, ships = x.elements.how?.value === 'missions' && get('missions', x.elements.missions.value)?.game === 'battlegroup'; if (['how', 'missions'].includes(e.target.name)) { if (ships && !box.checked) { box.checked = true; ours = true; } else if (!ships && ours) { box.checked = false; ours = false; } } see(); }); see(); } });
   if (!f || !val(f, 'name')) return; const k = val(f, 'how'), stay = f.get('at') !== 'theater';
   // An adventure is a hundred things, each saved by itself. A page that is loaded again halfway keeps only the first of them, and not where the map opens: so it's all kept and sent before the map opens.
   const hold = e => { e.preventDefault(); }; addEventListener('beforeunload', hold); if (k) say('Setting it up…'); let id = '';
-  try { id = await begin(val(f, 'name'), readWho(f), { how: k ? { k, id: String(f.get(k)) } : {}, fleet: !!f.get('fleet'), theater: stay ? '' : val(f, 'theater') || 'The first theater', stay }); await Promise.race([book.fresh(0), new Promise(r => setTimeout(r, 5000))]); } finally { removeEventListener('beforeunload', hold); }
+  try { id = await begin(val(f, 'name'), readWho(f), { how: k ? { k, id: String(f.get(k)) } : {}, fleet: !!f.get('fleet'), theater: stay ? '' : val(f, 'theater') || 'The first theater', stay }); saveOptions('lancer', id, readOptions('lancer', f)); await Promise.race([book.fresh(0), new Promise(r => setTimeout(r, 5000))]); } finally { removeEventListener('beforeunload', hold); }
   location.hash = `#/ln/galaxy/${id}`;
 }
 
@@ -112,7 +114,7 @@ function campaign(first, node, params, site) {
   }
   const barHtml = (c, M, edit, here) => {
     if (tying) return `<p class="ln-g-tip" role="status">${tying.from ? `Tie ${esc(M.by.get(tying.from)?.name || '')} to what?` : 'Choose the first of the two.'}</p>${btn('tie', 'Stop tying')}`;
-    const who = (c.d.who || []).filter(p => p !== c.owner); return `${edit ? `${btn('add', `${icon('plus')} Add`, 'primary')}${btn('pin', 'Pin from the books')}${btn('box', 'Templates')}${M.all.length > 1 ? btn('tie', 'Tie a string') : ''}${btn('undo', 'Undo')}` : ''}${gm && who.length ? `<label class="ln-g-as">Look as <select data-as>${opt(String(me()), 'yourself', String(as))}${who.map(p => opt(String(p), personName(p), String(as))).join('')}</select></label>` : ''}<a class="btn small" href="#/ln/missions/${id}">Mission board</a>${edit ? `<a class="btn small" href="${base}/maps">Saved maps</a>` : ''}${c.d.fleet ? '<a class="btn small" href="#/ln/fleet">Fleet battles</a>' : ''}`;
+    const who = (c.d.who || []).filter(p => p !== c.owner); return `${edit ? `${btn('add', `${icon('plus')} Add`, 'primary')}${btn('pin', 'Pin from the books')}${btn('box', 'Templates')}${M.all.length > 1 ? btn('tie', 'Tie a string') : ''}${btn('undo', 'Undo')}` : ''}${gm && who.length ? `<label class="ln-g-as">Look as <select data-as>${opt(String(me()), 'yourself', String(as))}${who.map(p => opt(String(p), personName(p), String(as))).join('')}</select></label>` : ''}<a class="btn small" href="#/ln/missions/${id}">Mission board</a><a class="btn small" href="${base}/together">Our notes</a>${edit ? `<a class="btn small" href="${base}/maps">Saved maps</a>` : ''}${c.d.fleet ? '<a class="btn small" href="#/ln/fleet">Fleet battles</a>' : ''}`;
   };
   const picture = p => { const now = book.pics.get(p); if (typeof now === 'string') return now; book.picture(p).then(u => { if (u && root.isConnected) L.again(); }); return ''; };
 

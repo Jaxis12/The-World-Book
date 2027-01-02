@@ -31,9 +31,9 @@ export async function browser() {
   const port = fs.readFileSync(at, 'utf8').split('\n')[0];
   const ctx = async () => {
     const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json(), ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
-    let n = 0; const open = new Map(), page = { wrong: [] }, send = (method, params = {}) => new Promise((ok, no) => { open.set(++n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params })); });
+    let n = 0; const open = new Map(), page = { wrong: [] }, send = (method, params = {}) => new Promise((ok, no) => { const id = ++n, late = setTimeout(() => { open.delete(id); no(new Error(`The browser didn’t answer: ${method} ${(params.expression || params.url || '').slice(0, 120)}`)); }, 60000), end = f => v => { clearTimeout(late); f(v); }; open.set(id, { ok: end(ok), no: end(no) }); ws.send(JSON.stringify({ id, method, params })); });      // a page that changes at the wrong moment never answers
     ws.onmessage = m => {
-      const d = JSON.parse(m.data); if (d.id) { const o = open.get(d.id); open.delete(d.id); if (d.error) o.no(new Error(d.error.message)); else o.ok(d.result); return; } const q = d.params;
+      const d = JSON.parse(m.data); if (d.id) { const o = open.get(d.id); open.delete(d.id); if (!o) return; if (d.error) o.no(new Error(d.error.message)); else o.ok(d.result); return; } const q = d.params;
       if (d.method === 'Runtime.exceptionThrown') page.wrong.push((q.exceptionDetails.exception?.description || q.exceptionDetails.text).split('\n').slice(0, 2).join(' '));
       if (d.method === 'Runtime.consoleAPICalled' && q.type === 'error') page.wrong.push(q.args.map(a => a.value ?? a.description).join(' '));
       if (d.method === 'Page.javascriptDialogOpening') { page.wrong.push(`pop-up (${q.type}, answered OK): ${q.message}`); send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); }      // a pop-up would freeze the page

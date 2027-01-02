@@ -16,6 +16,7 @@ import { start } from '../../../js/shared/prefs.js';
 import { fellowRoute } from './fellow.js';
 import { hallRoute } from './hall.js';
 import { heroesRoute } from './heroes.js';
+import { again } from '../items/deals.js';
 import { levelOf, atLevel } from '../../../js/shared/savedrules.js';
 import { fromBackup, ours, sorted } from './games.js';
 
@@ -40,6 +41,7 @@ export const store = {
     // something the DM sent that arrived while this character was open on a page: keep it
     for (const g of was?.got || []) if (!ch.got?.some(x => x[0] === g[0])) { ch.got = [...(ch.got || []), g]; const x = was.bag?.find(b => b.id === g[0]); if (x) ch.bag = [...(ch.bag || []), x]; }
     for (const x of was?.bag || []) if (!x.un) { const i = ch.bag?.findIndex(y => y.id === x.id && y.un) ?? -1; if (i >= 0) ch.bag[i] = x; }      // and what the DM has since said it is
+    for (const g of was?.gave || []) if (!ch.gave?.some(x => x[0] === g[0])) again(ch, g);      // what it gave away meanwhile stays gone
     if (cloud.get(ch.id) || (cloud.on() && !o[ch.id])) { const pack = R ? ownPieces(ch) : cloud.get(ch.id)?.data.pack; return cloud.put(ch.id, { character: ch, ...(pack ? { pack } : {}) }); }
     o[ch.id] = { ...ch, saved: Date.now() }; return write(KEY, o);
   },

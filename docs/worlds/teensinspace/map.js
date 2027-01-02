@@ -1,5 +1,7 @@
 // The story map: the campaign is a sun, its bubbles are planets on orbits round it, and what's inside a bubble goes round it as moons, as deep as you like. orbits.js works out the orbits.
 // Everything is measured from the bubble you're at (the frame), not from the sun, so the thousandth bubble down is as sharp as the first.
+import { badge as flag, marksOn, markIt } from '../../js/together/marks.js';
+import { usesOf } from '../../js/together/options.js';
 import { esc } from '../../js/shared/text.js';
 import { TYPES, COLORS } from '../../js/shared/savedrules.js';
 import { icon, btn, menu, gestures, say, dots, trail } from '../../js/shared/ui.js';
@@ -84,7 +86,7 @@ export function mapView(S, host, at) {
         const fs = Math.max(12, Math.min(17, r * 0.4)), lines = wrap(b.d.name, 16).slice(0, 3), y = Math.min(r * reach(b.id), r + 46) + fs + (inside.length ? 7 : 4); label = lines.map((t, i) => `<text class="st-name" y="${f1(y + i * fs * 1.12)}" font-size="${f1(fs)}">${esc(t)}</text>`).join('') + (r > 26 ? `<text class="st-type${inside.length ? ' go' : ''}" ${inside.length ? `data-in="${b.id}"` : ''} y="${f1(y + lines.length * fs * 1.12)}" font-size="12">${count || TYPES[b.d.type]}</text>` : '');
       }
       const cls = `st-b${S.can(b) && b.see === 'none' ? ' secret' : ''}${open ? ' open' : ''}${small ? ' small' : ''}${dim ? ' dim' : ''}${over === b.id || tie?.from === b.id ? ' on' : ''}${face ? ' faced' : ''}${held?.id === b.id ? ' held' : ''}`;
-      return `<g class="${cls}" style="--c:${colorOf(b.d)}" data-b="${b.id}" transform="${at0(p)}" tabindex="0" role="link" aria-label="${esc(`${b.d.name}, ${TYPES[b.d.type]}${count ? `, ${count}` : ''}`)}"><circle class="ball" r="${f1(r)}"/>${face ? `<image href="${face}" x="${f1(-r)}" y="${f1(-r)}" width="${f1(2 * r)}" height="${f1(2 * r)}" preserveAspectRatio="xMidYMid slice"/>` : ''}<circle class="shade" r="${f1(r)}" fill="url(#${open ? 'tsLit' : 'tsShade'})"/><circle class="rim" r="${f1(r + (r > 30 ? 5 : 3))}"/>${label}</g>${inner}`;
+      return `<g class="${cls}" style="--c:${colorOf(b.d)}" data-b="${b.id}" transform="${at0(p)}" tabindex="0" role="link" aria-label="${esc(`${b.d.name}, ${TYPES[b.d.type]}${count ? `, ${count}` : ''}`)}"><circle class="ball" r="${f1(r)}"/>${face ? `<image href="${face}" x="${f1(-r)}" y="${f1(-r)}" width="${f1(2 * r)}" height="${f1(2 * r)}" preserveAspectRatio="xMidYMid slice"/>` : ''}<circle class="shade" r="${f1(r)}" fill="url(#${open ? 'tsLit' : 'tsShade'})"/><circle class="rim" r="${f1(r + (r > 30 ? 5 : 3))}"/>${label}${flags?.on.has(b.id) && r >= 9 ? flag(flags.P, flags.on.get(b.id), 0, 0, r) : ''}</g>${inner}`;
     };
     const sun = () => {
       const p = px(''); if (!p || p.r > 1e5 || !near(p, '')) return ''; const r = p.r, fs = Math.max(11, Math.min(30, r * 0.27)), lines = wrap(S.title, Math.max(7, Math.floor((r * 1.6) / (fs * 0.56)))), fits = r > 30 && lines.length * fs * 1.1 < r * 1.5;
@@ -100,6 +102,8 @@ export function mapView(S, host, at) {
   function frameOn(id) { const p = px(id); if (p) Object.assign(cam, { frame: id, k: p.r, x: (W / 2 - p.x) / p.r, y: (H / 2 - p.y) / p.r }); }
   const deepColor = id => S.strings.some(t => t.d.color === lit && (t.d.a === id || t.d.b === id)) || below(id).some(k => D(k).color === lit);
   const below = id => { const out = []; const walk = u => { for (const k of kidsOf(u)) { out.push(k.id); walk(k.id); } }; walk(id); return out; };
+  /** What the party marked on this map (js/together/marks.js). */
+  let flags = null; const findFlags = () => { const P = S.team?.(); flags = P && usesOf(P.game, P.camp).places ? { P, on: marksOn(P) } : null; }; findFlags();
   const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
   /** The bubble you're at: the middle of the map is in its space, and that fills a good part of the map. */
   const inside = () => { const at = drawn.filter(d => { const p = px(d.id), R = d.r * Math.max(1.5, reach(d.id)); return R > Math.min(W, H) * 0.34 && Math.hypot(p.x - W / 2, p.y - H / 2) < R; }).sort((a, b) => ups(b.id).length - ups(a.id).length)[0]; return at ? at.id : top && px(top)?.r > 1e6 ? top : ''; };
@@ -191,7 +195,7 @@ const fitK = () => { const s = sys(''), g = s.rings[s.rings.length - 1], w = g ?
       const s = e.target.closest?.('[data-s]')?.dataset.s, b = S.by.get(e.target.closest?.('[data-b]')?.dataset.b || hit(p)), r = svg.getBoundingClientRect(), x = r.left + p.x, y = r.top + p.y; if (s) return S.tieDialog(S.items.get(s));
       if (!b) return menu(x, y, [...(S.edit ? [[cam.frame ? `Add a moon to ${D(cam.frame).name}` : 'Add a bubble here', () => addAt(cam.frame, p), { icon: 'plus' }]] : []), ...(sunAt(p) ? [['Open the front board', front, { icon: 'pin' }]] : []), ['See everything', () => fly(''), { icon: 'fit' }]]);
       const can = S.can(b), size = f => S.put({ id: b.id, d: { r: Math.max(0.03, Math.min(b.up ? 0.6 : 0.56, b.d.r * f)) } });
-      menu(x, y, [['Open its board', () => S.go(b.id), { icon: 'pin' }], ['Zoom in', () => fly(b.id), { icon: 'plus' }], ...(S.edit ? [['Add a moon', () => addAt(b.id, null), { icon: 'plus' }], ['Tie a string from here', () => { setTie(true); tied(b.id); }, { icon: 'string' }]] : []),
+      menu(x, y, [['Open its board', () => S.go(b.id), { icon: 'pin' }], ['Zoom in', () => fly(b.id), { icon: 'plus' }], ...(S.edit && flags ? [[(flags.on.get(b.id) || []).some(i => i.owner === flags.P.me) ? 'Change my mark' : 'Mark it for the party', () => markIt(flags.P, { id: b.id, name: b.d.name }).then(() => { findFlags(); redraw(); }), { icon: 'mark' }]] : []), ...(S.edit ? [['Add a moon', () => addAt(b.id, null), { icon: 'plus' }], ['Tie a string from here', () => { setTie(true); tied(b.id); }, { icon: 'string' }]] : []),
         ...(can ? ['-', { html: dots(b.d.color, S.names), f: t => { if (!t.dataset || !('color' in t.dataset)) return false; S.put({ id: b.id, d: { color: t.dataset.color } }); } }, ['Bigger', () => size(1.25), { icon: 'plus' }], ['Smaller', () => size(0.8), { icon: 'minus' }], b.see === 'none' ? ['Show it to everyone', () => S.share(b.id, 'all'), { icon: 'eye' }] : ['Hide it from everyone', () => S.share(b.id, 'none'), { icon: 'shut' }], ['Change its details', () => S.details(b.id), { icon: 'edit' }], '-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : S.boss && S.edit ? ['-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : [])]);
     },
   });
@@ -215,5 +219,5 @@ const fitK = () => { const s = sys(''), g = s.rings[s.rings.length - 1], w = g ?
   const names = () => { $('#stNames').innerHTML = [...S.by.values()].map(b => `<option value="${esc(b.d.name)}">`).join(''); };
   const ro = new ResizeObserver(() => redraw()); ro.observe(map); legend(); names(); orbitsButton(); less.addEventListener('change', orbitsButton); turning = requestAnimationFrame(turn);
   if (at !== undefined && S.by.has(at)) fly(at, !cam.k); else if (!cam.k) fly('', true); else redraw();
-  return { refresh() { forget(); if (cam.frame && !S.by.has(cam.frame)) fly('', true); crumbAt = null; legend(); names(); if (whole && !flying) fly('', true); else redraw(); }, busy: () => svg.classList.contains('dragging'), end() { dead = true; stop(); cancelAnimationFrame(turning); removeEventListener('pointerup', upAll); removeEventListener('pointercancel', upAll); less.removeEventListener('change', orbitsButton); ro.disconnect(); document.removeEventListener('keydown', key); } };
+  return { refresh() { findFlags(); forget(); if (cam.frame && !S.by.has(cam.frame)) fly('', true); crumbAt = null; legend(); names(); if (whole && !flying) fly('', true); else redraw(); }, busy: () => svg.classList.contains('dragging'), end() { dead = true; stop(); cancelAnimationFrame(turning); removeEventListener('pointerup', upAll); removeEventListener('pointercancel', upAll); less.removeEventListener('change', orbitsButton); ro.disconnect(); document.removeEventListener('keydown', key); } };
 }

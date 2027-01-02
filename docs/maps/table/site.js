@@ -1,6 +1,7 @@
 // The live table on the site: docs/maps/table/index.html?game=dnd&camp=main. One room for each campaign; who somebody is there, the server says (seatAt() in cloud/worker.js).
 // This file gives the table's page what it needs: the way in, the maps, the monsters, and the numbers of everybody who plays. On the owner's computer site.mjs in the table's own folder does that.
 // Also in the address: map=<saved map>, fight=<bubble>.<which one>, or place=<ready-made map> with spot=<the place of the city it's for>: whoever runs the game gets that one ready to set up. join=1: a player who pressed "Join map".
+import { usesOf } from '../../js/together/options.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { book } from '../../js/shared/saved.js';
 import { atLevel, levelOf } from '../../js/shared/savedrules.js';
@@ -25,12 +26,22 @@ export async function hello() {
 // ---------------------------------------------------------------- who plays: their own sheets, as they are now
 const item = () => (camp ? book.get(camp) : null), who = () => (dnd ? (camp ? item()?.d.who : book.all('k').find(k => k.owner === 0)?.d.who) : item()?.d.who) || null, seat = n => n || OWNER;
 const called = n => cloud.who()?.players.find(p => p.id === n)?.name || cloud.who()?.mates.find(p => p.id === n)?.name || book.names?.[n] || (n ? 'A player' : 'The DM');
+/** The characters of a D&D campaign, one per player: [{ owner, pack, ch }]. */
+function dndCrew() {
+  const me = book.me(), boss = me === 0 && !item()?.d.seat, in_ = who(), key = camp || 'main';
+  const all = [...cloud.items().filter(i => !i.data.game).map(i => ({ owner: i.owner ?? me, data: i.data })), ...(boss ? [] : cloud.party().filter(p => p.camps?.includes(key)))].map(x => ({ owner: x.owner, pack: x.data.pack, ch: x.data.character })).filter(x => x.ch && !x.ch.legend && (!in_ || in_.includes(x.owner)) && !(me === 0 && !x.owner));
+  const here = all.filter(x => x.ch.camp === key), l = [...here, ...all.filter(x => !x.ch.camp && !here.some(y => y.owner === x.owner))]; return l;
+}
+/** The languages of D&D, and who at this table knows which, for the DM: { list, usual: what things are written in here, of: { player: [languages] } }. */
+export async function tongues() {
+  if (!dnd || !runs(game, camp)) return null; const [{ tonguesOf, usual }, { R }, { rulesWith }] = await Promise.all([import('../../worlds/dnd/items/made.js'), B.sheetRules(), import('../../worlds/dnd/characters/players.js')]), of = {};
+  for (const x of dndCrew()) try { (of[seat(x.owner)] ||= []).push(...(x.pack ? rulesWith(x.pack) : R).resolve(x.ch).langs); } catch { /* a sheet that isn't finished */ } return { list: tonguesOf(R.data), usual: usual(camp || 'main'), of };
+}
 async function party(g, { heroCard, mechCard, pcCard }) {
   if (g !== game) return []; await Promise.all([book.fresh(), cloud.fresh()].map(p => Promise.resolve(p).catch(() => {}))); const out = [], add = (o, name, card, ref) => out.push({ owner: seat(o), key: `${seat(o)}-${out.length}`, name, card, ref });
   if (dnd) {
-    const me = book.me(), boss = me === 0 && !item()?.d.seat, in_ = who(), key = camp || 'main', { R } = await B.sheetRules(), { rulesWith } = await import('../../worlds/dnd/characters/players.js'), { live } = await import('../../worlds/dnd/characters/live.js'), { startDnd } = await import('./sheets.js');
-    const all = [...cloud.items().filter(i => !i.data.game).map(i => ({ owner: i.owner ?? me, data: i.data })), ...(boss ? [] : cloud.party().filter(p => p.camps?.includes(key)))].map(x => ({ owner: x.owner, pack: x.data.pack, ch: x.data.character })).filter(x => x.ch && !x.ch.legend && (!in_ || in_.includes(x.owner)) && !(me === 0 && !x.owner));
-    const here = all.filter(x => x.ch.camp === key), l = [...here, ...all.filter(x => !x.ch.camp && !here.some(y => y.owner === x.owner))];
+    const { R } = await B.sheetRules(), { rulesWith } = await import('../../worlds/dnd/characters/players.js'), { live } = await import('../../worlds/dnd/characters/live.js'), { startDnd } = await import('./sheets.js');
+    const l = dndCrew();
     for (const x of l) try { const lv = levelOf(book.map.values(), x.ch, x.owner)?.lv, r = x.pack ? rulesWith(x.pack) : R, ch = tidy(atLevel(x.ch, lv), x.ch.id), name = ch.name || called(x.owner); add(x.owner, name, startDnd(heroCard(r.resolve(ch), r, name), live.get(x.ch.id), x.ch.id), ch.look?.mini || ''); } catch (e) { console.error(e); add(x.owner, x.ch.name || called(x.owner)); }
   } else if (game === 'lancer') { const S = await import('../../worlds/lancer/store.js'), L = await B.lancerBook(), c = S.campOf(camp), { startMech } = await import('./sheets.js'), { patch } = await import('../../worlds/lancer/rules.js'); for (const p of c ? S.crewOf(c).map(x => sentOn(x, `pc${x.id}`.slice(0, 24), patch)) : []) { const o = p.owner ?? book.me(), name = p.callsign || p.name || called(o); try { add(o, name, p.mechs?.length ? (k => startMech(k, p.mechs.find(x => x.id === p.mech) || p.mechs[0], p.id, k.keys))(mechCard(p, L, name)) : undefined); } catch (e) { console.error(e); add(o, name); } } }
   else for (const i of book.all('a').filter(x => x.d.g === game && x.d.t === 'pc' && x.d.v === camp)) if (game === 'cyberpunkred' && i.d.ch) { const name = i.d.ch.handle || i.d.ch.name || called(i.owner); try { add(i.owner, name, pcCard(await B.cyberBook(), late(await B.cyberBook(), { ...i.d.ch, copy: i.owner !== book.me() }), name), i.d.ch.role ? `role-${i.d.ch.role}` : ''); } catch (e) { console.error(e); add(i.owner, name); } } else add(i.owner, i.d.ch?.handle || i.d.ch?.callsign || i.d.ch?.name || called(i.owner));
@@ -87,8 +98,15 @@ export async function dm(p) {
 export const picture = async id => { if (id.startsWith('own/')) { const p = book.get(id.slice(4))?.d.map?.pic; return p ? (await fetch(p)).blob() : null; } return mapPicture(id); };
 /** A place of the city, on its own map or a general one. Its notes come along, and pressing the button again goes back to the same board: src is the place and the map together. */
 async function walkIn(id, spot) {
+  if (dnd) return walkInto(id, spot);
   if (!/^[\w-]{1,60}$/.test(id)) throw new Error('That map isn’t there.'); const { data: m } = await cloud.call('GET', `/m/${game}/${id}`), pin = spot && book.get(spot), known = pin ? null : spot && game === 'cyberpunkred' ? Places.fromCyber(await B.cyberBook(), spot) : null, name = pin?.d.name || known?.name || m.map.name;
   return { ...m, src: `${(spot || game).slice(0, 40)}/${id}`, name, what: name === m.map.name ? 'The map of this place.' : `The map: ${m.map.name}.`, from: `${game}:${at}`, again: true, tie: known ? { id: known.id, name: known.name } : null };
+}
+/** D&D: a place on its own map, which comes whole, or on a map lent by another place: then without that place's monsters, traps and notes, and with this place's own notes beside it. */
+async function walkInto(id, spot) {
+  if (!/^[a-z0-9-]{1,40}\/[a-z0-9-]{1,80}$/.test(id)) throw new Error('That map isn’t there.'); const { data: m } = await cloud.call('GET', `/m/${id}`), b = spot && book.get(spot), own = id.split('/')[0] === slug(); if (own || !b) return { ...m, src: id, name: m.map.name, what: 'The map of this place.', from: `${game}:${at}`, again: true };
+  const dm = { ...m.dm, creatures: [], traps: [], reveals: [], notes: [], rooms: (m.dm.rooms || []).map(({ n, name, cells, level }) => ({ n, name, cells, ...(level ? { level } : {}) })) };
+  return { ...m, dm, src: `${spot.slice(0, 24)}/${id.replace('/', '-')}`, name: b.d.name || m.map.name, what: `The map: ${m.map.name}. It fits this place, which has none of its own. Nobody is on it yet.`, from: `${game}:${at}`, again: true, tie: { id: b.id, name: b.d.name } };
 }
 /** The map or fight the page was opened for, once. Opening the page again later doesn't ask again. */
 export function waiting(got, say = () => {}) {
@@ -117,6 +135,8 @@ export const next = async map => (dnd && runs(game, camp) && map.includes('/') &
 /** A fight is over: whatever in the campaign that was, is ticked off when everybody in it is down. map: '<campaign>/<map>', down: which monsters of that map lie there. */
 export async function finished(map, down) { if (!dnd || !runs(game, camp) || !slug() || !map) return { names: [] }; const l = (await fightsOf(slug())).filter(f => (f.map.includes('/') ? f.map : `${slug()}/${f.map}`) === map && f.foes?.length && f.foes.every(id => down.includes(id))); return Places.finish(l, camp); }
 const REST = { dnd: { says: 'It goes on everybody’s own sheet, and their figures here follow.', kinds: [['short', 'Short Rest', 'What a Short Rest brings back. Players spend their Hit Dice on their own sheet.'], ['long', 'Long Rest', 'All Hit Points, slots and uses, and one level less Exhaustion.']] }, lancer: { says: 'It goes on everybody’s own sheet, and their figures here follow.', kinds: [['short', 'Rest', 'An hour. Heat, burn and statuses go. Players spend Repairs on their own sheet.'], ['long', 'Full Repair', 'Ten hours in a safe place: everything back.']] }, cyberpunkred: { says: 'It goes on everybody’s own sheet, and their figures here follow.', kinds: [['day', 'A day of rest', 'Hit Points as high as their BODY, for whoever is stabilized.']] } };
+/** What this campaign uses of the table: { draw: false, ... } (js/together/options.js). */
+export const uses = () => usesOf(game, camp);
 export const rest = REST;
 /** The whole party rests. Whose sheet this page may not write is named, so that they do it themselves. */
 export async function rested(k) {

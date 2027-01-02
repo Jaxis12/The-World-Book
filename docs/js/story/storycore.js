@@ -4,6 +4,7 @@ import { md } from '../../worlds/dnd/characters/builder.js';
 import { newId } from '../shared/saved.js';
 import { viewAs, rolesOf, spot, TYPES, COLORS, PINS, tagList, webLink, tidySee } from '../shared/savedrules.js';
 import { linkIndex, linkUp, mentions } from '../shared/textlinks.js';
+import { team } from '../together/keep.js';
 import { ask, say, dots, icon, gestures, shrink } from '../shared/ui.js';
 import { store, bookRules, playing, heldTo } from '../../worlds/dnd/characters/players.js';
 import { ribbon } from '../shared/marks.js';
@@ -81,6 +82,9 @@ export class Story {
   freePlace(up) { const all = this.pins.get(up) || []; return all.length ? { x: Math.min(...all.map(p => p.d.x)), y: Math.max(...all.map(p => p.d.y + (p.d.h || 200))) + 40 } : { x: 0, y: 0 }; }
   below(id) { const out = []; const walk = u => { for (const k of this.kids.get(u) || []) { out.push(k); walk(k.id); } }; walk(id); return out; }
   /** Leaving a page: save whatever was still being typed. */
+  /** The party's shared pages of this campaign, for the story guide (js/together/). The example has none. */
+  get team() { return this.book.demo ? null : () => team('dnd', this.camp); }
+  get guideAt() { return '#/story/together'; }
   flush() { for (const save of this.typed) save(); this.typed.clear(); }
   /** Text that saves itself a moment after you stop typing. */
   typing(el, f, grow = false) {

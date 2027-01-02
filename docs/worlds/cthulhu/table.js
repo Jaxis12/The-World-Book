@@ -1,13 +1,17 @@
 // Playing: a campaign ("case" in the data: kind 'a', { g: 'cthulhu', t: 'case' }) belongs to its Keeper, and only they can change it. It keeps
 // what the investigators have visited, found and been given, who they met, the journal, and the fight that's on. Players add their own
 // notes (t 'note') and rolls (t 'rolls', one item per person); everyone at the table sees both.
+import { optionsBox, readOptions, saveOptions } from '../../js/together/options.js';
 import { esc } from '../../js/shared/text.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { book, newId } from '../../js/shared/saved.js';
 import { COC, get, find, link, nameOf, chapterName, href, img, brief, md, ticked, setTick } from './data.js';
 import { hash } from './web.js';
+import { letRun, runners, soon as shareSoon } from './reveal.js';
+import { ask, say as tell } from '../../js/shared/ui.js';
 import { roll, check } from './dice.js';
 import { savedMaps } from '../../js/maps/list.js';
+import { together } from './together.js';
 
 export const G = 'cthulhu';
 export const me = () => cloud.who()?.me.id ?? 0;
@@ -20,7 +24,7 @@ export const remember = id => { try { localStorage.setItem('coc.case', id); } ca
 export const clueId = (place, i) => `${place}:${i}`.slice(-40);
 const people = v => [...new Set([0, v.owner, ...(v.d.who || [])])];
 /** Changes a campaign (its Keeper only). change(d) gets a copy to alter. */
-export function edit(id, change) { const v = book.get(id); if (!isKeeper(v)) return; const d = JSON.parse(JSON.stringify(v.d)); change(d); book.put({ id, kind: 'a', see: people({ ...v, d }), d }, { undo: false }); }
+export function edit(id, change) { const v = book.get(id); if (!isKeeper(v)) return; const d = JSON.parse(JSON.stringify(v.d)); change(d); book.put({ id, kind: 'a', see: people({ ...v, d }), d }, { undo: false }); shareSoon(id); }
 const line = (d, text) => { d.log = [...(d.log || []), { at: Date.now(), when: d.date || '', text: String(text).slice(0, 2000) }].slice(-400); };
 /** Marks a thing in a campaign: seen (places), clues, papers (handouts), met (people). said: a line for the journal, once. */
 export function mark(id, list, key, on, said = '') { edit(id, d => { if (on && !ticked(d, list, key) && said) line(d, said); setTick(d, list, key, on ? Date.now() : 0); }); }
@@ -97,13 +101,21 @@ const page = (site, title, html, cls = 'coc-file') => { site.setTitle(title); si
 export function templates() {
   const count = (k, l) => COC[k].filter(x => l.some(c => c.id === x.chapter)).length, out = [];
   for (const b of COC.books) {
-    const all = COC.chapters.filter(c => c.src === b.id); if (!all.length) continue; const whole = all.length > 3;
+    const all = COC.chapters.filter(c => c.src === b.id && !c.shown); if (!all.length) continue; const whole = all.length > 3;
     for (const l of whole ? [all] : all.map(c => [c])) {
       const begin = l.filter(c => count('places', [c])), first = begin.find(c => !/^(prologue|introduction)/i.test(c.name)) || begin[0] || l[0];
       out.push({ id: whole ? b.id : l[0].id, name: whole ? b.name : l[0].name, book: b.name, whole, text: whole ? b.text || '' : brief(l[0].text, 210), where: whole ? '' : [l[0].where, l[0].when].filter(Boolean).join(', '), art: `bg-${first.id}`, begin: begin.length ? begin : l, first: first.id, chapters: l.length, places: count('places', l), handouts: count('handouts', l), pcs: COC.people.filter(p => p.src === b.id && p.kind === 'investigator' && (whole || p.chapter === l[0].id)).length });
     }
   }
   return out.sort((a, b) => b.whole - a.whole);
+}
+/** Published stories are secret. The DM opens one for a player, who can then run it; everybody else only gets what their Keeper shows. */
+const runsSay = id => { const l = runners(id).map(whoIs); return l.length ? `Open for ${l.join(', ')}` : 'Only you have it'; };
+const runsHtml = ready => (cloud.who()?.me.role === 'dm' && ready.some(t => get('chapters', t.first)?.hidden) ? `<section class="coc-panel"><h2>Who may run what</h2><p>The books’ own stories are hidden from players, so nothing is given away. Open one for a player who wants to be its Keeper.</p><ul class="coc-list">${ready.filter(t => get('chapters', t.first)?.hidden).map(t => `<li><button type="button" class="linklike" data-runs="${esc(t.id)}">${esc(t.name)}</button><small>${esc(runsSay(t.id))}</small></li>`).join('')}</ul></section>`
+  : cloud.who()?.me.role !== 'dm' && cloud.who() ? '<p class="hint">The books’ own stories are secret. Want to run one? Ask the DM to open it for you.</p>' : '');
+async function runsBox(t) {
+  const g = friends(), on = runners(t.id), f = await ask(`Who may run ${t.name}?`, g.length ? `<fieldset><legend>Players</legend>${g.map(p => `<label class="tick"><input type="checkbox" name="who" value="${p.id}" ${on.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</fieldset><p class="hint">They get all of it, every secret included. Take a tick away and it closes again; what they already showed their players stays.</p>` : '<p>Nobody else has a code yet.</p>', { yes: 'Save' });
+  if (!f || !g.length) return false; letRun(t.id, f.getAll('who').map(Number)); tell('Saved. It opens for them the next time their page asks for news.'); return true;
 }
 /** A new campaign's data. The scene its first chapter opens with hangs on the wall from the start, so the players have somewhere to go. */
 export function caseFrom({ name = '', chapter = '', date = '', pulp = false, who = [] }) {
@@ -116,18 +128,19 @@ export function casesView(site, from = '') {
   const root = page(site, 'Campaigns', `<h1>Campaigns</h1>${l.length ? `<ul class="coc-cards">${l.map(v => `<li><a href="#/coc/c/${v.id}/wall"><b>${esc(v.d.name)}</b><i>${esc([v.d.over ? 'Finished' : chapterName(v.d.chapter), v.d.date].filter(Boolean).join(' · '))}</i><span>${isKeeper(v) ? 'You’re the Keeper' : `Keeper: ${esc(whoIs(v.owner))}`} · ${party(v).map(c => esc(c.name)).join(', ') || 'no investigators yet'}</span></a></li>`).join('')}</ul>` : ''}
     <h2>${l.length ? 'Start another' : 'Pick a story to start'}</h2><p>You’ll be its Keeper: you say where the investigators have been, what they’ve found, and what happens.</p>
     <ul class="coc-ready">${[...ready, blank].map(t => { const p = !t.blank && get('art', t.art); return `<li><button type="button" data-from="${esc(t.id)}" aria-pressed="false">${p ? `<span class="pic" style="background-image:url(${p.pic})"></span>` : ''}<span class="say"><b>${esc(t.name)}</b>${t.where ? `<i>${esc(t.where)}</i>` : ''}<span>${esc(t.text)}</span>${t.blank ? '' : `<small>${[t.whole ? some(t.chapters, 'chapter', 'chapters') : 'One scenario', some(t.places, 'scene', 'scenes'), some(t.handouts, 'handout', 'handouts'), some(t.pcs, 'ready-made investigator', 'ready-made investigators')].filter(Boolean).join(', ')}${t.whole ? '' : `. From the ${esc(t.book)}`}</small>`}</span></button></li>`; }).join('')}</ul>
-    <form class="coc-panel" data-new hidden></form>`);
+    <form class="coc-panel" data-new hidden></form>${runsHtml(ready)}`);
+  root.addEventListener('click', e => { const b = e.target.closest('[data-runs]'); if (b) runsBox(ready.find(t => t.id === b.dataset.runs)).then(done => { if (done) b.nextElementSibling.textContent = runsSay(b.dataset.runs); }); });
   const form = root.querySelector('[data-new]');
   function pick(id, go = true) {
     const t = ready.find(x => x.id === id) || blank, set = c => { form.elements.date.value = c?.when?.replace(/\s*\([^)]*\)/g, '').slice(0, 40) || ''; }; for (const b of root.querySelectorAll('[data-from]')) b.setAttribute('aria-pressed', b.dataset.from === t.id);
     form.hidden = false; form.innerHTML = `<h2>${esc(t.name)}</h2><p><label>Name of your campaign <input type="text" name="name" required maxlength="80" value="${esc(t.blank ? '' : t.name)}"></label> ${t.begin.length > 1 ? `<label>Open with <select name="chapter">${t.begin.map(c => `<option value="${esc(c.id)}"${c.id === t.first ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="chapter" value="${esc(t.begin[0]?.id || '')}">`} <label>Date in the story <input type="text" name="date" maxlength="40"></label></p>
-      ${friends().length ? `<fieldset><legend>Who’s playing</legend>${friends().map(p => `<label><input type="checkbox" name="who" value="${p.id}"> ${esc(p.name)}</label>`).join(' ')}</fieldset>` : '<p class="hint">Players show up here once the DM has opened Call of Cthulhu for them.</p>'}<p><label><input type="checkbox" name="pulp"> A pulp game (Pulp Cthulhu numbers open by themselves)</label></p>${t.blank ? '' : '<p class="hint">Its scenes, handouts and people are on your wall straight away. Players see only where it begins, then what they find.</p>'}<p><button class="btn primary">Start it</button></p>`;
+      ${friends().length ? `<fieldset><legend>Who’s playing</legend>${friends().map(p => `<label><input type="checkbox" name="who" value="${p.id}"> ${esc(p.name)}</label>`).join(' ')}</fieldset>` : '<p class="hint">Players show up here once they have a code of their own.</p>'}<p><label><input type="checkbox" name="pulp"> A pulp game (Pulp Cthulhu numbers open by themselves)</label></p>${optionsBox(G)}${t.blank ? '' : '<p class="hint">Its scenes, handouts and people are on your wall straight away. Players see only where it begins, then what they find.</p>'}<p><button class="btn primary">Start it</button></p>`;
     set(get('chapters', t.first)); form.elements.chapter.addEventListener('change', e => set(get('chapters', e.target.value))); if (go) { form.scrollIntoView({ block: 'nearest' }); form.elements.name.focus({ preventScroll: true }); }
   }
   root.addEventListener('click', e => { const b = e.target.closest('[data-from]'); if (b) pick(b.dataset.from); }); if (from && ready.some(t => t.id === from)) pick(from, false);
   form.addEventListener('submit', e => {
     e.preventDefault(); const f = new FormData(form), id = newId(), who = f.getAll('who').map(Number);
-    book.put({ id, kind: 'a', see: [...new Set([0, me(), ...who])], d: caseFrom({ name: String(f.get('name')), chapter: String(f.get('chapter') || ''), date: String(f.get('date') || ''), pulp: !!f.get('pulp'), who }) }, { undo: false }); remember(id); location.hash = `#/coc/c/${id}/wall`;
+    book.put({ id, kind: 'a', see: [...new Set([0, me(), ...who])], d: caseFrom({ name: String(f.get('name')), chapter: String(f.get('chapter') || ''), date: String(f.get('date') || ''), pulp: !!f.get('pulp'), who }) }, { undo: false }); saveOptions(G, id, readOptions(G, f)); remember(id); shareSoon(id); location.hash = `#/coc/c/${id}/wall`;
   });
   return root;
 }
@@ -136,13 +149,15 @@ export const removeCase = id => book.remove([id, ...(book.get(foesId(id)) ? [foe
 const day = at => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 const TABS = { now: 'Now', board: 'Handouts and clues', folk: 'People met', log: 'Journal', fight: 'Fight', set: 'Settings' };
 /** The tabs of a campaign, for the detective board's page: links, because the board has an address of its own. */
-export const tabsOf = (v, on) => `<nav class="coc-tabs" aria-label="Campaign pages"><a href="#/coc/c/${v.id}/wall" ${on === 'wall' ? 'aria-current="page"' : ''}>Detective board</a>${Object.entries(TABS).map(([k, n]) => `<a href="#/coc/c/${v.id}?tab=${k}">${n}${k === 'fight' && v.d.fight?.on ? ' ●' : ''}</a>`).join('')}${isKeeper(v) ? `<a href="#/coc/c/${v.id}/maps" ${on === 'maps' ? 'aria-current="page"' : ''}>Saved maps</a>` : ''}</nav>`;
+export const tabsOf = (v, on) => `<nav class="coc-tabs" aria-label="Campaign pages"><a href="#/coc/c/${v.id}/wall" ${on === 'wall' ? 'aria-current="page"' : ''}>Detective board</a>${Object.entries(TABS).map(([k, n]) => `<a href="#/coc/c/${v.id}?tab=${k}">${n}${k === 'fight' && v.d.fight?.on ? ' ●' : ''}</a>`).join('')}<a href="#/coc/c/${v.id}/together" ${on === 'together' ? 'aria-current="page"' : ''}>Our notes</a>${isKeeper(v) ? `<a href="#/coc/c/${v.id}/maps" ${on === 'maps' ? 'aria-current="page"' : ''}>Saved maps</a>` : ''}</nav>`;
 /** The maps from the map builder, saved to this campaign (js/maps/), for its Keeper only. */
 let mapsOff = null; export const leaveMaps = () => { mapsOff?.(); mapsOff = null; };
+/** The investigators' own pages: journal board, marked places, calendar, story guide, tonight (js/together/). */
+export function togetherView(id, tab, site) { const v = book.get(id); if (v?.d.t !== 'case') return caseView(id, site); remember(id); const root = page(site, `${v.d.name}: our notes`, `<h1>${esc(v.d.name)}</h1>${tabsOf(v, 'together')}<div data-together></div>`); mapsOff = together(root.querySelector('[data-together]'), id, tab); }
 export function savedView(id, site) { const v = book.get(id); if (!isKeeper(v) || v.d.t !== 'case') return caseView(id, site); remember(id); const root = page(site, `${v.d.name}: saved maps`, `<h1>${esc(v.d.name)}</h1>${tabsOf(v, 'maps')}<div data-maps></div>`); mapsOff = savedMaps(root.querySelector('[data-maps]'), { game: G, camp: id, at: '#/coc/mapbuilder' }); }
 export function caseView(id, site, start = 'now') {
   if (!book.get(id)) { const at = location.hash, root = page(site, 'Campaign', '<p class="loading">Looking for that campaign…</p>'), stop = book.listen(() => { if (location.hash !== at) return stop(); if (book.get(id)) { stop(); caseView(id, site, start); } }); book.fresh?.(0); setTimeout(() => { if (location.hash === at && !book.get(id)) { stop(); root.innerHTML = '<h1>That campaign isn’t here</h1><p><a href="#/coc/campaigns">Your campaigns</a></p>'; } }, 6000); return root; }
-  remember(id); const root = page(site, book.get(id).d.name, ''); let tab = TABS[start] ? start : 'now', was = '';
+  remember(id); shareSoon(id); const root = page(site, book.get(id).d.name, ''); let tab = TABS[start] ? start : 'now', was = '';
   const parts = {
     now: v => { const l = leads(v.d), ch = get('chapters', v.d.chapter), pcs = party(v);
       return `<div class="coc-two"><div>${ch ? `<div class="coc-panel"><h2>${link(ch.id, 'p', '') && `<a href="#/coc/story/${ch.id}">${esc(ch.name)}</a>`}</h2><p>${esc([ch.where, ch.when].filter(Boolean).join(' · '))}</p><ul class="coc-rows">${COC.places.filter(p => p.chapter === ch.id).map(p => `<li${ticked(v.d, 'seen', p.id) ? ' class="seen"' : ''}><a href="${href('p', p.id)}"><b>${esc(p.name)}</b></a><small>${ticked(v.d, 'seen', p.id) ? 'visited' : esc(p.kind || '')}</small></li>`).join('')}</ul></div>` : ''}
@@ -156,7 +171,7 @@ export function caseView(id, site, start = 'now') {
     folk: v => { const met = COC.people.filter(p => ticked(v.d, 'met', p.id)), keep = isKeeper(v); return `${keep ? `<p class="coc-add"><input type="text" list="coc-met" data-met placeholder="Who did they meet?" aria-label="Who did they meet"><datalist id="coc-met">${COC.people.filter(p => p.kind !== 'investigator').map(p => `<option value="${esc(p.name)}">${esc(chapterName(p.chapter))}</option>`).join('')}</datalist><button type="button" class="btn" data-do="met">Add</button></p>` : ''}${met.length ? `<ul class="coc-cards">${met.map(p => `<li><div class="coc-person">${img(p.id) || '<i class="noface" aria-hidden="true"></i>'}<span>${link(p.id, 'n')}<i>${esc(p.tag || '')}</i>${keep ? `<select data-fate="${p.id}" aria-label="What became of ${esc(p.name)}">${['', 'friend', 'enemy', 'hurt', 'missing', 'dead'].map(x => `<option${(v.d.fate?.[p.id] || '') === x ? ' selected' : ''}>${x}</option>`).join('')}</select>` : v.d.fate?.[p.id] ? `<small>${esc(v.d.fate[p.id])}</small>` : ''}</span></div></li>`).join('')}</ul>` : '<p class="hint">Nobody yet.</p>'}`; },
     log: v => `${isKeeper(v) ? '<form class="coc-add" data-log><textarea name="t" rows="3" placeholder="What happened" aria-label="What happened"></textarea><button class="btn">Write it down</button></form>' : ''}<ol class="coc-time">${[...(v.d.log || [])].reverse().map(x => `<li><b>${esc(x.when || day(x.at))}</b><div>${md(x.text)}</div></li>`).join('') || '<li class="hint">Nothing written yet.</li>'}</ol>`,
     fight: fightHtml,
-    set: v => (isKeeper(v) ? `<div class="coc-panel"><p><label>Name <input type="text" data-set="name" value="${esc(v.d.name)}"></label></p><p><label>Chapter <select data-set="chapter"><option value="">None</option>${COC.chapters.map(c => `<option value="${esc(c.id)}"${c.id === v.d.chapter ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label> <label>Date in the story <input type="text" data-set="date" value="${esc(v.d.date || '')}"></label></p><p><label><input type="checkbox" data-set="pulp" ${v.d.pulp ? 'checked' : ''}> A pulp game</label> <label><input type="checkbox" data-set="over" ${v.d.over ? 'checked' : ''}> Finished</label></p><fieldset><legend>Who’s playing</legend>${friends().map(p => `<label><input type="checkbox" data-who="${p.id}" ${(v.d.who || []).includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join(' ') || '<span class="hint">Nobody else has Call of Cthulhu yet.</span>'}</fieldset><p><button type="button" class="btn danger" data-do="remove">Delete this campaign</button></p></div>` : `<p>Keeper: ${esc(whoIs(v.owner))}. Players: ${(v.d.who || []).map(x => esc(whoIs(x))).join(', ')}.</p>`),
+    set: v => (isKeeper(v) ? `<div class="coc-panel"><p><label>Name <input type="text" data-set="name" value="${esc(v.d.name)}"></label></p><p><label>Chapter <select data-set="chapter"><option value="">None</option>${COC.chapters.map(c => `<option value="${esc(c.id)}"${c.id === v.d.chapter ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label> <label>Date in the story <input type="text" data-set="date" value="${esc(v.d.date || '')}"></label></p><p><label><input type="checkbox" data-set="pulp" ${v.d.pulp ? 'checked' : ''}> A pulp game</label> <label><input type="checkbox" data-set="over" ${v.d.over ? 'checked' : ''}> Finished</label></p><fieldset><legend>Who’s playing</legend>${friends().map(p => `<label><input type="checkbox" data-who="${p.id}" ${(v.d.who || []).includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join(' ') || '<span class="hint">Nobody else has a code yet.</span>'}</fieldset><p><button type="button" class="btn danger" data-do="remove">Delete this campaign</button></p></div>` : `<p>Keeper: ${esc(whoIs(v.owner))}. Players: ${(v.d.who || []).map(x => esc(whoIs(x))).join(', ')}.</p>`),
   };
   const draw = () => {
     const v = book.get(id); if (!v) { root.innerHTML = '<h1>That campaign was deleted</h1><p><a href="#/coc/campaigns">Your campaigns</a></p>'; return; }

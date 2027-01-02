@@ -1,4 +1,5 @@
 // Campaigns: the list, the table (crew, gauges, rolls, the GM's notes) and the crew's ship. The book has no ready-made ones: a GM starts their own.
+import { optionsBox, readOptions, saveOptions } from '../../js/together/options.js';
 import { esc } from '../../js/shared/text.js';
 import { ask, say, calm } from '../../js/shared/ui.js';
 import { book, newId } from '../../js/shared/saved.js';
@@ -28,8 +29,8 @@ export function gamesView(site) {
 }
 const invite = who => { const g = guests(); return g.length ? `<fieldset><legend>Players</legend>${g.map(p => `<label class="tick"><input type="checkbox" name="who" value="${p.id}" ${who.includes(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}</fieldset>` : '<p class="hint">There’s nobody to invite yet. The DM opens this book for each player on the shelf, under Players and access.</p>'; };
 async function newCamp() {
-  const f = await ask('Start a campaign', `<label>Name <input name="name" maxlength="60" required autofocus></label>${invite([])}`, { yes: 'Start it' }); if (!f || !String(f.get('name')).trim()) return;
-  const id = newId(), who = f.getAll('who').map(Number); book.put({ id, kind: 'a', see: [...new Set([0, me(), ...who])], d: { g: G, t: 'camp', name: String(f.get('name')).trim(), who, over: false, made: Date.now() } }, { undo: false }); location.hash = `#/ts/g/${id}`;
+  const f = await ask('Start a campaign', `<label>Name <input name="name" maxlength="60" required autofocus></label>${invite([])}${optionsBox(G)}`, { yes: 'Start it', wide: true }); if (!f || !String(f.get('name')).trim()) return;
+  const id = newId(), who = f.getAll('who').map(Number); book.put({ id, kind: 'a', see: [...new Set([0, me(), ...who])], d: { g: G, t: 'camp', name: String(f.get('name')).trim(), who, over: false, made: Date.now() } }, { undo: false }); saveOptions(G, id, readOptions(G, f)); location.hash = `#/ts/g/${id}`;
 }
 
 // ------------------------------------------------------------------ the table

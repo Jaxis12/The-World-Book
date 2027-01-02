@@ -1,7 +1,7 @@
 // A fight on the table: whose turn it is, what's planned (ghosts), what gets done, the dice, the log and taking things back. The games' own rules are in dnd.mjs and lancer.mjs.
 // Secrets: every line of the log has a part for players (p) and one for the DM (d), and fightFor() is the only way out. No player ever gets a monster's health, its numbers, its rolls, or a hidden one's name.
 import * as dnd from './dnd.js'; import * as lancer from './lancer.js'; import * as cyberpunkred from './cyberpunk.js';
-import { die, roll, sum } from './dice.js'; import { LAMPS, ambient, grope } from './light.js'; import { apart, clear, pathTo, walk, ways } from './walk.js';
+import { die, parts, roll, sum } from './dice.js'; import { LAMPS, ambient, grope } from './light.js'; import { apart, clear, pathTo, walk, ways } from './walk.js';
 import { aimSpot, caught, cellOf, cover, covered, lancerCover, unitOf } from './area.js'; import { floorOf, sight } from './sight.js'; import { shelter, strain } from './wreck.js'; import { chase, done as chaseDone, hitCar, moved, unseat } from './wheels.js';
 import { cells, center, footprint, inGrid, key, levels, runs, spot, unkey, unspot } from '../mapformat.js';
 import { No, figure, lightOf, mapsOf, see, canSee, shown } from './rules.js';
@@ -58,7 +58,7 @@ function hands(t, c) {
 }
 /** What the table rolls for a question: the numbers that count, and every die. */
 function throwIt(need) { const rolls = need.map(n => roll(n.dice).map(d => (n.lucky && d === 1 ? die(20) : d))), nums = need.map((n, i) => { const l = [...rolls[i]].sort((a, b) => b - a); return sum(n.keep > 0 ? l.slice(0, n.keep) : n.keep < 0 ? l.slice(n.keep) : l); }); return { nums, rolls }; }
-function settle(T, q, nums) { const was = T.hold; T.hold = q.hold || ''; try { const need = T.G.needs(T.card(T.fig(q.fig)), q), r = nums ? { nums, rolls: nums.map(n => [n]) } : throwIt(need); T.G.answer(T, q, r.nums, !!nums, r.rolls); T.touch(T.fig(q.fig)); } finally { T.hold = was; } }
+function settle(T, q, nums) { const was = T.hold; T.hold = q.hold || ''; try { const need = T.G.needs(T.card(T.fig(q.fig)), q), r = nums ? { nums, rolls: nums.map(n => [n]) } : throwIt(need); if (!nums) (T.c.rolled ||= []).push({ id: q.fig, n: q.title || '', l: need.flatMap((n, i) => r.rolls[i].map(v => [parts(n.dice)[1], v])) }); T.G.answer(T, q, r.nums, !!nums, r.rolls); T.touch(T.fig(q.fig)); } finally { T.hold = was; } }
 const bounds = n => { if (n.span) return n.span; const [, k, s] = /^(\d+)d(\d+)$/.exec(n.dice).map(Number), c = n.keep ? Math.min(k, Math.abs(n.keep)) : k; return [c, c * s]; };
 
 // ---------------------------------------------------------------- whose turn it is

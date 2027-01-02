@@ -4,7 +4,7 @@
 // order and returns every choice they have to make plus the finished numbers, so nothing can go stale.
 
 import { itemFx, readFx, itemKey, MANY } from '../items/itemfx.js';
-import { tidyLegend } from '../../../js/shared/savedrules.js';
+import { tidyLegend, madeOf } from '../../../js/shared/savedrules.js';
 import { coins, cp } from '../items/coins.js';
 
 export const ABIL = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
@@ -74,8 +74,9 @@ export function tidy(raw, id) {
   if (typeof raw.camp === 'string' && /^[a-z0-9]{1,24}$/.test(raw.camp)) out.camp = raw.camp;      // the campaign it plays in
   const legend = tidyLegend(raw.legend); if (legend) out.legend = legend;      // it's in the Hall of Legends
   // the inventory: things given and found, which gifts have arrived with what was paid for them, and gold added or spent
-  if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}), ...(x.un ? { un: true } : {}), ...(x.priv ? { priv: true } : {}), ...(Number(x.ch) > 0 ? { ch: Math.min(200, Math.round(Number(x.ch))) } : {}), ...Object.fromEntries(['base', 'pick'].filter(k => typeof x[k] === 'string' && x[k]).map(k => [k, x[k].slice(0, 40)])) }));
+  if (Array.isArray(raw.bag) && raw.bag.length) out.bag = raw.bag.slice(0, 400).filter(x => x && typeof x === 'object' && typeof x.n === 'string' && x.n.trim()).map((x, i) => ({ id: /^[a-z0-9]{1,24}$/.test(x.id) ? x.id : `x${i}`, n: x.n.slice(0, 120), q: Math.max(1, Math.min(9999, Math.round(Number(x.q)) || 1)), ...Object.fromEntries(Object.entries({ k: 80, r: 40, d: 3000, from: 120, note: 1000 }).filter(([k]) => typeof x[k] === 'string' && x[k]).map(([k, max]) => [k, x[k].slice(0, max)])), ...(x.at ? { at: typeof x.at === 'string' ? x.at.slice(0, 120) : true } : {}), ...(Number(x.gp) > 0 ? { gp: Number(x.gp) } : {}), ...(x.on ? { on: true } : {}), ...(typeof x.use === 'boolean' ? { use: x.use } : {}), ...(x.un ? { un: true } : {}), ...(x.priv ? { priv: true } : {}), ...(Number(x.ch) > 0 ? { ch: Math.min(200, Math.round(Number(x.ch))) } : {}), ...Object.fromEntries(['base', 'pick'].filter(k => typeof x[k] === 'string' && x[k]).map(k => [k, x[k].slice(0, 40)])), ...(x.m && madeOf(x.m) ? { m: madeOf(x.m) } : {}) }));
   if (Array.isArray(raw.got) && raw.got.length) out.got = raw.got.filter(g => Array.isArray(g) && /^[a-z0-9]{1,24}$/.test(g[0])).slice(-1000).map(([id, paid]) => [id, Math.max(0, Number(paid) || 0)]);
+  if (Array.isArray(raw.gave) && raw.gave.length) out.gave = raw.gave.filter(g => Array.isArray(g) && /^[a-z0-9]{1,24}$/.test(g[0])).slice(-400).map(([id, took, c]) => [id, (Array.isArray(took) ? took : []).filter(t => Array.isArray(t) && typeof t[0] === 'string').slice(0, 20).map(([t, n]) => [t.slice(0, 90), Math.max(1, Number(n) || 1)]), Math.max(0, Number(c) || 0)]);      // what was given away and is out of the inventory (items/deals.js)
   if (Number.isFinite(raw.coins) && raw.coins) out.coins = Math.max(-1e9, Math.min(1e9, raw.coins));
   if (Array.isArray(raw.sale) && raw.sale.length) out.sale = raw.sale.filter(x => typeof x === 'string' && x).slice(0, 400).map(x => x.slice(0, 130));      // things set aside for sale: still carried
   const n = Math.round(Number(raw.level)); out.level = n >= 1 && n <= MAX_LEVEL ? n : 1;
@@ -84,6 +85,7 @@ export function tidy(raw, id) {
   const base = {}; for (const a of ABIL) { const v = Number(out.scores.base?.[a]); if (v >= 3 && v <= 18) base[a] = Math.round(v); }
   out.scores = { method: ['array', 'buy', 'roll'].includes(out.scores.method) ? out.scores.method : 'array', base, rolled: (Array.isArray(out.scores.rolled) ? out.scores.rolled : []).map(Number).filter(v => v >= 3 && v <= 18).slice(0, 6) };
   for (const k of ['bought', 'found']) out.gear[k] = (Array.isArray(out.gear[k]) ? out.gear[k] : []).filter(i => Array.isArray(i) && typeof i[0] === 'string').map(([a, q]) => [a.slice(0, 80), Math.max(1, Math.min(999, Number(q) || 1))]);
+  const lost = (Array.isArray(out.gear.out) ? out.gear.out : []).filter(i => Array.isArray(i) && typeof i[0] === 'string').slice(0, 200).map(([a, q]) => [a.slice(0, 80), Math.max(1, Math.min(9999, Number(q) || 1))]); if (lost.length) out.gear.out = lost; else delete out.gear.out;      // starting gear that was given away
   for (const k of ['hp', 'ac', 'init', 'speed']) out.adj[k] = Math.max(-99, Math.min(99, Math.round(Number(out.adj[k]) || 0)));
   for (const k of ['details', 'look']) out[k] = Object.fromEntries(Object.entries(out[k]).filter(([, v]) => typeof v === 'string').map(([a, v]) => [a, v.slice(0, 4000)]));
   for (const [k, v] of Object.entries(raw.picks || {})) if (Array.isArray(v)) out.picks[k] = v.filter(x => typeof x === 'string').slice(0, 80);
@@ -521,7 +523,7 @@ export class Rules {
       else { gp += cp(bg.gear?.gp); (bg.gear?.items || []).forEach(([n, q]) => put(named(n, ch), q)); if (bg.gear?.text) texts.push(bg.gear.text); }
     }
     for (const [n, q] of ch.gear.bought) { put(n, q); gp -= cp(R.item.get(n)?.gp) * q; }
-    for (const [n, q] of ch.gear.found) put(n, q);
+    for (const [n, q] of ch.gear.found) put(n, q); for (const [n, q] of ch.gear.out || []) if (inv.has(n)) { const left = inv.get(n) - q; if (left > 0) inv.set(n, left); else inv.delete(n); }
     gp += cp(ch.coins) - (ch.got || []).reduce((t, g) => t + cp(g[1]), 0);
     gp /= 100;      // back to gold pieces, for the rest of the sheet
     if (gp < 0) need('gear', `You’ve spent ${coins(-gp)} more than you have`);
@@ -730,6 +732,7 @@ function armourClass({ items, trained, m, is, subLv, styles, worn, noShield, mor
 export function bagPiece(R, x) {
   if (!x.base && !x.un) { const like = readFx({ n: x.n, k: x.k, d: R.texts?.get(itemKey(x.n))?.d || '' }).base; if (like) x = { ...x, base: like }; }      // a staff that can be fought with
   const t = `${x.k || ''} ${x.n}`.toLowerCase().replace(/\bcrossbow, (hand|heavy|light)\b/, '$1 crossbow'), it = (x.base && R.item.get(x.base)) || R.item.get(x.n), g = it?.w || it?.a ? it : /potion|scroll|^ring|wand|ammunition|wondrous|poison|book/.test((x.k || '').toLowerCase()) ? null : R.gear.filter(i => (i.w || i.a) && new RegExp(`\\b${i.n.toLowerCase().replace(/ armor$/, '')}\\b`).test(t)).sort((a, b) => b.n.length - a.n.length)[0];
+  if (!x.un && (x.m?.w || x.m?.a)) return { base: g && !g.w === !x.m.w ? g.n : x.n, w: x.m.w, a: x.m.a, plus: x.at && !x.on ? 0 : x.m.plus || 0 };      // somebody made it, with numbers of its own (items/made.js). What it's like still says who is trained with it
   return g ? { base: g.n, w: g.w, a: g.a, plus: x.at && !x.on || MANY.test(x.n) ? 0 : Number((/\+([1-3])\b/.exec(x.n) || [])[1]) || 0 } : null;
 }
 

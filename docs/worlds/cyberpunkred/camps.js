@@ -1,5 +1,6 @@
 // Campaigns: the list and starting one (#/cpr/campaigns), and the table of one campaign (#/cpr/campaigns/<id>): crew, rolls, session notes,
 // who plays, another GM, leaving and deleting. The map itself is city.js.
+import { optionsBox, readOptions, saveOptions } from '../../js/together/options.js';
 import { esc } from '../../js/shared/text.js';
 import { ask, calm, say } from '../../js/shared/ui.js';
 import { book, newId } from '../../js/shared/saved.js';
@@ -10,6 +11,7 @@ import { derived } from './rules.js';
 import { tray } from './dice.js';
 import { empty, page, poster, sheet } from './look.js';
 import { savedMaps } from '../../js/maps/list.js';
+import { together } from './together.js';
 
 let stop = null;
 export function leave() { stop?.(); stop = null; }
@@ -18,6 +20,7 @@ export async function view(parts, params, site) {
   const at = location.hash; await sheet('city.css'); if (location.hash !== at) return; leave();
   if (!signedIn()) { page(site, { title: 'Campaigns', lede: 'Sign in with your code on the <a href="#/">shelf</a> first.' }); return; }
   if (parts[3] === 'maps' && isGm(campOf(parts[2]))) return maps(campOf(parts[2]), site);
+  if (parts[3] === 'together' && campOf(parts[2])) { stop = together(parts[2], parts[4], campOf(parts[2]), site); return; }
   const id = parts[2] || '', root = page(site, { title: 'Campaigns', cls: 'cc', body: '<div></div>' }), box = root; let html = '', stale = false;
   const draw = () => {
     if (follow() && id && !campOf(id)) { const next = mine().find(c => c.d.from === id); if (next) { location.hash = `#/cpr/campaigns/${next.id}`; return; } } seats();
@@ -49,15 +52,15 @@ export function start(name, who, how) {
   const camp = campOf(id), p = pile(camp); if (how === 'city') starter(p); else if (get('missions', how)) p.node('missions', how); p.done(); return id;
 }
 async function begin() {
-  const many = CPR.places.filter(p => p.n).length, f = await ask('Start a campaign', `<label>What’s it called? <input name="name" maxlength="60" required autofocus></label><fieldset><legend>What’s on the map?</legend><label class="tick"><input type="radio" name="how" value="empty" checked> Nothing yet. You pin what you need</label>${many ? `<label class="tick"><input type="radio" name="how" value="city"> The whole city: ${plural(many, 'place')}, with the fixers, gangs, corporations and people of the book</label>` : ''}${CPR.missions.map(m => `<label class="tick"><input type="radio" name="how" value="${esc(m.id)}"> The mission ${esc(m.name)}</label>`).join('')}<p class="hint">A mission comes with its beats, people and places. Players see nothing until you show it.</p></fieldset>${invite([])}`, { yes: 'Start it', wide: true });
-  if (!f || !val(f, 'name')) return; const id = start(val(f, 'name'), f.getAll('who').map(Number), String(f.get('how'))); location.hash = `#/cpr/c/${id}`;
+  const many = CPR.places.filter(p => p.n).length, f = await ask('Start a campaign', `<label>What’s it called? <input name="name" maxlength="60" required autofocus></label><fieldset><legend>What’s on the map?</legend><label class="tick"><input type="radio" name="how" value="empty" checked> Nothing yet. You pin what you need</label>${many ? `<label class="tick"><input type="radio" name="how" value="city"> The whole city: ${plural(many, 'place')}, with the fixers, gangs, corporations and people of the book</label>` : ''}${CPR.missions.map(m => `<label class="tick"><input type="radio" name="how" value="${esc(m.id)}"> The mission ${esc(m.name)}</label>`).join('')}<p class="hint">A mission comes with its beats, people and places. Players see nothing until you show it.</p></fieldset>${invite([])}${optionsBox(G)}`, { yes: 'Start it', wide: true });
+  if (!f || !val(f, 'name')) return; const id = start(val(f, 'name'), f.getAll('who').map(Number), String(f.get('how'))); saveOptions(G, id, readOptions(G, f)); location.hash = `#/cpr/c/${id}`;
 }
 
 // ------------------------------------------------------------------ the table of one campaign
 function tableHtml(camp) {
   const gm = isGm(camp), crew = crewOf(camp), free = chars().filter(c => c.owner === me() && !c.dead && c.camp !== camp.id), rolls = rollsOf(camp).slice(0, 40), nights = items('session', camp.id).sort((a, b) => b.d.when - a.d.when), own = items('note', camp.id).find(n => n.owner === me() && n.d.own);
   const row = c => { const v = derived(c); return `<tr${c.dead ? ' class="bad"' : ''}><td><a href="#/cpr/crew/${c.id}">${esc(nick(c))}</a></td><td>${esc([get('roles', c.role)?.name, c.roles?.[c.role]].filter(Boolean).join(' '))}</td><td>${c.dead ? 'Dead' : `${v.hp} of ${v.max}`}</td><td>${v.armor?.head?.sp ?? 0} head, ${v.armor?.body?.sp ?? 0} body</td><td>${v.luck} of ${v.luckMax}</td><td>${v.hum} of ${v.humMax}</td><td>${esc(personName(c.owner ?? me()))}</td>${canEdit(c) && c.owner === me() ? `<td><button type="button" class="linklike" data-do="out:${c.id}">Take out</button></td>` : '<td></td>'}</tr>`; };
-  return `<nav class="cpr-crumb" aria-label="Where you are"><a href="#/cpr/campaigns">Campaigns</a></nav><header class="cpr-head"><h1 class="cpr-spray c-cyan"><span>${esc(camp.d.name)}</span></h1><p class="lede">${gm ? 'You run it.' : `${esc(personName(camp.owner))} runs it.`} ${(camp.d.who || []).length ? `Players: ${esc(camp.d.who.map(personName).join(', '))}.` : 'Nobody is invited yet.'}${camp.d.over ? ' It’s finished.' : ''}</p><div class="cpr-line"><a class="btn primary" href="#/cpr/c/${camp.id}">Open the city</a><a class="btn" href="#/cpr/c/${camp.id}/list">Everything as a list</a>${gm ? '<button type="button" class="btn" data-do="people">Name and players</button>' : ''}</div></header>
+  return `<nav class="cpr-crumb" aria-label="Where you are"><a href="#/cpr/campaigns">Campaigns</a></nav><header class="cpr-head"><h1 class="cpr-spray c-cyan"><span>${esc(camp.d.name)}</span></h1><p class="lede">${gm ? 'You run it.' : `${esc(personName(camp.owner))} runs it.`} ${(camp.d.who || []).length ? `Players: ${esc(camp.d.who.map(personName).join(', '))}.` : 'Nobody is invited yet.'}${camp.d.over ? ' It’s finished.' : ''}</p><div class="cpr-line"><a class="btn primary" href="#/cpr/c/${camp.id}">Open the city</a><a class="btn" href="#/cpr/c/${camp.id}/list">Everything as a list</a><a class="btn" href="#/cpr/campaigns/${camp.id}/together">Our notes</a>${gm ? '<button type="button" class="btn" data-do="people">Name and players</button>' : ''}</div></header>
     ${offered(camp) ? offerHtml(camp) : ''}${gm && camp.d.heir ? `<p class="cpr-box c-sodium">You offered this campaign to ${esc(personName(camp.d.heir))}. It moves when they say yes. <button type="button" class="linklike" data-do="keep">Keep it after all</button></p>` : ''}
     <section><h2>The crew</h2>${crew.length ? `<div class="cpr-scroll" tabindex="0"><table class="cpr-tab cc-crew"><thead><tr>${['Handle', 'Role', 'HP', 'Armor SP', 'LUCK', 'Humanity', 'Player', ''].map(h => `<th scope="col">${h || '<span class="sr">Change</span>'}</th>`).join('')}</tr></thead><tbody>${crew.map(row).join('')}</tbody></table></div>` : '<p>Nobody has brought a character yet.</p>'}
       <p class="cpr-line">${free.length ? `<label>Bring one of yours <select data-join><option value="">Choose…</option>${free.map(c => `<option value="${c.id}">${esc(nick(c))}</option>`).join('')}</select></label>` : ''}<a class="btn small" href="#/cpr/crew/new?c=${camp.id}">Make a character</a></p></section>

@@ -9,6 +9,7 @@ import { chooser, chooserEvent, chooserFor, canTake, star, refOf } from './choos
 import { marked } from '../../../js/shared/marks.js';
 import { signedIn } from './players.js';
 import { coins } from '../items/coins.js';
+import { madeNamed } from '../items/made.js';
 
 // ---------------------------------------------------------------- shared bits
 /** A little markdown: the rules text uses bold, italic, lists, headings and tables. Escaped first. */
@@ -133,6 +134,7 @@ export function builderPage(ctx, step) {
     if (act === 'add' || act === 'found') {
       const root = b.closest('.card'), n = root.querySelector('[name=item]').value.trim(), q = Math.max(1, Math.min(999, Number(root.querySelector('[name=qty]').value) || 1));
       const it = R.gear.find(g => g.n.toLowerCase() === n.toLowerCase());
+      if (!it && !R.item.has(n) && madeNamed(n)) { root.querySelector('.status').textContent = `${n} is something a player or the DM made. It comes from your DM: look it up under Items and press “Ask the DM for it”.`; return; }
       if (!n || (act === 'add' && !it)) { root.querySelector('.status').textContent = n ? `“${n}” isn’t in the shop list. Use “Got it free” to add it anyway.` : 'Type what you want first.'; return; }
       const list = ch.gear[act === 'add' ? 'bought' : 'found'], name = it?.n || n.slice(0, 80), had = list.find(x => x[0] === name);
       if (had) had[1] += q; else list.push([name, q]);

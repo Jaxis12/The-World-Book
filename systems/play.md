@@ -790,7 +790,8 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 | `docs/js/maps/inside.js` (`fightHere`) | the buttons at a fight in the game master's notes, when the book is in such a window |
 | `docs/maps/table/site.js` (`hello`, `dm`, `waiting`, `open`, `picture`, `windows`) | what the site gives the table: the way in, the maps, the party, the creatures |
 | `docs/maps/table/books.js` (`ready`, `sheetRules`, `lancerBook`, `cyberBook`, `beasts`) | the books for the numbers, in the game master's browser |
-| `docs/js/maps/campmaps.js` (`mapsFor`, `fightsOf`, `fightOf`, `entry`, `placesOf`) | the maps of ready-made campaigns, which fight is on which, and which map is for which place of a city |
+| `docs/js/maps/campmaps.js` (`mapsFor`, `fightsOf`, `fightOf`, `entry`, `placesOf`, `mapsOfPlace`) | the maps of ready-made campaigns, which fight is on which, and which map is for which place |
+| `docs/js/maps/placebutton.js` (`placeButtons`) | "Open the battle map" on a place of a ready-made D&D campaign, or "Open a map that fits" when it has none of its own |
 | `docs/worlds/cyberpunkred/placemaps.js` (`fits`, `fromBook`, `insideButton`, `goIn`) | "Open the battle map" on a place of the city: its own map, or a choice of general ones by kind, size and corporation |
 | `docs/js/maps/play.js` (`tableUrl`, `tableLink`, `TABLES`) | links to it from a book |
 | `cloud/table.js` (`pass`, `enter`) and `cloud/room.js` | the room: a Durable Object. `room.js` is copied too |
@@ -805,6 +806,7 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 - **The whole evening** (`session.js` on the server, `evening.js` on the page, `docs/js/maps/places.js` for the campaign). What belongs to no single map is kept once for the room: things shown (`show`, `body`), free dice (`throw`), checks (`check`, `answer`, one entry in `WAYS` for each game's dice) and connections (`tie`). It also works while no map is open, and in games without fight rules. The rule: nothing goes to a player before the game master presses a button, and what isn't shown isn't sent.
 - **Notes beside the map.** A room of a ready-made map names a place (`room.to`), found in the game master's own campaign by `d.src`. They can also connect any room, or a whole map, to a bubble themselves; that choice wins. The notes are read from the bubble each time it changes (`listen`), never copied. For another game: `search` and `note` in `site.js`. D&D, Teens in Space and Call of Cthulhu read bubbles; Cyberpunk RED, which has none, reads the places and scenes of its missions (`fromCyber`). Lancer has neither, on purpose: its table is for combat only (the owner, 2026-12-31).
 - **Walking into a place of the city** (Cyberpunk RED). The row `places` beside the maps says which map is a place's own (`exact`) and which general ones fit a kind of place (`general`: use, size, kinds, corps). The address `place=<map>&spot=<place>` sets it up under the place's name, with its notes connected; the board's `src` is place and map together, so the same button leads back to the same board. Only whoever the server gives the maps sees the button. Data: `personal/research/battle-map/city-places.json` (exact) and `maker/city-places.json` (general, the map maker's). A new kind of place needs its word in `USES`; `NEXT` says which kind will do until it has maps. For another game: its own `fits()` with that book's words for places.
+- **A place that borrows a map** (D&D). The row `places` of a campaign says which maps a place has. A map lent by another campaign or by the general ones comes without its monsters, traps and notes, under the name of the place and with that place's own notes connected (`walkInto` in `site.js`).
 - **To another map.** `carry()` in `rules.js` takes the party along with health, conditions, light and cards. `waysFrom()` in `campmaps.js` suggests where the way leads, from the row `ways` beside `fights`.
 - **Rests and finished fights.** `rested()` in `site.js` writes a rest on everybody's sheet and brings the figures up to date. When a fight ends and everybody in it is down, `finished()` ticks it off in the campaign, with a way back.
 - Vehicles are figures without turns of their own: `wheels.js` (`seat`, `steer`, `rammed`, `crash`, `chase`). Whoever drives moves the vehicle, and the riders go with it. Cover that breaks is in `wreck.js`.
@@ -824,6 +826,27 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 (6) Start the fight. The player drags their mini, picks an action and presses "Confirm" when it's their turn.
 
 **Watch out:** changing `cloud/` restarts the rooms, so don't publish while a group is playing. `tests/test_table_online.mjs` plays it through with a real server.
+
+### Playing together on the table
+
+Works in every World Book that uses the live table. Files: `docs/maps/table/party.js` (server), `together.js` (page), `signs.js` (colours, emoji, icons).
+
+- **For everybody:** pointing, measuring, drawing, whispers (the DM reads all of them, and the page says so), emoji, a raised hand, clocks, a music link, and calm mode.
+- **Who is talking:** the DM clicks an icon; players get its name and small picture. The DM's list itself is never sent to them.
+- **The card somebody is considering** is shown to the others, unless they hide their plan.
+- **Dice that roll:** `dice3d.js` only shows what the server rolled. The numbers travel with the log line, so whoever may not read the line gets no dice. A monster's dice go only to the DM.
+- **Weather and scenes:** `sky.js` draws rain, snow, mist and more on its own canvas. `roofs.js` (`skies`, `setRoof`, `lidded`) says which spaces have a roof: rain and snow stay out of those, the fog doesn't clear there from afar, and the building from outside follows it. A map may say it (`sky`, `roofed`), the rest is guessed, and the DM changes it per room or with a brush (Fog & light). A scene is a shown picture (`session.js`, kind `scene`) that fills the screen.
+- **Flags:** a spot with a few words, kept with the drawings (`ink`, kind `flag`) but not wiped with them. Whoever put it there or the DM takes it away.
+- **Words in a language:** a shown text can carry `read`, the players who can read it. The others get only the description (`sign`), and never which language it is. In D&D the page ticks whoever knows the language (`tongues` in `site.js`).
+- **Parts switched off** for a campaign (`uses` in `site.js`) have no button in the bar.
+- **Loose things:** `loose.js`. They lie on the board, and whoever carries one has it in `holds` on their figure. It goes along to the next board, not yet onto the character sheet.
+- **Spots and travel points:** a special area can have `does` (`text`, `wake`, `change`, `board`). Stepping on it puts a line in the DM's "Ready for you" box; nothing happens by itself. `does` is never sent to players.
+
+Mistakes to avoid: every message has a field `n`, the page's own number for it, so never use `n` for anything else. Message names are shared by all files of the table: `react` was taken twice once, and reactions in fights stopped working.
+
+**Two computers as DM:** before a fight is written on the sheets, the page asks the table with `claim`, and only one computer gets it.
+
+**Stairwells in 3D:** `view3d.js` keeps a map `well` of everything that goes down, with its neighbours. The lid on the storeys below and `raise` in `towers3d.js` stay open there.
 
 ## A layout for one person's very wide screen
 

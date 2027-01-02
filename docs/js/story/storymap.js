@@ -1,5 +1,7 @@
 // The bubble map: bubbles inside bubbles, as deep as you like, tied together with strings.
 // Everything is measured from the bubble you're in (the frame), not from the top, so the thousandth bubble down is as sharp as the first.
+import { badge as flag, marksOn, markIt } from '../together/marks.js';
+import { usesOf } from '../together/options.js';
 import { esc } from '../shared/text.js';
 import { TYPES, COLORS, spot } from '../shared/savedrules.js';
 import { icon, btn, menu, gestures, say, dots, trail } from '../shared/ui.js';
@@ -71,7 +73,7 @@ export function mapView(S, host, at) {
       }
       const cls = `st-b${S.can(b) && b.see === 'none' ? ' secret' : ''}${open ? ' open' : ''}${dim ? ' dim' : ''}${over === b.id || tie?.from === b.id ? ' on' : ''}${face ? ' faced' : ''}`;
       const on = (b.d.fights || []).filter(f => !f.done), k = Math.max(7, Math.min(13, r * 0.28)), badge = on.length && r >= 14 ? `<g class="st-fight" transform="translate(${(x + r * 0.72).toFixed(1)} ${(y - r * 0.72).toFixed(1)}) scale(${(k / 12).toFixed(2)})"><title>${esc(on.map(f => { const t = sums(S.DB, f, playersOf(S)); return `${f.name || 'A fight'}: ${t.n} ${t.n === 1 ? 'monster' : 'monsters'}, ${t.hp} HP, ${t.minutes} minutes a round`; }).join('\n'))}</title><circle r="12"/><path d="M-6-6 5 5M6-6-5 5M1 6l5-5M-1 6l-5-5M4 4l3 3M-4 4l-3 3"/></g>` : '';
-      return `<g class="${cls}" style="--c:${colorOf(b.d)}" data-b="${b.id}" tabindex="0" role="link" aria-label="${esc(`${b.d.name}, ${TYPES[b.d.type]}${count ? `, ${count}` : ''}`)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>${face ? `<image href="${face}" x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" preserveAspectRatio="xMidYMid slice"/><circle class="rim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>` : ''}${label}${badge}</g>${open ? kids(b.id) : ''}`;
+      return `<g class="${cls}" style="--c:${colorOf(b.d)}" data-b="${b.id}" tabindex="0" role="link" aria-label="${esc(`${b.d.name}, ${TYPES[b.d.type]}${count ? `, ${count}` : ''}`)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>${face ? `<image href="${face}" x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(2 * r).toFixed(1)}" height="${(2 * r).toFixed(1)}" preserveAspectRatio="xMidYMid slice"/><circle class="rim" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>` : ''}${label}${badge}${flags?.on.has(b.id) && r >= 10 ? flag(flags.P, flags.on.get(b.id), x - r * 1.3, y, r) : ''}</g>${open ? kids(b.id) : ''}`;
     }).join('');
     svg.innerHTML = kids(top) || '';
     if (focus) svg.querySelector(`[data-b="${focus}"]`)?.focus({ preventScroll: true });
@@ -80,6 +82,8 @@ export function mapView(S, host, at) {
   }
   const deepColor = id => S.strings.some(t => t.d.color === lit && (t.d.a === id || t.d.b === id)) || below(id).some(k => D(k).color === lit);
   const below = id => { const out = []; const walk = u => { for (const k of kidsOf(u)) { out.push(k.id); walk(k.id); } }; walk(id); return out; };
+  /** What the party marked on this map (js/together/marks.js). */
+  let flags = null; const findFlags = () => { const P = S.team?.(); flags = P && usesOf(P.game, P.camp).places ? { P, on: marksOn(P) } : null; }; findFlags();
   const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
   /** The bubble you're in: it holds the middle of the map and fills most of it. */
   const inside = () => { const big = d => d.r > Math.min(W, H) * 0.36 && Math.hypot(d.x - W / 2, d.y - H / 2) < d.r, hit = drawn.filter(big).pop(); if (hit) return hit.id; return top && px(top)?.r > 1e6 ? top : ''; };
@@ -142,7 +146,7 @@ export function mapView(S, host, at) {
       const s = e.target.closest?.('[data-s]')?.dataset.s, b = S.by.get(e.target.closest?.('[data-b]')?.dataset.b || hit(p)), r = svg.getBoundingClientRect(), x = r.left + p.x, y = r.top + p.y; if (s) return S.tieDialog(S.items.get(s));
       if (!b) return menu(x, y, [...(S.edit ? [['Add a bubble here', () => addAt('', p), { icon: 'plus' }], ...(S.dm ? [['Add a template here', () => paste(''), { icon: 'copy' }]] : [])] : []), ['See everything', () => fly(''), { icon: 'fit' }]]);
       const can = S.can(b), size = f => S.put({ id: b.id, d: { r: Math.max(0.03, Math.min(b.up ? 0.6 : 0.9, b.d.r * f)) } });
-      menu(x, y, [['Open its board', () => S.go(b.id), { icon: 'pin' }], ['Zoom in', () => fly(b.id), { icon: 'plus' }], ...(S.edit ? [['Add a bubble inside', () => addAt(b.id, p), { icon: 'plus' }], ...(S.dm ? [['Add a template inside', () => paste(b.id), { icon: 'copy' }], ['Copy as a block', () => copyBlock(S, b.id), { icon: 'copy' }]] : []), ['Tie a string from here', () => { setTie(true); tied(b.id); }, { icon: 'string' }]] : []),
+      menu(x, y, [['Open its board', () => S.go(b.id), { icon: 'pin' }], ['Zoom in', () => fly(b.id), { icon: 'plus' }], ...(S.edit && flags ? [[(flags.on.get(b.id) || []).some(i => i.owner === flags.P.me) ? 'Change my mark' : 'Mark it for the party', () => markIt(flags.P, { id: b.id, name: b.d.name }).then(() => { findFlags(); redraw(); }), { icon: 'mark' }]] : []), ...(S.edit ? [['Add a bubble inside', () => addAt(b.id, p), { icon: 'plus' }], ...(S.dm ? [['Add a template inside', () => paste(b.id), { icon: 'copy' }], ['Copy as a block', () => copyBlock(S, b.id), { icon: 'copy' }]] : []), ['Tie a string from here', () => { setTie(true); tied(b.id); }, { icon: 'string' }]] : []),
         ...(can && S.dm ? [['Set up a fight here', () => editFight(S, b.id), { icon: 'swords' }]] : []), ...(can ? ['-', { html: dots(b.d.color, S.names), f: t => { if (!t.dataset || !('color' in t.dataset)) return false; S.put({ id: b.id, d: { color: t.dataset.color } }); } }, ['Bigger', () => size(1.25), { icon: 'plus' }], ['Smaller', () => size(0.8), { icon: 'minus' }], b.see === 'none' ? ['Show it to everyone', () => S.share(b.id, 'all'), { icon: 'eye' }] : ['Hide it from everyone', () => S.share(b.id, 'none'), { icon: 'shut' }], ['Change its details', () => S.details(b.id), { icon: 'edit' }], '-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : S.dm && S.edit ? ['-', ['Delete', () => S.remove(b.id), { icon: 'bin', danger: true }]] : [])]);
     },
   });
@@ -167,5 +171,5 @@ export function mapView(S, host, at) {
   const names = () => { $('#stNames').innerHTML = [...S.by.values()].map(b => `<option value="${esc(b.d.name)}">`).join(''); };
   const ro = new ResizeObserver(() => redraw()); ro.observe(map); legend(); names();
   if (at !== undefined && S.by.has(at)) fly(at, !cam.k); else if (!cam.k) fly('', true); else redraw();
-  return { refresh() { if (cam.frame && !S.by.has(cam.frame)) fly('', true); crumbAt = null; legend(); names(); redraw(); }, busy: () => svg.classList.contains('dragging'), end() { dead = true; stop(); ro.disconnect(); document.removeEventListener('keydown', key); } };
+  return { refresh() { findFlags(); if (cam.frame && !S.by.has(cam.frame)) fly('', true); crumbAt = null; legend(); names(); redraw(); }, busy: () => svg.classList.contains('dragging'), end() { dead = true; stop(); ro.disconnect(); document.removeEventListener('keydown', key); } };
 }

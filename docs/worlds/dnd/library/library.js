@@ -15,7 +15,8 @@ import { facts } from '../spells/spellfacts.js';
 import { KIND } from '../items/browse.js';
 import { dmItems } from '../../../js/story/dm.js';
 import { styles } from '../../../js/shared/ui.js';
-import { ROOMS, RACKS, rackOf, inVault } from './racks.js';
+import { canMake } from '../items/made.js';
+import { ROOMS, RACKS, rackOf, diyOf, inVault } from './racks.js';
 import { furniture } from './furniture.js';
 import { door, guard } from './guard.js';
 import { spellCases, spellPlace, openSpellBook } from './spellbooks.js';
@@ -30,7 +31,7 @@ let kept = null;
 function stock(L) {
   if (kept?.L === L) return kept.on;
   const on = new Map([...RACKS.keys()].map(id => [id, []]));
-  for (const r of L.rows) { if (r.e.o.dm) { on.get('locked').push(r); continue; } on.get(rackOf(r.e.o, r.f)).push(r); if (inVault(r.f)) on.get('vault').push(r); }
+  for (const r of L.rows) { if (r.e.o.dm) { on.get('locked').push(r); continue; } if (r.e.o.made) { on.get(diyOf(r.f)).push(r); continue; } on.get(rackOf(r.e.o, r.f)).push(r); if (inVault(r.f)) on.get('vault').push(r); }
   kept = { L, on }; return on;
 }
 
@@ -59,16 +60,18 @@ const floor = `<div class="gl-floor" aria-hidden="true"><div class="gl-boards"><
 function building(R, L, old, on, params, site) {
   const { view, setTitle } = site; setTitle('The Grand Library');
   const things = [...on].reduce((n, [id, l]) => n + (id === 'vault' || id === 'locked' ? 0 : l.length), 0), locked = on.get('locked').length, shut = !isDM();
-  const rooms = ROOMS.map(r => ({ ...r, has: r.has.filter(([id]) => on.get(id).length) })).filter(r => r.has.length);
+  const diy = ROOMS.find(r => r.floor), own = diy.has.reduce((n, [id]) => n + on.get(id).length, 0), rooms = ROOMS.filter(r => !r.floor).map(r => ({ ...r, has: r.has.filter(([id]) => on.get(id).length) })).filter(r => r.has.length);
   view.innerHTML = `<section class="page library gl"><h1>The Grand Library</h1><p class="lede small">Everything a hero might learn, cast, wear or stumble over, all in one building. Wander around, and open whatever catches your eye.</p>
     <form class="gl-ask" autocomplete="off"><label>Ask the librarian <input type="search" name="q" placeholder="Fireball, cloak, healing, fly…"></label></form>
     <div class="gl-found" hidden></div>
-    <div class="gl-all"><nav class="gl-go" aria-label="Go to"><a href="#" data-to="spells">Spells</a><a href="#" data-to="feats">Feats</a>${rooms.map(r => `<a href="#" data-to="${r.id}" class="down">${esc(r.n)}</a>`).join('')}${on.get('vault').length ? '<a href="#" data-to="deep" class="down">The Vault</a>' : ''}</nav>
+    <div class="gl-all"><nav class="gl-go" aria-label="Go to"><a href="#" data-to="spells">Spells</a><a href="#" data-to="feats">Feats</a>${rooms.map(r => `<a href="#" data-to="${r.id}" class="down">${esc(r.n)}</a>`).join('')}${on.get('vault').length ? '<a href="#" data-to="deep" class="down">The Vault</a>' : ''}<a href="#" data-to="diy" class="down">${esc(diy.n)}</a></nav>
       <div class="stacks"><div id="gl-spells"><h2 class="gl-h">The hall of spells <small>${many(R.spells.length, 'spell')}</small></h2>${spellCases(R, old)}</div><div id="gl-feats"><h2 class="gl-h">The hall of feats <small>${many(R.feats.length, 'feat')}</small></h2>${featCases(R)}</div></div>
       ${floor}
       <div class="gl-below"><header class="gl-down">${torch}<div><h2>The cellar</h2><p>${many(things, 'thing')}, each where you’d look for it. Pick a piece of furniture to see what’s on it.</p></div>${torch}</header>
         ${rooms.map(r => `<section class="gl-room gl-${r.id}" id="gl-${r.id}"><h3><span>${esc(r.n)}</span></h3><p>${esc(r.say)}</p><div class="gl-racks" style="--n:${ROW[r.has.length] || 6}">${r.has.map(([id]) => piece(id, many(on.get(id).length, 'thing'))).join('')}</div></section>`).join('')}
         <section class="gl-room gl-deep" id="gl-deep"><h3><span>${locked || shut ? 'Two last doors' : 'The last door'}</span></h3><p>The deepest part of the building. It’s very quiet here.</p><div class="gl-racks big">${on.get('vault').length ? piece('vault', `${many(on.get('vault').length, 'treasure')}, legendary and beyond`) : ''}${shut ? door() : locked ? piece('locked', `${many(locked, 'secret')} · only you get past the guard`) : ''}</div></section>
+        <div class="gl-steps" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
+        <section class="gl-room gl-diy" id="gl-diy"><h3><span>${esc(diy.n)}</span></h3><p>${esc(diy.say)} ${own ? `${many(own, 'thing')} so far.` : 'The benches are still empty.'}</p><div class="gl-racks" style="--n:5">${diy.has.map(([id, n]) => (on.get(id).length ? piece(id, many(on.get(id).length, 'thing')) : `<span class="gl-piece gl-bare">${furniture(id)}<i></i><strong>${esc(n)}</strong><small>Nothing on it yet</small></span>`)).join('')}</div>${canMake() ? '<p class="gl-make"><a class="btn" href="#/items?make=1">Make something for it</a></p>' : ''}</section>
         <p class="gl-up"><button type="button" class="btn" data-to="top">Climb back up</button></p></div></div></section>`;
   const root = view.firstElementChild, $ = s => root.querySelector(s), form = $('.gl-ask'), found = $('.gl-found'), all = $('.gl-all'); let index = null, t = 0;
   const go = (el, smooth) => el?.scrollIntoView({ behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant', block: 'center' });
@@ -108,9 +111,9 @@ function rack(K, rows, at, { view, setTitle, DB }) {
   const groups = new Map(), put = (k, r) => groups.set(k, [...(groups.get(k) || []), r]), chests = K.id === 'locked';
   for (const r of rows) for (const k of chests ? (hides.get(r.e.n)?.length ? new Set(hides.get(r.e.n)) : [r.e.o.book || 'Other']) : [r.f.rarity[0]]) put(k, r);
   const order = [...groups.keys()].sort(chests ? cmp : (a, b) => RARITY.indexOf(a) - RARITY.indexOf(b));
-  const line = r => KIND.items.line(r.f, r.e.o).filter(x => x && x !== r.e.o.rarity && !(chests && x === r.e.o.book)).join(' · ');
+  const line = r => [...KIND.items.line(r.f, r.e.o)].filter(x => x && x !== r.e.o.rarity && !(chests && x === r.e.o.book)).join(' · ');
   const tag = r => `<li data-hay="${esc(plain(`${r.e.n} ${r.f.rarity.join(' ')} ${line(r)}`))}"><button type="button" class="gl-tag" data-n="${esc(r.e.n)}"><i class="gl-seal ${SEAL[r.f.rarity[0]] || 'varies'}"></i><strong>${esc(r.e.n)}</strong><span>${esc(line(r))}</span></button></li>`;
-  view.innerHTML = `<section class="page library gl gl-inside"><div class="gl-below"><nav class="crumbs"><a href="#/library?at=${K.id}">‹ Back to the cellar</a></nav>
+  view.innerHTML = `<section class="page library gl gl-inside"><div class="gl-below"><nav class="crumbs"><a href="#/library?at=${K.id}">‹ Back to ${K.id.startsWith('diy-') ? 'the DIY floor' : 'the cellar'}</a></nav>
     <header class="gl-top">${furniture(K.id)}<div><p>${esc(K.room)}</p><h1>${esc(K.n)}</h1><p>${esc(K.say)}</p><form autocomplete="off">${rows.length > 8 ? `<input type="search" name="q" placeholder="Look through ${many(rows.length, 'thing')}" aria-label="Look through ${esc(K.n)}">` : ''}</form></div></header>
     ${order.map(k => { const l = groups.get(k).sort((a, b) => cmp(a.e.n, b.e.n)), list = `<ul class="gl-tags">${l.map(tag).join('')}</ul>`; return chests ? `<details class="gl-chest"><summary>${esc(k)} <small>${many(l.length, 'thing')}</small></summary>${list}</details>` : `<section><h2>${order.length > 1 || k !== 'Mundane' ? `${titleOf(k)} <small>${l.length}</small>` : ''}</h2>${list}</section>`; }).join('')}
     <p class="gl-none" hidden>Nothing like that here.</p></div></section>`;

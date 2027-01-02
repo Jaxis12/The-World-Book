@@ -1,22 +1,35 @@
 // Call of Cthulhu's content: every book is a pack (game-cthulhu-<book>), merged here in book order: the rules first, then campaigns by number.
 // A pack: { format: 'world-book-pack', game: 'cthulhu', book: { id, name, short, n }, ...LISTS } (personal/books/cthulhu/pack/SCHEMA.md).
 // An entry with an id that's already there is replaced by the later book's. A new book is only a new pack: nothing here changes.
-// Everyone who may open the game sees all of it, the Keeper's side too (the owner's decision, 2026-12-25).
+// Rules, monsters, spells and gear are for everyone. Published stories are hidden (2027-01-01): packs with hidden: true, only for the DM and whoever the DM
+// lets run one. What a Keeper shows from them reaches the players through reveal.js, which adds it here, marked shown.
 import { cloud } from '../../js/shared/cloud.js';
+import { shelf } from '../../js/shared/saved.js';
 import { esc } from '../../js/shared/text.js';
 
 export const LISTS = ['chapters', 'places', 'people', 'handouts', 'maps', 'timeline', 'rules', 'tables', 'spells', 'tomes', 'artifacts', 'house', 'skills', 'occupations', 'weapons', 'gear', 'art'];
-export const COC = { books: [], by: {}, tutorial: null };
+export const COC = { books: [], by: {}, tutorial: null, made: 0 };
 for (const k of LISTS) COC[k] = [];
 export const CHARS = { str: 'STR', con: 'CON', siz: 'SIZ', dex: 'DEX', int: 'INT', app: 'APP', pow: 'POW', edu: 'EDU' };
 
 const ours = p => p && typeof p === 'object' && p.game === 'cthulhu', isPack = p => ours(p) && !p.tutorial;      // the tutorial's lessons (learn-state.js) come as a pack too, but they're no book
 const lessons = got => { const t = got.map(x => x.pack).filter(p => p.tutorial && Array.isArray(p.lessons) && Array.isArray(p.parts)); COC.tutorial = t[t.length - 1] || null; };
 let built = null;      // which packs COC was made from
+const HID = 'dm-cthulhu-', kept = new Map();
+/** The secret stories this person may have, kept in this browser until they change. One that can't be fetched now comes the next time. */
+async function hidden() {
+  const one = async w => { try {
+    let got = kept.get(w.id); if (got?.changed !== w.changed) got = await shelf.get(`pack:${w.id}`).catch(() => null);
+    if (got?.changed !== w.changed) { const p = await cloud.call('GET', `/s/${w.id}`); got = { changed: w.changed, pack: JSON.parse(p.data) }; shelf.put(`pack:${w.id}`, got).catch(() => {}); }
+    kept.set(w.id, got); return ours(got.pack) ? { id: w.id, changed: got.changed, pack: { ...got.pack, hidden: true } } : null;
+  } catch { return null; } };
+  return (await Promise.all(cloud.mine().filter(p => p.id.startsWith(HID)).map(one))).filter(Boolean);
+}
 /** Reads the packs this person has. True when there's any content. */
 export async function load() {
   await cloud.packsReady(); let got = cloud.shared().filter(x => ours(x.pack));
   if (!got.some(x => isPack(x.pack)) && cloud.who() && !cloud.who().off) { await cloud.fresh(0).catch(() => {}); got = cloud.shared().filter(x => ours(x.pack)); }
+  if (got.length) got = [...got, ...await hidden()];
   const now = got.map(x => `${x.id}@${x.changed}`).sort().join(); if (now !== built) { built = now; build(got.map(x => x.pack)); lessons(got); } return COC.books.length > 0;
 }
 /** Asks the server what's new, at most once a minute, for a browser that has only some of the packs or old ones. True when the book has changed since it was last read. */
@@ -30,12 +43,12 @@ export function build(packs) {
   for (const p of [...packs].filter(isPack).sort((a, b) => order(a) - order(b))) {
     const bk = p.book || { id: 'other', name: p.name || 'Another book' }; if (!COC.books.some(b => b.id === bk.id)) COC.books.push(bk);
     for (const k of LISTS) for (const x of p[k] || []) {
-      if (!x || (!x.id && k !== 'timeline')) continue; const e = { ...x, src: bk.id }, i = x.id ? COC[k].findIndex(y => y.id === x.id) : -1;
+      if (!x || (!x.id && k !== 'timeline')) continue; const e = { ...x, src: bk.id, ...(p.hidden ? { hidden: true } : {}) }, i = x.id ? COC[k].findIndex(y => y.id === x.id) : -1;
       if (i < 0) COC[k].push(e); else COC[k][i] = e;
     }
   }
   for (const k of LISTS) COC.by[k] = new Map(COC[k].filter(x => x.id).map(x => [x.id, x]));
-  return COC;
+  COC.made++; return COC;
 }
 export const get = (k, id) => COC.by[k]?.get(id);
 export const chapterName = id => get('chapters', id)?.name || (id ? id[0].toUpperCase() + id.slice(1) : '');

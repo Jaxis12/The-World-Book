@@ -25,6 +25,8 @@ import { dress } from './pages/dark.js';
 import { useArt, thumb } from './monsters/thumb.js';
 import { learnRoute } from './tutorial/learn.js';
 import { walk } from './tutorial/guide.js';
+import './items/middle.js';      // adds its pages to the story, as does the inbox
+import './items/asks.js';
 import { watchTable } from '../../js/maps/play.js';
 
 let DB = null;

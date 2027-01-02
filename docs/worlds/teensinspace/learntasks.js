@@ -117,6 +117,7 @@ export const TASKS = {
   // the front board and the journal
   'front.open': story('', { point: () => ['.st-tabs a[href$="/front"]'], done: x => !!x.camp && x.hash.startsWith(g(x, '/story/front')) }),
   'front.note': story('/front', { saw: x => mine(x, 'p').filter(p => typed(p.d.text) || typed(p.d.title)).map(p => p.id), point: () => ['.pin.writing textarea', '.bd-bar [data-do=note]'], done: x => !!fresh(x, 'p', p => !p.d.up && (typed(p.d.text) || typed(p.d.title))) }),
+  'ours.open': story('', { point: () => ['.st-tabs a[href*="/together"]'], done: x => !!x.camp && x.hash.startsWith(g(x, '/story/together')) }),
   'maps.open': story('', { point: () => ['.st-tabs a[href$="/maps"]'], done: x => !!x.camp && x.hash.startsWith(g(x, '/story/maps')) }),
   'journal.open': story('', { point: () => ['.st-tabs a[href*="/journal"]'], done: x => !!x.camp && x.hash.startsWith(g(x, '/story/journal')) }),
   'journal.write': story('/journal', { saw: x => ids(x, 'p'), point: () => ['[data-do=write]'], done: x => !!fresh(x, 'p') }),

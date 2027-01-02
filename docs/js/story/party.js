@@ -23,7 +23,7 @@ export async function toSeveral(list, kind = 'hurt') {
 /** Whether the players can look each other up, and the button for it. */
 function sharing(S) {
   const b = S.partyBubble(), what = 'what everyone can do, without Hit Points, gold, notes or secret items.', text = !b ? `Your players can’t look each other up yet. A party bubble shows them ${what}` : b.see === 'none' ? 'Only you see the party bubble now.' : `${esc(S.who(b).replace(/^Only /, ''))} can look the party up in ${esc(b.d.name)}: ${what}`;
-  return `<p class="pt-share">${text} ${b ? `${b.see === 'none' ? `<button type="button" class="btn small" data-share="${b.id}">Show it to them</button> ` : ''}<a class="btn small" href="${S.href(b.id)}">Open the party bubble</a>` : `<button type="button" class="btn small primary" data-share="new">${icon('plus')} Add a party bubble</button>`}</p>`;
+  return `<p class="pt-share"><a class="btn small" href="#/story/middle">Group analysis</a> <a class="btn small" href="#/story/inbox">Inbox</a></p><p class="pt-share">${text} ${b ? `${b.see === 'none' ? `<button type="button" class="btn small" data-share="${b.id}">Show it to them</button> ` : ''}<a class="btn small" href="${S.href(b.id)}">Open the party bubble</a>` : `<button type="button" class="btn small primary" data-share="new">${icon('plus')} Add a party bubble</button>`}</p>`;
 }
 export function partyView(S, host) {
   let key = '', list = [];

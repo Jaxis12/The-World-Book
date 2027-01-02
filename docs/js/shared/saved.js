@@ -60,13 +60,14 @@ export class Book {
 }
 
 // ---- this browser's own storage. If it's turned off, everything still works until the page is closed.
-let db = null;
+let db = null, silent = false;
 const open = () => new Promise(done => {
-  if (viewing) return done();      // the player view is only kept while the tab is open
+  if (silent || viewing) return done();      // the player view is only kept while the tab is open
   try {
-    const q = indexedDB.open('worldbook', 1);
+    // Now and then a browser never answers. Then it isn't used again until the page is opened anew: half a store would say it has everything.
+    const q = indexedDB.open('worldbook', 1), late = setTimeout(() => { silent = true; done(); }, 5000);
     q.onupgradeneeded = () => { for (const s of ['items', 'pictures', 'about']) q.result.createObjectStore(s); };
-    q.onsuccess = () => { db = q.result; db.onversionchange = () => db.close(); done(); }; q.onerror = q.onblocked = () => done();
+    q.onsuccess = () => { clearTimeout(late); if (silent) return q.result.close(); db = q.result; db.onversionchange = () => db.close(); done(); }; q.onerror = q.onblocked = () => { clearTimeout(late); done(); };
   } catch { done(); }
 });
 const disk = (store, mode, f) => new Promise(done => { if (!db) return done(); try { const t = db.transaction(store, mode), q = f(t.objectStore(store)); t.oncomplete = () => done(q?.result); t.onerror = t.onabort = () => done(); } catch { done(); } });

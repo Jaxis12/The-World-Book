@@ -21,6 +21,7 @@ another game. Astroprisma and Cthulhu answer "what is a campaign?" in their own 
 | The game master shows places one by one, or a quest line does it by itself | [Revealing the story, by hand and along a quest line](#revealing-the-story-by-hand-and-along-a-quest-line) |
 | Names in text that link by themselves | [Links between names](#links-between-names) |
 | A searchable list of everything written | [Journal](#journal) |
+| A board the whole party fills, a calendar, the order of the story, what tonight needs, parts to switch off | [The party's own pages](#the-partys-own-pages-the-story-guide-and-the-switches) |
 | Paste a place, person or quest as text | [Building blocks and the templates box](#building-blocks-and-the-templates-box) |
 | A whole adventure set up in one press | [Ready-made campaigns and known places](#ready-made-campaigns-and-known-places) |
 | A list of a campaign's people | [People: tabs and the row on a board](#people-tabs-and-the-row-on-a-board) |
@@ -349,7 +350,7 @@ master, the flag starts hidden. When the players have found the mill, right-clic
 | `docs/js/maps/templates.js` (`library`) | everybody's templates: their own, the shared ones, and for the owner every player's |
 | `docs/js/maps/travels.js` | travel maps: saving them to a campaign, and what its players get to see |
 | `docs/css/maps.css` | its looks. It loads itself, and takes its colors from the book |
-| `docs/maps/` | the builder itself: a copy, made in the owner's private folder. Never change it by hand |
+| `docs/maps/` | the builder itself: a copy, made in the owner's private folder. Never change it by hand. A room's "Above it" says whether it has a roof; the live table guesses the rest (`docs/maps/table/roofs.js`) |
 
 **Who has it:** all six games have the tab. A map on a bubble, "Set it up to play" and "Join map" are in D&D, Lancer, Cyberpunk RED, Call of Cthulhu and Teens in Space. Astroprisma has no fights on a map: there the crew can draw their ship instead.
 
@@ -472,6 +473,30 @@ you get a button to make it.
 "Session 5: the mill" and choose under "Goes on" which board it is pinned to. (3) Type "mill" in the search field: only what has that word stays. (4)
 Clear it, and group the list by place. Your entry now stands under the board you chose. (5) Go to that board: the same note hangs there.
 **Tests:** `tests/test_story.mjs`.
+
+## The party's own pages, the story guide and the switches
+
+**What it does:** "Our notes" in every campaign: a bubble board the whole party fills together, places people marked, a calendar, the story guide, the page "What I need tonight", and "What we use", where whoever runs the campaign switches parts on and off.
+**Take it when:** a group plays more than one evening. **Skip it when:** the voyage itself is the campaign (Astroprisma).
+**Where:** shared, in `docs/js/together/`:
+- `docs/js/together/keep.js` (`team`, `peopleOf`, `T`, `hand`, `latest`): what is saved and who may change it. `docs/js/together/page.js` (`partyPages`): the tabs. `docs/css/together.css`.
+- `docs/js/together/board.js`: the party's board. `docs/js/together/marks.js` (`marksOn`, `markIt`, `badge`, `forMap`): marked places, also as flags on a story map. `docs/js/together/daypage.js`, `docs/js/together/daysums.js` (`calOf`, `dateOf`, `dayOf`): the calendar.
+- `docs/js/together/guide.js` (`stepsOf`, `nextUp`, `forTonight`, `bring`, `filled`, `toText`, `fromText`, `saveText`, `addBeat`, `suggest`): the story guide. `docs/js/together/tonight.js`: tonight.
+- `docs/js/together/options.js` (`OPTIONS`, `usesOf`, `optionsBox`, `readOptions`, `saveOptions`): the switches.
+- Each game joins in with one small file: `docs/js/story/partypages.js` (D&D), `docs/worlds/teensinspace/together.js`, `docs/worlds/cyberpunkred/together.js`, `docs/worlds/lancer/together.js`, `docs/worlds/cthulhu/together.js`.
+
+**How it works:**
+- Every thing is an item of its own, kind `a`, with a `t` that starts with `tg-`. Somebody else's item can't be changed, so a player who moves another's bubble saves a `tg-hand`: the newest one counts.
+- In D&D a player isn't told who else plays, so these items are `see: 'all'` with `camp`, and `savedrules.js` (`MIDDLE`) keeps them inside the campaign. The guide and tonight's list are `see: 'none'`.
+- **The guide** is a row of beats with a kind (main, can be skipped, one of several ways, at a set time), what it leads to, what has to come first, and ties to places. `[[names]]` link like everywhere else. It can also be written as one document; ticks and ties are kept by name.
+- **Ready-made campaigns** bring their guide in their private pack (`guide` in `dm-camp-<slug>`), made only from the book. Where the order is open, or the book wasn't there to check, the beat says so.
+- **Tonight** gathers what the next beats need: places, people, fights, maps, handouts. It reads the guide, and works without one.
+- **The switches** are one shared item, `tg-uses`. What isn't in it has its default. Switching off only hides a page: nothing is deleted.
+
+**To copy it:** copy the smallest joining file (Lancer's), give it the game's places and people, put `optionsBox` in the form that starts a campaign, and a link to "What we use" on the campaign's card.
+**Watch out:** saving the guide as a document must keep the ties of beats that were there already. Never put `tg-step` or `tg-night` in `MIDDLE`: they hold secrets.
+**Example tutorial:** (1) Start a campaign. Under "What does this campaign use?" tick only what you need; the calendar is off at first. (2) Open "Our notes". The board belongs to everybody: add "The locked well" as a question. (3) On the story map, right-click a place and press "Mark it for the party": everybody sees your flag. (4) As the one who runs it, open "Story guide" and add your first beat; type `[[` to link a place. (5) Open "Tonight": what that beat needs is already there.
+**Tests:** `tests/test_together.mjs`, `tests/test_together_online.mjs`.
 
 ## Carrying the storyboard and campaign to a third game
 
@@ -1017,15 +1042,19 @@ place at a time and ticks what happened, without turning pages in a book.
 
 **To copy it:** the shape of places and clues, and the "leads here" list, fit any mystery. Swap the pages' look for your own.
 **Watch out:**
-- **A tick is a mark, not a lock.** The whole pack goes to everybody who has the book. If players must not be able to read it, put it in a `dm-` pack:
-  "Published campaigns" under [A campaign any player can run](#a-campaign-any-player-can-run).
+- **Hidden stories.** The story is in packs `dm-<id>-<story>-<part>` with `hidden: true` ("Published campaigns" under [A campaign any player can run](#a-campaign-any-player-can-run)).
+  The rules, monsters and gear stay in open packs. Split them when you build the packs, and check that no open entry tells the story.
+- **What is shown travels by itself** (`docs/worlds/cthulhu/reveal.js`). A player's page can't look up what it hasn't got. So the Keeper's browser saves one small item for each
+  thing the players have: `{ t: 'shown', v: <campaign>, k: <list>, x: <only what may be known>, pic }` (`pieces`, `share`, `soon`). A player's page lays those into the book (`take`), and every page works as before.
+  A place goes without its text and with only the clues that were found, a lead is only a name, and a link to something unknown turns into plain words. Taken back: the item goes too.
+- **Give everybody one small story of your own**, open to all: to learn with, and for a player who wants to run something at once.
 - Text out of a bought book lives in private packs only.
 
 **Example tutorial:** (1) Open the adventure and choose its first chapter. Read the start, and open "What happened when" for the order of things. (2)
 Press the first place, "The Old Mill". (3) Look at its clues. One of them has a link to the ferry: that's where it leads. (4) Press it. On the ferry's
 page, "What leads here" names the mill. (5) Your group has been to the mill? Go back and tick it as visited. (6) The chapter page now counts one place
 more.
-**Tests:** `tests/test_cthulhu.mjs` tests the pack and the leads; the pages have none.
+**Tests:** `tests/test_cthulhu.mjs` tests the pack, the leads and what goes to the players. To check yours, sign in as an ordinary player on a test server and search everything it sends.
 
 ## Handouts to give out
 

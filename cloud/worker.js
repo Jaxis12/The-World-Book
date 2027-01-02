@@ -3,8 +3,11 @@
 // never in this file, because the repo is public.
 import { levelOf, atLevel, viewAs, tidy, tidySee, seeOf, KINDS, partiesOf, crewOf, openChar, rolesOf, rootsOf } from '../docs/js/shared/savedrules.js';
 import { Table, enter, pass } from './table.js';
+import { exchange, crews, gets, dealsOf } from './exchange.js';
+import { takeOut, onlyGiven } from '../docs/worlds/dnd/items/deals.js';
 export { Table };
 const MAX = { body: 250000, items: 900000, item: 130000, batch: 300, perPlayer: 5000, picture: 1500000, pictures: 60e6, allPictures: 400e6, pack: 900000, packs: 90, name: 40, perOwner: 60, camps: 20, players: 60, wrong: 20, minutes: 10, master: 8, code: 6 };
+const TOGETHER = ['thing', 'word', 'string', 'hand', 'mark', 'days', 'event', 'next', 'coming', 'night', 'step', 'uses'].map(t => `tg-${t}`); // what a party keeps together, in D&D too (docs/js/together/keep.js)
 const OWN = 'dm-'; // packs whose ids start with this are for the DM alone: players don't get them, and don't hear about them
 const DM = 0; // the owner number of the DM's own characters
 const NOBODY = -1; // no player has this number
@@ -89,7 +92,7 @@ async function all(me, env) {
   const packs = (await env.DB.prepare('SELECT id, name, changed FROM packs ORDER BY name').all()).results.filter(p => packOk(p.id, me, r)), own = p => p.id.startsWith(OWN);
   const out = { me: { ...me, full: r.full, games: [...r.games], dmOf: [...r.dmOf], seat: [...r.seat] }, characters: chars.results, shared: packs.filter(p => !own(p)), mine: packs.filter(own) };
   if (me.role === 'dm') out.players = (await env.DB.prepare('SELECT id, name, code FROM players ORDER BY name COLLATE NOCASE').all()).results.map(p => ({ ...p, full: 1, games: GAMES }));
-  else Object.assign(out, await others(me, env), { mates: await mates(me, env) });      // the other players' names, so a player can ask them aboard a voyage they run
+  else Object.assign(out, await others(me, env), { mates: await mates(me, env), crew: await crews(me, held.rows, env) });      // the other players' names, so a player can ask them aboard a voyage they run
   if (r.dmOf.size) out.log = (await env.DB.prepare('SELECT at, camp, what FROM role_log WHERE camp IN (SELECT value FROM json_each(?)) ORDER BY n DESC LIMIT 20').bind(JSON.stringify([...r.dmOf])).all()).results;
   return out;
 }
@@ -114,18 +117,36 @@ async function others(me, env) {
   return { party: [...party.values()], parties: [...parties.keys()], legends: rows.filter(r => r.ch.legend).map(give) };
 }
 
+/**
+ * What's in a D&D character's inventory has to add up (docs/worlds/dnd/items/deals.js): what it gave away is out of it, and a thing somebody made is only in it when the DM gave it.
+ * What doesn't fit is taken out and the rest is saved, so nobody's character ever gets stuck. Gives what to save, and what to tell the page when that's something else.
+ */
+async function addUp(me, id, b, rev, env) {
+  const o = JSON.parse(b.data), c = o.character; if (o.game) return null; await catchUp(env); const from = !rev && typeof b.other === 'string' ? b.other : id, deals = dealsOf(held.rows, from), out = takeOut(c, deals, from); let cut = [];
+  if (me.role !== 'dm') {
+    const has = c.bag?.length || c.gear?.bought?.length || c.gear?.found?.length, was = has && await env.DB.prepare('SELECT data FROM characters WHERE id = ? AND owner = ?').bind(from, me.id).first(), mine = r => r.kind === 'i' && !r.gone && r.owner === DM && r.d.to === from;
+    if (has) cut = onlyGiven(was ? JSON.parse(was.data).character : null, c, { deals, parcels: [...held.rows.values()].filter(mine).map(r => ({ id: r.id, d: r.d })), names: [...held.rows.values()].filter(r => r.kind === 'a' && !r.gone && r.see !== 'none' && r.raw.includes('"made"') && r.d.g === 'dnd' && r.d.t === 'made').map(r => r.d.name) });
+  }
+  const data = JSON.stringify(o); return data === b.data ? null : { data, tell: out.length || cut.length ? { data, ...(cut.length ? { cut } : {}) } : {} };
+}
+/** A parcel from a player who runs a campaign has arrived: it's cleared away here, because their book can't see that it has. Not while the thing isn't identified yet. */
+async function arrived(id, data, env) {
+  const c = JSON.parse(data).character, done = [...held.rows.values()].filter(r => r.kind === 'i' && !r.gone && r.up && r.up !== '~' && r.owner === DM && r.d.to === id && c.got?.some(g => g[0] === r.id) && !(r.d.real && c.bag?.some(x => x.id === r.id && x.un))).map(r => r.id);
+  if (done.length) await env.DB.prepare(`UPDATE items SET gone = 1, data = '{}', rev = rev + 1, changed = ?2, seq = (SELECT MAX(seq) + 1 FROM items) WHERE id IN (SELECT value FROM json_each(?1))`).bind(JSON.stringify(done), Date.now()).run();
+}
 async function saveCharacter(me, id, req, env) {
   const b = await body(req), rev = Number(b.rev) || 0, now = Date.now(), dm = me.role === 'dm' ? 1 : 0;
   if (typeof b.data !== 'string') throw new Stop(400, 'There’s no character in that.');
   try { if (JSON.parse(b.data)?.character?.id !== id) throw 0; } catch { throw new Stop(400, 'That isn’t a World Book character.'); }
+  const fit = await addUp(me, id, b, rev, env), tell = fit?.tell || {}; if (fit) b.data = fit.data;
   if (!rev) {
     let owner = me.id;
     if (dm && b.owner) { owner = Number(b.owner); if (!await env.DB.prepare('SELECT id FROM players WHERE id = ?').bind(owner).first()) owner = DM; }
     const made = await env.DB.prepare('INSERT INTO characters (id, owner, rev, changed, data) SELECT ?1, ?2, 1, ?3, ?4 WHERE (SELECT COUNT(*) FROM characters WHERE owner = ?2) < ?5 ON CONFLICT (id) DO NOTHING RETURNING rev, owner').bind(id, owner, now, b.data, MAX.perOwner).first();
-    if (made) return { rev: made.rev, owner: made.owner, changed: now };
+    if (made) return { rev: made.rev, owner: made.owner, changed: now, ...tell };
   } else {
     const done = await env.DB.prepare('UPDATE characters SET data = ?1, rev = rev + 1, changed = ?2 WHERE id = ?3 AND rev = ?4 AND (owner = ?5 OR ?6) RETURNING rev, owner').bind(b.data, now, id, rev, me.id, dm).first();
-    if (done) return { rev: done.rev, owner: done.owner, changed: now };
+    if (done) { await arrived(id, b.data, env); return { rev: done.rev, owner: done.owner, changed: now, ...tell }; }
   }
   const there = await env.DB.prepare('SELECT owner, rev, changed, data FROM characters WHERE id = ?').bind(id).first();
   if (!there) throw rev ? new Stop(410, 'That character was deleted.') : new Stop(403, `That’s the most characters one player can have (${MAX.perOwner}).`);
@@ -206,7 +227,7 @@ async function getItems(me, req, env) {
 async function putItems(me, req, env) {
   const b = await body(req, MAX.items, 'save'), dm = me.role === 'dm' ? 1 : 0, list = Array.isArray(b.items) ? b.items : [], now = Date.now();
   if (!list.length || list.length > MAX.batch) throw new Stop(400, 'There’s nothing to save in that.');
-  if (!dm && list.some(i => i?.kind === 'a')) { if (list.some(i => i?.kind === 'a' && !GAMES.includes(String(i.d?.g)) && !(i.d?.g === 'dnd' && ['map', 'mapat', 'table', 'tpl', 'travel', 'trip'].includes(i.d?.t)) && !i.gone)) throw new Stop(403, 'There’s no such World Book.'); }      // another game's things, and a map for a D&D campaign they run (docs/js/maps/keep.js)
+  if (!dm && list.some(i => i?.kind === 'a')) { if (list.some(i => i?.kind === 'a' && !GAMES.includes(String(i.d?.g)) && !(i.d?.g === 'dnd' && ['map', 'mapat', 'table', 'tpl', 'travel', 'trip', 'made', 'words', 'tongue', 'mid', 'say', 'chk', 'dc', 'ask', 'reply'].concat(TOGETHER).includes(i.d?.t)) && !i.gone)) throw new Stop(403, 'There’s no such World Book.'); }      // another game's things, and for a D&D campaign they run a map (docs/js/maps/keep.js) or items they made, show or ask for (docs/worlds/dnd/items/made.js, middle.js, inbox.js)
   for (const i of list) if (!(i && /^[a-z0-9]{6,24}$/.test(i.id) && KINDS.includes(i.kind) && /^(~|[a-z0-9]{0,24})$/.test(i.up) && Number.isInteger(i.rev) && i.rev >= 0)) throw new Stop(400, 'Part of that can’t be read.');
   // The campaigns this person runs as an elected DM, or sits in as a player: what's in them, by where it is now and where it goes.
   await catchUp(env); const { dmOf, seat } = rolesOf(held.rows.values(), dm ? DM : me.id), root = rootsOf([...held.rows.values(), ...list.filter(i => !held.rows.has(i.id)).map(i => ({ id: i.id, kind: i.kind, up: i.up, d: i.kind === 's' ? { a: i.d?.a } : {} }))]);
@@ -226,6 +247,8 @@ async function putItems(me, req, env) {
   // What a character has left belongs to whoever has the character, also when the DM is the first to write it down.
   const now_ = rows.filter(r => r.kind === 'n' && !r.gone), whose = now_.length ? new Map((await env.DB.prepare(`SELECT id, owner FROM characters WHERE id IN (SELECT j.value FROM json_each(?) AS j)`).bind(JSON.stringify(now_.map(r => JSON.parse(r.data).to))).all()).results.map(c => [c.id, c.owner])) : null;
   for (const r of now_) { const to = JSON.parse(r.data).to, own = whose.get(to) ?? me.id; if (r.id !== `nowis${to}` || (!dm && own !== me.id && !plays.has(own) && !chars.has(to))) throw new Stop(403, 'That isn’t your character.'); r.owner = own; r.see = own ? '"dm"' : '"none"'; if (own !== me.id) theirs.add(r.id); }
+  // A player who runs a campaign sends something to a character in it (kind i, in that campaign): its player gets it, and nobody else can be named.
+  for (const r of dm ? [] : rows) if (r.kind === 'i' && !r.gone && theirs.has(r.id)) { const own = await gets(r.up, JSON.parse(r.data).to, held.rows, env); if (own < 1) throw new Stop(403, 'That character isn’t in this campaign.'); r.see = JSON.stringify([own]); }
   const before = await catchUp(env);
   if (!dm && rows.some(r => !r.gone)) { let n = 0; for (const r of held.rows.values()) if (r.owner === me.id && !r.gone) n++; if (n + rows.filter(r => !held.rows.has(r.id)).length > MAX.perPlayer) throw new Stop(400, 'That’s as much as one player can save. Delete some old notes first.'); }
   const done = (await env.DB.prepare(`INSERT INTO items (id, owner, kind, up, see, rev, seq, changed, gone, data)
@@ -302,6 +325,7 @@ async function route(req, env) {
     if (m === 'PUT') return savePack(id, req, env);
     if (m === 'DELETE') { await env.DB.prepare('DELETE FROM packs WHERE id = ?').bind(id).run(); return {}; }
   }
+  if (kind === 'x' && !id && m === 'POST') return exchange(me, await body(req), env, { held, catchUp, Stop });
   if (kind === 'i' && !id) {
     if (m === 'GET') return getItems(me, req, env);
     if (m === 'PUT') return putItems(me, req, env);

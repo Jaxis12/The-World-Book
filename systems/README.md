@@ -34,6 +34,7 @@ Only the shared parts (sign-in, saving, the shelf) are used as they are.
 | Campaigns and a storyboard, step by step into another game | [story.md](story.md#carrying-the-storyboard-and-campaign-to-a-third-game) |
 | Places the game master reveals, or that a quest line reveals by itself | [story.md](story.md#revealing-the-story-by-hand-and-along-a-quest-line) |
 | Any player can start and run a campaign, and invite others | [story.md](story.md#a-campaign-any-player-can-run) |
+| A party's own board, calendar, story guide, "what I need tonight", and switches per campaign | [story.md](story.md#the-partys-own-pages-the-story-guide-and-the-switches) |
 | A tutorial: the card that walks along, practice pieces | [story.md](story.md#the-guide-card-that-walks-along) |
 | A published adventure as pages, handouts, a job board, rolled missions | [story.md](story.md#which-one-to-take) |
 | A map builder, and battle maps saved to a campaign: step by step into a new World Book | [story.md](story.md#maps-from-the-map-builder-saved-to-a-campaign) |

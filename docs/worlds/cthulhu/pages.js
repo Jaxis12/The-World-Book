@@ -7,19 +7,20 @@ import { COC, load, more, painting, scrawl, brief, get } from './data.js';
 import { shaken, storyView, placeView, peopleView, papersView, mapsView, loreView, rulesView, tablesView } from './ref.js';
 import { sheetsView, list as sheetList } from './sheet.js';
 import { wallView, leave } from './story.js';
-import { casesView, caseView, leaveMaps, savedView, cases, party, current, leads } from './table.js';
+import { casesView, caseView, leaveMaps, savedView, togetherView, cases, party, current, leads } from './table.js';
 import { learnView, mark } from './learn.js';
 import { guide } from './learn-guide.js';
+import { take } from './reveal.js';
 import { watchTable } from '../../js/maps/play.js';
 
 const SECTIONS = [['', 'Call of Cthulhu'], ['investigators', 'Investigators'], ['campaigns', 'Campaigns'], ['story', 'Stories'], ['people', 'People and monsters'], ['papers', 'Handouts'], ['maps', 'Maps'], ['lore', 'Spells and tomes'], ['rules', 'Rules'], ['tables', 'Tables'], ['learn', 'Tutorial']];
 export const nav = SECTIONS.map(([k, label]) => `<a href="#/coc${k ? `/${k}` : ''}" data-nav="${k || 'coc'}">${label}</a>`).join('');
-let has = false;
+let has = false, hears = false;
 const PAGES = {
   '': (p, q, site) => home(site),
   investigators: (p, q, site) => sheetsView(p[2], q, site),
   campaigns: (p, q, site) => casesView(site, q?.get('from') || ''),
-  c: (p, q, site) => (p[3] === 'wall' ? wallView(p[2], p.slice(4), q, site) : p[3] === 'maps' ? savedView(p[2], site) : caseView(p[2], site, q.get?.('tab') || undefined)),
+  c: (p, q, site) => (p[3] === 'wall' ? wallView(p[2], p.slice(4), q, site) : p[3] === 'maps' ? savedView(p[2], site) : p[3] === 'together' ? togetherView(p[2], p[4], site) : caseView(p[2], site, q.get?.('tab') || undefined)),
   story: (p, q, site) => storyView(p[2], site),
   p: (p, q, site) => placeView(p[2], site),
   people: (p, q, site) => peopleView(p[2], site),
@@ -35,7 +36,7 @@ const PAGES = {
 };
 export async function open() {
   for (const f of ['coc.css', 'learn.css']) if (!document.querySelector(`link[href$="cthulhu/${f}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`./${f}`, import.meta.url).href; document.head.append(l); }
-  has = await load(); if (cloud.who() && !cloud.who().off) await book.ready();
+  has = await load(); if (cloud.who() && !cloud.who().off) await book.ready(); take(); if (!hears) { hears = true; book.listen(() => take()); }      // before any page listens: what a Keeper shows is in the book when the page draws again
 }
 /** The campaigns of whoever is signed in, for the shelf. */
 export async function campaigns() { if (!cloud.who() || cloud.who().off) return []; await book.ready(); return cases().map(v => ({ id: v.id, name: v.d.name || 'A campaign', over: !!v.d.over, chars: party(v).map(c => c.name || 'An investigator') })); }
@@ -47,7 +48,7 @@ export const sectionOf = ([, b]) => ({ c: 'campaigns', p: 'story', s: 'lore', t:
 /** Packs may arrive after the book opened (the DM just sent them): read them again then. */
 export async function prepare(again) {
   if (cloud.who() && !cloud.who().off) { await book.ready(); watchTable('cthulhu'); }
-  if (!has) has = await load(); more().then(diff => { if (diff) { has = COC.books.length > 0; redraw(again); } });
+  if (!has) has = await load(); take(); more().then(diff => { if (diff) { take(); has = COC.books.length > 0; redraw(again); } });
   if (chosen && location.hash === '#/coc/campaigns') { const id = chosen; chosen = ''; location.hash = `#/coc/c/${id}/wall`; return false; } return true;
 }
 /** How much of the screen the menu takes: on a phone it's several lines. What stays in sight on a page stays just below it. */

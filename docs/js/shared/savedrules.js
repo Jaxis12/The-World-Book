@@ -32,8 +32,14 @@ const refOk = v => str(v, 90).toLowerCase().replace(/[^a-z0-9-]/g, '');
 /** A fight that can happen in a bubble. hp, ac and cr are only kept when they differ from the creature's own, or it has no page. */
 const fight = f => f && typeof f === 'object' && { name: str(f.name, 80), note: str(f.note, 4000), party: num(f.party, 0, 30, 0), done: f.done === true, ...(f.real && typeof f.real === 'object' ? { real: clock(f.real) } : {}),
   foes: list(f.foes, 40, x => x && typeof x === 'object' && (x.ref || x.name) && { ref: refOk(x.ref), name: str(x.name, 80), n: Math.round(num(x.n, 1, 500, 1)), hp: Math.round(num(x.hp, 0, 99999, 0)), ac: Math.round(num(x.ac, 0, 99, 0)), cr: str(x.cr, 5) }) };
+/** What goes along with a thing somebody made (D&D's items/made.js): its own numbers, its picture, and that there's writing on it (wr). Never the words or their language: those are an item of their own that only its readers are sent. Null when there's nothing. */
+export const madeOf = m => { if (!m || typeof m !== 'object' || Array.isArray(m)) return null; const w = m.w, a = m.a, c = m.ch, o = {
+  ...(idOk(m.id) ? { id: m.id } : {}), ...(idOk(m.pic) ? { pic: m.pic } : {}), ...(num(m.lb, 0, 1e5, 0) ? { lb: num(m.lb, 0, 1e5, 0) } : {}), ...(Math.round(num(m.plus, 0, 3, 0)) ? { plus: Math.round(num(m.plus, 0, 3, 0)) } : {}), ...(idOk(m.wr) ? { wr: m.wr, ...(m.sign ? { sign: str(m.sign, 200) } : {}) } : {}),
+  ...(w && typeof w === 'object' && /^(\d{1,2}d\d{1,3}|\d{1,3})$/.test(w.dmg) ? { w: { dmg: w.dmg, type: str(w.type, 20), props: list(w.props, 12, p => str(p, 30)), cat: w.cat === 'simple' ? 'simple' : 'martial', ...(w.mastery ? { mastery: str(w.mastery, 20) } : {}), ...(/^\d{1,2}d\d{1,3}$/.test(w.vers) ? { vers: w.vers } : {}), ...(w.ranged ? { ranged: true } : {}), ...(/^\d{1,4}\/\d{1,4}$/.test(w.range) ? { range: w.range } : {}) } } : {}),
+  ...(a && typeof a === 'object' && ['light', 'medium', 'heavy', 'shield'].includes(a.kind) ? { a: { kind: a.kind, base: Math.round(num(a.base, 1, 30, 10)), dex: Math.round(num(a.dex, 0, 99, 0)), ...(num(a.str, 0, 30, 0) ? { str: Math.round(num(a.str, 0, 30, 0)) } : {}), ...(a.noisy ? { noisy: true } : {}) } } : {}),
+  ...(c && typeof c === 'object' && num(c.max, 0, 200, 0) >= 1 ? { ch: { max: Math.round(num(c.max, 1, 200, 1)), back: /^(all|\d*d\d+([+-]\d+)?|\d+)$/.test(c.back) ? c.back : '', when: one(c.when, { dawn: 1, dusk: 1, midnight: 1 }, '') } } : {}) }; return Object.keys(o).length ? o : null; };
 /** Something from the item library, or like it. */
-const thing = i => ({ name: str(i.name, 120), kind: str(i.kind, 80), rarity: str(i.rarity, 40), ...(num(i.gp, 0, 1e8, 0) ? { gp: num(i.gp, 0, 1e8, 0) } : {}), ...(i.attune ? { attune: typeof i.attune === 'string' ? i.attune.slice(0, 120) : true } : {}), ...(i.d ? { d: str(i.d, 3000) } : {}) });
+const thing = i => ({ name: str(i.name, 120), kind: str(i.kind, 80), rarity: str(i.rarity, 40), ...(num(i.gp, 0, 1e8, 0) ? { gp: num(i.gp, 0, 1e8, 0) } : {}), ...(i.attune ? { attune: typeof i.attune === 'string' ? i.attune.slice(0, 120) : true } : {}), ...(i.d ? { d: str(i.d, 3000) } : {}), ...(i.m && madeOf(i.m) ? { m: madeOf(i.m) } : {}) });
 /** Something to be found in a bubble. ref is its place in the item library. */
 const found = i => i && typeof i === 'object' && i.name && { ...thing(i), how: str(i.how, 1000), ref: refOk(i.ref), n: Math.round(num(i.n, 1, 9999, 1)), got: i.got === true };
 /** A shop in a bubble. n: how many are left, 0 for plenty. open: players who see the bubble see what's for sale. */
@@ -94,6 +100,10 @@ export const tidySee = (v, dm = true) => (v === 'all' || (!dm && v === 'dm') ? v
 
 /** Things about a bubble that go to nobody but the one who made it. */
 const PRIVATE = ['secret', 'read', 'fights', 'loot', 'src', 'tables'];
+/** What lies in the middle of a D&D campaign's table and what's said about it (worlds/dnd/items/middle.js), and what its party keeps together (js/together/keep.js): 'all' means everybody in that campaign (d.camp), and only from somebody who's in it. */
+const MIDDLE = ['mid', 'say', 'chk', 'tg-thing', 'tg-word', 'tg-string', 'tg-hand', 'tg-mark', 'tg-days', 'tg-event', 'tg-next', 'tg-coming', 'tg-uses'], middle = it => it.kind === 'a' && it.see === 'all' && it.d?.g === 'dnd' && MIDDLE.includes(it.d.t);
+/** The items people made that the DM took out of the DIY zone: only their makers and the DM still see them. */
+const shutOut = items => { const out = new Set(); for (const it of items) if (it.kind === 'a' && it.owner === 0 && !it.gone && (it.raw === undefined || it.raw.includes('"shut"')) && it.d?.g === 'dnd' && it.d.t === 'shut') for (const id of Array.isArray(it.d.ids) ? it.d.ids : []) out.add(id); return out; };
 export const sees = (it, who) => it.owner === who || it.see === 'all' || (who === 0 && it.see === 'dm') || (Array.isArray(it.see) && it.see.includes(who));
 
 /** A free place for a bubble among the ones already there. inside: it has to fit in a circle. */
@@ -126,7 +136,9 @@ export function viewFor(items, who, { lite = false } = {}) {
   // the campaigns this person is in
   let first = true; if (who !== 0) for (const it of by.values()) if (it.kind === 'k' && it.owner === 0 && !it.gone) { const w = tidy('k', it.d).who; first = !w || w.includes(who); }
   for (const it of by.values()) if (it.kind === 'g' && it.owner === 0 && !it.gone && (who === 0 || people(it.d.who)?.includes(who))) camps.set(it.id, it);
-  const front = up => (up === '' ? first : camps.has(up)), roots = new Map();
+  const front = up => (up === '' ? first : camps.has(up)), roots = new Map(), shut = who === 0 ? new Set() : shutOut(by.values());
+  const plays = (camp, n) => { if (n === 0) return true; if (camp !== 'main') return !!people(by.get(camp)?.d.who)?.includes(n); const k = [...by.values()].find(i => i.kind === 'k' && i.owner === 0 && !i.gone), w = k && tidy('k', k.d).who; return !w || w.includes(n); };
+  const shows = it => it.owner === who || (middle(it) ? (it.d.camp === 'main' ? first : camps.has(it.d.camp)) && plays(it.d.camp, it.owner) : sees(it, who) && !shut.has(it.id));
   /** The campaign something is in, whoever can see it. */
   const rootOf = up => { const path = []; let at = up; while (at && at !== '~' && !roots.has(at)) { const b = by.get(at); if (!b || b.kind === 'g' || path.includes(at)) break; path.push(at); at = b.up; } const g = by.get(at), r = roots.get(at) ?? (at === '~' ? '~' : g?.kind === 'g' && !g.gone ? at : ''); for (const p of path) roots.set(p, r); return r; };
   const inIt = it => it.owner === who || it.up === '~' || front(rootOf(it.up)), lost = first ? '' : [...camps.keys()][0] || '';      // your own things are never lost: they come along to a campaign you're in
@@ -138,7 +150,7 @@ export function viewFor(items, who, { lite = false } = {}) {
   const give = (it, up, d) => { const mine = it.owner === who; out.push({ id: it.id, owner: it.owner, kind: it.kind, up, ...(mine || who === 0 ? { see: it.see } : {}), rev: it.rev, changed: it.changed, d }); return out[out.length - 1]; };
   const shown = new Set(bubble.keys()), whole = (it, up) => lite && it.owner === who && up === it.up;      // lite: your own things that need no change are named, and the Worker sends them as they were saved
   for (const it of bubble.values()) {
-    const up = loose.has(it.id) ? lost : home(it.up), d = whole(it, up) ? null : tidy('b', it.d); if (it.owner !== who) { for (const k of PRIVATE) delete d[k]; if (it.owner === 0) d.tags = []; if (d.shop) { if (d.shop.open) d.shop = { name: d.shop.name, open: true, stock: d.shop.stock.filter(x => !x.hid).map(({ d: text, ...x }) => x) }; else delete d.shop; } }
+    const up = loose.has(it.id) ? lost : home(it.up), d = whole(it, up) ? null : tidy('b', it.d); if (it.owner !== who) { for (const k of PRIVATE) delete d[k]; if (it.owner === 0) d.tags = []; if (d.shop) { if (d.shop.open) d.shop = { name: d.shop.name, open: true, stock: d.shop.stock.filter(x => !x.hid).map(({ d: text, m: made, ...x }) => x) }; else delete d.shop; } }
     const got = give(it, up, d); if (up !== it.up) moved.push(got);
   }
   const kids = {}, went = new Set(moved); if (moved.length) for (const b of out) if (!went.has(b)) (kids[b.up] ||= []).push(b.d || by.get(b.id).d);
@@ -156,10 +168,10 @@ export function viewFor(items, who, { lite = false } = {}) {
   for (const it of by.values()) {
     if (it.gone) continue;
     if (it.kind === 's' && sees(it, who)) { if (shown.has(it.d.a) && shown.has(it.d.b) && it.d.a !== it.d.b) give(it, it.up, whole(it, it.up) ? null : tidy('s', it.d)); }
-    if (it.kind === 'i' && sees(it, who)) { const d = whole(it, '~') ? null : tidy('i', it.d); if (d && it.owner !== who && d.real && !d.known) { delete d.real; delete d.known; d.un = true; } give(it, '~', d); }
+    if (it.kind === 'i' && sees(it, who)) { const up = it.owner === who ? it.up : '~', d = whole(it, up) ? null : tidy('i', it.d); if (d && it.owner !== who && d.real && !d.known) { delete d.real; delete d.known; d.un = true; } give(it, up, d); }
     if (it.kind === 'n' && (it.owner === who || who === 0)) give(it, '~', whole(it, '~') ? null : tidy('n', it.d));
     if (it.kind === 'r' && sees(it, who) && (it.owner === who || front(rootOf(it.up)))) give(it, it.up, whole(it, it.up) ? null : it.owner === who ? tidy('r', it.d) : it.d.open ? it.d : openFight(tidy('r', it.d)));      // open: a player's device has it the way they see it already
-    if (it.kind === 'a' && sees(it, who)) give(it, '', whole(it, '') ? null : tidy('a', it.d));
+    if (it.kind === 'a' && shows(it)) give(it, '', whole(it, '') ? null : tidy('a', it.d));
     if (it.kind === 'm' || it.kind === 'c') { if (it.owner === who) give(it, '', whole(it, '') ? null : tidy(it.kind, it.d)); }
     if (it.kind === 'k') { const d = tidy('k', it.d); if (it.owner === who) give(it, '', d); else if (it.owner === 0 && (d.title || d.lv || !first)) give(it, '', { title: first ? d.title : '', names: {}, ...(first ? lv(d) : { who: [] }) }); }
     if (it.kind === 'g' && camps.has(it.id)) { const d = tidy('g', it.d); give(it, '', who === 0 ? d : { name: d.name, over: d.over, who: [who], ...lv(d), ...(d.by ? { by: d.by } : {}) }); }
@@ -216,8 +228,8 @@ export const tidyLegend = l => (l && typeof l === 'object' && !Array.isArray(l) 
 export function openChar(data) {
   const l = tidyLegend(data?.character?.legend), c = atLevel(data?.character || {}, l?.lv), out = { id: c.id }; for (const k of ['v', 'name', 'level', 'cls', 'subclass', 'multi', 'background', 'species', 'lineage', 'size', 'picks', 'camp']) if (c[k] !== undefined) out[k] = c[k];
   const part = (o, keys) => Object.fromEntries(keys.filter(k => o?.[k] !== undefined).map(k => [k, o[k]]));
-  Object.assign(out, { scores: part(c.scores, ['method', 'base']), gear: part(c.gear, ['cls', 'bg', 'bought', 'found']), adj: part(c.adj, ['ac', 'init', 'speed']), details: part(c.details, ['pronouns', 'looks']), look: part(c.look, ['mini']) });
-  const bag = (Array.isArray(c.bag) ? c.bag : []).filter(x => x && typeof x === 'object' && !x.priv).map((x, i) => ({ id: `x${i}`, ...part(x, ['n', 'q', 'k', 'r', 'at', 'on', 'use', 'un', 'ch', 'base', 'pick']), ...(x.un ? {} : part(x, ['d'])) })); if (bag.length) out.bag = bag;
+  Object.assign(out, { scores: part(c.scores, ['method', 'base']), gear: part(c.gear, ['cls', 'bg', 'bought', 'found', 'out']), adj: part(c.adj, ['ac', 'init', 'speed']), details: part(c.details, ['pronouns', 'looks']), look: part(c.look, ['mini']) });
+  const bag = (Array.isArray(c.bag) ? c.bag : []).filter(x => x && typeof x === 'object' && !x.priv).map((x, i) => ({ id: `x${i}`, ...part(x, ['n', 'q', 'k', 'r', 'at', 'on', 'use', 'un', 'ch', 'base', 'pick']), ...(x.un ? {} : part(x, ['d', 'm'])) })); if (bag.length) out.bag = bag;
   if (l) out.legend = l; return { character: out, ...(data?.pack ? { pack: data.pack } : {}) };
 }
 /** The campaigns whose party this player may look at: those where the DM shows them a party bubble. Maps 'main' or the campaign's id to who plays there (null: everyone). */

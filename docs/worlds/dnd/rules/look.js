@@ -13,6 +13,7 @@ import { dmItems, dmTables, loadTables } from '../../../js/story/dm.js';
 import { star } from '../characters/choose.js';
 import { coins } from '../items/coins.js';
 import { itemFacts } from '../items/itemfacts.js';
+import { madeItems, makerOf, numbers, madeMore } from '../items/made.js';
 /** "Worth 400 GP": its own price, or what the rules make it worth. */
 const worthLine = o => { const f = itemFacts(o); return `<p class="it-worth"><b>Worth</b> ${esc(f.price || coins(f.gp))}${f.how === 'rarity' ? ` <small class="hint">by its rarity, from the rules${o.rarityGuess ? '; the book gives no rarity, so it’s judged by what it does' : ''}</small>` : f.how === 'scroll' ? ' <small class="hint">twice what scribing it costs</small>' : f.how === 'from' ? ` <small class="hint">from ${esc(f.from)}</small>` : ''}</p>`; };
 
@@ -61,9 +62,9 @@ export function entries(R, O, creatures, all = true) {
   }
   for (const p of O.poisons) add('gear', p.n, `${coins(p.gp)} · poison`, p.d, () => `<p><b>Costs</b> ${coins(p.gp)} · ${esc(p.t)}</p>${md(p.d)}`, { o: { ...p, poison: true } });
   const hid = new Map(all ? dmItems().map(i => [plain(i.name), i.where]) : []);      // where the campaigns hide it, for the DM alone
-  const item = (n, r, at, k, d, x) => { x = { ...x, where: x.where || hid.get(plain(n)) || '' }; return add('item', n, [r, k].filter(Boolean).join(' · '), x.where ? `${d} ${x.where}` : d, () => `<p class="hint">${esc([k, r, at ? `needs attunement${typeof at === 'string' ? ` ${at}` : ''}` : ''].filter(Boolean).join(', '))}</p>${worthLine({ ...x, n, rarity: r, kind: k, d })}${md(d)}${x.where ? `<div class="dm-note"><small>Only you see this</small>${md(x.where)}</div>` : ''}${x.fan ? `<p class="hint">Made by a fan, not official: ask your DM first.${x.topBy ? ` ${esc(x.topBy)}.` : ''}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">See it on D&amp;D Beyond</a>` : ''}</p>` : ''}${x.sure === false && !x.where ? '<p class="hint">Some of this isn’t confirmed, so check it in your own copy.</p>' : ''}${src(x)}`, { o: { n, rarity: r, attune: at, kind: k, d, magic: !!r || !x.plain, book: x.book || '', ...(x.gp ? { gp: x.gp } : {}), ...(x.fan ? { fan: true, top: x.top || 0 } : {}), ...(x.dm ? { dm: true } : {}) } }); };
+  const item = (n, r, at, k, d, x) => { x = { ...x, where: x.where || hid.get(plain(n)) || '' }; return add('item', n, [r, k].filter(Boolean).join(' · '), x.where ? `${d} ${x.where}` : d, () => `<p class="hint">${esc([k, r, at ? `needs attunement${typeof at === 'string' ? ` ${at}` : ''}` : ''].filter(Boolean).join(', '))}</p>${worthLine({ ...x, n, rarity: r, kind: k, d })}${x.m ? md(numbers(x.m)) : ''}${md(d)}${x.m ? madeMore(x.m) : ''}${x.where ? `<div class="dm-note"><small>Only you see this</small>${md(x.where)}</div>` : ''}${x.fan ? `<p class="hint">Made by a fan, not official: ask your DM first.${x.topBy ? ` ${esc(x.topBy)}.` : ''}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">See it on D&amp;D Beyond</a>` : ''}</p>` : ''}${x.sure === false && !x.where ? '<p class="hint">Some of this isn’t confirmed, so check it in your own copy.</p>' : ''}${src(x)}`, { o: { n, rarity: r, attune: at, kind: k, d, magic: !!r || !x.plain, book: x.book || '', ...(x.gp ? { gp: x.gp } : {}), ...(x.fan ? { fan: true, top: x.top || 0 } : {}), ...(x.dm ? { dm: true } : {}), ...(x.made ? { made: x.made, own: x.own, maker: x.maker, zone: x.zone, out: x.out, w: x.m?.w, a: x.m?.a, ch: x.m?.ch } : {}) } }); };
   for (const x of O.items) item(x.n, x.r, x.at, x.k, x.d, {}); const have = new Set(O.items.map(x => plain(x.n)));
-  for (const x of all ? [...R.items, ...dmItems().map(i => ({ ...i, dm: true, src: 'mine' }))] : []) if (!have.has(plain(x.name)) && have.add(plain(x.name))) item(x.name, x.rarity ? x.rarity[0].toUpperCase() + x.rarity.slice(1) : '', x.attune, x.kind || '', x.d, x);
+  for (const x of all ? [...R.items, ...dmItems().map(i => ({ ...i, dm: true, src: 'mine' })), ...madeItems().map(madeEntry)] : []) if (!have.has(plain(x.name)) && have.add(plain(x.name))) item(x.name, x.rarity ? x.rarity[0].toUpperCase() + x.rarity.slice(1) : '', x.attune, x.kind || '', x.d, x);
   // an older version goes inside its newest one: "Older version" at the bottom of the newest one's page. With no newer one it stands on its own
   const at = new Map(out.map(e => [`${e.k}|${plain(e.n)}`, e]));
   const name = o => { const n = o.n.replace(/ \(2014\)$/, ''), w = n.match(/^(.+), (light|hand|heavy)$/i); return o.k !== 'gear' ? [n] : [n, `${n} armor`, w ? `${w[2]} ${w[1]}` : '', n.replace(/^half plate$/i, 'half-plate armor')].filter(Boolean); };      // the 2014 armour and crossbows are named a little differently
@@ -119,9 +120,12 @@ export function linkTerms(el, R, O, self = '') {
 /** For a page that already shows rules text, like a character sheet. Does nothing if the data can't be loaded. */
 export const linkTermsIn = (els, R) => openRules().then(O => els.forEach(el => linkTerms(el, R, O)), () => {});
 
+/** Something somebody here made, as an entry. Without a price or a rarity there's nothing to say what it's worth. */
+const madeEntry = i => ({ name: i.name, rarity: i.rarity, attune: i.attune, kind: i.kind, d: i.d, src: 'mine', plain: true, made: i.id, own: i.mine, m: i.m || {}, maker: makerOf(i), zone: i.open && !i.shut, out: i.shut, book: i.open && !i.shut ? 'DIY zone' : i.shut ? 'Taken out of the DIY zone' : i.mine ? 'Made by you, not shown to everybody' : 'Made for your campaign', ...(i.gp ? { gp: i.gp } : i.rarity ? {} : { worth: 'dm', worthWhy: 'what the DM says' }) });
+
 let cache = null;
 /** Every entry for the person looking, worked out once. */
-export const allEntries = (R, O, DB) => { const all = signedIn(); if (cache?.R !== R || cache.all !== all || cache.of !== DB.list || cache.dm !== dmItems() || cache.tables !== dmTables()) cache = { R, all, of: DB.list, dm: dmItems(), tables: dmTables(), list: entries(R, O, DB.list, all) }; return cache.list; };
+export const allEntries = (R, O, DB) => { const all = signedIn(); if (cache?.R !== R || cache.all !== all || cache.of !== DB.list || cache.dm !== dmItems() || cache.tables !== dmTables() || cache.made !== madeItems()) cache = { made: madeItems(), R, all, of: DB.list, dm: dmItems(), tables: dmTables(), list: entries(R, O, DB.list, all) }; return cache.list; };
 export async function lookRoute(params, { view, setTitle, DB }) {
   const at = location.hash; setTitle('Look up');
   let R, O; const wait = () => { view.innerHTML = '<p class="loading">Opening the index…</p>'; }; if (!open_) wait();

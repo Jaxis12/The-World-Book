@@ -14,7 +14,8 @@ function writeAll(o) {
 // The packs the DM shares are kept in IndexedDB: together they are more than the 5 MB a browser gives localStorage, and a pack that
 // doesn't fit there was silently dropped (the book races were missing on a phone). Kept in memory once read.
 const PDB = 'worldbook-packs';
-const idb = () => new Promise((ok, no) => { const r = indexedDB.open(PDB, 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+// Now and then a browser never answers at all (measured: 2 of 28 times with several browsers open). Waiting for it forever would stop signing in, so after a while the packs come from the server instead.
+const idb = () => new Promise((ok, no) => { const r = indexedDB.open(PDB, 1), late = setTimeout(() => no(new Error('no answer')), 4000); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => { clearTimeout(late); ok(r.result); }; r.onerror = () => { clearTimeout(late); no(r.error); }; });
 async function readPacks() {
   try { const db = await idb(); const got = await new Promise((ok, no) => { const out = {}, c = db.transaction('p').objectStore('p').openCursor(); c.onsuccess = () => { const x = c.result; if (!x) return ok(out); out[x.key] = x.value; x.continue(); }; c.onerror = () => no(c.error); }); db.close(); return got; } catch { return {}; }
 }
@@ -59,16 +60,16 @@ function trouble(e) {
 
 async function send(id, keepalive) {
   const it = readAll()?.items[id]; if (!it?.dirty) return;
-  const data = JSON.stringify(it.data), edit = it.edit;
-  const saved = r => change(o => { const n = o.items[id]; if (!n) return; n.rev = r.rev; n.changed = r.changed; if (r.owner !== undefined) n.owner = r.owner; if (n.edit === edit) n.dirty = false; });
-  try { saved(await call('PUT', `/c/${id}`, { data, rev: it.rev, owner: it.owner }, undefined, keepalive)); } catch (e) {
+  const data = JSON.stringify(it.data), edit = it.edit; let put = false;
+  const saved = r => change(o => { const n = o.items[id]; if (!n) return; n.rev = r.rev; n.changed = r.changed; if (r.owner !== undefined) n.owner = r.owner; if (n.edit !== edit) return; n.dirty = false; if (r.data && r.data !== data) { n.data = JSON.parse(r.data); put = true; } });      // the server took out what was given away, or what can’t be there: this browser follows
+  try { const got = await call('PUT', `/c/${id}`, { data, rev: it.rev, owner: it.owner, ...(it.other ? { other: it.other } : {}) }, undefined, keepalive); saved(got); if (put) window.dispatchEvent(new CustomEvent('bag', { detail: { cut: got.cut } })); } catch (e) {
     const there = e.info.there;
     if (there) {
       // Changed on another device too: this version stays, and the other one is kept as a copy.
       if (there.data === data) return saved(there);
       change(o => {
         const cid = newId(), other = JSON.parse(there.data); other.character.id = cid; other.character.name = `${other.character.name || 'No name'} (other version)`;
-        o.items[cid] = { rev: 0, data: other, owner: there.owner, changed: there.changed, dirty: true, edit: 1 };
+        o.items[cid] = { rev: 0, data: other, owner: there.owner, changed: there.changed, dirty: true, edit: 1, other: id };
         o.items[id].rev = there.rev; o.items[id].owner = there.owner;
       });
       return 'again';
@@ -89,13 +90,13 @@ async function sendAll(keepalive = false) {
   say('saving');
   try {
     for (const id of Object.keys(o.gone || {})) { await call('DELETE', `/c/${id}`); change(x => { delete x.gone[id]; }); }
-    for (let round = 0; round < 5; round++) { let again = false; for (const [id] of waiting(readAll())) again = (await send(id, keepalive)) === 'again' || again; if (!again) break; }
+    for (let round = 0; round < 5; round++) { let again = false; for (const [id] of waiting(readAll()).sort((a, b) => !!a[1].rev - !!b[1].rev)) again = (await send(id, keepalive)) === 'again' || again; if (!again) break; }
     if (state === 'saving') say(waiting(readAll()).length ? 'saving' : 'saved');
   } catch (e) { trouble(e); }
 }
 const soon = (ms = 1200) => { clearTimeout(timer); timer = setTimeout(() => next(sendAll), ms); };
 
-const account = (got, code) => ({ code, me: got.me, players: got.players || [], mates: got.mates || [], mine: got.mine || [], party: got.party || [], legends: got.legends || [], log: got.log || [], items: {}, gone: {} });
+const account = (got, code) => ({ code, me: got.me, players: got.players || [], mates: got.mates || [], mine: got.mine || [], party: got.party || [], legends: got.legends || [], log: got.log || [], crew: got.crew || [], items: {}, gone: {} });
 const keep = (o, c) => { try { const data = JSON.parse(c.data); if (data?.character) o.items[c.id] = { rev: c.rev, data, owner: c.owner, changed: c.changed }; } catch { /* not readable: leave it out */ } };
 /** Take in what the server has. Anything changed here and not sent yet is left alone. */
 function take(got, code) {
@@ -108,8 +109,8 @@ function take(got, code) {
     keep(o, c);
   }
   for (const [id, it] of Object.entries(old?.items || {})) if (it.dirty && !o.items[id]) o.items[id] = it;
-  const before = JSON.stringify([old?.me, old?.players, old?.items, old?.mine || [], old?.party || [], old?.legends || []]); writeAll(o);
-  return before !== JSON.stringify([o.me, o.players, o.items, o.mine, o.party, o.legends]);
+  const before = JSON.stringify([old?.me, old?.players, old?.items, old?.mine || [], old?.party || [], old?.legends || [], old?.crew || []]); writeAll(o);
+  return before !== JSON.stringify([o.me, o.players, o.items, o.mine, o.party, o.legends, o.crew]);
 }
 
 /** Get the content packs the DM shares, only when they've changed. True if anything is different. */
@@ -136,6 +137,8 @@ export const cloud = {
   mine() { const o = URL_ && readAll(); return (o && !o.off && o.mine) || []; },
   /** For a player: the others in their party, as far as they may see them (worker.js, others()): [{id, owner, name, how, camps, data}] */
   party() { const o = URL_ && readAll(); return (o && !o.off && o.party) || []; },
+  /** For a player: who plays in their campaigns: [{ camp, dm, people: [{ id, owner, player, name (only while the party is shown to them) }] }] */
+  crew() { const o = URL_ && readAll(); return (o && !o.off && o.crew) || []; },
   /** For a player: other people's characters in the Hall of Legends, the same way. */
   legends() { const o = URL_ && readAll(); return (o && !o.off && o.legends) || []; },
   /** For a player who runs a campaign: what changed about its roles, newest first ([{at, camp, what}]). */

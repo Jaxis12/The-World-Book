@@ -78,6 +78,9 @@ export const LESSONS = [
     { say: 'Pick “Eight sides” and drag it around both rooms, like the hull of a ship. The rooms stay open inside it.', glow: '[data-tool=octagon]', group: 'Rooms', done: d => F(d).rooms.some(r => r.full && r.kind === 'octagon') },
     { say: 'Pick “Thick wall” and drag a slanted line through a room. It doesn’t have to follow the grid.', glow: '[data-tool=slab]', group: 'Rooms', done: (d, was) => F(d).rooms.filter(r => r.full).length > F(was).rooms.filter(r => r.full).length },
     { say: 'Every room can be switched. Press “Empty room” in the bar below, and then “Filled in” again.', glow: '#bar [data-do=empty]', done: (d, was) => F(d).rooms.filter(r => r.full).length < F(was).rooms.filter(r => r.full).length }] },
+  { id: 'roofs', name: 'Courtyards and roofs', make: two, steps: [
+    { say: 'The map mostly knows by itself what has a roof. A courtyard between walls, or a ruin, you have to tell it. Pick “Select”, click a room, and set “Above it” to “Open to the sky”. Rain and snow can fall there now.', glow: '[data-tool=pick]', done: d => F(d).rooms.some(r => r.roof === 'sky') },
+    { say: 'Now click the other room and choose “A roof”. That’s for a market hall or a stable without walls, which would count as outside.', glow: '#bar [data-do=roof]', done: d => F(d).rooms.some(r => r.roof === 'roof') }] },
   { id: 'floors', name: 'Floors and stairs', make: two, steps: [
     { say: 'Pick “Stairs” and click in a room.', glow: '[data-tool="thing:s"]', group: 'Things', done: d => d.stairs.length || F(d).things.some(t => t.kind === 's') },
     { say: 'In the bar below the map, choose “Up”. That makes a new floor, with the same stairs on it.', glow: '#bar [data-do=up]', done: d => d.floors.length > 1 && d.stairs.length > 0 },
