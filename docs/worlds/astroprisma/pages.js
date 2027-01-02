@@ -3,7 +3,7 @@ import { esc } from '../../js/shared/text.js';
 import { cloud } from '../../js/shared/cloud.js';
 import { book } from '../../js/shared/saved.js';
 import { view, setTitle } from '../../js/shared/page.js';
-import { AP, load, md, long, brief, get } from './data.js';
+import { AP, load, more, md, long, brief, get } from './data.js';
 import { rulesView, originView, roleView, tablesView, gearView, foesView, factionsView } from './ref.js';
 import { crewView, list as sheetList } from './crew.js';
 import { mapsView, voyagesView, voyageView, voyages } from './voyage.js';
@@ -65,8 +65,10 @@ export async function campaigns() {
 let chosen = '';
 export const choose = id => { chosen = id; };
 export const sectionOf = ([, b]) => ({ v: 'voyages', e: 'enemies', s: 'enemies', ships: 'enemies', origin: 'rules', role: 'rules' })[b] || b || 'ap';
-/** Packs may arrive after the book opened (the DM just sent them): read them again then. */
-export async function prepare() { if (!has) has = await load(); if (chosen && location.hash === '#/ap/voyages') { const id = chosen; chosen = ''; location.hash = `#/ap/v/${id}`; return false; } return true; }
+/** Draws the page again with what arrived, but never under somebody's hands. */
+function redraw(again) { if (!/^#\/ap(\/|\?|$)/.test(location.hash)) return; if (document.querySelector('dialog[open]') || document.activeElement?.closest?.('input, textarea, select, [contenteditable]')) { setTimeout(redraw, 1500, again); return; } again(); }
+/** Packs may arrive after the book opened, or change: read them again then. */
+export async function prepare(again) { if (!has) has = await load(); more().then(diff => { if (diff) { has = AP.books.length > 0; redraw(again); } }).catch(() => {}); if (chosen && location.hash === '#/ap/voyages') { const id = chosen; chosen = ''; location.hash = `#/ap/v/${id}`; return false; } return true; }
 export function show(parts, params) {
   const site = { view, setTitle }, [, a = ''] = parts;
   if (!has && a !== '') { setTitle('Astroprisma'); view.innerHTML = `<section class="page ap"><h1>Astroprisma</h1>${none()}</section>`; return true; }

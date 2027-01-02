@@ -13,12 +13,15 @@ export const DICE = [20, 12, 10, 8, 6, 4];
 
 /** The tutorial's lessons are a pack of this game too, but not a book: learn.js reads those. */
 const isPack = p => p && typeof p === 'object' && p.game === G && !p.tutorial;
-/** Reads the packs this person has. True when there's any content. */
+let built = '';
+/** Reads the packs this person has, again only when they changed. True when there's any content. */
 export async function load() {
   await cloud.packsReady(); let got = cloud.shared().filter(x => isPack(x.pack));
   if (!got.length && cloud.who() && !cloud.who().off) { await cloud.fresh(0).catch(() => {}); got = cloud.shared().filter(x => isPack(x.pack)); }
-  build(got.map(x => x.pack)); return TS.books.length > 0;
+  const now = got.map(x => `${x.id}@${x.changed}`).sort().join(); if (now !== built) { built = now; build(got.map(x => x.pack)); } return TS.books.length > 0;
 }
+/** Asks the server what's new, at most once a minute. True when the book changed since it was last read. */
+export async function more() { if (!cloud.who() || cloud.who().off) return false; const was = built; await cloud.fresh(60000).catch(() => {}); await load(); return built !== was; }
 export function build(packs) {
   for (const k of LISTS) TS[k] = []; TS.books = []; TS.prices = null; const order = p => (p.book?.id === 'core' ? 0 : Number(p.book?.n) || 99) * 100 + (Number(p.part) || 0);
   for (const p of [...packs].filter(isPack).sort((a, b) => order(a) - order(b))) {

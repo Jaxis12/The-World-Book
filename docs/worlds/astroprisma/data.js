@@ -15,12 +15,15 @@ export const GEAR = { ranged: 'Ranged weapons', melee: 'Melee weapons', mod: 'We
 export const MONEY = { serum: 'Serum', scraps: 'Scraps', exp: 'EXP', energy: 'Energy', fuel: 'Fuel', health: 'Health', hull: 'Hull', vyen: 'V-Yen' };
 
 const isPack = p => p && typeof p === 'object' && p.game === 'astroprisma' && !p.tutorial;      // the tutorial's own pack isn't a book: learn.js reads it
-/** Reads the packs this person has. True when there's any content. */
+let built = '';
+/** Reads the packs this person has, again only when they changed. True when there's any content. */
 export async function load() {
   await cloud.packsReady(); let got = cloud.shared().filter(x => isPack(x.pack));
   if (!got.length && cloud.who() && !cloud.who().off) { await cloud.fresh(0).catch(() => {}); got = cloud.shared().filter(x => isPack(x.pack)); }
-  build(got.map(x => x.pack)); return AP.books.length > 0;
+  const now = got.map(x => `${x.id}@${x.changed}`).sort().join(); if (now !== built) { built = now; build(got.map(x => x.pack)); } return AP.books.length > 0;
 }
+/** Asks the server what's new, at most once a minute. True when the book changed since it was last read. */
+export async function more() { if (!cloud.who() || cloud.who().off) return false; const was = built; await cloud.fresh(60000).catch(() => {}); await load(); return built !== was; }
 /** Merges packs (in book order: the core book first, then the expansions by number; a book sent in parts is joined). Also used by the tests. */
 export function build(packs) {
   for (const k of LISTS) AP[k] = []; AP.books = []; AP.map = null; AP.sheet = null; AP.by = {}; AP.banner = null;

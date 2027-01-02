@@ -337,6 +337,8 @@ Neither change wiped out the other. (5) Close the player's page, take 1 more hea
 - Pace used now: about 10 seconds on a quiet page, 1.5 to 4 seconds in a fight. Cyberpunk RED's loop for the whole book slows down to about 45 seconds when no campaign is running.
 - Other tabs of the same browser hear about changes at once.
 
+**Changed content:** every book needs `more()` in its `data.js`, called by `prepare()` in its `pages.js`, as in `docs/worlds/_template/`. Without it, somebody who opens a page of the book directly keeps the old content until they visit the shelf (Astroprisma and Teens in Space did until 2027-01-02). `tests/test_new_content.mjs` checks it.
+
 **To copy it:** a loop that stops itself when its page is gone, does nothing while the tab is hidden, and draws through `calm`.
 **Watch out:**
 - `book.live` only brings D&D's character states and fights (kinds `n` and `r`). Use `book.fresh` for kind `a`.

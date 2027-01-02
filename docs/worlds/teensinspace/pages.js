@@ -4,7 +4,7 @@ import { cloud } from '../../js/shared/cloud.js';
 import { book } from '../../js/shared/saved.js';
 import { view, setTitle } from '../../js/shared/page.js';
 import { styles } from '../../js/shared/ui.js';
-import { TS, load, plural, windowPic } from './data.js';
+import { TS, load, more, plural, windowPic } from './data.js';
 import { campOf, camps, chars, crewOf, me, signedIn, tidyUp } from './store.js';
 import { rulesView, speciesView, tropesView, improvementsView, shipsView, questionsView } from './look.js';
 import { charCard, crewView } from './crew.js';
@@ -41,9 +41,11 @@ export async function open() {
 export async function campaigns() { if (!signedIn()) return []; await book.ready(); return camps().map(c => ({ id: c.id, name: c.d.name, over: !!c.d.over, chars: crewOf(c).map(x => x.name || 'No name yet') })); }
 export const choose = id => { chosen = id; };
 export const sectionOf = ([, b]) => ({ g: 'games', questions: 'rules' })[b] || b || AT;
-/** The pack may arrive after the book opened (it's on its way after signing in): read it again then. */
-export async function prepare() {
-  if (!has) has = await load(); if (signedIn()) { await book.ready(); watchTable('teensinspace'); if (!tidy) { tidy = true; tidyUp(); book.listen(why => why === 'there' && tidyUp()); } }
+/** Draws the page again with what arrived, but never under somebody's hands. */
+function redraw(again) { if (!/^#\/ts(\/|\?|$)/.test(location.hash)) return; if (document.querySelector('dialog[open]') || document.activeElement?.closest?.('input, textarea, select, [contenteditable]')) { setTimeout(redraw, 1500, again); return; } again(); }
+/** The pack may arrive after the book opened, or change: read it again then. */
+export async function prepare(again) {
+  if (!has) has = await load(); more().then(diff => { if (diff) { has = TS.books.length > 0; redraw(again); } }).catch(() => {}); if (signedIn()) { await book.ready(); watchTable('teensinspace'); if (!tidy) { tidy = true; tidyUp(); book.listen(why => why === 'there' && tidyUp()); } }
   if (chosen && location.hash === '#/ts/games') { const id = chosen; chosen = ''; location.hash = `#/ts/g/${id}`; return false; } return true;
 }
 export function show(parts, params) {
