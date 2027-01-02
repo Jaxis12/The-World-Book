@@ -7,6 +7,7 @@ import { book, newId } from '../../../js/shared/saved.js';
 import { store, bookRules, playing } from './players.js';
 import { STATES, DAMAGE_TYPES, BELT, asks } from '../items/itemfx.js';
 import { linkTerms } from '../rules/look.js';
+import { itemArt } from '../items/itemart.js';
 import { GROUPS, RARITY, itemFacts } from '../items/itemfacts.js';
 import { md } from './builder.js';
 import { library, pickHtml, pickReady, coins } from '../items/shops.js';
@@ -69,7 +70,7 @@ export async function bagPage({ R, ch, view, setTitle, DB }) {
     rows = [...own, ...[...kit].map(([n, q]) => ({ kit: true, id: `kit ${n}`, x: { n, q } }))]; for (const r of rows) { const e = info(r.x); r.e = e; r.f = itemFacts(e ? e.e.o : { n: r.x.n, rarity: r.x.r, kind: r.x.k, d: r.x.d, attune: r.x.at, magic: !!r.x.r, ...(r.x.m && !r.x.un ? { w: r.x.m.w, a: r.x.m.a, ch: r.x.m.ch } : {}) }); r.gp = r.x.gp || r.f.gp || 0; r.rar = r.f.magic ? r.x.r || e?.e.o.rarity || '' : ''; r.at = !r.x.un && (r.x.at || (e?.e.o.attune ?? false)); r.g = r.kit ? null : R.gives(r.x); r.base = r.g?.base; r.real = dm && r.x.un ? truth(r.x.id) : null; r.pickBase = !r.kit && !r.x.un && ['weapon', 'armour', 'shield'].includes(r.f.group) && r.f.magic && (r.x.base || !r.base); } return s;
   }
   const card = r => { const x = r.x, tags = [r.rar, r.gp && coins(r.gp), r.kit ? 'starting gear or bought' : x.from && `from ${x.from}`].filter(Boolean).join(' · '), wear = r.base && (r.base.a ? ['Wear it', 'Worn'] : ['Hold it', 'In hand']), used = r.base && (x.use ?? !!r.base.w);
-    return `<details class="srow bag-row" data-id="${esc(r.id)}" ${open.has(r.id) ? 'open' : ''}><summary><span class="cname">${x.q > 1 ? `${x.q} × ` : ''}${esc(x.n)}</span><span class="slv">${[used && wear[1], x.on && 'Attuned', x.un && 'Unidentified', x.priv && 'Secret'].filter(Boolean).join(', ')}</span><span class="cmeta">${esc(tags)}</span>${r.real ? `<span class="cmeta fx-now">Really: ${esc(r.real.name)}</span>` : r.g?.on && r.g.says.length ? `<span class="cmeta fx-now">${esc(r.g.says.join(' · '))}</span>` : ''}</summary></details>`; };
+    return `<details class="srow bag-row" data-id="${esc(r.id)}" ${open.has(r.id) ? 'open' : ''}><summary><span class="cname">${itemArt(x.un || !r.e ? { n: x.n, kind: x.k, rarity: x.r } : r.e.e.o)}${x.q > 1 ? `${x.q} × ` : ''}${esc(x.n)}</span><span class="slv">${[used && wear[1], x.on && 'Attuned', x.un && 'Unidentified', x.priv && 'Secret'].filter(Boolean).join(', ')}</span><span class="cmeta">${esc(tags)}</span>${r.real ? `<span class="cmeta fx-now">Really: ${esc(r.real.name)}</span>` : r.g?.on && r.g.says.length ? `<span class="cmeta fx-now">${esc(r.g.says.join(' · '))}</span>` : ''}</summary></details>`; };
   const pickOne = (k, now, label, opts) => `<label>${label} <select data-do="${k}"><option value="">Choose…</option>${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(now || '') === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
   /** What it does to the sheet, what's still to choose, and its charges. */
   function works(r) {

@@ -21,6 +21,8 @@ export function creditsView({ DB }) {
     <p>Conditions, magic items, poisons, weapon properties and what gear does are from SRD 5.2, credited above. The data was taken from the 5e-database and from Open5e. The short rules entries were written for this book from SRD 5.2.</p>
     <h2>Mini art</h2>
     <p>Most mini art is adapted from the <a href="https://github.com/crawl/tiles" target="_blank" rel="noopener">Dungeon Crawl Stone Soup tiles</a>, from the CC0 (public domain) release, recoloured and reduced to an outline plus three tones. Thank you to the Crawl tile artists. Other art is original to this book; each creature's page says where its art came from.</p>
+    <h2>Item pictures</h2>
+    <p>The little pictures beside items are from <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, used under the <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Attribution 3.0 licence</a>. Made by Lorc, Delapouite, Skoll, Willdabeast, Carl Olsen, Sbed, Faithtoken, Caro Asercion, Lucasms, John Colburn and others. Their background was taken out and this book gives them their colours; who made which is written in <a href="worlds/dnd/items/itemart.svg">the file itself</a>.</p>
     <p class="hint">The World Book is an unofficial fan project and is not affiliated with or endorsed by Wizards of the Coast.</p>
   </section>`;
   const box = $('#ogl'); data('players').then(d => { box.textContent = d.ogl; }, () => { box.textContent = 'Could not load the license text. See https://open5e.com/legal'; });

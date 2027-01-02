@@ -10,6 +10,7 @@ import { refOf, star } from '../characters/choose.js';
 import { FEAT_TYPES } from '../characters/rules.js';
 import { oldSpells } from '../spells/spells.js';
 import { library, showItem } from '../items/shops.js';
+import { itemArt } from '../items/itemart.js';
 import { RARITY, FEAT_DOES, featFacts } from '../items/itemfacts.js';
 import { facts } from '../spells/spellfacts.js';
 import { KIND } from '../items/browse.js';
@@ -112,7 +113,7 @@ function rack(K, rows, at, { view, setTitle, DB }) {
   for (const r of rows) for (const k of chests ? (hides.get(r.e.n)?.length ? new Set(hides.get(r.e.n)) : [r.e.o.book || 'Other']) : [r.f.rarity[0]]) put(k, r);
   const order = [...groups.keys()].sort(chests ? cmp : (a, b) => RARITY.indexOf(a) - RARITY.indexOf(b));
   const line = r => [...KIND.items.line(r.f, r.e.o)].filter(x => x && x !== r.e.o.rarity && !(chests && x === r.e.o.book)).join(' · ');
-  const tag = r => `<li data-hay="${esc(plain(`${r.e.n} ${r.f.rarity.join(' ')} ${line(r)}`))}"><button type="button" class="gl-tag" data-n="${esc(r.e.n)}"><i class="gl-seal ${SEAL[r.f.rarity[0]] || 'varies'}"></i><strong>${esc(r.e.n)}</strong><span>${esc(line(r))}</span></button></li>`;
+  const tag = r => `<li data-hay="${esc(plain(`${r.e.n} ${r.f.rarity.join(' ')} ${line(r)}`))}"><button type="button" class="gl-tag" data-n="${esc(r.e.n)}"><i class="gl-seal ${SEAL[r.f.rarity[0]] || 'varies'}"></i>${itemArt(r.e.o)}<strong>${esc(r.e.n)}</strong><span>${esc(line(r))}</span></button></li>`;
   view.innerHTML = `<section class="page library gl gl-inside"><div class="gl-below"><nav class="crumbs"><a href="#/library?at=${K.id}">‹ Back to ${K.id.startsWith('diy-') ? 'the DIY floor' : 'the cellar'}</a></nav>
     <header class="gl-top">${furniture(K.id)}<div><p>${esc(K.room)}</p><h1>${esc(K.n)}</h1><p>${esc(K.say)}</p><form autocomplete="off">${rows.length > 8 ? `<input type="search" name="q" placeholder="Look through ${many(rows.length, 'thing')}" aria-label="Look through ${esc(K.n)}">` : ''}</form></div></header>
     ${order.map(k => { const l = groups.get(k).sort((a, b) => cmp(a.e.n, b.e.n)), list = `<ul class="gl-tags">${l.map(tag).join('')}</ul>`; return chests ? `<details class="gl-chest"><summary>${esc(k)} <small>${many(l.length, 'thing')}</small></summary>${list}</details>` : `<section><h2>${order.length > 1 || k !== 'Mundane' ? `${titleOf(k)} <small>${l.length}</small>` : ''}</h2>${list}</section>`; }).join('')}

@@ -1,6 +1,7 @@
 // The party's treasure: coins and things the party found but nobody has taken yet, kept on the party bubble (d.purse), and a short
 // log of who took what. The DM adds to it, splits the coins evenly, and gives things out; players see it on the party bubble.
 // The coins are kept in whole copper (purse.cp) and only shown as GP, SP and CP.
+import { itemArt } from './itemart.js';
 import { esc } from '../../../js/shared/text.js';
 import { ask, say, icon } from '../../../js/shared/ui.js';
 import { newId, book } from '../../../js/shared/saved.js';
@@ -17,7 +18,7 @@ async function worth(S, name) { try { const L = await library(S.DB), o = L.R.ite
 export function purseHtml(S, b, dm = false) {
   if (!b) return ''; const p = purseOf(b); if (!dm && !p.cp && !p.items.length && !p.log.length) return '';
   return `<section class="card purse"><h3>${icon('list')} The party’s treasure</h3><p class="purse-gp"><b>${cpText(p.cp)}</b> in the shared pot${dm ? ` <button type="button" class="btn small" data-purse="add">Add coins or things</button>${p.cp ? ` <button type="button" class="btn small" data-purse="split">Split the coins evenly</button> <button type="button" class="linklike" data-purse="spend">Take some out</button>` : ''}` : ''}</p>
-    ${p.items.length ? `<ul class="purse-items">${p.items.map((x, i) => `<li><b>${esc(x.n)}</b>${x.q > 1 ? ` × ${x.q}` : ''}${x.note ? ` <span class="hint">${esc(x.note)}</span>` : ''}${dm ? ` <button type="button" class="linklike" data-purse="give" data-pi="${i}">Give to…</button> <button type="button" class="linklike" data-purse="sell" data-pi="${i}">Sold</button>` : ''}</li>`).join('')}</ul>` : '<p class="hint">No things waiting for an owner.</p>'}
+    ${p.items.length ? `<ul class="purse-items">${p.items.map((x, i) => `<li>${itemArt({ n: x.n })}<b>${esc(x.n)}</b>${x.q > 1 ? ` × ${x.q}` : ''}${x.note ? ` <span class="hint">${esc(x.note)}</span>` : ''}${dm ? ` <button type="button" class="linklike" data-purse="give" data-pi="${i}">Give to…</button> <button type="button" class="linklike" data-purse="sell" data-pi="${i}">Sold</button>` : ''}</li>`).join('')}</ul>` : '<p class="hint">No things waiting for an owner.</p>'}
     ${p.log.length ? `<details><summary>Who took what</summary><ul class="purse-log">${p.log.slice(0, 30).map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}</section>`;
 }
 

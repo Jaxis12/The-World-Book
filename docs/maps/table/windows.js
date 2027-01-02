@@ -1,14 +1,15 @@
 // Windows that float over the table: the World Book, and a player's own sheet and notes. They are the real pages, in a frame, so what somebody changes there is saved as always.
 // Drag one by its bar, pull its corner to resize it, put it away and take it back where it was. Each browser remembers where its windows were. Which windows there are, site.js says.
+import { front as up, leave } from './panels.js';
 const KEEP = 'worldbook.tablewindows.v1', esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), lim = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
 /** nav: where the buttons go. Answers { set(list), open(id, page), has(id) }. list: [{ id, label, tip, url, page }], page: the part of the address after the #. */
 export function windows(nav) {
-  const all = new Map(); let list = [], top = 40, kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch { /* new places */ }
+  const all = new Map(); let list = [], kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch { /* new places */ }
   const save = () => { for (const [id, w] of all) kept[id] = { ...w.at, page: w.page }; try { localStorage.setItem(KEEP, JSON.stringify(kept)); } catch { /* not remembered */ } };
   const put = w => { const a = w.at; a.w = lim(a.w, 320, innerWidth - 16); a.h = lim(a.h, 220, innerHeight - 16); a.x = lim(a.x, 8, innerWidth - a.w - 8); a.y = lim(a.y, 8, innerHeight - a.h - 8); Object.assign(w.el.style, { left: `${a.x}px`, top: `${a.y}px`, width: `${a.w}px`, height: `${a.h}px` }); };
-  const front = w => { if (top > 55) { top = 40; for (const v of [...all.values()].sort((a, b) => a.el.style.zIndex - b.el.style.zIndex)) v.el.style.zIndex = ++top; } w.el.style.zIndex = ++top; };
+  const front = w => up(`win:${w.id}`, z => { w.el.style.zIndex = z; });
   const tell = () => { for (const b of nav.querySelectorAll('[data-win]')) { const w = all.get(b.dataset.win); b.setAttribute('aria-pressed', !!w && !w.el.hidden); b.classList.toggle('away', !!w && w.el.hidden); } };
-  const hide = w => { w.el.hidden = true; save(); tell(); nav.querySelector(`[data-win="${w.id}"]`)?.focus(); }, shut = w => { save(); w.el.remove(); all.delete(w.id); tell(); nav.querySelector(`[data-win="${w.id}"]`)?.focus(); };
+  const hide = w => { w.el.hidden = true; save(); tell(); nav.querySelector(`[data-win="${w.id}"]`)?.focus(); }, shut = w => { save(); w.el.remove(); leave(`win:${w.id}`); all.delete(w.id); tell(); nav.querySelector(`[data-win="${w.id}"]`)?.focus(); };
   const here = w => { try { return w.frame.contentWindow.location.hash; } catch { return ''; } };
   function make(o, page) {
     const room = document.getElementById('map').getBoundingClientRect(), n = list.indexOf(o), old = kept[o.id] || {}, w = { id: o.id, page: page || (o.keep && old.page) || o.page, at: { w: old.w || 620, h: old.h || Math.min(760, room.height - 62), x: old.x ?? room.left + 14 + n * 50, y: old.y ?? room.top + 52 + n * 36 } }, el = document.createElement('section'); w.el = el;

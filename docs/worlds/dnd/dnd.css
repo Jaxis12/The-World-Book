@@ -80,3 +80,7 @@ body.dnd-dark[data-book="dnd"] .st-map { --ink-2: #43362a; }
 .mid-add { display: flex; gap: .5rem; margin: .7rem 0; } .mid-add input { flex: 1; min-width: 0; } .mid-can, .mid-chk { margin: .7rem 0; padding: .5rem .7rem; border: 1px dashed var(--gild); border-radius: 6px; } .mid-chk p { margin: .2rem 0; } .mid-chk.done { opacity: .75; border-style: solid; border-color: var(--rule); } .mid-do { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 0; } .bag-deal { display: flex; flex-wrap: wrap; gap: .5rem; }
 .tr-wrap { overflow-x: auto; } .tr-log { width: 100%; border-collapse: collapse; } .tr-log th, .tr-log td { padding: .45rem .6rem; border-bottom: 1px solid var(--line, var(--gild)); text-align: left; vertical-align: top; overflow-wrap: anywhere; } .tr-log td:first-child { white-space: nowrap; } .tr-log .off { opacity: .75; }
 @media (max-width: 640px) { .in-swap { grid-template-columns: 1fr; } }
+/* the little picture of an item (items/itemart.js): always on a dark tile, so its colour reads by day and by night */
+.it-art { width: 1.75em; height: 1.75em; padding: .18em; margin: -.2em .5em .15em 0; vertical-align: middle; flex: none; fill: currentColor; background: #26202b; border-radius: .35em; }
+.it-art.big { width: 4rem; height: 4rem; padding: .4rem; margin: 0 0 .5rem .9rem; float: right; border-radius: .6rem; }
+.gl-tag .it-art { background: #26202be6; }

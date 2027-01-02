@@ -819,7 +819,7 @@ creatures, and open a board to the players, who get "Join map". Players only eve
 **Copy it into another game**
 1. Add the game to `TABLES` (`play.js`) and `TABLE_GAMES` (`cloud/worker.js`), and put `tableLink(game, camp)` where the campaign's maps are. That gives the board, the fog and the minis.
 2. For fight rules: a file beside `lancer.mjs` in the table's own folder with the same exports, cards for its characters and creatures in `cards.mjs`, and its party in `party()` in `docs/maps/table/site.js`.
-3. The card deck is only for D&D (the owner, 2026-12-30). Each other game gets an action screen in its own style; ask the owner first.
+3. The card deck is only for D&D (the owner, 2026-12-30). Its painted frames and deck covers are the pictures in `docs/maps/table/cards/`, put on in the D&D part of `looks.css`. Each other game gets an action screen in its own style; ask the owner first.
 
 **Example tutorial:** (1) Open your campaign's "Saved maps" and press "Open the live table". (2) Pick "Empty field", name it "The mill yard" and make the board.
 (3) Add a rat, and see that it's red: only you see it. (4) Press "Show to players". On a player's page "Join map" appears; they press it. (5) Make the rat visible: now they see it too.
@@ -841,6 +841,13 @@ Works in every World Book that uses the live table. Files: `docs/maps/table/part
 - **Parts switched off** for a campaign (`uses` in `site.js`) have no button in the bar.
 - **Loose things:** `loose.js`. They lie on the board, and whoever carries one has it in `holds` on their figure. It goes along to the next board, not yet onto the character sheet.
 - **Spots and travel points:** a special area can have `does` (`text`, `wake`, `change`, `board`). Stepping on it puts a line in the DM's "Ready for you" box; nothing happens by itself. `does` is never sent to players.
+
+- **Turn alert:** `alert.js`: a banner, a chime and the tab's title when your turn comes. The bell in the bar switches the sound off.
+- **Chance to hit:** `chance.js` counts out every way the dice can fall; what hits is in each game's own rules (`chance()` in `dnd.js`, `lancer.js`, `cyberpunk.js`). The server works it out and sends only the percentage with the reasons, never the armour. D&D also marks who is at half health or less (bloodied).
+- **House rule, high ground (D&D, off at first):** `hill()` in `fight.js` gives +2 to hit from 10 ft or more above and -2 from 10 ft or more below, like Baldur's Gate 3. It's one switch for the whole campaign (`rule: 'hill'`, kept by the room like the line of sight fog). The 2024 rules give nothing for height.
+- **Going back:** `history.js` keeps the steps of the fight, `again.js` has the slider. Only the DM can use it.
+- **Replays:** `film.js` keeps one small picture per step, and only what changed. A fight of nine rounds with eleven figures takes about 60 KB; the last ten fights of a board are kept. Each person gets only what they could see then. The summary at the end is counted from the same steps.
+- **Windows:** `panels.js`: every part of the side panel can be dragged out, moved, made small and put back. It's kept in the browser, apart for the DM and for players.
 
 Mistakes to avoid: every message has a field `n`, the page's own number for it, so never use `n` for anything else. Message names are shared by all files of the table: `react` was taken twice once, and reactions in fights stopped working.
 

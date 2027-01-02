@@ -3,6 +3,7 @@ import { esc } from '../../../js/shared/text.js';
 import { bookRules, signedIn, store } from '../characters/players.js';
 import { FEAT_TYPES, ABIL_NAME, plainSums } from '../characters/rules.js';
 import { allEntries, openRules, linkTerms } from '../rules/look.js';
+import { itemArt } from './itemart.js';
 import { GROUPS, ONE, RARITY, ITEM_DOES, BASES, FEAT_DOES, itemFacts, featFacts } from './itemfacts.js';
 import { DAMAGE } from '../spells/spellfacts.js';
 import { marked } from '../../../js/shared/marks.js';
@@ -118,11 +119,11 @@ export async function browseRoute(which, params, { view, setTitle, DB }) {
     $('.az').innerHTML = all.length > 1 ? all.map(([title]) => `<a href="#" data-to="${esc(title)}">${esc(title)}</a>`).join('') : '';
     $('.results').innerHTML = all.map(([title, g]) => {
       const cut = g.list.slice(0, Math.max(0, left)); left -= cut.length;
-      return `<section data-group="${esc(title)}"><h2>${esc(title)} <small>${g.list.length}</small></h2><div class="spell-list">${cut.map(r => `<details class="srow" data-i="${r.i}"><summary><span class="cname">${esc(r.e.n)}</span> ${mark(r, can.get(r))}${star(feats ? 'feat' : 'item', r.e.n)}<span class="cmeta">${esc(K.line(r.f, r.e.o, R).filter(Boolean).join(' · '))}</span></summary></details>`).join('')}</div>${cut.length < g.list.length ? `<p><button type="button" class="btn small" data-whole>Show all ${g.list.length}</button></p>` : ''}</section>`;
+      return `<section data-group="${esc(title)}"><h2>${esc(title)} <small>${g.list.length}</small></h2><div class="spell-list">${cut.map(r => `<details class="srow" data-i="${r.i}"><summary><span class="cname">${feats ? '' : itemArt(r.e.o)}${esc(r.e.n)}</span> ${mark(r, can.get(r))}${star(feats ? 'feat' : 'item', r.e.n)}<span class="cmeta">${esc(K.line(r.f, r.e.o, R).filter(Boolean).join(' · '))}</span></summary></details>`).join('')}</div>${cut.length < g.list.length ? `<p><button type="button" class="btn small" data-whole>Show all ${g.list.length}</button></p>` : ''}</section>`;
     }).join('') || `<p class="none">Nothing matches. Try fewer filters, or search the descriptions too.${s && v.show !== 'all' ? ' You can also choose “All” next to the character to see what’s missing.' : ''}</p>`;
     if (list.length === 1) $('.srow').open = true;
   }
-  root.addEventListener('toggle', e => { const d = e.target; if (!d.matches?.('.srow') || !d.open || d.querySelector('.sbody')) return; const r = rows[d.dataset.i]; d.insertAdjacentHTML('beforeend', `<div class="sbody">${r.e.body()}${feats ? '' : makerBar(r.e.o)}</div>`); linkTerms(d.querySelector('.sbody'), R, O, r.e.n); }, true);
+  root.addEventListener('toggle', e => { const d = e.target; if (!d.matches?.('.srow') || !d.open || d.querySelector('.sbody')) return; const r = rows[d.dataset.i]; d.insertAdjacentHTML('beforeend', `<div class="sbody">${feats ? '' : itemArt(r.e.o).replace('it-art', 'it-art big')}${r.e.body()}${feats ? '' : makerBar(r.e.o)}</div>`); linkTerms(d.querySelector('.sbody'), R, O, r.e.n); }, true);
   const turn = n => { if (!root.isConnected) return; const to = `#/items${n ? `?q=${encodeURIComponent(n)}` : ''}`; if (n && location.hash !== to) location.hash = to; else window.dispatchEvent(new Event('hashchange')); };      // the list again, open at what was made or changed
   root.addEventListener('click', async e => {
     const mk = e.target.closest('[data-make], [data-mk]'); if (mk) { const id = 'make' in mk.dataset ? await makeItem(DB) || null : await makerClick(DB, mk.dataset.mk, rows[mk.closest('.srow').dataset.i]); if (id !== null) turn(id ? madeItems().find(i => i.id === id)?.name : ''); return; }

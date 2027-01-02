@@ -229,6 +229,22 @@ Cyberpunk RED hides only its printed missions, per player: see [A campaign any p
 
 **Tests:** `tests/test_spoilers.mjs`.
 
+## A little picture for every item
+
+**What it does:** Gives each of thousands of items a fitting picture in a fitting colour, from its name and kind. New and made-up items have one at once; nothing is kept with the item.
+
+**Take it when:** a long list is hard to scan. **Skip it when:** the book has real art for each thing.
+
+**Where:** `docs/worlds/dnd/items/itemart.js` (`artOf`, `itemArt`, and the list `PICK`: picture, words), `docs/worlds/dnd/items/itemart.svg` (only the pictures in use), made by `tools/site/itemart.py`. Used on the Items page, in bags, shops, the library, Look up, and on the cards of the live table (`docs/maps/table/deck.js`).
+
+**How to copy it:** write your own `PICK`, most exact words first. Look at what a thing *is* (the last word before "of") before the rest of its name, or "Horn of Blasting" becomes a blast. Then print the whole list with its pictures and read it: "Sedan Chair" got a beard because of "hair".
+
+**Licence:** the pictures are from game-icons.net (CC BY 3.0). Name the makers on the game's credits page; the test checks it.
+
+**Example tutorial:** (1) Open the Items page. Every item has a small picture: red bottles heal, green ones are poison, and a sword that burns is orange. (2) Open one to see it bigger. (3) Look in your character's inventory: the same picture is there, and on the item's card at the live table.
+
+**Tests:** `tests/test_itemart.mjs`.
+
 ## Facts read from text
 
 **What it does:** Works out what an entry does from its own text (damage kind, target, shape, what it's made of), so filters work with nobody tagging anything.

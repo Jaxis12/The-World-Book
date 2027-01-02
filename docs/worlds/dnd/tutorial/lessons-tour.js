@@ -24,7 +24,7 @@ export default [
   T('t-books', 'Spells, feats, items and the library', [
     { needs: 'in', at: '#/spells', on: '#view input[type=search]', done: 'typed', eg: 'fire', h: 'Spells', t: 'Every spell. Search, or filter by class, level and school.', yes: 'Open one to read it.' },
     go('#/feats', '#view h1', 'Feats', 'What each feat gives, and what you need for it.'),
-    go('#/items', '#view h1', 'Items', 'Gear, weapons, armour and magic items, with prices. You can make your own here too.'),
+    go('#/items', '#view h1', 'Items', 'Gear, weapons, armour and magic items, with prices. The picture shows what kind of thing it is, and its colour gives a hint: red heals, green is poison. You can make your own here too.'),
     go('#/library', '#view', 'The Grand Library', 'The same spells and feats, as a place to wander through: shelves of books you can open, and a cellar full of treasure. For when you’re not in a hurry.', { needs: 'in' }),
   ], 'Quick lists for the table, and a library for a rainy day.'),
   T('t-story', 'The story section', [

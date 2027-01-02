@@ -4,6 +4,7 @@
 //   node tools/site/pages.mjs --save before        also keeps what every page says; after a change, --against before shows which pages differ
 //   node tools/site/pages.mjs --server http://127.0.0.1:8787 --code testmaster99    signed in, on the test server (node cloud/test_cloud.mjs --keep)
 //        --port 8124 serves the site there instead of on 8123, when another agent is using that one (the test server must allow it: its SITES)
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +18,7 @@ if (server && !/^http:\/\/(127\.0\.0\.1|localhost):/.test(server)) { console.err
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])), wait = ms => new Promise(r => setTimeout(r, ms)), hash = b => crypto.createHash('sha256').update(b).digest('hex'), plain = b => (b.includes(0) ? b : Buffer.from(b.toString('utf8').replace(/\r\n/g, '\n')));
 
 if (live) {
-  let left = walk(DOCS).map(f => path.relative(DOCS, f).replace(/\\/g, '/')); const all = left.length, until = Date.now() + 8 * 60_000;
+  const fresh = new Set(execFileSync('git', ['ls-files', '--others', '-z', '.'], { cwd: DOCS, encoding: 'utf8' }).split('\0')); let left = walk(DOCS).map(f => path.relative(DOCS, f).replace(/\\/g, '/')).filter(f => !fresh.has(f)); if (fresh.size > 1) console.log(`Not published, so not looked for: ${[...fresh].filter(Boolean).slice(0, 8).join(', ')}`); const all = left.length, until = Date.now() + 8 * 60_000;
   while (left.length) {
     const still = []; let next = 0; const list = left; await Promise.all(Array.from({ length: 12 }, async () => { while (next < list.length) { const f = list[next++]; try { const r = await fetch(`${LIVE}${f}?${Date.now()}`); if (!r.ok || hash(plain(Buffer.from(await r.arrayBuffer()))) !== hash(plain(fs.readFileSync(path.join(DOCS, f))))) still.push(f); } catch { still.push(f); } } }));
     left = still; if (!left.length) break; if (Date.now() > until) { console.log(`FAILED: ${left.length} of ${all} files on the real site aren't the ones in docs/: ${left.slice(0, 8).join(', ')}`); process.exit(1); } await wait(10_000);
